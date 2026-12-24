@@ -2,7 +2,7 @@
 id: contract-a1c09241-fixed-signer
 format: 2
 title: NFT mints stop if the fixed mint signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: If the key takes real code, minters lose the mint and cannot make it vouch; nothing replaces it.
 category: migration-notice
@@ -170,12 +170,25 @@ checks:
   says: 1,080 tokens are minted at the block
   for:
   - what
+- id: root-set
+  storage: '0xa1c0924180d8aa798a9d85ca07af06ffe5c246fc'
+  slot: '0xc'
+  is: '0x8946d9c42c25ca6831c423a5b9f5526a19984e4c27c961267c6932a6537cd2f'
+  says: slot 12, the sale root, is set at the block, and the owner can set another
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint needs the key in slot 13, which no function writes; not a proxy; 1,080 of 3,333 minted and a sale root is set, which the owner can change, so mints remain; the minter sends the call"
+  claims: "09dae56dbacf7d40827a8326a66ae319cf0ed371faad70bba6c989fb1e8380c2"
 related:
 - contract-345ad4c6-fixed-signer
 ---
@@ -209,3 +222,4 @@ Same code as the card contract-345ad4c6-fixed-signer; its reading of the code ap
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-345ad4c6-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): the sale root's value added.

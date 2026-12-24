@@ -2,7 +2,7 @@
 id: masterchefmasatoshi-e794de49-signer-upgrade-only
 format: 2
 title: NFT allowlist mint stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: If the key takes real code, minters lose the mint and can't make it vouch; only an upgrade replaces it.
 category: migration-notice
@@ -182,7 +182,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constructor-set signer; sold out and finished, and no function of its own raises the cap, but the owner can install delegate code that writes its storage, so the path is dormant, as on its parent"
+  claims: "477821a5e1109831aa2cba4ade3e9e613157f841e03331d09f5269f9745b57bd"
 related:
 - masterchefmasatoshi-34cadc2f-signer-upgrade-only
 ---
@@ -216,3 +222,4 @@ Same code as the card masterchefmasatoshi-34cadc2f-signer-upgrade-only; its read
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of masterchefmasatoshi-34cadc2f-signer-upgrade-only, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142).

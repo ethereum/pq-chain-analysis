@@ -2,7 +2,7 @@
 id: contract-28ba4208-fixed-signer
 format: 2
 title: Holder reward claims wait on the operator's fixed signer key vouching
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Holders' rewards leave only on the fixed signer's signature; holders cannot make that account vouch.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -139,7 +139,7 @@ checks:
   fn: collection()(address)
   args: []
   is: '0x5948d1538929cc79bab3b942b85f8352cdddb883'
-  says: the clone serves the collection at 0xe0fd2041
+  says: the clone serves the collection at 0x5948d153
   for:
   - what
 - id: collection
@@ -147,15 +147,56 @@ checks:
   fn: name()(string)
   args: []
   is: Divit Bridge Collection
-  says: the collection whose holders the clone pays is named Divit Test Collection
+  says: the collection whose holders the clone pays is named Divit Bridge Collection
   for:
   - what
+- id: pool
+  call: '0x28ba4208fbd8cda36a18da781bd1e2d68bbf0ef6'
+  fn: poolBalance()(uint256)
+  is: 750000000000001
+  says: the clone holds 0.00075 ETH
+  for:
+  - whose
+- id: creator-owed
+  call: '0x28ba4208fbd8cda36a18da781bd1e2d68bbf0ef6'
+  fn: creatorPending()(uint256)
+  is: 0
+  says: nothing of it is owed to the creator
+  for:
+  - whose
+- id: protocol-owed
+  call: '0x28ba4208fbd8cda36a18da781bd1e2d68bbf0ef6'
+  fn: protocolPending()(uint256)
+  is: 0
+  says: nothing of it is owed to the protocol
+  for:
+  - whose
+- id: supply
+  call: '0x5948d1538929cc79bab3b942b85f8352cdddb883'
+  fn: totalSupply()(uint256)
+  is: 2
+  says: two tokens of the collection exist, so two rewards shares
+  for:
+  - notes
+- id: max-supply
+  call: '0x5948d1538929cc79bab3b942b85f8352cdddb883'
+  fn: maxSupply()(uint256)
+  is: 10000
+  says: the collection can grow to 10,000 tokens
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Clone with no upgrade; holders send the claim, which needs the signer stored once at initialization; rewards are the holders' (nothing owed to creator or protocol); dormant, a transfer revives it"
+  claims: "058a4c3cc47d61f8da295343c27582c967f6cd76910896b4b2352d21f0fa45c7"
 related:
 - contract-0d0ae4c4-fixed-signer
 ---
@@ -177,6 +218,7 @@ Same code as the card contract-0d0ae4c4-fixed-signer; its reading of the code ap
 
 ### Checks
 
+- Who holds the rewards at the block: token 1 belongs to the collection contract itself, whose share is what the clone still holds; token 2 belongs to the signer's own account, which has claimed. So no other holder waits on the signer today. The path is dormant, not closed: a transfer of token 2 or a new mint (2 of 10,000 exist) gives another holder a claim.
 - eth_getCode at block 26,690,000: 45 bytes
 - EIP-1167 clone of 0xe79f98f013367d06b85542d1d8eab2ca0a84760a (fixed in the code)
 - the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -189,3 +231,4 @@ Same code as the card contract-0d0ae4c4-fixed-signer; its reading of the code ap
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-0d0ae4c4-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): whose filled, the collection's address and name corrected, the holders read.

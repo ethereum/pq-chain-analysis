@@ -1,8 +1,8 @@
 ---
-id: contract-71329148-fixed-signer
+id: contract-929ff821-fixed-signer
 format: 2
 title: SmartCredit loan contract registers no new loans once its borrower has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a SmartCredit creator sends the borrower's signed loan, so the borrower cannot vouch in its own transaction.
 category: migration-notice
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-23
 block: 26690000
 contract:
-  address: "0x71329148691c38d1421aadd7c481411ac67c4cce"
+  address: "0x929ff82144c65c17d2feb389efbff65d3a36f8ca"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x71329148691c38d1421aadd7c481411ac67c4cce#code
+  code_url: https://etherscan.io/address/0x929ff82144c65c17d2feb389efbff65d3a36f8ca#code
   proxy_of: "0xc46507ce7b32e4243ae39644f4b2fe42e6d9c46f"
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 447
+  usd: 137
   whose: users
   basis: held
 activity:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Tell the borrower to take any loans before its account takes real code; it withdraws unlocked ETH by its own call.
+action: Tell the borrower to take any loans before its account takes real code; it withdraws unlocked funds by its own call.
 evidence_level: bytecode
 checks:
 - id: caller-gate
@@ -43,9 +43,9 @@ checks:
   - evidence-1
   - what
 - id: reg-other
-  call: '0x71329148691c38d1421aadd7c481411ac67c4cce'
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
   data: '0x6e764a3c000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  from: '0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446'
+  from: '0x09ca3520fe3f26edaacd95284ec4ba506b7a905f'
   reverts_with: 'Loan Contract: Caller must be SmartCredit Contract'
   says: the borrower itself cannot register a loan here
   for:
@@ -97,60 +97,53 @@ checks:
   for:
   - what
 - id: init-once
-  call: '0x71329148691c38d1421aadd7c481411ac67c4cce'
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
   data: '0x2391b6a6000000000000000000000000000000000000000000000000000000000000dead'
   reverts_with: 'Initializable: contract is already initialized'
   says: the initializer that writes the borrower (0x2391b6a6) cannot run again
   for:
   - justification
 - id: borrower
-  call: '0x71329148691c38d1421aadd7c481411ac67c4cce'
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
   fn: getBorrower()(address)
-  is: '0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446'
-  says: the stored borrower is 0x91ca6c3d94cd39e37285c529b7514a225f88820f
+  is: '0x09ca3520fe3f26edaacd95284ec4ba506b7a905f'
+  says: the stored borrower is 0x09ca3520fe3f26edaacd95284ec4ba506b7a905f
   for:
-  - whose
+  - evidence-2
+  - notes
 - id: borrower-code
-  code: '0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446'
+  code: '0x09ca3520fe3f26edaacd95284ec4ba506b7a905f'
   is: empty
   says: the borrower has no code at the block
   for:
+  - evidence-2
   - notes
 - id: borrower-nonce
-  nonce: '0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446'
-  is: 28
-  says: the borrower has sent 28 transactions
+  nonce: '0x09ca3520fe3f26edaacd95284ec4ba506b7a905f'
+  is: 226
+  says: the borrower has sent 226 transactions
   for:
   - notes
 - id: withdraw-other
-  call: '0x71329148691c38d1421aadd7c481411ac67c4cce'
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
   data: '0x38e4f064000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0000000000000000000000000000000000000000000000000000000000000001'
   from: '0x1111111111111111111111111111111111111111'
   reverts_with: 'Loan Contract: Authorized only for borrower'
   says: withdrawAsset is refused to anyone but the borrower
   for:
   - whose
-- id: withdraw-borrower
-  call: '0x71329148691c38d1421aadd7c481411ac67c4cce'
-  data: '0x38e4f064000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0000000000000000000000000000000000000000000000000000000000000001'
-  from: '0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446'
-  is: '0x'
-  says: the borrower withdraws unlocked ETH by a direct call with no signature
-  for:
-  - action
-  - what
-  - whose
+  - notes
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x71329148691c38d1421aadd7c481411ac67c4cce'
-  is: 294538000000000000
-  says: this address holds 0.294538 ETH
+  - '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
+  is: 0
+  says: this address holds 0 ETH
   for:
   - what
 - id: locked-eth
-  call: '0x71329148691c38d1421aadd7c481411ac67c4cce'
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
   data: '0x1bc6dec8000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
   says: 0 ETH is locked for loans
@@ -194,7 +187,6 @@ checks:
   says: withdrawAsset pays the asset to the caller (the borrower) through the send routine at 0xe97
   for:
   - what
-  - whose
 - id: eth-route
   bytecode: '0xc46507ce7b32e4243ae39644f4b2fe42e6d9c46f'
   has: 5b6001600160a01b03831673eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1415610ecb57610ec6828261141256
@@ -208,30 +200,70 @@ checks:
   for:
   - action
   - what
+- id: clone
+  bytecode: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
+  has: 363d3d373d3d3d363d73c46507ce7b32e4243ae39644f4b2fe42e6d9c46f5af4
+  says: the address is a minimal proxy fixed to 0xc46507ce, with no upgrade
+  for:
+  - evidence-2
+  - upgradeable
+- id: usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
+  is: 136666368
+  says: this address holds 136.666368 USDC
+  for:
+  - what
+  - whose
+- id: locked-usdc
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
+  data: '0x1bc6dec8000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 0 USDC is locked for loans
+  for:
+  - what
+- id: withdraw-usdc
+  call: '0x929ff82144c65c17d2feb389efbff65d3a36f8ca'
+  data: '0x38e4f064000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000008255d00'
+  from: '0x09ca3520fe3f26edaacd95284ec4ba506b7a905f'
+  is: '0x'
+  says: the borrower withdraws the whole USDC balance by a direct call with no signature
+  for:
+  - what
+  - action
+  - whose
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Clone with no upgrade; only SmartCredit's creators register a loan, on the borrower's signature, so the borrower can't vouch in that transaction; it withdraws unlocked funds itself: liveness"
+  claims: "3335cd63c36702ac13b26e0b8a8546b8b1e82989c88c25461479951a2fbd4e0e"
 related:
 - contract-705f3d69-fixed-signer
 ---
 
 ## What happens
 
-It holds 0.294538 ETH, 0 of it locked for loans. Only a SmartCredit creator registers loans, each needing a signature that recovers to the stored borrower, who cannot send it to vouch. With real code at the borrower, new loans fail; it still withdraws unlocked ETH itself.
+It holds 136.67 USDC, none of it locked for loans. Only a SmartCredit creator registers loans, each needing a signature that recovers to the stored borrower, who cannot send it to vouch. With real code at the borrower, new loans fail; it still withdraws unlocked funds itself.
 
 ## Evidence
 
 - [Bytecode](https://etherscan.io/address/0xc46507ce7b32e4243ae39644f4b2fe42e6d9c46f#code): loan registration accepts only the SmartCredit contract and requires the recovered signer to equal the borrower.
-- [This loan contract](https://etherscan.io/address/0x71329148691c38d1421aadd7c481411ac67c4cce) is a clone of that code; its borrower [0xb8a0...b446](https://etherscan.io/address/0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446) has no code.
+- [This loan contract](https://etherscan.io/address/0x929ff82144c65c17d2feb389efbff65d3a36f8ca) is a clone of that code; its borrower [0x09ca...905f](https://etherscan.io/address/0x09ca3520fe3f26edaacd95284ec4ba506b7a905f) has no code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified EIP-1167 clone of 0xc46507ce...c46f, the code of the card contract-705f3d69-fixed-signer. 0x6e764a3c requires caller == the constant SmartCredit contract 0x31ba...2c28, recovers an EIP-712 LoanRequest with OpenZeppelin ECDSA (all gas) and requires the borrower in slot 0, written only by the spent initializer 0x2391b6a6; the clone is not upgradeable. The SmartCredit batch that calls it needs CREATOR_ROLE. At the block the borrower is 0xb8a0c6c9b69824fb50c08be13f8ba3da06d6b446 (no code, nonce 28), the balance 294538000000000000 wei and 0 wei locked. A creator sends the borrower's signed loan, so the borrower cannot vouch in that transaction: unfixed third-party.
+Unverified EIP-1167 clone of 0xc46507ce...c46f, the code of the card contract-705f3d69-fixed-signer. 0x6e764a3c requires caller == the constant SmartCredit contract 0x31ba...2c28, recovers an EIP-712 LoanRequest with OpenZeppelin ECDSA (all gas) and requires the borrower in slot 0, written only by the spent initializer 0x2391b6a6; the clone is not upgradeable. The SmartCredit batch that calls it needs CREATOR_ROLE. At the block the borrower is 0x09ca3520fe3f26edaacd95284ec4ba506b7a905f (no code, nonce 226), the balance 0 wei and 0 wei locked. A creator sends the borrower's signed loan, so the borrower cannot vouch in that transaction: unfixed third-party.
 
 ### Checks
 
@@ -239,12 +271,13 @@ Unverified EIP-1167 clone of 0xc46507ce...c46f, the code of the card contract-70
 - EIP-1167 clone of 0xc46507ce7b32e4243ae39644f4b2fe42e6d9c46f (fixed in the code)
 - the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0x71329148691c38d1421aadd7c481411ac67c4cce: not verified
+- Sourcify and Routescan for 0x929ff82144c65c17d2feb389efbff65d3a36f8ca: not verified
 - Sourcify and Routescan for 0xc46507ce7b32e4243ae39644f4b2fe42e6d9c46f: not verified
-- value at block 26,690,000: 0.29 ETH + 0 priced tokens = $447
+- value at block 26,690,000: 0.00 ETH + 1 priced token = $137
 - Not read: whether this borrower still takes loans.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-705f3d69-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): the borrower's address and account state corrected; the USDC it holds added.

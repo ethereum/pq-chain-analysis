@@ -2,7 +2,7 @@
 id: amlokprojectwallet-1a667f41-fixed-signer
 format: 2
 title: Project owner's USDC locks if the platform signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The owner submits a platform signature and loses; the key is fixed and only the platform's account can vouch.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xd74f26ec25d5ccda30b808beba2b22c6dcf05a2f"
 value:
   usd: 148
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -104,6 +104,7 @@ checks:
   is: '0xd74f26ec25d5ccda30b808beba2b22c6dcf05a2f'
   says: the owner who calls withdrawal
   for:
+  - whose
   - action
   - what
 - id: unlocked
@@ -121,13 +122,20 @@ checks:
   is: 147780000
   says: the wallet holds 147.78 USDC
   for:
+  - whose
   - what
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Clone with no upgrade; the owner sends withdrawal and is paid the USDC, only on the platform key's signature; the key is set once in initialize; whose is users: the owner's own USDC"
+  claims: "83125debd103af7b188dfd4cb6bc3edfba521562a8b4565f8621eebb03379295"
 related:
 - amlokprojectwallet-f4565a4e-fixed-signer
 ---
@@ -160,3 +168,4 @@ Same code as the card amlokprojectwallet-f4565a4e-fixed-signer; its reading of t
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of amlokprojectwallet-f4565a4e-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): whose filled.

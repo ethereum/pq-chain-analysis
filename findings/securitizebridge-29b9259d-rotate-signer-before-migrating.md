@@ -1,8 +1,8 @@
 ---
-id: securitizebridge-43b93ed4-rotate-signer-before-migrating
+id: securitizebridge-29b9259d-rotate-signer-before-migrating
 format: 2
-title: Securitize bridge stops issuing ACRED if seven Wormhole guardians take real code
-status: candidate
+title: Securitize bridge stops issuing HLSCOPE if 7 Wormhole guardians take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
 category: migration-notice
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-23
 block: 26690000
 contract:
-  address: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  address: "0x29b9259dac7cf11094311cca6d068c9f7a6c625a"
   name: "SecuritizeBridge"
   project: securitize
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x43b93ed4c13fdb342d17ccbca67f1cc765947845#code
+  code_url: https://etherscan.io/address/0x29b9259dac7cf11094311cca6d068c9f7a6c625a#code
   proxy_of: "0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e"
   copies: 1
   family:
@@ -36,7 +36,7 @@ action: Plan an upgrade to another verifier, or have the guardians rotate, befor
 evidence_level: source
 checks:
 - id: core
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0x29b9259dac7cf11094311cca6d068c9f7a6c625a'
   fn: wormholeCore()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the bridge verifies with Wormhole's core bridge
@@ -62,17 +62,17 @@ checks:
   - what
   - evidence-1
 - id: token
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0x29b9259dac7cf11094311cca6d068c9f7a6c625a'
   fn: dsToken()(address)
-  is: '0x17418038ecf73ba4026c4f428547bf099706f27b'
-  says: the bridge mints ACRED
+  is: '0xda2ffa104356688e74d9340519b8c17f00d7752e'
+  says: the bridge mints HLSCOPE
   for:
   - what
 - id: symbol
-  call: '0x17418038ecf73ba4026c4f428547bf099706f27b'
+  call: '0xda2ffa104356688e74d9340519b8c17f00d7752e'
   fn: symbol()(string)
-  is: ACRED
-  says: the token the bridge issues is ACRED
+  is: HLSCOPE
+  says: the token the bridge issues is HLSCOPE
   for:
   - what
 - id: core-set
@@ -100,7 +100,7 @@ checks:
   for:
   - notes
 - id: owner
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0x29b9259dac7cf11094311cca6d068c9f7a6c625a'
   fn: owner()(address)
   is: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
   says: the bridge's owner, who can upgrade, pause and set peers, is 0x59c1eace
@@ -173,19 +173,43 @@ checks:
   for:
   - what
   - justification
+- id: upgrade-owner
+  call: '0x29b9259dac7cf11094311cca6d068c9f7a6c625a'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
+  is: '0x'
+  says: upgradeToAndCall passes when the bridge's owner sends it
+  for:
+  - upgradeable
+  - evidence-2
+  - action
+- id: upgrade-other
+  call: '0x29b9259dac7cf11094311cca6d068c9f7a6c625a'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x118cdaa7'
+  says: upgradeToAndCall reverts with OwnableUnauthorizedAccount for anyone else
+  for:
+  - upgradeable
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bridge issues tokens only on 13 of 19 guardians' ECDSA signatures, which relayers send; seven guardians with code stop it; only the owner's upgrade, run here, replaces the verifier"
+  claims: "65e8721be0e5594cddc9921deaafac25f02bd1161156b56e96ce787842b9b558"
 related:
 - securitizebridge-e9d419d6-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-Securitize's bridge issues ACRED on Ethereum for a transfer from another chain once the Wormhole core verifies 13 of 19 guardians' ECDSA signatures; relayers submit them. Its verifier is set only at initialization, so after seven guardians take real code only an owner upgrade lets transfers arrive.
+Securitize's bridge issues HLSCOPE on Ethereum for a transfer from another chain once the Wormhole core verifies 13 of 19 guardians' signatures; relayers submit them. Its verifier is set only at initialization, so after seven guardians take real code only an owner upgrade lets transfers arrive.
 
 ## Evidence
 
@@ -196,23 +220,20 @@ Securitize's bridge issues ACRED on Ethereum for a transfer from another chain o
 
 ### Mechanism
 
-Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: token 0x17418038ecf73ba4026c4f428547bf099706f27b; symbol ACRED; owner 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee.
+Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: token 0xda2ffa104356688e74d9340519b8c17f00d7752e; symbol HLSCOPE; owner 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee.
 
 ### Checks
 
 - eth_getCode at block 26,690,000: 170 bytes
 - EIP-1967 implementation slot at block 26,690,000: 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,690,000: 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee
-- Sourcify for 0x43b93ed4c13fdb342d17ccbca67f1cc765947845: verified, name ERC1967Proxy
+- Sourcify for 0x29b9259dac7cf11094311cca6d068c9f7a6c625a: verified, name ERC1967Proxy
 - Sourcify for 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e: verified, name SecuritizeBridge
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- Copy differs: symbol reads ACRED here where the card reads BUIDL; the text above uses the copy's value.
+- Copy differs: symbol reads HLSCOPE here where the card reads BUIDL; the text above uses the copy's value.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
-
-### Questions
-
-- Is the implementation 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
 - 2026-12-24: a copy of the code of securitizebridge-e9d419d6-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): the upgrade run from the owner and from another account, which answers the open question.
