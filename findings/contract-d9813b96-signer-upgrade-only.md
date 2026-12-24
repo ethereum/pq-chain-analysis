@@ -2,12 +2,12 @@
 id: contract-d9813b96-signer-upgrade-only
 format: 2
 title: Sub-account's tokens lock if its owner's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; only an upgrade the owner signs first can replace that
   key.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study:
 as_of: 2026-12-23
 block: 26690000
@@ -19,8 +19,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xd9813b96cf988163ec7672f8e6fd10ae2b1da5ff#code
   proxy_of: '0x5c115e6d266d8fea57aabad5d945f395eca38f0d'
-  copies: 1
-  family:
+  copies: 9
+  family: '0x28ec4ba44d90982e77bed43496d9cb4dc9b537cb3bac1d5dab58a5f9a281337d'
   upgradeable: 'yes'
   admin: '0x84c6d901d52d347536c8862376f4e17156e366b8'
 value:
@@ -164,6 +164,28 @@ checks:
   says: without the owner's key the same delegation fails on its signature, so the refusal above comes after that check
   for:
   - notes
+- id: adapter-approved
+  call: '0xd9813b96cf988163ec7672f8e6fd10ae2b1da5ff'
+  fn: isApprovedAdapter(address)(bool)
+  args:
+  - '0xb680c8195d60d4e271aa6e75821c413f8172a07c'
+  is: true
+  says: the account approves an adapter that has a transferToken function
+  for:
+  - notes
+- id: adapter-refused
+  call: '0xa7dcf2b1af64501ae73d1ff8aed3ef1f44b0b585'
+  data: '0xcef6d2090000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000da666c2e1fef1e295ba5a316765d270870b27ce2000000000000000000000000d9813b96cf988163ec7672f8e6fd10ae2b1da5ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041ec4e8e7792513fc14b02e6d2d4b530aab7ed6cbdbae7afc1974f7efeacb3d3b616556c70929c04931e1f5a65d7a1c9cd28ea5f819943fe0495ca9365780369501b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000098b680c8195d60d4e271aa6e75821c413f8172a07c0000000000000000000000000000000000000000000000000000000000000000f5537ede000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000da666c2e1fef1e295ba5a316765d270870b27ce2000000000000000000000000000000000000000000000000002018aabb33701f0000000000000000'
+  from: '0xda666c2e1fef1e295ba5a316765d270870b27ce2'
+  override:
+    '0xd9813b96cf988163ec7672f8e6fd10ae2b1da5ff':
+      stateDiff:
+        '0xb0b8a06b820555739ed33aeee27dfc52ffade256197feb9cab5decaa732def00': '0x000000000000000000000000da666c2e1fef1e295ba5a316765d270870b27ce2'
+  reverts_with: '0xf6269b1b'
+  says: the same delegation cannot move the WETH through that approved adapter either
+  for:
+  - justification
+  - notes
 - id: weth
   call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   fn: balanceOf(address)(uint256)
@@ -203,7 +225,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner stored, no direct call: execute and upgrade refuse the owner; v0.9 refuses a caller with code; a signed delegation reaches no adapter (0xf6269b1b), transferToken included."
+  claims: "8418a32651e174670a51420608313fbe95fbfdf84d2f7f461924fbb4588717b0"
 related: []
 ---
 
@@ -232,14 +260,12 @@ An ERC-1967 proxy of unverified 0x5c115e6d266d8fea57aabad5d945f395eca38f0d, whic
 - value at block 26,690,000: 0.00 ETH + 3 priced tokens = $26
 - Ruled out: an ERC-1271 path for the owner: the check no-1271.
 - Its USDC is dust; USDC's permit asks an account by ERC-1271, so the owner could move that. WETH and WBTC have no permit.
-- Eight more accounts on v0.9 run this code, each with its own owner and no ETH; their tokens were not read: 0x239e6842, 0x94d7d351, 0x2210a47d, 0x3eb172c7, 0x70c43b78, 0x435366f5, 0x4f13bb8f and 0xd2e777c1.
-
-### Questions
-
-- Which team runs this contract? The name suggests a fork of MetaMask's delegation framework, but nothing on chain names the operator.
-- Does one of the unnamed functions replace the owner? No transferOwnership, setOwner or changeOwner selector exists, and 14 selectors have no known name.
-- Could an approved adapter move the tokens for the owner by delegation? None was looked for.
+- Copies: of 32 accounts XATU lists with this proxy code, 9 point at 0x5c115e6d at the block, this one and 0x239e6842, 0x94d7d351, 0x2210a47d, 0x3eb172c7, 0x70c43b78, 0x435366f5, 0x4f13bb8f and 0xd2e777c1. Their tokens were not read.
+- Ruled out: a function that replaces the owner on a direct call. Of the 14 selectors with no known name, sent by the owner with zeroed arguments, nine revert with 0x582a9f1f, one with InvalidInitialization, and five answer a word and pass under STATICCALL, so they write nothing.
+- Ruled out: an adapter that moves the tokens by delegation. Five adapters are approved at the block (0x668b3407, 0xb680c819, 0x216e2e87, 0xbdf30db2, 0xe208e41e); a delegation the owner signs reaches none of them: each call, transferToken and unwrap included, is refused with 0xf6269b1b.
+- The team stays not established: nothing on chain names the operator, and the finding does not rest on it.
 
 ### History
 
 - 2026-12-24: found in the list of accounts on EntryPoint v0.9 (#5022).
+- 2026-12-24: confirmed (#5054). Pattern PQ-19 to PQ-17: the owner has no direct call, and only an upgrade it signs replaces the key. Copies 1 to 9. The three questions closed by the checks above.
