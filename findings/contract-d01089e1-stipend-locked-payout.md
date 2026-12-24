@@ -2,7 +2,7 @@
 id: contract-d01089e1-stipend-locked-payout
 format: 2
 title: 'Escrow pays sellers and refunds buyers only by its operator''s transfers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator releases or refunds a deal, by transfer; a coded payee blocks it and can''t claim the ETH.'
 category: migration-notice
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-coded: the owner's refund reverts with code at the buyer; the deposit tx and storage reads back the open 0.415 ETH order"
+  claims: "34fb125b62df92099cae97fa4ffccb2679c2666ac2041933c838aa50523351f0"
 related: []
 ---
 
@@ -148,3 +154,4 @@ At the block: balance 0.455 ETH, the owner's cut 500 basis points. Order 0x2c1a,
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.

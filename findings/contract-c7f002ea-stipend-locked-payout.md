@@ -2,7 +2,7 @@
 id: contract-c7f002ea-stipend-locked-payout
 format: 2
 title: 'One round winner''s code stops a last-buyer game for everyone'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next call pays the last round''s winner by transfer; a coded winner makes it revert, and no new round starts.'
 category: migration-notice
@@ -93,7 +93,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-coded: the closing call reverts when the winner's code refuses 2,300 gas, so the round cannot close; e2179b8e is the owner's whole-balance withdrawal"
+  claims: "c023c019decf20deb73eb03021d8f9e27832e84936cd38818c1d362c0c8abb8a"
 related: []
 ---
 
@@ -125,3 +131,4 @@ At the block: balance 0.2347 ETH, of which the pot is 0.0300 ETH. The last purch
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.

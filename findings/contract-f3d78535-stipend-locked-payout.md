@@ -2,7 +2,7 @@
 id: contract-f3d78535-stipend-locked-payout
 format: 2
 title: 'A 2017 queue pays participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-coded: a later entry skips the coded head and succeeds; collectFees pays the owner only the fee tally, so a skipped payout stays"
+  claims: "9033a5b72d03766384a30108c07ed7c9fbe37d8db7dde66d2615f102b81dfcd9"
 related: []
 ---
 
@@ -151,3 +157,4 @@ Dormant since March 2017; entry is open to anyone.
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: its queue is still open.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.
