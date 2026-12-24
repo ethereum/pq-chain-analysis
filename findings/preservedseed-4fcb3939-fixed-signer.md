@@ -79,7 +79,7 @@ checks:
   file: 'PreservedSeed.sol'
   line: 150
   has: 'if(mintKey.wallet != msg.sender) {'
-  says: 'the caller must be the one the signed data names'
+  says: 'anyone can send the signed mint: this line only counts a sender who is not the named wallet, which gets the token'
   for:
   - what
   - justification
@@ -93,11 +93,11 @@ sources:
   rating: LOW
 reviews:
 - who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-23
+  date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "8f3f011ead79f70006d58847907a310fbcafeea3997565c8d502b88923a35ea2"
+  claims: "75aebab2013bb7fbd71a38655f3f8c9126cd59774d886f0043f87b14e1955f3e"
 related: []
 ---
 

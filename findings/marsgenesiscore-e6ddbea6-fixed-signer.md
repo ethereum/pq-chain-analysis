@@ -65,8 +65,8 @@ checks:
   - what
 - id: written
   source: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
-  file: Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisAuctionBase.sol
-  line: 46
+  file: '/Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol'
+  line: 71
   has: _deployerAddress = msg.sender;
   says: the signer is written here, at deployment
   for:
@@ -102,11 +102,11 @@ sources:
   rating: LOW
 reviews:
 - who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-23
+  date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "e1b6ed691d268db9d97a990067343afae9cbde6ec107619ff2656eed54b565c7"
+  claims: "f00ab74a9c55f1184d481b398293e813dd53a2c7dd4a4b13da0550fd615fbc19"
 related: []
 ---
 
@@ -124,7 +124,7 @@ MarsGenesisCore accepts a call to mintLand only with an ECDSA signature of a sig
 
 ### Mechanism
 
-mintLand (Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol, line 91) recovers a signer on line 101 and tests it on line 102 against a signer fixed at deployment. Neither isValidSignature selector is in the code, so that account is never asked. _deployerAddress is written on line 46 of Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisAuctionBase.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Minters lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party.
+mintLand (Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol, line 91) recovers a signer on line 101 and tests it on line 102 against a signer fixed at deployment. Neither isValidSignature selector is in the code, so that account is never asked. _deployerAddress is written on line 71 of Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Minters lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party.
 
 ### Checks
 

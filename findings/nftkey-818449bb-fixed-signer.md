@@ -4,7 +4,7 @@ format: 2
 title: NFTKey's minter keys cannot be replaced and must stay free of real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
+justification: 'If a minter''s account takes real code, the vouchers it signed are refused; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -277,11 +277,11 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: mint recovers ECDSA directly against five constructor-set minters with no setter and no ERC-1271 path; all five minters have no code at the block."
   claims: "ee6eb5852acb0f91d5f540a835a1345808a6c283b61e2e94dc2530d88b4296e2"
 - who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-23
+  date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "4461b974d1163616973ed430994cb080798eb915f10a390b26cf38d719b0db93"
+  note: "tools/verify_card.py, another model, from --prepare: buyers send a voucher and lose the ones a minter with real code signed; no function replaces a minter, the other four still pass"
+  claims: "a91b01e1e61521184d9586b781538518302f0c90413ea9ba36a135cec9a34850"
 related: []
 ---
 
