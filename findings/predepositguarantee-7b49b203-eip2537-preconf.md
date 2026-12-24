@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x7b49b203a100e326b84886dcc0e2c426f9b8cbbd#code
   proxy_of: "0x85cbc70d06cfd02d176c7e8474636cf9fca414ea"
-  copies: 1
-  family:
+  copies: 2
+  family: '0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8'
   upgradeable: "yes"
   admin: "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
 value:
@@ -99,7 +99,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "cf6db9fd54dc8d5424fccd6ef60a8dda3e3686c0d4e4a0d13ebdba4215cb2065"
-related: []
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: family is the hash of the implementation code 0x85cbc70d; the list's two proxies run it; the census's other three accounts are the implementations, not addresses in use."
+  claims: "9765d2ff70f80e58d5d6994e6c1a1f2d180ee9133588d4046503cf0c65fb3041"
+related:
+- predepositguarantee-7b49b203-bls-deposit-signature
 ---
 
 ## What happens

@@ -13,7 +13,9 @@ A study is a folder, `studies/<id>/`, with a `README.md` and, if it produced sma
 2. Fill the header and the six sections. A study can be added as `planned` before any work is done, so that others
    see it is under way.
 3. Keep the code somewhere else: a repository or a gist you own. Link it in `code` with a full commit hash or gist
-   revision, so the link always shows the code that was run. This repository holds no study code.
+   revision, so the link always shows the code that was run. When you have no place of your own for it, put it in
+   `studies/<id>/code` instead, and link it in `code` at the commit that adds it (the owner, 2026-12-23, for
+   `uncovered-stakeholders`); that pull request merges with a merge commit, never a squash, so the commit stays.
 4. What the study found enters the queue, never `findings/` directly: one `triage/` entry per contract and issue,
    scaffolded with `tools/new_finding.py --study <id>` once the study's folder is on `main`
    (see [`AGENTS.md`](../AGENTS.md), "Filing one contract"), then checked and moved into `findings/` like any

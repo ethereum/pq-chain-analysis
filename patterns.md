@@ -369,7 +369,8 @@ right, and nobody can act for it unless an administrator can. Acting before migr
 changes only by an upgrade or an administrator.
 
 Under the amended text the user's account can vouch for its own signature from its code, in the transaction that
-exits, so the way out stays open once its wallet does that. Not covered: an exit that someone else must submit and
+exits, so the way out stays open once its wallet does that. When someone else sends the transaction, the owner's sender
+rule decides (`AGENTS.md`, "The amended text"). Not covered: an exit that someone else must submit and
 that fails for good when they do not call the user's wallet first, one that also needs another party's signature that
 party will not vouch for, or funds that arrive only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity").
 
@@ -403,7 +404,9 @@ The owner's rulings of 2026-12-19 (#3442, #3437) apply this to services that sig
 
 - Users who submit the key's signatures (a voucher, a claim, a bridge message) cannot make that key vouch. When the
   key is fixed in the code, replaceable only by an upgrade, or replaced only by signatures of the keys it replaces,
-  the card says `unfixed: third-party`, and names the upgrade path when there is one.
+  the card says `unfixed: third-party`, and names the upgrade path when there is one. That holds for a refused mint,
+  claim or purchase too, even when nothing but the refused act is at stake: what is lost sets `impact`, not the
+  coverage (the owner, 2026-12-23).
 - When only the signers or their operator can send the transaction that pays (the card shows that caller gate), or
   the money is the operator's own, the signers vouch in their own transaction: covered.
 - A payout by a 2,300-gas transfer to a recipient the signers name in what they sign does not lock: they can name an
@@ -444,7 +447,8 @@ direct call. Under EIP-8151 a user whose account has real code loses the signed 
 is locked; gasless and relayed flows stop for that user.
 
 Under the amended text the signed path works again for an account whose wallet vouches in the transaction that uses
-the signature, and the direct call was never lost. Not covered: funds behind either path that leave only by a
+the signature, and the direct call was never lost. When someone else sends the signed call, the owner's sender rule
+decides (`AGENTS.md`, "The amended text"). Not covered: funds behind either path that leave only by a
 2,300-gas transfer that locks them (`AGENTS.md`, "Severity"; `unfixed: no-signature`).
 
 **Detection:** a function whose recovered address must equal a named user, next to a direct function for the same
@@ -463,7 +467,9 @@ holds is locked. The account avoids it by keeping the delegation, or by moving t
 `impact` is what the holder loses by migrating unprepared: `funds-locked` when the account holds value, even where
 EIP-3607 alone would already stop its transactions (the owner, 2026-12-07). The vouch of the amended text does not
 help: only the account's own code can write it, and this logic, as deployed, never does. Logic that vouches is other
-logic, which is what the card already tells the holder to move to.
+logic, which is what the card already tells the holder to move to. One card per delegate address: its `copies` are the
+accounts that delegate to exactly that address, never those that delegate to another address with the same code (the
+owner, 2026-12-23).
 
 **Detection:** the recovered address is compared with the address the code runs at, and no stored key or ERC-1271
 path stands beside it. Confirmed by replaying a real transaction with the delegate's code placed at the account.
@@ -479,8 +485,9 @@ path stands beside it. Confirmed by replaying a real transaction with the delega
 Registering, joining or placing an order requires an ECDSA signature of the entrant, and no direct call does the same.
 Under EIP-8151 an account with real code can no longer enter. Nothing it already holds is affected.
 
-Under the amended text an account whose wallet vouches for its signature in the same transaction can enter again. Not
-covered: funds it already has there that leave only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity";
+Under the amended text an account whose wallet vouches for its signature in the same transaction can enter again. When
+someone else sends the signed call, the owner's sender rule decides (`AGENTS.md`, "The amended text"). Not covered:
+funds it already has there that leave only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity";
 `unfixed: no-signature`).
 
 **Detection:** a function whose recovered address becomes the participant, with no function that registers the caller.
@@ -594,12 +601,12 @@ field index for the withdrawal credentials (1) or the withdrawable epoch (7), `s
 A contract keeps a user's own funds or rights (winnings, dividends, a deposit, a vault) and pays them out only to a
 caller that has no code: it checks `extcodesize(msg.sender) == 0`, `msg.sender.code.length == 0` or OpenZeppelin's
 `isContract`. No signature is involved, so the scheme the account signs with does not matter: the check reads the
-caller's code. An account that moves to post-quantum authorisation gets code. Adoption under EIP-8298 writes regular
-code that the account cannot remove, and an EIP-7702 delegation already reads as 23 bytes of code. From then on the
-check refuses the account for good, and what the contract keeps for it is out of reach unless an administrator can
-pay it out. The holder avoids it by withdrawing before migrating; a holder that only delegated with EIP-7702 can still
-clear the delegation with its key and withdraw. A card's `impact` is `funds-locked` when the contract keeps value for
-the account.
+caller's code. An account that moves to post-quantum authorisation gets code. An EIP-7702 delegation already reads as
+23 bytes of code, and one that EIP-7851 (`SETSELFDELEGATE`) closes to the account's ECDSA key can no longer be cleared
+with that key. From then on the check refuses the account for good, and what the contract keeps for it is out of reach
+unless an administrator can pay it out. The holder avoids it by withdrawing before migrating; a holder that only
+delegated with EIP-7702 can still clear the delegation with its key and withdraw. A card's `impact` is `funds-locked`
+when the contract keeps value for the account.
 
 What tells it apart: PQ-16 and PQ-21 rest on the account's own ECDSA signature, which stops counting only under
 EIP-8151; here the gate is the code itself, with or without EIP-8151, and a post-quantum signature does not open it.
@@ -617,7 +624,7 @@ an address without code, which does not.
 
 **Category:** quantum-exposure
 
-**In words:** Trusts a proof that another chain's validators signed something; a quantum computer could forge their signatures, and an honest proof of the forgery would pass.
+**In words:** Trusts a proof that signatures were checked inside it (a chain's validators or a rollup's users); a quantum computer could forge them, and the proof would pass.
 
 **Trigger:** committee-keys
 
@@ -758,12 +765,11 @@ with `ecrecover` used as curve arithmetic (hash 0, `r` the generator's x coordin
 modulo the group order) and comparing it with a committed address. The scalar is the private key of the address that
 `ecrecover` has to return. Under EIP-8151 `ecrecover` returns nothing for an address with rejected code, and whoever
 holds a key can give its address such code: an ECDSA-disabled delegation under EIP-7851 (one EIP-7702 authorization
-and one call), or code under EIP-8298's `SETCODEFROM`. So anyone who learns the secret before the reveal is included
-(the counterparty, a relayer it was handed to, a block builder, anyone reading the public mempool, or anyone once a
-first attempt failed on chain) can put such a transaction first: the reveal fails, and keeps failing, while the
-secret is public anyway. What the reveal was to settle then settles against the party that revealed: in an atomic
-swap the counterparty keeps its own funds and takes the other side with the secret; an agent that published on time
-is treated as having failed.
+and one call). So anyone who learns the secret before the reveal is included (the counterparty, a relayer it was
+handed to, a block builder, anyone reading the public mempool, or anyone once a first attempt failed on chain) can put
+such a transaction first: the reveal fails, and keeps failing, while the secret is public anyway. What the reveal was
+to settle then settles against the party that revealed: in an atomic swap the counterparty keeps its own funds and
+takes the other side with the secret; an agent that published on time is treated as having failed.
 
 What tells it apart: under PQ-15 the party that voids the check is the one that signed; here it is whoever saw the
 secret, and nobody signed anything. Under PQ-22 and PQ-23 an answer is kept or simulated and relied on elsewhere;
@@ -886,14 +892,15 @@ someone else sends, or receive code that cannot take the stipend warm.
 A push that already fails with nobody migrating is not this pattern: an oracle or keeper that no longer sends it, or a
 recipient whose code already refuses it (rule 1 of "Choosing between patterns").
 
-The holder loses the ETH once its account takes real code (EIP-8298 code in place, or a smart account with code),
-unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702 delegation is code too:
-resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose receive writes storage or
-forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at block 26,660,000 found 49
-take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart Wallet, AmbireAccount proxy,
-EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies, EIP7702AccountLogicV2 and
-CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2 (0x8a67b502) and 0xb57dda84
-(0x3ae1f70c) need about 6.9-7.2k gas warm ([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
+The holder loses the ETH once its account takes real code (a delegation that EIP-7851 closes to its ECDSA key, or a
+smart account with code), unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702
+delegation is code too: resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose
+receive writes storage or forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at
+block 26,660,000 found 49 take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart
+Wallet, AmbireAccount proxy, EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies,
+EIP7702AccountLogicV2 and CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2
+(0x8a67b502) and 0xb57dda84 (0x3ae1f70c) need about 6.9-7.2k gas warm
+([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
 
 What tells it apart: PQ-26 gates on the caller's code size (`extcodesize(msg.sender) == 0`) and refuses a coded
 account outright; here no code-size check is involved, a coded account passes the caller check, and the 2,300-gas
@@ -907,3 +914,60 @@ the only way a balance leaves, in code that holds ETH, where the function can be
 recipient (a keeper, an operator, a round's end) or the recipient's receive code cannot take the stipend even warm;
 confirmed by a call from a third party (or a call with code at the recipient) that fails where the recipient without
 code succeeds.
+
+## PQ-41: An operator's fee transfer that every user withdrawal must pass
+
+**Category:** migration-notice
+
+**In words:** Sends the operator's fee by a 2,300-gas transfer inside each user's withdrawal; once the operator's account has code that refuses it, users cannot withdraw.
+
+A user sells, burns or withdraws in its own transaction, and the same call sends a fee to the operator's wallet with
+`transfer` (or with a `send` whose failure reverts), which forwards the 2,300-gas stipend. If the operator moves that
+wallet to real code whose receive does not fit the stipend, the transfer fails, and with it every user's withdrawal.
+The users did nothing, and their own accounts can be plain. The operator's account is cold in a user's transaction, so
+a proxy wallet that reads its implementation from storage is enough (PQ-40 gives the measured receive costs). A user
+who warms that wallet with an access list gets through when its receive then fits; code that refuses the transfer even
+warm shuts everyone out.
+
+The operator acts first: it names another wallet where the contract has a setter, or keeps the wallet plain, or moves
+it only to code whose receive fits the stipend cold. Where no setter exists, only the operator's own account can undo
+the block. The card names the wallet, the setter and who can call it, or says there is none.
+
+What tells it apart: under PQ-40 the payee loses its own ETH when its own account takes code; here the payee of a
+small fee takes code and other people's ETH is stuck. Under PQ-14 the call fails for everyone the day the change
+activates; here it fails only once the operator migrates. No signature is checked on the path, unlike PQ-16, PQ-17,
+PQ-19 and PQ-21. Not this pattern: a fee sent with an unchecked `send` or `call` (the withdrawal goes through without
+it), a fee the operator collects in a call of its own, a wallet that is already a contract, and a withdrawal with
+another path that pays no fee.
+
+**Detection:** a `transfer`, or a `send` inside `require`, to a stored or fixed operator address, on the only path by
+which users take ETH out. Confirmed by a real user withdrawal replayed on the state before it: it succeeds, and it
+reverts with code at the operator's address that needs more than 2,300 gas.
+
+## PQ-42: A payment to the previous holder that the next holder's call must make
+
+**Category:** migration-notice
+
+**In words:** Pays the old holder by a 2,300-gas transfer inside the next holder's call; once the old holder's account has code that refuses it, nobody can take over.
+
+A contract records who holds a position (the registrant of an NFT, the owner of a card, a captain's seat). When
+someone takes the position over, the same call pays the previous holder with `transfer`, which forwards the 2,300-gas
+stipend and reverts when it fails. If the previous holder's account has taken real code whose receive does not fit the
+stipend, the takeover reverts, and so does everyone else's: the position stays with that holder. The call usually
+brings its own payment, which returns to the caller, so no ETH is lost; what is lost is the next holder's use of the
+contract. An access list that warms the previous holder's account gets through when its receive then fits; code that
+refuses the transfer even warm blocks the position until that account changes.
+
+The holder acts first, by giving the position up before it migrates, where the contract allows it, or by moving only
+to code whose receive fits the stipend cold. The contract's team can fix it only by crediting the previous holder and
+letting it withdraw, which needs an upgrade or a new deployment.
+
+What tells it apart: under PQ-40 the payee's own ETH stays in the contract; here nothing the contract holds is locked,
+and the one shut out is a third party. When the call that fails is a payout of ETH the contract owes the previous
+holder and no other call pays it, that is PQ-40. No signature is checked on the path, unlike PQ-16, PQ-19 and PQ-21.
+Not this pattern: a payment sent with an unchecked `send` or credited to a balance, and a position whose round is over
+for good.
+
+**Detection:** a `transfer` to a stored holder, followed in the same function by an assignment of that slot to
+`msg.sender`. Confirmed by a real takeover replayed on the state before it: it succeeds, and it reverts with code at
+the previous holder's address that needs more than 2,300 gas.

@@ -142,11 +142,11 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
 | `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
-| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd` |
+| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
-| `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it may stay empty |
+| `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). When both have a part at `block`, the operator's (its cut of the open pot plus what its own accounts are owed) decides: under 1% `users`, over 99% `operator`, between `mixed`; when players' vaults claim the whole balance, only the operator's own accounts count (the owner, 2026-12-23). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it may stay empty |
 | `value.basis` | `held`, `market-cap`, `escrow` | `held`: what it holds; `market-cap`: the supply of a token whose permit is affected, an upper bound; `escrow`: what a forged message could release elsewhere |
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
 | `activity.last` | date | The last of them. Not shown |
@@ -188,7 +188,7 @@ result it must give, a line on what it shows (`says`), and the parts of the card
 | `bytecode: "0x…"` | `has` (hex), `absent` | A byte sequence in the runtime code |
 | `selector: "0x…"` | `fn`, `absent` | A function's selector in the runtime code |
 | `storage: "0x…"` | `slot`, `is` | A storage slot |
-| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
+| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `value` (the wei it sends; `from` needs that balance at the block); `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
 | `source: "0x…"` | `file`, `line` or `lines: [first, last]`, `has` | Text at those lines of the verified source |
 | `tx: "0x…"` | `to`, `ok` | A transaction and its outcome |
 | `nonce: "0x…"` | `is` or `min` | An account's transaction count |
@@ -331,7 +331,23 @@ PQ-18) by a warm signer; a holder's own signature (PQ-16, PQ-17, PQ-19, PQ-21) b
 |---|---|---|
 | `third-party` | someone else loses, or the one who acts gains from the failure: the sender leaves the signer cold, or the signer does not vouch | A fraud proof that reads a failed recovery as a fact; a contract that reads an empty answer as its unset owner |
 | `no-signature` | what locks is not a signature check | ETH that leaves only by a 2,300-gas push that someone other than the holder sends and does not lose by its failure, or only to receive code that cannot take the stipend even when warm |
-| `no-vouch` | the check runs where the signer's code cannot have run first, or where nobody can warm the signer | An EIP-8141 `VERIFY` frame (it starts with no vouch, and the public mempool's rules let nobody warm a signer other than the sender before it); a bundler's validation of a signer that is not the sender |
+| `no-vouch` | the check runs where the signer's code cannot have run first, or where nobody can warm the signer, or a user's own signature is checked in a call that only a set party who loses nothing by its failure sends | An EIP-8141 `VERIFY` frame (it starts with no vouch, and the public mempool's rules let nobody warm a signer other than the sender before it); a bundler's validation of a signer that is not the sender; an arbitrator's release on a user's signature |
+
+The owner's rulings of 2026-12-23 settle three questions on this:
+
+- **Coverage asks whether the fix reaches the transaction that checks the signature, never what is lost.** What is lost
+  sets `impact`. A mint, claim or purchase that a user sends on a project's or an operator's signature is
+  `third-party` when no direct call replaces that key, even when nothing but the refused act is at stake: the user
+  cannot make that key vouch. A key that a direct call replaces, behind a plain caller check, is covered (PQ-17).
+- **A user's own signature in a call someone else sends** is `no-vouch` only when the sender is a set party that loses
+  nothing if the check fails (an admin, an arbitrator, a relayer role). A sender who loses by it calls the user's wallet
+  first in the same transaction, so its vouch is set: covered. That is a buyer or a taker, or an operator whose side
+  earns a fee or a payment from the call, on the sending account or on another (IDEX v1's fees go to a fee account). An
+  arbitrator who chooses the outcome stays a set party, also when one outcome pays it a fee: a user cannot count on it.
+- **A holder who bundles its own ERC-4337 operation is its sender**: its wallet vouches first, so its own signature is
+  covered, on every EntryPoint that takes `handleOps` from a caller with code (v0.6, v0.7 and v0.8; v0.9 refuses one).
+  The signer of someone else's operation (a paymaster's verifier) is not its sender: that check is `no-vouch`, also
+  when the users who lose the sponsorship could not make its key vouch.
 
 The other patterns of EIP-8151 are not covered at all: the signer decides and someone else loses (PQ-15, PQ-22,
 PQ-23, PQ-35), the account's own logic, as deployed, never vouches (PQ-20), or no signature is involved (PQ-26).
@@ -352,7 +368,10 @@ holder's own withdrawal runs the holder's code first, or warms it with an access
 forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
-retired copy) is not affected there; each copy in use is its own finding. What an address holds and whether anything
+retired copy) is not affected there; each copy in use is its own finding. A removal that rests on the address not being
+in use, or on its own state (a key unset, a sale ended), says nothing of the other addresses that run the same code: it
+names the live ones (the study's family members, or `tools/copies.py`'s list) and adds one row, for the live one that
+holds the most, or says that none is live (`review/README.md`, step 5 of the loop; #4064). What an address holds and whether anything
 calls it decide neither whether it has a finding nor its rating: an address that holds nothing and that nothing
 called is filed like any other (the owner, 2026-12-07: "file everything we find").
 One exception (the owner, 2026-12-10): a row of the two notice issues (PQ-17, PQ-19) whose code has no verified

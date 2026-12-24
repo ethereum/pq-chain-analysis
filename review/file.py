@@ -137,7 +137,8 @@ def relink(c, rows: dict) -> int:
     for key, detail in c.execute("SELECT DISTINCT key, detail FROM ledger WHERE step = 'file' AND detail LIKE 'findings/%'").fetchall():
         if not build.card_file(REGISTRY, Path(detail).stem):  # a card filed and later removed or reopened (entries naming it go), or filed again under another name
             last = c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC, rowid DESC", (key,)).fetchone()
-            again = last and last[0] != detail and last[0].startswith("findings/") and build.card_file(REGISTRY, Path(last[0]).stem)
+            # a removal of a row added in review logs no card (detail NULL): its card is not replaced, so the entries go
+            again = last and last[0] and last[0] != detail and last[0].startswith("findings/") and build.card_file(REGISTRY, Path(last[0]).stem)
             new.setdefault(Path(detail).stem, [Path(last[0]).stem] if again else [])
     changed = 0
     for p in sorted((REGISTRY / "findings").glob("*.md")) + sorted((REGISTRY / "fixed").glob("*.md")) + sorted((REGISTRY / "triage").glob("*.md")):

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 491
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notFromContract (SpaceEmissio.sol:458-461) gates getMyDividends (552) and doInvest (571); the override call reverts once the investor has code; owner functions are private"
   claims: "3e993e2f70e0d32d481a46da28719ba8a69f0c5d3091eae1e4ca41d0df09acba"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: all five investors read; whose users to mixed, because one is the admin."
+  claims: "0639d5ab1dd7293e7d3da640d122764dec14e451f90e9e7feb16e425ec9b5920"
 related: []
 checks:
 - id: "name"
@@ -219,6 +225,14 @@ checks:
   for:
   - "what"
   - "justification"
+- id: admin
+  call: '0xa554dbc57d7c20250104611ba9121e904a0358c8'
+  fn: adminsAddress()(address)
+  is: '0xfb7aca19ba5e01a410f6f864fb6b9e87ceb84548'
+  says: the investor 0xfb7aca19 is the contract's admin address
+  for:
+  - whose
+  - notes
 ---
 
 
@@ -240,9 +254,11 @@ notFromContract (SpaceEmissio.sol lines 458-461) calls isNotContract (lines 162-
 ### Checks
 
 At block 26,664,000: getMyDividends called from WETH reverts with "only externally accounts"; from investor 0xfb7a... (no code, 267 transactions) it succeeds; with a state override that gives that account one byte of code it reverts with the same reason. investorInfo gives 0.01 ETH invested; investorDividendsAtNow gives 0.00716 ETH; investorsNumber gives 5; balanceETH gives 0.3138 ETH.
+- Whose: all five investors were read; they are owed 0.1635 ETH of dividends, one of them through a 7702 delegation. The investor above is the contract's admin and deployer, owed 0.0072 of the 0.3138 ETH held (2.3%), so mixed.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): source checks of the fallback, doInvest and the private owner functions and a fallback call added.
 - 2026-12-20: #3960 read at block 26,670,000 (all 5 investors): 5 investors owed 0.16359742 ETH in dividends; 1 refused today (0.00151458 ETH): 0x9ec7043efb31e7ac8d2982204042ec4904780771 (0.00151458 ETH, delegation to 0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0); 1 delegated, 0 contracts.
+- 2026-12-23: #4849: all five investors read; `whose` users to mixed, because one is the admin.

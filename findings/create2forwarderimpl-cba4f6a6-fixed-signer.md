@@ -4,8 +4,7 @@ format: 2
 title: Deposit forwarder orders fail for others if its signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The key is fixed in code; real code at its account stops other orders until that account sends and
-  vouches itself.
+justification: 'If the fixed key''s account takes real code, depositors'' orders fail; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,8 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Plan for the key's account to send and vouch for orders once it takes real code, or deploy a new forwarder
-  with another key.
+unfixed: third-party
+action: 'Deploy a new forwarder with another key before this key''s account takes real code; the guardian can withdraw what a clone still holds.'
 evidence_level: source
 checks:
 - id: clone-code
@@ -99,6 +98,8 @@ checks:
   has: function forward(RouterStateWithNonce memory order, bytes memory signature) external override {
   says: forward is external with no caller restriction
   for:
+  - justification
+  - notes
   - what
 - id: recover
   source: '0x2dc554eaf27f32040e67f807f23611af844bbc88'
@@ -346,24 +347,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks pass: forward recovers ECDSA to the immutable SIGNER, order does not bind msg.sender and names the recipient, so the signer can send it and vouch; covered"
   claims: "d9cd7098b28e621ac8e8e65b55e54d3e626cb4150c12ab7a465148915780d097"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SIGNER is immutable; forward takes any caller; the depositor loses the forwarding and cannot make the key vouch; the guardian can withdraw"
+  claims: "bf1fffd24a2db1ebb42425b63cd8c607a2444144c69cff39b2b52f316b9c68f6"
 related: []
 ---
 
 ## What happens
 
-This clone forwards deposits to a LiquidityRouter on an order signed by a key fixed in the code. Real code at the key's account makes other orders revert; an EIP-7702 delegation still works. The key's own account can send the order and vouch, so the amended EIP-8151 covers it; the path is live.
+This clone forwards deposits to a LiquidityRouter on an order signed by a key fixed in the code. Real code at the key's account makes orders revert: depositors lose the forwarding, the key does not, and they cannot make it vouch. An EIP-7702 delegation still works. The path is live.
 
 ## Evidence
 
 - [forward](https://etherscan.io/address/0x2dc554eaf27f32040e67f807f23611af844bbc88#code) recovers the order signer with ECDSA and requires the fixed SIGNER; the order names the recipient apart from the sender.
 - [This clone](https://etherscan.io/address/0xcba4f6a60bc345116af07a60edeb2eb761fecedd) delegates to that code, has forwarded one order (nextNonce 1), holds 0 ETH, and its signer account has no code and has sent no transaction.
-- [ECDSA.recover](https://etherscan.io/address/0x2dc554eaf27f32040e67f807f23611af844bbc88#code) reverts on a zero recovery; the key's own account can send forward and vouch, and no function replaces the key or upgrades the code.
+- [ECDSA.recover](https://etherscan.io/address/0x2dc554eaf27f32040e67f807f23611af844bbc88#code) reverts on a zero recovery; no function replaces the key or upgrades the code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-45-byte EIP-1167 clone (target 0x2dc554eaf27f32040e67f807f23611af844bbc88) of Create2ForwarderImpl. forward (Create2ForwarderImpl.sol 86-136) is external with no caller restriction: checks the order fields (93-98), requires SIGNER == recoverAddressOfOrder(order, signature) (99-102), order.nonce == nextNonce then nextNonce++ (103-104), and calls LIQUIDITY_ROUTER.deposit(state) (132-135). recoverAddressOfOrder (57-64) calls hashAuthenticatedOrder(order, address(this)).recover(signature); hashAuthenticatedOrder (66-68) hashes abi.encode(order.hash(), address(this)) with the eth-signed prefix; msg.sender is not in it, and RouterParams (LiquidityRouterInterface.sol 7-29) holds recipient apart. ECDSA.recover (ECDSA.sol 88-91) calls ecrecover (139) and reverts "ECDSA: invalid signature" on a zero result (26-27). Real code at SIGNER makes ecrecover return nothing and forward revert; an EIP-7702 delegation still recovers. SIGNER is immutable (30), set only in the constructor (48); the clone target is fixed; no upgrade. Because forward has no caller restriction and the recipient is signed apart from the caller, the signer's account can send it and vouch, so the amended EIP-8151 covers it (no unfixed). At the block nextNonce is 1, the clone holds 0 ETH, SIGNER and GUARDIAN have no code (nonces 0 and 58); the guardian can withdraw its funds (GuardianRescuable.sol 15-39); the path is live.
+45-byte EIP-1167 clone (target 0x2dc554eaf27f32040e67f807f23611af844bbc88) of Create2ForwarderImpl. forward (Create2ForwarderImpl.sol 86-136) is external with no caller restriction: checks the order fields (93-98), requires SIGNER == recoverAddressOfOrder(order, signature) (99-102), order.nonce == nextNonce then nextNonce++ (103-104), and calls LIQUIDITY_ROUTER.deposit(state) (132-135). recoverAddressOfOrder (57-64) calls hashAuthenticatedOrder(order, address(this)).recover(signature); hashAuthenticatedOrder (66-68) hashes abi.encode(order.hash(), address(this)) with the eth-signed prefix; msg.sender is not in it, and RouterParams (LiquidityRouterInterface.sol 7-29) holds recipient apart. ECDSA.recover (ECDSA.sol 88-91) calls ecrecover (139) and reverts "ECDSA: invalid signature" on a zero result (26-27). Real code at SIGNER makes ecrecover return nothing and forward revert; an EIP-7702 delegation still recovers. SIGNER is immutable (30), set only in the constructor (48); the clone target is fixed; no upgrade. Amended text: forward takes any caller, so the key's account could send orders itself and vouch, but the depositor whose funds wait here loses and cannot make it do so: unfixed third-party. At the block nextNonce is 1, the clone holds 0 ETH, SIGNER and GUARDIAN have no code (nonces 0 and 58); the guardian can withdraw its funds (GuardianRescuable.sol 15-39); the path is live.
 
 ### Checks
 
@@ -374,7 +381,6 @@ This clone forwards deposits to a LiquidityRouter on an order signed by a key fi
 - Ruled out: Closed or dormant: no pause; the guards are signed order fields; the signer has no code and nonce 0 (presumed live), so the path is live.
 - Ruled out: Fixed gas: ecrecover builtin gets all remaining gas; no fixed amount, no replay.
 - Ruled out: Rechecked signature: checked in the same call that releases the funds.
-- Ruled out: Unfixed: forward has no caller restriction and the order does not bind msg.sender (recipient is signed apart from the caller), so the signer's account can send it and vouch; amended EIP-8151 covers it, no unfixed (#4194 ruling).
 - Ruled out: Locked funds: the guardian can withdraw the clone's ETH or tokens to a recipient it names (GuardianRescuable.sol 15-39), a rescue path.
 - Ruled out: Other root issues: not PQ-16 (a service key, not the depositor's own), not PQ-19 (no signature-free deposit path), not PQ-12.
 
@@ -382,3 +388,4 @@ This clone forwards deposits to a LiquidityRouter on an order signed by a key fi
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

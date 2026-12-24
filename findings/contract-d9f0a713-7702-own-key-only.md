@@ -183,3 +183,4 @@ The delegate (2,303 bytes, no verified source) is an ERC-4337 account: validateU
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
 - 2026-12-20: #3776 (second reader): the relayed batch 0x9265bb9d moves value, gated by the fixed validator 0x8c80e4d1; read from its bytecode, it needs the account's own signature (CALLER) plus a stored co-signer's. The validator is instruction-identical to 0x380ff867 (contract-ab7edba8) except its domain separator; corrections: the EntryPoint is a constant, and the relayed path is named.
+- 2026-12-20: #3867: full-history public Xatu type-4 authorizations since Pectra; 41 authorities, 14 still delegating at block 26,668,129; the copies list published.

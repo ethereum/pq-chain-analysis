@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x1f772db718238d8413bad9b309950a9c5286fd71#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: "0x12d08bd609d0cef725357d5afef6d143da01e883aa4b45ae106340530e2e726a"
   upgradeable:
   admin: "0x2c4c97388c10667d904a012539ca5759dd2b6ef2"
 value:
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0xd37c5755 pays a stored participant by transfer; the owner's run pays, the same with code fails, and from another account it fails: owner-only; owner withdraw is not an obligation"
   claims: "91079b6a401481b6a7f047416be3b8cfdcdb313ff7acf3dc7664542b0fdac16d"
+- who: "skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: 0xd37c5755 is owner-only and pays a stored participant by transfer; the owner's run pays 0.008 ETH, the same with code at the participant fails, and from another account it fails; owner withdraw is not an obligation; balance and totalBalance are 1.0943 ETH. The only change is the header copies 1 -> 2 with family 0x12d08bd6 and the matching Reviewer-notes line and History entry."
+  claims: "366868416392173c379f897167b01e8cf9e9327df263c6b78d1e02be45a4e752"
 related: []
 ---
 
@@ -147,13 +153,16 @@ At the block: balance and totalBalance 1.0943 ETH. The last payout was in block 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - Source: none verified. Read from the runtime code.
 - Executed as a read-only call on the state before a real payout, with a stand-in for its sender: the push pays the account while it has no code, and the call fails once it has code that writes storage (over 2,300 gas).
 - Not established: which part of the balance is owed as commissions. The code keeps no per-user debt.
+
+- Copies (#4478): 2 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; a run from another account shows only the owner can send the paying call.
+- 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).

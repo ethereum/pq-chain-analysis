@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe53289f32c8e690b7173aa33affe9b6b0cb0012f#code
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 3
+  family: '0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc'
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
@@ -44,6 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot is open to anyone (ManyChainMultiSig.sol:193-200) and setConfig is onlyOwner, the timelock, whose admin is itself and whose proposers and bypasser need these signers"
   claims: "6cd0ee7504f3a35b9d731bd002292ba5272ea495f169319693ef5bfef24c36c6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setRoot recovers ECDSA and setConfig is onlyOwner via RBACTimelock; config checks show the sibling's 39 signers and bypasser groups 18, 20, 21 all in this 42-signer set"
+  claims: "9c816533a48907ee21a0a87b0f7bc1968e5ed50ac5876cd1ca037caf5dcac7b1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: \"this signer set's own quorum\": by getConfig every sibling or bypasser quorum includes a quorum of this 42-signer set, and no other account holds the timelock's proposer, bypasser or admin role"
+  claims: "139351b359d702d49575c4bb3cb096eace122529851356a33ee9c72715b275af"
 related: []
 unfixed: third-party
 checks:
@@ -833,7 +845,7 @@ checks:
 
 ## What happens
 
-This multisig is a proposer for CCIP's timelock. Relayers submit signer ECDSA signatures, so a signer with real code cannot vouch and the quorum can fail. The timelock can replace signers only through a batch its proposers schedule.
+This multisig is a proposer for CCIP's timelock. Relayers submit signer ECDSA signatures, so a signer with real code cannot vouch and the quorum can fail. The timelock replaces signers only on a batch from its proposers or its bypasser, which all need signers of this set.
 
 ## Evidence
 
@@ -858,3 +870,4 @@ setRoot recovers each signature with ECDSA.recover and requires the root group q
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-21: #4277: copies 3: the addresses that run this code and hold ETH or were called between blocks 26,032,000 and 26,680,000 (Xatu); 2 other addresses on this code are in use; neither is a proposer of this card's timelock, so they go to a hand reading.

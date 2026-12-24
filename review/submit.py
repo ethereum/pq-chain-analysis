@@ -34,6 +34,7 @@ import build  # noqa: E402
 import verify  # noqa: E402
 
 VERDICTS = ("finding", "not-affected", "question")
+RESTS_ON = ("code", "not-in-use", "state")  # what a removal's disproof rests on; the last two name copies_in_use (#4067)
 PART = re.compile(r"^(what|evidence-[123]|justification|action|notes|proxy_of|upgradeable|admin|name|whose)$")
 _REG: dict = {}
 
@@ -140,6 +141,13 @@ def shape(draft: dict) -> tuple[list[str], dict[str, set]]:
             problems.append("disproof must be {\"text\": why it is not affected (40+ characters), \"checks\": [ids]}")
         else:
             use("notes", dp.get("checks"), "disproof")
+            live = draft.get("copies_in_use")
+            if dp.get("rests_on") not in RESTS_ON:
+                problems.append(f"disproof.rests_on must be one of {list(RESTS_ON)}: code (no address that runs this code is affected), "
+                                "not-in-use (an implementation, an idle or retired copy), state (this address's own state)")
+            elif dp["rests_on"] != "code" and not (isinstance(live, list) and all(isinstance(a, str) and build.ADDRESS.match(a) for a in live)):
+                problems.append("a removal that rests on not-in-use or state names copies_in_use: the live addresses that run this code"
+                                " (lowercase 0x addresses), or [] when none is live (review/AUTHOR.md)")
     if draft["verdict"] == "question" and not draft.get("questions"):
         problems.append("a question verdict needs `questions`")
     if not isinstance(draft.get("questions") or [], list):
@@ -421,10 +429,14 @@ def main():
             + "\n\n# The author's checks, as run\n\n" + shown + "\n")
         note = f"{head['status']} {head.get('severity')} {head.get('pattern')} as {fid}"
     else:
+        dp = draft.get("disproof") or {}
         (out / "proposal.json").write_text(json.dumps({"verdict": draft["verdict"], "disproof": draft.get("disproof"),
+                                                       "copies_in_use": draft.get("copies_in_use"),
                                                        "questions": draft.get("questions"), "results": results}, indent=1))
         (out / "refuter_input.md").write_text(
-            f"# The author proposes: {draft['verdict']}\n\n" + ((draft.get("disproof") or {}).get("text") or "")
+            f"# The author proposes: {draft['verdict']}\n\n" + (dp.get("text") or "")
+            + (f"\n\nIt rests on: {dp['rests_on']}." if dp.get("rests_on") else "")
+            + (f" Live addresses that run this code: {', '.join(draft['copies_in_use']) or 'none'}." if isinstance(draft.get("copies_in_use"), list) else "")
             + ("\n\nQuestions:\n" + "\n".join(f"- {q}" for q in draft.get("questions") or []) if draft.get("questions") else "")
             + "\n\n# The author's checks, as run\n\n" + shown + "\n")
         note = draft["verdict"]

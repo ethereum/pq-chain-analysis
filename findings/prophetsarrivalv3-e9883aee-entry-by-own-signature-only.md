@@ -4,8 +4,7 @@ format: 2
 title: Bidders whose accounts take real code cannot buy a Great Prophet here
 status: confirmed
 severity: INFORMATIONAL
-justification: A bidder whose account takes real code cannot buy here; the owner sends the call, so the bidder cannot
-  vouch.
+justification: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -65,9 +64,10 @@ checks:
   file: contracts/ProphetsArrival.sol
   line: 163
   has: weth.safeTransferFrom(signer, BABYLON_TREASURY, _amount);
-  says: the recovered bidder pays WETH to the treasury
+  says: the recovered bidder pays WETH to the treasury, not to the owner who sends
   for:
   - evidence-1
+  - justification
   - what
 - id: mint
   source: '0x2db4b49254683efa5c38bc4cfed3ebf53e5a36d6'
@@ -77,6 +77,7 @@ checks:
   says: the Great Prophet is minted to the recovered bidder
   for:
   - evidence-1
+  - justification
   - what
 - id: zero
   source: '0x2db4b49254683efa5c38bc4cfed3ebf53e5a36d6'
@@ -236,12 +237,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintGreat is onlyOwner, recovers the bidder with ECDSA (line 156) and reverts on empty; owner Safe 2-of-5 live, event over, 8500 unminted, no ERC-1271; PQ-21 no-vouch."
   claims: "1095acfbeccc9d79ad6bb5c116cc5ae0951190a3c955ea0855a863960e8e8667"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the owner Safe sends mintGreat and earns nothing, so no-vouch stays; the bidder's WETH goes to the treasury; checks ok on node"
+  claims: "b4685a2cfb39bed1ac945412fd7e56a6ee130756a004a73609d8292dba1c16e8"
 related: []
 ---
 
 ## What happens
 
-The owner submits a signed bid to mintGreat: the recovered bidder pays WETH and gets the Great Prophet. A bidder with real code recovers to no address and the call reverts; an EIP-7702 delegation still works. The owner sends the call, so the bidder cannot vouch; its funds stay in its wallet.
+The owner submits a signed bid to mintGreat: the recovered bidder pays WETH to the treasury and gets the Great Prophet. The owner is a set party that earns nothing, so a bidder with real code cannot vouch; an EIP-7702 delegation still works. The bidder's funds stay in its wallet.
 
 ## Evidence
 
@@ -253,17 +260,17 @@ The owner submits a signed bid to mintGreat: the recovered bidder pays WETH and 
 
 ### Mechanism
 
-mintGreat (contracts/ProphetsArrival.sol lines 146-166) is onlyOwner and requires block.timestamp > eventEndsTS. It hashes Bid(_bid,_nonce) with this contract's address (line 155), recovers the signer with ECDSA.recover (line 156), requires _bid >= _amount >= getStartingPrice(_id) and the nonce bit free, then transfers _amount WETH from the signer to BABYLON_TREASURY (line 163), mints Great Prophet _id to it (line 164) and marks the nonce (line 165). batchMintGreat (lines 132-144) calls mintGreat under the same gates. ECDSA.tryRecover maps ecrecover's empty answer for an account with real code to InvalidSignature (ECDSA.sol lines 170-173); recover throws it (line 189) and _throwError reverts with 'ECDSA: invalid signature' (line 24), so a bidder whose account has real code cannot have its bid executed. The owner is the Safe 0x97fcc2ae862d03143b393e9fa73a32b563d57a6e (Safe 1.3.0, 2-of-5, 475 executed transactions), so the call is sent by the owner and the bidder cannot make its account vouch first. _authorizeUpgrade is onlyOwner (line 183), so the owner can upgrade. The proxy is the Prophets NFT's minter; Great Prophet 8001 is minted and 8500 is not.
+mintGreat (contracts/ProphetsArrival.sol lines 146-166) is onlyOwner and requires block.timestamp > eventEndsTS. It hashes Bid(_bid,_nonce) with this contract's address (line 155), recovers the signer with ECDSA.recover (line 156), requires _bid >= _amount >= getStartingPrice(_id) and the nonce bit free, then transfers _amount WETH from the signer to BABYLON_TREASURY (line 163), mints Great Prophet _id to it (line 164) and marks the nonce (line 165). batchMintGreat (lines 132-144) calls mintGreat under the same gates. ECDSA.tryRecover maps ecrecover's empty answer for an account with real code to InvalidSignature (ECDSA.sol lines 170-173); recover throws it and reverts with 'ECDSA: invalid signature' (line 24), so such a bidder cannot have its bid executed. The owner is the Safe 0x97fcc2ae...7a6e (Safe 1.3.0, 2-of-5, 475 executed transactions); mintGreat sends the bidder's WETH to BABYLON_TREASURY and mints the NFT to the bidder, paying the owner nothing (checks owner-set, pay). Under the owner's sender ruling the owner is a set party that loses nothing if the check fails, so no-vouch stays. _authorizeUpgrade is onlyOwner (line 183), so the owner can upgrade. The proxy is the Prophets NFT's minter; Great Prophet 8001 is minted and 8500 is not.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the implementation's runtime code holds neither 1626ba7e nor 20c13b0b, and the source has no isValidSignature call; a signer with real code has no second path here.
-- Ruled out: Unused implementation: the implementation 0x2db4b49254683efa5c38bc4cfed3ebf53e5a36d6 answers owner() as 0; the proxy's owner is the Safe 0x97fcc2ae862d03143b393e9fa73a32b563d57a6e, it is the NFT's minter and Great Prophet 8001 is minted, so the proxy is the address in use.
+- Ruled out: Unused implementation: the implementation 0x2db4b492...36d6 answers owner() as 0; the proxy's owner is the Safe 0x97fcc2ae...7a6e, it is the NFT's minter and Great Prophet 8001 is minted, so the proxy is the address in use.
 - Ruled out: Path closed: mintGreat is open after the event ends: eventEndsTS is 1637366400 (19 November 2021), the block is later, the owner Safe has executed 475 transactions, and Great Prophet 8500 is not minted yet.
 - Ruled out: Direct path: mintGreat and batchMintGreat are onlyOwner; mintProphet and batchMintProphet are isEventOpen (closed since November 2021) and mint regular prophets, not Great Prophets.
 - Ruled out: Rechecked later: the signature is checked in the same call that transfers the bidder's WETH and mints the NFT; nothing was acted on before the check, so this is not a rechecked signature.
-- Ruled out: Covered by the amended text: the owner sends the checking call and the bidder cannot send it; by the lead's ruling of 2026-12-21 (#4194), a signer that cannot send the checking call itself stays in findings/ with no-vouch, whatever the sender could batch first.
+- Stays no-vouch: the owner Safe sends mintGreat and earns nothing; the WETH goes to the treasury (checks owner-set, pay).
 - Ruled out: Gas: the source calls Solidity's ecrecover with no gas cap, so no fixed-gas issue; the dossier lists no replay.
 - Ruled out: Copies: the dossier lists no other address running this code.
 
@@ -271,3 +278,4 @@ mintGreat (contracts/ProphetsArrival.sol lines 146-166) is onlyOwner and require
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the owner sends and earns nothing; stays no-vouch.

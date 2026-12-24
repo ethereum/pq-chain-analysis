@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 106
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -277,6 +277,34 @@ checks:
   says: "a loop over all ids: each address has its own id, and the game has the same address for it"
   for:
   - notes
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b6003606051116100b0577f6306643400000000000000000000000000000000000000000000000000000000610100526060516101045260006102005260006102205260006102405260606102006024610100731b10beacc1fdc6c7bac5a2c8cc7198b046ed4c905afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000001b13888276b05e'
+  says: 'a loop over all 3 player ids: 2 have vaults, 0.0076 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000000869331be75da000000000000000000000000000000000000000000000000001a2833d07cd42f0000000000000000000000000000000000000000000000000000000000000000'
+  says: player 1 is 0x23804ce3, whose vaults add up to 0.0075 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-book
+  call: '0xcb530be74c05a120f1fe6e490e45f1ee14c49157'
+  data: '0x10f01eba00000000000000000000000023804ce3d408b71af30557a29c3cc217bb2bd269'
+  at: 6233293
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0x23804ce3 is player 1 from the block that created the player book
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
@@ -295,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The verified source shows withdraw as the only function that pays a player ETH, it goes to the caller's own id, and isHuman refuses any caller with code. The plain player call succeeds and the coded one reverts at the block. The book's writes, the other sends and the setters are each backed by a check."
   claims: "fdf560fac112b5cd58171d356b492bbdb377e6fad391af36cd4a37d1246ce6d1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "4f589ef54c2d36d1de4546377a7f11f87047670e5e8b1a794743b0e55064e603"
 related: []
 ---
 
@@ -318,9 +352,11 @@ withdraw (FomoDD.sol lines 447-449) carries isHuman, which reads the code size o
 - At block 26,663,900: withdraw called from WETH reverts with "non smart contract address only"; from player 1 (0x23804ce3d408b71af30557a29c3cc217bb2bd269), which has no code and has sent 69 transactions, it succeeds. Its vaults: 0.007511 ETH. No player with a balance holds an EIP-7702 delegation today.
 - PlayerBook: its bytecode was walked with symbolic values and every storage write listed. The same walk of NTech3D's verified PlayerBook gives its source's writes. One write stores a player's address, in the function that creates ids.
 - Every id was read at the block: each address has its own id, and the game stores the same address.
+- Whose: the operator's own accounts, registered as the player book was created: player 1 (0x23804ce3, 0.0075 ETH). Together 0.0075 ETH, 11.1% of the 0.0674 ETH held, so mixed. All 3 player ids were read.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: #3682: left a candidate; its PlayerBook has no verified source, so whether it writes an address only to the id it creates for it is not established here.
 - 2026-12-22: #3778: confirmed; the PlayerBook question is answered from its bytecode.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

@@ -2,7 +2,7 @@
 id: contract-1133f1fd-fixed-signer
 format: 2
 title: Aztec clone's refunds need a fixed key that must not take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Refunds stop if the fixed recovery key moves to real code first; no function can replace that key.
 category: migration-notice
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
+unfixed: third-party
 action: Recover any tokens sent to this address with the recovery key's signature before that key's account moves
   to real code.
 evidence_level: source
@@ -165,6 +166,11 @@ checks:
   says: the clone holds no USDT
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets an account with real code vouch, but only its own code can
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -203,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed recovery key's signature is the only exit after the one sweep (swept, resweepable false), the key is code-less at the block, and the balances read zero"
   claims: "e921148f9cc484820e694753b1a1e1b1e20399a7d17f71bd0cc2e847f6c13004"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: refunds need the clone's fixed recovery key and no function replaces it. No check shows who holds that key, so it is a candidate, unfixed third-party, with the question open."
+  claims: "cb1d1f66f0ea943c7686b0f58d75b7096dad71d69ec8c554f2b0269ba7cdd636"
 related: []
 ---
 
@@ -219,7 +231,7 @@ This Aztec registration clone already made its one sweep into the deposit pool. 
 
 ### Mechanism
 
-The address is a clone (OpenZeppelin clone with immutable args) of RegistrationSIPA at 0x129efe21. Its args, read by _args() (SIPABase.sol line 150) from its own code, are intentHash, recoveryAddress 0x93add41b..., rollupVersion and resweepable=false. sweep (lines 79-92) runs once: resweepable is false and swept is true at the block, so it can never move funds again. recoverERC20 (lines 120-132) and recoverETH (lines 134-146) send the whole token or ETH balance to a target only when ECDSA.recover of a digest over (this, chainid, target, token, nonce) equals recoveryAddress (lines 128, 141). Anyone may submit the signature; msg.sender is not checked, so the key holder has no direct-call path. recoveryAddress lives in the clone's code and no function changes it.
+The address is a clone (OpenZeppelin clone with immutable args) of RegistrationSIPA at 0x129efe21. Its args, read by _args() (SIPABase.sol line 150) from its own code, are intentHash, recoveryAddress 0x93add41b..., rollupVersion and resweepable=false. sweep (lines 79-92) runs once: resweepable is false and swept is true at the block, so it can never move funds again. recoverERC20 (lines 120-132) and recoverETH (lines 134-146) send the whole token or ETH balance to a target only when ECDSA.recover of a digest over (this, chainid, target, token, nonce) equals recoveryAddress (lines 128, 141). Anyone may submit the signature; msg.sender is not checked, so the key holder has no direct-call path. recoveryAddress lives in the clone's code and no function changes it. Amended text: not covered, because no check shows that the depositor, who is owed the funds, holds the recovery key.
 
 ### Checks
 
@@ -231,7 +243,12 @@ The address is a clone (OpenZeppelin clone with immutable args) of RegistrationS
 - Ruled out: a rated issue: the recovery key has no code and nonce 0 at the block, and recovery forwards all gas; nothing here breaks unless that key moves to real code.
 - Ruled out: the eight other clones of this code are separate addresses with their own args and are not covered by this card.
 
+### Questions
+
+- Who holds the recovery key 0x93add41b...: the depositor or a service that makes one key per deposit? It has sent no transaction by the block. If the depositor holds it, its wallet can vouch and the card is covered.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).

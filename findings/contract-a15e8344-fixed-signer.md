@@ -4,8 +4,8 @@ format: 2
 title: Party depositors lose their NFT purchase if the fixed signer takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Buy accepts only a fixed signer key; if that account takes real code the buy stops. Depositors can
-  withdraw.
+justification: If the fixed signer's account takes real code, the caller loses the buy; they cannot make it vouch or
+  replace it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Keep the signer account free of real code (an EIP-7702 delegation still works) until the party buys its
   NFT; depositors can withdraw now.
 evidence_level: bytecode
@@ -82,10 +83,11 @@ checks:
 - id: signer-constant
   bytecode: '0x36ff0c3c161de6f664b4fca9149942e733f50ec7'
   has: ccab4577f1c989228735a34eefc8c9f2df5c354c
-  says: the implementation bytecode embeds the signer 0xccab4577
+  says: the implementation bytecode embeds the fixed signer 0xccab4577; no direct call replaces it
   for:
   - evidence-1
   - justification
+  - notes
   - what
 - id: ecrecover
   bytecode: '0x36ff0c3c161de6f664b4fca9149942e733f50ec7'
@@ -214,12 +216,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm the proxy delegates to 0x36ff0c3c, its 0x49fb1f1a buy needs the constant ECDSA signer, and the unsigned 0x42966c68 lets depositors withdraw; PQ-17 fits and no duplicate."
   claims: "6da8e17fc0ba8e2b6ca295003b79300bec27dbd7e0a8f4cc666a1131141a9447"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fixed signer is a bytecode constant with no setter; the caller sends the buy and loses it, while the signer does not and no direct call replaces the key."
+  claims: "64c9ad46233cfc3fab907567036035d120a0724c78bbdf2e0b57e326cf3003e6"
 related: []
 ---
 
 ## What happens
 
-Proxy 0xa15e8344 delegates to unverified 0x36ff0c3c, a party buying NFT 247. Buy call 0x49fb1f1a accepts only a caller-supplied ECDSA signature from the fixed key 0xccab4577, never asking its account. If the key takes real code the buy stops; depositors can still burn tokens for their ETH share.
+This proxy runs a party buying NFT 247. Buy call 0x49fb1f1a needs a caller's ECDSA signature from fixed key 0xccab4577, never asking its account. If the key takes real code, the caller loses the buy; the key does not, and no direct call replaces it. Depositors can still burn tokens for their share.
 
 ## Evidence
 
@@ -230,13 +238,13 @@ Proxy 0xa15e8344 delegates to unverified 0x36ff0c3c, a party buying NFT 247. Buy
 
 ### Mechanism
 
-The 172-byte proxy at 0xa15e8344 reads its implementation from storage slot 0 (0x36ff0c3c) and DELEGATECALLs every call to it; it has no upgrade selector and no SSTORE. The implementation's 0x49fb1f1a body (0x0c7c) builds two hashes from the caller's arguments, recovers each signer through the ECDSA helper (0x2abe, ecrecover STATICCALL to 0x01 at 0x3233) and compares the result with the constant returned by 0x2ae5 (0xccab4577); a mismatch reverts with 'Unauthorized! Signatures don't match.'. Passing then CALLs an external target with the party's ETH. State slot 0x9c is 0, totalSupply slot 0x35 is 4,400, and the contract holds 0.44 ETH. The admin setters 0x56de96db and 0x61241c28 require msg.sender == 0xccab4577. The unsigned function 0x42966c68 (body 0xaec) checks the caller's token balance, burns the tokens through 0x25cc and sends the caller their share of the ETH balance at the stored rate (slot 0x97); a call with a state override giving a test address 100 tokens succeeds.
+The 172-byte proxy at 0xa15e8344 reads its implementation from storage slot 0 (0x36ff0c3c) and DELEGATECALLs every call to it; it has no upgrade selector and no SSTORE. The implementation's 0x49fb1f1a body (0x0c7c) builds two hashes from the caller's arguments, recovers each signer through the ECDSA helper (0x2abe, ecrecover STATICCALL to 0x01 at 0x3233) and compares the result with the constant returned by 0x2ae5 (0xccab4577); a mismatch reverts with 'Unauthorized! Signatures don't match.'. Passing then CALLs an external target with the party's ETH. State slot 0x9c is 0, totalSupply slot 0x35 is 4,400, and the contract holds 0.44 ETH. The admin setters 0x56de96db and 0x61241c28 require msg.sender == 0xccab4577. The unsigned function 0x42966c68 (body 0xaec) checks the caller's token balance, burns the tokens through 0x25cc and sends the caller their share of the ETH balance at the stored rate (slot 0x97); a call with a state override giving a test address 100 tokens succeeds. Amended text: the caller submits the fixed signer's signature and loses the buy when the key's account takes real code; the key does not lose and the caller cannot make it vouch. The signer is a bytecode constant and the proxy has no upgrade, so no direct call replaces it: unfixed third-party. Depositors can still burn tokens for their ETH share.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the implementation has no 0x1626ba7e selector; the signer's account is never asked.
-- Ruled out: An upgrade or key setter: the proxy has no upgrade selector and no SSTORE; slot 0 holds the implementation and the signer is a bytecode constant.
+- Ruled out: An upgrade or direct call replacing the signer: the proxy has no upgrade selector and no SSTORE; slot 0 holds the implementation and the signer is a bytecode constant.
 - Ruled out: Locked funds: 0x42966c68 burns a holder's tokens and pays their ETH share without a signature (call with a balance override succeeds), so impact is liveness.
 - Ruled out: A direct buy path without the signature: the only buy path 0x49fb1f1a requires the constant signer's ECDSA signature.
 
@@ -244,3 +252,4 @@ The 172-byte proxy at 0xa15e8344 reads its implementation from storage slot 0 (0
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the caller loses the buy and cannot make the constant signer vouch; no direct call replaces it.

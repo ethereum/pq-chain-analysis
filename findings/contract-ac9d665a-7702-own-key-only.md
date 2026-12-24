@@ -15,8 +15,8 @@ contract:
   address: '0xac9d665a297b9900beeaab49c50d230fa4778082'
   code: bytecode
   code_url: https://etherscan.io/address/0xac9d665a297b9900beeaab49c50d230fa4778082#code
-  copies: 782
-  family: 1af9a3b9dd1d6fa64e0e7b71ebd7ffe0
+  copies: 150
+  family: '0x2b6ce204a8a343140778348f8b876340783140b25e0c1e774cbacd523c0b554c'
 value:
   usd: 1
   whose: users
@@ -159,6 +159,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code returns the ERC-1271 magic value only when ECDSA recovers the account's own address. All 12 checks re-ran ok on the node at block 26,438,999."
   claims: "b0e8aa822d5141d438c8adf2b99e5ad77b59757aa17cbb948d370e7bbf8e5f3f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature magic only on recover == ADDRESS, junk signature refused, execute gated to self or operator 0x4a1639ee, which calls only on the delegation code hash; 0.000776 ETH held"
+  claims: "8f1b9ce16b2fda0e7fa6da310d71459e7c5f539f426de21b8bdadf7a1bf951b0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 150 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "dea6f1c4c0d6482e7d3045840ec194bb53b4df6b059d985b5525a7daaf5cd147"
 related: []
 ---
 
@@ -186,9 +198,12 @@ The account holds an EIP-7702 delegation to 0x61bea528a149f6082f59e57432c580ea00
 - Ruled out: an exit through the operator contract after a migration: it calls an account only when the account's code hash equals the delegation's, which real code would not.
 - Ruled out: a copy row: 781 other accounts run the same delegate code; EIP-7702 accounts get no copy rows, and this card covers this account alone.
 - Ruled out: the operator contract's owner, operator and guardian were not read: they matter only while the account keeps its delegation.
+- Copies (#3670): 150 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 782, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 782 -> 150, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
