@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (24 ok, 1 written record). The new checks mkt-t0, mkt-t1 and mkt-weth show the Uniswap V2 Crown Dog/WETH pair 0x94d783b7 holding 2.15 WETH, so the Crown Dog the account holds has a market and impact stays funds-locked at value.usd 0, as the lead's ruling on #3895 says. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "e1a1c97d3093f468666473c4a5024afa842206844407d271ee017e8f5ac80f4c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies changed, 2 to 1, and the study family left the card: under the owner's 12-23 keying a PQ-20 card's copies are the accounts that delegate to exactly its delegate at its block, and the notes and History say that no other account delegates to it at block 26,438,999. Every other claim is as confirmed on #3551, and all 34 checks re-ran ok at the block."
+  claims: "bf431757f5ee3342173ab78e52496eea2c0ab83d741ca91a32797daf24ee7daf"
 related: []
 ---
 
