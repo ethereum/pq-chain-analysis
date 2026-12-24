@@ -2,7 +2,7 @@
 id: ownbitmultisigproxy-bb062c8c-wallets-fixed-signers
 format: 2
 title: Ownbit 2-of-3 wallet locks if its owner and two signers move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if key holders move to real code; the owner can replace the signers with one signature first.
 category: migration-notice
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xbb062c8c525c5b27c7ca61d4532909a7620c7aab#code
   proxy_of: "0x7f5c363b60c5304360e8956de5b1ace1ee8e94f9"
-  copies: 1
-  family:
+  copies: 2
+  family: "0x9845fb3e25fd036faaa106c8f8febae41678857f82e96a2d01ea0d9174b0b8a8"
   upgradeable: "no"
   admin:
 value:
@@ -174,12 +174,75 @@ checks:
   is: 6
   says: the wallet has made six spends
   for: [evidence-3, whose]
+- id: owner-nonce
+  nonce: '0x09e1f75ed0954fcd8bf5964fb3a63a8b7bf8cc28'
+  is: 0
+  says: this key's account has never sent a transaction, so others send the wallet's spends
+  for: [evidence-3, notes]
+- id: signer-1-nonce
+  nonce: '0x7ea6b90853eb4ba7d40efd7ba954f354b9c70869'
+  is: 0
+  says: this key's account has never sent a transaction, so others send the wallet's spends
+  for: [evidence-3, notes]
+- id: signer-2-nonce
+  nonce: '0xb01342c9ddabc24591e43c2259bcb4cb7ffa3874'
+  is: 0
+  says: this key's account has never sent a transaction, so others send the wallet's spends
+  for: [evidence-3, notes]
+- id: signer-3-nonce
+  nonce: '0xe567b1afa99220f493c4c3f7049ce1b012617257'
+  is: 0
+  says: this key's account has never sent a transaction, so others send the wallet's spends
+  for: [evidence-3, notes]
+- id: copy-code
+  code: '0x6dc0d1dbabb0ee5cd35cd1329f159c3133ac7fe7'
+  is: contract
+  bytes: 176
+  says: a second address has code of the same length as this wallet
+  for: [notes]
+- id: copy-same
+  bytecode: '0x6dc0d1dbabb0ee5cd35cd1329f159c3133ac7fe7'
+  has: 60806040526004361015603c575b365f80375f803681737f5c363b60c5304360e8956de5b1ace1ee8e94f95af43d5f803e156038573d5ff35b3d5ffd5b5f3560e01c635c60da1b03600d57346076575f366003190112607657737f5c363b60c5304360e8956de5b1ace1ee8e94f960805260206080f35b5f80fdfea26469706673582212201259f71a613760e58d54ad41111c88329abb20c587ee8c22947127dd74db19a164736f6c63430008240033
+  says: that address runs this wallet's whole proxy code, the same fixed implementation
+  for: [notes]
+- id: usdt-held
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0xbb062c8c525c5b27c7ca61d4532909a7620c7aab']
+  is: 0
+  says: the wallet holds no USDT, the token its last spend sent
+  for: [notes]
+- id: usdc-held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0xbb062c8c525c5b27c7ca61d4532909a7620c7aab']
+  is: 1380
+  says: the wallet holds 0.001380 USDC
+  for: [notes]
+- id: lookalike-held
+  call: '0x61bed6bbb0f8088b41fb394d740ca28a45192995'
+  fn: balanceOf(address)(uint256)
+  args: ['0xbb062c8c525c5b27c7ca61d4532909a7620c7aab']
+  reverts: true
+  says: the other token sent to the wallet answers no balance
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-e019-77d1-a239-ae6d0dd237fd, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: spend (198-200) and changeSigners (264-266, 293-313) count only ecrecover'd stored keys; test-key calls, owners, signers, thresholds and key nonces all re-read as stated"
+  claims: "92266be2e45fe599c38349d133c08806171b6e452f632d561c1acbc035127887"
+- who: "skylenet:T-01a2a9d6-e019-77d1-a239-ae6d0dd237fd, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the signers and owner lose; spend and changeSigners do not read msg.sender, so a signer or the owner sends the transaction and first calls each migrated key's wallet, which vouches for its own signature."
 related: []
 ---
 
@@ -191,27 +254,24 @@ This Ownbit wallet spends on the ECDSA signatures of two of its three signers. I
 
 - [Spending and changing signers](https://etherscan.io/address/0x7f5c363b60c5304360e8956de5b1ace1ee8e94f9#code) both count only signatures that ecrecover returns a stored signer or owner for.
 - The [wallet](https://etherscan.io/address/0xbb062c8c525c5b27c7ca61d4532909a7620c7aab#readProxyContract) has one owner and three signers, needs two signers to spend, and none of the four accounts has code.
-- It has made six spends, the [last](https://etherscan.io/tx/0xf228400997a3353030d27f34d9a3db59b1a932a67475fe9d18d47c3933cb2746) on 2026-12-04.
+- It has made six spends; the [last](https://etherscan.io/tx/0xf228400997a3353030d27f34d9a3db59b1a932a67475fe9d18d47c3933cb2746) was sent by an account that is none of its keys.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy delegates to a fixed implementation. spend (163-187) recovers each signature with ecrecover (198), requires a stored signer (200) and a total weight of signRequired. changeOwners (274-290) and changeSigners (293-313) count owner signatures the same way (264-266). None of them looks at msg.sender. Under EIP-8151 a key whose account has real code recovers to zero, and the call reverts. The wallet's own isValidSignature answers other contracts; it never asks a signer by ERC-1271.
+The proxy delegates every call to an implementation fixed in its code (OwnbitMultiSigV21(Proxy).sol line 5); neither has an upgrade function. spend (163-187) recovers each signature with ecrecover (198), requires a stored signer (200), distinct signers and a total weight of signRequired (177); it has no other guard and never reads msg.sender. changeOwners (274-290) and changeSigners (293-313) count owner signatures the same way (264-266), ownerRequired of them, and also ignore msg.sender. Under EIP-8151 a key whose account has real code recovers to zero, and the call reverts. The wallet's own isValidSignature answers other contracts; it never asks a signer by ERC-1271. initialize (73-106) refuses once owners or signers are set.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 176 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,700,000: no answer
-- Sourcify for 0xbb062c8c525c5b27c7ca61d4532909a7620c7aab: verified, name OwnbitMultiSigProxy
-- value at block 26,700,000: 0.00 ETH + 1 priced token = $0
-
-- The four key accounts have never sent a transaction; an outside account relays the spends.
-- Amended text: the pattern is one a vouch covers. A sender can call the signers' wallets first, so that they vouch in the spend itself. The relayer that sends today does not; a reader decides whether the card belongs in fixed/, like the Ownbit wallets there.
-- Ruled out: an exit without a signature: no function sends funds other than spend.
+- At block 26,700,000: one owner (ownerRequired 1), three signers of weight 1, signRequired 2, spendNonce 6, configNonce 0 (the signers were never changed). None of the four keys has code or has sent a transaction.
+- Re-run with two fresh test keys set as signers, and a third as owner, by stateDiff at 30M gas: a spend both sign passes from an outside sender and from a signer; one signature reverts (insufficient signer weight); keys not stored as signers revert (not signer); one owner signature replaces the signers; the same call without the owner key stored reverts (not owner).
+- Holds no ETH, no USDT and 0.001380 USDC at the block. Transfer records show one other token sent to it: a lookalike with no balance answer.
+- Copies: creation records match this runtime code at one other address, 0x6dc0d1dbabb0ee5cd35cd1329f159c3133ac7fe7 (spendNonce 5); it has no card.
+- Ruled out: an exit without a signature: no function other than spend sends funds.
+- Amended text: the holders lose, and spend and changeSigners do not read msg.sender. A signer or the owner sends the transaction itself and first calls each migrated key's wallet, which vouches for its own signature, as for the other Ownbit wallets of this pattern. The relayer that sends today is no set party: the holders do not need it.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: rating kept; copies set to 2; covered by a vouch, so filed in fixed/.
