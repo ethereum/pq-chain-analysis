@@ -2,7 +2,7 @@
 id: contract-2f2f36a8-signer-quorum
 format: 2
 title: "Bridge releases users' USDT on two of three validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys release the locked tokens; the code is fixed, so validators must move funds to a new one."
 category: quantum-exposure
@@ -142,7 +142,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the quorum (3 x 5 + 10) / 9 is two of three validators, one signature is refused and two pass, a real transfer paid out, and the validators signed one in December 2026"
+  claims: "bff272c5a1715161b0a81697104ddd76f6d6b3a26140108aa98a1df43995ec16"
 related:
 - contract-2f2f36a8-rotate-signer-before-migrating
 ---
@@ -177,3 +183,4 @@ Unverified. completeTransfer (0x8392e88b), the validator changes, the token sett
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: a new bridge that the validators sign the funds over to).

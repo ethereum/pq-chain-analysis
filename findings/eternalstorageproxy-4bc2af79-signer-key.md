@@ -2,7 +2,7 @@
 id: eternalstorageproxy-4bc2af79-signer-key
 format: 2
 title: "DAI bridge pays out on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the locked DAI; its owner can upgrade the bridge."
 category: quantum-exposure
@@ -174,12 +174,25 @@ checks:
   says: "the validator contract's owner is 0x4fa5fe98"
   for:
   - notes
+- id: "max-per-tx"
+  call: "0x4bc2af7965db517d780cbc15b8ec5969932c76b8"
+  fn: "executionMaxPerTx()(uint256)"
+  is: "1500000000000000000000000"
+  says: "one withdrawal message pays at most 1.5 million DAI"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: executeSignatures recovers with ecrecover (line 222) against one listed validator, one signature required, the bridge holds 1,502 DAI, and the upgradeability owner runs validators and upgrades"
+  claims: "60cf6623d8005021e0ec607ee95a8e070037d1d7f3320aece47fe294cf4eae6f"
 related:
 - eternalstorageproxy-4bc2af79-rotate-signer-before-migrating
 ---
@@ -214,3 +227,4 @@ executeSignatures (line 752) calls Message.hasEnoughValidSignatures (204-227), w
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the upgradeability owner upgrades).

@@ -2,7 +2,7 @@
 id: contract-bba3c74a-signer-quorum
 format: 2
 title: "Bridge vault releases ETH and tokens on two of three forgeable custodian keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys release the vault's holdings; its multisig and custodians can upgrade it."
 category: quantum-exposure
@@ -183,16 +183,37 @@ checks:
   fn: "getEthBalance(address)(uint256)"
   args: ["0xbba3c74a006f199193645e35a936b75b605cb2bc"]
   is: "3012000000000000000"
-  says: "the vault holds 10 ETH"
+  says: "the vault holds 3.012 ETH"
   for:
   - what
   - notes
+- id: "not-paused"
+  call: "0xbba3c74a006f199193645e35a936b75b605cb2bc"
+  fn: "paused()(bool)"
+  is: false
+  says: "the vault is not paused at the block, so releases run"
+  for:
+  - notes
+- id: "cold-count"
+  storage: "0xbba3c74a006f199193645e35a936b75b605cb2bc"
+  slot: "0x0000000000000000000000000000000000000000000000000000000000000006"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000003"
+  says: "the cold custodian set that signs upgrades has three members"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the release verifier recovers 65-byte signatures at address 1 against slot 5's custodians with a two-of-three threshold, a real release passed, and the multisig gates changeMember"
+  claims: "97ebc402e6845842ad8510222436a29bd83616632e100efa9a06198b72057c3f"
 related:
 - contract-bba3c74a-rotate-signer-before-migrating
 ---
@@ -211,7 +232,7 @@ This bridge vault holds ETH and tokens. It releases them when two of its three s
 
 ### Mechanism
 
-Unverified; read from bytecode. The release function (0x11eaf601) requires not paused and an unused id, hashes the release and calls the verifier, which wants 65-byte signatures, recovers each by STATICCALL to address 1 and counts those equal to a custodian in slot 5; the threshold for three custodians is two. changeMember rewrites the custodians and upgradeImpl the code; both need the WhitelistAdmin, a 2-of-3 multisig, and upgradeImpl a paused contract and the cold custodians' signatures. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+Unverified; read from bytecode. The release function (0x11eaf601) requires not paused (it is not, at the block) and an unused id, hashes the release and calls the verifier, which wants 65-byte signatures, recovers each by STATICCALL to address 1 and counts those equal to a custodian in slot 5; the threshold for three custodians is two. changeMember rewrites the custodians and upgradeImpl the code; both need the WhitelistAdmin, a 2-of-3 multisig, and upgradeImpl a paused contract and the cold custodians' signatures (three are set). Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -227,3 +248,4 @@ Unverified; read from bytecode. The release function (0x11eaf601) requires not p
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: an upgrade, or new custodians that release the funds to a new vault).

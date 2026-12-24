@@ -2,7 +2,7 @@
 id: ownedupgradeabilityproxy-c08edf13-signer-quorum
 format: 2
 title: "XOR bridge pays out and mints on three peers' forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys pay out the bridge and mint XOR; the proxy's owner can upgrade it."
 category: quantum-exposure
@@ -173,7 +173,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: withdraw and mintTokensByPeers need checkSignatures (Master.sol 258-293), ecrecover against stored peers, all three of three, no pause guards them, and the proxy's owner can upgrade"
+  claims: "b055cc46fdbc028cb4113994bef6cb959d6918c2a4c5821032bd9482babfa9f0"
 related:
 - ownedupgradeabilityproxy-c08edf13-rotate-signer-before-migrating
 ---
@@ -208,3 +214,4 @@ withdraw and mintTokensByPeers are public and require checkSignatures (lines 258
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the proxy's owner upgrades).

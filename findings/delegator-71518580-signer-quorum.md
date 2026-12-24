@@ -2,7 +2,7 @@
 id: delegator-71518580-signer-quorum
 format: 2
 title: "Verus bridge trusts notarizations signed by 8 of 15 forgeable notary keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Eight forged keys notarize a false Verus state and release the bridge's funds; notaries must act to change it."
 category: quantum-exposure
@@ -193,7 +193,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: setLatestData delegatecalls VerusNotarizer, which recovers each notary's main key with ecrecover (line 96) and needs more than half of 15 (line 106); imports read that state, and keys change only by recovery-key signatures"
+  claims: "2bcb5e748d56f556fc3e786eba48b2139dd414719b00f7333964678873e0655a"
 related:
 - delegator-71518580-rotate-signer-before-migrating
 ---
@@ -212,7 +218,7 @@ The Verus bridge on Ethereum pays out what a notarized Verus state proves. A not
 
 ### Mechanism
 
-setLatestData (any sender) delegatecalls VerusNotarizer: ecrecover against notaryAddressMapping[].main, quorum notaries.length / 2 + 1 (8 of 15). It stores bestForks and proofs, which submitImports and getProof read to release ETH and tokens. More than three revoked notaries halt imports, so a watching notary set can stop a forgery in progress. upgradeContracts replaces the logic contracts once enough recent notarizations voted for them (UpgradeManager.sol 65), so forged notarizations can also vote. Rated MEDIUM (exposure rubric, step 3): new logic contracts are needed, which takes the notaries acting together.
+setLatestData, which any account may send, delegatecalls VerusNotarizer: ecrecover against notaryAddressMapping[].main, quorum notaries.length / 2 + 1 (8 of 15). It stores bestForks and proofs, which submitImports and getProof read to release ETH and tokens. More than three revoked notaries halt imports, so a watching notary set can stop a forgery in progress. upgradeContracts replaces the logic contracts once enough recent notarizations voted for them (UpgradeManager.sol 65), so forged notarizations can also vote. Rated MEDIUM (exposure rubric, step 3): new logic contracts are needed, which takes the notaries acting together.
 
 ### Checks
 
@@ -228,3 +234,4 @@ setLatestData (any sender) delegatecalls VerusNotarizer: ecrecover against notar
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: new logic contracts that the notaries vote in).

@@ -2,7 +2,7 @@
 id: contract-bf4cfccd-signer-quorum
 format: 2
 title: "Strike vault pays withdrawals on three of five validators' forgeable ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys withdraw users' USDC; three governors can queue an upgrade."
 category: quantum-exposure
@@ -133,6 +133,32 @@ checks:
   for:
   - notes
   - upgradeable
+- id: "gov-module"
+  bytecode: "0x81bb05904e3102b4312f855ccee48904deaa0a7c"
+  has: "62a012bdb4ddeb6b6ac4f48536855493e1c79c23"
+  says: "the implementation embeds the governance module 0x62a012bdb4ddeb6b6ac4f48536855493e1c79c23"
+  for:
+  - notes
+  - upgradeable
+- id: "gov-upgrade-sel"
+  selector: "0x62a012bdb4ddeb6b6ac4f48536855493e1c79c23"
+  fn: "proposeUpgrade(address,bytes,uint256,uint256,bytes[])"
+  says: "the governance module has a proposeUpgrade function"
+  for:
+  - notes
+  - upgradeable
+  - justification
+  - action
+- id: "gov-upgrade-gate"
+  call: "0xbf4cfccd11257e568a936a7867d138f54a43cffa"
+  data: "0x2aba9a280000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000018401230398000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000003e7000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0xf2d0dde600000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003"
+  says: "an upgrade proposal sent through the vault's governance entry reaches the governor check: one bad signature, three needed"
+  for:
+  - notes
+  - upgradeable
+  - justification
 - id: "owner"
   call: "0xbf4cfccd11257e568a936a7867d138f54a43cffa"
   fn: "owner()(address)"
@@ -179,7 +205,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: three of five validator signatures recovered at address 1, a real batchWithdraw, and an upgrade only through proposeUpgrade with three governor signatures"
+  claims: "508479eadd15c00836d2e985e262d130fd37da461a7d334aec06a8f11e9c5a7a"
 related:
 - contract-bf4cfccd-rotate-signer-before-migrating
 ---
@@ -198,7 +230,7 @@ StrikeFinanceVault holds USDC traders deposited. It pays withdrawals that three 
 
 ### Mechanism
 
-Unverified; read from bytecode. withdraw and batchWithdraw recover validator signatures with a STATICCALL to address 1 and need signatureThreshold (3) of five. Governance actions, upgrades included, go through a module that needs three governor signatures and waits 86,400 seconds; three guardians can pause. Rated MEDIUM (exposure rubric, step 3): a contract upgrade, which the governors can propose.
+Unverified; read from bytecode. withdraw and batchWithdraw recover validator signatures with a STATICCALL to address 1 and need signatureThreshold (3) of five. The owner cannot upgrade directly (DirectUpgradeDisabled). The vault's governance entry 0x2aba9a28 runs the module 0x62a012bd, whose proposeUpgrade, like every governance action, needs three governor signatures (ECDSA too) and waits 86,400 seconds; three guardians can pause. Rated MEDIUM (exposure rubric, step 3): a contract upgrade, which the governors can propose.
 
 ### Checks
 
@@ -214,7 +246,4 @@ Unverified; read from bytecode. withdraw and batchWithdraw recover validator sig
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x81bb05904e3102b4312f855ccee48904deaa0a7c upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: the upgrade goes through the governance module's proposeUpgrade; MEDIUM kept (exposure rubric, step 3).

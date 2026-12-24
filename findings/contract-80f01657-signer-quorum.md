@@ -2,7 +2,7 @@
 id: contract-80f01657-signer-quorum
 format: 2
 title: "Dogelon bridge releases locked tokens on three forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys release the locked Dogelon; the proxy can be upgraded."
 category: quantum-exposure
@@ -171,12 +171,25 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x80f016574ccc725c27782f3f528558a9df4ae2e5"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the real release recovered all three stored signers, a changed digit or two of three revert, the bridge holds 2.76 trillion Dogelon and is not paused, and the proxy's admin can upgrade"
+  claims: "f4e7324c4e25c135b4509b97567bc520eef7d6d4341161eb46f0480d8dab44f2"
 related:
 - contract-80f01657-rotate-signer-before-migrating
 ---
@@ -195,7 +208,7 @@ This bridge holds 2.76 trillion Dogelon Mars tokens users locked for another cha
 
 ### Mechanism
 
-Unverified implementation 0x60da404d. 0x435b967e takes a message and a list of signatures, recovers each with OpenZeppelin's ECDSA, requires a signer in the set and refuses repeats, then transfers the token (or mints it, for tokens marked mintable). Run again before its block, the release of block 21,660,150 passes; with one digit of any signature changed, or with only two of the three, it reverts. Its caller must be the recipient. addSigner and removeSigner are the owner's, one account. Rated MEDIUM (exposure rubric, step 3): the scheme is in the proxy's code, so the fix is an upgrade.
+Unverified implementation 0x60da404d. 0x435b967e takes a message and a list of signatures, recovers each with OpenZeppelin's ECDSA, requires a signer in the set and refuses repeats, then transfers the token (or mints it, for tokens marked mintable). Run again before its block, the release of block 21,660,150 passes; with one digit of any signature changed, or with only two of the three, it reverts. Its caller must be the recipient. The bridge is not paused at the block. addSigner and removeSigner are the owner's, one account. Rated MEDIUM (exposure rubric, step 3): the scheme is in the proxy's code, so the fix is an upgrade.
 
 ### Checks
 
@@ -211,3 +224,4 @@ Unverified implementation 0x60da404d. 0x435b967e takes a message and a list of s
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: an upgrade through the proxy's admin).

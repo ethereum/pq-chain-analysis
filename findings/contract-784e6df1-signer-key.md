@@ -2,7 +2,7 @@
 id: contract-784e6df1-signer-key
 format: 2
 title: "Token gateway pays withdrawals on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key withdraws what the gateway holds; its admin can move the funds to a new one."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x01bf1d7c5e192313c26414e134584275f46271cf"
 value:
   usd: 2596
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -106,6 +106,7 @@ checks:
   ok: true
   says: "a real withdrawal of 16 July 2019 succeeded on the validator's signature"
   for:
+  - whose
   - evidence-2
 - id: "wmsg"
   bytecode: "0x784e6df1490ee2b49a293405e443e2f72279cb25"
@@ -158,14 +159,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: a fresh key's withdrawal is refused and passes once stored, the quorum is one, no withdrawal log in the last 90 days, and the admin's withdrawEther and withdrawToken pass without a signature"
+  claims: "53e6aa89e05bedf317f0a01f7ab3c0364f843298cdb56168c47e56affb26151c"
 related:
 - contract-784e6df1-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This gateway holds ETH and tokens. It pays a withdrawal on an ECDSA signature of its one validator. A quantum attacker who derives that key can sign withdrawals of everything to any address. The gateway has been idle since May 2021.
+This gateway holds ETH and tokens. It pays a withdrawal on an ECDSA signature of its one validator. A quantum attacker who derives that key can sign withdrawals of everything to any address. No withdrawal was signed in the last 90 days.
 
 ## Evidence
 
@@ -193,3 +200,4 @@ Unverified. withdrawEth, withdrawERC20 and withdrawERC721 split the signature by
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: idle since May 2021 had no check, now the 90 days the logs cover; whose set to users (its withdrawals pay the gateway's users); MEDIUM kept (exposure rubric, step 3: a new gateway; the admin can move the balance).

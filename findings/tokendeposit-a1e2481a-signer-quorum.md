@@ -2,7 +2,7 @@
 id: tokendeposit-a1e2481a-signer-quorum
 format: 2
 title: "Sonic's bridge pays claims on state its validators sign with forgeable ECDSA"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys can prove false balances and empty the bridge; the team's Safe can upgrade it."
 category: quantum-exposure
@@ -159,7 +159,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: claimFor verifies against the oracle state (TokenDeposit.sol 96), updates need ECDSA weight above 533 of 800, and the Safe holds the manager's admin role"
+  claims: "3fab1ce916f4570292415d5bae97cbe71d56d360184429f2926c8b6e8f8dad03"
 related:
 - tokendeposit-a1e2481a-rotate-signer-before-migrating
 ---
@@ -195,3 +201,4 @@ claim and claimFor (TokenDeposit.sol 87-103) verify a Merkle proof against lastS
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the Safe upgrades the update manager).

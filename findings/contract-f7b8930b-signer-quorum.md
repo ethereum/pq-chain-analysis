@@ -2,7 +2,7 @@
 id: contract-f7b8930b-signer-quorum
 format: 2
 title: "USDT vault pays withdrawals on its validators' forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys withdraw the vault's USDT; its owner can queue an upgrade that waits seven days."
 category: quantum-exposure
@@ -113,7 +113,7 @@ checks:
   data: "0xb34dc7e000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "0x30cd7471"
-  says: "anyone else is refused (NotOwner)"
+  says: "another account is refused (NotOwner)"
   for:
   - evidence-3
 - id: "delay"
@@ -134,12 +134,35 @@ checks:
   - evidence-3
   - justification
   - upgradeable
+- id: "upgrade-self-ok"
+  call: "0xf7b8930b3b4c3ecf2761fde4eb313da513c8bd58"
+  data: "0x4f1ef28600000000000000000000000092c4db5b035d4800dc0c1cd524c44c70c5cd315b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xf7b8930b3b4c3ecf2761fde4eb313da513c8bd58"
+  is: "0x"
+  says: "an upgrade the vault makes on itself goes through"
+  for:
+  - upgradeable
+  - justification
+  - action
+- id: "execute-sel"
+  selector: "0x92c4db5b035d4800dc0c1cd524c44c70c5cd315b"
+  fn: "execute(bytes,uint256)"
+  says: "the implementation has the execute function that runs a queued call"
+  for:
+  - upgradeable
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: a real request with three validator signatures passes and fails with one byte changed, and an upgrade passes only as the vault's own call, which the owner queues for seven days"
+  claims: "f1c30acd0325122fe74030a4f33b31c5f22780ec5cde37e1f995abd45a914eb1"
 related:
 - contract-f7b8930b-rotate-signer-before-migrating
 ---
@@ -158,7 +181,7 @@ This vault holds users' USDT. A withdrawal request is accepted when its stored v
 
 ### Mechanism
 
-Unverified implementation 0x92c4db5b. Anyone submits a request (0x39f2acb2) with the epoch, the validator set, powers and signatures; the vault checks the set (BadSet) and recovers each signature (BadSignatures), records the withdrawal and pays it through executeWithdrawal. The owner queues calls the vault makes on itself after DELAY(). Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+Unverified implementation 0x92c4db5b. Any account submits a request (0x39f2acb2) with the epoch, the validator set, powers and signatures; the vault checks the set (BadSet) and recovers each signature (BadSignatures), records the withdrawal and pays it through executeWithdrawal. The owner queues calls the vault makes on itself; execute runs them after DELAY(), seven days. upgradeToAndCall passes only when the vault calls itself, so an upgrade takes that queue. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -174,7 +197,4 @@ Unverified implementation 0x92c4db5b. Anyone submits a request (0x39f2acb2) with
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x92c4db5b035d4800dc0c1cd524c44c70c5cd315b upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: the owner upgrades through the seven-day queue; MEDIUM kept (exposure rubric, step 3).

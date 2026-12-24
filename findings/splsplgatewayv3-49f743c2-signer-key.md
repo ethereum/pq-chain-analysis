@@ -2,7 +2,7 @@
 id: splsplgatewayv3-49f743c2-signer-key
 format: 2
 title: "Game sale sets its referral cut on one forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging it only gives a buyer a discount; the owner can swap the signer or stop the sale."
 category: quantum-exposure
@@ -40,6 +40,7 @@ checks:
   has: "address signer = ECDSA.recover(ECDSA.toEthSignedMessageHash(_message), _signature);"
   says: "validateSig recovers a signer with ECDSA"
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -75,12 +76,31 @@ checks:
   says: "the code holds no ERC-1271 isValidSignature selector"
   for:
   - notes
+- id: "not-paused"
+  call: "0x49f743c2d3ba45fadf2768ba30844d0ecd548bc6"
+  fn: "paused()(bool)"
+  is: false
+  says: "the sale is not paused at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: buy (SPLSPLGatewayV3.sol 137) caps the shares at the payment, validateSig recovers the stored signer (284-285), the sale is not paused, and setValidater is the owner's"
+  claims: "b7eae73a32b90727edf57795eb68757a8ac7a84fd47e410788eeb2b5aa760d29"
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: buy (SPLSPLGatewayV3.sol 137) caps the shares at the payment, validateSig recovers the stored signer (284-285), the sale is not paused, and setValidater is the owner's"
+  claims: "b703046fcbf76e956fd2f90dc920187bcbc9a374b63b2f68c84c430a4602eb94"
 related:
 - splsplgatewayv3-49f743c2-rotate-signer-before-migrating
 ---
@@ -98,7 +118,7 @@ This contract sells game items for ETH and sends part of the price to a referrer
 
 ### Mechanism
 
-buy (SPLSPLGatewayV3.sol 137) requires the referral, cash-back and guild shares to stay within 100 % of msg.value, checks validateSig (282) and sends the referral share to the referrer. So a forged signature returns at most the buyer's own payment. withdrawEther is the owner's. Rated LOW (exposure rubric): nothing the contract holds can be taken through the check.
+buy (SPLSPLGatewayV3.sol 137) requires the referral, cash-back and guild shares to stay within 100 % of msg.value, checks validateSig (282) and sends the referral share to the referrer. So a forged signature returns at most the buyer's own payment. The sale is not paused at the block. withdrawEther is the owner's. Rated LOW (exposure rubric): nothing the contract holds can be taken through the check.
 
 ### Checks
 
@@ -114,3 +134,4 @@ buy (SPLSPLGatewayV3.sol 137) requires the referral, cash-back and guild shares 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; LOW kept.

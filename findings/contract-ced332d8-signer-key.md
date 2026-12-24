@@ -2,7 +2,7 @@
 id: contract-ced332d8-signer-key
 format: 2
 title: "Bridge pays out tokens on one stored validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the bridge's tokens; its owner can upgrade the contract."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x169fccbb561b29069aec8699c2400ba0084d2f9e"
 value:
   usd: 7553
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -87,6 +87,7 @@ checks:
   ok: true
   says: "a signed payout to this address succeeded on 2026-11-02"
   for:
+  - whose
   - evidence-2
 - id: "usdt-out"
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
@@ -136,8 +137,9 @@ checks:
   data: "0x3659cfe600000000000000000000000049704f74eaa4084a484057c12e0765375dbd3efc"
   from: "0x169fccbb561b29069aec8699c2400ba0084d2f9e"
   is: "0x"
-  says: "the owner, one account can upgrade the contract at the block"
+  says: "the owner, one account, can upgrade the contract at the block"
   for:
+  - upgradeable
   - justification
   - action
 - id: "up-other"
@@ -147,6 +149,7 @@ checks:
   reverts: true
   says: "another account cannot"
   for:
+  - upgradeable
   - justification
   - action
 sources:
@@ -154,18 +157,24 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: a real payout passes from an unrelated account and reverts 'failed to verify data' with one byte changed, setValidator is the admin's, and only the owner can upgradeTo"
+  claims: "243f91ff405e0aabf779618b354a747aab35639ead825f25bc4007cb49575ea0"
 related:
 - contract-ced332d8-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays out the tokens it holds on a request signed with ECDSA by one stored validator key. Anyone can submit it. A quantum attacker who derives that key can sign requests that pay everything to any address.
+This bridge pays out the tokens it holds on a request signed with ECDSA by one stored validator key. Any account can submit it. A quantum attacker who derives that key can sign requests that pay everything to any address.
 
 ## Evidence
 
-- A real [payout request](https://etherscan.io/address/0xced332d82394fc79eca4da5d128e01799a7aa351) passes from any sender and reverts with one byte of its signature changed.
+- A real [payout request](https://etherscan.io/address/0xced332d82394fc79eca4da5d128e01799a7aa351) passes from an unrelated account and reverts with one byte of its signature changed.
 - [That payout](https://etherscan.io/tx/0x404c9c6a42ad08556bd613fc2ea5ca36492d9417bb1c6fab30191c01f5af3364) succeeded.
 - The [admin](https://etherscan.io/address/0xc49f21e1c798314e629efdf246bdc994ceb5a094) can store another validator, who still signs with ECDSA.
 
@@ -189,7 +198,4 @@ Unverified UUPS code. 0xaf97688a takes an id, a deadline, a chain id, a token, a
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x49704f74eaa4084a484057c12e0765375dbd3efc upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: upgradeTo passes from the owner and reverts for another account; whose set to users (its payouts pay the bridge's users); MEDIUM kept (exposure rubric, step 3).

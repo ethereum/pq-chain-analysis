@@ -2,7 +2,7 @@
 id: paymentchannels-affa8300-signer-key
 format: 2
 title: "Staking channels pay claims on one notary's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key claims the pool set aside for claimers; the operator can only set another ECDSA key."
 category: quantum-exposure
@@ -116,19 +116,25 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: settleClaim (PaymentChannels.sol 924-928) pays up to totalClaimableAmount, 28.39 WETH, on the claim notary's ECDSA signature; the operator only sets another address"
+  claims: "1db79cbf51c7e520fc8cbbff7d74302d202fbfbdde214eb45388b42fe68dc2f4"
 related:
 - paymentchannels-affa8300-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract holds WETH staked by users and a pool owed to claimers. A claim pays on one ECDSA signature of its claim notary. A quantum attacker who derives that key can sign itself a claim for the whole pool, about 28.4 ETH now.
+This contract holds WETH staked by users and a pool owed to claimers. A claim pays on one ECDSA signature of its claim notary. A quantum attacker who derives that key can sign itself a claim for the whole pool, about 28.4 WETH.
 
 ## Evidence
 
 - [settleClaim](https://etherscan.io/address/0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1#code) recovers the claim notary's signature with ECDSA and pays the amount it names, up to the claimable pool.
-- The claimable pool is [28.39 ETH](https://etherscan.io/address/0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1) at the block.
+- The claimable pool is [28.39 WETH](https://etherscan.io/address/0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1).
 - The [operator](https://etherscan.io/address/0x320150a40212de9c7810c030949d9ef1e8d12660) can set a new notary address, which still signs with ECDSA.
 
 ## Reviewer notes
@@ -151,3 +157,4 @@ settleClaim (PaymentChannels.sol 908) checks only that the recovered address is 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: the pool is WETH, not ETH; MEDIUM kept (exposure rubric, step 3: a new contract that stakers and claimers move to).

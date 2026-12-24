@@ -2,7 +2,7 @@
 id: underlyingoftadapter-d58e8c1c-signer-key
 format: 2
 title: "Bridge adapter honours fee quotes signed with one forgeable ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging a quote only changes the fee a sender pays; the admin Safe can upgrade it."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xc0a7c631f50abaaab9942839720803e16a24172d"
 value:
   usd: 1000
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -100,6 +100,7 @@ checks:
   has: "innerToken().safeTransferFrom(_from, address(this), amountSentLD);"
   says: "the adapter locks the tokens that senders bridge"
   for:
+  - whose
   - notes
 - id: "paused"
   call: "0xa39e03c2dd4a2ce57c9cfcef10caf94e33f9073c"
@@ -131,14 +132,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: _validateSignature (line 424) checks the stored fee signer with ECDSA only on quoted sends, unquoted sends skip it (320-332), and the 3-signature Safe holds the admin role and can upgrade"
+  claims: "8b41dc4960624d8798805d61514772777b9e8b4310bb69ab5d7f39146e1680b6"
 related:
 - underlyingoftadapter-d58e8c1c-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This adapter sends users' USDC to another chain. A sender may bring a fee quote signed with ECDSA by one stored signer. A quantum attacker who derives that key can sign its own quotes. Sends without a quote need no signature, and the locked USDC doesn't leave on this check.
+This adapter sends users' USDC to another chain. A user's send can carry a fee quote signed with ECDSA by one stored signer. A quantum attacker who derives that key can sign its own quotes. Sends without a quote need no signature, and the locked USDC doesn't leave on this check.
 
 ## Evidence
 
@@ -166,3 +173,4 @@ send with a signature and sendWithPermit call _sendInternal with _useFeeSignatur
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; whose set to users (it locks what users bridge); LOW kept.

@@ -2,7 +2,7 @@
 id: contract-fe531ad1-signer-quorum
 format: 2
 title: "Deposit contract pays withdrawals on five of eight forgeable validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys pay out the contract; its code is fixed, so funds must move to a new one."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 231
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -38,6 +38,7 @@ checks:
   has: "60015afa156113ee57"
   says: "the signature recovery staticcalls the ecrecover precompile with all remaining gas and rejects a failed call"
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -99,6 +100,7 @@ checks:
   ok: true
   says: "a real withdrawal sent to this contract succeeded"
   for:
+  - whose
   - evidence-2
 - id: "signs-now"
   tx: "0x53438b42274965c618b5bf0f9ffdcac2bd81c36878c093fcf45f056bf19f6a4a"
@@ -113,7 +115,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the shared verifier recovers at address 1 and needs the stored threshold of five of eight flagged, ascending signers, for withdrawals and set updates, and the validators signed a withdrawal days before the block"
+  claims: "f72db162c2c02baff3269acd1de19cdf4d49a6bfe61d452209f897e5de9b1307"
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the shared verifier recovers at address 1 and needs the stored threshold of five of eight flagged, ascending signers, for withdrawals and set updates, and the validators signed a withdrawal days before the block"
+  claims: "541d9c6f22ec2ef5230d758738c4cd0bc1c0f663ed24e6a154a63a8550f67b12"
 related:
 - contract-fe531ad1-rotate-signer-before-migrating
 ---
@@ -148,3 +162,4 @@ Unverified. One verifier takes a list of 65-byte signatures, reverts below the t
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; whose set to users (its withdrawals pay its users); MEDIUM kept (exposure rubric, step 3: a new contract that the validators sign the funds over to).

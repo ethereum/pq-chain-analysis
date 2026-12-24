@@ -2,7 +2,7 @@
 id: diamond-21dd761c-signer-quorum
 format: 2
 title: "Teleport bridge can be upgraded on two of three members' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys install any code on the bridge and take its tokens; a majority of members can upgrade it."
 category: quantum-exposure
@@ -155,7 +155,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: onlyConsensusNonce recovers each member signature with ECDSA and needs more than half of three members, and diamondCut and updateMember route through it"
+  claims: "cf7739ad65af084c3768e21e7109870fc410f3fb39f6341aa2ced7b3c5c1b289"
 related:
 - diamond-21dd761c-rotate-signer-before-migrating
 ---
@@ -190,3 +196,4 @@ A diamond proxy without an owner. diamondCut(...,bytes[]), updateMember and the 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: an upgrade the members sign).

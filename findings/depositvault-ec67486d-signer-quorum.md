@@ -2,9 +2,9 @@
 id: depositvault-ec67486d-signer-quorum
 format: 2
 title: "Stablecoin deposit vault pays withdrawals on forgeable Wormhole guardian keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged guardian keys queue withdrawals of its reserves; the treasury role can move them to a new vault."
+justification: "Forged guardian keys queue withdrawals of its reserves; the treasury role can move them out."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -130,12 +130,25 @@ checks:
   for:
   - evidence-3
   - justification
+- id: "not-paused"
+  call: "0xec67486d91c81540aceeba95aeb197c044601d72"
+  fn: "paused()(bool)"
+  is: false
+  says: "the vault is not paused, so withdrawal messages are taken"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: submitWithdrawalVAA (DepositVault.sol 359) trusts the immutable Wormhole core, 13 of 19 guardians, the vault is not paused, and emergencyTreasuryWithdraw (609) is the treasury role's"
+  claims: "fed3b141761f51a16eed632435fd3f20bdd1efde3f604e29dbfdd4bf24600b7b"
 related:
 - depositvault-ec67486d-rotate-signer-before-migrating
 ---
@@ -154,7 +167,7 @@ This vault holds the USDC and USDT behind a stablecoin on Sui. It queues a withd
 
 ### Mechanism
 
-submitWithdrawalVAA (DepositVault.sol 357) calls parseAndVerifyVM and records the withdrawal; finalizeWithdrawal (451) transfers the token after the dispute period, within daily limits. COLD_ROLE can invalidate a withdrawal in that time, so a watchful team can stop a forged one. The verifier is immutable and the contract isn't a proxy; emergencyTreasuryWithdraw (609) lets the treasury role take the reserves to a new vault. Rated MEDIUM (exposure rubric, step 3): a new deployment.
+submitWithdrawalVAA (DepositVault.sol 357) calls parseAndVerifyVM and records the withdrawal; finalizeWithdrawal (451) transfers the token after the dispute period, within daily limits. COLD_ROLE can invalidate a withdrawal in that time, so a watchful team can stop a forged one. The verifier is immutable and the contract isn't a proxy; Both need the vault unpaused, and it is not paused at the block. emergencyTreasuryWithdraw (609) lets the treasury role send the reserves to the fixed treasury address, and from there to a new vault. Rated MEDIUM (exposure rubric, step 3): a new deployment.
 
 ### Checks
 
@@ -170,3 +183,4 @@ submitWithdrawalVAA (DepositVault.sol 357) calls parseAndVerifyVM and records th
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: a new deployment the treasury moves the reserves to).
