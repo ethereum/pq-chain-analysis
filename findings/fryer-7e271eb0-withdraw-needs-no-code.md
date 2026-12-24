@@ -261,3 +261,4 @@ At the block, 7 accounts have a deposit, 46.0009 USDC in all; none of them has c
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-24: #5097: at 26,690,000, 7 accounts; none has code at 26,699,774.

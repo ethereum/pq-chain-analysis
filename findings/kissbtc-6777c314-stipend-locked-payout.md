@@ -209,3 +209,4 @@ At the block: 2.781 ETH held behind 6,772,647 units; no sale is pending (the one
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed as dormant (#4338 ruling 4); What happens now says only that the callback account it last used is unlisted, since other listed accounts were not ruled out.
 - 2026-12-23: #4478: `copies` is 3: 0x01bfbb9b, 0x8194dc00 run the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.

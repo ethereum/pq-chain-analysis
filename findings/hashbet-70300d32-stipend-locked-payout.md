@@ -201,3 +201,4 @@ At the block: balance 0.12 ETH, no bet yet, owner 0x1096e520. A bet placed at th
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4547: filed as a candidate under PQ-40 from a scan of games whose payout runs only in an oracle's callback.
 - 2026-12-23: #4478: `copies` is 2: 0x409741e6 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.
