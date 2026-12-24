@@ -132,7 +132,7 @@ checks:
         '0x000000000000000000000000000000000000000000000000000000000000000a': '0x0000000000000000000000000000000000000000000000000000000000000000'
         '0x0000000000000000000000000000000000000000000000000000000000000009': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
   is: 0x
-  says: an unrelated account sends the same mint, and it goes through when slot 9 holds the test key's address, so slot 9 is the key the mint trusts and anyone can bring its signature
+  says: an unrelated account sends the mint, and it passes when slot 9 holds the test key's address, so anyone can bring the key's signature
   for:
   - evidence-2
   - justification
@@ -172,7 +172,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "85c383908597f5cee300b191d33c838a4a026ff3cdc426aa71d4ee1c9f62f1f8"
+  claims: "c5f2883f4d620e6989b1b3be9fc931cb0e48dd33120c979e56741bbeba4621ce"
 related: []
 ---
 
