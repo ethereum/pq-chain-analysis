@@ -2,7 +2,7 @@
 id: contract-b6f86563-fixed-signer
 format: 2
 title: "Hyperlane module refuses messages if the one fixed validator takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its one validator is fixed in its code; if it takes real code, no message passes and recipients can't make it vouch."
 category: migration-notice
@@ -151,12 +151,52 @@ checks:
   for:
   - what
   - justification
+- id: route-scan
+  ref: https://github.com/skylenet/pq-chain-analysis/blob/8ce174bbdb7ee78ae7527d79de1295b720f4abfa/routes-4983.json
+  says: the recipients of this module's verified messages in blocks 26,046,000-26,696,000 and which of their ISM trees name
+    it at block 26,690,000
+  for:
+  - notes
+- id: route-ism
+  call: '0x0dc0deb0c095b871acaf108b454177e5cf65ebf5'
+  fn: interchainSecurityModule()(address)
+  is: '0x0dc0deb0c095b871acaf108b454177e5cf65ebf5'
+  says: the route names its own security module
+  for:
+  - notes
+- id: route-step-1
+  call: '0x0dc0deb0c095b871acaf108b454177e5cf65ebf5'
+  fn: route(bytes)(address)
+  args:
+  - '0x0300066b82536f6c4d6ca54a420aa4ac3dd46527d59555bffd01fc6a5b24c7c559c5892e58d8120f1a000000010000000000000000000000000dc0deb0c095b871acaf108b454177e5cf65ebf505020200536f6c4d000000018f47f8858aaf2e8e07362dc0f6940e4aa1bb32c0df7a013904eae6275bee459300000000000000000000000000000000000000000000000000000000000000009ef866f5ccdac8e627fec52e5a5a448bcec380462188192124572e47a21370530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004779b505cf22dbf31f9f9f4d2da6be299875b684c7c54bbb0dda207be4ad2fca4a216eb53e6505da8a6a69c2fada1a9eeb131ace000000000000000100'
+  is: '0x5f89a0dc38a657f821890d92606be6c8eddac838'
+  says: the routing module sends this origin to 0x5f89a0dc38a657f821890d92606be6c8eddac838
+  for:
+  - notes
+- id: route-step-2
+  call: '0x5f89a0dc38a657f821890d92606be6c8eddac838'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x0300066b82536f6c4d6ca54a420aa4ac3dd46527d59555bffd01fc6a5b24c7c559c5892e58d8120f1a000000010000000000000000000000000dc0deb0c095b871acaf108b454177e5cf65ebf505020200536f6c4d000000018f47f8858aaf2e8e07362dc0f6940e4aa1bb32c0df7a013904eae6275bee459300000000000000000000000000000000000000000000000000000000000000009ef866f5ccdac8e627fec52e5a5a448bcec380462188192124572e47a21370530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004779b505cf22dbf31f9f9f4d2da6be299875b684c7c54bbb0dda207be4ad2fca4a216eb53e6505da8a6a69c2fada1a9eeb131ace000000000000000100'
+  is:
+  - - '0x1227e98d6b51ebae3a725e51acf416227966db76'
+    - '0xb6f86563ffb3eafe60421f503c7e60766d960374'
+  - 2
+  says: the module's tree includes 0xb6f86563ffb3eafe60421f503c7e60766d960374 for this origin
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
+  claims: "580d14da7285eef18bee7ea4e81d629564961292d9dc1b3f21ea507bac8de7e9"
 related: []
 ---
 
@@ -188,10 +228,9 @@ The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,694,609.
 
-### Questions
-
-- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+- Route check: Routes naming it at the block: HyperlaneAdapterV4 0x0dc0deb0c095b871acaf108b454177e5cf65ebf5. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
