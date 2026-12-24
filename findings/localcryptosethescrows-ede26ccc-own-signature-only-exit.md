@@ -4,8 +4,7 @@ format: 2
 title: Escrow parties who take real code cannot authorise the arbitrator's ruling
 status: candidate
 severity: INFORMATIONAL
-justification: Only the arbitrator sends resolveDispute, which needs a party's ECDSA signature, so that party cannot vouch
-  first.
+justification: "Breaks only if the signer moves to real code; the arbitrator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -208,6 +207,33 @@ checks:
   - justification
   - what
   - notes
+- id: arb-owner
+  call: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  fn: arbitrator()(address)
+  is: '0xa38f728c9431a4248753c63423518faf4de63e18'
+  says: the arbitrator is 0xa38f..., a set party distinct from the owner who takes fees
+  for:
+  - what
+  - justification
+
+- id: owner-addr
+  call: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  fn: owner()(address)
+  is: '0x47d70d729c6efd464cc49ebb6f4ee240219ecb9e'
+  says: the owner who takes collected fees is 0x47d7...
+  for:
+  - what
+  - justification
+
+- id: fees-owner
+  source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  file: LocalCryptosETHEscrows.sol
+  line: 342
+  has: function withdrawFees(address payable _to, uint256 _amount) onlyOwner external {
+  says: collected fees are withdrawn only by the owner, so the arbitrator earns nothing
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -235,12 +261,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveDispute is onlyArbitrator (lines 98, 179), the arbitrator has no code, and it needs a buyer or seller ecrecover (184, 744); release and buyerCancel stay direct"
   claims: "99a4332a26a68527eba0dce56656684e6e786d0e8da73d7fe8e223604553aeb6"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the arbitrator (0xa38f) sends resolveDispute; collected fees go to the owner (0x47d7), not the arbitrator, so the arbitrator is a set party that earns nothing and no-vouch stays"
+  claims: "e482714b7995b7f98ef91b1eb57e49b3b1cd458f596f92da90a0a462bb943ac5"
 related: []
 ---
 
 ## What happens
 
-The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA signature, and only the arbitrator sends that call. A party with real code could vouch only if that transaction called its wallet first, which nothing makes happen. Release and cancel stay open by direct call.
+The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA signature, and only the arbitrator sends it. The arbitrator is a set party and earns nothing by the call. A party with real code could vouch only if that transaction called its wallet first; release and cancel stay open.
 
 ## Evidence
 
@@ -250,7 +282,7 @@ The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA 
 
 ### Mechanism
 
-resolveDispute (lines 169-202) is onlyArbitrator (lines 98, 179). It recovers a signature over (tradeID, INSTRUCTION_RESOLVE) with a plain ecrecover (line 744) when the arbitrator submits it, requires it to be the buyer or the seller (line 184), and pays the parties by 2,300-gas transfers (lines 198-201). Under the amended text a party whose account has real code recovers only if its own code vouched earlier in the same transaction, so a signature given in advance fails too. The sender is always the arbitrator, an account without code at the block, never the party, so the party's code runs first only if the arbitrator's transaction calls it, which nothing in the contract makes happen. Warming does not help: the recovery fails on the missing vouch, not on its cost. The seller's release (line 218, paying the buyer, 534) and the buyer's cancel (254, paying the seller, 598) stay direct calls. Once the buyer marks paid (560), the seller cannot cancel (the no-cancel check) and a cancel request cannot reopen it (666). The owner can withdraw ETH only up to recorded fees, 0 at the block.
+resolveDispute (lines 169-202) is onlyArbitrator (lines 98, 179). It recovers a signature over (tradeID, INSTRUCTION_RESOLVE) with a plain ecrecover (line 744) when the arbitrator submits it, requires it to be the buyer or the seller (line 184), and pays the parties by 2,300-gas transfers (lines 198-201). Under the amended text a party whose account has real code recovers only if its own code vouched earlier in the same transaction, so a signature given in advance fails too. The sender is always the arbitrator, a set party that earns nothing by resolveDispute: collected fees go to the owner (check fees-owner), and the arbitrator is a different address (check arb-owner). The arbitrator loses nothing if the check fails, so the party cannot count on a vouch and no-vouch stays under the owner's sender ruling; warming does not help because the recovery fails on the missing vouch. The seller's release (line 218, paying the buyer, 534) and the buyer's cancel (254, paying the seller, 598) stay direct calls. Once the buyer marks paid (560), the seller cannot cancel (the no-cancel check) and a cancel request cannot reopen it (666). The owner can withdraw ETH only up to recorded fees, 0 at the block.
 
 ### Checks
 
@@ -269,3 +301,4 @@ resolveDispute (lines 169-202) is onlyArbitrator (lines 98, 179). It recovers a 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: #3673: kept in findings/ with unfixed: no-vouch under the lead's ruling: only the arbitrator sends resolveDispute, so the signing party cannot vouch.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the arbitrator sends and earns nothing; stays no-vouch.
