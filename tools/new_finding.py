@@ -196,6 +196,37 @@ BLOCKSCOUT_V1 = "https://eth.blockscout.com/api"
 SECOND_ONLY: set[str] = set()
 # address -> the sites whose answer settled its last verification(), for the line of the check that rests on it
 ANSWERED: dict[str, str] = {}
+# addresses whose source Etherscan shows only as a Similar Match: verified at another address with the same bytecode
+# (the value, a lead for the notes, never `verified` here; Blockscout and Routescan serve that twin's source unmarked,
+# 0x09cc9fb4 on 2026-12-14, #2688)
+TWINS: dict[str, str] = {}
+
+
+def etherscan_key() -> str:
+    """Etherscan answers only with a key; without one the twin check is skipped."""
+    return os.environ.get("ETHERSCAN_API_KEY") or ""
+
+
+def etherscan_twin(address: str) -> tuple[bool | None, str]:
+    """(True, name) when Etherscan has the source verified at this address, (False, twin) when only as a Similar Match
+    of `twin`, (None, "") without a key or a usable answer. The URL carries the key: no error text is kept."""
+    key = etherscan_key()
+    if not key:
+        return None, ""
+    try:
+        status, body = http_get(f"{ETHERSCAN}module=contract&action=getsourcecode&address={address}&apikey={key}")
+    except Exception:  # noqa: BLE001 - a network error: no answer
+        return None, ""
+    if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
+            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict):
+        item = body["result"][0]
+        if not item.get("SourceCode"):
+            return None, ""
+        twin = str(item.get("SimilarMatch") or "")
+        if twin and twin.lower() != address.lower():
+            return False, twin.lower()
+        return True, item.get("ContractName") or ""
+    return None, ""
 
 
 def blockscout_v1(address: str) -> tuple[bool | None, str]:
@@ -266,10 +297,13 @@ def verification(address: str) -> tuple[bool, str]:
     positive. A negative needs Sourcify no match and Etherscan or Routescan explicitly unverified; Blockscout may be
     unavailable (#2050), or answer with a Cloudflare challenge. Always ask the second sources before returning
     negative, including when Blockscout answers not verified. Unsettled reads retry, then raise: an outage or malformed
-    source is never evidence of unverified code. ANSWERED records which sites settled it."""
+    source is never evidence of unverified code. ANSWERED records which sites settled it.
+    Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
+    address (#2688); the twin goes into TWINS."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
+    TWINS.pop(key, None)
     for pause in (0, *VERIFICATION_PAUSES):
         time.sleep(pause)
         failed = []
@@ -282,6 +316,15 @@ def verification(address: str) -> tuple[bool, str]:
                 failed.append(f"Sourcify HTTP {status}" + (", no match" if status == 200 else ""))
         except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
             failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
+        if not failed:  # Sourcify has no match: Etherscan tells this address's own source from a twin's
+            here, name = etherscan_twin(address)
+            if here is True:
+                ANSWERED[key] = "Etherscan"
+                return True, name
+            if here is False:
+                TWINS[key] = name
+                ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
+                return False, ""
         try:
             status, body = http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
             if status == 200 and body and body.get("is_verified"):
@@ -704,12 +747,14 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
 
     if names:
         ok, name = verification(address)
-        log.append(f"{ANSWERED.get(address.lower(), 'Sourcify/Blockscout/Etherscan/Routescan')} for {address}: {'verified, name ' + name if ok else 'not verified'}")
+        log.append(f"{ANSWERED.get(address.lower(), 'Sourcify/Blockscout/Etherscan/Routescan')} for {address}: {'verified, name ' + name if ok else 'not verified'}"
+                   + (f"; Etherscan shows only a Similar Match of {TWINS[address.lower()]}, a lead" if address.lower() in TWINS else ""))
         logic = f["proxy_of"] or f["delegation"]
         iok, iname = (False, "")
         if logic:
             iok, iname = verification(logic)
-            log.append(f"{ANSWERED.get(logic.lower(), 'Sourcify/Blockscout/Etherscan/Routescan')} for {logic}: {'verified, name ' + iname if iok else 'not verified'}")
+            log.append(f"{ANSWERED.get(logic.lower(), 'Sourcify/Blockscout/Etherscan/Routescan')} for {logic}: {'verified, name ' + iname if iok else 'not verified'}"
+                       + (f"; Etherscan shows only a Similar Match of {TWINS[logic.lower()]}, a lead" if logic.lower() in TWINS else ""))
         # verified means the code that runs: behind a proxy or clone, the implementation's (a verified proxy shell
         # running unverified logic is bytecode); behind an EIP-7702 delegation, the delegate's, or the implementation's
         # when the delegate is a proxy that runs the account's EIP-1967 slot (never a slot an earlier delegate left); a
