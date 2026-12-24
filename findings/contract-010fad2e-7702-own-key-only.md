@@ -15,8 +15,8 @@ contract:
   address: '0x010fad2e907d03a0bcec613614ab6b740621f83f'
   code: verified
   code_url: https://etherscan.io/address/0xb8d88407e877f2573cd438874c4b4f8b7bc5486a#code
-  copies: 56
-  family: 91bff08d71bfa5eefd82806e17040392
+  copies: 55
+  family: '0x19b861ccb8aa92a3ef951ed7cbb124abb80804b54f355831703a5d51dc7878c6'
 value:
   usd: 1
   whose: users
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the 7702 delegation to GaslessUsdt; line 131 requires the recovered signer to be address(this); transfer/transferBatch are the only USDT paths; slot0=4, bal=508779"
   claims: "8a7baf1cf2ca978064ba1afa76d97d06293cba9bdbb5a22bb892da7f0b6d38ee"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 55, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "e5a3290c17f903e83157ec2f31cdfbdd6692a7bf4f21c9f50b98555873f9c731"
 related: []
 ---
 
@@ -180,7 +186,7 @@ The address is an EOA whose code is the EIP-7702 indicator to GaslessUsdt at 0xb
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 56 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 55 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second-key path: the source has no isValidSignature and no call to a signer; the only comparison is with address(this) (line 131).
 - Ruled out: a direct path that survives migration: both functions that move USDT require the signature; the only other entry is receive() (line 203). The account's own transactions stop under EIP-3607 once it has real code.
 - Ruled out: breaks by itself: the precompile call forwards all remaining gas (bytecode PUSH1 1 ... GAS STATICCALL) and the dossier lists no replays for this code, so nothing is shown to fail under the change with nobody migrating.
@@ -191,3 +197,4 @@ The address is an EOA whose code is the EIP-7702 indicator to GaslessUsdt at 0xb
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 56 -> 55, every account on the delegate at block 26,438,999 (#3670).

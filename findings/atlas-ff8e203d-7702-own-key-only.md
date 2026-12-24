@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x3d965cfdda791589ccab955498d509f2f7e30b79#code
   proxy_of: null
-  copies: 16
-  family: '0xdd1040de25eec345bb98482f5a1d6df7a1616ec99f46a9a2ec5cba5a69e95131'
+  copies: 222
+  family: '0xbc2fabfd04378da39d86f931899bd9d222bf7f0129f7c5e571c82039813f2429'
   upgradeable: null
   admin: null
 value:
@@ -168,3 +168,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Atlas 0x3d965cfdda
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 72 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): signed calls recover address(this), unsigned calls need the account itself; nonce 0 to 1 in the 90 days.
+- 2026-12-24: copies 16 -> 222, every account on the delegate at block 26,590,000 (#3670).

@@ -15,8 +15,8 @@ contract:
   address: '0x33070f49728bdcbbfba836247c9f18e028bb57c5'
   code: bytecode
   code_url: https://etherscan.io/address/0x33070f49728bdcbbfba836247c9f18e028bb57c5#code
-  copies: 15
-  family: 1d4fbdd9ee1d15f45d1c4070d32f87af
+  copies: 14
+  family: '0x21d9799576f8e0911ae30ed9632890baf14c5b89dba90a34af41e2ed75097791'
 value:
   usd: 0
   basis: held
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed transfer recovers to ADDRESS only, four selectors enumerated, nonce 2, ETH USDT and USDC 0; no duplicate."
   claims: "e9390e3ffd60a898c315d0655a7bd7525b136da8dc4fa9217fea5ec6f446c4dd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 14, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "617a31dc291f7a51cf6582566bfb5a9b194dc05c8b197a4ef887a8d2f45dcfff"
 related: []
 ---
 
@@ -152,7 +158,7 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 15 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 14 accounts delegate to this code.
 - Ruled out: another key, owner or module: the dispatcher has four selectors and the only recovery is compared with ADDRESS.
 - Ruled out: ERC-1271: selector 0x1626ba7e is absent from the code.
 - Ruled out: value at risk: the account holds 0 ETH, 0 USDT and 0 USDC at the block, and the registry's read of its 50 priced tokens found none; unpriced tokens were not read, so the impact is liveness.
@@ -161,3 +167,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 15 -> 14, every account on the delegate at block 26,438,999 (#3670).

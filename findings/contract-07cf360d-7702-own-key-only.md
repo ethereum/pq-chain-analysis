@@ -14,8 +14,8 @@ contract:
   address: '0x07cf360d551b5d81160fac95dcaa30be9c122430'
   code: verified
   code_url: https://etherscan.io/address/0xc07149a0e0eabfd88280c720feaeac8b30e87d2f#code
-  copies: 6
-  family: f1e00e415283de9ecc26a918adc868a0
+  copies: 3
+  family: '0x52d6b21465528de97ea93283b0b185d9fef0e1c9a6d17e89835f3bfc86ebcc3d'
 value:
   usd: 8
   whose: users
@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at block 26438999 and back every part. EIP-7702 account on PaySmartSwap: execute needs OZ 5.1 ECDSA recovery to the account itself; PQ-20 INFORMATIONAL. Refuter agreed."
   claims: "f16ba47f9d24473904436c7fcac05323aee312786a5e3739be2e4710c721a3d4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1d86a6959e787d1988a325d2a58ccd61a898eb682c7c9d9634c0d5024494b27d"
 related: []
 ---
 
@@ -164,7 +170,7 @@ The address is an account whose code is an EIP-7702 delegation to PaySmartSwap (
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 or code-first check: the logic calls ECDSA.recover directly (line 147), not SignatureChecker, and the isValidSignature selector 0x1626ba7e is absent from its code.
 - Ruled out: a direct path after migration: smartSwap and transferWithFee are onlySelf (line 87); today the key holder can call them by sending a transaction to its own address, but an account with this logic as real code cannot send transactions and the logic has no validation entry of its own.
 - Ruled out: a failure with nobody migrating: the recovery uses the library's staticcall with all gas, no fixed gas amount; the dossier lists no replays for this code.
@@ -175,3 +181,4 @@ The address is an account whose code is an EIP-7702 delegation to PaySmartSwap (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 6 -> 3, every account on the delegate at block 26,438,999 (#3670).

@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0#code
   proxy_of: null
-  copies: 3
-  family: '0x0b6aa46b9a4d3b5e894200df5303e0e23442acc667af2dc44a4ad66911b9e2e6'
+  copies: 12
+  family: '0xefbec6536fc2f12f5aed8478065e0f9bb6f826fca6bc9fc83baa36248f58b68a'
   upgradeable: null
   admin: null
 value:
@@ -173,6 +173,7 @@ The address is an EOA delegating to unverified 0x8da00456ffc3a0ba1a69d359ad1447b
 
 ### History
 
-- 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-09: scaffolded at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 4 of the post-snapshot proxy rows of #524).
 - 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: 0xf362080f is a live unverified dead-man's-switch manager owned by EOA 0xf6e22abb, and through the two gated functions it can only send the account's ETH to targets it names.
+- 2026-12-24: copies 3 -> 12 (#3670).

@@ -256,3 +256,4 @@ The account holds an EIP-7702 delegation to 0x3e46b3b413c31dda037ca8a780883495ac
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was not set): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
 - 2026-12-24: #4940: the count and family follow the owner's keying by delegate address (12-23); the account's own delegation was checked again.
+- 2026-12-24: copies stay 22, every account on the delegate at block 26,438,999 (#3670).

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x45126d6de83cba2d2cb01cd6aba6a6063accf079#code
   proxy_of: null
-  copies: 2
-  family: '0x07ba4fc3946fc793a57f8b27656f625ff1e7d19d36ed3fe13b6969f338208670'
+  copies: 26
+  family: '0x02d9cefdab6e3d76d6da8e35e3e2eb1d9bc7e471e936be8bb6ec1b69209dcbb1'
   upgradeable: null
   admin: null
 value:
@@ -191,3 +191,4 @@ The address is an EOA whose code is the EIP-7702 indicator to CryptoPay7702Accou
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 2 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every entry point needs the own key, the account itself or the v0.8 EntryPoint; it holds USDC.
+- 2026-12-24: copies 2 -> 26, every account on the delegate at block 26,438,999 (#3670).

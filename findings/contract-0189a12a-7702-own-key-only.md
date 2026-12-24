@@ -14,8 +14,8 @@ contract:
   address: '0x0189a12a710bf5d100886b487459266110721955'
   code: bytecode
   code_url: https://etherscan.io/address/0x0189a12a710bf5d100886b487459266110721955#code
-  copies: 36
-  family: 19f366d817038c1d083896f2b5c36190
+  copies: 35
+  family: '0x2132a05e62e7d92622762e245b0a5430e7619dcc19965b8591bec456a1f98711'
 value:
   usd: 0
   whose: users
@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed: a batch and both ERC-1271 checks refuse a foreign signature; the dispatcher reverts on unknown selectors; 0 ETH read; with real code the delegate is gone and nothing runs."
   claims: "60030738201ea5ad4f12b1ccffcdb7a73988811d00851a9d834f35a76893ca70"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 35, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "6db62339f2a7debb918318ecd0ab1b85ac340cd3ca0c2e787e9abf9ac0d7c603"
 related: []
 ---
 
@@ -170,7 +176,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to unverifi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 36 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 35 accounts delegate to this code.
 - Ruled out: funds-locked as the impact: the account holds 0 ETH and no priced tokens at the block, so liveness.
 - Ruled out: a second path that runs calls without the account's signature: the dispatcher reverts on every selector it does not know, and the known ones other than 0x5df4c239 only read.
 - Ruled out: another signer accepted through ERC-1271: both isValidSignature functions compare the recovered address with ADDRESS only; a junk signature returns 0xffffffff.
@@ -181,3 +187,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 36 -> 35, every account on the delegate at block 26,438,999 (#3670).

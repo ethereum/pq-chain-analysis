@@ -14,8 +14,8 @@ contract:
   address: '0x0072af6c18c3504b76272301b4170af8b0af02fa'
   code: verified
   code_url: https://etherscan.io/address/0xdc18e2191c1edcc232b1b7e11938cfe3aaecf458#code
-  copies: 16
-  family: 1d8fef5cf4b5597bcdb004ea9a61f637
+  copies: 15
+  family: '0x1767d1a1b6ff193f2beb95d1bb7e09c2b9cbd957db69cf6c34c1e2572ca9be74'
 value:
   usd: 0
   whose: users
@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "2426adac904f05bd9cc82ca75a682b5ffc45488a5b0441a9d1acb41b1af15e35"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 15, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "6e577955d882f002b60bba9e835cb04ce968f83be81dc310243e5c10e45cd8b3"
 related: []
 ---
 
@@ -206,7 +212,7 @@ The account (an EOA with an EIP-7702 delegation to WalletCore) runs batches thro
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 15 accounts delegate to this code.
 - Ruled out: an ERC-1271 call to a signer with code: the built-in path recovers and compares with address(this) only (WalletCoreLib.sol 79-80).
 - Ruled out: nothing fails under EIP-8151 alone: the recovery forwards all gas through OpenZeppelin tryRecover, and the dossier lists no replays or recoveries for this address.
 - Ruled out: another validator registered: the storage clone 0x897b…7a19 logged no ValidatorStatusUpdated from its creation (block 24,949,337) to the block (vstat).
@@ -219,3 +225,4 @@ The account (an EOA with an EIP-7702 delegation to WalletCore) runs batches thro
 - 2026-12-18: the storage clone's ValidatorStatusUpdated logs from its creation (block 24,949,337) to the block are none (vstat): no validator other than the built-in ECDSA one is registered.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 16 -> 15, every account on the delegate at block 26,438,999 (#3670).

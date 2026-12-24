@@ -14,8 +14,8 @@ contract:
   address: '0x02bc1e59c04a9dc6c4b4709cf261c4be171bb799'
   code: verified
   code_url: https://etherscan.io/address/0xe0758d9549b8072505292fb5a3df5d654b25b13f#code
-  copies: 57
-  family: babc8cc83d0dd2f8ef8dc00fd7501c6f
+  copies: 1520
+  family: '0x6b8ea8f6a27209430608c6c6cf29c6766f28f3c921ae395b0cbd7f600601c230'
 value:
   usd: 0
   basis: held
@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "f06371ffa74a86148542aa4428a5a6311b303c1bf045a8e3f631c07f0b5832d8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1,520, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "ded26eff1f980b2ff753c5b713ffbce8556ab47cdac6e181e712096446f20584"
 related: []
 ---
 
@@ -155,7 +161,7 @@ The address is an EOA with an EIP-7702 delegation to DelegatedSweepWallet (0xe07
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 57 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,520 accounts delegate to this code at block 26,590,000.
 - Ruled out: a direct path: the code has only sweepTokenToCollector and receive; while delegated the EOA key can also send transactions itself, which real code would end (EIP-3607).
 - Ruled out: an ERC-1271 or stored-key path: none in the source (lines 1-81).
 - Ruled out: breaks by itself under EIP-8151: the account holds a delegation indicator at the block, which still recovers; no replays are listed for this code.
@@ -167,3 +173,4 @@ The address is an EOA with an EIP-7702 delegation to DelegatedSweepWallet (0xe07
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 57 -> 1,520, every account on the delegate at block 26,590,000 (#3670).

@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x577add4329e965f12eb5e2f8e172649ec3edad80#code
   proxy_of: null
-  copies: 2
-  family: '0xcc3aa4365b17f4b18633ac01714372b51fce71a87744f828e7203fda41678b5f'
+  copies: 12
+  family: '0x05741edac05541a4c61615845bd0a47ecf76b4b6835b47fde904229b58a7a086'
   upgradeable: null
   admin: null
 value:
@@ -139,3 +139,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x577add4329e965f1
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 69 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the open question is settled in Checks.
+- 2026-12-24: copies 2 -> 12, every account on the delegate at block 26,590,000 (#3670).
