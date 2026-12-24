@@ -4,7 +4,7 @@ format: 2
 title: EvaCurrency holders with real code lose the moderator-sent withdrawal
 status: confirmed
 severity: INFORMATIONAL
-justification: "Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays."
+justification: "Breaks only if the signer moves to real code; the fee is 0 on the used payment system, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -188,6 +188,29 @@ checks:
   for:
   - what
   - justification
+- id: fee-usd
+  call: '0xa3cefe8572781206a138723928c5ec3c67cd3190'
+  fn: calcWidthraw(string,uint256)(uint256)
+  args:
+  - Payeer_USD_USD
+  - 100000
+  is: 3000
+  says: calcWidthraw charges 3% on Payeer_USD_USD at the block
+  for:
+  - what
+  - justification
+- id: fee-eur
+  call: '0xa3cefe8572781206a138723928c5ec3c67cd3190'
+  fn: calcWidthraw(string,uint256)(uint256)
+  args:
+  - Payeer_EUR_EUR
+  - 100000
+  is: 0
+  says: calcWidthraw charges 0 on Payeer_EUR_EUR, the only payment system the refills used
+  for:
+  - what
+  - justification
+
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -234,7 +257,7 @@ related: []
 
 ## What happens
 
-withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature. With real code at the holder's account, recovery is empty and the withdrawal fails; an EIP-7702 delegation still works. A moderator sends and earns nothing (fee to staker), so the holder cannot vouch; transfer works.
+withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature; real code makes recovery empty and the withdrawal fail, while an EIP-7702 delegation works. A moderator sends it; the fee is 3% on Payeer_USD_USD and 0 on Payeer_EUR_EUR, so no-vouch stays; transfer works.
 
 ## Evidence
 
@@ -246,12 +269,12 @@ withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature. 
 
 ### Mechanism
 
-withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), which requires moderList.onList(msg.sender). It hashes (address(0), _amount, _nonce, address(this)) and recovers sender = ecrecover(hash, _v, _r, _s) (531-532), requires lastUsedNonce[sender] < _nonce and _amount <= balances[sender] (534-535), debits balances[sender] (540), credits the fee to staker (541) and removes resultAmount from totalSupply_ (542). Under EIP-8151, real code at the recovered holder makes ecrecover return address(0); balanceOf(0) is 0, so any positive withdrawal reverts. The holder does not send the call: only an address on moderList may call it, and the function calls only comissionList.calcWidthraw, never the holder's account. The fee goes to staker (checks fee-staker, staker), which is not a moderator (check staker-not-moder), so the moderator who sends earns nothing and no-vouch stays under the owner's sender ruling. transferOnBehalf (505-525) also recovers the holder, but direct transfer (194-201, 329-331) moves the same balance, so it is a signed shortcut, not an own-signature-only exit. At the block totalSupply() is 200 and paused() false; moderList() is AddressList 0xcfcf8F75Cc1FDc673CeD1c8434dCBf3Af038Cb0D with owner 0x48D7D2FBcC8D0D4E994E5c57E4afAa6d74961add listed; no ERC-1271 selector exists.
+withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), which requires moderList.onList(msg.sender). It hashes (address(0), _amount, _nonce, address(this)) and recovers sender = ecrecover(hash, _v, _r, _s) (531-532), requires lastUsedNonce[sender] < _nonce and _amount <= balances[sender] (534-535), debits balances[sender] (540), credits the fee to staker (541) and removes resultAmount from totalSupply_ (542). Under EIP-8151, real code at the recovered holder makes ecrecover return address(0); balanceOf(0) is 0, so any positive withdrawal reverts. The holder does not send the call: only an address on moderList may call it, and the function calls only comissionList.calcWidthraw, never the holder's account. The fee goes to staker (checks fee-staker, staker) and depends on the payment system the moderator picks: calcWidthraw returns 3% for Payeer_USD_USD and 0 for Payeer_EUR_EUR, the only system this token's refills used (checks fee-usd, fee-eur). On the fee-free path the moderator earns nothing, so the holder cannot count on a vouch and no-vouch stays under the owner's sender ruling. transferOnBehalf (505-525) also recovers the holder, but direct transfer (194-201, 329-331) moves the same balance, so it is a signed shortcut, not an own-signature-only exit. At the block totalSupply() is 200 and paused() false; moderList() is AddressList 0xcfcf8F75Cc1FDc673CeD1c8434dCBf3Af038Cb0D with owner 0x48D7D2FBcC8D0D4E994E5c57E4afAa6d74961add listed; no ERC-1271 selector exists.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Covered by the vouch: only an address on the moderator list can send withdrawOnBehalf (onlyModer, 499-502, 528), so the holder does not send the call and its account code cannot run first to vouch; the sender is a moderator, not the loser.
+- Stays no-vouch: only an address on the moderator list can send withdrawOnBehalf (onlyModer, 499-502, 528), so the holder does not send the call. The withdrawal fee is 3% on Payeer_USD_USD and 0 on Payeer_EUR_EUR, so on the fee-free path the sender earns nothing (checks fee-usd, fee-eur).
 - Ruled out: Funds locked: a holder can move the same balance with a direct transfer (194-201, 329-331) when not paused, and paused() is false; the tokens are not stuck in the contract.
 - Ruled out: A direct-call equivalent of withdrawOnBehalf: transfer moves the tokens but does not burn them for a pay-system payout; withdrawOnBehalf is the only function that burns a holder's balance on the holder's signature.
 - Ruled out: An ERC-1271 path: the final selector 0x1626ba7e is absent from the runtime code; only ecrecover is used.
@@ -264,3 +287,4 @@ withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), wh
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4936: re-judged under the owner's sender ruling: a moderator sends and earns nothing; stays no-vouch.
+- 2026-12-24: lead ruling on #4960: the fee is 3% on Payeer_USD_USD and 0 on Payeer_EUR_EUR; stays no-vouch on the fee-free path.
