@@ -2,7 +2,7 @@
 id: eternalstorageproxy-578a26ed-signer-key
 format: 2
 title: "USDC bridge pays out on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the locked USDC; its owner can upgrade the bridge."
 category: quantum-exposure
@@ -174,12 +174,45 @@ checks:
   says: "the validator contract's owner is 0xed565474"
   for:
   - notes
+- id: "limit"
+  call: "0x578a26ed597f89a05e0e163607f42c51c5015945"
+  fn: "withinExecutionLimit(uint256)(bool)"
+  args: [120000000]
+  is: true
+  says: "a release of all 120 USDC is within the execution limits at the block"
+  for:
+  - notes
+- id: "validator-key"
+  code: "0xf7818e1346fab95ac979ebea6f3571b275f6c775"
+  is: empty
+  says: "the validator is a key account"
+  for:
+  - notes
+- id: "validator-sent"
+  nonce: "0xf7818e1346fab95ac979ebea6f3571b275f6c775"
+  min: 1
+  says: "its key has sent transactions, so its public key is on chain"
+  for:
+  - notes
+- id: "owner-key"
+  code: "0xed56547402b8368a4bfde7ae55cd8395757eace3"
+  is: empty
+  says: "the owner is a key account"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures recovers with ecrecover and requires the one listed validator (lines 228-229, 936), within limits for 120 USDC; the owner key upgrades"
+  claims: "ca1db2dab16962a50109bfaacb59954ca05b3d83bfb238fe86bb5f86e1dde220"
 related:
 - eternalstorageproxy-578a26ed-rotate-signer-before-migrating
 ---
@@ -210,7 +243,9 @@ executeSignatures (line 935) calls Message.hasEnoughValidSignatures (200-232), w
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $120
 - Ruled out: claimTokens as a way out: it refuses the bridged token.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on executeSignatures at the block: one listed validator's signature, a message naming this bridge, an unrelayed hash and the execution limits (1,000,000 USDC a transaction; releasing all 120 USDC is within them). The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: execution limits, the validator and the owner key read; MEDIUM kept (step 3: the owner's upgrade).

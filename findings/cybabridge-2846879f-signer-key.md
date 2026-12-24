@@ -2,7 +2,7 @@
 id: cybabridge-2846879f-signer-key
 format: 2
 title: "CYBA bridge pays claims on one forgeable ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key claims the bridge's tokens; the owner can upgrade the contract."
 category: quantum-exposure
@@ -121,12 +121,31 @@ checks:
   says: "a claim on this bridge succeeded at block 18,860,252"
   for:
   - evidence-2
+- id: "signer-key"
+  code: "0xf0c6d3040e16b38de0c161e714a7efd99bd1c269"
+  is: empty
+  says: "the signer and owner is one key account"
+  for:
+  - notes
+  - justification
+- id: "signer-sent"
+  nonce: "0xf0c6d3040e16b38de0c161e714a7efd99bd1c269"
+  min: 1
+  says: "its key has sent transactions, so its public key is on chain"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA against the stored signer (Bridge.sol:296-299) on a valid network and unspent hash; the signer-owner is one key that can upgrade"
+  claims: "bd122f49c31d20c683635f62ed5f80810f5f0708fe32b75b6ee1533b967f42f2"
 related:
 - cybabridge-2846879f-rotate-signer-before-migrating
 ---
@@ -158,7 +177,9 @@ claim (Bridge.sol 274-319) needs a valid network, an unspent hash and the signat
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $85
 - Ruled out: a sweep by the owner: no withdraw function in the code.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on claim at the block: a valid network (CYBA, chain 6661, is), an unspent hash and the signer's signature; no pause exists. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and the signer key read; MEDIUM kept (step 3: the owner's upgrade).

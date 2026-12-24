@@ -2,7 +2,7 @@
 id: tunnelcontract-0d9fa5e2-signer-quorum
 format: 2
 title: "Bridge tunnel releases tokens on three of four forgeable executor keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys release the locked tokens; the admin can upgrade the bridge."
 category: quantum-exposure
@@ -158,7 +158,7 @@ checks:
   file: "contracts/Tunnel/LockContract.sol"
   lines: [158, 158]
   has: "function executeUnlock(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {"
-  says: "executeUnlock has no caller check"
+  says: "executeUnlock does not restrict who submits the signatures"
   for:
   - evidence-1
 - id: "upgrade"
@@ -170,19 +170,70 @@ checks:
   for:
   - justification
   - action
+- id: "upgrade-path"
+  source: "0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  lines: [29, 31]
+  has: "UUPSUpgradeable.upgradeToAndCall(newImplementation, \"\");"
+  says: "upgradeTunnel upgrades to the implementation the hub returns for a version"
+  for:
+  - notes
+- id: "unlock-bound"
+  source: "0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554"
+  file: "contracts/Tunnel/LockContract.sol"
+  line: 152
+  has: "$.lockedBalanceOf[tokenAddr] -= amount;"
+  says: "a proposed unlock spends the token's locked balance, so releases stop at what users locked"
+  for:
+  - notes
+- id: "proposer0"
+  call: "0x0d9fa5e27b7c182db5414c38fb2eb02e2be2b43e"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [0]
+  is: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  says: "the bridge's one listed proposer"
+  for:
+  - notes
+- id: "one-proposer"
+  call: "0x0d9fa5e27b7c182db5414c38fb2eb02e2be2b43e"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [1]
+  reverts: true
+  says: "there is no second proposer"
+  for:
+  - notes
+- id: "proposer-key"
+  code: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  is: delegation
+  says: "the proposer is a key account with an EIP-7702 delegation, so its key still signs"
+  for:
+  - notes
+- id: "admin-key"
+  code: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  is: empty
+  says: "the admin is a key account"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock needs 3 of 4 ecrecover'd executors (Permissions.sol:254-279, SigVerifier.sol:19) on a proposed unlock bounded by lockedBalanceOf; the admin upgrades via upgradeTunnel"
+  claims: "40293e27fca328e048928618bece38987905a3062cc8cb7cc57515dc66d79810"
 related:
 - tunnelcontract-0d9fa5e2-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge holds USDC and USDT users locked for another chain. It releases them when three of its four executors sign with ECDSA; anyone submits the signatures. A quantum attacker who derives three keys can sign releases of the tokens.
+This bridge holds USDC and USDT users locked for another chain. It releases them when three of its four executors sign with ECDSA, whoever submits the signatures. A quantum attacker who derives three keys can sign releases of the tokens.
 
 ## Evidence
 
@@ -206,11 +257,9 @@ executeUnlock (LockContract.sol 158) calls _checkMultiSignatures: threshold thre
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $40
 - Ruled out: a second executor set: none exists.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on executeUnlock at the block: a request proposed by the hub or the one proposer (a key account), set 0 active with no next set, three distinct executors' signatures; a proposal spends lockedBalanceOf, so releases stop at the locked 20 USDC and 20 USDT. No pause exists. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554 upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
+- 2026-12-24: second reading: upgradeable settled (TunnelContract is the most derived; upgradeToAndCall is disabled and upgradeTunnel, the admin's, installs the version the hub returns); proposer and guards read; MEDIUM kept (step 3: an upgrade through the hub).

@@ -2,7 +2,7 @@
 id: arc20factory-483cc2fb-signer-quorum
 format: 2
 title: "ARC20 factory mints bridged tokens on three forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged signer keys mint any of its tokens; the factory's code is fixed."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x2f0237da8a4196772a243d47443eb27f64743622"
 value:
   usd: 140
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -101,6 +101,7 @@ checks:
   is: "90000000000000000"
   says: "the factory holds 0.09 ETH of fees"
   for:
+  - whose
   - notes
 - id: "tx"
   tx: "0xd41f748f611d4bdf18f6f5b8d148f1c6a8f5acb023d30c0ed738c2c162a2cac5"
@@ -109,12 +110,44 @@ checks:
   says: "a mint with three signatures succeeded"
   for:
   - evidence-2
+- id: "burn-fee"
+  source: "0x483cc2fbc0cb4f1961847078baaf9c684df09ceb"
+  file: "factory.sol"
+  line: 106
+  has: "require(msg.value >= fee, \"invalid ether\");"
+  says: "the ETH comes in as burn fees"
+  for:
+  - whose
+  - notes
+- id: "fee-out"
+  source: "0x483cc2fbc0cb4f1961847078baaf9c684df09ceb"
+  file: "factory.sol"
+  line: 114
+  has: "function withdraw(address to) external onlyOwner {"
+  says: "only the owner takes the ETH out"
+  for:
+  - whose
+- id: "token-mint-gate"
+  source: "0x483cc2fbc0cb4f1961847078baaf9c684df09ceb"
+  file: "ARC20.sol"
+  lines: [37, 39]
+  has: "require(msg.sender == factory, \"unauthorized\");"
+  says: "an ARC20 token mints only on its factory's call"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs one ecrecover'd signature per stored signer (factory.sol:84-100), ARC20 mints only for the factory; three signers; the 0.09 ETH is burn fees the owner withdraws"
+  claims: "6208104d5b1352445e42cdf0fc156638d317f48949bc2ecd18f59085ba0454af"
 related:
 - arc20factory-483cc2fb-rotate-signer-before-migrating
 ---
@@ -145,7 +178,10 @@ mint requires v.length == signers.length, marks the EIP-712 digest used, recover
 - value at block 26,700,000: 0.09 ETH + 0 priced tokens = $140
 - Ruled out: a pause, cap or window on mint: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on mint at the block: a signature from each of the three listed signers and an unused digest; no pause, cap or window exists. The path is live.
+- whose: the 0.09 ETH is burn fees that only the owner withdraws.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and whose checked; MEDIUM kept (step 3: the scheme cannot change, so a new factory and tokens that holders move to).

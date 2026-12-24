@@ -2,7 +2,7 @@
 id: tonbridgev2-c9a50dc3-signer-key
 format: 2
 title: "TON bridge pays USDT on one registered signer's forgeable ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged signer key pays out the bridge's USDT; the owner can replace the code."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xbd0ad9b399ffe8afa2df1e9a278901713b495aa1"
 value:
   usd: 36
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -83,6 +83,7 @@ checks:
   is: "36200000"
   says: "the bridge holds 36.2 USDT"
   for:
+  - whose
   - what
   - evidence-3
 - id: "fee-balance"
@@ -91,6 +92,7 @@ checks:
   is: "4250000"
   says: "4.25 USDT of it is accrued fees the owner can withdraw"
   for:
+  - whose
   - notes
 - id: "idle-usdt-early"
   call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
@@ -119,12 +121,33 @@ checks:
   for:
   - justification
   - action
+- id: "limits"
+  source: "0xb721ed5149831d99bbcacd7c47ccfab6d24a5093"
+  file: "contracts/TONBridgeV2.sol"
+  lines: [81, 85]
+  has: "require(amount >= _minlimit, \"amount must be >= _minlimit\");"
+  says: "swapToERC only bounds the amount from below and by a constant far above any balance"
+  for:
+  - notes
+- id: "owner-key"
+  code: "0xbd0ad9b399ffe8afa2df1e9a278901713b495aa1"
+  is: empty
+  says: "the owner is one key account"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkAllowed ECDSA-recovers one registered signer (TONBridgeV2.sol:107) and swapToERC pays the USDT; 4.25 of 36.2 USDT are fees; the owner key can upgrade"
+  claims: "cc2f6bbf6322babbac828c90101dfde3e6d248aa1f413f31c05ba4b3f3016361"
 related:
 - tonbridgev2-c9a50dc3-rotate-signer-before-migrating
 ---
@@ -156,7 +179,10 @@ checkAllowed (lines 87-113) recovers the signer of the transfer hash with ECDSA.
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $36
 - Ruled out: an ERC-1271 path: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on swapToERC at the block: the amount limits, a registered signer's signature, an unused hash and enough USDT; no pause exists. The path is live.
+- whose: of 36.2 USDT, 4.25 are the operator's accrued fees (12%), the rest backs users' bridged transfers, so both have a part.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards, the owner key and whose read; MEDIUM kept (step 3: the owner's upgrade).

@@ -2,7 +2,7 @@
 id: eternalstorageproxy-7301cfa0-signer-key
 format: 2
 title: "SAI bridge pays out on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the SAI left in the bridge; its upgrade key can replace the check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x7fdda1dd4310b99f94af644ccb14b5660e92fd21"
 value:
   usd: 155
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -158,6 +158,7 @@ checks:
   says: "the owner's claimTokens cannot take the bridge's SAI"
   for:
   - notes
+  - whose
 - id: "proxy-owner"
   call: "0x7301cfa0e1756b71869e93d4e4dca5c7d0eb0aa6"
   fn: "upgradeabilityOwner()(address)"
@@ -168,12 +169,43 @@ checks:
   - action
   - upgradeable
   - admin
+- id: "validator-key"
+  code: "0x9ad83402c19af24f76afa1930a2b2eec2f47a8c5"
+  is: empty
+  says: "the validator is a key account"
+  for:
+  - notes
+- id: "validator-sent"
+  nonce: "0x9ad83402c19af24f76afa1930a2b2eec2f47a8c5"
+  min: 1000
+  says: "its key has sent transactions, so its public key is on chain"
+  for:
+  - notes
+- id: "upgrade-key"
+  code: "0x7fdda1dd4310b99f94af644ccb14b5660e92fd21"
+  is: empty
+  says: "the upgrade owner is a key account"
+  for:
+  - justification
+  - notes
+- id: "upgrade-key-sent"
+  nonce: "0x7fdda1dd4310b99f94af644ccb14b5660e92fd21"
+  min: 1
+  says: "that key has sent transactions"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures recovers one signature and requires the one listed validator (lines 172-174, 397-409), then pays SAI; claimTokens refuses SAI; the upgrade owner is a key"
+  claims: "e2ffc951a8d1bfa91f3bc108514f83e0343071ddf637617e43533156a43db075"
 related:
 - eternalstorageproxy-7301cfa0-rotate-signer-before-migrating
 ---
@@ -204,7 +236,10 @@ executeSignatures calls Message.hasEnoughValidSignatures, which recovers require
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $155
 - Ruled out: claimTokens as a way out: it refuses the bridge's token.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on executeSignatures at the block: one listed validator's signature, a message naming this bridge and an unrelayed hash; there is no pause or execution limit. The path is live.
+- whose: SAI leaves only by a validator-signed release to a user (claimTokens refuses it), so it backs users' bridged transfers.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards, the validator and the upgrade key read, whose set to users; MEDIUM kept (step 3: the upgrade key's upgrade).

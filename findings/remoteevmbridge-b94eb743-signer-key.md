@@ -2,7 +2,7 @@
 id: remoteevmbridge-b94eb743-signer-key
 format: 2
 title: "USDC bridge releases on its one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases the bridge's USDC; the proxy can be upgraded."
 category: quantum-exposure
@@ -105,12 +105,33 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0xb94eb74361285c281fe84a18fd1d1c9f287c6e37"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
+- id: "usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb94eb74361285c281fe84a18fd1d1c9f287c6e37"]
+  is: 5805
+  says: "the bridge holds 0.0058 USDC at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyValidatorQuorum tryRecovers each signature, needs the one listed validator (RemoteEVMBridge.sol:611), then the release pays USDC (587); not paused; the proxy admin upgrades"
+  claims: "37b17b70c73ece5ad6520d844be241c0ef2b1a35f26ace2e6b37c1e5c5412f88"
 related:
 - remoteevmbridge-b94eb743-rotate-signer-before-migrating
 ---
@@ -141,7 +162,9 @@ The release (RemoteEVMBridge.sol 582-587) calls _verifyValidatorQuorum over the 
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $0
 - Ruled out: an ERC-1271 path: neither selector is in the code.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on the release at the block: whenNotPaused (false), an unfulfilled request id recomputed from the payload, this chain and the expected source bridge, a live deadline and the one validator's signature. The path is live; it holds 0.0058 USDC.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and the balance read; MEDIUM kept (step 3: the proxy admin's upgrade).

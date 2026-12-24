@@ -2,7 +2,7 @@
 id: brc20factory-861e3c82-signer-quorum
 format: 2
 title: "BRC20 factory mints bridged tokens on three forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged signer keys mint any of its tokens; the factory's code is fixed."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x0935e6ffd0a43acaf463d18e22f3d974309db7f7"
 value:
   usd: 218
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -143,12 +143,44 @@ checks:
   says: "a mint call to this contract succeeded"
   for:
   - evidence-2
+- id: "token-mint-gate"
+  source: "0x861e3c82bc2753ea64ae5f962d993df6853a6700"
+  file: "BRC20Factory.sol"
+  lines: [38, 40]
+  has: "require(msg.sender == factory, \"unauthorized\");"
+  says: "a BRC20 token mints only on its factory's call"
+  for:
+  - what
+  - notes
+- id: "burn-fee"
+  source: "0x861e3c82bc2753ea64ae5f962d993df6853a6700"
+  file: "BRC20Factory.sol"
+  line: 217
+  has: "require(msg.value >= fee, \"invalid ether\");"
+  says: "the ETH comes in as burn fees"
+  for:
+  - whose
+  - notes
+- id: "fee-out"
+  source: "0x861e3c82bc2753ea64ae5f962d993df6853a6700"
+  file: "BRC20Factory.sol"
+  line: 225
+  has: "function withdraw(address to) external onlyOwner {"
+  says: "only the owner takes the ETH out"
+  for:
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs one ecrecover'd signature per listed signer (BRC20Factory.sol:195-207) and tokens mint only for the factory; three signers; the ETH is burn fees the owner withdraws"
+  claims: "298ed5e379393065603cfcb71b100dc04e8a0a8d907dc10fe42234d95598f421"
 related:
 - brc20factory-861e3c82-rotate-signer-before-migrating
 ---
@@ -179,7 +211,10 @@ mint requires v.length == signers.length, marks the EIP-712 digest used, recover
 - value at block 26,700,000: 0.14 ETH + 1 priced token = $218
 - Ruled out: a pause, cap or window on mint: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on mint at the block: a signature from each of the three listed signers and an unused digest; no pause, cap or window exists. The path is live.
+- whose: the 0.14 ETH is burn fees that only the owner withdraws.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and whose checked; MEDIUM kept (step 3: the scheme cannot change, so a new factory and tokens that holders move to).
