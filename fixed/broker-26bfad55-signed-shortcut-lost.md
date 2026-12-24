@@ -4,8 +4,7 @@ format: 2
 title: Switcheo users with real code can no longer place or fill offers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a trader with real code, who cannot vouch in the coordinator's call; balances still leave
-  unsigned.
+justification: "Breaks only if the signer moves to real code; the coordinator earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users to finish trading here before their accounts take real code; balances then leave by the slow,
   unsigned calls.
 evidence_level: source
@@ -416,12 +414,20 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: makeOffer, fillOffer and fillOffers are onlyCoordinator and need the trader's own ecrecover match with no direct sibling, while announce and slow calls return balances unsigned: PQ-21"
   claims: "1a87aabacc7b89963babc91ece5d6b15e45d5d76cfe2763adae3234ea4d2ce76"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw, makeOffer, fillOffer, fillOffers and cancel are onlyCoordinator and compare plain ecrecover with the user named in the call; a test-signed call passes from the coordinator and reverts from the signer. The coordinator is the operator's account, and the operator is paid the fee each user signs, so by the owner's sender ruling of 2026-12-23 it calls the user's wallet first and the wallet vouches: covered, as for the same code at broker-d7b220ba. announceWithdraw and slowWithdraw still pay a user its balance unsigned after 7 days. Impact stays liveness, and the text no longer says no-vouch."
+  claims: "490099782cbd8100b064ec249d12ab7c95ca17ef52bf2923c0ccf7819b1ed9a3"
 related: []
 ---
 
 ## What happens
 
-Switcheo's coordinator sends users' signed offers, fills, cancels and withdrawals; a user with real code cannot vouch in that call, so it can no longer trade. It still cancels and withdraws itself, unsigned, after 7 days. The exchange is active; its coordinator has sent nothing since October 2019.
+Switcheo's coordinator sends users' signed offers, fills, cancels and withdrawals. It is the operator and earns the fees users sign,
+so it can call a user's wallet first. A user cancels and withdraws by itself after 7 days. The exchange is active; its
+coordinator has sent nothing since October 2019.
 
 ## Evidence
 
@@ -432,14 +438,14 @@ Switcheo's coordinator sends users' signed offers, fills, cancels and withdrawal
 
 ### Mechanism
 
-withdraw (Broker.sol 524-556), makeOffer (663-732), fillOffer (752-787), fillOffers (808-862) and cancel (880-903) are onlyCoordinator (299-305). Each recovers its signer with plain ecrecover (1205-1213) and compares it with the withdrawer, maker or filler named in the call, or the stored maker of the offer. With real code at that user the recovery is empty and the call reverts; an EIP-7702 delegation still recovers. The user does not send the call, and the contract calls nothing of the user's before the check, so its code cannot run first: no-vouch. Direct siblings: announceWithdraw (568-586) and slowWithdraw (598-620) for withdraw; announceCancel (914-933) and slowCancel (944-956) for cancel. Both waits are 604,800 seconds at the block, the maximum the setters allow (323-329). makeOffer, fillOffer and fillOffers have no unsigned sibling: a user with real code can no longer trade by them. State: Active; the owner is also the coordinator, an account without code, which has sent nothing since 30 October 2019 but is still set, so the signed path is open and unused by it since then.
+withdraw (Broker.sol 524-556), makeOffer (663-732), fillOffer (752-787), fillOffers (808-862) and cancel (880-903) are onlyCoordinator (299-305). Each recovers its signer with plain ecrecover (1205-1213) and compares it with the withdrawer, maker or filler named in the call, or the stored maker of the offer. With real code at that user the recovery is empty and the call reverts; an EIP-7702 delegation still recovers. The user does not send the call, but the coordinator does, and the operator it works for is paid the fee the user signs; so it calls the user's wallet first, which vouches (the owner's sender ruling of 2026-12-23). Direct siblings: announceWithdraw (568-586) and slowWithdraw (598-620) for withdraw; announceCancel (914-933) and slowCancel (944-956) for cancel. Both waits are 604,800 seconds at the block, the maximum the setters allow (323-329). makeOffer, fillOffer and fillOffers have no unsigned sibling: a user with real code can no longer trade by them. State: Active; the owner is also the coordinator, an account without code, which has sent nothing since 30 October 2019 but is still set, so the signed path is open and unused by it since then.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a signed shortcut beside a direct call: withdraw and cancel have one, but makeOffer, fillOffer and fillOffers, which only place or fill an offer, have none, and that loss decides the issue.
 - Ruled out: an ERC-1271 or code-size branch: _recoverAddress only calls ecrecover (1205-1213).
-- Ruled out: covered by the vouch: a call signed by a test account passes from the coordinator and reverts with Invalid sender from the signer.
+- A call signed by a test account passes from the coordinator and reverts with Invalid sender from the signer: only the coordinator sends.
 - Ruled out: funds locked: the holder announces and sends slowWithdraw itself, so its own code can run before the 2,300-gas ETH transfer (1099), and the wait is capped at 7 days.
 - Ruled out: a signature another party relied on: each is checked in the call that moves the balances, and a refused fill leaves the maker's offer in place.
 - Ruled out: a closed path or a retired copy: the state is Active, the coordinator is set and its call passes at the block; no read shows this address was retired.
@@ -451,3 +457,4 @@ withdraw (Broker.sol 524-556), makeOffer (663-732), fillOffer (752-787), fillOff
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved from PQ-19 to PQ-21, like the same code at broker-d7b220ba: trading has no direct path (#4623).
+- 2026-12-24: covered by the owner's sender ruling of 2026-12-23, as its sister broker-d7b220ba (#4998): the coordinator earns the fee the user signs, so it calls the user's wallet first; parithosh on #5019 and the lead agree.
