@@ -1,0 +1,299 @@
+---
+id: contract-572c5674-fixed-signer
+format: 2
+title: Hyperlane Superseed ISM validators are fixed; reroute before they take real code
+status: confirmed
+severity: INFORMATIONAL
+justification: 'If 3 validators take real code, recipients lose the message; they cannot make one vouch; only a new ISM helps.'
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x572c56742bf8bc6629b85f24db40070e4d1b71b8#code
+  copies: 1
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+unfixed: third-party
+action: Before a validator's account takes real code, route Superseed to a new ISM without that key via set(5330,
+  …) on the routing ISM.
+evidence_level: source
+checks:
+- id: vt
+  call: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args:
+  - 0x
+  is:
+  - - '0x0d4c1394a255568ec0ecd11795b28d1bda183ca4'
+    - '0x5450447aee7b544c462c9352bef7cad049b0c2dc'
+    - '0x55880ac03fdf15fccff54ed6f8a83455033edd22'
+    - '0x68f3a3b244f6ddc135130200a6b8729e290b4240'
+    - '0x6ff4554cffbc2e4e4230b78e526eab255101d05a'
+    - '0xdc2b87cb555411bb138d3a4e5f7832c87fae2b88'
+  - 4
+  says: the clone's fixed set is 6 validators with a threshold of 4
+  for:
+  - justification
+  - what
+- id: clone
+  bytecode: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
+  has: 735371942d3ed75b10d77f0f4184ddc85cc35a14205af4
+  says: the runtime is a meta-proxy that delegatecalls this fixed implementation
+  for:
+  - evidence-1
+  - what
+- id: noowner
+  call: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
+  fn: owner()(address)
+  reverts: true
+  says: the clone has no owner function
+  for:
+  - what
+- id: args
+  source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
+  file: contracts/isms/multisig/StaticMultisigIsm.sol
+  line: 25
+  has: return abi.decode(MetaProxy.metadata(), (address[], uint8));
+  says: validators and threshold come from the clone's own code, so they cannot be changed
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: recover
+  source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
+  file: contracts/isms/multisig/AbstractMultisigIsm.sol
+  lines:
+  - 86
+  - 96
+  has: address _signer = ECDSA.recover(_digest, signatureAt(_metadata, i));
+  says: verify recovers threshold ECDSA signatures and matches them to validators in order
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: mb-owner
+  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
+  fn: owner()(address)
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  says: the Mailbox owner is a Safe
+  for:
+  - action
+  - justification
+- id: safe-thr
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  is: '6'
+  says: the owner Safe needs 6 owner signatures
+  for:
+  - action
+- id: default
+  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
+  fn: defaultIsm()(address)
+  is: '0xb05bbc4793d8db2b87115bb7e6304f0216a8c6eb'
+  says: the Mailbox default ISM at the block
+  for:
+  - what
+- id: top
+  call: '0xb05bbc4793d8db2b87115bb7e6304f0216a8c6eb'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x0300000001000021050000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
+  is:
+  - - '0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a'
+    - '0xcb6e681c00ef4829311b8247193e0b9f4b4918b9'
+  - 2
+  says: the default ISM requires both the routing ISM and the pausable ISM
+  for:
+  - what
+- id: route-owner
+  call: '0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a'
+  fn: owner()(address)
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  says: the routing ISM is owned by the same Safe
+  for:
+  - action
+  - justification
+- id: route-set
+  source: '0xbbadb49b1fd1a0574c8d2b0589cd9b8a79452e67'
+  file: contracts/isms/routing/DomainRoutingIsm.sol
+  lines:
+  - 65
+  - 69
+  has: function set(uint32 _domain, IInterchainSecurityModule _module) external onlyOwner { _set(_domain, address(_module));
+  says: the routing ISM owner points an origin at another ISM by a call
+  for:
+  - action
+  - justification
+- id: old-default
+  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
+  fn: defaultIsm()(address)
+  at: 25991000
+  is: '0x7e1cdfb6a12284fa41a2ae8dab8e6379e4f0faf1'
+  says: at block 25,991,000 the Mailbox used an earlier default ISM
+  for:
+  - notes
+- id: old-agg
+  call: '0x73145ab212a639a5ac6d27d2bdc1a598f778b54d'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x0300000001000014d20000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
+  at: 25991000
+  is:
+  - - '0x2cc6bc04bf82db1a46339a3a374171b030feb672'
+    - '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
+  - 1
+  says: which accepted the origin's messages when either clone, this one included, verified
+  for:
+  - notes
+- id: old-route
+  call: '0x86ac485511d326d246876a68274cd934a76c8e4b'
+  fn: module(uint32)(address)
+  args:
+  - '5330'
+  at: 25991000
+  is: '0x73145ab212a639a5ac6d27d2bdc1a598f778b54d'
+  says: that tree's routing ISM sent this origin to an aggregation ISM
+  for:
+  - notes
+- id: old-top
+  call: '0x7e1cdfb6a12284fa41a2ae8dab8e6379e4f0faf1'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x0300000001000014d20000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
+  at: 25991000
+  is:
+  - - '0x07088f42391a4129b01b39e0f55bc093fd9437e0'
+    - '0x86ac485511d326d246876a68274cd934a76c8e4b'
+  - 2
+  says: the earlier default ISM required its routing ISM
+  for:
+  - notes
+- id: now
+  call: '0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a'
+  fn: module(uint32)(address)
+  args:
+  - '5330'
+  reverts_with: 'No ISM found for origin: 5330'
+  says: the current default ISM has no route for Superseed (domain 5330)
+  for:
+  - what
+- id: v0
+  code: '0x0d4c1394a255568ec0ecd11795b28d1bda183ca4'
+  is: empty
+  says: validator 0x0d4c...3ca4 has no code
+  for:
+  - what
+- id: v1
+  code: '0x5450447aee7b544c462c9352bef7cad049b0c2dc'
+  is: empty
+  says: validator 0x5450...c2dc has no code
+  for:
+  - what
+- id: v2
+  code: '0x55880ac03fdf15fccff54ed6f8a83455033edd22'
+  is: empty
+  says: validator 0x5588...dd22 has no code
+  for:
+  - what
+- id: v3
+  code: '0x68f3a3b244f6ddc135130200a6b8729e290b4240'
+  is: empty
+  says: validator 0x68f3...4240 has no code
+  for:
+  - what
+- id: v4
+  code: '0x6ff4554cffbc2e4e4230b78e526eab255101d05a'
+  is: empty
+  says: validator 0x6ff4...d05a has no code
+  for:
+  - what
+- id: v5
+  code: '0xdc2b87cb555411bb138d3a4e5f7832c87fae2b88'
+  is: empty
+  says: validator 0xdc2b...2b88 has no code
+  for:
+  - what
+- id: "mailbox-open"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "process is external and payable, with no caller restriction"
+  for:
+  - what
+  - justification
+  - notes
+- id: "mailbox-verify"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13149, 13159]
+  has: "require( ism.verify(_metadata, _message), \"Mailbox: ISM verification failed\" );"
+  says: "the Mailbox calls the recipient's ISM verify and reverts delivery if it fails"
+  for:
+  - what
+  - justification
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: RefuterN1, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Hyperlane Superseed ISM validators are fixed; reroute before they take real code. This Hyperlane
+    ISM passes a Superseed message when 4 of its 6 validators sign; each is recovered by ECDSA, and the set is fixed
+    in its code. The default route no longer reaches it; if Superseed is routed back, it fails once 3 validators
+    take real code (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Superseed
+    to a new ISM without that key via set(5330, INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry.
+    Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "3556949296492403e20115a252a101d2e1ff5848e9eafc2bafb051ff6023ecc4"
+related: []
+---
+
+## What happens
+
+This Hyperlane ISM passes a Superseed message on 4 of 6 fixed validators' signatures. If 3 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. The default route no longer reaches it, but can again.
+
+## Evidence
+
+- [verify](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers threshold ECDSA signatures and matches them to validators read from the clone's own code.
+
+## Reviewer notes
+
+### Mechanism
+
+The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (4 of 6) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Superseed, so it is dormant; the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: Rotating a validator in place: the clone has no owner and no setter; only rerouting the origin replaces the set.
+- Ruled out: An ERC-1271 path for a validator with code: verify only recovers with ECDSA.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

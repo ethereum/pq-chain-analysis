@@ -4,8 +4,7 @@ format: 2
 title: Bridged EVAI claims fail once a user's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a user's account takes real code; the owner sends the release call, so the user cannot
-  vouch.
+justification: "Breaks only if a user's account takes real code; the owner sends the call and earns nothing, and the user can't vouch."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -169,6 +168,15 @@ checks:
   - evidence-3
   - justification
   - what
+- id: owner-pay
+  source: '0x8341ee2a46c7cedbde24578e3f7c99c7779a99ba'
+  file: EvaiCollateral.sol
+  line: 114
+  has: evaiETHToken.transferFrom(address(this), _from,tokens);
+  says: bridgeFromBEP20 pays only the signed user _from and pays the owner nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -206,12 +214,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-only bridgeFromBEP20 with ecrecover==_from, no ERC-1271 path, owner live with no code, no other card covers it."
   claims: "95aa3511cb31a52f3007314ecedeb70ca1639d5b305cf38e62e1b638ed66618d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeFromBEP20 is owner-only, needs the signature of _from and pays only _from; no fee and no other exit, so the sender loses nothing by a failure: no-vouch"
+  claims: "8d3fd34001fb2b71ba937813aa9417717277fa0c4883fa6cf12072dfd9bf905b"
 related: []
 ---
 
 ## What happens
 
-At the block it holds no EVAI; it pays a user's collateral only on the owner's call with the user's ECDSA signature. A user whose account has real code cannot be paid: recovery is empty and tokens stay locked. The owner sends the call, so the user cannot vouch; an EIP-7702 delegation still recovers.
+It holds no EVAI at the block and pays collateral only on the owner's call with the user's ECDSA signature. The owner is a set party and earns nothing by the call. A user whose account has real code cannot be paid: recovery is empty and tokens stay locked; an EIP-7702 delegation still recovers.
 
 ## Evidence
 
@@ -223,21 +237,21 @@ At the block it holds no EVAI; it pays a user's collateral only on the owner's c
 
 ### Mechanism
 
-bridgeFromBEP20 (EvaiCollateral.sol 105-116) reverts unless msg.sender is the owner (106). It builds message = prefixed(keccak256(abi.encodePacked(_txhash, _from, tokens, nonce))) (108-109, 118-122), rejects a transaction already processed (110), and requires recoverSigner(message, signature) == _from (111). recoverSigner splits a 65-byte signature (135-152) and returns ecrecover(message, v, r, s) (124-132). It then transfers the EVAI token from the contract to _from (113-114). There is no ERC-1271 path. Under EIP-8151 ecrecover returns nothing when _from has real code (an EIP-7702 delegation still recovers), so the comparison fails and the release reverts. Only the owner can send the call (106), and the contract calls no account of the signer, so the user _from cannot make its account vouch first: no-vouch under the lead's 2026-12-21 interim (#209). The verified source defines only getLockedTokens (view, 101-103), bridgeFromBEP20 (105-116) and the public processedTransactions getter; no other function moves tokens. At the block it holds 0 EVAI (getLockedTokens 0; EVAI balanceOf 0), and the owner slot holds 0x330f68252614491af5d9a1f13710ed1a4af7d5ff, an account with no code and 373 transactions.
+bridgeFromBEP20 (EvaiCollateral.sol 105-116) reverts unless msg.sender is the owner (106). It builds message = prefixed(keccak256(abi.encodePacked(_txhash, _from, tokens, nonce))) (108-109, 118-122), rejects a transaction already processed (110), and requires recoverSigner(message, signature) == _from (111). recoverSigner splits a 65-byte signature (135-152) and returns ecrecover(message, v, r, s) (124-132). It then transfers the EVAI token from the contract to _from (113-114). No ERC-1271 path. Under EIP-8151 ecrecover returns nothing when _from has real code (an EIP-7702 delegation still recovers), so the comparison fails and the release reverts. Only the owner can send the call (106), and it earns nothing: bridgeFromBEP20 transfers the tokens to the signed user _from (check owner-pay), so the owner loses nothing if the check fails and no-vouch stays under the owner's sender ruling. The verified source defines only getLockedTokens (view, 101-103), bridgeFromBEP20 (105-116) and the public processedTransactions getter; no other function moves tokens. At the block it holds 0 EVAI (getLockedTokens 0; EVAI balanceOf 0), and the owner slot holds 0x330f68252614491af5d9a1f13710ed1a4af7d5ff, an account with no code and 373 transactions.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 path: none. recoverSigner only calls ecrecover (line 131) and the runtime code has no 0x1626ba7e selector.
 - Ruled out: Another exit for the tokens: none. The verified source defines only getLockedTokens (view, 101-103) and bridgeFromBEP20 (105-116); the runtime exposes only their selectors and the public processedTransactions getter (0x8b266c41). No owner sweep or transfer function exists.
-- Ruled out: Covered by the vouch: no. Only the owner can call bridgeFromBEP20 (line 106; a stranger's call reverts at the owner check), so the user _from cannot send the transaction or make its account vouch first, and the contract never calls the signer's account. No-vouch under the lead's 2026-12-21 interim (#209).
+- Ruled out: Covered by the vouch: no. Only the owner can call bridgeFromBEP20 (line 106; a stranger's call reverts at the owner check), so the user _from cannot send the transaction or make its account vouch first, and the contract never calls the signer's account. No-vouch under the owner's sender rule of 2026-12-23.
 - Ruled out: Wrong code or proxy: this address is the verified EvaiCollateral itself; no DELEGATECALL or upgrade selector; no copies in the dossier.
 - Ruled out: Key state: the owner slot is set to 0x330f68252614491af5d9a1f13710ed1a4af7d5ff, an account with no code and nonce 373; the gate is msg.sender == owner, and the owner is configured.
 - Ruled out: Holds nothing: the card says only that the contract holds no EVAI at the block (getLockedTokens() and EVAI balanceOf both 0); it does not claim the contract holds no other asset.
 - Ruled out: Fixed-gas path (PQ-14): not present; ecrecover is called with the gas the call forwards, with no fixed or capped amount.
-- Ruled out: EIP-7702 delegation: still recovers under EIP-8151, so only real code at _from breaks the release.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the owner sends and earns nothing; stays no-vouch.
