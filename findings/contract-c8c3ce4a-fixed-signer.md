@@ -97,7 +97,7 @@ checks:
   - notes
 - id: "amended"
   ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
-  says: "the amended EIP-8151 returns empty output for an account with real code unless its own code vouches, and still recovers an EIP-7702 delegation"
+  says: "the amended EIP-8151 returns nothing for an account with real code unless that code vouches; an EIP-7702 delegation still recovers"
   for:
   - what
   - justification
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
   claims: "d974937f5767eda778b742c3c59fa6fa7705cc9af7a704349575aeec14a752af"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
+  claims: "c9185eb0d1df8a78195dad1cafe225be1a7a85a096f2c6c945cf96b4148aaffe"
 related: []
 ---
 
