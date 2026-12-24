@@ -15,8 +15,8 @@ contract:
   address: '0x9b2b305b0831c9afce839a14cbda6b0051275a51'
   code: verified
   code_url: https://etherscan.io/address/0xd5a7b2cecd76a34328e483a2258b615109b71dea#code
-  copies: 267
-  family: 717b2b0227e1d0de3f715579fd08d385
+  copies: 266
+  family: '0x3c7a0dd264bef43738968379c2155fe4029bea58ec39a3d4395c1999020e24aa'
 value:
   usd: 4464
   whose: users
@@ -91,6 +91,20 @@ checks:
   - action
   - evidence-2
   - what
+- id: eip8151-ref
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - what
+  - justification
+  - notes
+- id: eip3607-ref
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -121,6 +135,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeWithSig reverts unless ECDSA.recover==address(this) (line 105); execute/swapNative/swapERC20 are onlySelf; no other key path; 2.47 ETH would lock if delegation is replaced by real code"
   claims: "fe8378a82388e9317c2ea2cc4b12f7a9f676310f780383f9df4d3939c3adf08e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeWithSig requires recover == address(this) (Cypher7702SwapExecutor.sol:105), other entries onlySelf (line 58); nonce 53 at both blocks and 2.47 ETH under a live delegation"
+  claims: "195aa89da45e7dad8651947f704b4dd0c5692df989b357d39a136daf0aa1dcf7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 260 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "d7a18c55df77f84e370d5cc48b27e5bc9bf8a259f347c14be5b71498cc5b8810"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 266, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "4548160952c13dd680f21d9174b61a5babd24198d13fa6824b1fce6bcd268efe"
 related: []
 ---
 
@@ -146,8 +178,12 @@ The account's code is an EIP-7702 delegation to Cypher7702SwapExecutor (0xd5a7b2
 - Ruled out: a fixed gas amount: ECDSA.recover uses Solidity's ecrecover, which forwards all gas.
 - Ruled out: a direct path that survives migration: execute and the swaps are onlySelf, and an account whose real code is this logic cannot start a transaction, so no self-call reaches them.
 - Ruled out: dormancy: the account's nonce is 53 at block 25,800,000 and at the block; it still holds ETH and a live delegation.
+- Copies (#3670): 266 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 267 -> 260, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 260 -> 266, every account on the delegate at the block (#4188).

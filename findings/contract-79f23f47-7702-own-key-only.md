@@ -15,10 +15,11 @@ contract:
   address: '0x79f23f471a194421096b7d1a2bcdf789bf087130'
   code: verified
   code_url: https://etherscan.io/address/0xcea43594f38316f0e01c161d8dabde0a07a1f512#code
-  copies: 1343
-  family: 4b927346928337186365f7a656877b5a
+  copies: 1342
+  family: '0xd364824b6d25c263c3d5c941282db301b6cb1161f09d7b3c3f75d871b1d24c17'
 value:
   usd: 476
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -32,6 +33,7 @@ checks:
   target: '0xcea43594f38316f0e01c161d8dabde0a07a1f512'
   says: the account's code is an EIP-7702 delegation to the verified DfnsSmartAccount logic
   for:
+  - whose
   - evidence-3
   - justification
   - what
@@ -103,6 +105,7 @@ checks:
   is: '263706125893304501'
   says: the account holds 0.26 ETH
   for:
+  - whose
   - evidence-3
   - what
 - id: eip
@@ -144,6 +147,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol:47 requires recover == address(this), delegation confirmed, no 1271, only a nonce stored; all checks ok"
   claims: "159608a986bf58ec9b051bf0df0cc3fd4f18ad6c0ecd6be35b6c511dfe7f3252"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol:47 requires recover == address(this); delegation, no 1271 selector, nonce-only storage, balance and the signed batch all re-read ok"
+  claims: "910e540ac59c3426dbf5e55a9030558530d137a5312b677645328f76489ab4b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol 47 requires ECDSA recover to equal address(this) before line 76 runs calls; only a nonce is stored (store) and no 1271 (no1271); deleg and bal back whose users"
+  claims: "447b1d2dc30580545f68c2cc72dc86fcdd5604bef9776d4545de84c0284576ec"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 131 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "6d90e09636a71dd102fa4562876e6b08bb31de3e54c580d524818e4caa909c37"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 1,342, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "0185388b3702be69e38112e6dad8738163a7a18bcd36c7d977bd3e45fe7cb57c"
 related: []
 ---
 
@@ -165,14 +192,17 @@ The address is an EOA whose code is the EIP-7702 indicator to DfnsSmartAccount 0
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,343 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,342 accounts delegate to this code.
 - Ruled out: an ERC-1271 route or stored key: the isValidSignature selector is absent from the logic's code and the only storage is the nonce (source lines 9, 16-18).
 - Ruled out: fixed-gas-recovery: the recovery is OpenZeppelin ECDSA.recover, which forwards all gas; no fixed amount (line 47).
-- Ruled out: unused-implementation: this address is an account delegating to the logic (code is a 23-byte delegation indicator), not the logic itself; the other 1,342 accounts running this code are their own rows.
+- Ruled out: unused-implementation: this address is an account delegating to the logic (code is a 23-byte delegation indicator), not the logic itself; the other accounts running this code are their own rows.
 - Ruled out: 2,300-gas exit: the batch executor calls with gas() (line 76), not transfer or send.
-- Ruled out: whose money: left unset; no check shows who owns the ETH beyond the account's own key.
+- whose: the ETH is this EOA's own balance, held at its own address under its own key (checks deleg, bal), as on the family's other own-key cards.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 1,343 -> 131, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 131 -> 1,342, every account on the delegate at the block (#4188).
