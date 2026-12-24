@@ -25113,6 +25113,8 @@ family	address	why
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfff0729542b1442b6e46676c6dfcd13eabee406f	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffb44affcf43aa34521803b150999a0d639ab21	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffc4e9191f3e5beceb6c8583c282f34b858058c	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x453c224457ce1d40024884e1d8384bee6ad1261b9a12f1bcd9ddbe1b85b905b8	0x3f4c235e368205e6faf631aa93f325f38ef05b58	check payout-ok gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what rest on it
+0x5d300a40efbe8176b85ea632a0d3da8988e0256d9c3a36e87e40cc8884a9862f	0xc07ec6b6e3783b6855d000e104e44b3f86bbfc22	check record gives FAIL: could not run: SourceOutage: Blockscout gave no answer here, and the card's what rest on it
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0x14044a40646e872fed563911acc7076f3a4a9ad4	stopped; the code can't restart a stopped game; holds nothing
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0x7bd3b5215a55b97dc6e37e9df37d943c17e41945	stopped; the code can't restart a stopped game; holds nothing
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0xe969b08a8e63f7707f365b5340fd9ba9b18d7e7b	stopped; the code can't restart a stopped game; holds nothing
