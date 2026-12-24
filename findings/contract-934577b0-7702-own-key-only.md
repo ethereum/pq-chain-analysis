@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x5752c77b08de5955a7144d31d482bb21fa372192#code
   proxy_of: null
-  copies: 3
-  family: '0x6e19d7a527527fedabe942a834b3cd1f55a8b1c3fd4ff441ab25007987215b96'
+  copies: 10
+  family: '0x5ca1c317a113cb8b17a2e4e2e5c22bdeafb02ca4995a8148cf75716df3178277'
   upgradeable: null
   admin: null
 value:
@@ -374,3 +374,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x5752c77b08de5955
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 27 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): sessions need the account's own key or a validator it registered, and no validator status change was logged since its delegation.
+- 2026-12-24: copies 3 -> 10, every account on the delegate at block 26,590,000 (#3670).

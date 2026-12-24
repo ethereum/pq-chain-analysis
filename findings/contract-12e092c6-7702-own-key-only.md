@@ -14,8 +14,8 @@ contract:
   address: '0x12e092c6a76a8213b37184cbd6ea74ca0b362bb4'
   code: decompiled
   code_url: code/0x9cfdee84c68720daa23af38b0e5c9470b23193aa96f89903717b5cbe091c3ef4.sol
-  copies: 122
-  family: 0108a94ebbf6facf960f83a00989dea6
+  copies: 121
+  family: '0xadd465a3aefa70c0b1d1da0b0d3dc942f21312fd51afa0e9d040c1b4a357c584'
 value:
   usd: 15
   whose: users
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code compares the recovered signer with its own address and reverts otherwise. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "0d44ac941fa2cb087f9388fda2f8b927519234e8a2c4e3c541dab9f8f43f9b4c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 121, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "0ebf58d1d270001d213439fd3b7afc6cd554ed93617e2f2efc532c702a628b6d"
 related: []
 ---
 
@@ -201,7 +207,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to unverifi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 122 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 121 accounts delegate to this code.
 - Ruled out: erc1271 / other key: the logic has no isValidSignature and no stored key (one storage slot, the counter); the signer is compared only with address(this).
 - Ruled out: breaks-by-itself: ecrecover gets all remaining gas, no fixed amount; the account is a delegation, which EIP-8151 still recovers.
 - Ruled out: direct-path: the direct batch needs the account to send a transaction itself, which real code cannot do.
@@ -214,3 +220,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to unverifi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 122 -> 121, every account on the delegate at block 26,438,999 (#3670).

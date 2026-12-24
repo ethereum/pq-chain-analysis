@@ -15,8 +15,8 @@ contract:
   address: '0x40408e86aaf13f9e7663e9a73e95927a2f410832'
   code: verified
   code_url: https://etherscan.io/address/0xa2c6eb5f4095a19571a206f39612faadbbe702cf#code
-  copies: 727
-  family: c83247cd21daad6e0d12eab385d68524
+  copies: 713
+  family: '0x35f63968e17aac03c6228c155b20eb973c960c91fca4944e5c6a2817980bd9e0'
 value:
   usd: 135
   whose: users
@@ -221,6 +221,12 @@ reviews:
     msg.sender and tx.origin to be the account; executeBatchByAdmin needs a signature recovering to the account;
     ERC-1271 own key only. As real code the 0.075 ETH here locks. LOW -> INFORMATIONAL PQ-20, funds-locked, users.
     Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 713, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "f26a9b4c775b6d5ec565e90fc2965bf0c61d6f08970273315e626867b5ee1ba9"
 related: []
 ---
 
@@ -242,7 +248,7 @@ An EOA (nonce 1) whose code is the EIP-7702 indicator to UxuySmartProxyV3 0xa2c6
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 727 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 713 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key route: the recovered address is compared with address(this) only (lines 125 and 260); the logic stores only a nonce, a reentrancy flag and a pause flag.
 - Ruled out: a platform admin exit without the owner's signature: executeBatchByAdmin always calls _verifyOwnerSig (line 194); a bad signature from a listed admin reverts 'Invalid owner signature' and a plain caller reverts 'Not an authorized admin'.
 - Ruled out: a direct call by anyone else: executeBatch from the admin reverts 'Not the owner'.
@@ -256,3 +262,4 @@ An EOA (nonce 1) whose code is the EIP-7702 indicator to UxuySmartProxyV3 0xa2c6
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 727 -> 713, every account on the delegate at block 26,438,999 (#3670).

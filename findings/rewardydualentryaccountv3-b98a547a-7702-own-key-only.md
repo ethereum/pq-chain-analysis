@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x3cf32d4d57e91e0a1c3658884040889dafbe5103#code
   proxy_of: null
-  copies: 13
-  family: '0x0443ee56d285e76233ebeb803ddd51ad85ac1eaa341cb11399cda65e128d9897'
+  copies: 405
+  family: '0xf89ccc4b2b6bc4d66571744cd67461578dee4f6ae421048188a291827a2e835a'
   upgradeable: null
   admin: null
 value:
@@ -182,3 +182,4 @@ The address is an EOA whose code is the EIP-7702 indicator to RewardyDualEntryAc
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 1 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the EntryPoint path validates with the own key only.
+- 2026-12-24: copies 13 -> 405, every account on the delegate at block 26,438,999 (#3670).

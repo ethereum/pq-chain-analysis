@@ -14,8 +14,8 @@ contract:
   address: '0x31e26a96f843db7e4e3fd2c3e7ce2488b1b61baa'
   code: bytecode
   code_url: https://etherscan.io/address/0x31e26a96f843db7e4e3fd2c3e7ce2488b1b61baa#code
-  copies: 4
-  family: d8f338c00fc9456dcbbf327ba263068f
+  copies: 3
+  family: '0x568ecf9428c3fffa90815df120e30be0b997a269a90b8ff5c54e623f79849d29'
 value:
   usd: 0
   basis: held
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed on two throwaway accounts given the delegation: each accepts only its own key signature, refuses others, unsigned path self-only; 1271 absent; no duplicate."
   claims: "43b53404039827da1056b3f533b94efbee87774214b164266d4d5b882c8fcaf0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "9293b83e188606ec07fe2cb21bb29eda2cea4351a42d6f4d08970e1a8026949c"
 related: []
 ---
 
@@ -157,10 +163,11 @@ ownone, otherone, owntwo and othertwo run one batch against throwaway accounts g
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: no1271 shows the isValidSignature selector absent from the delegate.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

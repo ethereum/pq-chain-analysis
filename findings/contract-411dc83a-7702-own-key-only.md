@@ -15,8 +15,8 @@ contract:
   address: '0x411dc83a9eb2a9c7893ecf6c32b57516eaa5f052'
   code: decompiled
   code_url: code/0xb26beec7aa81ff0bb18cc63d65f39fe4b24a368c6d8230ed0e62ace4ae4586d7.sol
-  copies: 62
-  family: 2151c82e3c3513722284cbd73442ab2f
+  copies: 5
+  family: '0x7a0f40ce8e7f28dc9a09b709907cf17804885f3fe6221e0ca9cdb945ee14507b'
 value:
   usd: 0
   basis: held
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed: 1271 yes only for the account own key, no for another; coordinator path signature-free and other callers refused; owner withdraws wrong context at the account; ETH 0; no duplicate."
   claims: "f01ec98ae8a020bca6980c2c82923f28e7ff426a2b4c9c6472afff9504762974"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "64442326cc9c8c638ee1c51a6d309b3d917985494c38abbff4976578245e6fd1"
 related: []
 ---
 
@@ -178,7 +184,7 @@ The account's code is the EIP-7702 indicator to 0x9f74652d (unverified). In a de
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 62 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: a fixed gas amount: the precompile gets all remaining gas (GAS before STATICCALL), so nothing breaks while the account stays delegated.
 - Ruled out: the coordinator's owner withdrawing the account's funds: withdrawETH on the account reverts with 'wrong context' (withdraw-context).
 - Ruled out: a stored key or ERC-1271 of another signer: isValidSignature compares only with ADDRESS (self-only, erc1271-other).
@@ -189,3 +195,4 @@ The account's code is the EIP-7702 indicator to 0x9f74652d (unverified). In a de
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 62 -> 5, every account on the delegate at block 26,438,999 (#3670).

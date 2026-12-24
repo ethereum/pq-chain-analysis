@@ -15,8 +15,8 @@ contract:
   address: '0x489dc75cca11d5697564a68e956dcad68bdaa1b8'
   code: decompiled
   code_url: code/0xa607441a39f13cbea3a3e44944627346a55c0b9a83469977782bea121a94d251.sol
-  copies: 3
-  family: 232708527ec3d31afeeb761b7697e7dd
+  copies: 18
+  family: '0xe7b0340bef9e13577377a92c0d1cc9f30bda4d2f5c874709f94f4d88677eb4af'
 value:
   usd: 0
   basis: held
@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (21 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "d42fe91140a3b765f367a9bb2d3cbeef949f0e974ab6387f9d558c61a100c71e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 18, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "b5bb0f63452a0340e941c297ba31580564b5f5a2b6d39cb3be705bca92afb5bb"
 related: []
 ---
 
@@ -248,7 +254,7 @@ The account (nonce 12) holds an EIP-7702 delegation to unverified code that name
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 18 accounts delegate to this code at block 26,590,000.
 - Ruled out: ERC-1271 or another key: neither 0x1626ba7e nor 0x20c13b0b is in the delegate code, and the only comparison of the recovered address is with ADDRESS.
 - Ruled out: A today break: the dossier's eip8151 run of the real sweep succeeds as the receipt did, because a delegation still recovers.
 - Ruled out: Tokens: Etherscan lists one TERM transfer in and out in 2025; balanceOf is 0 at the block. No ERC-721 or ERC-1155 transfers are listed. The delegate has no execute or withdraw selector; the account moves its ETH today only by sending its own transactions.
@@ -259,3 +265,4 @@ The account (nonce 12) holds an EIP-7702 delegation to unverified code that name
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 3 -> 18, every account on the delegate at block 26,590,000 (#3670).
