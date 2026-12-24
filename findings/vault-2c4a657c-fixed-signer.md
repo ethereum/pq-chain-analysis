@@ -4,7 +4,7 @@ format: 2
 title: Vault's Seaport listings stop if its owner moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves to real code; the owner can still withdraw and accept bids directly.
+justification: Breaks only if the owner moves to real code; a buyer's fill then fails, and the buyer cannot make the owner's key vouch.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Tell vault owners to withdraw items before moving to real code, or deploy vaults that ask such owners through
   ERC-1271.
 evidence_level: source
@@ -38,6 +39,7 @@ checks:
   - action
   - evidence-1
   - justification
+  - notes
   - what
 - id: offerer
   source: '0x2c4a657ca49f661db61578e1bf6921c2b6088aef'
@@ -46,6 +48,8 @@ checks:
   has: order.offerer = address(this);
   says: the checked Seaport order has this vault as its offerer, so a buyer fills it
   for:
+  - justification
+  - notes
   - what
 - id: seaport
   source: '0x2c4a657ca49f661db61578e1bf6921c2b6088aef'
@@ -62,9 +66,11 @@ checks:
   file: src/Vault.sol
   line: 102
   has: owner = _owner;
-  says: initialize is the only place that writes the owner
+  says: initialize is the only place that writes the owner; no direct call replaces it
   for:
   - evidence-1
+  - justification
+  - notes
   - what
 - id: init-guard
   source: '0x2c4a657ca49f661db61578e1bf6921c2b6088aef'
@@ -76,6 +82,8 @@ checks:
   says: initialize reverts once forward is set, so the owner cannot be written again
   for:
   - evidence-1
+  - justification
+  - notes
   - what
 - id: forward
   call: '0x2c4a657ca49f661db61578e1bf6921c2b6088aef'
@@ -174,6 +182,14 @@ checks:
   says: Seaport has the public matchOrders, which anyone may send, the vault's owner included
   for:
   - what
+- id: fill-adv
+  bytecode: '0x00000000006c3852cbef3e08e8df289169ede581'
+  has: 63e7acab24
+  says: Seaport has the public fulfillAdvancedOrder, which a buyer sends to fill a listing
+  for:
+  - justification
+  - notes
+  - what
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -210,12 +226,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner is the only listing signer, set once (Vault.sol:570, 97-102); direct withdraw/bid stay open; Seaport's public matchOrders lets the losing owner vouch and send the sale"
   claims: "235a543f7e37b050c4a17b9f11d66d8e394b92819b359e95d2b17338c9727fed"
+- who: "skylenet:T-01a2a70c-2c48-72c6-9360-4c5f8d62c66b, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner is the listing signer, set once (Vault.sol:570, 97-102); the buyer sends the fill and loses the purchase, cannot make the fixed owner vouch: unfixed third-party; withdraw and bids stay direct."
+  claims: "7e2bddf30487db7d579763a23150610aef913e8f0f44e0e5a96372d47eee2b7e"
+- who: "skylenet:T-01a2a70c-2c48-72c6-9360-4c5f8d62c66b, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner is the listing signer, set once (Vault.sol:570, 97-102); the buyer sends the fill and loses the purchase, cannot make the fixed owner vouch: unfixed third-party; withdraw and bids stay direct."
+  claims: "f3d6e30a788479cc34402c058875a50ae5bfecb054e4029d965e5abda5678769"
 related: []
 ---
 
 ## What happens
 
-The vault keeps NFTs for its owner and approves a Seaport listing only if the owner signed it with ECDSA; the owner is set once. If the owner's account takes real code, listings fail unless its wallet vouches in the sale, which it can send itself. Withdrawing and accepting bids still work.
+The vault keeps NFTs for its owner and approves a Seaport listing only if the owner signed it with ECDSA; the owner is set once. If the owner's account takes real code, a buyer's fill fails and the buyer loses the purchase; the buyer cannot make the owner's key vouch. Withdrawing and bids work.
 
 ## Evidence
 
@@ -226,7 +254,7 @@ The vault keeps NFTs for its owner and approves a Seaport listing only if the ow
 
 ### Mechanism
 
-The address is an EIP-1167 clone of the Vault code, created and initialized by the Forward contract (forward() at the block is 0x8565...f38e, whose vaults(owner) returns this address). Seaport 1.1 asks this vault, the offerer of its listings, through ERC-1271: isValidSignature (Vault.sol, lines 419-575) decodes the listing details, rebuilds the Seaport order with this vault as offerer, checks the item was deposited within softWithdrawTimeLimit (30 days at the block, settable by Forward's owner), the price against the oracle and the royalties, and then requires ECDSA.recover(digest, signature) to equal the stored owner (line 570). The owner is written only by initialize (line 102), which reverts once forward is set (lines 97-99), so the key cannot be replaced. The owner at the block, 0x74e0...c76d, has no code. If it takes real code, every listing from this vault fails; a buyer's fill cannot make the owner's account vouch. The owner keeps direct paths: withdrawERC721s and withdrawERC1155s (owner only, royalties paid at the oracle price) and acceptSeaportBid (owner only). Seaport's public matchOrders and matchAdvancedOrders let anyone send the sale, the owner included, so the owner who loses can run its own wallet first and vouch: under the lead's interim of 2026-12-21 15:00 on #209, a signer who can send the checking transaction itself is covered.
+The address is an EIP-1167 clone of the Vault code, created and initialized by the Forward contract (forward() at the block is 0x8565...f38e, whose vaults(owner) returns this address). Seaport 1.1 asks this vault, the offerer of its listings, through ERC-1271: isValidSignature (Vault.sol, lines 419-575) decodes the listing details, rebuilds the Seaport order with this vault as offerer, checks the item was deposited within softWithdrawTimeLimit (30 days at the block, settable by Forward's owner), the price against the oracle and the royalties, and then requires ECDSA.recover(digest, signature) to equal the stored owner (line 570). The owner is written only by initialize (line 102), which reverts once forward is set (lines 97-99), so the key cannot be replaced. The owner at the block, 0x74e0...c76d, has no code. If it takes real code, every listing from this vault fails: the buyer sends the Seaport fill and loses the purchase, and the buyer cannot make the owner's account vouch. The owner keeps direct paths: withdrawERC721s and withdrawERC1155s (owner only, royalties paid at the oracle price) and acceptSeaportBid (owner only). Seaport's public matchOrders and fulfillAdvancedOrder let the owner fill its own listing and vouch, but the buyer who loses the purchase cannot make it do so, and no direct call replaces the owner: unfixed third-party.
 
 ### Checks
 
@@ -236,7 +264,7 @@ The address is an EIP-1167 clone of the Vault code, created and initialized by t
 - Ruled out: an implementation used alone: this address is an initialized clone, registered in Forward's vaults mapping for its owner.
 - Ruled out: a direct way to list from the vault: Seaport's validate needs the offerer itself as caller, and the vault has no function that calls it; accepting a bid and withdrawing are other acts that stay open, so this is not a lost shortcut beside a direct call for the same act.
 - Ruled out: a closed path: the listing check needs an item deposited within softWithdrawTimeLimit (30 days at the block); any new deposit reopens it, and Forward's owner can change the limit.
-- Ruled out: Forward's own bid check (_fillBid recovers the maker with ECDSA, Forward.sol lines 427-434) runs at the Forward contract 0x856523801f13fb8ca62e597ac8b738d40d0df38e, another address; it is not this vault's finding.
+- Ruled out: Forward's own bid check (_fillBid, Forward.sol lines 427-434) runs at the Forward contract 0x8565...f38e, another address; not this vault's finding.
 
 ### Questions
 
@@ -246,3 +274,4 @@ The address is an EIP-1167 clone of the Vault code, created and initialized by t
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5069: unfixed third-party: the buyer sends the Seaport fill and loses the purchase; the owner's key is fixed at initialize and the buyer cannot make it vouch.

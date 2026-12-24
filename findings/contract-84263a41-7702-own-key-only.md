@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x64d9de27a6d769712148e6e14118c253bbfc1633#code
   proxy_of: null
-  copies: 8
-  family: '0xedb2ef6a68ce509e7f05ad31fba3fd376c1abab890dbbbed566f784ea753a4e8'
+  copies: 169
+  family: '0xeaf34629d2044ef771388d5a1b7367f8b0d00cf38ba471d68308e6bdd38b77fa'
   upgradeable: null
   admin: null
 value:
@@ -176,12 +176,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000, including the new code and nonce checks on the fixed receiver (an EOA with 130 transactions). Both open questions are closed in the Reviewer notes; INFORMATIONAL unchanged."
   claims: "119eaad33e43a55fc6e279815023cb9f20d1c0badde04017b3c39c41c2ca50e6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271 returns 0x1626ba7e for the account's own authorization signature and other1271 0xffffffff for another key; delegation, nonce 267 and balance re-read ok"
+  claims: "02414c50c11ebb9d4189c73b7ac770accb11594f3549a4a3e947579fc1496be9"
 - who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (16 ok, 2 written records). The new checks fl-disp, fl-open, fl-go, fl-bal, fl-recv and fl-call back the rewritten sentences: flush (0x6b9f96ea) checks no caller and sends the account's ETH to the fixed EOA 0x95b6b59c with a CALL with value. impact stays liveness: that exit survives real code. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "ddf7d56d405b51bdf5de5df4eb89ff883d316774ddec89386a552ee0fd7997b0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 168 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "c552cd5637701b673e67b2cc1b6b5cc5ec5b5ef65d0d446f4937704f0d0a0eaa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 169, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "10b2325d8ba9b39febbbf79a0e4d75e00c92a0a027a8adaf281fad1329100fd8"
 related: []
 ---
 
@@ -208,6 +226,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d76971
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - The fixed receiver is in the bytecode (check gate-in-code): anything sent to the account can be forwarded there.
 - The receiver and entry points read in full (2026-12-09, for #852): 0x95b6b59c…5b60 is an EOA with 130 transactions (checks recv-code, recv-nonce). flush's path is read from the code (checks fl-disp, fl-open, fl-go, fl-bal, fl-recv, fl-call).
+- Copies (#3670): 169 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
@@ -215,3 +234,6 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d76971
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 79 of the post-snapshot proxy rows of #524).
 - 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: the fixed receiver is an EOA key with 130 transactions (who holds that key is not on chain), and every entry point of the delegate is enumerated above.
 - 2026-12-20: the sweep exit is backed by checks of flush's path in the delegate's code, and narrowed to the account's ETH, which is what those checks show (#3895).
+- 2026-12-19: copies 8 -> 168, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 168 -> 169, every account on the delegate at the block (#4188).

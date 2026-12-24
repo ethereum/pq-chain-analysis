@@ -4,8 +4,7 @@ format: 2
 title: Users whose accounts take real code lose relayed USDC transfers here
 status: confirmed
 severity: INFORMATIONAL
-justification: The signed relay stops for a user with real code, who cannot send it to vouch; a direct USDC transfer
-  stays open.
+justification: Breaks only if the signer moves to real code; the owner sends and the plain transfer pays it nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -82,9 +81,10 @@ checks:
   file: contracts/Proxy.sol
   line: 121
   has: c.transferFrom(from, to, value);
-  says: after the check the contract moves the user's tokens to the recipient
+  says: proxyTransfer moves the tokens from the signer to the recipient and pays the owner nothing
   for:
   - evidence-1
+  - justification
   - what
   - whose
 - id: paid
@@ -94,9 +94,10 @@ checks:
   - 230
   - 237
   has: c.transferFrom(from, recepient, fee);
-  says: paidProxyTransfer makes the same check, then also moves a fee from the user
+  says: paidProxyTransfer makes the same check, then moves a fee from the user to a recipient the owner names
   for:
   - evidence-1
+  - justification
 - id: gate
   source: '0x520d257881e7941954bd2f44c01c8ff3ac64086e'
   file: contracts/Proxy.sol
@@ -107,6 +108,7 @@ checks:
   says: proxyTransfer can be called by the contract's owner alone
   for:
   - evidence-2
+  - justification
   - what
 - id: gate-paid
   source: '0x520d257881e7941954bd2f44c01c8ff3ac64086e'
@@ -118,6 +120,7 @@ checks:
   says: paidProxyTransfer can be called by the contract's owner alone
   for:
   - evidence-2
+  - justification
   - what
 - id: precompile
   source: '0x520d257881e7941954bd2f44c01c8ff3ac64086e'
@@ -185,6 +188,7 @@ checks:
   is: '0xe3a5c73d02621d4d91409cc28803a933bd12d03c'
   says: the owner at the block
   for:
+  - justification
   - what
 - id: owner-eoa
   code: '0xe3a5c73d02621d4d91409cc28803a933bd12d03c'
@@ -298,12 +302,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A USDC transfer relay: the user signs, only the owner sends, the user keeps a direct transfer: PQ-19, INFORMATIONAL, no-vouch. The owner's relay call s"
   claims: "5c7c073d9655c4591355871f12b79a448a24dfb6c601018c4ac48fe7e8597202"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the owner sends the relay and the plain proxyTransfer pays it nothing, so no-vouch stays; paid form pays a recipient the owner names; checks ok on node"
+  claims: "5120a2cdc81938ded047c16e5a8595446bba9b944950452f125b526e76355102"
 related: []
 ---
 
 ## What happens
 
-The owner of this contract relays USDC transfers that users sign. The path is open, but later relays used a newer contract. A user whose account takes real code fails the signature check; an EIP-7702 delegation still passes. Only the owner can send the call, so the user cannot vouch in it.
+The owner relays USDC transfers that users sign. The plain proxyTransfer pays the owner nothing; paidProxyTransfer sends its fee to a recipient the owner names. The path is open; later relays used a newer contract. A user with real code fails the check; an EIP-7702 delegation still passes.
 
 ## Evidence
 
@@ -315,22 +325,21 @@ The owner of this contract relays USDC transfers that users sign. The path is op
 
 ### Mechanism
 
-proxyTransfer (Proxy.sol 55-92, 94-122, 124-163) and paidProxyTransfer (165-205, 207-238, 240-281) are onlyOwner. Each hashes from, to, value, deadline and the user's current token balance (plus a fee when paid), recovers the signer with OpenZeppelin ECDSA.recover, reverts with ERC2612InvalidSigner unless signer equals from, then calls transferFrom on the token. The two forms with a permit signature first call permit on the token. ECDSA.sol 142-145 calls ecrecover and treats the zero address as an error, so a user with real code makes the call revert; a delegation still recovers. The token is USDC, set in the constructor with no setter. Before the recovery the contract calls only the token, and the sender is the owner, a plain account. With a permit, USDC may ask a user's code about the permit signature, but by a static call, which cannot write the vouch. The user loses the relayed transfer, in which the owner pays the gas; its USDC stays in its own account and transfer on USDC stays open.
+proxyTransfer (Proxy.sol 55-92, 94-122, 124-163) and paidProxyTransfer (165-205, 207-238, 240-281) are onlyOwner. Each hashes from, to, value, deadline and the user's current token balance (plus a fee when paid), recovers the signer with OpenZeppelin ECDSA.recover, reverts with ERC2612InvalidSigner unless signer equals from, then calls transferFrom on the token. The permit forms first call permit on the token. ECDSA.sol 142-145 calls ecrecover and treats the zero address as an error, so a user with real code makes the call revert; a delegation still recovers. The token is USDC, set in the constructor with no setter. Before the recovery the contract calls only the token, and the sender is the owner, a plain account. With a permit, USDC may ask a user's code about the permit signature, but by a static call, which cannot write the vouch. The plain proxyTransfer pays the owner nothing; paidProxyTransfer sends a fee to a recipient the owner names (check paid). Under the owner's sender ruling the owner is a set party that loses nothing on the plain path, so no-vouch stays. The user loses the relayed transfer, in which the owner pays the gas; its USDC stays in its own account and transfer stays open.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path in this contract: neither isValidSignature selector is in the runtime code. A permit is checked by USDC itself, before and apart from this contract's own check, which is ECDSA in all six functions.
+- Ruled out: an ERC-1271 path in this contract: neither isValidSignature selector is in the runtime code; a permit is checked by USDC itself and this contract's check is ECDSA in all six functions.
 - Ruled out: a signer who can send the call: the same signed call that passes from the owner reverts from the signer with OwnableUnauthorizedAccount.
-- Ruled out: a closed path: owner() is a plain account with nonce 65, USDC is not paused, and a signed transfer of 0 USDC from a throwaway key passes from the owner at the block.
-- Ruled out: a stored key: the recovered address is compared with the from argument, not with a stored signer.
-- Ruled out: a signature rechecked later: it is checked in the call that moves the tokens, and nothing is stored.
-- Ruled out: a fixed gas amount: ecrecover is called through Solidity, which forwards the gas left.
-- Ruled out: a proxy, despite the name: the code has no DELEGATECALL and the proxy slots are empty (header facts).
-- Ruled out: a retired copy: the same owner account later sent signed USDC relays to a newer contract, 0x650184b3 (created at block 19,636,963, now owned by another account). But this address still runs: a signed call from its live owner passes at the block, and an account that used it, 0x877ba43d, still gives it a near-unlimited USDC allowance. Read by nonce, the owner's 65 transactions call this address last at block 19,625,072 (April 2024).
-- Ruled out: an amount held here: the tool reads $0; the tokens that move are the users' own, straight from their accounts.
+- Stays no-vouch: the owner sends and the plain proxyTransfer pays it nothing (checks gate, move); the paid form sends its fee to a recipient the owner names (check paid).
+- Ruled out: a closed path: owner() is a plain account with nonce 65, USDC is not paused, and a signed 0 USDC transfer from a throwaway key passes at the block.
+- Ruled out: a stored key, a rechecked signature or a fixed gas amount: the recovered address is compared with the from argument, the check is in the call that moves the tokens, and ecrecover forwards the gas left.
+- Ruled out: a retired copy: the owner later sent signed USDC relays to a newer contract, 0x650184b3. But this address still runs: a signed call from its live owner passes at the block, and an account that used it, 0x877ba43d, still gives it a near-unlimited USDC allowance; the owner's 65 transactions call this address last at block 19,625,072.
+- Ruled out: an amount held here: the tool reads $0; the tokens that move are the users' own.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the owner sends and earns nothing on the plain path; stays no-vouch.
