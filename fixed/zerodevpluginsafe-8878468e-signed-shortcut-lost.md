@@ -4,7 +4,7 @@ format: 2
 title: ZeroDev Safe owner with real code loses signing but can still send directly
 status: confirmed
 severity: INFORMATIONAL
-justification: Only if the owner's account takes real code; its own sends stay open, user operations stop.
+justification: "Breaks only if the signer moves to real code; the holder can bundle its own operation, so its wallet vouches first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -22,7 +22,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Have the owner send its Safe transactions itself, or approve them with approveHash, before its account takes
   real code.
 evidence_level: source
@@ -91,6 +90,8 @@ checks:
   says: the account's EntryPoint is 0x0576a174d229e3cfa37253523e645a78a0c91b57
   for:
   - what
+  - justification
+
 - id: modules
   call: '0x8878468e8f465d5fa57f9bff2c4c75b7626e8be8'
   fn: getModulesPaginated(address,uint256)(address[],address)
@@ -178,6 +179,8 @@ checks:
   says: validateUserOp is called by the EntryPoint alone
   for:
   - what
+  - justification
+
 - id: zd-userop
   source: '0xc43f418db35a15a5b4f33b4acd489649f09712f7'
   file: contracts/zerodev/ZeroDevPluginSafe.sol
@@ -289,6 +292,16 @@ checks:
     the transaction
   for:
   - what
+- id: handleops-open
+  call: '0x0576a174d229e3cfa37253523e645a78a0c91b57'
+  data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  is: 0x
+  says: the 0x0576 EntryPoint handleOps accepts a coded caller (Multicall3), so an owner can send its own operation
+  for:
+  - what
+  - justification
+  - action
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -315,12 +328,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp is EntryPoint-only and recovers the owner with ECDSA; execTransaction (v=1) and approveHash take the owner's direct call."
   claims: "06a48bebef7fd3dc29126a73cca250da72509b76d3ca6e19eeeae2804fc20348"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send the 0x0576 EntryPoint handleOps itself, so its wallet runs first and vouches for the signature; the owner is its sender."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the holder can bundle its own operation, so its wallet vouches first.; checks re-ran on the node at the block"
+  claims: "28dc7642a9674605c4c7ce2cf0dca7cae22a695ef7f5fbdb95b02c995fe6758e"
+
 related: []
 ---
 
 ## What happens
 
-This Safe's single owner signs Safe transactions, user operations and messages with ECDSA. If its account takes real code, those signatures stop counting; user operations are checked before its code can vouch. It can still send or approve Safe transactions itself.
+This Safe's single owner signs Safe transactions, user operations and messages with ECDSA. The holder can bundle its own operation on EntryPoint the 0x0576 EntryPoint, so its wallet vouches. It can still send or approve Safe transactions itself.
 
 ## Evidence
 
@@ -331,7 +356,7 @@ This Safe's single owner signs Safe transactions, user operations and messages w
 
 ### Mechanism
 
-The proxy delegates to ZeroDevPluginSafe, a Safe 1.3.0 with ERC-4337 validation. execTransaction (GnosisSafe.sol line 145) calls checkSignatures: an ECDSA entry is recovered with ecrecover (lines 295, 299) and must be a stored owner (GS026, line 301); a v=1 entry counts an owner that sends the transaction or approved the hash with approveHash (lines 291, 333-336); a v=0 entry asks a contract owner through the legacy isValidSignature(bytes,bytes) (line 285). validateUserOp (ZeroDevPluginSafe.sol lines 63-100) is callable only by the EntryPoint 0x0576a174 and accepts a user operation, or a plugin authorisation, only when OpenZeppelin ECDSA.recover returns an owner and the threshold is 1 (lines 85-86, 105-106). isValidSignature(bytes32,bytes) answers ERC-1271 by the same ECDSA comparison (lines 151-164). Under EIP-8151 an owner whose account takes real code recovers to nothing unless its own code vouched first in that transaction; in ERC-4337 validation the bundler's EntryPoint call runs the check before the owner's code can run, and an ERC-1271 answer is read by a counterparty, so those stay lost. The owner keeps execTransaction with a v=1 entry it sends itself, which a stubbed-code eth_call shows, and approveHash. At the block: one owner 0x521dd6aa (no code, nonce 0), threshold 1, Safe nonce 1, no modules, no guard, fallback handler 0x9f6a47e3, no ETH.
+The proxy delegates to ZeroDevPluginSafe, a Safe 1.3.0 with ERC-4337 validation. execTransaction (GnosisSafe.sol line 145) calls checkSignatures: an ECDSA entry is recovered with ecrecover (lines 295, 299) and must be a stored owner (GS026, line 301); a v=1 entry counts an owner that sends the transaction or approved the hash with approveHash (lines 291, 333-336); a v=0 entry asks a contract owner through the legacy isValidSignature(bytes,bytes) (line 285). validateUserOp (ZeroDevPluginSafe.sol lines 63-100) is callable only by the EntryPoint 0x0576a174 and accepts a user operation, or a plugin authorisation, only when OpenZeppelin ECDSA.recover returns an owner and the threshold is 1 (lines 85-86, 105-106). isValidSignature(bytes32,bytes) answers ERC-1271 by the same ECDSA comparison (lines 151-164). The holder can send EntryPoint the 0x0576 EntryPoint handleOps itself (check handleops-open), so its coded wallet runs first and vouches for the signature: covered by the amended EIP-8151. The owner keeps execTransaction with a v=1 entry it sends itself, which a stubbed-code eth_call shows, and approveHash. At the block: one owner 0x521dd6aa (no code, nonce 0), threshold 1, Safe nonce 1, no modules, no guard, fallback handler 0x9f6a47e3, no ETH.
 
 ### Checks
 
@@ -341,9 +366,11 @@ The proxy delegates to ZeroDevPluginSafe, a Safe 1.3.0 with ERC-4337 validation.
 - Ruled out: an ERC-1271 path on the user-operation route: validateUserOp only compares ECDSA recoveries (lines 85-86, 105-106); the Safe's own v=0 entry asks a contract owner through the legacy isValidSignature(bytes,bytes) only on execTransaction.
 - Ruled out: an unused implementation: this address is a proxy with its own owner, threshold and nonce 1.
 - Ruled out: funds at stake: the Safe holds no ETH at the block; unpriced token balances were not listed (no log access), so the card says nothing about them.
-- Ruled out: self-bundling of the owner's own user operation: not counted as cover, as the owner has not ruled on it (#3673).
+- Covered by the amended text: The holder can send EntryPoint the 0x0576 EntryPoint handleOps itself (check handleops-open), so its coded wallet runs first and vouches for the signature: covered by the amended EIP-8151.
+
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

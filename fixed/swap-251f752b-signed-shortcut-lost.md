@@ -4,7 +4,7 @@ format: 2
 title: Swap makers lose signed orders once their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The taker sends the fill, so a maker with real code cannot vouch; an authorized delegate still fills.
+justification: "Breaks only if the signer moves to real code; the taker loses by the call, so it can call the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -22,7 +22,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell makers to authorize a separate signing key or their taker with authorize() before moving their accounts
   to real code.
 evidence_level: source
@@ -141,12 +140,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Swap: a maker's ECDSA-signed order fills only in the taker's call (check taker-sends, lines 487-500), and the maker keeps a direct path through authorize() (lines 599-606), so it is signed-shortcut-lost (PQ-19), not entry-by-own-signature-only. INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the maker who loses is the signer and the taker sends the checking call, so it stays in findings/ until the owner rules (#3673). The refuter objected that the taker's transaction can call the maker's wallet first (covered); the interim rule decides against that until the owner rules. No correction to the draft."
   claims: "88bfd440400da791dd4201ed682b87777c1ee952450f70d687c04c9c58cf5901"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the taker sends the fill and loses it when the maker's signature fails, so it can call the maker's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the taker loses by the call, so it can call the wallet first.; checks re-ran on the node at the block"
+  claims: "3058bb99d4210cbf1668a81c5c6132a3871e1586dabe96cbd9f09678d2ba7842"
+
 related: []
 ---
 
 ## What happens
 
-Swap fills an order from the maker's wallet when its signer, the maker or its delegate, signs with ECDSA. The taker sends the fill, so the maker's own real code cannot run first to vouch, and its signed orders fail. An EIP-7702 delegation still works; a delegate the maker authorizes fills unsigned.
+Swap fills an order from the maker's wallet when its signer, the maker or its delegate, signs with ECDSA. The taker loses by the call and can call the signer's wallet first. An EIP-7702 delegation still works; a delegate the maker authorizes fills unsigned.
 
 ## Evidence
 
@@ -157,7 +168,7 @@ Swap fills an order from the maker's wallet when its signer, the maker or its de
 
 ### Mechanism
 
-swap (lines 459-561) marks the order taken, then checks the maker side. With v == 0 there is no signature: msg.sender must be the maker or a delegate the maker approved (isAuthorized, lines 627-633: same address, or delegateApprovals[maker][delegate] past now). With a signature, signature.signer must be the maker or an approved delegate (line 520), and isValid (lines 640-670) requires ecrecover of the EIP-712 hash (version 0x01) or the eth_sign hash (version 0x45) to equal signature.signer. transferToken then pulls the maker's and taker's tokens from their own wallets with transferFrom or safeTransferFrom (lines 679-692). authorize (lines 599-608) is a direct call by the approver. Under EIP-8151 a signer with real code recovers nothing and isValid returns false; the maker keeps the direct path by authorizing a delegate (an EOA signing key, or the taker itself).
+swap (lines 459-561) marks the order taken, then checks the maker side. With v == 0 there is no signature: msg.sender must be the maker or a delegate the maker approved (isAuthorized, lines 627-633: same address, or delegateApprovals[maker][delegate] past now). With a signature, signature.signer must be the maker or an approved delegate (line 520), and isValid (lines 640-670) requires ecrecover of the EIP-712 hash (version 0x01) or the eth_sign hash (version 0x45) to equal signature.signer. transferToken then pulls the maker's and taker's tokens from their own wallets with transferFrom or safeTransferFrom (lines 679-692). authorize (lines 599-608) is a direct call by the approver. Under EIP-8151 a signer with real code recovers nothing and isValid returns false; the maker keeps the direct path by authorizing a delegate (an EOA signing key, or the taker itself). The taker sends the call and loses by it (the fill it wants fails); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
@@ -166,9 +177,11 @@ swap (lines 459-561) marks the order taken, then checks the maker side. With v =
 - Ruled out: the old root issue (entry only by one's own signature): the maker can do the same act by a direct call, authorize() then a v == 0 fill by the delegate, so the signed path is a shortcut beside a direct one.
 - Ruled out: a fixed gas amount: ecrecover is called through Solidity's builtin with all gas (lines 645 and 655).
 - Ruled out: a proxy: the EIP-1967 implementation slot is empty.
-- Ruled out: the maker as a non-party sender: a maker that sends the fill is the taker of its own order or must be the taker's delegate, and it then needs no signature (v == 0), so it is no relayer that could vouch.
+- Covered by the amended text: the taker sends the call and loses by it (the fill it wants fails); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
+
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

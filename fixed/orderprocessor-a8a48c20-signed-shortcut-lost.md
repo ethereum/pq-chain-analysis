@@ -4,7 +4,7 @@ format: 2
 title: Dinari users whose accounts take real code lose operator-submitted signed orders
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a user moves its account to real code; direct orders need no signature of that user.
+justification: "Breaks only if the signer moves to real code; the operator's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users, before their accounts take real code, to approve the token and use createOrder or createOrderStandardFees
   once orders reopen.
 evidence_level: source
@@ -42,6 +41,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: operator-gate
   source: '0x3f3d37a3ca88070e125b3cbfae07f77425f08c47'
   file: src/orders/OrderProcessor.sol
@@ -277,6 +278,24 @@ checks:
   says: the owner still changed this contract's settings after the pause
   for:
   - notes
+- id: treasury-fee
+  source: '0x3f3d37a3ca88070e125b3cbfae07f77425f08c47'
+  file: src/orders/OrderProcessor.sol
+  line: 634
+  has: IERC20(order.paymentToken).safeTransfer($._treasury, fees);
+  says: each order sends the protocol fee to the treasury
+  for:
+  - what
+  - justification
+
+- id: treasury
+  call: '0xa8a48c202af4e73ad19513d37158a872a4ac79cb'
+  fn: treasury()(address)
+  is: '0xf96b974fe330c29e80121e33ed4071c283257979'
+  says: the treasury that receives the protocol fee is 0xf96b...
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -306,12 +325,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Dinari's order contract: the user signs an order, only an operator sends it, and createOrder places the same order directly: PQ-19, INFORMATIONAL, live"
   claims: "8a647c8c8d46cb3ded3d87edb1c3003d52b4b5187a1e6feb8530caa492844476"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the operator sends the order and its side earns the fee it quotes, paid to treasury 0xf96b, so it can call the requester's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the operator's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "d6daa6a6ce1e09f96e50fc292a95c905bb74f63e53bbf927ad25e9e9d155a1eb"
+
 related: []
 ---
 
 ## What happens
 
-Dinari's order contract takes share-token orders that users sign and operators submit. Orders are paused. A user whose account takes real code loses this path; it can still order by direct call once orders reopen. An operator sends the signed order, so the user cannot vouch in that call.
+Dinari's order contract takes share-token orders that users sign and operators submit. Orders are paused. A user whose account takes real code loses this path; it can still order by direct call once orders reopen. The operator earns the fee and can call the signer's wallet first.
 
 ## Evidence
 
@@ -323,7 +354,7 @@ Dinari's order contract takes share-token orders that users sign and operators s
 
 ### Mechanism
 
-createOrderWithSignature (OrderProcessor.sol 452-467) is whenOrdersNotPaused and onlyOperator. It recovers the requester from the EIP-712 order request with OpenZeppelin ECDSA, with no ERC-1271 path; with real code at the requester the precompile returns nothing and the library reverts. An EIP-7702 delegation keeps recovering. The recovered address becomes the order's requester, whose tokens are burned (sell) or pulled (buy). The same _createOrder runs for msg.sender in createOrder (547-556, same operator-signed fee quote) and in createOrderStandardFees (559-568, no quote; standard fee on buys, none on sells), so the signed path is a shortcut. The signer loses only the relayed order, and only an operator can send the checking call: no-vouch by the lead's interim rule on #209. All three order functions are paused at the block; the owner, an account without code, can reopen them, so the signed path is dormant, not closed. Cancelling needs no signature: the requester calls requestCancel, an operator calls cancelOrder.
+createOrderWithSignature (OrderProcessor.sol 452-467) is whenOrdersNotPaused and onlyOperator. It recovers the requester from the EIP-712 order request with OpenZeppelin ECDSA, with no ERC-1271 path; with real code at the requester the precompile returns nothing and the library reverts. An EIP-7702 delegation keeps recovering. The recovered address becomes the order's requester, whose tokens are burned (sell) or pulled (buy). The same _createOrder runs for msg.sender in createOrder (547-556, same operator-signed fee quote) and in createOrderStandardFees (559-568, no quote; standard fee on buys, none on sells), so the signed path is a shortcut. The operator sends the call and its side earns the protocol fee it quotes to the treasury (the operator signs the fee quote and each order sends fees to treasury 0xf96b (checks treasury, treasury-fee)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. All three order functions are paused at the block; the owner, an account without code, can reopen them, so the signed path is dormant, not closed. Cancelling needs no signature: the requester calls requestCancel, an operator calls cancelOrder.
 
 ### Checks
 
@@ -335,7 +366,9 @@ createOrderWithSignature (OrderProcessor.sol 452-467) is whenOrdersNotPaused and
 - Ruled out: the token permit an operator can batch before the signed order (selfPermit): the token checks that signature, not this contract; a direct approve replaces it.
 - Ruled out: a fixed gas amount: the recovery is a plain Solidity ecrecover, which forwards the remaining gas.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

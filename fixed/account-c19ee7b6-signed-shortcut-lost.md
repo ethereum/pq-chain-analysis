@@ -4,7 +4,7 @@ format: 2
 title: Wallet owner with real code loses signing but still calls its wallet directly
 status: confirmed
 severity: INFORMATIONAL
-justification: 'An owner whose account has real code still calls its wallet directly: nothing locks.'
+justification: "Breaks only if the signer moves to real code; the holder can bundle its own operation, so its wallet vouches first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: 'Wallet owner moving to real code: act by direct execute calls, or move the funds to a new wallet first.'
 evidence_level: source
 checks:
@@ -75,6 +74,8 @@ checks:
   says: validateUserOp runs only when the EntryPoint calls it
   for:
   - what
+  - justification
+
 - id: owner
   call: '0xc19ee7b6e4204dca883d4eb8449ee5f25cf0a0e4'
   fn: owner()(address)
@@ -173,6 +174,16 @@ checks:
   for:
   - evidence-1
   - what
+- id: handleops-open
+  call: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
+  data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  is: 0x
+  says: EntryPoint v0.6 handleOps accepts a coded caller (Multicall3), so an owner can send its own operation
+  for:
+  - what
+  - justification
+  - action
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -199,12 +210,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature compares ECDSA with the stored owner in validation (113-121), isValidSignature the same (168-178); execute is open to the owner (105-110); initialize is the only writer."
   claims: "a1be06ecf21a2481c3616c0c422f922aa2b07770aefa5d738ca0f08763e34fc3"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.6 handleOps itself, so its wallet runs first and vouches for the signature; the owner is its sender."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the holder can bundle its own operation, so its wallet vouches first.; checks re-ran on the node at the block"
+  claims: "ec12794a80d707d6a005d1c6dac53cfe6bd0ef1c0de5586b49b53c9be423fb6f"
+
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs signed operations and answers signed messages only when ECDSA recovers its stored owner. An owner whose account takes real code loses those: the recovery runs before any code of the owner. It can still call the wallet directly.
+This ERC-4337 wallet runs signed operations and answers signed messages only when ECDSA recovers its stored owner. An owner whose account takes real code can bundle its own operation on EntryPoint v0.6, so its wallet vouches; it can still call the wallet directly.
 
 ## Evidence
 
@@ -215,7 +238,7 @@ This ERC-4337 wallet runs signed operations and answers signed messages only whe
 
 ### Mechanism
 
-An ERC-1967 proxy of the verified Account 0x77050491c668f2daebc6e2036723003c856cbaf0, a SimpleAccount variant on EntryPoint 0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789. validateUserOp (BaseAccount.sol line 44, gate at line 54) runs only for the EntryPoint, then _validateSignature (Account.sol lines 113-121) recovers the signature with OpenZeppelin ECDSA and returns SIG_VALIDATION_FAILED unless it equals the stored owner (lines 118-119). isValidSignature (lines 168-178) answers ERC-1271 the same way, through a raw ecrecover (line 239). The owner is written only by initialize (line 100), which has run (slot 0 holds the owner and the initialized flag); no function rewrites it and the implementation has no upgrade function, so the owner key is fixed. execute and executeBatch are open to the EntryPoint or the owner directly (lines 105-110): the owner's own calls need no signature, so the signed operation is a shortcut beside a direct path. The owner is an account without code that has sent no transaction (presumed live); the wallet has run one signed operation (getNonce 1). The recovery runs in validateUserOp under the EntryPoint, before any code of the owner can vouch; an ERC-1271 answer is read by a counterparty in its own transaction. Self-bundling by the owner is not counted as covering it (pending the owner's ruling, #3673). The direct execute call never needed a signature.
+An ERC-1967 proxy of the verified Account 0x77050491c668f2daebc6e2036723003c856cbaf0, a SimpleAccount variant on EntryPoint 0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789. validateUserOp (BaseAccount.sol line 44, gate at line 54) runs only for the EntryPoint, then _validateSignature (Account.sol lines 113-121) recovers the signature with OpenZeppelin ECDSA and returns SIG_VALIDATION_FAILED unless it equals the stored owner (lines 118-119). isValidSignature (lines 168-178) answers ERC-1271 the same way, through a raw ecrecover (line 239). The owner is written only by initialize (line 100), which has run (slot 0 holds the owner and the initialized flag); no function rewrites it and the implementation has no upgrade function, so the owner key is fixed. execute and executeBatch are open to the EntryPoint or the owner directly (lines 105-110): the owner's own calls need no signature, so the signed operation is a shortcut beside a direct path. The owner is an account without code that has sent no transaction (presumed live); the wallet has run one signed operation (getNonce 1). The holder can send EntryPoint v0.6 handleOps itself (check handleops-open), so its coded wallet runs first and vouches for the signature: covered by the amended EIP-8151. The direct execute call never needed a signature.
 
 ### Checks
 
@@ -225,9 +248,11 @@ An ERC-1967 proxy of the verified Account 0x77050491c668f2daebc6e2036723003c856c
 - Ruled out: a rotation or upgrade path for the owner key: initialize is the only writer (line 100) and has run (slot0); the implementation has no upgradeTo or upgradeToAndCall selector (noupg1, noupg2).
 - Ruled out: a fixed gas amount on the recovery: OpenZeppelin's recover gives the precompile all remaining gas; the dossier lists no replay for this code.
 - Ruled out: nothing fails with nobody migrating: the owner has no code at the block (ownerc) and the direct execute passes for the owner (direct) and reverts for another caller (other).
-- Ruled out: PQ-17 as the census read it: the owner can send execute itself, so the signed operation is a shortcut beside a direct call (PQ-19); the no-vouch reason stands because the recovery runs in ERC-4337 validation.
+- Covered by the amended text: The holder can send EntryPoint v0.6 handleOps itself (check handleops-open), so its coded wallet runs first and vouches for the signature: covered by the amended EIP-8151.
+
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

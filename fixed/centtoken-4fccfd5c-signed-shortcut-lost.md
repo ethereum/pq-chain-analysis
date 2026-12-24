@@ -4,7 +4,7 @@ format: 2
 title: CENT holders whose accounts take real code lose signed transfers and approvals
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves to real code; direct transfer and approve need no signature.
+justification: "Breaks only if the signer moves to real code; the owner's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell holders to have pending signed calls submitted before moving to real code, then use transfer and approve
   directly.
 evidence_level: source
@@ -96,6 +95,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: owner-eoa
   code: '0xa1bd539b79f657288ccc48152b77ff02485d583f'
   is: empty
@@ -126,6 +127,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: signer-sends
   call: '0x4fccfd5c1793c3657fc4b283b3d2b9fcec019f30'
   fn: transferPreSigned(address,address,uint256,uint256,uint256,uint8,bytes32,bytes32)(bool)
@@ -320,6 +323,15 @@ checks:
   says: a vouch exists only where the signer's own code has run first in the same transaction
   for:
   - what
+- id: fee-owner
+  source: '0x4fccfd5c1793c3657fc4b283b3d2b9fcec019f30'
+  file: CENTTOKEN.sol
+  line: 372
+  has: balanceOf[msg.sender] = balanceOf[msg.sender].add(_fee);
+  says: transferPreSigned credits the signed fee to the sender, the owner
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -347,12 +359,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. The CENT token at this address: a holder signs a transfer or approval, and only the token's owner can send the call that recovers the signature. A hold"
   claims: "86012c08de11700d37eb271a69774ef9c6bfd152f6b2409879f6ba14e27ec175"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner sends the signed call and earns the signed fee, so it can call the holder's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "d89ec7fee7c0ced02de303679b82e6d645caf85045dd4771e977f4f44adbf885"
+
 related: []
 ---
 
 ## What happens
 
-This token's owner can submit transfers and approvals that holders sign; this path is open. A holder whose account takes real code loses it; an EIP-7702 delegation keeps it. Only the owner can send these calls, so the holder cannot vouch in them. Direct calls still work.
+This token's owner can submit transfers and approvals that holders sign; this path is open. A holder whose account takes real code loses it; an EIP-7702 delegation keeps it. The owner earns the fee and can call the signer's wallet first. Direct calls still work.
 
 ## Evidence
 
@@ -364,7 +388,7 @@ This token's owner can submit transfers and approvals that holders sign; this pa
 
 ### Mechanism
 
-transferPreSigned (350-378) is onlyOwner, recovers the signer with ecrecover and requires it to equal _from, then moves _value to _to and _fee to the sender. approvePreSigned (388-414), increaseApprovalPreSigned (423-449), decreaseApprovalPreSigned (458-488) and transferFromPreSigned (497-525) are onlyOwner too; they take the recovered address as the holder (or, in the last, the spender) and refuse zero. With real code at the signer the recovery is empty and each reverts. The signer loses the relayed call; the sender is the token's owner, a plain account with 449 transactions, and the code never calls the signer, so the signer cannot make its own code run first: no-vouch under the lead's interim rule of 2026-12-21 (#209). Direct transfer (160-163), approve (190-195) and transferFrom (174-180) use msg.sender. They stop while the owner has safeguard on (off now), and transfers refuse an account the owner froze (286-296). Supply is 5,000,000,000 CENT: the contract holds all but 3, the owner 1, other accounts 2.
+transferPreSigned (350-378) is onlyOwner, recovers the signer with ecrecover and requires it to equal _from, then moves _value to _to and _fee to the sender. approvePreSigned (388-414), increaseApprovalPreSigned (423-449), decreaseApprovalPreSigned (458-488) and transferFromPreSigned (497-525) are onlyOwner too; they take the recovered address as the holder (or, in the last, the spender) and refuse zero. With real code at the signer the recovery is empty and each reverts. The owner sends the call and its side earns the signed fee paid to the sender (transferPreSigned credits _fee to msg.sender, the owner (check fee-owner)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. Direct transfer (160-163), approve (190-195) and transferFrom (174-180) use msg.sender. They stop while the owner has safeguard on (off now), and transfers refuse an account the owner froze (286-296). Supply is 5,000,000,000 CENT: the contract holds all but 3, the owner 1, other accounts 2.
 
 ### Checks
 
@@ -379,7 +403,9 @@ transferPreSigned (350-378) is onlyOwner, recovers the signer with ecrecover and
 - Ruled out: mintEthToken (329-341): only the token owner sends it, and mintToken (320-324) mints for the same sender without a signature.
 - Ruled out: another card: 0xcd8f866ae90cef4c046101a1bc032cebecfaaa42 is a separate CENT token with the same owner and its own card. Nothing read shows that this address was retired: its signed and direct calls run at the block.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

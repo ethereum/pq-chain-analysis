@@ -4,7 +4,7 @@ format: 2
 title: Users whose accounts take real code lose relayed token transfers with a fee
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a user moves its account to real code; the tokens stay there and can be sent directly.
+justification: "Breaks only if the signer moves to real code; the relayer's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users to send their tokens directly, not through the relayed transfers with a fee, once their accounts
   take real code.
 evidence_level: source
@@ -109,6 +108,8 @@ checks:
   - action
   - evidence-2
   - what
+  - justification
+
 - id: relayer-mod
   source: '0x0d7a2fcd562a51d024aa8298338f9d5c139d43a9'
   file: ERC20Facilator2.sol
@@ -228,6 +229,8 @@ checks:
     (InsufficientBalance)
   for:
   - what
+  - justification
+
 - id: sig-bad
   call: '0x0d7a2fcd562a51d024aa8298338f9d5c139d43a9'
   fn: facilitateTransferWithFee(address,address,address,uint256,address,uint256,uint256,uint8,bytes32,bytes32,bytes)()
@@ -281,6 +284,15 @@ checks:
   says: Permit2's code holds the ERC-1271 selector
   for:
   - notes
+- id: fee-recipient
+  source: '0x0d7a2fcd562a51d024aa8298338f9d5c139d43a9'
+  file: ERC20Facilator2.sol
+  line: 533
+  has: IERC20Permit(token).transferFrom(owner, feeRecipient, feeAmount);
+  says: the fee goes to feeRecipient, passed by the relayer in the call
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -310,12 +322,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. ERC20Facilitator relays token transfers with a fee: the token owner signs, and only a relayer approved by the contract's owner can send the call that r"
   claims: "84f5839af3ebd0e5920a51a8fa8aabac3aec0bd5a9a5e44acff1ba13ffd3fa36"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the relayer sends the call and can name itself feeRecipient, so it can call the user's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relayer's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "5ad1ee3ad489640a873ccd53bae80ddfa7210ced78a80d9fbce4aa0b17d9079f"
+
 related: []
 ---
 
 ## What happens
 
-Approved relayers move users' tokens, with a fee, on the users' ECDSA signatures. Users whose accounts take real code are refused; only a relayer can send the call, so they cannot vouch. They can still send tokens directly. The relay is open. An EIP-7702 delegation still works.
+Approved relayers move users' tokens, with a fee, on the users' ECDSA signatures. The relayer earns the fee and can call the signer's wallet first. They can still send tokens directly. The relay is open. An EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -327,7 +351,7 @@ Approved relayers move users' tokens, with a fee, on the users' ECDSA signatures
 
 ### Mechanism
 
-facilitateTransferWithFee (lines 484-536) is onlyAuthorizedRelayer. It hashes token, to, value, feeRecipient, feeAmount, the user's intent nonce and the deadline (lines 505-516), recovers the signer with ECDSA.recover (line 517) and reverts with InvalidUserSignature unless it is the named token owner (line 518). It makes no external call before that check, so the user's code does not run inside this call first. It then moves value to the recipient and feeAmount to the fee recipient from the user's account (lines 532-533). facilitateBulkTransferWithFee (601-602), facilitateTransferWithPermit2Fee (740-741) and facilitateBulkTransferWithPermit2Fee (828-829) make the same check behind the same relayer guard. ECDSA.recover calls ecrecover and reverts on an empty answer, so under EIP-8151 a user with real code is refused on all four. The user loses, the relayer sends: the relayer known at the block, the contract's owner, is an account without code, so its transaction enters this contract directly and the user's code cannot have vouched. The user keeps the direct transfer at the token.
+facilitateTransferWithFee (lines 484-536) is onlyAuthorizedRelayer. It hashes token, to, value, feeRecipient, feeAmount, the user's intent nonce and the deadline (lines 505-516), recovers the signer with ECDSA.recover (line 517) and reverts with InvalidUserSignature unless it is the named token owner (line 518). It makes no external call before that check, so the user's code does not run inside this call first. It then moves value to the recipient and feeAmount to the fee recipient from the user's account (lines 532-533). facilitateBulkTransferWithFee (601-602), facilitateTransferWithPermit2Fee (740-741) and facilitateBulkTransferWithPermit2Fee (828-829) make the same check behind the same relayer guard. ECDSA.recover calls ecrecover and reverts on an empty answer, so under EIP-8151 a user with real code is refused on all four. The relayer sends the call and its side earns the fee paid to feeRecipient it names (the relayer passes feeRecipient and the test names the relayer itself (checks fee-recipient, sig-good)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. The user keeps the direct transfer at the token.
 
 ### Checks
 
@@ -341,7 +365,9 @@ facilitateTransferWithFee (lines 484-536) is onlyAuthorizedRelayer. It hashes to
 - Ruled out: a proxy or unused implementation: the address is not a proxy and has its own owner and an approved relayer.
 - Ruled out: not known: the full list of approved relayers (a mapping, and approving one emits no event) and whether any user has used the transfers with a fee.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

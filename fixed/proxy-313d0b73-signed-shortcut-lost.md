@@ -4,8 +4,7 @@ format: 2
 title: Holders whose accounts take real code lose signed transfers sent by a relayer
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves its account to real code; that holder can still transfer the token
-  directly.
+justification: "Breaks only if the signer moves to real code; the approved sender's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell holders, before their accounts take real code, to use the token's own transfer instead of signed transfers.
 evidence_level: source
 checks:
@@ -74,6 +72,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: gate-6
   source: '0x313d0b73c22c2a4adadbb434c4b8332d254643e4'
   file: contracts/Proxy.sol
@@ -143,6 +143,8 @@ checks:
   for:
   - evidence-1
   - whose
+  - justification
+
 - id: grant
   source: '0x313d0b73c22c2a4adadbb434c4b8332d254643e4'
   file: contracts/Proxy.sol
@@ -200,6 +202,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: owner-eoa
   code: '0xe3a5c73d02621d4d91409cc28803a933bd12d03c'
   is: empty
@@ -272,6 +276,15 @@ checks:
   says: the contract holds none of the token
   for:
   - notes
+- id: fee-recipient
+  source: '0x313d0b73c22c2a4adadbb434c4b8332d254643e4'
+  file: contracts/Proxy.sol
+  line: 279
+  has: c.transferFrom(from, recepient, fee);
+  says: the paid call sends the signed fee to the recipient the sender names
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -299,12 +312,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A relay for First Digital USD: the holder signs a transfer, and only a sender approved by the owner can send the call that recovers the signature. A ho"
   claims: "0f3272b9874eec643b1e35a590d7689fb9bf8330fe3b1d7462addf332d54f78c"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the approved sender sends the paid call and names the fee recipient, so it can call the holder's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the approved sender's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "c2538784ca9b7b3ab1d3fca0010d9aa1ae15d08ec5ec36e36021adf0dfa10366"
+
 related: []
 ---
 
 ## What happens
 
-Approved senders can relay First Digital USD transfers holders sign with ECDSA; the path is open. A holder whose account takes real code loses it; an EIP-7702 delegation keeps working. Only approved senders can call, so the holder's code cannot vouch first. Direct transfers stay open.
+Approved senders can relay First Digital USD transfers holders sign with ECDSA; the path is open. A holder whose account takes real code loses it; an EIP-7702 delegation keeps working. The approved sender earns the fee and can call the signer's wallet first. Direct transfers stay open.
 
 ## Evidence
 
@@ -316,7 +341,7 @@ Approved senders can relay First Digital USD transfers holders sign with ECDSA; 
 
 ### Mechanism
 
-Three proxyTransfer and three paidProxyTransfer overloads (Proxy.sol lines 112-367) each start with a check that msg.sender has the sender role. Each hashes an EIP-712 struct (from, to, value, deadline, the holder's current balance, and a fee in the paid ones), recovers the signer with OpenZeppelin ECDSA.recover and reverts with ProxyInvalidSigner unless it equals from. Then transferFrom moves the holder's tokens; the paid ones also move the signed fee to an address the sender names. The first overload of each kind also submits the holder's permit to the token, itself an ECDSA check; the others rely on an allowance given earlier. Under EIP-8151 the recovery returns nothing for a holder with real code and the library reverts. The sender's call reaches no code of the holder before the recovery, so the holder cannot vouch in it. The owner (an account without code, 65 transactions sent) is an approved sender and can add or remove others with grantSenderRole and revokeSenderRole. The contract is not an upgradeable proxy despite its name: it is a transfer relay.
+Three proxyTransfer and three paidProxyTransfer overloads (Proxy.sol lines 112-367) each start with a check that msg.sender has the sender role. Each hashes an EIP-712 struct (from, to, value, deadline, the holder's current balance, and a fee in the paid ones), recovers the signer with OpenZeppelin ECDSA.recover and reverts with ProxyInvalidSigner unless it equals from. Then transferFrom moves the holder's tokens; the paid ones also move the signed fee to an address the sender names. The first overload of each kind also submits the holder's permit to the token, itself an ECDSA check; the others rely on an allowance given earlier. Under EIP-8151 the recovery returns nothing for a holder with real code and the library reverts. The approved sender sends the call and its side earns the signed fee to the recipient it names (the paid calls transfer the fee to the recipient the sender passes (check fee-recipient)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. The owner (an account without code, 65 transactions sent) is an approved sender and can add or remove others with grantSenderRole and revokeSenderRole. The contract is not an upgradeable proxy despite its name: it is a transfer relay.
 
 ### Checks
 
@@ -329,7 +354,9 @@ Three proxyTransfer and three paidProxyTransfer overloads (Proxy.sol lines 112-3
 - Ruled out: a stored key: the recovered address is compared with the holder named in the call.
 - Ruled out: funds held: the contract holds none of the token and moves holders' tokens by allowance.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

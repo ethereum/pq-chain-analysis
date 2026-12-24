@@ -4,7 +4,7 @@ format: 2
 title: ZeroDust's sponsored sweep stops for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: A user with real code is refused, and only the sponsor sends sweep, so the user cannot vouch first.
+justification: "Breaks only if the signer moves to real code; the sponsor's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users to sweep before moving their accounts to real code; an EIP-7702 delegation keeps working.
 evidence_level: source
 checks:
@@ -116,6 +115,15 @@ checks:
   says: the contract names itself ZeroDust
   for:
   - project
+- id: fee-reserve
+  source: '0x369a97dd256f7eb37ff7116c4ecbd50318ebb286'
+  file: src/ZeroDustPermissionRouter.sol
+  line: 291
+  has: _sendETH(msg.sender, feeReserve);
+  says: sweep sends the fee reserve to the sender, the sponsor
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -144,12 +152,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. ZeroDust permission router: the sponsor-only sweep (check sponsor, line 452; one sponsor at the block, check count) accepts only the user's own ECDSA signature; the user's ETH stays in its own account; 0 ETH held. Re-keyed to signed-shortcut-lost (PQ-19). INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the user who loses the sweep is the signer and only the sponsor sends it, so it stays in findings/ until the owner rules (#3673). Refuter agreed with the earlier text."
   claims: "689f83c4db7ec1ec6a8efb2c287f3325082f387acd5939b4e79f2ab6739283c0"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the sponsor sends sweep and receives the fee reserve, so it can call the user's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the sponsor's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "7029e8b8db10da18117a1735b8e6652f0356056931df3e809c46248ddeb5fa22"
+
 related: []
 ---
 
 ## What happens
 
-ZeroDust's router lets its sponsor empty a user's ETH through a MetaMask permission, if the user's ECDSA signature recovers to it. Real code at the account recovers nothing; an EIP-7702 delegation works. Only the sponsor sends sweep, so the user cannot run its code first to vouch.
+ZeroDust's router lets its sponsor empty a user's ETH through a MetaMask permission, if the user's ECDSA signature recovers to it. Real code at the account recovers nothing; an EIP-7702 delegation works. The sponsor earns the fee and can call the signer's wallet first.
 
 ## Evidence
 
@@ -160,7 +180,7 @@ ZeroDust's router lets its sponsor empty a user's ETH through a MetaMask permiss
 
 ### Mechanism
 
-sweep (lines 214-314) is callable only by the immutable sponsors (_onlySponsor, lines 451-454; SPONSOR_COUNT is 1 at the block, sponsor 0x01ed5c94de39e73c986b98b85c2c0a3d1bedff7d, an EOA with nonce 15). _verifySig (lines 414-423) hashes the signed SweepBatch and requires _recoverSigner == s.user; _recoverSigner (lines 432-447) calls ecrecover with all gas and reverts on address(0). Then _checkPermission requires one delegation from s.user to this router, and _redeem has MetaMask's DelegationManager pull s.user's whole balance here (lines 262-266), which goes to the signed destination or bridge call, the fee reserve to the sponsor; the router's balance must end where it started (line 294). Under EIP-8151 an s.user whose account has real code (not a delegation) recovers nothing and sweep reverts InvalidSignature. Nothing is held by the router; the user's ETH stays in its own account, which can still move it by its own transaction. Under the amended text a vouch needs the user's code to run earlier in the same transaction, but only the sponsor sends sweep, so the user cannot make that happen itself; it loses the sponsored sweep, not its ETH.
+sweep (lines 214-314) is callable only by the immutable sponsors (_onlySponsor, lines 451-454; SPONSOR_COUNT is 1 at the block, sponsor 0x01ed5c94de39e73c986b98b85c2c0a3d1bedff7d, an EOA with nonce 15). _verifySig (lines 414-423) hashes the signed SweepBatch and requires _recoverSigner == s.user; _recoverSigner (lines 432-447) calls ecrecover with all gas and reverts on address(0). Then _checkPermission requires one delegation from s.user to this router, and _redeem has MetaMask's DelegationManager pull s.user's whole balance here (lines 262-266), which goes to the signed destination or bridge call, the fee reserve to the sponsor; the router's balance must end where it started (line 294). Under EIP-8151 an s.user whose account has real code (not a delegation) recovers nothing and sweep reverts InvalidSignature. Nothing is held by the router; the user's ETH stays in its own account, which can still move it by its own transaction. Under the amended text a vouch needs the user's code to run earlier in the same transaction, but only the sponsor sends sweep, so the user cannot make that happen itself; it loses the sponsored sweep, not its ETH. The sponsor sends the call and its side earns the fee reserve (sweep sends the fee reserve to the sender, the sponsor (check fee-reserve)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
@@ -171,7 +191,9 @@ sweep (lines 214-314) is callable only by the immutable sponsors (_onlySponsor, 
 - Ruled out: locked funds: the router keeps nothing (line 294) and holds 0 ETH at the block; the balance swept stays in the user's own account until a sweep runs.
 - Ruled out: MetaMask accounts deployed as real code at a factory address cannot use the router today either (no key recovers to them); that is not a change EIP-8151 makes.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.
