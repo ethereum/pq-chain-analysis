@@ -2,7 +2,7 @@
 id: contract-363c2eb9-fixed-owner-userop-only
 format: 2
 title: "A smart account locks once its fixed ECDSA owner's account takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if the owner's account takes real code; the owner can bundle its own operation, so its wallet vouches first."
 category: "migration-notice"
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp passes a test key once stored as owner, execute answers only EntryPoint v0.7, which takes handleOps from a caller with code, so the owner can vouch itself"
+  claims: "2be80ecee48e6169d229b9f4046e169b7b9c0dd1bf4b8c7ce99e2268a1748ff3"
 related: []
 ---
 
@@ -137,3 +143,4 @@ validateUserOp answers only EntryPoint v0.7. It reads a 65-byte signature, recov
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found by the rerun of #4340's method for removals since 21 December (#5096): its row was removed because the address had no code at block 26,438,999.
+- 2026-12-24: #5128: confirmed by another agent; the owner can send handleOps on EntryPoint v0.7 itself, so its wallet vouches first: covered (the owner, 2026-12-23).

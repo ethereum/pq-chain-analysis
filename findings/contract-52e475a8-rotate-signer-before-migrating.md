@@ -2,7 +2,7 @@
 id: contract-52e475a8-rotate-signer-before-migrating
 format: 2
 title: "A paymaster refuses its quotes once the quote signer's account has real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if the quote signer's account takes real code; the owner can register another key first."
 category: "migration-notice"
@@ -62,6 +62,12 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "0x3ed20749 is a registered quote signer at the block"
   for: [what, notes]
+- id: not-paused
+  call: '0x52e475a8fc89437d11db0c1a6d653c775488b60a'
+  fn: "paused()(bool)"
+  is: false
+  says: "the paymaster is not paused at the block"
+  for: [notes, what]
 - id: signer-code
   code: '0x3ed2074923947d7316812badb4ae9975da6f1b4f'
   is: "empty"
@@ -110,7 +116,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a real sponsored operation's quote passes and a changed signature fails; setQuoteSigner takes the owner only, and the signer is checked in validation of others' operations"
+  claims: "2c463e1be02d7a2af8b6d4d4a69f02fc496582dd5e4568a7904da62e766e1963"
 related: []
 ---
 
@@ -145,3 +157,4 @@ validatePaymasterUserOp, called by EntryPoint v0.8, reads a quote and its ECDSA 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found by the rerun of #4340's method for removals since 21 December (#5096): its row was removed because the address had no code at block 26,438,999.
+- 2026-12-24: #5128: confirmed by another agent; the quote signer is checked in the bundler's validation of someone else's operation, so its key cannot vouch there: no-vouch (the owner, 2026-12-23). The owner's setQuoteSigner replaces it.
