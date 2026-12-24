@@ -1,12 +1,12 @@
 ---
 id: paytowin-b5f7504b-previous-holder-payment
 format: 2
-title: 'Outbidding refunds the last whale, so a coded whale stops all bids'
-status: candidate
+title: "The round's pot is stuck if the leading whale's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Each bid refunds the last whale by transfer; once that account refuses it, nobody can outbid it.'
+justification: "The pot is paid only by transfer to the whale; if its account refuses it, neither a claim nor a new bid passes."
 category: migration-notice
-pattern: PQ-42
+pattern: PQ-40
 study:
 as_of: 2026-12-18
 block: 26660000
@@ -24,13 +24,13 @@ contract:
   admin: "0xa71a51a4863a2f9c2a83a9feb284595020cc80a7"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact: liveness
-action: 'Credit the previous whale for a later withdrawal in a new deployment; this one can''t change how it pays.'
+impact: funds-locked
+action: "Let the whale withdraw a credited pot, in a new deployment; until then a whale keeps an account that takes a plain transfer."
 evidence_level: source
 checks:
 - id: entry
@@ -58,7 +58,7 @@ checks:
   line: 27
   has: 'biggestWhale = address(0);'
   says: 'a claim ends the round and clears the whale, so the next Buy starts a new one'
-  for: [notes]
+  for: [what, notes]
 - id: holder
   call: '0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e'
   fn: biggestWhale()(address)
@@ -131,18 +131,57 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
   says: 'the same takeover with code at the previous holder that needs more than 2,300 gas fails'
   for: [evidence-2, notes]
+- id: src-pot
+  source: '0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e'
+  file: PaytoWin.sol
+  line: 30
+  has: 'whale.transfer(pot);'
+  says: 'a claim pays the pot to the whale with transfer; no other line pays it'
+  for: [what, justification, whose]
+- id: claim-plain
+  call: '0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e'
+  fn: claim()()
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x000000000000000000000000000000000000000000000000002386f26fc10000'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001111111111111111111111111111111111111111'
+  is: '0x'
+  says: 'with a stand-in whale in storage, a claim by a stranger passes'
+  for: [what, justification, action, whose]
+- id: claim-coded
+  call: '0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e'
+  fn: claim()()
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x000000000000000000000000000000000000000000000000002386f26fc10000'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000001111111111111111111111111111111111111111'
+    '0x1111111111111111111111111111111111111111':
+      code: '0x60005460005560006000f3'
+  reverts: true
+  says: 'the same claim reverts once the whale has code that needs more than 2,300 gas'
+  for: [what, justification, action, whose]
 sources:
 - who: "skylenet:T-01a2a502-fdf1-75b6-903a-d02b474e4f69, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buy and claim both pay the stored whale with transfer, so code that refuses it blocks bids and the pot (claim-coded); no round is open at the block; PQ-40 because the pot is owed to that account"
+  claims: "6712a5919f3a60c912b6bf2b95bf8c47c2fe4e2a2ed552987597941a58803e25"
 related: []
 ---
 
 ## What happens
 
-PaytoWin runs rounds where the biggest bidder after a quiet day takes the pot. Each new bid refunds half the last one to the current whale with transfer. Once that whale's account has code that can't take the 2,300-gas stipend, every bid reverts and no one can outbid it.
+PaytoWin runs rounds: the last bidder after a quiet day takes the pot. A bid refunds the current whale and a claim pays it the pot, both with transfer. Once that whale's account has code that can't take the 2,300-gas stipend, both revert and the pot stays stuck. No round is open today.
 
 ## Evidence
 
@@ -153,7 +192,7 @@ PaytoWin runs rounds where the biggest bidder after a quiet day takes the pot. E
 
 ### Mechanism
 
-Buy() requires more than lastbuy, sends lastbuy/2 to biggestWhale with transfer when one is set (line 43), makes the caller the whale (line 44) and stores the bid. A refused refund reverts the bid, its payment included; the next bidders are shut out, and only the whale's own claim after a quiet day ends the round (claim pays the pot to the whale, also with transfer). At the block the last round is claimed (line 27 clears the whale), so the first bid of a new round pays nobody, and from the second bid on the shape applies. The checks put a stand-in whale and a 0.01 ETH last bid in storage. No owner path changes it; no upgrade path.
+Buy() requires more than lastbuy, sends lastbuy/2 to biggestWhale with transfer when one is set (line 43), makes the caller the whale (line 44) and stores the bid. A refused refund reverts the bid, its payment included; the next bidders are shut out, and claim, which anyone may call after a quiet day, reverts as well, because it pays the pot to the same account with transfer (line 30): the pot stays until that account's code changes. At the block the last round is claimed (line 27 clears the whale), so the first bid of a new round pays nobody, and from the second bid on the shape applies. The checks put a stand-in whale and a 0.01 ETH last bid in storage. No owner path changes it; no upgrade path.
 
 At the block: no whale holds the round; the checks give it a stand-in whale with a 0.01 ETH last bid in storage.
 
@@ -167,3 +206,4 @@ At the block: no whale holds the round; the checks give it a stand-in whale with
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: moved from PQ-42 to PQ-40 and confirmed by a second reader (#5053): the claim pays the same account with transfer, so the pot is stuck too.

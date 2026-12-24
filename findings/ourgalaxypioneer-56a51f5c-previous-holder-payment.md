@@ -2,7 +2,7 @@
 id: ourgalaxypioneer-56a51f5c-previous-holder-payment
 format: 2
 title: 'Each mint pays the previous minter, so a coded minter stops the sale'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A mint pays the last minter by transfer; once that account refuses it, nobody can mint.'
 category: migration-notice
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "e1cbe12c2e63165513586f3a0283abb8b4d4c4dabc127292d6a3ccb9e6cc1621"
 related: []
 ---
 
@@ -182,3 +188,4 @@ At the block: 13 of 3,844 tokens minted, not paused, cost 0.014 ETH, previous mi
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

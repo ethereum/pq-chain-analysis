@@ -1,8 +1,8 @@
 ---
 id: rich-257abb83-previous-holder-payment
 format: 2
-title: 'Taking the title pays the last holder, so a coded holder keeps it for good'
-status: candidate
+title: "Nobody can take the title once its holder's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each takeover pays the holder by transfer; once that account refuses it, nobody can take the title.'
 category: migration-notice
@@ -133,7 +133,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "bdf391f444e6571de4e47b4dd8dfe12bd5118ae8a3b8afc96ad5102cc93cb0ca"
 related: []
 ---
 
@@ -164,3 +170,4 @@ At the block: the holder 0x84a3f317 has no code; the title costs 0.011390625 ETH
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

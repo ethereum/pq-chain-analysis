@@ -1,8 +1,8 @@
 ---
 id: cryptoallstars-7d152fe2-previous-holder-payment
 format: 2
-title: 'Buying a token pays its owner, so a coded owner keeps the token for good'
-status: candidate
+title: "Nobody can buy a token once its owner's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A purchase pays the token''s owner by transfer; once that account refuses it, nobody can buy that token.'
 category: migration-notice
@@ -84,7 +84,7 @@ checks:
   selector: '0x7d152fe26431e6585dbff9ef37e375e49b862739'
   fn: transfer(address,uint256)
   says: 'the code has transfer(address,uint256), so the owner can hand the token over'
-  for: [notes]
+  for: [what, notes]
 - id: real-tx
   tx: '0xf909281815861cf855a45b1f14b7a1f7a089bae45376e6467f2e3d6dada0357a'
   to: '0x7d152fe26431e6585dbff9ef37e375e49b862739'
@@ -142,13 +142,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "06fbee10cb2a8d264dcc7875703ccd1dd933de15a2e494450ce882a098e84e80"
 related: []
 ---
 
 ## What happens
 
-CryptoAllStars sells all-star tokens whose price rises with each sale. Buying one sends its owner 92% of the price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that token reverts and it stays with that owner.
+CryptoAllStars sells all-star tokens whose price rises with each sale. Buying one sends its owner 92% of the price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that token reverts unless the owner hands it over first.
 
 ## Evidence
 
@@ -173,3 +179,4 @@ At the block: the owner of token 94, 0x06fdeef8, has no code; the token costs 0.
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

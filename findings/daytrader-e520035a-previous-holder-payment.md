@@ -1,10 +1,10 @@
 ---
 id: daytrader-e520035a-previous-holder-payment
 format: 2
-title: 'Buying a bag pays its last buyer, so a coded buyer keeps the bag for good'
-status: candidate
+title: "Nobody can buy a bag once its last buyer's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
-justification: 'A purchase pays the bag''s last buyer by transfer; once that account refuses it, nobody can buy that bag.'
+justification: "A purchase pays the last buyer by transfer; if that account refuses it, only the contract's owner can free the bag."
 category: migration-notice
 pattern: PQ-42
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: 'Credit the previous buyer for a later withdrawal in a new deployment; this one can''t change how it pays.'
+action: "If a last buyer's account refuses the payment, clear the bag with deleteBag and restore its price step with setBagMultiplier."
 evidence_level: source
 checks:
 - id: entry
@@ -142,18 +142,72 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
   says: 'the same takeover with code at the previous holder that needs more than 2,300 gas fails'
   for: [evidence-2, notes]
+- id: contract-owner
+  call: '0xe520035ae79e2cda8b9c1983fe810ea57bf5ccbc'
+  fn: contractOwner()(address)
+  is: '0x3d2084d65cd56583aaf306e38db432a399b34b63'
+  says: 'the contract''s owner'
+  for: [what, justification, action]
+- id: clear
+  call: '0xe520035ae79e2cda8b9c1983fe810ea57bf5ccbc'
+  fn: deleteBag(uint256)()
+  args: [0]
+  from: '0x3d2084d65cd56583aaf306e38db432a399b34b63'
+  is: '0x'
+  says: 'the owner can clear the bag, its stored buyer included'
+  for: [what, justification, action]
+- id: clear-other
+  call: '0xe520035ae79e2cda8b9c1983fe810ea57bf5ccbc'
+  fn: deleteBag(uint256)()
+  args: [0]
+  from: '0x000000000000000000000000000000000000dead'
+  reverts: true
+  says: 'nobody else can'
+  for: [justification, notes]
+- id: restore
+  call: '0xe520035ae79e2cda8b9c1983fe810ea57bf5ccbc'
+  fn: setBagMultiplier(uint256,uint256)()
+  args: [0, 150]
+  from: '0x3d2084d65cd56583aaf306e38db432a399b34b63'
+  is: '0x'
+  says: 'the owner can set the price step again'
+  for: [action]
+- id: after-clear
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0xe520035ae79e2cda8b9c1983fe810ea57bf5ccbc':
+      stateDiff:
+        '0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0': '0x0000000000000000000000000000000000000000000000000000000000000000'
+        '0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db1': '0x0000000000000000000000000000000000000000000000000000000000000000'
+        '0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db2': '0x0000000000000000000000000000000000000000000000000000000000000096'
+        '0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db3': '0x0000000000000000000000000000000000000000000000000000000000000000'
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x333014602f577f150b7a020000000000000000000000000000000000000000000000000000000060005260206000f35b73aec539a116fa75e8bdcf016d3c146a25bc1af93b31611fe0527fefef39a1000000000000000000000000000000000000000000000000000000006000527f000000000000000000000000000000000000000000000000000000000000000060205260006000602460006611c37937e0800073e520035ae79e2cda8b9c1983fe810ea57bf5ccbc5af161200052611fe05173aec539a116fa75e8bdcf016d3c146a25bc1af93b3103612020526040612000f3'
+    '0xaec539a116fa75e8bdcf016d3c146a25bc1af93b':
+      code: '0x60005460005560006000f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  says: 'with the bag cleared and its price step restored, the purchase passes although the old buyer has that code'
+  for: [what, justification, action, notes]
 sources:
 - who: "skylenet:T-01a2a502-fdf1-75b6-903a-d02b474e4f69, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the takeover passes and fails as the card says, sent again from a plain account; the contract's owner can free a blocked bag with deleteBag (clear, after-clear)"
+  claims: "37b9e7ff9d3a60bdeba49633b80d4d1e93481ae55b7a314f1ff0b39ccbc11eee"
 related: []
 ---
 
 ## What happens
 
-DayTrader sells bags whose price climbs with each sale and falls back after a quiet spell. Buying one pays its last buyer 90% of the price with transfer, however long ago that buyer bought. Once that account has code that can't take the 2,300-gas stipend, every purchase of the bag reverts.
+DayTrader sells bags whose price climbs with each sale and falls back after a quiet spell. Buying one pays its last buyer 90% of the price with transfer. Once that account has code that can't take the 2,300-gas stipend, every purchase reverts until the contract's owner clears the bag.
 
 ## Evidence
 
@@ -164,7 +218,7 @@ DayTrader sells bags whose price climbs with each sale and falls back after a qu
 
 ### Mechanism
 
-purchase(bagId) reads the stored owner (line 570), requires a payment of at least the price (the starting price once an hour have passed since the last sale), makes the caller the owner (line 590), sends the old owner 90% of the price with transfer unless it is the contract (line 596) and returns any excess. The timeout lowers the price but never clears the stored owner, so the last buyer stays the payee. A refused transfer reverts the purchase, its payment included; the next buyers of that bag are shut out. The last buyer can't give the bag up. The contract owner can delete the bag or change the price, which does not change who is paid. No upgrade path.
+purchase(bagId) reads the stored owner (line 570), requires a payment of at least the price (the starting price once an hour has passed since the last sale), makes the caller the owner (line 590), sends the old owner 90% of the price with transfer unless it is the contract (line 596) and returns any excess. The timeout lowers the price but never clears the stored owner, so the last buyer stays the payee. A refused transfer reverts the purchase, its payment included; the next buyers of that bag are shut out. The last buyer can't give the bag up. The contract owner can free a blocked bag: deleteBag clears the stored owner, so the next purchase pays address zero and passes; setBagMultiplier then restores the price step, which deleteBag also clears. No upgrade path.
 
 At the block: the stored owner of bag 0, 0xaec539a1, already delegates its account to 0x63c0c19a, and a purchase still pays it, so that code takes the stipend; the bag costs 0.005 ETH. A later delegation to code that refuses the stipend blocks the bag.
 
@@ -178,3 +232,4 @@ At the block: the stored owner of bag 0, 0xaec539a1, already delegates its accou
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who corrected the way out: the contract's owner can clear a blocked bag.
