@@ -1,0 +1,153 @@
+---
+id: withdrawanddepositerc20-35ad4b0b-signer-quorum
+format: 2
+title: "Partisia WBTC bridge copy with no oracle keys set yet"
+status: candidate
+severity: LOW
+justification: "No oracle key is stored, so nothing passes; the large oracle can install keys, which would sign with ECDSA."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  name: "WithdrawAndDepositErc20"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906#code
+  proxy_of: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0x3435359df1d8c126ea1b68bb51e958fdf43f8272"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: "Don't install oracle keys here before an upgrade that checks post-quantum signatures."
+evidence_level: source
+checks:
+- id: "oracles"
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  fn: "getOracleSize()(uint256)"
+  is: "0"
+  says: "no oracle key is stored"
+  for:
+  - evidence-1
+  - what
+  - justification
+  - action
+- id: "withdraw-call"
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  fn: "withdraw(uint64,address,uint256,uint32,bytes)()"
+  args: [0, "0x0000000000000000000000000000000000000001", 1, 1, "0x"]
+  reverts_with: "Not enough signatures"
+  says: "withdraw cannot pass with no oracle stored"
+  for:
+  - evidence-1
+  - what
+- id: "recover"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  line: 1404
+  has: "require(oracles[offset] == ECDSA.recover(digest, signature),"
+  says: "withdraw compares each recovered address with a stored oracle key"
+  for:
+  - evidence-1
+  - what
+- id: "quorum"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  line: 1413
+  has: "require(sigs >= (oracles.length / 2) + 1, \"Not enough signatures\");"
+  says: "withdraw needs a majority of the oracles"
+  for:
+  - evidence-1
+  - what
+- id: "update-src"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  line: 1342
+  has: "require(largeOracle.verifyUpdate(newLargeOracleNonce, digest, signature),"
+  says: "update asks the large oracle to verify a signature over the new keys"
+  for:
+  - evidence-2
+  - justification
+  - action
+- id: "update-set"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  line: 1354
+  has: "oracles = newOracles;"
+  says: "update stores the new oracle set"
+  for:
+  - evidence-2
+- id: "update-call"
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  data: "0x2333ad8b00000000000000000000000000000000000000000000000000000000000000250000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000040111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000041a01fd9343bce99b2865d4f63e8ece20ca5b741772ead1069e28cc878bf52015f4b8b089c65f5f24b8ca8d3a987c2392a4ea7b379c457f85d7b91cab609d39c441c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000002"
+  reverts_with: "Could not verify signature"
+  says: "update with large-oracle nonce 37, from any address, fails only on the large oracle's signature check"
+  for:
+  - evidence-2
+- id: "large"
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  fn: "largeOracle()(address)"
+  is: "0x3435359Df1D8C126ea1b68BB51E958fdf43F8272"
+  says: "the large oracle is 0x3435359df1d8c126ea1b68bb51e958fdf43f8272"
+  for:
+  - evidence-2
+  - admin
+- id: "upg"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  line: 1226
+  has: "require(_largeOracle().verifyContractUpdate(message, signature), \"Invalid signature\");"
+  says: "upgradeTo changes the implementation on a signature the large oracle verifies"
+  for:
+  - upgradeable
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- withdrawanddepositerc20-35ad4b0b-rotate-signer-before-migrating
+---
+
+## What happens
+
+This copy of Partisia's WBTC bridge pays withdrawals on its oracles' ECDSA signatures, but it stores no oracle key and holds no WBTC. Once the large oracle installs keys, a quantum attacker who derives a majority of them can take users' deposits.
+
+## Evidence
+
+- [withdraw](https://etherscan.io/address/0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866#code) requires a majority of stored oracle keys to sign with ECDSA; with none stored it reverts.
+- [update](https://etherscan.io/address/0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866#code) installs a new oracle set when the large oracle 0x3435359df1d8c126ea1b68bb51e958fdf43f8272 accepts a signature over it.
+
+## Reviewer notes
+
+### Mechanism
+
+The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with token WBTC, zero oracle keys and large oracle 0x3435...8272. withdraw (lines 1378-1424) walks the bitmask and requires oracles[offset] == ECDSA.recover(digest, signature) (line 1404), then oracles.length/2 + 1 signatures (line 1413); with no oracle stored the loop stops at once and the call reverts with Not enough signatures. update (lines 1322-1358) accepts any large-oracle nonce at or above the stored one (0), asks largeOracle.verifyUpdate (line 1342) and stores the new keys (line 1354); a test call with nonce 37 and a wrong signature reverts on the signature. upgradeTo (line 1226) changes the implementation when the large oracle's verifyContractUpdate accepts. Rated LOW (exposure rubric): no key can sign at the block.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 1,115 bytes
+- EIP-1967 implementation slot at block 26,700,000: 0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866
+- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- Sourcify for 0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906: verified, name ERC1967Proxy
+- Sourcify for 0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866: verified, name WithdrawAndDepositErc20
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
