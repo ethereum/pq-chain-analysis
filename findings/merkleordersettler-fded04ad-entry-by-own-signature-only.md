@@ -4,7 +4,7 @@ format: 2
 title: Merkle order makers whose accounts take real code can no longer sign orders
 status: candidate
 severity: INFORMATIONAL
-justification: 'Breaks only if a maker moves its own account to real code: its own signature then places no order.'
+justification: "Breaks only if the signer moves to real code; the matching engine sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -119,6 +119,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: owner
   call: '0xfded04ad91903c20a17eb4a1409c5ebf6efe4e8a'
   fn: owner()(address)
@@ -147,6 +149,15 @@ checks:
   says: the code holds no legacy isValidSignature selector
   for:
   - evidence-1
+- id: transfer-line
+  source: '0xfded04ad91903c20a17eb4a1409c5ebf6efe4e8a'
+  file: src/MerkleOrderSettler.sol
+  line: 190
+  has: vars.tokenIn.transferFrom(vars.order.maker, vars.taker, vars.amountIn);
+  says: settle moves the maker's tokens to the taker and pays the engine nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -174,12 +185,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle is engine-only and needs the EIP-712 order signer to be the maker or its swapper, no 1271; checks re-read ok; candidate with its engine and ETH questions; PQ-21 no-vouch per interim"
   claims: "842bd936bc04b560f4827c4ee85e3a9f2b2ff877588b74e158fa037303c3785c"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the matching engine sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "d2bb1aa81435b0808be842353cdc227c448784a259483f42bc4f6dbddc76636e"
 related: []
 ---
 
 ## What happens
 
-An enabled order matching engine sends settle; it moves the maker's tokens only if the order's ECDSA signer is the maker or a swapper the maker approved. A maker whose account takes real code cannot vouch in the engine's call, so its own signature fails; an EIP-7702 delegation still works.
+An enabled order matching engine sends settle; it moves the maker's tokens only if the order's ECDSA signer is the maker or a swapper the maker approved. The engine earns nothing, so the maker cannot vouch in its call. An EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -190,7 +207,7 @@ An enabled order matching engine sends settle; it moves the maker's tokens only 
 
 ### Mechanism
 
-settle (lines 107-130) is gated by onlyOrderMatchingEngine (273-284): the caller must be address(0), which only an eth_call simulation can be, or an address in orderMatchingEngine, set for the deployer in the constructor (line 74) and by the owner's updateOrderMatchingEngine (368-373). It checks expiry and an unused order hash, then requires _confirmSignature (314-330): the EIP-712 order hash is recovered with OpenZeppelin ECDSA.recover, and the recovered address must equal order.maker or be a swapper the maker approved in authorizedSwappers. _executeOrder then pulls amountIn of tokenIn from the maker to the taker with transferFrom (line 190), calls the taker back, sends the output to the maker and marks the order executed. So makers keep their tokens in their own wallets and trade only by an ECDSA signature. Under EIP-8151 a maker whose account has real code recovers to nothing, so its own signature places no order; an EIP-7702 delegation still recovers. setApprovalForAll (354-359) is a direct call keyed on msg.sender, so such a maker can still approve another key, whose signatures pass line 325. Under the amended text the maker's wallet can vouch only in a transaction that runs its code first, and the order matching engine, not the maker, sends settle, so the card keeps unfixed: no-vouch, as the lead ruled for Bebop2. The owner at the block is an account without code.
+settle (lines 107-130) is gated by onlyOrderMatchingEngine (273-284): the caller must be address(0), which only an eth_call simulation can be, or an address in orderMatchingEngine, set for the deployer in the constructor (line 74) and by the owner's updateOrderMatchingEngine (368-373). It checks expiry and an unused order hash, then requires _confirmSignature (314-330): the EIP-712 order hash is recovered with OpenZeppelin ECDSA.recover, and the recovered address must equal order.maker or be a swapper the maker approved in authorizedSwappers. _executeOrder then pulls amountIn of tokenIn from the maker to the taker with transferFrom (line 190), calls the taker back, sends the output to the maker and marks the order executed. So makers keep their tokens in their own wallets and trade only by an ECDSA signature. Under EIP-8151 a maker whose account has real code recovers to nothing, so its own signature places no order; an EIP-7702 delegation still recovers. setApprovalForAll (354-359) is a direct call keyed on msg.sender, so such a maker can still approve another key, whose signatures pass line 325. The order matching engine sends the call and earns nothing (settle moves the maker's tokens to the taker and pays the engine nothing (checks gate-src, gate-probe, transfer-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. The owner at the block is an account without code.
 
 ### Checks
 
@@ -205,7 +222,9 @@ settle (lines 107-130) is gated by onlyOrderMatchingEngine (273-284): the caller
 - Whose is the ETH it holds: takers' prepaid gas (withdrawGas, lines 407-425) or payments during settle (lines 237-256)? The GasDeposit and GasWithdraw logs answer it.
 - Which order matching engines are enabled at the block? The constructor enabled the deployer; only the OrderMatchingEngine logs show the set. With none the path is dormant, and the live owner can enable one.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.
