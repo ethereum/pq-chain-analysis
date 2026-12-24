@@ -2,7 +2,7 @@
 id: contract-37acf5e0-rotate-signer-before-migrating
 format: 2
 title: Smart account's signing key stops working if its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the key's account takes real code; the account can register another key first.
 category: migration-notice
@@ -139,13 +139,7 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Bundle re-run: refused from a caller with code. Key events show only one ECDSA key here; the other ten accounts each have another key type."
-  claims: "38e941d3bc79f3c3b522a2313e1035190d595e29801cd57aa87959b26195139d"
+reviews: []
 related: []
 ---
 
@@ -179,4 +173,4 @@ A UUPS proxy of the unverified 0xb1667ed7. validateUserOp decodes the signature 
 ### History
 
 - 2026-12-24: found among the accounts of the entry points that refuse a caller with code (#5074).
-- 2026-12-24: confirmed by a second reader (#5093), who ran the same bundle on the entry point and read the key events of its eleven senders: this account registered only the ECDSA key; the other ten each have a key of another type.
+
