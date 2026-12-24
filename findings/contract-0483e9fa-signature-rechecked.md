@@ -2,9 +2,9 @@
 id: contract-0483e9fa-signature-rechecked
 format: 2
 title: A filler moving its key to real code voids the proofs that would slash it
-status: candidate
-severity: CRITICAL
-justification: A filler can void proofs of its own misconduct and keep its stake; nothing can change the contract.
+status: confirmed
+severity: MEDIUM
+justification: A filler could void its slashing proofs and keep its stake, but no filler has a stake at the block.
 category: voided-by-migration
 pattern: PQ-15
 study: ecrecover-caller-census
@@ -63,6 +63,7 @@ checks:
   for:
   - what
   - justification
+  - action
 - id: slashed-event
   bytecode: "0x0483e9fa69cb9d91b834036117e6a5768a18a421"
   has: 7f2724d1068325cfe4ee8cca928c7157a64db661359caf537be30848d71bdcdc2760203393a3
@@ -126,11 +127,17 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
+  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-4743, Grok"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the slashing entries recover the filler's signature and compare it with its stored key, 1626ba7e is absent, and filler 0 has no stake at the block"
+  claims: "a3a1bf5aaa581fff75be239c6c4e89ee84cd9cd3634d769904803fb35afc9695"
 related: []
 ---
 
@@ -162,13 +169,8 @@ A voucher market with ERC-721 posts (version string 0.0.2-Alpha). Fillers regist
 - The census counts one caller and 30 recoveries in its window; the sample is the owner's publishVouchers.
 - Ruled out: ERC-1271 (no 1626ba7e); an owner fix (no setter of the slashing check, no proxy).
 
-### Questions
-
-- Which share of the slashed stake goes to the reporter, and which to users, was read from the bytecode flow, not traced. The burn to 0xdead is in the code.
-- The lead noted (#4674) that this is a work in progress only its owner calls; whether that lowers the rating from CRITICAL is for the confirmer.
-- Whether a filler can change its key was not established; it does not change the shape, since the filler gains.
-
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block, on the lead's ruling that it is a PQ-15 shape.
+- 2026-12-24: checked for #4743 by siriusthemaster:reader-4743 (Grok). Shape confirmed, re-rated CRITICAL to MEDIUM. The rubric for voided-by-migration rates CRITICAL only when people who did nothing lose funds. At block 26,680,000 filler 0 has no stake and the contract holds 57,990,000 wei and no USDT, so nobody loses funds if the filler key takes real code. Not only the owner calls it: the deployer 0x7e063b84 sent most calls, and 0x7af28841 and 0x1d17c0f9 called requestVoucher six times; 0x7af28841 received 2 USDT.
