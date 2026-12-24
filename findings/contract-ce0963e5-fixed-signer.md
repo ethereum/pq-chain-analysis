@@ -12,9 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
-  name:
-  code: decompiled
-  code_url: code/4675c8959f6b86b17946fe019fbc6fc1d429ef039397fafae2e67d6a127f2b80.sol
+  name: StaticMerkleRootMultisigIsm
+  code: verified
+  code_url: https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code
   copies: 1
   upgradeable: 'no'
 value:
@@ -24,7 +24,7 @@ activity: {}
 impact: liveness
 unfixed: third-party
 action: Deploy a new ISM and repoint whatever uses this one before enough validators take real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: two-sign
   call: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
@@ -213,6 +213,46 @@ checks:
   says: validator 3 has no code at the block
   for:
   - notes
+- id: "args-src"
+  source: "0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02"
+  file: "contracts/isms/multisig/StaticMultisigIsm.sol"
+  line: 22
+  has: "return abi.decode(MetaProxy.metadata(), (address[], uint8));"
+  says: "the validators and the threshold are read from the clone's own code, so nothing can change them"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+  - upgradeable
+- id: "recover-src"
+  source: "0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02"
+  file: "contracts/isms/multisig/AbstractMultisigIsm.sol"
+  lines: [82, 91]
+  has: "address _signer = ECDSA.recover(_digest, signatureAt(_metadata, i));"
+  says: "verify recovers each signature with ECDSA and walks the validator list for a match"
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: "miss-src"
+  source: "0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02"
+  file: "contracts/isms/multisig/AbstractMultisigIsm.sol"
+  line: 91
+  has: "require(_validatorIndex < _validatorCount, \"!threshold\");"
+  says: "a signature that matches no remaining validator makes verify fail"
+  for:
+  - what
+  - evidence-2
+- id: "empty-src"
+  source: "0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02"
+  file: "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+  lines: [139, 140]
+  has: "if (signer == address(0)) {"
+  says: "an empty answer from ecrecover counts as an invalid signature"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -256,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The test code differs from the clone only in the three addresses; 2 of 3 test validators pass, 1 plus another key fails; three functions, no storage opcode in the code, one outside call, to ecrecover."
   claims: "98c917a35838aa257890055cf33b06c0f495a451796cfced247acdf819dbe06e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run with an Etherscan key: name and source match; verify (AbstractMultisigIsm.sol 82-91) needs 2 of 3 validators fixed in the clone; no setter; a relayer sends, the recipient loses: third-party."
+  claims: "6e7f895e69ec857468e083abfd8beadc246abcd3758fda018c599429f2a51a81"
 related: []
 ---
 
@@ -265,8 +311,8 @@ This Hyperlane merkle-root ISM passes a message only when ECDSA signatures recov
 
 ## Evidence
 
-- [The clone](https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code) embeds implementation 0x3904bcf1 and a tail that returns 3 validators with threshold 2.
-- In calls to [verify](https://etherscan.io/address/0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02#code) with test validators, two of their signatures pass; one plus another key's fails. The code has no owner, setter or upgrade function.
+- [The clone](https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code) keeps 3 validators and threshold 2 in its own code (StaticMultisigIsm.sol, line 22), and it has no owner, setter or upgrade function.
+- [verify](https://etherscan.io/address/0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02#code) (AbstractMultisigIsm.sol, lines 82-91) needs each recovered signer to match a fixed validator. With test validators, two signatures pass and one with another key's fails.
 
 ## Reviewer notes
 
@@ -277,7 +323,7 @@ The 278-byte code at 0xce0963e5759b37750e6b0af5dfce6384b73e1d01 is a Hyperlane M
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Source: Etherscan has verified source for this address: StaticMerkleRootMultisigIsm, Solidity 0.8.19, a proxy of 0x3904bcf1. Sourcify and Routescan don't have it, Blockscout gave no answer, and CI can't read Etherscan's, so the card rests on the runtime code and calls. The decompiled verify stops after reading its arguments, so the calls carry the signature claims.
+- Source: Etherscan has verified source for this address and for 0x3904bcf1: StaticMerkleRootMultisigIsm, Solidity 0.8.19. Sourcify and Routescan don't have it and Blockscout gave no answer, so the `source` checks need an Etherscan key. The calls carry the same claims without one.
 - The implementation has three functions (verify, moduleType, validatorsAndThreshold) and reads no storage.
 - The verify calls run the clone's own code with its three validators replaced by throwaway keys. Metadata and message follow the source's layout: a proof of zeros, index 0 and a 4-byte body.
 - Ruled out: ERC-1271: the implementation has no isValidSignature selector and verify recovers with ecrecover.
@@ -290,3 +336,4 @@ The 278-byte code at 0xce0963e5759b37750e6b0af5dfce6384b73e1d01 is a Hyperlane M
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4301: casparschwa's second reading (#4218) found verified source on Etherscan. The notes now say so, and executed verify calls back the card, because CI can't read that source.
+- 2026-12-24: #4301: `code` is now `verified`, with the name and source lines Etherscan gives (casparschwa's #4218 reading).
