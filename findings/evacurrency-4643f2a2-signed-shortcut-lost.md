@@ -4,7 +4,7 @@ format: 2
 title: EvaUSD holders who are not moderators lose signed calls if they migrate
 status: confirmed
 severity: INFORMATIONAL
-justification: "Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays."
+justification: "Breaks only if the signer moves to real code; a moderator sends, and on the fee-free withdrawal path it earns nothing."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -51,6 +51,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: w-gate
   source: '0x4643f2a2e868d4110b8122b50b505fc4975ce68c'
   file: EvaCurrency.sol
@@ -60,6 +62,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: t-rec
   source: '0x4643f2a2e868d4110b8122b50b505fc4975ce68c'
   file: EvaCurrency.sol
@@ -220,7 +224,7 @@ checks:
   args:
   - 500
   is: 100
-  says: the commission list charges 1.00 EvaUSD on a 5.00 transfer, paid to staker
+  says: calcTransfer charges 1.00 EvaUSD on a 5.00 transfer, paid to staker
   for:
   - what
   - justification
@@ -334,6 +338,61 @@ checks:
   for:
   - what
   - justification
+- id: fee-line-t
+  source: '0x4643f2a2e868d4110b8122b50b505fc4975ce68c'
+  file: EvaCurrency.sol
+  line: 519
+  has: balances[staker] = balances[staker].add(fee);
+  says: transferOnBehalf credits its fee to staker
+  for:
+  - what
+  - justification
+
+- id: fee-line-w
+  source: '0x4643f2a2e868d4110b8122b50b505fc4975ce68c'
+  file: EvaCurrency.sol
+  line: 541
+  has: balances[staker] = balances[staker].add(fee);
+  says: withdrawOnBehalf credits its fee to staker
+  for:
+  - what
+  - justification
+
+- id: fee-w-usd
+  call: '0x672f0c90f688e1309ad9e88ccd82a33154a39613'
+  fn: calcWidthraw(string,uint256)(uint256)
+  args:
+  - 'Payeer_USD_USD'
+  - '500'
+  is: 0
+  says: withdrawOnBehalf charges 0 on Payeer_USD_USD at the block
+  for:
+  - what
+  - justification
+
+- id: fee-w-eur
+  call: '0x672f0c90f688e1309ad9e88ccd82a33154a39613'
+  fn: calcWidthraw(string,uint256)(uint256)
+  args:
+  - 'Payeer_EUR_EUR'
+  - '500'
+  is: 0
+  says: withdrawOnBehalf charges 0 on Payeer_EUR_EUR at the block
+  for:
+  - what
+  - justification
+
+- id: fee-w-pm
+  call: '0x672f0c90f688e1309ad9e88ccd82a33154a39613'
+  fn: calcWidthraw(string,uint256)(uint256)
+  args:
+  - 'PerfectMoney_USD_USD'
+  - '500'
+  is: 0
+  says: withdrawOnBehalf charges 0 on PerfectMoney_USD_USD at the block
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -368,12 +427,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
   claims: "5a7162635e3ac880f707db72db93a489dceb3a1cdc753f81024d9b9c7fa1ed9d"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends, and on the fee-free withdrawal path it earns nothing.; checks re-ran on the node at the block"
+  claims: "601f67abc257c2a0a8f4ce99c2f60aa478222900c919c379ef2f20ca3a55ec68"
 related: []
 ---
 
 ## What happens
 
-Listed moderators can send transfers and withdrawals that EvaUSD holders sign; this path is open. A moderator is a set party that earns nothing; no-vouch stays. Its own direct transfer still works, without a signature.
+Listed moderators can send transfers and withdrawals that EvaUSD holders sign; this path is open. transferOnBehalf pays a 1.00 EvaUSD fee to staker; withdrawOnBehalf pays 0 on the payment systems checked, so the sender earns nothing on that path and no-vouch stays. Its direct transfer still works.
 
 ## Evidence
 
@@ -385,13 +450,13 @@ Listed moderators can send transfers and withdrawals that EvaUSD holders sign; t
 
 ### Mechanism
 
-transferOnBehalf (lines 505-525) and withdrawOnBehalf (528-547) hash the call's values with this address, recover the holder with ecrecover and debit that address. Neither compares it with a named user. Both carry onlyModer (499-502), which asks moderList.onList(msg.sender). With real code at the holder the recovery is empty and reads as the zero address, which holds nothing at the block, so a positive amount fails the balance check (512, 535). A moderator sends the call and earns nothing (the commission of 1.00 EvaUSD goes to staker, the owner, not the moderator who sends, checks fee-live and staker); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. Direct path: transfer (329-331, 194-202) debits msg.sender; the owner can pause it, and it is not paused at the block. The withdrawal has no exact direct twin: burn (223-225) destroys the caller's tokens but takes no payment system. A holder can transfer to another account of its own that still signs, and withdraw from there. State: the moderator that sent the signed transfer of block 6,251,878 (1 September 2018) is still listed, and the commission list answers, so signed calls can be sent at the block.
+transferOnBehalf (lines 505-525) and withdrawOnBehalf (528-547) hash the call's values with this address, recover the holder with ecrecover and debit that address. Neither compares it with a named user. Both carry onlyModer (499-502), which asks moderList.onList(msg.sender). With real code at the holder the recovery is empty and reads as the zero address, which holds nothing at the block, so a positive amount fails the balance check (512, 535). transferOnBehalf takes fee = comissionList.calcTransfer(_amount), a flat 1.00 EvaUSD at the block (check fee-live; fee-line-t), which goes to staker, the owner's side (check staker). withdrawOnBehalf takes fee = comissionList.calcWidthraw(_paySystem, _amount), which returns 0 on Payeer_USD_USD, Payeer_EUR_EUR and PerfectMoney_USD_USD at the block (checks fee-w-usd, fee-w-eur, fee-w-pm): on that path the moderator earns nothing, so no-vouch stays under the owner's sender ruling. Direct path: transfer (329-331, 194-202) debits msg.sender; the owner can pause it, and it is not paused at the block. The withdrawal has no exact direct twin: burn (223-225) destroys the caller's tokens but takes no payment system. A holder can transfer to another account of its own that still signs, and withdraw from there. State: the moderator that sent the signed transfer of block 6,251,878 (1 September 2018) is still listed, and the commission list answers, so signed calls can be sent at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch: neither signed function has one, and the ERC-1271 selector is absent from the code.
-- Stays no-vouch: a moderator sends the call and earns nothing (the commission of 1.00 EvaUSD goes to staker, the owner, not the moderator who sends, checks fee-live and staker); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
+- Stays no-vouch: transferOnBehalf pays a 1.00 EvaUSD fee to staker; withdrawOnBehalf pays 0 on the payment systems checked (fee-w-usd, fee-w-eur, fee-w-pm).
 - Ruled out: a third party losing: the signature is checked in the call that uses it, and a refused call moves nothing.
 - Ruled out: own signature as the only way out: transfer needs no signature, and a holder's call to it succeeds at the block.
 - Ruled out: a fixed gas amount: the source calls ecrecover directly, which forwards the remaining gas.
@@ -403,3 +468,4 @@ transferOnBehalf (lines 505-525) and withdrawOnBehalf (528-547) hash the call's 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.
+- 2026-12-24: lead ruling on #4967: transferOnBehalf pays a 1.00 EvaUSD fee to staker; withdrawOnBehalf pays 0 on the payment systems checked; stays no-vouch on that path.
