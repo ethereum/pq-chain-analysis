@@ -290,7 +290,15 @@ def follows(parent: dict, card: dict, root: Path = ROOT) -> list[str]:
     if (cc.get("code") == "verified") != (pc.get("code") == "verified") or (cc.get("code") == "decompiled" and cc.get("code_url") != pc.get("code_url")):
         out.append("contract.code differs")
     theirs = {c["id"]: (kind_of(c), set(c.get("for") or [])) for c in parent.get("checks") or []}
-    if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not set(c.get("for") or []) <= theirs[c["id"]][1]
+
+    def within(mine: set, its: set) -> bool:
+        """MINE backs no part ITS does not, but for Evidence bullets that moved up when one before them was dropped:
+        the copy's bullet i stands for the parent's bullet n >= i."""
+        ev = lambda s: sorted(int(p[9:]) for p in s if re.fullmatch(r"evidence-[0-9]+", p))  # noqa: E731
+        m, t = ev(mine), ev(its)
+        rest = {p for p in mine if not re.fullmatch(r"evidence-[0-9]+", p)}
+        return rest <= its and len(m) <= len(t) and all(i <= n for i, n in zip(m, t[len(t) - len(m):]))
+    if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not within(set(c.get("for") or []), theirs[c["id"]][1])
            for c in card.get("checks") or []):
         out.append("a check that is not the parent's (id, kind, or a part the parent's does not back)")
     def own(cid: str) -> bool:  # a card of the copy's own address, filed or in triage/
@@ -377,6 +385,8 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
     what, evidence = shown.split("\n## Evidence\n", 1)
     bullets = re.split(r"\n(?=- )", evidence.strip("\n"))
     kept = [b for n, b in enumerate(bullets, 1) if f"evidence-{n}" not in gone]
+    # the bullets after a dropped one move up, and the checks that back them keep pointing at them
+    renum = {f"evidence-{n}": f"evidence-{i}" for i, n in enumerate((n for n in range(1, len(bullets) + 1) if f"evidence-{n}" not in gone), 1)}
     if not kept:
         return None, "", [f"every Evidence bullet rests on a check that differs here ({', '.join(lost)})"]
     shown = what + "\n## Evidence\n\n" + "\n".join(kept) + "\n"
@@ -398,7 +408,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
         if "says" in k:
             k["says"] = own(str(k["says"]))
         if k.get("for"):
-            k["for"] = [p for p in k["for"] if p not in gone]
+            k["for"] = [renum.get(p, p) for p in k["for"] if p not in gone]
     c["checks"] = [k for k in c["checks"] if k.get("for") or not by_id[k["id"]].get("for")]
     texts = [shown, c["title"], c.get("justification") or "", c.get("action") or ""] + [str(k.get("says", "")) for k in c["checks"]]
     for what in dict.fromkeys(w for t in texts for w in stale(t, m, P)):
@@ -1252,6 +1262,13 @@ def selftest() -> int:
     cid, text, _ = degraded(["evidence-1"], True)
     if not cid or text.split("\n## Evidence\n")[1].split("\n## Reviewer notes\n")[0].count("\n- ") != body.split("\n## Evidence\n")[1].split("\n## Reviewer notes\n")[0].count("\n- ") - 1:
         bad.append("a copy whose check behind an Evidence bullet differs keeps the bullet")
+    g = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
+    if (labels := [p for k in g.get("checks") or [] for p in k.get("for") or [] if p.startswith("evidence-")]) != ["evidence-1"]:
+        bad.append(f"a copy that drops Evidence bullet 1 keeps the old labels of the bullets after it: {labels}")
+    g = copy.deepcopy(got)
+    g["checks"][0]["for"] = [p.replace("evidence-1", "evidence-2") for p in g["checks"][0]["for"]]
+    if "evidence-2" not in g["checks"][0]["for"] or not follows(head, g):
+        bad.append("follows() accepted a check whose Evidence bullet moved down")
     for name, change in (("an extra check", lambda g: g["checks"].append({"id": "x", "nonce": a, "is": 1})),
                          ("a check of another kind", lambda g: g["checks"].__setitem__(0, {"id": g["checks"][0]["id"], "code": a, "is": "contract",
                                                                                             "for": g["checks"][0].get("for")}))):
