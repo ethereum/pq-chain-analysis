@@ -47,6 +47,7 @@ checks:
   has: "63aaaaaaaa"
   says: "the code uses the power threshold 0xaaaaaaaa, two thirds of a 2^32 total"
   for:
+  - action
   - what
   - evidence-2
   - justification
@@ -115,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the real batch recovered three validators' signatures against the four-validator checkpoint and threshold 0xaaaaaaaa, an unrelated sender passes, and the bridge is not paused"
   claims: "d91dd89bf76415dd0411cf5092f3deb3fd6c54c6f2556248a48c07ad085a94c1"
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the real batch recovered three validators' signatures against the four-validator checkpoint and threshold 0xaaaaaaaa, an unrelated sender passes, and the bridge is not paused"
+  claims: "97212fe3a2d1ae0f4300a9adac6f20e6d0db166d67ad59eb5f026a030f0ca8b6"
 related:
 - contract-a32d571f-rotate-signer-before-migrating
 ---

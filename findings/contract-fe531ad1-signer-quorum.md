@@ -38,6 +38,7 @@ checks:
   has: "60015afa156113ee57"
   says: "the signature recovery staticcalls the ecrecover precompile with all remaining gas and rejects a failed call"
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -121,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the shared verifier recovers at address 1 and needs the stored threshold of five of eight flagged, ascending signers, for withdrawals and set updates, and the validators signed a withdrawal days before the block"
   claims: "f72db162c2c02baff3269acd1de19cdf4d49a6bfe61d452209f897e5de9b1307"
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the shared verifier recovers at address 1 and needs the stored threshold of five of eight flagged, ascending signers, for withdrawals and set updates, and the validators signed a withdrawal days before the block"
+  claims: "541d9c6f22ec2ef5230d758738c4cd0bc1c0f663ed24e6a154a63a8550f67b12"
 related:
 - contract-fe531ad1-rotate-signer-before-migrating
 ---

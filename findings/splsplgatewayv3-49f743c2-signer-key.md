@@ -40,6 +40,7 @@ checks:
   has: "address signer = ECDSA.recover(ECDSA.toEthSignedMessageHash(_message), _signature);"
   says: "validateSig recovers a signer with ECDSA"
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -94,6 +95,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: buy (SPLSPLGatewayV3.sol 137) caps the shares at the payment, validateSig recovers the stored signer (284-285), the sale is not paused, and setValidater is the owner's"
   claims: "b7eae73a32b90727edf57795eb68757a8ac7a84fd47e410788eeb2b5aa760d29"
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: buy (SPLSPLGatewayV3.sol 137) caps the shares at the payment, validateSig recovers the stored signer (284-285), the sale is not paused, and setValidater is the owner's"
+  claims: "b703046fcbf76e956fd2f90dc920187bcbc9a374b63b2f68c84c430a4602eb94"
 related:
 - splsplgatewayv3-49f743c2-rotate-signer-before-migrating
 ---

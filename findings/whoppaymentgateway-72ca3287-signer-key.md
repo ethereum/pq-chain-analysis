@@ -40,6 +40,7 @@ checks:
   has: ").toEthSignedMessageHash().recover(payment.v, payment.r, payment.s) !="
   says: "_confirmPaymentSignature recovers a signer with ECDSA"
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -107,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: processPayment pays from its sender while the executor slot is zero (lines 46-47), recovers the signer at line 124, and only the owner withdraws the fees (line 135)"
   claims: "52fbcf3cb5f52000ba2d208230757961af013a7c0e0843c9e97abe3af28eaf95"
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: processPayment pays from its sender while the executor slot is zero (lines 46-47), recovers the signer at line 124, and only the owner withdraws the fees (line 135)"
+  claims: "0d684430eec18a8584491c4a5c8b58db1a00091f9a377993cdc58da66c5a0c0a"
 related:
 - whoppaymentgateway-72ca3287-rotate-signer-before-migrating
 ---
