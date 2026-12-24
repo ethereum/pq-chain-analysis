@@ -2,7 +2,7 @@
 id: atomicmintcontract-c9cf7250-signer-quorum
 format: 2
 title: "pumpBTC bridge mints on two of three executors' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint pumpBTC with nothing behind it; the bridge's admin can upgrade it."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 421
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -155,15 +155,66 @@ checks:
   file: "contracts/mint/AtomicMintContract.sol"
   lines: [68, 68]
   has: "function executeMint(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {"
-  says: "executeMint has no caller check"
+  says: "executeMint does not restrict who submits the signatures"
   for:
   - evidence-1
+- id: "rotate"
+  source: "0x90a9c0a1545dcc585c94d602ac64ed378f7d0170"
+  file: "contracts/Permissions.sol"
+  lines: [180, 196]
+  has: "_checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);"
+  says: "updateExecutors installs a new executor set approved by the current executors' signatures"
+  for:
+  - notes
+- id: "proposer"
+  call: "0xc9cf72500da54368bd82eb4d81a2d050792c7ed7"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [0]
+  is: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  says: "the bridge lists one proposer, who must propose a mint before it executes"
+  for:
+  - notes
+- id: "one-proposer"
+  call: "0xc9cf72500da54368bd82eb4d81a2d050792c7ed7"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [1]
+  reverts: true
+  says: "there is no second proposer"
+  for:
+  - notes
+- id: "proposer-key"
+  code: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  is: delegation
+  says: "the proposer is a key account with an EIP-7702 delegation, so its ECDSA key still signs"
+  for:
+  - notes
+- id: "proposer-sent"
+  nonce: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  min: 1000
+  says: "the proposer's key has sent transactions, so its public key is on chain"
+  for:
+  - notes
+- id: "eth-in"
+  source: "0x90a9c0a1545dcc585c94d602ac64ed378f7d0170"
+  file: "contracts/mint/AtomicMintContract.sol"
+  line: 106
+  has: "function proposeBurn(bytes32 reqId) payable external toChainOnly(reqId) {"
+  says: "burn proposals may carry ETH, which the contract keeps"
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint needs 2 of 3 ecrecover'd executor signatures (Permissions.sol:265-300); the set, threshold, proposer and pumpBTC's minter role read as stated"
+  claims: "9b2571ee9d4858631e48e521c3de54ee11dcb3bf8e6e229ecb02cb79bc20622b"
 related:
 - atomicmintcontract-c9cf7250-rotate-signer-before-migrating
 ---
@@ -174,8 +225,8 @@ This bridge mints pumpBTC on Ethereum when two of its three executors sign with 
 
 ## Evidence
 
-- [The bridge](https://etherscan.io/address/0x90a9c0a1545dcc585c94d602ac64ed378f7d0170#code) recovers each executor's signature with ecrecover and needs two; anyone can submit them.
-- [pumpBTC](https://etherscan.io/address/0xf469fbd2abcd6b9de8e169d128226c0fc90a012e) accepts mints from this bridge and refuses other callers.
+- [The bridge](https://etherscan.io/address/0x90a9c0a1545dcc585c94d602ac64ed378f7d0170#code) recovers each executor's signature with ecrecover and needs two; it does not restrict who submits them.
+- [pumpBTC](https://etherscan.io/address/0xf469fbd2abcd6b9de8e169d128226c0fc90a012e) accepts mints from this bridge and refuses a caller it does not list as a minter.
 - The [admin](https://etherscan.io/address/0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1), one account, can upgrade the bridge.
 
 ## Reviewer notes
@@ -194,8 +245,11 @@ executeMint calls _checkMultiSignatures: threshold two of three executors in set
 - Sourcify for 0x90a9c0a1545dcc585c94d602ac64ed378f7d0170: verified, name AtomicMintContract
 - value at block 26,700,000: 0.27 ETH + 0 priced tokens = $421
 - Ruled out: a second executor set: none is pending.
+- Guards on executeMint at the block: set 0 active with no next set, threshold two, one proposer (a key account with a 7702 delegation and over 1,000 transactions), token 193 mints for the bridge. No pause or cap exists. The path is live.
+- whose: the 0.27 ETH came in with payable burn proposals. No function pays ETH out; only an upgrade by the admin reaches it, so it is the operator's.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: proposer, guards and whose checked; MEDIUM kept (exposure rubric, step 3: the admin's upgrade).

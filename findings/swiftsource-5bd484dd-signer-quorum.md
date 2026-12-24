@@ -2,7 +2,7 @@
 id: swiftsource-5bd484dd-signer-quorum
 format: 2
 title: "Swap source contract refunds orders on forgeable Wormhole guardian signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys release locked orders; Wormhole's core can change its check, or a new contract replace it."
 category: quantum-exposure
@@ -112,12 +112,82 @@ checks:
   for:
   - what
   - whose
+- id: "core-proxy"
+  storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000003c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  says: "the Wormhole core is a proxy of the implementation 0x3c3d457f"
+  for:
+  - notes
+- id: "core-upgrade"
+  source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  file: "/contracts/Governance.sol"
+  line: 27
+  has: "function submitContractUpgrade(bytes memory _vm) public {"
+  says: "the core upgrades on a governance message its guardians sign"
+  for:
+  - notes
+  - justification
+
+- id: "lock-in"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "src/swift/SwiftSource.sol"
+  line: 87
+  has: "amountIn = pullTokensFrom(tokenIn, amountIn, msg.sender);"
+  says: "an order locks its trader's tokens in the contract"
+  for:
+  - whose
+- id: "fees-out"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "src/swift/SwiftSource.sol"
+  line: 242
+  has: "try IERC20(tokenIn).transfer(address(feeManager), totalFee) {} catch {}"
+  says: "fees leave for the fee manager when an order unlocks, so what stays is locked orders"
+  for:
+  - whose
+- id: "unlock-pays"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "src/swift/SwiftSource.sol"
+  line: 245
+  has: "IERC20(tokenIn).safeTransfer(receiver, deNormalizeAmount(netAmount, decimals));"
+  says: "an unlock pays the order's tokens to the receiver the message names"
+  for:
+  - what
+  - notes
+- id: "not-paused"
+  call: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused; the flag gates only new orders"
+  for:
+  - notes
+- id: "refund-core"
+  call: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  fn: "refundVerifier()(address)"
+  is: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  says: "fast refunds use the same Wormhole core"
+  for:
+  - notes
+- id: "refund-setter"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "src/swift/SwiftSource.sol"
+  line: 417
+  has: "function setRefundVerifier(bytes memory encodedVm) public {"
+  says: "the refund verifier can be replaced on a Wormhole message; the unlock verifier cannot"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock paths verify through the immutable Wormhole core (13 of 19 ecrecover'd guardians) and pay CREATED orders to the named receiver; pause gates only new orders"
+  claims: "97a2a5fd4aa63398159e4040ba71f42c09ae6cccc6b5d2e64973a353e8923a18"
 related:
 - swiftsource-5bd484dd-rotate-signer-before-migrating
 ---
@@ -148,7 +218,10 @@ Each release path calls parseAndVerifyVM on the immutable core and checks the em
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $684
 - Ruled out: a setter for the Wormhole address: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards at the block: unlockSingle and unlockCompressedBatch check no pause flag (paused is false and gates only new orders) and pay only orders in CREATED status. Fast refunds use refundVerifier, the same core today; the guardian role can replace it on a Wormhole message, never the unlock verifier.
+- whose: orders lock their traders' tokens and fees leave on unlock, so what stays is users' locked orders.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards, refund verifier and whose checked; MEDIUM kept (step 3: the Wormhole guardians' upgrade of the core, or a new deployment).
