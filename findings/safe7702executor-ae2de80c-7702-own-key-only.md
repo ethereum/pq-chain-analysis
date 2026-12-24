@@ -2,7 +2,7 @@
 id: safe7702executor-ae2de80c-7702-own-key-only
 format: 2
 title: 'Safe7702Executor account cannot act on its own if it moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -106,6 +106,13 @@ checks:
   has: 'return address(this) == recovered && err == ECDSA.RecoverError.NoError;'
   says: 'the signature passes only when it recovers the account itself'
   for: [evidence-1, what, action, justification]
+- id: deleg-line
+  source: '0x86dd7fdd4207bb569b822ca80e8ab46d7dc6c0e5'
+  file: Safe7702Executor.sol
+  line: 193
+  has: 'if (address(this).code.length != 23) {'
+  says: 'execute first requires the account''s code to be a 23-byte delegation, so it refuses to run as real code'
+  for: [notes]
 - id: standin
   code: '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff'
   is: empty
@@ -124,7 +131,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a907-e76b-724e-b7ea-1fbb31537074, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute is the only entry that makes calls and needs a signature recovering address(this) (Safe7702Executor.sol:108, SignerEIP7702.sol:23); runs at 30M gas agree"
+  claims: "a7f2cf27916101d1addc2604acdfceb3d5597f449d5e1cd097d469228f84a7a1"
 related: []
 ---
 
@@ -149,6 +162,7 @@ As a delegation the account keeps recovering under EIP-8151. If it took this log
 
 - Read in the verified source and executed: a stand-in account with this delegation accepts its own key's signature and refuses another's.
 - Ruled out: another authority: the logic's only storage is its nonce; the relayer is only named inside what the account signs.
+- Second reader: execute also reverts NotDelegatedToSelf unless the account's code is exactly the delegation to this logic (line 75, 192-206), so as real code it fails before the signature is checked; the lock is the same.
 - Etherscan has verified source for the delegate.
 - Copies: 176 accounts delegate to 0x86dd7fdd4207bb569b822ca80e8ab46d7dc6c0e5 at block 26,700,000 (XATU code diffs, each read on the node); this card is on the one that holds the most.
 
@@ -156,3 +170,4 @@ As a delegation the account keeps recovering under EIP-8151. If it took this log
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: #5095: prepared as a candidate from the delegates in use that #3423's reading had skipped.
+- 2026-12-24: #5172: second reader re-read the verified source, re-ran both signature runs at 30M gas, listed the accounts on the delegate at the block (Xatu code diffs, each read on the node) with their holdings; confirmed.

@@ -2,7 +2,7 @@
 id: contract-ffc5827a-7702-own-key-only
 format: 2
 title: 'NFT-transfer logic accepts only the account''s own key'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -87,6 +87,26 @@ checks:
   reverts_with: '0x957fb99f'
   says: 'the signed call is taken only from the logic contract itself, which relays it'
   for: [notes]
+- id: second-entry
+  call: '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff'
+  data: '0x16f35f1b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x644e5cbda152b8623a6603f7d11469dd27f85750'
+  override:
+    '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff':
+      code: '0xef0100ac5779847ef458118f14c85f3711e0fba5eb900c'
+  reverts_with: '0x957fb99f'
+  says: 'the second entry at the account refuses the fixed relayer too: it is taken only from the logic contract'
+  for: [notes]
+- id: relayer-at-account
+  call: '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff'
+  data: '0x1c3a5b86000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001'
+  from: '0x644e5cbda152b8623a6603f7d11469dd27f85750'
+  override:
+    '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff':
+      code: '0xef0100ac5779847ef458118f14c85f3711e0fba5eb900c'
+  reverts_with: '0x593353a9'
+  says: 'a relayer batch entry sent by the fixed relayer to an account reverts OnlyDirect: it runs only at the logic contract'
+  for: [notes]
 - id: standin
   code: '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff'
   is: empty
@@ -118,7 +138,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a907-e76b-724e-b7ea-1fbb31537074, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both account entries take only the logic contract as caller and need a signature recovering ADDRESS; relayer entries run only at the logic; ownerOf(823) is the account"
+  claims: "f165fe58db4e59b8f1b768e25378cd23bb2285d7574a152635b27c81d5bf42b7"
 related: []
 ---
 
@@ -135,20 +161,21 @@ This account runs unverified NFT-transfer logic through an EIP-7702 delegation, 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0xac5779847ef458118f14c85f3711e0fba5eb900c. The entry at the account, 0x958105c9, takes a list of NFTs, a recipient, a deadline, a nonce and a signature. It takes calls only from the logic contract, recovers the signer and requires it to equal ADDRESS, else 0x5cd5d233; it then makes ERC-721 or ERC-1155 transfers. The logic contract's own batch entries (0x1c3a5b86, 0x16f35f1b, 0xb165da55) answer one fixed relayer, 0x644e5cbd, and pass the signature on. No ERC-1271 entry, owner or stored key, and nothing here moves ETH.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0xac5779847ef458118f14c85f3711e0fba5eb900c. The entry at the account, 0x958105c9, takes a list of NFTs, a recipient, a deadline, a nonce and a signature. It takes calls only from the logic contract, recovers the signer and requires it to equal ADDRESS, else 0x5cd5d233; it then makes ERC-721 or ERC-1155 transfers. A second entry at the account, 0x16f35f1b, has the same caller and deadline checks and requires a signed message that recovers ADDRESS (pc 0x407 to 0x53e). The logic contract's own batch entries (0x1c3a5b86, 0xb165da55) answer one fixed relayer, 0x644e5cbd, run only at the logic contract (0x593353a9 at an account), and pass the signature on. No ERC-1271 entry, owner or stored key, and nothing here moves ETH.
 
 As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
 ### Checks
 
 - Read from the bytecode (disassembly and decompilation) and executed: a stand-in account with this delegation accepts its own key's signature and refuses another's.
-- Ruled out: the fixed relayer as another authority: it can send the call, but another key's signature reverts.
+- Ruled out: the fixed relayer as another authority: it can send the call, but another key's signature reverts, and it reaches neither account entry directly (runs).
 - NFTs read at the block: every ERC-721 and ERC-1155 token Etherscan shows the 100 accounts receiving, asked of its contract; XATU's ERC-721 transfers agree. Only this account holds one, Frotown 823; the 99 others hold no NFT, no priced token and under 0.0001 ETH.
 - Whose: one operator's. A single transaction of 0x644e5cbd at block 26,121,004 delegated all 100 accounts, and that address is the fixed relayer of the logic. Four of the accounts tried a mint in one block (25,984,883) and then sent it the same 0.00184 ETH each.
 - Etherscan has no source for the delegate at 2026-12-24.
-- Copies: 100 accounts delegate to 0xac5779847ef458118f14c85f3711e0fba5eb900c at block 26,700,000 (XATU code diffs, each read on the node); this card is on the one that holds the most.
+- Copies: 100 accounts delegate to 0xac5779847ef458118f14c85f3711e0fba5eb900c at block 26,700,000 (XATU code diffs, each read on the node); this card is on the only one that holds an NFT.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: #5095: prepared as a candidate from the delegates in use that #3423's reading had skipped.
+- 2026-12-24: #5172: second reader re-ran the signature runs at 30M gas, found 0x16f35f1b to be a second account entry with its own signature check (not a relayer entry), ran the relayer against both account entries, and listed the accounts on the delegate at the block; confirmed.
