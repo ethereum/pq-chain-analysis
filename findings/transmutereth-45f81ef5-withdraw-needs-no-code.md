@@ -2,9 +2,9 @@
 id: transmutereth-45f81ef5-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their alETH back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
+justification: "Breaks only if a staker's account takes code: its own calls are refused, and a forced payout has only 2,300 gas."
 category: migration-notice
 pattern: PQ-26
 study:
@@ -166,30 +166,70 @@ checks:
   says: 'the same call succeeds when the staker''s account has one byte of code'
   for:
   - notes
-
+- id: exit-transmute
+  source: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  file: contracts/TransmuterEth.sol
+  line: 380
+  has: 'function transmute() public noContractAllowed()'
+  says: transmute carries that check
+  for:
+  - evidence-1
+  - notes
+- id: force-pay
+  source: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  file: contracts/TransmuterEth.sol
+  line: 470
+  has: 'payable(toTransmute).transfer(value);'
+  says: forceTransmute pays the staker in ETH with transfer, which carries 2,300 gas
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: force-sstore
+  call: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  data: '0xbff170b90000000000000000000000006c10bfcd97611c671a23752e8e48bf5af26049c3'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  override:
+    '0x6c10bfcd97611c671a23752e8e48bf5af26049c3':
+      code: '0x600060005500'
+  reverts: true
+  says: forceTransmute reverts once the staker's code writes storage, over the 2,300-gas stipend
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake, exit, claim and transmute refuse a caller with code and pay only the caller. forceTransmute, which any plain account can call, pays an overfilled staker its deposit in ETH, but with transfer: it passes with one byte of code at the staker and reverts once that code writes storage. So a staker whose account takes code that needs more than 2,300 gas to receive ETH has no way out, as in the confirmed twin transmutereth-8d513e65."
+  claims: "3b2a0c13e622d3c2f1d09da6cf6b3f0b91790b0c07b73090c6a258da5e2a4630"
 related: []
 ---
 
 ## What happens
 
-This Transmuter keeps the alETH that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its alETH back.
+This Transmuter keeps the alETH that users put in and returns it only to the account itself, in calls that refuse an
+account with code. Any plain account can force an overfilled staker's payout in ETH, but the 2,300-gas transfer fails
+if the staker's code needs more gas.
 
 ## Evidence
 
-- [unstake and exit](https://etherscan.io/address/0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b#code) refuse a caller that has code. forceTransmute can pay an overfilled staker its deposit in ETH.
+- [unstake, exit, claim and transmute](https://etherscan.io/address/0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b#code) refuse a caller that has code. forceTransmute pays an overfilled staker in ETH with a 2,300-gas transfer.
 - [The contract](https://etherscan.io/address/0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b#code) holds 1.48496 alETH. 0x6c10bfcd can take out 1 alETH today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it. forceTransmute(toTransmute) has the same check on its caller and pays the stake to toTransmute: it succeeds for all nine stakers at the block, paying the deposited amount in WETH/ETH to the staker and the excess yield to the caller.
+unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it. forceTransmute(toTransmute) has the same check on its caller and pays the stake to toTransmute: it succeeds for all nine stakers at the block, paying the deposited amount in ETH to the staker and the excess yield to the caller. The transfer carries 2,300 gas: it passes with one byte of code at the staker and reverts once the staker's code writes storage.
 
 At the block, 9 accounts have a stake, 1.48496 alETH in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -200,11 +240,8 @@ At the block, 9 accounts have a stake, 1.48496 alETH in all; none of them has co
 - Executed as read-only calls at the block: 0x6c10bfcd, which has no code, can call unstake, and is refused once it has one byte of code.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
 
-### Questions
-
-- Is this entry affected? forceTransmute pays each of the nine stakers its deposited alETH as WETH and ETH when its pending yield exceeds the stake, and succeeds even when the staker's account has code; all nine are overfilled at the block. If that reaches the same balance, the entry is not affected.
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-24: #4660: confirmed, with the wording of its twin transmutereth-8d513e65; a second reader showed that the forced payout fails for code that needs more than the stipend (#4997).
