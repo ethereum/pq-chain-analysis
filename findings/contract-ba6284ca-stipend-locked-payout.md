@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xba6284ca128d72b25f1353fadd06aa145d9095af"
-  name: ethstick
+  name: Ethstick
   project:
   label:
   code: verified

@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xf243688304fa4f6c6efadc22b9c1dd009aa76650"
-  name: send1get2
+  name: Send1Get2
   project:
   label:
   code: verified

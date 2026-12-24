@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xaf32279149101fa3f6e3d1768f051593049dcd9f"
-  name: lastisme
+  name: LastIsMe
   project:
   label:
   code: verified

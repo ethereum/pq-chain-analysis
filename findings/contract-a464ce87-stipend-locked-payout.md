@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa464ce87d6ae47c23254f9bb431274cdc4164625"
-  name: game
+  name: Game
   project:
   label:
   code: verified

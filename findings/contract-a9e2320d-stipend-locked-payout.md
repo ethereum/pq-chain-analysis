@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa9e2320d9e6c17eb45a921cb2698b42256f5e142"
-  name: ethdig
+  name: EthDig
   project:
   label:
   code: verified

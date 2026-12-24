@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xf4cae4aec9b4d7682f8cee4d9a273ba063e71366"
-  name: ethertopdog
+  name: EtherTopDog
   project:
   label:
   code: verified

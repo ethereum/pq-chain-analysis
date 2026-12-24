@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xe468d26721b703d224d05563cb64746a7a40e1f4"
-  name: etheria
+  name: Etheria
   project:
   label:
   code: verified

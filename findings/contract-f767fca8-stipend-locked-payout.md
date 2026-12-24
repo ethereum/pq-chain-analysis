@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xf767fca8e65d03fe16d4e38810f5e5376c3372a8"
-  name: luckydoubler
+  name: LuckyDoubler
   project:
   label:
   code: verified
