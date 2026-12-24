@@ -2,7 +2,7 @@
 id: contract-a32d571f-signer-quorum
 format: 2
 title: "USDC bridge pays batches signed by three of four forgeable validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys queue batches that pay out its USDC; the code is fixed, so funds must move to a new one."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x3904f3da4399f6a03531c7abd8bc86bb8fa3bf0c"
 value:
   usd: 23938
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -75,6 +75,7 @@ checks:
   ok: true
   says: "a batch signed by three validators went through"
   for:
+  - whose
   - what
   - evidence-1
   - justification
@@ -87,6 +88,13 @@ checks:
   for:
   - what
   - evidence-3
+- id: "not-paused"
+  call: "0xa32d571fa4dc0011539a0c2fbc8fdfba1dd9a76f"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
 - id: "checkpoint-4x"
   storage: "0xa32d571fa4dc0011539a0c2fbc8fdfba1dd9a76f"
   slot: "0x3"
@@ -100,7 +108,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the real batch recovered three validators' signatures against the four-validator checkpoint and threshold 0xaaaaaaaa, an unrelated sender passes, and the bridge is not paused"
+  claims: "d91dd89bf76415dd0411cf5092f3deb3fd6c54c6f2556248a48c07ad085a94c1"
 related:
 - contract-a32d571f-rotate-signer-before-migrating
 ---
@@ -111,7 +125,7 @@ This bridge holds USDC. It pays batches of withdrawals that validators with over
 
 ## Evidence
 
-- [A batch](https://etherscan.io/tx/0xe9299a8ab83cd45c1f3de7e72bd3d39f6db77003459f36a9ef50ee170d60cb54) signed by three validators went through; anyone can submit one.
+- [A batch](https://etherscan.io/tx/0xe9299a8ab83cd45c1f3de7e72bd3d39f6db77003459f36a9ef50ee170d60cb54) signed by three validators went through; an unrelated account can submit one.
 - The [code](https://etherscan.io/address/0xa32d571fa4dc0011539a0c2fbc8fdfba1dd9a76f#code) compares the signers' power with two thirds of the total, for batches and for changes of the validator set.
 - It holds [23,928 USDC](https://etherscan.io/address/0xa32d571fa4dc0011539a0c2fbc8fdfba1dd9a76f).
 
@@ -119,7 +133,7 @@ This bridge holds USDC. It pays batches of withdrawals that validators with over
 
 ### Mechanism
 
-Unverified, read from bytecode. 0x2ba5ab69 takes the validator set, its powers, signatures and a batch, checks the set against the checkpoint in slot 3, recovers each signature with ecrecover and needs power above 0xaaaaaaaa of 2^32. The batch waits a dispute window, then 0x035c6886 pays it without signatures. 0x027ecf18 installs a new set on the same check. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new bridge must be deployed and the funds moved by a batch the validators sign; they last signed one in November 2026.
+Unverified, read from bytecode. 0x2ba5ab69 takes the validator set, its powers, signatures and a batch, checks the set against the checkpoint in slot 3, recovers each signature with ecrecover and needs power above 0xaaaaaaaa of 2^32. The batch waits a dispute window, then 0x035c6886 pays it without signatures. 0x027ecf18 installs a new set on the same check. The contract isn't a proxy and is not paused at the block. Rated MEDIUM (exposure rubric, step 3): a new bridge must be deployed and the funds moved by a batch the validators sign; they signed one in November 2026.
 
 ### Checks
 
@@ -135,3 +149,4 @@ Unverified, read from bytecode. 0x2ba5ab69 takes the validator set, its powers, 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; whose set to users (its batches pay the bridge's users); MEDIUM kept (exposure rubric, step 3: a new bridge that the validators sign the funds over to).

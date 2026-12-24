@@ -2,7 +2,7 @@
 id: whoppaymentgateway-72ca3287-signer-key
 format: 2
 title: "Payment gateway accepts orders signed with one forgeable ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging an order only spends the payer's own money; the owner can swap the signer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xb8b5e97cd110406b692ce756e2818b88b2751fbc"
 value:
   usd: 19467
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -43,6 +43,42 @@ checks:
   - what
   - evidence-1
   - justification
+- id: "payer-is-sender"
+  source: "0x72ca32879941a51b089f6ace3dd8f13dd8bf6c14"
+  file: "src/WhopPaymentGateway.sol"
+  lines: [46, 47]
+  has: "else if (msg.sender != _subscriptionExecutor) revert AccessDenied();"
+  says: "a payment pays from its sender, unless the subscription executor sends it for a named payer"
+  for:
+  - what
+  - justification
+  - notes
+- id: "no-executor"
+  storage: "0x72ca32879941a51b089f6ace3dd8f13dd8bf6c14"
+  slot: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the subscription executor slot holds the zero address, so no call can pay for a named payer"
+  for:
+  - what
+  - justification
+  - notes
+- id: "set-executor"
+  source: "0x72ca32879941a51b089f6ace3dd8f13dd8bf6c14"
+  file: "src/WhopPaymentGateway.sol"
+  line: 64
+  has: "function setSubscriptionExecutor(address subscriptionExecutor)"
+  says: "the owner can name a subscription executor"
+  for:
+  - notes
+- id: "owner-withdraws"
+  source: "0x72ca32879941a51b089f6ace3dd8f13dd8bf6c14"
+  file: "src/WhopPaymentGateway.sol"
+  line: 135
+  has: "if (withdrawer != owner()) revert NotOwner();"
+  says: "only the owner withdraws what the gateway keeps as its fee"
+  for:
+  - what
+  - whose
 - id: "no-1271"
   bytecode: "0x72ca32879941a51b089f6ace3dd8f13dd8bf6c14"
   has: "1626ba7e"
@@ -64,7 +100,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: processPayment pays from its sender while the executor slot is zero (lines 46-47), recovers the signer at line 124, and only the owner withdraws the fees (line 135)"
+  claims: "52fbcf3cb5f52000ba2d208230757961af013a7c0e0843c9e97abe3af28eaf95"
 related:
 - whoppaymentgateway-72ca3287-rotate-signer-before-migrating
 ---
@@ -82,7 +124,7 @@ This gateway passes payments on to sellers when one stored key signed the order 
 
 ### Mechanism
 
-processPayment (WhopPaymentGateway.sol 44) checks _confirmPaymentSignature (112) and splits msg.value or the payer's tokens between the order's recipients; the rest stays here as the gateway's fee, which withdraw functions send to the owner. A forged order can name a zero fee. Rated LOW (exposure rubric): the check guards nothing the contract holds.
+processPayment (WhopPaymentGateway.sol 44) checks _confirmPaymentSignature (112) and splits msg.value or the payer's tokens between the order's recipients; the rest stays here as the gateway's fee, which withdraw functions send to the owner. A forged order can name a zero fee. A payment for a named payer, which pulls that payer's approved tokens, needs the subscription executor as sender; its slot holds the zero address, so the payer is always the sender, until the owner names an executor (setSubscriptionExecutor). Rated LOW (exposure rubric): the check guards nothing the contract holds.
 
 ### Checks
 
@@ -98,3 +140,4 @@ processPayment (WhopPaymentGateway.sol 44) checks _confirmPaymentSignature (112)
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: the named-payer path needs a subscription executor, and none is set; whose set to operator (its fees); LOW kept.

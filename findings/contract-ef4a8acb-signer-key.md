@@ -2,7 +2,7 @@
 id: contract-ef4a8acb-signer-key
 format: 2
 title: "Bridge releases tokens on its one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases the bridge's tokens; the proxy can be upgraded."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xad0f12126b7861156fd0cb6767f4d8b9db9e543a"
 value:
   usd: 10281
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -109,6 +109,7 @@ checks:
   ok: true
   says: "a real release succeeded on this proxy"
   for:
+  - whose
   - evidence-2
   - what
 - id: "paused"
@@ -147,7 +148,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: one stored validator, the release recovers at address 1 and compares by position, a real release passed, the proxy is not paused, and the owner controls validators and the admin contract"
+  claims: "d6da4a83ef1726363a5d918a005a9e1d3ea250f3548aa12169e879893f348813"
 related:
 - contract-ef4a8acb-rotate-signer-before-migrating
 ---
@@ -182,3 +189,4 @@ Unverified implementation 0xcff5d60b. Release 0x540319aa needs as many signature
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; whose set to users (its releases pay the bridge's users); MEDIUM kept (exposure rubric, step 3: the owner upgrades through the admin contract).

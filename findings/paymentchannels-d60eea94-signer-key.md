@@ -2,7 +2,7 @@
 id: paymentchannels-d60eea94-signer-key
 format: 2
 title: "Staking channels pay claims on one notary's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key claims the pool set aside for claimers; the operator can only set another ECDSA key."
 category: quantum-exposure
@@ -137,7 +137,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: claim (PaymentChannels.sol 1033) pays up to the claimable pool on the notary's ECDSA signature, one key fills all three notary roles, and the operator only sets another address"
+  claims: "4f44745b97d7c9c2dd2a8aeeafb2d8638d04fb7657ed486b7a1fb6759f7ee4a2"
 related:
 - paymentchannels-d60eea94-rotate-signer-before-migrating
 ---
@@ -172,3 +178,4 @@ claim (PaymentChannels.sol 1033) requires the recovered address to equal claimNo
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: a new contract that stakers and claimers move to, with the operator's notary).

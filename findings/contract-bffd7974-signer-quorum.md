@@ -2,7 +2,7 @@
 id: contract-bffd7974-signer-quorum
 format: 2
 title: "Deposit contract pays out on two of three validators' forgeable ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys release the deposits; the code is fixed, so funds must move to a new contract."
 category: quantum-exposure
@@ -202,7 +202,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the release recovers at address 1, needs two ascending signers flagged in slot 8 of three keys, the contract is not paused, and the validators signed a release days before the block"
+  claims: "91c80358217c26918d3209e399e1c60a044df0c6c10754840b3fa7f0c03c1e63"
 related:
 - contract-bffd7974-rotate-signer-before-migrating
 ---
@@ -238,3 +244,4 @@ Unverified. The release function (0x7570bbc6) checks a deadline, needs at least 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: a new contract the validators release the funds to).

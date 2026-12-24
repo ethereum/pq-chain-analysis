@@ -2,7 +2,7 @@
 id: contract-24b22b03-signer-key
 format: 2
 title: "Token bridge releases tokens on one authority's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases the tokens; the owner, a 2-of-3 multisig, can upgrade the contract."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x6e3ee03b880a4f1399971e4c0b696ae5b2c289c0"
 value:
   usd: 36592
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -87,12 +87,20 @@ checks:
   for:
   - evidence-3
   - justification
+- id: "safe-owners"
+  call: "0x6e3ee03b880a4f1399971e4c0b696ae5b2c289c0"
+  fn: "getOwners()(address[])"
+  is: ["0xdf9af67cfea093d32ef7398b375b291f9934cd34", "0xdd7d7872a4c6e1e798411eca1a87a28351b8cb7e", "0x73215ad8d1b7646f7114519165d8df8e6d165e1b"]
+  says: "the owner multisig has three owners"
+  for:
+  - evidence-3
 - id: "tx-recent"
   tx: "0x99a4e8d06a93564f1685cf41f12a72cf94868bf838000416fcbf20c7a5963696"
   to: "0x24b22b031ae1b5a6b09f9a0fd33613a40e0d70e6"
   ok: true
   says: "a signed release succeeded at block 26,351,932"
   for:
+  - whose
   - what
   - evidence-1
   - justification
@@ -117,7 +125,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: slot 0xcc holds the one authority key that the real release recovered, updateAuthority is the owner's, and the 2-of-3 multisig owns the proxy's admin contract"
+  claims: "333a2b43a4652bd70d9f06b9e013f571add0480f16c31c7d1610b7c21992257e"
 related:
 - contract-24b22b03-rotate-signer-before-migrating
 ---
@@ -152,3 +166,4 @@ Unverified. Function 0x353a25c0 checks the token is approved, recovers a 65-byte
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; whose set to users (a bridge's releases pay its users); MEDIUM kept (exposure rubric, step 3: the multisig upgrades through the admin contract).

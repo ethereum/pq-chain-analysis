@@ -2,7 +2,7 @@
 id: contract-f393d008-signer-quorum
 format: 2
 title: "ETH bridge vault pays withdrawals on two of three forgeable oracle keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys withdraw the vault's ETH; an upgrade signed by its large oracle can change the check."
 category: quantum-exposure
@@ -199,7 +199,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: two of three oracle signatures pass and one is refused on a re-sent real withdrawal, and upgradeTo(bytes,address) asks the large oracle's ECDSA key"
+  claims: "c2d6e3c09372554359afdcaa7807906650607e458461890584c3ef7f6dc6ddd8"
 related:
 - contract-f393d008-rotate-signer-before-migrating
 ---
@@ -234,3 +240,4 @@ Unverified UUPS proxy, read from bytecode. withdraw (0x465c4d15) checks its limi
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: an upgrade on the large oracle's signature).

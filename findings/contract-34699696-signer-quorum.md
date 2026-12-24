@@ -2,7 +2,7 @@
 id: contract-34699696-signer-quorum
 format: 2
 title: "Bridge gateway pays unwraps on four of five signers' forgeable ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys unwrap the locked ETH; the owner can upgrade the gateway."
 category: quantum-exposure
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: five signers with quorum four, four valid signatures from other keys are refused, the gateway holds exactly the 1.48 ETH it counts as locked, and only the owner can upgradeTo"
+  claims: "fc8548aa84e4b796490d27f42c96de341bf2828918b2f81c2a9e954f7dec3005"
 related:
 - contract-34699696-rotate-signer-before-migrating
 ---
@@ -187,7 +193,4 @@ Unverified UUPS code. Every signed function (unwrap, updateSigners, upgrade(byte
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x94e124528f1d3e273ed9acaf158a9e4d76801b33 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: upgradeTo passes from the owner and reverts for another account; MEDIUM kept (exposure rubric, step 3).

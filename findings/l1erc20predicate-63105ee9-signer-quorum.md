@@ -2,7 +2,7 @@
 id: l1erc20predicate-63105ee9-signer-quorum
 format: 2
 title: "Token bridge pays withdrawals on forgeable validator ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys pay out the held tokens; an upgrade can change the check."
 category: quantum-exposure
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: syncWithdraw sums the ECDSA-recovered validators' power against the threshold of 80 of 160, withdrawals are not paused, and only the multisig upgrades"
+  claims: "1c3b1d0277a2f7627ff065b42cdac2066c5a09478d8d982596d8c9cd0179e815"
 related:
 - l1erc20predicate-63105ee9-rotate-signer-before-migrating
 ---
@@ -175,3 +181,4 @@ syncWithdraw (lines 72-102) hashes the order with the chain id and calls _checkV
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the multisig upgrades the predicate).

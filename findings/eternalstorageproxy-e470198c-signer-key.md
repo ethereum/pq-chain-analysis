@@ -2,7 +2,7 @@
 id: eternalstorageproxy-e470198c-signer-key
 format: 2
 title: "USDT bridge pays out on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out all the USDT in the bridge; its upgrade key can replace the check."
 category: quantum-exposure
@@ -178,7 +178,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: executeSignatures recovers with ecrecover against one listed validator, one signature required, the one signed message that paid out 361,356.54 USDT, and the upgradeability owner can upgrade"
+  claims: "913b608c93eb0ed2c329f72fd0b22f1b9d341580a607ba859fa260ee26d5abb9"
 related:
 - eternalstorageproxy-e470198c-rotate-signer-before-migrating
 ---
@@ -197,7 +203,7 @@ This bridge takes USDT for another chain and pays it back on a message signed wi
 
 ### Mechanism
 
-executeSignatures (ForeignBridgeErcToErc 0x125ab2ca, line 935) calls Message.hasEnoughValidSignatures, which recovers requiredSignatures() signatures (1) and asks the validator contract; then onExecuteMessage transfers the USDT. Any account can submit. Another validator would still sign with ECDSA; the fix is new code, from the upgradeability owner, one account. The bridge still takes deposits. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+executeSignatures (ForeignBridgeErcToErc 0x125ab2ca, line 935) calls Message.hasEnoughValidSignatures, which recovers requiredSignatures() signatures (1) and asks the validator contract; then onExecuteMessage transfers the USDT. Any account can submit. Another validator would still sign with ECDSA; the fix is new code, from the upgradeability owner, one account. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -213,3 +219,4 @@ executeSignatures (ForeignBridgeErcToErc 0x125ab2ca, line 935) calls Message.has
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the upgradeability owner upgrades; what it holds does not set the rating).

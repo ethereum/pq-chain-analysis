@@ -2,7 +2,7 @@
 id: atomiclockcontract-1b5668ca-signer-key
 format: 2
 title: "Bridge lock releases users' tokens on one executor's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases the locked tokens; the admin can upgrade the lock."
 category: quantum-exposure
@@ -140,7 +140,7 @@ checks:
   file: "contracts/lock/AtomicLockContract.sol"
   lines: [135, 135]
   has: "function executeUnlock(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {"
-  says: "executeUnlock has no caller check"
+  says: "executeUnlock checks the signatures, not the account that sends it"
   for:
   - what
 sources:
@@ -148,19 +148,25 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: executeUnlock (AtomicLockContract.sol 135-157) recovers each executor with ECDSA against a set of one and threshold one, no other set is pending, and the admin can upgrade"
+  claims: "16ca2f744a4e44f638877f9cc7802b3879196524354ae2c9221969ff4a56e3a0"
 related:
 - atomiclockcontract-1b5668ca-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge lock holds tokens users locked for another chain. It releases them when its one executor signs with ECDSA; anyone submits the signature. A quantum attacker who derives that key can sign releases of the tokens.
+This bridge lock holds tokens users locked for another chain. It releases them when its one executor signs with ECDSA; any account can submit the signature. A quantum attacker who derives that key can sign releases of the tokens.
 
 ## Evidence
 
 - [The lock](https://etherscan.io/address/0x75ab2abb77c70d6a3592795e7240c3a6ae9ce10e#code) recovers each executor signature with ecrecover and needs as many as the threshold, which is one.
-- The only [executor](https://etherscan.io/address/0x1b5668ca8edfc8af5dcb9de014b4b08ed5d0615f) is one account, and no other set is pending.
+- The only [executor](https://etherscan.io/address/0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c) is one account, and no other set is pending.
 - Its [admin](https://etherscan.io/address/0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1) can upgrade the lock.
 
 ## Reviewer notes
@@ -184,3 +190,4 @@ executeUnlock (AtomicLockContract.sol 135-162) builds the request's digest and c
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the admin, an account in use, upgrades the lock).

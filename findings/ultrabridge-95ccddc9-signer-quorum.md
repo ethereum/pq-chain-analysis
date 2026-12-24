@@ -2,7 +2,7 @@
 id: ultrabridge-95ccddc9-signer-quorum
 format: 2
 title: "Ultra bridge pays claims on its two validators' forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys pay out the bridge's tokens; the owner, a 2-signature Safe, can upgrade it."
 category: quantum-exposure
@@ -91,7 +91,7 @@ checks:
   tx: "0x5f2aad363b276b6039054c17053ca757987b0ba72d37697ac0ce05e8b5c62e58"
   to: "0x95ccddc90266f5a31732efef6ab69baf53a54e50"
   ok: true
-  says: "the most recent payout, claimed by its recipient about nine days before the block"
+  says: "a payout claimed by its recipient in block 26,376,642, in November 2026"
   for:
   - evidence-2
 - id: "usdt-held"
@@ -160,7 +160,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-d585-73dd-b8ea-0941e25e8cda, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: claim2EVM (lines 763-776) recovers 65-byte signatures and needs schedule 5's threshold, two of two validators, the bridge is not paused, and only the owner Safe upgrades"
+  claims: "b3afdf0de460517f4a455850a5ac167eecfbe0532f009e6c1745385dd3a64757"
 related:
 - ultrabridge-95ccddc9-rotate-signer-before-migrating
 ---
@@ -172,7 +178,7 @@ The Ultra bridge holds USDT and UOS users sent to another chain. It pays a claim
 ## Evidence
 
 - [claim2EVM](https://etherscan.io/address/0xd21d15751ca9df6813ac5fb1ff366f05a28fda27#code) recovers each signature with ECDSA and requires listed validators up to the threshold, two of two.
-- [A claim](https://etherscan.io/tx/0x5f2aad363b276b6039054c17053ca757987b0ba72d37697ac0ce05e8b5c62e58) paid its recipient about nine days before the study's block.
+- [A claim](https://etherscan.io/tx/0x5f2aad363b276b6039054c17053ca757987b0ba72d37697ac0ce05e8b5c62e58) paid its recipient in November 2026.
 - The bridge holds [3,029 USDT](https://etherscan.io/address/0x95ccddc90266f5a31732efef6ab69baf53a54e50).
 
 ## Reviewer notes
@@ -196,3 +202,4 @@ claim2EVM (lines 716-806) decodes the message, refuses a used counter, takes the
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader at block 26,700,000: the cited claim is from November 2026, not nine days before this block; MEDIUM kept (exposure rubric, step 3: the owner Safe upgrades).
