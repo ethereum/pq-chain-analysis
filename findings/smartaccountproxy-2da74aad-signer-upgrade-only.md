@@ -154,6 +154,26 @@ checks:
     validateUserOp accepts the operation
   for:
   - notes
+- id: bundlergate
+  source: '0xdc5319815cdaac2d113f7f275bc893ed7d9ca469'
+  file: contracts/core/EntryPointLogic.sol
+  lines: [19, 23]
+  has: called by illegal bundler
+  says: "the entry point takes operations only from a listed bundler, or from any plain sender when opened to all"
+  for: [what]
+- id: unrestricted
+  call: '0xdc5319815cdaac2d113f7f275bc893ed7d9ca469'
+  fn: unrestrictedBundler()(bool)
+  is: false
+  says: "the entry point is not open to every bundler at the block"
+  for: [what]
+- id: ownernotbundler
+  call: '0xdc5319815cdaac2d113f7f275bc893ed7d9ca469'
+  data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x83330e70e9ea0e14859bd835d27da0ef9f76bb6d'
+  reverts_with: called by illegal bundler
+  says: "the entry point refuses a bundle sent by the owner"
+  for: [what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -190,7 +210,7 @@ related: []
 
 ## What happens
 
-This smart wallet runs an operation only when its owner's ECDSA signature recovers to the owner set at creation; execute answers only the EntryPoint. If the owner takes real code, no operation passes and funds lock; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
+This smart wallet acts only through its entry point, when ECDSA recovers the owner set at creation. If the owner's account takes real code, every operation fails: only bundlers on an allow-list can send one and the owner isn't listed, so its wallet can't vouch first. The funds then lock.
 
 ## Evidence
 
@@ -217,3 +237,4 @@ The proxy delegates every call to the singleton in storage slot 0 (SmartAccount 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5003: still `no-vouch`: only a listed bundler can send its operations, and the owner is not listed.
