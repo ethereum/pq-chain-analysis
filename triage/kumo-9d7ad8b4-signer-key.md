@@ -1,0 +1,123 @@
+---
+id: kumo-9d7ad8b4-signer-key
+format: 2
+title: "KUMO mints on one of its validators' forgeable signatures"
+status: candidate
+severity: CRITICAL
+justification: "One forged key mints the reserve; only validators can change the set, and none has signed since 2025."
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  name: "Kumo"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Stop the mints by moving holders to a token that checks a post-quantum signature."
+evidence_level: source
+checks:
+- id: "withdraw-recover"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "contracts/Kumo.sol"
+  lines: [31, 32]
+  has: "address validator = ECDSA.recover(message, signature);"
+  says: "withdraw builds the miner's points message and recovers its signer with ECDSA"
+  for: [evidence-1, what, justification, action]
+- id: "withdraw-validator"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "contracts/Kumo.sol"
+  line: 33
+  has: "require(validators[validator] > 0,\"invalid signature\");"
+  says: "the recovered signer must be a registered validator"
+  for: [evidence-1, what, justification, action]
+- id: "withdraw-mint"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "contracts/Kumo.sol"
+  has: "kumoAmount = (reserveOutKumo * pointsIn) / (reserveInPoints + pointsIn);"
+  says: "a valid validator signature mints KUMO on the reserve curve"
+  line: 56
+  for: [what]
+- id: "add-validator"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "contracts/Kumo.sol"
+  lines: [67, 74]
+  has: "require(validators[signer] > 0,\"invalid signature\");"
+  says: "addValidator requires a signature from a registered validator"
+  for: [evidence-2, what]
+- id: "add-validator-set"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "contracts/Kumo.sol"
+  line: 76
+  has: "validators[validator] = block.timestamp;"
+  says: "addValidator records the new validator key"
+  for: [evidence-2, what]
+- id: "remove-validator"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "contracts/Kumo.sol"
+  lines: [79, 88]
+  has: "require(validators[signer] < validators[validator],\"seniority error\");"
+  says: "removeValidator needs a validator registered earlier than the one it removes and clears the key"
+  for: [evidence-2]
+- id: "ecdsa"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "ECDSA.sol"
+  line: 148
+  has: "address signer = ecrecover(hash, v, r, s);"
+  says: "ECDSA.recover calls the ecrecover precompile directly"
+  for: [what]
+sources:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- kumo-9d7ad8b4-rotate-signer-before-migrating
+---
+
+## What happens
+
+This token mints KUMO to a miner whose points a registered validator signed with ECDSA. A quantum attacker who derives any validator key can sign itself any number of points, mint the reserve and dilute every holder.
+
+## Evidence
+
+- [withdraw](https://etherscan.io/address/0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab#code) recovers the signer with ECDSA and requires the recovered address to be a registered validator.
+- The [verified source](https://etherscan.io/address/0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab#code) lets a registered validator add a validator key with addValidator and remove one registered later.
+
+## Reviewer notes
+
+### Mechanism
+
+withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 11,127 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,700,000: no answer
+- Sourcify for 0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab: verified, name Kumo
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: minting without a curve: the reserve of 98.9 million KUMO is the bound.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.

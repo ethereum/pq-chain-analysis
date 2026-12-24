@@ -1,0 +1,190 @@
+---
+id: peggy-c735478e-signer-quorum
+format: 2
+title: "Halted bridge pays batches on its validators' forgeable signatures"
+status: candidate
+severity: CRITICAL
+justification: "Forged keys pay out all tokens; only validators can change the set, and none has signed here since 2021."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  name: "Peggy"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xc735478ef7562ecc37662fc7c5e521eb835f9dab#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Keep the bridge halted, and pay out its tokens through one that checks post-quantum signatures."
+evidence_level: source
+checks:
+- id: "ecdsa"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 66
+  has: "return _signer == ecrecover(messageDigest, _v, _r, _s);"
+  says: "each validator signature is recovered with ecrecover and compared with the validator's address"
+  for: [evidence-1, what, justification, action]
+- id: "skip"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 110
+  has: "if (_v[i] != 0) {"
+  says: "a validator with v = 0 is skipped and its power does not count"
+  for: [what]
+- id: "nomatch"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 114
+  has: "\"Validator signature does not match.\""
+  says: "a submitted signature that does not recover to the validator reverts the call"
+  for: [what, justification, action]
+- id: "threshold"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 129
+  has: "cumulativePower > _powerThreshold,"
+  says: "the signing validators' power must exceed the threshold"
+  for: [evidence-1, what]
+- id: "threshold-value"
+  call: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  fn: "state_powerThreshold()(uint256)"
+  is: 2863311530
+  says: "the power threshold is 2,863,311,530"
+  for: [what]
+- id: "batch-sigs"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 275
+  has: "checkValidatorSignatures("
+  says: "submitBatch checks the validator signatures"
+  for: [what]
+- id: "valset-sigs"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 195
+  has: "checkValidatorSignatures("
+  says: "updateValset checks the current validators' signatures"
+  for: [evidence-2, what]
+- id: "payout"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 304
+  has: "IERC20(_tokenContract).safeTransfer(_destinations[i], _amounts[i]);"
+  says: "submitBatch pays tokens to the batch's destinations"
+  for: [what, whose]
+- id: "anyone"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  lines: [221, 222]
+  has: "Anyone can call this function"
+  says: "the source states that anyone may call submitBatch with the validators' signatures"
+  for: [what]
+- id: "rotate"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 140
+  has: "function updateValset("
+  says: "updateValset takes a new validator set and the current set's signatures"
+  for: [evidence-2]
+- id: "rotate-store"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 209
+  has: "state_lastValsetCheckpoint = newCheckpoint;"
+  says: "updateValset stores the new validator set's checkpoint"
+  for: [evidence-2]
+- id: "halted"
+  call: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  fn: "halted()(bool)"
+  is: true
+  says: "the bridge is halted at the block"
+  for: [what]
+- id: "halt-guard"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 240
+  has: "require(!halted, \"contract halted\");"
+  says: "submitBatch reverts while the bridge is halted"
+  for: [what]
+- id: "valset-halt"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 156
+  has: "require(!halted, \"contract halted\");"
+  says: "updateValset reverts while the bridge is halted"
+  for: [what]
+- id: "toggle"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  lines: [351, 355]
+  has: "halted = !halted;"
+  says: "toggleHalt lets the guardian flip the halt"
+  for: [what]
+- id: "guardian"
+  call: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  fn: "guardian()(address)"
+  is: "0x70ad4814d105bfacc2426deb15b89626e9af53dd"
+  says: "the guardian at the block"
+  for: [what]
+- id: "deposit"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 324
+  has: "IERC20(_tokenContract).safeTransferFrom(msg.sender, address(this), _amount);"
+  says: "sendToHub pulls the depositing user's tokens into the bridge"
+  for: [whose]
+sources:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- peggy-c735478e-rotate-signer-before-migrating
+---
+
+## What happens
+
+This bridge pays out the tokens it holds when validators with enough power sign a batch with ECDSA. It is halted, and its guardian can restart it. A quantum attacker who derives those keys can then take everything and install its own validators.
+
+## Evidence
+
+- The [verified source](https://etherscan.io/address/0xc735478ef7562ecc37662fc7c5e521eb835f9dab#code) compares each validator's address with ecrecover and needs their power to exceed the threshold.
+- [updateValset](https://etherscan.io/address/0xc735478ef7562ecc37662fc7c5e521eb835f9dab#code) stores a new validator set when the current set signs it.
+
+## Reviewer notes
+
+### Mechanism
+
+submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. The guardian only halts and restarts. No proxy. The last batch or set change was in 2021. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 7,647 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,700,000: no answer
+- Sourcify for 0xc735478ef7562ecc37662fc7c5e521eb835f9dab: verified, name Peggy
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: the guardian replacing validators: it only halts and restarts.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
