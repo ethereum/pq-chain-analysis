@@ -19,8 +19,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632#code
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 2
+  family: '0xd899707e7847337e6b2c5b2a07c9b5d1d4e3feef4aa9c71a866dd720efc3ef7a'
   upgradeable: null
   admin: '0x1d05cf6c6beb0c869851bfdb9510d4e44e855ad6'
 value:
@@ -352,7 +352,7 @@ authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for holders with code: isValidRequest compares the ECDSA result with the holder and has no other branch (lines 2524-2538).
 - Ruled out: a holder sending the signed call: a current holder's call reverts at the block, and so does a real signed request sent by its own signer one block before a trustee used it. The exception is a holder who is a trustee or the contract's owner; the trustee checked here holds 44 tokens.
 - Ruled out: a closed path: 55 tokens exist, a trustee passes the caller check at the block, and the function has no pause or end date.
@@ -369,3 +369,4 @@ authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4594: filed on the lead's ruling as another exhibition that runs the code of feralfileexhibitionv3-2-c4f0ee96-signed-shortcut-lost, whose card gives the path; its state was read here.
 - 2026-12-23: #4872: confirmed; added the test-key signed request and the direct transfer with code at the holder.
+- 2026-12-24: #5007: family and copies set from the published list; 2 addresses run this code at the block.
