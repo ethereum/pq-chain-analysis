@@ -1,8 +1,8 @@
 ---
-id: contract-2ebb6c0f-fixed-signer
+id: contract-180df175-fixed-signer
 format: 2
 title: Party depositors lose their NFT purchase if the fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: If the fixed signer's account takes real code, the caller loses the buy; they cannot make it vouch or replace
   it.
@@ -12,16 +12,16 @@ study:
 as_of: 2026-12-23
 block: 26690000
 contract:
-  address: "0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25"
+  address: "0x180df1758d728741e55e2e669357a852681796db"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25#code
+  code_url: https://etherscan.io/address/0x180df1758d728741e55e2e669357a852681796db#code
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: 'no'
   admin:
 value:
   usd: 152
@@ -37,7 +37,7 @@ action: Keep the signer account free of real code (an EIP-7702 delegation still 
 evidence_level: bytecode
 checks:
 - id: proxy-slot
-  storage: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  storage: '0x180df1758d728741e55e2e669357a852681796db'
   slot: '0x0'
   is: '0x00000000000000000000000036ff0c3c161de6f664b4fca9149942e733f50ec7'
   says: slot 0 of the proxy holds implementation 0x36ff0c3c
@@ -46,37 +46,40 @@ checks:
   - proxy_of
   - what
 - id: proxy-code
-  code: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  code: '0x180df1758d728741e55e2e669357a852681796db'
   is: contract
   says: the proxy is 172 bytes of contract code
   for:
   - evidence-1
 - id: delegatecall
-  bytecode: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  bytecode: '0x180df1758d728741e55e2e669357a852681796db'
   has: 5af43d6000803e
   says: the proxy delegates calls to the implementation
   for:
   - what
 - id: no-sstore
-  bytecode: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  bytecode: '0x180df1758d728741e55e2e669357a852681796db'
   has: '55'
   absent: true
   says: the proxy bytecode has no SSTORE opcode
   for:
+  - upgradeable
   - notes
 - id: no-upgrade
-  selector: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  selector: '0x180df1758d728741e55e2e669357a852681796db'
   fn: upgradeTo(address)
   absent: true
   says: the proxy has no upgradeTo function
   for:
+  - upgradeable
   - notes
 - id: no-upgrade2
-  selector: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  selector: '0x180df1758d728741e55e2e669357a852681796db'
   fn: upgradeToAndCall(address,bytes)
   absent: true
   says: the proxy has no upgradeToAndCall function
   for:
+  - upgradeable
   - notes
 - id: no-1271
   selector: '0x36ff0c3c161de6f664b4fca9149942e733f50ec7'
@@ -102,7 +105,7 @@ checks:
   - justification
   - what
 - id: signer-getter
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0x3e47158c'
   is: '0x000000000000000000000000ccab4577f1c989228735a34eefc8c9f2df5c354c'
   says: the 0x3e47158c getter returns the constant signer 0xccab4577
@@ -110,7 +113,7 @@ checks:
   - action
   - what
 - id: admin-setter
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0x56de96db0000000000000000000000000000000000000000000000000000000000000004'
   from: '0xccab4577f1c989228735a34eefc8c9f2df5c354c'
   is: '0x'
@@ -118,7 +121,7 @@ checks:
   for:
   - notes
 - id: buy-check
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0x49fb1f1a000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000'
   from: '0x000000000000000000000000000000000000dead'
   reverts_with: Unauthorized! Signatures don't match.
@@ -129,14 +132,14 @@ checks:
   - justification
   - what
 - id: nft
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0xac513fb8'
-  is: '0x0000000000000000000000001b829b926a14634d36625e60165c0770c09d02b200000000000000000000000000000000000000000000000000000000000f66c7'
+  is: '0x0000000000000000000000001cb1a5e65610aeff2551a50f76a87a7d3fb649c6000000000000000000000000000000000000000000000000000000000000108b'
   says: the NFT contract the party targets
   for:
   - what
 - id: state
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0x1865c57d'
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
   says: the party state is 0 at the block
@@ -145,7 +148,7 @@ checks:
   - what
   - whose
 - id: supply
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0x18160ddd'
   is: '0x00000000000000000000000000000000000000000000000000000000000003e8'
   says: 1,000 party tokens are issued
@@ -157,7 +160,7 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  - '0x180df1758d728741e55e2e669357a852681796db'
   is: 100000000000000000
   says: the contract holds 0.1 ETH
   for:
@@ -171,11 +174,11 @@ checks:
   for:
   - whose
 - id: redeem
-  call: '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25'
+  call: '0x180df1758d728741e55e2e669357a852681796db'
   data: '0x42966c680000000000000000000000000000000000000000000000000000000000000001'
   from: '0x000000000000000000000000000000000000dead'
   override:
-    '0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25':
+    '0x180df1758d728741e55e2e669357a852681796db':
       stateDiff:
         '0x797464dbf411727de94027e1fdf88bb523a37123d715877a38fefe312b70e15a': '0x0000000000000000000000000000000000000000000000000000000000000064'
   is: '0x'
@@ -190,7 +193,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Proxy with no way to change its slot-0 target; the buy call has only the constant key's signatures as a guard and is open in state 0; the caller loses the buy; holders burn tokens for their ETH"
+  claims: "37785a537e8b1a7493c8caa662a4f8653b999ac47d547d5255381c0ac676ddd5"
 related:
 - contract-a15e8344-fixed-signer
 ---
@@ -201,8 +210,8 @@ This proxy runs a party buying an NFT. Buy call 0x49fb1f1a needs a caller's ECDS
 
 ## Evidence
 
-- [The proxy](https://etherscan.io/address/0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25#code) delegates to 0x36ff0c3c, whose bytecode embeds signer 0xccab4577 and whose 0x49fb1f1a call rejects other signatures.
-- [The contract](https://etherscan.io/address/0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25#code) holds 0.1 ETH with 1,000 tokens issued and state 0; 0x42966c68 lets a holder burn tokens for their ETH share.
+- [The proxy](https://etherscan.io/address/0x180df1758d728741e55e2e669357a852681796db#code) delegates to 0x36ff0c3c, whose bytecode embeds signer 0xccab4577 and whose 0x49fb1f1a call rejects other signatures.
+- [The contract](https://etherscan.io/address/0x180df1758d728741e55e2e669357a852681796db#code) holds 0.1 ETH with 1,000 tokens issued and state 0; 0x42966c68 lets a holder burn tokens for their ETH share.
 
 ## Reviewer notes
 
@@ -214,12 +223,14 @@ Same 172-byte proxy as the card contract-a15e8344-fixed-signer: it reads its imp
 
 - eth_getCode at block 26,690,000: 172 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- upgradeable: no. The proxy reads its implementation from slot 0 and has no SSTORE and no upgrade function.
+- Read in the implementation's bytecode (0x0c7c to 0x0ebd): the buy call tests two signatures of the fixed key, calls the target and then writes the state. It reads no state, deadline or cap first, so the path is open while the party is in state 0.
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0x2ebb6c0fbd767ff639edc2eac4d0e9aa13882d25: not verified
+- Sourcify and Routescan for 0x180df1758d728741e55e2e669357a852681796db: not verified
 - value at block 26,690,000: 0.10 ETH + 0 priced tokens = $152
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-a15e8344-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): upgradeable filled, the buy call's guards read.

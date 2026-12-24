@@ -2,7 +2,7 @@
 id: securitizebridge-f1213b7f-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge stops issuing VBILL if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
 category: migration-notice
@@ -173,12 +173,36 @@ checks:
   for:
   - what
   - justification
+- id: upgrade-owner
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
+  is: '0x'
+  says: upgradeToAndCall passes when the bridge's owner sends it
+  for:
+  - upgradeable
+  - evidence-2
+  - action
+- id: upgrade-other
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x118cdaa7'
+  says: upgradeToAndCall reverts with OwnableUnauthorizedAccount for anyone else
+  for:
+  - upgradeable
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bridge issues tokens only on 13 of 19 guardians' ECDSA signatures, which relayers send; seven guardians with code stop it; only the owner's upgrade, run here, replaces the verifier"
+  claims: "fb275709d8c8719812e4f7578d7c64347a98a05757cdbd0d990da1c0fddc6073"
 related:
 - securitizebridge-e9d419d6-rotate-signer-before-migrating
 ---
@@ -211,8 +235,5 @@ Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
-
-### Questions
-
-- Is the implementation 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
 - 2026-12-24: a copy of the code of securitizebridge-e9d419d6-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): the upgrade run from the owner and from another account, which answers the open question.

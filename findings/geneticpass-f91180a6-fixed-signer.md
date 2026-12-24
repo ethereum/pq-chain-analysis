@@ -2,7 +2,7 @@
 id: geneticpass-f91180a6-fixed-signer
 format: 2
 title: 'GeneticPass: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: If the key takes real code, minters lose the mint and can't make it vouch; nothing replaces it.
 category: migration-notice
@@ -102,19 +102,39 @@ checks:
   says: this copy's signer has sent 0 transactions
   for:
   - notes
+- id: public-minted
+  call: '0xf91180a67a2c607523b5e32f98732d8cddd6538a'
+  fn: publicMinted()(uint256)
+  is: 1579
+  says: 1,579 tokens have been minted by signature
+  for:
+  - what
+- id: public-max
+  call: '0xf91180a67a2c607523b5e32f98732d8cddd6538a'
+  fn: publicMax()(uint256)
+  is: 2000
+  says: the cap of signed mints is 2,000
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constructor-set signer, no setter, no upgrade; the minter sends the signed mint; 1,579 of 2,000 signed mints are used and the next id is free, so the path is live"
+  claims: "4a99c4516dde84fcae13cf2dc85e71e163f6527a1e6741198b4e774e4e6bdb21"
 related:
 - geneticpass-1bc2f28f-fixed-signer
 ---
 
 ## What happens
 
-GeneticPass checks an ECDSA signature in validateSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused. Minters can't make the key vouch; an EIP-7702 delegation still works. The verified source has no function that replaces the signer.
+GeneticPass mints only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused. Minters can't make the key vouch; an EIP-7702 delegation still works. No function replaces the signer. 1,579 of 2,000 signed mints are used.
 
 ## Evidence
 
@@ -141,3 +161,4 @@ Same verified GeneticPass code as the card geneticpass-1bc2f28f-fixed-signer. va
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of geneticpass-1bc2f28f-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): mint counts added.

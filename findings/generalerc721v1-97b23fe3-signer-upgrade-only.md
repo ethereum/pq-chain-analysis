@@ -2,7 +2,7 @@
 id: generalerc721v1-97b23fe3-signer-upgrade-only
 format: 2
 title: Signed mints stop if the Caliverse hot wallet's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the hot wallet takes real code; minters cannot make it vouch, and a new key needs an upgrade.
 category: migration-notice
@@ -290,7 +290,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Minters send both mints; the hot wallet is stored once and only the proxy admin's upgrade changes it; the sale window has ended and the owner's one call sets a new one: dormant, as the card says"
+  claims: "52b57d0fe22b711eee8fc926665acce069c629cafedb0819ad8e934da3dd2603"
 related:
 - generalerc721v1-212b33db-signer-upgrade-only
 ---
@@ -324,3 +330,4 @@ Same code as the card generalerc721v1-212b33db-signer-upgrade-only; its reading 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of generalerc721v1-212b33db-signer-upgrade-only, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142).

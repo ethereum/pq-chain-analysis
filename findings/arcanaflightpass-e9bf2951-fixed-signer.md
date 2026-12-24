@@ -2,7 +2,7 @@
 id: arcanaflightpass-e9bf2951-fixed-signer
 format: 2
 title: Allowlist minters lose their mint if the fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the fixed allowlist signer takes real code; minters submit its vouchers and cannot make it
   vouch.
@@ -288,7 +288,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constructor-set signer, no setter, no upgrade; the minter sends the voucher; the mint is closed at the block and the owner reopens it with one call, so it is dormant, as the card says"
+  claims: "767f32072ea3b520d21b18e34526f474df69b3297ad562e14e0dcb827d5f413d"
 related:
 - arcanaflightpass-a6842061-fixed-signer
 ---
@@ -322,3 +328,4 @@ Same code as the card arcanaflightpass-a6842061-fixed-signer; its reading of the
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of arcanaflightpass-a6842061-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142).
