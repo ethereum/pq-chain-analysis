@@ -558,30 +558,43 @@ def locked_requires_clone_coverage():
 
 
 def locked_leaves_configured_code():
-    """A locked implementation that its deployment configures (a constructor parameter, an immutable) is left to a reader:
-    it can work at its own address with its initializers disabled. UUPSUpgradeable's own `__self` does not count."""
+    """A locked implementation that its deployment can set up (a constructor that takes a parameter, calls a parent with
+    arguments or does more than disable initializers; an immutable; a state variable's value) is left to a reader: it can
+    work at its own address with its initializers disabled. UUPSUpgradeable's own `__self`, constants, and what comments
+    and strings hold do not count; a parent in another file of the source does, even under an aliased import."""
     from unittest.mock import patch
     from . import recipes as RC
     key = row("selftest-locked-configured")
     d, folder = ROWS[key], S.out_dir(key)
-    source = folder / "source" / ADDRESS / "Scratch.sol"
-    source.parent.mkdir(parents=True)
+    root = folder / "source" / ADDRESS
+    root.mkdir(parents=True)
     rpc = lambda method, args: hex(2**64 - 1) if method == "eth_getStorageAt" else "0x0" if method == "eth_getBalance" else "0x00"
     searched = dict(proxies_here=0, run_by_proxy=0, run_by_delegate=0, run_by_7702=0)
+    cases = (("", "", True), ("    address private immutable __self = address(this);\n", "", True),
+             ("    address public immutable keeper;\n", "", False),
+             ("    constructor(\n        address keeper_\n    ) { _disableInitializers(); }\n", "", False),
+             ("    constructor() { _disableInitializers(); }\n", "", True),
+             ("    constructor(/* none */) {}\n", "", True),
+             ("    constructor() initializer {}\n", "", True),
+             ("    constructor() { threshold = 7; }\n    uint256 threshold;\n", "", False),
+             ("    constructor() ERC20(\"A\", \"B\") { _disableInitializers(); }\n", "", False),
+             ("    uint256 threshold = 7;\n", "", False),
+             ("    uint256 constant LIMIT = 7;\n    function f() external { uint256 x = 1; x; }\n", "", True),
+             ('    string constant A = "/*"; address immutable keeper = address(1); string constant B = "*/";\n', "", False),
+             ('    string constant S = "immutable constructor(address owner)";\n', "", True),
+             ("    address immutable __self = address(this); address immutable keeper = address(1);\n", "", False),
+             ("    /// @notice constructor (for proxy)\n    // address public immutable old;\n"
+              "    /*\n     *     constructor(string memory name) {\n     */\n", "", True),
+             ("", "contract Base { address immutable keeper = address(1); }\n", False))
     with patch.object(RC.nf, "rpc", side_effect=rpc), patch.object(RC, "run_by", return_value=searched), \
          patch.object(RC, "runners", return_value=[]), patch.object(R, "rows", return_value={}):
-        for extra, removed in (("", True), ("    address private immutable __self = address(this);\n", True),
-                               ("    address public immutable keeper;\n", False),
-                               ("    constructor(\n        address keeper_\n    ) { _disableInitializers(); }\n", False),
-                               ("    constructor() { _disableInitializers(); }\n", True),
-                               ("    constructor(/* none */) {}\n", True),
-                               ("    /// @notice constructor (for proxy)\n    // address public immutable old;\n"
-                                "    /*\n     *     constructor(string memory name) {\n     */\n", True)):
-            source.write_text("contract Scratch {\n"
-                              f"    bytes32 constant INITIALIZABLE_STORAGE = {RC.V5_SLOT};\n"
-                              + extra + "    function initialize() external {}\n}\n")
+        for extra, base, removed in cases:
+            (root / "Base.sol").write_text(base)
+            (root / "Scratch.sol").write_text(('import {Base as B} from "./Base.sol";\ncontract Scratch is B {\n' if base else "contract Scratch {\n")
+                                              + f"    bytes32 constant INITIALIZABLE_STORAGE = {RC.V5_SLOT};\n"
+                                              + extra + "    function initialize() external {}\n}\n")
             card, why = RC.locked(key, d, folder)
-            assert bool(card) == removed, f"{extra.strip() or 'no constructor'}: {why}"
+            assert bool(card) == removed, f"{(extra or base).strip() or 'no constructor'}: {why}"
 
 
 def sources_keep_their_names():
