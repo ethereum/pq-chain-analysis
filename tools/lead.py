@@ -52,6 +52,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
+import copies  # noqa: E402
 import fixed  # noqa: E402
 import gate  # noqa: E402
 from review import rows as R  # noqa: E402
@@ -547,6 +548,21 @@ def lane_flags(name: str, outcomes: collections.Counter, open_rows: int) -> list
     return due
 
 
+def not_asked_families(root: Path = ROOT) -> list[str]:
+    """Families whose only no-card.tsv coverage is a `*` "not yet asked" line (tools/copies.py has never asked their
+    other addresses), sorted. A family with any address's own line, or whose `*` line stands for PQ-20 instead, is not
+    due: it has been asked, or needs no asking."""
+    star, other = set(), set()
+    for path in sorted(root.glob("studies/*/results/copies/no-card.tsv")) + sorted(root.glob("results/copies/no-card.tsv")):
+        for row in filter(None, path.read_text(encoding="utf-8").split("\n")[1:]):
+            family, address, why = (row.split("\t") + ["", "", ""])[:3]
+            if address == "*" and why == copies.NOT_ASKED:
+                star.add(family)
+            elif address != "*":
+                other.add(family)
+    return sorted(star - other)
+
+
 def lane_states() -> tuple[dict[str, collections.Counter], dict[str, list[str]], dict]:
     """(each lane's rows by state, each lane's row keys, the state lines), from the queue's files in this checkout; the
     None lane is the pool."""
@@ -942,6 +958,11 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Focus", "", *lines]
     due += flags
 
+    not_asked = not_asked_families()
+    if not_asked:
+        due.append(f"{len(not_asked)} famil{'y' if len(not_asked) == 1 else 'ies'} covered only by a `*` \"not yet asked\" line: "
+                   f"ask them with `tools/copies.py` or say why not ({', '.join(not_asked[:5])})")
+
     out += ["", "## main", ""]
     for wf in ("check.yml", "pages.yml"):
         runs = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/workflows/{wf}/runs", "-f", "branch=main", "-f", "per_page=1"))["workflow_runs"]
@@ -1068,6 +1089,17 @@ def selftest() -> int:
     assert any("keep the study's claim" in d for d in lane_flags("reader-10", C(kept=18, trusted=2, removed=5), 75))
     assert any("questions" in d for d in lane_flags("reader-10", C(question=10, kept=5, removed=10), 75))
     assert any("no open row left" in d for d in lane_flags("reader-10", C(kept=5, removed=95), 0))
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        (r / "results" / "copies").mkdir(parents=True)
+        (r / "results" / "copies" / "no-card.tsv").write_text(
+            "family\taddress\twhy\n"
+            f"only-star\t*\t{copies.NOT_ASKED}\n"
+            f"asked\t*\t{copies.NOT_ASKED}\n"
+            f"asked\t0x{'1' * 40}\ta real reason that is twenty characters or more\n"
+            f"pq20-stands\t*\t{copies.PQ20_STANDS}\n")
+        assert not_asked_families(r) == ["only-star"], \
+            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one"
     cards = {"a": [f"findings/a{i}.md" for i in range(50)], "b": ["findings/b0.md"], "c": []}
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
