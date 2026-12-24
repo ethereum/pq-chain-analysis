@@ -4,7 +4,7 @@ format: 2
 title: A wallet validator stops accepting an ECDSA owner once its account takes code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when an owner's account takes real code; the wallet can add a new owner first.
+justification: 'Breaks only if the stored owner''s account takes real code; it can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -45,8 +45,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The source recovers ECDSA owners with no ERC-1271 branch, in validation; the wallets run calls only for the entry point. Four wallets use it, two with no guardians set, so the owner must act before migrating."
   claims: "0e4b7fc8938503bbe117ccd7518bef955a4795c9dfe43b9fb1094909cbe7d1f3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner signs for its own account, which trusts EntryPoint v0.7; it can send handleOps itself, so its wallet vouches first: covered."
+  claims: "9a600402b6f3486a3fa5a75b32fe55d217fc5f6564d98705fda7d3ebb2dd7af1"
 related: []
-unfixed: no-vouch
 checks:
 - id: recover
   source: '0x162485941ba1faf21013656dab1e60e9d7226dc0'
@@ -161,11 +171,28 @@ checks:
   says: that wallet's only validator is this one
   for:
   - notes
+- id: "entrypoint"
+  call: "0x43333dcb00a571e4f19de4275a278d2739ff5624"
+  fn: "entryPoint()(address)"
+  is: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  says: "the account trusts EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
 ---
 
 ## What happens
 
-Wallets use this validator to check their owners' signatures on user operations. For an ECDSA owner it recovers the signature with plain ECDSA and asks the wallet whether that address is an owner. Once the owner's account takes real code, the wallet stops validating that owner's operations.
+Elytro wallets use this validator to check their owners' signatures on user operations. It recovers an ECDSA owner's signature and asks the wallet whether that address is an owner. An owner whose account takes real code can send its operation itself through EntryPoint v0.7 and vouch first.
 
 ## Evidence
 
@@ -177,7 +204,7 @@ Wallets use this validator to check their owners' signatures on user operations.
 
 ### Mechanism
 
-The validator is stateless. validateUserOp (lines 31–53) decodes a signature type: types 0 and 1 are ECDSA, recovered with OpenZeppelin `ECDSA.tryRecover` (line 138); types 2 and 3 are WebAuthn passkeys. It then calls `isOwner(recovered)` on the calling wallet (line 128). validateSignature, used for the wallet's ERC-1271 answer, does the same. The wallets are Elytro accounts (implementation 0x186b91ae…7c84, verified): execute and executeBatch accept only the entry point, and owners are added or reset only by the wallet itself or by a module. The ECDSA recovery runs inside validation, where the owner's code cannot have run first, so no vouch helps (`unfixed: no-vouch`). Passkey owners are not affected.
+The validator is stateless. validateUserOp (lines 31–53) decodes a signature type: types 0 and 1 are ECDSA, recovered with OpenZeppelin `ECDSA.tryRecover` (line 138); types 2 and 3 are WebAuthn passkeys. It then calls `isOwner(recovered)` on the calling wallet (line 128). validateSignature, used for the wallet's ERC-1271 answer, does the same. The wallets are Elytro accounts (implementation 0x186b91ae…7c84, verified): execute and executeBatch accept only the entry point, and owners are added or reset only by the wallet itself or by a module. The owner can send handleOps itself on EntryPoint v0.7, so its own wallet runs first and vouches for its signature. Passkey owners are not affected.
 
 ### Checks
 
@@ -200,3 +227,4 @@ The validator is stateless. validateUserOp (lines 31–53) decodes a signature t
 - 2026-12-23: set aside earlier as a wallet whose owner sends its own transaction; re-read: the owner's signature
   is checked only inside user-operation validation of wallets that the owner cannot call directly.
 - 2026-12-23: #4797: confirmed by another agent; the question on wallets and guardians is answered.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches.

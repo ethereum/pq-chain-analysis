@@ -4,7 +4,7 @@ format: 2
 title: Session-key modules verify against keys whose accounts must stay plain
 status: confirmed
 severity: INFORMATIONAL
-justification: Five live sessions verify against keys fixed at install; a new key needs a new module, which the account installs.
+justification: 'Breaks only for a session key with real code; its holder can bundle the operation, or the account adds a new session.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: Before a session key's account migrates, have the account install a new session module with another key and end the old session.
 evidence_level: bytecode
 checks:
@@ -137,6 +136,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: "entrypoint"
+  logs: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  topic: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+  topics: [null, "0x0000000000000000000000004b809e888fe30e1d165b0706c3bb29ec81395d3b"]
+  from: 26470271
+  to: 26470271
+  min: 1
+  says: "EntryPoint v0.7 ran an operation of that account"
+  for:
+  - what
+  - justification
+- id: "wallet"
+  logs: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  topic: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+  topics: [null, "0x0000000000000000000000004b809e888fe30e1d165b0706c3bb29ec81395d3b"]
+  from: 26470112
+  to: 26470112
+  min: 1
+  says: "the wallet's operation that installed the first session also ran on EntryPoint v0.7"
+  for:
+  - notes
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -155,12 +184,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the module's validation recovers the live session key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "3d509708fd56ac3eb8dd129807ef305423e6bd8063e4cc333e2f55389b6d1fae"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the session key's holder signs the wallet's operation and can send EntryPoint v0.7 handleOps itself, so its wallet vouches first; the wallet can also install another session."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The session key's holder can send the wallet's operation itself on EntryPoint v0.7 and vouch first, and the wallet can install another session: covered."
+  claims: "6d94b1ed4c5b5c984694814684d41dd83b0f576e4b37352880263e03f3581f01"
 related: []
 ---
 
 ## What happens
 
-Five session-key module instances (EIP-1167 clones of an ERC-4337/ERC-7579 session module) each hold one live session: a subject key and a validity window, against which operations and signature checks recover. The session keys are plain keys; no vouch can be set in the bundler's validation.
+Five clones of one session module each hold one live session: a subject key and a validity window. A key whose account takes real code stops counting, but its holder can send the wallet's operation itself, so its wallet vouches first, and the account can install a new session.
 
 ## Evidence
 
@@ -171,7 +211,7 @@ Five session-key module instances (EIP-1167 clones of an ERC-4337/ERC-7579 sessi
 
 ### Mechanism
 
-Each of the five 45-byte EIP-1167 clones delegatecalls the 4,633-byte session module 0x3c35c20c. Its onInstall, run once by the installing account, calls initialize: it stores the caller as the session's manager (slot 2), the subject key and the window (validFrom, validUntil). initialize can run only once, so the subject key never changes on a clone. Later calls from the manager only move the window: onInstall again or 0x541b799d set both bounds, and onUninstall or 0xed412690 set validUntil, which ends the session. validateUserOp and isValidSignatureWithSender recover a signature and require the subject within the window, so the session signs the manager account's user operations and its ERC-1271 checks. Under EIP-8151 a subject whose account takes real code stops recovering; the account then has to install a new clone with another key.
+Each of the five 45-byte EIP-1167 clones delegatecalls the 4,633-byte session module 0x3c35c20c. Its onInstall, run once by the installing account, calls initialize: it stores the caller as the session's manager (slot 2), the subject key and the window (validFrom, validUntil). initialize can run only once, so the subject key never changes on a clone. Later calls from the manager only move the window: onInstall again or 0x541b799d set both bounds, and onUninstall or 0xed412690 set validUntil, which ends the session. validateUserOp and isValidSignatureWithSender recover a signature and require the subject within the window, so the session signs the manager account's user operations and its ERC-1271 checks. Under EIP-8151 a subject whose account takes real code stops recovering unless its wallet vouched first. The installing accounts are themselves modules of wallets: the wallet 0x4b809e88 ran two operations with the first session (blocks 26,470,112 and 26,470,271), on EntryPoint v0.7, which takes handleOps from a caller with code. So the subject can send such an operation itself and vouch, or the account installs a new clone with another key.
 
 ### Checks
 
@@ -186,3 +226,4 @@ Each of the five 45-byte EIP-1167 clones delegatecalls the 4,633-byte session mo
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the installing account of each clone read and the re-key path corrected (the subject is set once, at install); question closed.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the session key's holder signs the wallet's operation and can send EntryPoint v0.7 handleOps itself, so its wallet vouches first; the wallet can also install another session.

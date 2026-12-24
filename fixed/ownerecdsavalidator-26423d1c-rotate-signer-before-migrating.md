@@ -4,8 +4,7 @@ format: 2
 title: An acceptance-harness validator's owner stops validating once it takes code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when the stored owner's account takes real code; the account can install a
-  new owner first.
+justification: 'Breaks only if the stored owner''s account takes real code; it can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -45,8 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
   claims: "97f9e3e55f23552d84c9b286792659de8ff1fcda5d8bc8e9456b9276449de36f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner signs for its own account, which trusts EntryPoint v0.7; it can send handleOps itself, so its wallet vouches first: covered."
+  claims: "f753acdce24dc146c9fa554d409b4502a5e8413f63ee862f15c5ebaa4af063d3"
 related: []
-unfixed: no-vouch
 checks:
 - id: installed
   call: "0x709ff2b61975efdc7e9da1d81634088c02606fba"
@@ -87,10 +96,33 @@ checks:
   for:
   - what
   - notes
+- id: "entrypoint"
+  call: "0x709ff2b61975efdc7e9da1d81634088c02606fba"
+  fn: "entryPoint()(address)"
+  is: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  says: "the account trusts EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 ---
 ## What happens
 
-Accounts install this minimal validator to prove that one funded key controls them: a single stored owner signs every user operation. Validation recovers the signature with plain ECDSA and accepts only the stored owner. Once that owner's account takes real code, the account stops validating.
+Accounts install this minimal validator to prove that one funded key controls them. Validation accepts only that owner's ECDSA signature. An owner whose account takes real code can send its operation itself through EntryPoint v0.7, so its wallet runs first and vouches.
 
 ## Evidence
 
@@ -104,7 +136,7 @@ validateUserOp (line 54) reads `_owners[msg.sender]` and compares Solady `ECDSA.
 (the precompile, no ERC-1271 branch) with it (lines 59–62). The module's ERC-1271 answer
 (`isValidSignatureWithSender`, lines 65–75) makes the same plain comparison, so a migrated owner loses message
 signatures too. The comment says the module exists for an on-chain acceptance harness; one account installed it.
-The check runs where the owner's code cannot have run first, so no vouch helps (`unfixed: no-vouch`). The account
+The owner can send handleOps itself on EntryPoint v0.7, so its own wallet runs first and vouches for its signature. The account
 replaces the owner by uninstalling and installing the module again (its own calls).
 
 ### Checks
@@ -123,3 +155,4 @@ replaces the owner by uninstalling and installing the module again (its own call
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 1 account by the block,
   XATU logs).
 - 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x709ff2b61975efdc7e9da1d81634088c02606fba (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches.

@@ -1,22 +1,22 @@
 ---
-id: nexus-5b18b587-rotate-signer-before-migrating
+id: nexus-3494642d-rotate-signer-before-migrating
 format: 2
 title: Nexus account's ECDSA owner must rotate before taking real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code without first rotating to another key.
+justification: 'Breaks only if the owner''s account takes real code; the owner can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study: null
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: '0x5b18b587874045ecc326f4e31b3ec5a7f635e1de'
+  address: '0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f'
   name: Nexus
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x5b18b587874045ecc326f4e31b3ec5a7f635e1de#code
+  code_url: https://etherscan.io/address/0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f#code
   proxy_of: '0x00000000383e8cbe298514674ea60ee1d1de50ac'
   copies: 1
   family: null
@@ -30,7 +30,6 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
-unfixed: no-vouch
 action: Before the owner key takes real code, rotate the owner with transferOwnership or install another validator.
 evidence_level: source
 checks:
@@ -38,20 +37,20 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x5b18b587874045ecc326f4e31b3ec5a7f635e1de'
+  - '0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f'
   is: '0'
   says: the account holds 0 ETH
   for:
   - evidence-3
 - id: accountid
-  call: '0x5b18b587874045ecc326f4e31b3ec5a7f635e1de'
+  call: '0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f'
   fn: accountId()(string)
   is: biconomy.nexus.1.2.0
   says: the account runs Nexus 1.2.0
   for:
   - what
 - id: validators
-  call: '0x5b18b587874045ecc326f4e31b3ec5a7f635e1de'
+  call: '0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f'
   fn: getValidatorsPaginated(address,uint256)(address[],address)
   args:
   - '0x0000000000000000000000000000000000000001'
@@ -74,21 +73,21 @@ checks:
   call: '0x0000000031ef4155c978d48a8a7d4edba03b04fe'
   fn: getOwner(address)(address)
   args:
-  - '0x5b18b587874045ecc326f4e31b3ec5a7f635e1de'
-  is: '0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0'
+  - '0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f'
+  is: '0xee7ca0df8f5cd908487d9ca5b9bb860cbf60bc8e'
   says: K1MeeValidator stores this account's owner
   for:
   - what
   - evidence-1
   - justification
 - id: owner-code
-  code: '0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0'
+  code: '0xee7ca0df8f5cd908487d9ca5b9bb860cbf60bc8e'
   is: empty
   says: the owner has no code
   for:
   - what
 - id: owner-nonce
-  nonce: '0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0'
+  nonce: '0xee7ca0df8f5cd908487d9ca5b9bb860cbf60bc8e'
   is: 0
   says: the owner has sent 0 transactions
   for:
@@ -148,7 +147,7 @@ checks:
   for:
   - action
 - id: executors
-  call: '0x5b18b587874045ecc326f4e31b3ec5a7f635e1de'
+  call: '0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f'
   fn: getExecutorsPaginated(address,uint256)(address[],address)
   args:
   - '0x0000000000000000000000000000000000000001'
@@ -168,7 +167,7 @@ checks:
   - notes
 - id: pull-owner
   call: '0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb'
-  data: '0xdc772e940000000000000000000000005b18b587874045ecc326f4e31b3ec5a7f635e1de000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000b6fcf1020833243c8a51721bda1f2429654a21b10000000000000000000000000000000000000000000000000000000000000000'
+  data: '0xdc772e940000000000000000000000003494642d35ccac3c39f4687e1e8a739fe7c1c40f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000b6fcf1020833243c8a51721bda1f2429654a21b10000000000000000000000000000000000000000000000000000000000000000'
   says: the executor's pull runs for its owner
   for:
   - notes
@@ -176,15 +175,15 @@ checks:
   is: 0x
 - id: pull-acct
   call: '0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb'
-  data: '0xdc772e940000000000000000000000005b18b587874045ecc326f4e31b3ec5a7f635e1de000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000b6fcf1020833243c8a51721bda1f2429654a21b10000000000000000000000000000000000000000000000000000000000000000'
+  data: '0xdc772e940000000000000000000000003494642d35ccac3c39f4687e1e8a739fe7c1c40f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000b6fcf1020833243c8a51721bda1f2429654a21b10000000000000000000000000000000000000000000000000000000000000000'
   says: and refuses the account's owner
   for:
   - notes
-  from: '0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0'
+  from: '0xee7ca0df8f5cd908487d9ca5b9bb860cbf60bc8e'
   reverts_with: '0x30cd7471'
 - id: pull-other-receiver
   call: '0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb'
-  data: '0xdc772e940000000000000000000000005b18b587874045ecc326f4e31b3ec5a7f635e1de000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000beef'
+  data: '0xdc772e940000000000000000000000003494642d35ccac3c39f4687e1e8a739fe7c1c40f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000beef'
   from: '0xb6fcf1020833243c8a51721bda1f2429654a21b1'
   reverts: true
   says: the pull runs for the executor's owner but pays only that owner, not a receiver the caller names
@@ -202,6 +201,23 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: "entrypoint"
+  call: "0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f"
+  fn: "entryPoint()(address)"
+  is: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  says: "the account trusts EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -218,31 +234,42 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified K1MeeValidator source and node calls settle it: the stored owner's ECDSA signature is the only route, the owner has no code, and the account can rotate it."
-  claims: "8f7228053aca77df4422f344eb55569463d0c114e229242e0bccfa65152dcab7"
+  claims: "f7bc14079e893d1e2f48f65d4350c69a111881d57ac7190945a261198b4a70a7"
 - who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the default K1MeeValidator recovers the stored owner in validateUserOp; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
-  claims: "01291687e338c9491b720cab499647f2ef640f9001b7a2b56f0e78fe3bc894f6"
+  claims: "41f392e851d8be7dff71617ed0c543636d867b066ad1bd5e960fa5e4ec3be7f3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner is the only signer and can send handleOps itself on EntryPoint v0.7, which takes a caller with code, so its wallet vouches first: covered."
+  claims: "f9328e7e84ee42d1ed8345a985997c07d19559ce66d4cc42cd3fc3267e6ee349"
 related: []
 ---
 
 ## What happens
 
-This Nexus account runs user operations through its default validator, K1MeeValidator, which accepts only an ECDSA signature from the stored owner. If the owner's account takes real code, its signatures stop counting until the owner is rotated: the recovery runs before any code of the owner.
+This Nexus account runs user operations through its default validator, K1MeeValidator, which accepts only an ECDSA signature from the stored owner. An owner whose account takes real code can send its operation itself through EntryPoint v0.7, so its wallet runs first and vouches.
 
 ## Evidence
 
 - [K1MeeValidator](https://etherscan.io/address/0x0000000031ef4155c978d48a8a7d4edba03b04fe#code) recovers the signature by ECDSA and accepts it only from the account's stored owner.
 - [transferOwnership](https://etherscan.io/address/0x0000000031ef4155c978d48a8a7d4edba03b04fe#code) lets the account set a new owner, but only one without code.
-- The [account](https://etherscan.io/address/0x5b18b587874045ecc326f4e31b3ec5a7f635e1de) holds 0 ETH.
+- The [account](https://etherscan.io/address/0x3494642d35ccac3c39f4687e1e8a739fe7c1c40f) holds 0 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. With no validator installed, validateUserOp uses the immutable default K1MeeValidator 0x0000000031ef4155c978d48a8a7d4edba03b04fe (ModuleManager.sol 645). It reads the stored owner 0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0 (K1MeeValidator.sol 174) and accepts a signature whose ECDSA recovery equals it (EcdsaLib.sol 19); there is no ERC-1271 route. Under EIP-8151 an owner with real code recovers nothing. The account can rotate the owner (K1MeeValidator.sol 116-118, an owner without code only) or install another validator through a signed operation (Nexus.sol 231). One executor, 0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb (unverified), is installed; its pull function answers only its own owner 0xb6fcf1020833243c8a51721bda1f2429654a21b1, not the account's owner, and pays only that owner: a probe naming another receiver reverts. The pull's payload routes a call through the account with an ERC-20 transfer inside.
+An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. With no validator installed, validateUserOp uses the immutable default K1MeeValidator 0x0000000031ef4155c978d48a8a7d4edba03b04fe (ModuleManager.sol 645). It reads the stored owner 0xee7ca0df8f5cd908487d9ca5b9bb860cbf60bc8e (K1MeeValidator.sol 174) and accepts a signature whose ECDSA recovery equals it (EcdsaLib.sol 19); there is no ERC-1271 route. Under EIP-8151 an owner with real code recovers nothing unless its wallet vouched first; it can send handleOps itself on EntryPoint v0.7, so it does. The account can rotate the owner (K1MeeValidator.sol 116-118, an owner without code only) or install another validator through a signed operation (Nexus.sol 231). One executor, 0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb (unverified), is installed; its pull function answers only its own owner 0xb6fcf1020833243c8a51721bda1f2429654a21b1, not the account's owner, and pays only that owner: a probe naming another receiver reverts. The pull's payload routes a call through the account with an ERC-20 transfer inside.
 
 ### Checks
 
@@ -252,6 +279,7 @@ An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. Wit
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judged from the verified source and on-chain calls (task #557, row 61 of the post-snapshot proxy rows of #524).
+- 2026-12-09: judged from the verified source and on-chain calls (task #557, row 60 of the post-snapshot proxy rows of #524).
 - 2026-12-10: answered the executor question from its bytecode and probes; confirmed by parithosh:01a25b36-9d47 (Zhipu (GLM)).
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches.

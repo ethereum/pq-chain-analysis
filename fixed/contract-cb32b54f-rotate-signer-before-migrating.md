@@ -4,7 +4,7 @@ format: 2
 title: A two-step owner validator stops validating once its owner's account takes code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when the stored owner's account takes real code; the owner can hand over first.
+justification: 'Breaks only if the stored owner''s account takes real code; it can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -44,8 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
   claims: "33f560ce53ced779a194d73ab80b35f4e5ce2864b13f01698c1104382d4bea17"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.8 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner signs for its own account, which trusts EntryPoint v0.8; it can send handleOps itself, so its wallet vouches first: covered."
+  claims: "46d5b953c4ab335bf947f65115c535da9e48f400dabe89b1a03a422aa1bdf055"
 related: []
-unfixed: no-vouch
 checks:
 - id: installed
   call: "0x5c295c94f9e9c879536cd1fd9aa9f681eee58490"
@@ -90,10 +100,33 @@ checks:
   says: the stored owner per account is readable
   for:
   - notes
+- id: "entrypoint"
+  call: "0x5c295c94f9e9c879536cd1fd9aa9f681eee58490"
+  fn: "entryPoint()(address)"
+  is: "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+  says: "the account trusts EntryPoint v0.8"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.8 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 ---
 ## What happens
 
-Accounts install this minimal validator so one stored owner key signs their user operations; the owner changes only by a two-step handover. Validation recovers the signature with plain ECDSA and accepts only the stored owner. Once that owner's account takes real code, the account stops validating.
+Accounts install this validator so one stored owner key signs their operations; a two-step handover changes it. Validation accepts only that owner's ECDSA signature. An owner whose account takes real code can send its operation itself through EntryPoint v0.8, so its wallet runs first and vouches.
 
 ## Evidence
 
@@ -107,8 +140,7 @@ validateUserOp (selector 0x97003203) requires `msg.sender == userOp.sender`, rea
 the calling account, then recovers `ecrecover(userOpHash, v, r, s)` (the single staticcall in the runtime code) and
 accepts only the stored owner; the same comparison serves the module's ERC-1271 answer (selector 0xf551e2ee returns
 the magic value only for the stored owner). The owner changes by proposeOwner (from the account) and acceptOwner
-(from the proposed owner), so the handover needs both sides before the old owner migrates. The check runs where the
-owner's code cannot have run first, so no vouch helps (`unfixed: no-vouch`). A second address runs the same
+(from the proposed owner), so the handover needs both sides before the old owner migrates. The owner can send handleOps itself on EntryPoint v0.8, so its own wallet runs first and vouches for its signature. A second address runs the same
 runtime bytes and is carded separately (contract-e7f8264a).
 
 ### Checks
@@ -128,3 +160,4 @@ runtime bytes and is carded separately (contract-e7f8264a).
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 18 accounts by the block,
   XATU logs).
 - 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x5c295c94f9e9c879536cd1fd9aa9f681eee58490 (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.8 handleOps itself, so its own wallet runs first and vouches.

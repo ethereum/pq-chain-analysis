@@ -4,8 +4,7 @@ format: 2
 title: A Kernel-style owner key stops validating once its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when the stored owner's account takes real code; the account can install a
-  new owner first.
+justification: 'Breaks only if the stored owner''s account takes real code; it can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: Install this validator again with a new owner key before the old owner's account takes real code.
 evidence_level: source
 checks:
@@ -85,6 +83,35 @@ checks:
   for:
   - what
   - notes
+- id: "account-code"
+  storage: "0xca01e3e249150d5b44f9b61d86073cc2de8732fa"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000a3b9a42afded3431193bd73012d44a26ca04a0a1"
+  says: "that account runs the code at 0xa3b9a42a"
+  for:
+  - notes
+- id: "entrypoint"
+  bytecode: "0xa3b9a42afded3431193bd73012d44a26ca04a0a1"
+  has: "71727de22e5e9d8baf0edac6f37da032"
+  says: "the account's code names EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - who: skylenet:T-01a29136-bee6-748f-af52-d3fa5856667e
   date: 2026-12-20
@@ -97,11 +124,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
   claims: "ad4b9f56f9a2f97e7bbbc8ce0947a96bf96316850212af3bf3a6b65c7c90a066"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner signs for its own account, which trusts EntryPoint v0.7; it can send handleOps itself, so its wallet vouches first: covered."
+  claims: "3caf89814db6cfc85b99db672a6fc1d66b17aa984c2e8ecc73b82cd25047ada9"
 related: []
 ---
 ## What happens
 
-Kernel-style accounts install this validator so one stored owner key signs their user operations. Validation recovers the operation's signature with plain ECDSA and accepts only the owner stored for the calling account. Once that owner's account holds real code, the account stops validating.
+Kernel-style accounts install this validator so one stored owner key signs their operations. Validation accepts only that owner's ECDSA signature. An owner whose account takes real code can send its operation itself through EntryPoint v0.7, so its wallet runs first and vouches.
 
 ## Evidence
 
@@ -115,8 +153,7 @@ The account calls the module's validateUserOp (ERC-7579), which reads the owner 
 account), tries the raw userOpHash and its eth-signed form with Solady `ECDSA.recover`, and accepts only the stored
 owner. Solady's `recover` uses the precompile and never asks the key's contract, so an owner whose account takes
 real code stops validating (lines 55–65). The same comparison covers the module's ERC-1271 answer
-(`isValidSignatureWithSender`, lines 74–84). The check runs where the owner's code cannot have run first, so no
-vouch helps (`unfixed: no-vouch`). The account can set a new owner only by uninstalling and installing the module
+(`isValidSignatureWithSender`, lines 74–84). The owner can send handleOps itself on EntryPoint v0.7, so its own wallet runs first and vouches for its signature. The account can set a new owner only by uninstalling and installing the module
 again (its own call through its module manager), so rotation exists but is all-or-nothing per install.
 
 ### Checks
@@ -137,3 +174,4 @@ again (its own call through its module manager), so rotation exists but is all-o
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 5 accounts by the block in
   the XATU log scan; the list on #3855 said 7 — the difference is not in the logs this scan reads).
 - 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0xca01e3e249150d5b44f9b61d86073cc2de8732fa (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches.
