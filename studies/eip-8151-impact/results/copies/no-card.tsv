@@ -23,9 +23,6 @@ family	address	why
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xe5843f99fc7598290eff65e8ae431932e731e23a	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (19076923659781353304617060 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xee9d02cb7b1e983fe56d94bfe115879c0c50f40c	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (14089102612874245889927 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xeed7ca84ffc64c4fd863cce5e58eceeb54ac9c83	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (100000000000000 here)
-0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0x39c19890608ed7d8ea0663b7d41fdbcaeac0ab0a	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
-0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0x7a57a03f679e4c82276f58f7ef137e664ce17af6	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
-0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0xc06c071e540aeb90e2757364b6ad3705e5368761	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
 1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	check ntok gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
@@ -362,7 +359,81 @@ dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	chec
 f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
 f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	check lucky gives FAIL: 88 here, and the card's what rest on it
-fadfeead5236f4194006cb00f11b3449	0x0c1c2395e7063e84b781dd54835e7e8ade7bce27	upgradeable None, the card 'no'
-fadfeead5236f4194006cb00f11b3449	0xdcbb69b85d174d466dec98da93ab30fba160708b	upgradeable None, the card 'no'
-fadfeead5236f4194006cb00f11b3449	0xded592f5b10ffe396aae18f0af39a5212403c7cf	upgradeable None, the card 'no'
 fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	check endtime gives FAIL: 1497140078 here, and the card's what rest on it
+0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-16: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-16
+0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-17: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-17
+4c461c57446e3e0f9cec219f328fab55	0x5b606943b36f3569e00ec4178a9f83eea8730184	check open-channel gives FAIL: 0, 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x0396e4880feb28a74b14f927bb6edcf9ddb7a275	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x07606a4d7091e544572bf6a3bd74afb02ae95f96	check dai gives FAIL: 118035773434912222591 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x07f1bad3969bb1f447404ad3315ee684d4125805	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x0d96b17447ffa66bd52cb90631facd7371b8f8c1	check dai gives FAIL: 59128177730000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x1620ba7fe77d41d6b2f223c6b73f409dc78f32c4	check dai gives FAIL: 309114219810284638364 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x1b61d1f645242f09030fc12e51043eeb7287f082	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x24b1b3f6d490e58bed8f7b2687db3c793e25d532	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x2661a8af0c5994124c8468e8ba862fead0fa2dff	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x27c8b692e5a022fa8feb8c4522d7e63f9b53c31a	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x2cd26751e1a15b1a02c59cd647543c7788e99caa	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x2f3c64509f7a31d9e7309b0a0b8b1d9ca3e3d205	check dai gives FAIL: 923000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x30806ecb4ac37c980453b0c316f689ec22319a72	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x3796ef83fef5bd9b7fb3006b487fefa801e148b2	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x387192760b275add57e5ce54ef153d5a1eaa2376	check dai gives FAIL: 93393840431018921278 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x39c7e664002c2aeddb564d461d4a0593c24eef93	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x3f093b3e44d8fa9bf67151aec8d8df388b9eae47	check dai gives FAIL: 530000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x40835e0dd0a01989c51c82db5d8544b7dc38945e	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x43d66d04ca1fcc8e208dc65c5b42c7091cfacdb4	check dai gives FAIL: 100000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x44d794ac65f00b525e36e9752e6964e5511633fd	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x46bb3bc5e24a2484db485dc0777b35e969adb07b	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x4c7cf356e658b43a314744290af3934f125aed15	check dai gives FAIL: 50000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x4f60e45faf15aa8eef139f129ce1b8b0f7d4a998	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x4fdcf27e4197af29b9fbaba870877ba4faa24f3f	check dai gives FAIL: 116809561120000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x52cefcdd2856caf57248a098510e7f819635ba76	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x52eed290015e0689e89b9a25617cf67aaafdeb58	check dai gives FAIL: 172820019249278152069 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x5bcd5d0006216cdad85bfe4acca1cbe8cbc15007	check dai gives FAIL: 99255000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x5dc5d6f4e4e892d54d17efe34facebb95df72d8a	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x5fbf35c62d07de386254399493cea510399347c4	check dai gives FAIL: 467249701225039513209 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x615d183981ae2a1215504aeaa925d68bfe60a969	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x6691b15a9871e3187bbe9555fc559ba6113fd98f	check dai gives FAIL: 120000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x680a0935a9de5f874eb9c498572b7e8cb23ef95a	check dai gives FAIL: 198682270388518166318 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x68f5f532f70c3913707e280235d37b2c5328e1f0	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x6ba2af3b9a6adc84f534961ceee09358d11ac8f4	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x6ea271af25bae265582e06c96b7e6d730f140d39	check dai gives FAIL: 30000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x6f05750bd5114d2bd54a72ef02026999523f7b67	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x707f93c2c89e5f90c94e8d3afb1da39d86a48693	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x7aa292059b8fa34327ac905f72038e128c41fe6f	check dai gives FAIL: 57319779501351851839 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x7c02719ad71111a0aa9a636796b3407d8adc5300	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x7c4ab626b4d3304c422d032ab37e0f81bb2971b6	check dai gives FAIL: 200000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x844cae0bd00aea73125be7506a7ed3b42cb198bd	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x87f53f37ec7fe651deea6fe1e937c8c740544a26	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x88a1813aa75eaa0e4a532a526218201b0669ccf4	check dai gives FAIL: 200000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x8d8f215696b54f02277efdb7bcdcf93f6f2d4b6c	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x92cd58de989395f6a89a2f8ff841040a351f60f6	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x9536fd0ef3f410392bb32a300032c048b4b7d379	check dai gives FAIL: 71000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x9614d878444c93adddb1997d60f143280fa195b8	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x9ab973a60c55297e45c26a577c9a4004dd028995	check dai gives FAIL: 306260000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0x9c79668fff07a2869e0b2e1b76976998dc5748a2	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xa45540bb4bffb9b495812f18b46dd114fd3863b3	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xa6be289db767f682df15efb1c38ed7059d27b6bb	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xb07e61239a0e1e473b9d0175f3c537df1cfe5c93	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xb10bb0f1a029ec564f8251015bbf7ad4542f80dd	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xb22b54db8621183374c6e66c21d2b70b52667660	check dai gives FAIL: 49184830000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xb522142953939ad347a7ba9e99afcf5eee991b08	check dai gives FAIL: 346706840078805807057 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xbba76590e9de8d069847d07e6674a9ebeefc515a	check dai gives FAIL: 288000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xbc7aa2d4f18ba572abbb30ddc24e7a64e9e7c3c9	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xc4a0f1f9d4ed1f7b0ea7e3e9b3862017a95ca7d5	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xc5090f40d49ed8eba4ce8fdc65a0f3b94d75baf8	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xc749dc248effa2e00195f4b6e36d27484136dd24	check dai gives FAIL: 45000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xcf6918c44185bf286b552212b1338d8615928224	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xd0481f5caeddb80faaed69f0a3b70c1057f0fc92	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xde58ca13f9826b35595be1f494e8af9596b2d95f	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xdef55d8b43337f61876cdfd3aa34c19fadd3b9f6	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xe9c5968e8de37544d3698a0203e29742d08cc180	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xeaa4d68f27c07e0bb8772900b3e0f54a2ab17776	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xeb5e87f8a73e2c67f5dd6401b89caab69a9e3898	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xed0afd0674ca0bd0f888215d7654c9609d43e9f1	check dai gives FAIL: 200000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xee8081db28e449ee0612911f09c1428a20c281c6	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xeedcdd454bd6153811e5e67675ea76205c01e5e5	check dai gives FAIL: 18162868970000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xf373fc0e3db9c8449ec535e2625f4c1bcd0c7676	check dai gives FAIL: 30000000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xf5e73fa1fb2bcce7e32a3920aa0f8e36875ac3bd	check dai gives FAIL: 239110000000000000000 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xf8375eb0f79211df5b8b5d6162a69767a352dfe7	check dai gives FAIL: 0 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xf94c04c2e6153eca79275be4c80c7508da1a7ebe	check dai gives FAIL: 710496139902183771496 here, and the card's what rest on it
+58b8e695129ef8eab1cfe41710150735	0xfcda8d056c38eec31f45a75aa9a64abf08c8a78b	check dai gives FAIL: 0 here, and the card's what rest on it

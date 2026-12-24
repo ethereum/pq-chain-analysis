@@ -15362,6 +15362,7 @@ family	address	why
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	0xffed2d5959131c2c7b5682287490fa966b8819a1	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	0xffeef1d9854527e705d4d6dfa07de1f9697d5eb3	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	0xfff2c8147c03d3fb3ac119af650eb22d3c3f08a9	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x07c488413477272629796ef4cf253712431b521a	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0x19be69a404ce76cab56594d8be840b1c6eac031175e388c0b8df29d1d484ece5	0x79ad924cffbf2df9e8434a97600c81a183d28eff	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0xe29b387b1342beb44a14f3f25f1429734d596467	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -25106,6 +25107,9 @@ family	address	why
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfff0729542b1442b6e46676c6dfcd13eabee406f	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffb44affcf43aa34521803b150999a0d639ab21	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffc4e9191f3e5beceb6c8583c282f34b858058c	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0x14044a40646e872fed563911acc7076f3a4a9ad4	stopped; the code can't restart a stopped game; holds nothing
+0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0x7bd3b5215a55b97dc6e37e9df37d943c17e41945	stopped; the code can't restart a stopped game; holds nothing
+0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0xe969b08a8e63f7707f365b5340fd9ba9b18d7e7b	stopped; the code can't restart a stopped game; holds nothing
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x00039b056b443012aa8985f024a6ee6c3277bcc7	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x0005f526a28a7590c6c8b622a1a266b370874443	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x000d0bf32e96bef0623326b47a39a8a3410f2d9b	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -41192,6 +41196,13 @@ family	address	why
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffbb187211eb4c0b00827adcd10223ae4fb4da46	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffda855a9d3c3bfea57f94f5e53de468fbbdb814	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffde9c8ee4d8393918d86d2eab527b853afa3711	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x8a6a125d70e0cc4addd4da632135ad3f7b054abd630398d7eeccd0e951892bf2	0x58aa3d34631a3246c5f314dab59b30d67132a90c	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
+0x8c352448225aea4cb40f0bddb46d2d26bc383a362a83fb4acc0ad5d6c7bac22b	0xb8abc1490c4fd684015354d04c34a33c73536db3	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0x104740c7c66ad653826f139a15a6279669258bac	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0x5376a158031269b57e0d908e47e7ccdffc1d9dfd	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xa085a408a17624ac4a769c9e5914fd005f93c737	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xd8fc9cf15a5fa56dd258fc78f8bd79da2a0bb47c	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xfe87cffbde7cdf7d46ebc0b5a50b32c03405f027	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0x000081c88281fd52135ef81b0dfe1a9e7478835c	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0x000124ca8a4b8272fbbe6d5bacf51016f588f99a	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0x00015ae600a99a8154229b6b6babc568fa74c671	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -75935,7 +75946,8 @@ family	address	why
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfff724e132aebe4ce49bb926781231e5fe073f8a	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfff94e8a0c85a38d407db2e3de5dbde614b1323a	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfffbadc9c4e493e0bfb29c838bc9722e6bb8adfd	no copy card yet: tools/copies.py has not asked this copy the card's checks
-0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0x117ec8ad107976e1dbcc21717ff78407bc36aadc	check proposer-self gives FAIL: False here, and the card's what rest on it
+0xb1e45485fa7e19060abaf68e12c5ff768a5b9510850d0841303ae09939c40c00	0xf59e71e57a5c9edf6491e80ef4b6ffcbee17a273	check activated gives FAIL: False here, and the card's what rest on it
+0xb2e9075ba7e0af130b6f8fb1ed59aa2aa38b20ae8615c5dd587d2731e23d36b4	0xedfd2e59cd5e5a683d14fc5cbd939a3602203e2f	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0xad97c0270a243270136e40278155c12ce7c7f87b	check proposer-self gives FAIL: False here, and the card's what rest on it
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x00000a821407fe92f83d2dc70f6e4bde00046e0b	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x0003762101aaf2050fe72e50eb3930930ace6d84	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -113479,6 +113491,8 @@ family	address	why
 0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	0x2ec54760d346cee0951eaabcc85cbeb664830795	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	0xbd549aca7ef43ae8d2872292adb52cf045707412	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	0xe5782d79ea0b778bf3e3a374cb67f09f76483055	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xc48adedac66615ad4d2ed0ddb62790437ed4a6a47e581bd28be7f4ef05c15403	0x827ce5d8943d69c8538cd5662daf72be52176ed6	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xce89cd82cf6995b8d2866e9703a12c3da7aa0d0e251ba88ccf92ac44b84f9376	0xc99cc92d34aafd6064fc8a72ad0739872d641100	check activated gives FAIL: False here, and the card's what rest on it
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x000c132897df1863b4b045bdef6eb1d104ce7a87	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x00240a2b03906216f6fb838b8aabd46a7eedaabe	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x003b00f28deba393391e96720c9400977b28b18d	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -116139,6 +116153,14 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xffdd7f9ba65ec71fa0c7285808c23737af49c1b6	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xffe8ecb4d07ab4ea3a227435302abbaa4b22c8cf	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xe81ac43837851d72d63034b8af036f7b154a61d532268d4d8d655af754eb6951	0x3a38c8a8ee3209c8b2cdf82c625fac2b18fde3e0	check vault-gateway gives FAIL: 0x17be979344f2c2cc806229a532d92f8742c10462 here, and the card's justification rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x027f19ee25557ae2551e1f23909c43703dc6abfd	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x044747e071bd8cccfcbfbc92c4b7602f9bcd71d9	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x0ac00258432dc1e181a9b6c89b45ee61f58954e4	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x1715269ece278af07f580200bb1e4c0aa34912c5	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x8a590113352411ff02cece6dfcf21de2c7762e37	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x9bd17106511ac34b4277a7a5cd45490b444a7f76	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0x9e866766a37f1e60fda409d9a98689577679edde	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0xfe3013f6e19cab86075d5b63e66e94f9c0db7321	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0x000182adcd6a46c9f546385b104e161a542333fe	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0x0005079ba61435d4fb5b1291506844b2d8d3e9e7	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0x00059576c5d5fc8944c10455e0ef0cce4545d391	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -149527,3 +149549,6 @@ family	address	why
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffc114f380b59e54b4b0b8588ff691cd22472cc	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffe505b50d00b1b6c04114988c143bd949bc41d	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffeea4b219c04e6b59f68d53e1c0450dbce1df2	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xf1452c166224eb209235b3f81b706f09374970c038d0d8276c02e6a1c60a3811	0xd9ae9f4ef53ec2e8315354862fb44aa173ddec61	check activated gives FAIL: False here, and the card's what rest on it
+0xf65f58d0d460e66fbd8d7fa114e57310e19aef8e8e36f061a388ed7db808594f	0x71ca2024400e091b21f31ac9d9bb24b1ff67799c	no round can open: a round needs seed source A, slot 12, which is the contract 0x2faa316fc4624ec39adc2ef7b5301124cfb68777; that contract has no call to birth or setSeedSourceA here, and only slot 12 can replace itself; no round was ever opened, and it holds nothing
+0xf7accc3390a7330ec356aed2871f7ad7dfeebcaa1aaa4889691b2be61f1b93ff	0x7c5e1229226a8f9ad768fe5a696d9b3b02dc6103	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it

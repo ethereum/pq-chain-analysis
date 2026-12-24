@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -703,6 +703,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; node: no dispute, 22,082 DAI, 13,236 MANA"
   claims: "7a0395b732bcb48d52897c095757c1440e6561df4f23dafbbd6834fe6bfd9509"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel need both participants' ECDSA signatures with no ERC-1271 path; exit needs a both-signed dispute; the clone is fixed with no admin path; no dispute is open."
+  claims: "b5ec1dbdaf7d2a7b8eb46e0d996aa5f2a367e46ebe11ab606f01871c058a9e0c"
 related: []
 ---
 
@@ -724,7 +730,7 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(DAI) is 0 for both participants; the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector.
 - Ruled out: an unused implementation: this address is a clone with its own participants and state; the mastercopy reverts ONLY_VIA_PROXY.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas.

@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -558,6 +558,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); withdraw has no window; node: no dispute, 6,500 USDT held"
   claims: "4a797a7ccb55de7512dba1cdcc7527a5aaaf36daaa7d0f89df951f75c4a27f56"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: Both payout paths require the participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); the clone is fixed, no dispute is open, 6,500 USDT held, both keys codeless."
+  claims: "0022f8f1dafe004978a76b4fa670f0dcf053cc802e105c1be11b0639170f4e05"
 related: []
 ---
 
@@ -579,7 +585,7 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105…0476. alic
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: a way out without both signatures: exit pays only registered amounts, and no USDT is registered for either participant; the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector.
 - Ruled out: the signer taking the balance back alone without migrating: no dispute is open, and a dispute on an older co-signed state can be answered by the other with a newer one (nonce rule, lines 99-103).

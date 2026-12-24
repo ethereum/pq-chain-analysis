@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -535,6 +535,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both signatures gate withdraw and disputeChannel (CMCWithdraw 92-99, CMCAdjudicator 351-358); the other party loses, cannot make the signer vouch; gas-all: no fixed gas"
   claims: "823b899b490e9fd2304f06aacc8a3b4999bdd95f1efd12dd4b3ae4ae0ee033d0"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel require both stored participants' ECDSA signatures; the fixed clone has no dispute, exitable DAI, alternate exit, or update path at the block."
+  claims: "a25826a7eebbd90bb006e61d44541147cbe3573b0ed19d0f3d1b06113a7042ae"
 related: []
 ---
 
@@ -556,7 +562,7 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount is 0 for both participants and getChannelDispute is all zero. The source has no owner, admin or rescue function.
 - Ruled out: an unused implementation: this address is a clone with its own participants and state; the mastercopy reverts ONLY_VIA_PROXY on direct calls.

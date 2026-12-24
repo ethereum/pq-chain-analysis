@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xd650565ee286f84c2cfe6369491e84abaf67a0b4#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0xd7428e0ebdbf547ad21ac034f12c28eb12ffbf7621e5a6b5a50bbc2a0ea70aaa'
   upgradeable: "no"
   admin: "0x9ad8b0ca6459b44eae0f5b8bd2e1fb1b9ccd0381"
 value:
@@ -91,6 +91,15 @@ checks:
   is: 664070000000000000
   says: 'the contract holds 0.6641 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73d650565ee286f84c2cfe6369491e84abaf67a0b43f73f82b842bd96282ed2c50a2e64c8de1a9d68628253f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -103,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settleBet is settler-only and pays the stored bettor by unchecked send; push pays 0.0198 ETH and coded bettor gets nothing; owner can withdrawFunds; 0.6641 ETH held."
   claims: "2bbd08b13ea44cae8017d666d1e8be755b82b3e5db12123eb347dbbf04c9b436"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xf82b842b have the parent's code hash at block 26,660,000 (other-copies); settleBet and the stipend send still pass."
+  claims: "b0bd572fbb617498d9622af291fbfb6d540e1dd3b590e0ed61afc0e67db37a61"
 related: []
 ---
 
@@ -127,7 +142,7 @@ At the block: balance 0.6641 ETH, almost all of it the house's. The last settled
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call on the state before a real payout (block 8,676,709), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a refund the bettor can call: none in the code.
@@ -136,3 +151,4 @@ At the block: balance 0.6641 ETH, almost all of it the house's. The last settled
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-23: #4478: `copies` is 2: 0xf82b842b runs the same code, and the family has a list.

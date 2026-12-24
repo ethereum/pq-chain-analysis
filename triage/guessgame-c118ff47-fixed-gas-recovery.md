@@ -1,11 +1,10 @@
 ---
 id: guessgame-c118ff47-fixed-gas-recovery
 format: 2
-title: GuessGame bets can never be settled once EIP-8151 raises the recovery cost
+title: GuessGame players can lose a stake if the oracle leaves its proof cold
 status: candidate
 severity: CRITICAL
-justification: Every randomness proof will fail under EIP-8151, and the contract has no upgrade or setting that
-  could fix it.
+justification: The player cannot warm the oracle callback. A failed proof leaves the stake for the owner.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -28,9 +27,59 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Stop taking bets before EIP-8151 activates, and withdraw what the contract holds; its code cannot be changed.
+unfixed: third-party
+action: Keep betting closed until the oracle warms every proof signer in each settlement transaction.
 evidence_level: source
 checks:
+- id: amended-cost
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A recovery costs 3,000 gas when warm and 5,900 when cold. The sender warms addresses in that transaction.
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: callback-sender
+  source: '0xc118ff4762bd568231678918f6c888dda7d6446a'
+  file: GuessGame.sol
+  line: 1513
+  has: require(msg.sender == oraclize_cbAddress());
+  says: Only the oracle callback address can settle a bet.
+  for:
+  - what
+  - justification
+  - action
+  - evidence-2
+  - notes
+- id: session-proof
+  source: '0xc118ff4762bd568231678918f6c888dda7d6446a'
+  file: GuessGame.sol
+  line: 1225
+  has: if (!verifySig(sha256(tosign1), sig1, sessionPubkey)) {
+  says: The proof checks the session signature before it can succeed.
+  for:
+  - what
+  - notes
+- id: proof-error
+  source: '0xc118ff4762bd568231678918f6c888dda7d6446a'
+  file: GuessGame.sol
+  line: 1181
+  has: return 2;
+  says: A proof that does not verify returns code 2.
+  for:
+  - what
+  - notes
+- id: pay-player
+  source: '0xc118ff4762bd568231678918f6c888dda7d6446a'
+  file: GuessGame.sol
+  line: 1535
+  has: query.user.transfer(prize);
+  says: The player is paid only after the proof requirement.
+  for:
+  - what
+  - justification
+  - evidence-2
+  - notes
 - id: fixed-gas
   source: '0xc118ff4762bd568231678918f6c888dda7d6446a'
   file: GuessGame.sol
@@ -175,12 +224,12 @@ related:
 
 ## What happens
 
-GuessGame pays a bet only after the oracle's randomness proof passes; it checks the signatures with a fixed 3,000 gas. Under EIP-8151 that always fails: new bets never pay, and their stakes stay for the owner to withdraw. It holds no ETH; the oracle's known senders are silent since January 2022.
+Only Oraclize can settle a bet, and the player cannot warm that transaction. The proof check has 3,000 gas, enough warm but not 5,900 cold. A failed proof pays nothing, and the owner can withdraw the stake. It holds no ETH; known senders have been silent since early 2022.
 
 ## Evidence
 
 - [safer_ecrecover](https://etherscan.io/address/0xc118ff4762bd568231678918f6c888dda7d6446a#code) calls the signature precompile with a constant 3,000 gas.
-- [__callback](https://etherscan.io/address/0xc118ff4762bd568231678918f6c888dda7d6446a#code) reverts unless the proof passes, and only the owner's withdraw moves ETH otherwise.
+- [__callback](https://etherscan.io/address/0xc118ff4762bd568231678918f6c888dda7d6446a#code) reverts unless the proof passes, and the owner can withdraw without a proof.
 
 ## Reviewer notes
 
@@ -195,4 +244,4 @@ The same code family as 0x1d02f74ca991e415916afab11c4d853784df8d9e (code hash 0x
 
 ### History
 
-- 2026-12-10: Written by script from the reviewed card of the same code (guessgame-1d02f74c-fixed-gas-recovery), by tools/copies.py; no reader has read this address.
+- 2026-12-19: Written by script from the reviewed card of the same code (guessgame-1d02f74c-fixed-gas-recovery), by tools/copies.py; no reader has read this address.
