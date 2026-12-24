@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x16a4ff536001405f2b0d7ddafc79f6a10d024640"
-  name: plusoneponzi
+  name: plusOnePonzi
   project:
   label:
   code: verified

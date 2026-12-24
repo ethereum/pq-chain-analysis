@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x1e95852c885f08854c2437845e1e6d5e50d03cbc"
-  name: pyramid
+  name: Pyramid
   project:
   label:
   code: verified
