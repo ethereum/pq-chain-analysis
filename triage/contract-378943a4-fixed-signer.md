@@ -13,7 +13,7 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: '0x378943a498708f977639802e17488b6aa574e731'
-  name: null
+  name: VerifyingPaymaster
   project: null
   label: null
   code: decompiled
@@ -154,6 +154,28 @@ checks:
   for:
   - justification
   - notes
+- id: same-build
+  bytecode: '0x378943a498708f977639802e17488b6aa574e731'
+  has: 1220c1c4dd2bb050ceee438bd9cfcfb1cd5a95bda1b0ae05f351bbe9a64f36400a5464736f6c63
+  says: the code carries the metadata hash of the verified VerifyingPaymaster at 0x2207649c7b4108282fb94b438fd40c5d115bb76a
+  for:
+  - name
+  - notes
+- id: same-build-verified
+  bytecode: '0x2207649c7b4108282fb94b438fd40c5d115bb76a'
+  has: 1220c1c4dd2bb050ceee438bd9cfcfb1cd5a95bda1b0ae05f351bbe9a64f36400a5464736f6c63
+  says: that verified contract carries the same metadata hash
+  for:
+  - name
+  - notes
+- id: name-source
+  source: '0x2207649c7b4108282fb94b438fd40c5d115bb76a'
+  file: contracts/samples/VerifyingPaymaster.sol
+  line: 21
+  has: 'contract VerifyingPaymaster is BasePaymaster {'
+  says: its verified source names the contract VerifyingPaymaster
+  for:
+  - name
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch for its signature
@@ -185,6 +207,7 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,690,000: 0x4e1fd68d9a41a52ab757c6f73b312979209069fd
 - Sourcify and Etherscan for 0x378943a498708f977639802e17488b6aa574e731: not verified
+- The code is byte for byte the verified VerifyingPaymaster at 0x2207649c7b4108282fb94b438fd40c5d115bb76a, apart from the signer constant; the name comes from there.
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - The key's account has nonce 0 and no code at the block; the owner has nonce 0.
 - Sponsored operations so far (UserOperationEvent logs to block 26,690,000): 122 transactions, the last in block 26,575,347.
