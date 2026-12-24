@@ -11793,8 +11793,8 @@ at	key	who	step	outcome	detail
 2026-12-24T16:54:42Z	signed-shortcut-lost|0x2b024c2bb04cf0e12aebc4ae82cfe08e3bfa8fd2	reader-60	author	not-affected	not-affected
 2026-12-24T16:55:18Z	rotate-signer-before-migrating|0xd720a878457164745d366c4ed561c687346554f8	r-d720a878	refuter	agree	
 2026-12-24T16:55:48Z	signed-shortcut-lost|0x5209772c60a51425b304d74fe4551184044d5dfa	r-5209772c	refuter	agree	
-2026-12-24T16:56:05Z	rotate-signer-before-migrating|0xa1ed0364d53394209d61ae8bfdb8ff50484d8c91	reader-60	add		TeraBlock Token, the largest live copy of this implementation
-2026-12-24T16:56:07Z	rotate-signer-before-migrating|0xaf90e457f4359adcc8b37e8df8a27a1ff4c3f561	reader-60	add		the SHIB product proxy, a live copy of this implementation
+2026-12-24T16:56:05Z	rotate-signer-before-migrating|0xa1ed0364d53394209d61ae8bfdb8ff50484d8c91	reader-60	add		Not settled here; released unsettled.
+2026-12-24T16:56:07Z	rotate-signer-before-migrating|0xaf90e457f4359adcc8b37e8df8a27a1ff4c3f561	reader-60	add		Not settled here; released unsettled.
 2026-12-24T16:56:10Z	rotate-signer-before-migrating|0x68ccbfd2ec1f1d6438b3976c605d91f03a3d204c	reader-60	author	not-affected	not-affected
 2026-12-24T16:56:14Z	rotate-signer-before-migrating|0x82c4ace0c2338ad4f9a72ba961bc0a0b7f082753	reader-60	author	not-affected	not-affected
 2026-12-24T16:56:39Z	rotate-signer-before-migrating|0x2bd502013f6e7c979c18e858b563932bd8bbcc9c	r-2bd50201	refuter	agree	
@@ -11840,3 +11840,17 @@ at	key	who	step	outcome	detail
 2026-12-24T17:46:44Z	rotate-signer-before-migrating|0x82c4ace0c2338ad4f9a72ba961bc0a0b7f082753	reader-60	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
 2026-12-24T17:46:44Z	signed-shortcut-lost|0x2b024c2bb04cf0e12aebc4ae82cfe08e3bfa8fd2	reader-60	file	removed	triage/eip-8151-signed-shortcut-lost.md
 2026-12-24T17:46:44Z	signed-shortcut-lost|0xf50def9ba2807f6e9a7ad921c53a29131d73ab75	reader-60	file	removed	findings/f50def9b-signed-shortcut-lost.md
+2026-12-24T18:19:35Z	rotate-signer-before-migrating|0xa1ed0364d53394209d61ae8bfdb8ff50484d8c91	reader-60	take		Not settled here; released unsettled.
+2026-12-24T18:19:35Z	rotate-signer-before-migrating|0xaf90e457f4359adcc8b37e8df8a27a1ff4c3f561	reader-60	take		Not settled here; released unsettled.
+2026-12-24T18:19:35Z	signature-rechecked|0x702cc87a631423c69f9a178e8bfcd65aff75a299	reader-60	take		
+2026-12-24T18:19:36Z	rotate-signer-before-migrating|0xa1ed0364d53394209d61ae8bfdb8ff50484d8c91	reader-60	author	question	Not settled here; released unsettled.
+2026-12-24T18:19:38Z	rotate-signer-before-migrating|0xaf90e457f4359adcc8b37e8df8a27a1ff4c3f561	reader-60	author	question	Not settled here; released unsettled.
+2026-12-24T18:19:45Z	signature-rechecked|0x702cc87a631423c69f9a178e8bfcd65aff75a299	reader-60	author	finding	candidate CRITICAL PQ-15 as contract-702cc87a-signature-rechecked
+2026-12-24T18:23:08Z	rotate-signer-before-migrating|0xa1ed0364d53394209d61ae8bfdb8ff50484d8c91	r-a1ed0364	refuter	question	Not settled here; released unsettled.
+2026-12-24T18:23:22Z	rotate-signer-before-migrating|0xaf90e457f4359adcc8b37e8df8a27a1ff4c3f561	r-af90e457	refuter	question	Not settled here; released unsettled.
+2026-12-24T18:23:46Z	rotate-signer-before-migrating|0xa1ed0364d53394209d61ae8bfdb8ff50484d8c91	reader-60	reader	question	Not settled here; released unsettled.
+2026-12-24T18:24:00Z	rotate-signer-before-migrating|0xaf90e457f4359adcc8b37e8df8a27a1ff4c3f561	reader-60	reader	question	Not settled here; released unsettled.
+2026-12-24T18:24:26Z	signature-rechecked|0x702cc87a631423c69f9a178e8bfcd65aff75a299	r-702cc87a	refuter	disagree	what-1: the chain's last recorded block is deposit block 60002 of 2020-03-24, not February 2020; the card should say the last block was recorded in March 2020 (last operator block in February)
+2026-12-24T18:25:11Z	signature-rechecked|0x702cc87a631423c69f9a178e8bfcd65aff75a299	reader-60	author	finding	candidate CRITICAL PQ-15 as contract-702cc87a-signature-rechecked
+2026-12-24T18:25:12Z	signature-rechecked|0x702cc87a631423c69f9a178e8bfcd65aff75a299	reader-60	reader	kept	ERC-20 vault (vault 2) of the plasma framework 0x1f2dad5a, paid out only by the framework's exit game. A spent output's exit is stopped by a challenge that recovers the exiter's own signature on the spending transaction, which its recipient relied on; an exiter with real code can't be challenged and takes other users' tokens. The game, the vault slot and the spending condition can't be replaced, and the chain is dormant, not closed: CRITICAL PQ-15, like the ETH vault's card. The refuter found one wrong sentence: the last block was recorded in March 2020 (a deposit block), not February. I corrected it with the refuter's two reads; every other part held.
+2026-12-24T18:25:29Z	signature-rechecked|0x702cc87a631423c69f9a178e8bfcd65aff75a299	reader-60	file	kept	findings/contract-702cc87a-signature-rechecked.md
