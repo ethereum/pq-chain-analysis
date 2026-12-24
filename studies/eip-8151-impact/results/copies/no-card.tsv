@@ -61,6 +61,7 @@ family	address	why
 0xcbcbca0d2e88bb14ed42b4a287fb8971c57b29d1d9ee6d44cb9f843e9ef20b0f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd364824b6d25c263c3d5c941282db301b6cb1161f09d7b3c3f75d871b1d24c17	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf80396c63fec6cbc6b62da37639228c00c83089cac51a379f382d33f108398aa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xfa89a5586cdac3b61801a85b17321d0dfba3b3346aea58833261cda6782b0f16	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	check ntok gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
