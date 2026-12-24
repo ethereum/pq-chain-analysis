@@ -303,6 +303,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the owner's account sends handleOps itself (public, nonReentrant only, and it takes a caller with code: handleops-open, handleops-code) after its code vouches for the operation's signature, so the wallet's validation passes (the owner's self-bundling rule, 2026-12-23)."
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the wallet checks its stored owner only in the entry point validation (vosaccept, vosreject, uogate); entry point v0.6 handleOps is public and takes a caller with code (handleops-open, handleops-code), so the owner account bundles its own operation after vouching"
+  claims: "89fa8910e916964f80c7b2a790b802ac0e52538425a42fcde42bde4e80dec375"
 related: []
 ---
 

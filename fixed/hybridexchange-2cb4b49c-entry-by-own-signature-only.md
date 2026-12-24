@@ -299,6 +299,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the relayer the orders name, or its delegate, sends the match and the relayer takes its fees (fee-maker, fee-taker), so it calls the trader's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23)."
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: matchOrders lets only the relayer or its delegate send (lines 781, 461); each settlement pays the relayer the fees (1219-1224, 1300-1305), so a refused match costs the sender and it calls the trader wallet first: covered; every check re-ran ok"
+  claims: "d74c7146628283747bc85fd1c69cda4b265fd7646ec04fa5ad74a6416dc9db43"
 related: []
 ---
 
