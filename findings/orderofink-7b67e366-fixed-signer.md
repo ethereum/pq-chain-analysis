@@ -1,10 +1,10 @@
 ---
 id: orderofink-7b67e366-fixed-signer
 format: 2
-title: Order of Ink mints and combines stop if its signer key takes real code
+title: Order of Ink token combining stops if its signer key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, minters lose the mint or combination and cannot make it vouch; nothing replaces it.'
+justification: 'If the key takes real code, holders can no longer combine tokens and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -163,12 +163,19 @@ checks:
   says: the receiver is the owner's address (and paused, packed in the same slot, is false)
   for:
   - whose
+- id: advance
+  call: '0x7b67e3661942fda6c1d73bbe99856b6a11cdd2ee'
+  fn: startNextSession()()
+  from: '0x5e5a5450548829ad30b10bcb81c4cf5fb609feff'
+  is: '0x'
+  says: the owner can advance the session by a direct call, up to the public sale
+  for: [what]
 - id: "who-sends"
   source: "0x7b67e3661942fda6c1d73bbe99856b6a11cdd2ee"
   file: "OrderOfInk.sol"
-  line: 182
-  has: "if (msg.sender != key.wallet)"
-  says: "the key names the wallet that must send it: the buyer"
+  lines: [235, 248]
+  has: "_mint(msg.sender, 1);"
+  says: "finalSession does not test its sender against the key: the token holder sends it with the signature"
   for:
   - what
   - justification
@@ -211,18 +218,18 @@ related: []
 
 ## What happens
 
-This NFT sale is in its first session, where minting and combining tokens need a mint key signed by one stored key; no function replaces it. If its account takes real code, both stop and minters cannot make it vouch; an EIP-7702 delegation keeps working. The owner can open the unsigned public sale.
+Combining tokens needs a signature from a key that no function replaces. If its account takes real code, combining stops for good and holders cannot make it vouch; an EIP-7702 delegation keeps working. Mints need the same key today, but the owner can open a public sale that needs no signature.
 
 ## Evidence
 
-- [autoclave](https://etherscan.io/address/0x7b67e3661942fda6c1d73bbe99856b6a11cdd2ee#code) compares the ECDSA-recovered signer with a key set once in the constructor; mints and combines require it.
+- [autoclaveCombine](https://etherscan.io/address/0x7b67e3661942fda6c1d73bbe99856b6a11cdd2ee#code) compares the ECDSA-recovered signer with a key set once in the constructor; combining always requires it.
 - [The contract](https://etherscan.io/address/0x7b67e3661942fda6c1d73bbe99856b6a11cdd2ee#readContract) shows the sale unpaused in session 1; the signer key has sent no transaction.
 
 ## Reviewer notes
 
 ### Mechanism
 
-getInked (OrderOfInk.sol 151-231) reverts when paused; while session < 3 it requires msg.sender == key.wallet and autoclave(signature, key), which hashes MintKey(msg.sender, free, allowed) with EIP-712 and compares ECDSA.recover with _signer (260-272). finalSession (235-250) burns the caller's tokens and mints one, after autoclaveCombine compares ECDSA.recover of the token list's digest with _signer (274-284); it has no pause check and no unsigned branch. _signer (slot 12) is written only in the constructor (line 123); no function writes it, and the contract is not a proxy. At block 26,438,999: paused is false, session is 1, the signer 0x18d453...c341 has no code and nonce 0, and the owner 0x5e5a...feff is an account with no code and nonce 19. The owner can call startNextSession (304-305) twice to reach session 3, where getInked needs no signature (198-201), and pauseSwitch (326). withdraw (307-309) sends the whole balance to _receiver (slot 13, the owner's address) with a full-gas call. Amended text: minters send the key's signature and lose the mint or combination when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+getInked (OrderOfInk.sol 151-231) reverts when paused; while session < 3 it requires msg.sender == key.wallet and autoclave(signature, key), which hashes MintKey(msg.sender, free, allowed) with EIP-712 and compares ECDSA.recover with _signer (260-272). finalSession (235-250) burns the caller's tokens and mints one, after autoclaveCombine compares ECDSA.recover of the token list's digest with _signer (274-284); it has no pause check and no unsigned branch. _signer (slot 12) is written only in the constructor (line 123); no function writes it, and the contract is not a proxy. At block 26,438,999: paused is false, session is 1, the signer 0x18d453...c341 has no code and nonce 0, and the owner 0x5e5a...feff is an account with no code and nonce 19. The owner can call startNextSession (304-305) twice to reach session 3, where getInked needs no signature (198-201), and pauseSwitch (326). withdraw (307-309) sends the whole balance to _receiver (slot 13, the owner's address) with a full-gas call. Amended text: holders send the key's signature and lose the combination when it is refused; the key does not lose, they cannot make it vouch, and no direct call replaces it or lifts the check: unfixed third-party (patterns.md PQ-17). Mints are not part of this notice: from session 3 they need no signature.
 
 ### Checks
 
@@ -239,3 +246,4 @@ getInked (OrderOfInk.sol 151-231) reverts when paused; while session < 3 it requ
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: narrowed to combining: the owner can open a public sale that mints without a signature (#5040).
