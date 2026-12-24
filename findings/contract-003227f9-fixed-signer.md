@@ -116,6 +116,16 @@ checks:
   says: the signer account has no code today
   for:
   - what
+- id: "who-sends"
+  call: "0x003227f9ae0460385f929b1f6e87292c6c0d16f3"
+  data: "0x3aee4948000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x5cd5d233"
+  says: "any account can send signedMint: a stranger's call reaches the comparison with the signer"
+  from: "0x00000000000000000000000000000000000000aa"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -151,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "8709ca5026dff44805f8c085b630c45761f44e8905b71049a88939fd99d37239"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: the buyer sends the signed mint, the signer is fixed and no direct call replaces it, so the refused buyer can't make the key vouch: third-party. The who-sends check passes."
+  claims: "140949f190aa2783ed64a955cc5626a720ce78bef93b32ddf75b653240e34643"
 related: []
 ---
 
@@ -183,3 +199,4 @@ Unverified code, read from the bytecode. signedMint(address,uint8,bytes32,uint25
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: a `who-sends` check added, as the reader of #4932 asked (#4903).

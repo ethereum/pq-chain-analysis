@@ -91,6 +91,16 @@ checks:
   says: the contract has a withdraw function
   for:
   - what
+- id: "who-sends"
+  call: "0xe8853bb194c766075d6e4ad2ead655528413d081"
+  data: "0xd33ad432000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "ECDSA: invalid signature"
+  says: "any account can send signedMint: a stranger's call reaches the signature check"
+  from: "0x00000000000000000000000000000000000000aa"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -133,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payers hold the key's signature and lose the signed mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "66cb32661cab3fa8477523e08645a663f689b854ec0bc5c04cb2b5f46a08e629"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: the buyer sends the signed mint, the signer is fixed and no direct call replaces it, so the refused buyer can't make the key vouch: third-party. The who-sends check passes."
+  claims: "cef0a959eef1cd9b100acc572eec530c68ebab51f4818527ae143601235985c8"
 related: []
 ---
 
@@ -166,3 +182,4 @@ Unverified code, read from the disassembly. signedMint(address,bytes32,bytes32,u
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: a `who-sends` check added, as the reader of #4932 asked (#4903).

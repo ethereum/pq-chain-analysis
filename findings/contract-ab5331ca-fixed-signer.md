@@ -60,6 +60,16 @@ checks:
   says: no token has been minted
   for:
   - what
+- id: "who-sends"
+  call: "0xab5331cafe1d35e8cde3a44088554989ad45cf32"
+  data: "0xa0e34a7500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "ECDSA: invalid signature"
+  says: "any account can send the mint: a stranger's call reaches the signature check"
+  from: "0x00000000000000000000000000000000000000aa"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -95,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the private-sale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "7a92d454e33fcaa2f677767f94bfd9b8ff941ba359a2855f68c0d5b29dabfca5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: the buyer sends the signed mint, the signer is fixed and no direct call replaces it, so the refused buyer can't make the key vouch: third-party. The who-sends check passes."
+  claims: "db06e0c78867fbe5579134b5b85e6d2a9cb015b19d6ef60f36ef582e22a0413c"
 related: []
 ---
 
@@ -128,3 +144,4 @@ Unverified bytecode. The signature check hashes a typed struct containing the fi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: a `who-sends` check added, as the reader of #4932 asked (#4903).

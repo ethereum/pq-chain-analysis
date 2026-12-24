@@ -96,6 +96,16 @@ checks:
   for:
   - action
   - evidence-2
+- id: "who-sends"
+  call: "0xe64c7db9dfa96c30e05f79e642d8aa571d4382f5"
+  from: "0x00000000000000000000000000000000000000aa"
+  data: "0xea20c98800000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000016100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000162000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "INVALID_SIGNATURE"
+  says: "any account can send the request: a stranger's call reaches the signature check"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -132,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: creators hold the key's signature and lose the new collection; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "61483fdf1ad8600415e47a9bfcc26dfa057c93dacd755e9bd1ba3b8e99928e1a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: the buyer sends the signed mint, the signer is fixed and no direct call replaces it, so the refused buyer can't make the key vouch: third-party. The who-sends check passes."
+  claims: "b50bc7499a03a8b8b007e442a572860f51405842bd705969629e78f5f532c95c"
 related: []
 ---
 
@@ -169,3 +185,4 @@ Unverified implementation 0xc76d…a3f8 behind a transparent proxy. newFileAcces
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: a `who-sends` check added, as the reader of #4932 asked (#4903).

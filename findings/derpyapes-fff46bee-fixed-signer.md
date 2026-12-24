@@ -114,9 +114,9 @@ checks:
 - id: "who-sends"
   source: "0xfff46beea0dca55cc6bf39ec48e559160191093e"
   file: "DerpyApes.sol"
-  line: 1743
+  line: 1765
   has: "_mintLoop(msg.sender, _mintAmount);"
-  says: "freeMint acts for its sender: the user sends it with the signature"
+  says: "presaleMint mints to its sender: the buyer sends it with the signature"
   for:
   - what
   - justification
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "f776dfb304cea8bc906c710a231b40f70363844490215864c93508b3cedb59ac"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: the buyer sends the signed mint, the signer is fixed and no direct call replaces it, so the refused buyer can't make the key vouch: third-party. The who-sends check passes."
+  claims: "ff1142ca1115dc005bab7f66596c1c93f1f76d529f9aae70f61ac4c7b0e5c816"
 related: []
 ---
 
@@ -201,3 +207,4 @@ presaleMint (lines 1761-1766) requires projectStage == 1 and _checkHash(hash, si
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: the `who-sends` check now points at presaleMint, the signed path open at the block (#4932).

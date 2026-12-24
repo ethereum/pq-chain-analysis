@@ -133,6 +133,16 @@ checks:
   says: a paid, signed mint succeeded
   for:
   - evidence-2
+- id: "who-sends"
+  source: "0xe441b12de96b1d78cbca08f9026d78f716b39b0d"
+  file: "contracts/BaseCollection.sol"
+  line: 53
+  has: "_verifyAndMint(_signature, msg.sender);"
+  says: "mint acts for its sender: the buyer sends it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -166,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers send the key's signature and lose the mint; root is written once in initialize; they cannot make the key vouch"
   claims: "8260013374d327ca6328006941af188255f3aaa1d07b9054b71c05903481d9d8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: the buyer sends the signed mint, the signer is fixed and no direct call replaces it, so the refused buyer can't make the key vouch: third-party. The who-sends check passes."
+  claims: "a6da4bf1be1af7ad2b029d031d6e1d1abc71ee0128193a112882aa96cb700cf0"
 related: []
 ---
 
@@ -198,3 +214,4 @@ mint and mintFor (lines 50-60) require msg.value == price (0.088 ETH) and totalS
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: a `who-sends` check added, as the reader of #4932 asked (#4903).
