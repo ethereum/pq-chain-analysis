@@ -19,8 +19,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d#code
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 27
+  family: c24b5a05c34850eed31fc7c31f4a893f
   upgradeable: 'no'
   admin: '0xadb2bde70dbe503c0f497b1260a6c5024cfba10c'
 value:
@@ -224,3 +224,4 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-24: copies set to 27 with family c24b5a05c34850eed31fc7c31f4a893f, the published list for #4991: its code is one of that study family's six.

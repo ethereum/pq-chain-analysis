@@ -15,7 +15,8 @@ contract:
   address: '0xa91f07f8897755fa041ba2e850b17b1243e227ab'
   code: bytecode
   code_url: https://etherscan.io/address/0xa91f07f8897755fa041ba2e850b17b1243e227ab#code
-  copies: 1
+  copies: 2
+  family: '0xbd3365a0db2d3d37a1c50a77f04b071f4bb51a84f760fa7641c2e4b042f304cd'
   upgradeable: 'no'
   admin: '0x8c5ee3f90ca6d24ed2e2c1817f0caee89e521601'
 value:
@@ -174,3 +175,4 @@ The 4,377-byte paymaster returns signer() 0xEC825984 and owner() 0x8c5EE3f9 (EOA
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies set to 2 with family 0xbd3365a0db2d3d37a1c50a77f04b071f4bb51a84f760fa7641c2e4b042f304cd, the published list for #4991: contract-494ca978 runs the same code at the block.
