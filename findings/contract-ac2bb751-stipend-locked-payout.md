@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xac2bb751cd9528ffbcfdbbd976b906baed792a56#code
   proxy_of:
-  copies: 3
+  copies: 5
   family: "0x5800ad62daeec286ed87fdc90a35b07a45858efacac29ecff30968b27e5d77d1"
   upgradeable: "no"
   admin: "0x7ddc91d92f831ed6a3e19d15c3cfacbeda7b4b1c"
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code as confirmed 0xca7c390f (size and run checks, hashes match); enter pays the head by unchecked stipend CALL; push runs back it; Mechanism now bytecode-only"
   claims: "add5a16c726beb7ec17348b8f3a439e003df3ff821cfaca378038205f89263a8"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 5 to match its copies list; checks pass at block 26,660,000."
+  claims: "8646cd1eef7339623818768be020119f7e772e391b965355275ffc74ff36bd71"
 related: []
 ---
 
