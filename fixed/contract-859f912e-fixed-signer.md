@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: third-party
 action: Settle the counterparty's signed payments and withdraw the rest before the signator's account takes real code.
 evidence_level: bytecode
 checks:
@@ -359,6 +358,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks show all three exits compare the recovery with the signator in slot 1, no selector rewrites it, and settle is counterparty-only; decompiled code (lines 96,152,246) agrees"
   claims: "95ef50d55ad92472efe4fb3e965d8a28ed2b523d29267d387ba4a1ec5b7e6cb7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: More than 387 days have passed since the channel's last payout, so the signator's account can send withdraw itself and take back what the counterparty has not settled, without migrating. Migrating takes nothing new from the counterparty (AGENTS.md, a channel past its timeout). What is left is the signator's own exit: it sends the call and its own account vouches. The lead agreed on #5142 (13:55 UTC)."
 related: []
 ---
 
@@ -392,13 +396,9 @@ Unverified code, read from opcodes; decompiled.sol was a lead only. Slot 1 holds
 - Ruled out: a payout since deployment (reader): slot 3 still holds the time of the deployment block 15,317,518; the pay routine rewrites it at every payout above zero, and that block has no Settle or Withdraw event.
 - Ruled out: who funded it (reader): one transaction sent the 1 ETH in block 10,719,615, before the code existed; the channel was deployed through the factory 0x9469d0b3915fe1d4175f3e2b539586d6aa16dcdc, its only pauser.
 
-### Questions
-
-- Whether an unsettled signed payment exists: payments are signed off chain and nothing on chain shows one.
-- Who holds the signator key, who the counterparty and the sender of the 1 ETH are, and whose factory 0x9469d0b3915fe1d4175f3e2b539586d6aa16dcdc is: not established; no project is named and `whose` is empty.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-24: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3439: kept with unfixed: third-party: the counterparty submits the fixed signator's signatures.
+- 2026-12-24: moved to fixed/ (#5142): the channel is past its 387-day timeout, so only the signator's own exit is left, and it can vouch. The open question, whether an unsettled signed payment exists, is closed: past the timeout the signator can take that money back. Who the parties are is unknown.
