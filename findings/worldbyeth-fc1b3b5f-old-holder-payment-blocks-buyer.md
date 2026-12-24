@@ -2,7 +2,7 @@
 id: worldbyeth-fc1b3b5f-old-holder-payment-blocks-buyer
 format: 2
 title: "Nobody can buy a country once its owner's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The buyer's call pays the old owner by a 2,300-gas transfer; if that fails, the country can't change hands."
 category: migration-notice
@@ -142,12 +142,39 @@ checks:
   - evidence-3
   - whose
   - notes
+- id: "buy-plain"
+  call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
+  fn: "buy(uint256,bytes32)()"
+  args: [12, "0x0000000000000000000000000000000000000000000000000000000000000000"]
+  from: "0x000000000000000000000000000000000000dead"
+  value: 28000000000000000
+  is: []
+  says: "country 12 can be bought for 0.028 ETH while its owner has no code"
+  for: [what, evidence-1, justification]
+- id: "buy-coded"
+  call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
+  fn: "buy(uint256,bytes32)()"
+  args: [12, "0x0000000000000000000000000000000000000000000000000000000000000000"]
+  from: "0x000000000000000000000000000000000000dead"
+  value: 28000000000000000
+  override:
+    "0xf0333b94f895eb5aab3822da376f9cbcfce8a19c":
+      code: "0x600160005500"
+  reverts: true
+  says: "the same purchase reverts once the owner's code writes storage, over the 2,300-gas stipend"
+  for: [what, evidence-1, justification, action]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy pays the country's owner 86% with transfer before it records the buyer. At the block a purchase of country 12 for 0.028 ETH from a plain account passes, and the same purchase reverts once the owner's account has code that writes storage; with a second country, or with one byte of code at the owner, it still passes. Only that country is stuck, no ETH is lost, and the owner can still sell today, so it is a notice about one holder's migration."
+  claims: "35b64c349b1eab76cfd243a002d29f633db52b50f360985efd305268a8c10056"
 related: []
 ---
 
@@ -157,7 +184,7 @@ Buying a country here pays its present owner 86% of what the buyer pays with a 2
 
 ## Evidence
 
-- [buy](https://etherscan.io/address/0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c#code) pays the country's owner with transfer before it records the buyer.
+- [buy](https://etherscan.io/address/0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c#code) pays the country's owner with transfer before it records the buyer. Country 12 can be bought at the block, and no longer once its owner has code that writes storage.
 - [A real purchase](https://etherscan.io/tx/0xe5e240af9144e6d8134abefabab3aa2f23ebf475b76e12e9a11ee9b776b7dbc4) took a country from its owner, whom the same call paid.
 - [The contract](https://etherscan.io/address/0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c) holds 0.18 ETH, the pot of round 2; country 12 is owned by 0xf0333b94 at 0.028 ETH, and active is true.
 
@@ -167,13 +194,9 @@ Buying a country here pays its present owner 86% of what the buyer pays with a 2
 
 buy (line 69) pays 10% into the pot and 86% to the country's owner with transfer (line 98), then records the buyer. At the block round 2 is open (rID_ 2), country 12 is owned by 0xf0333b94 at 0.028 ETH, and active is true; a purchase at the block resets the timer because the round has 50 players or fewer and does not end the round. When a round has run out and more than 50 countries have been played, update pays 60% of the pot to the last buyer with lastplayer.transfer (line 124) and the purchase opens a new round; that path is not reached at the block. A caller who warms the owner's account with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone. No function changes the owner or skips the payment.
 
-Run outside the checks, which can't send ETH from a plain account (isHuman refuses a sender with code): the real purchase above, on the state before its block, succeeds as it was and reverts once its owner 0xf0333b94 has code that writes storage. At the block, a purchase of country 12 would pay 0xf0333b94 86% the same way, but no check shows it.
+At the block a purchase of country 12 for 0.028 ETH passes, and the same purchase reverts once 0xf0333b94 has code that writes storage. The real purchase above does the same on the state before its block.
 
 At the block: 0.18 ETH, all of it the pot. withcom lets the developer take only what is above the pot.
-
-### Questions
-
-- No check shows a purchase at the block reverting once the owner has code: buy needs ETH from a sender without code (isHuman refuses a sender with code), and a call check cannot set a value. Keep this a candidate until a check can show it.
 
 ### Checks
 
@@ -192,3 +215,4 @@ At the block: 0.18 ETH, all of it the pot. withcom lets the developer take only 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: corrected the round state (round 2 is open with country 12 owned); the round-opening transfer is not reached at the block; kept a candidate because no check sends ETH from a plain sender.
+- 2026-12-24: confirmed: a `call` check can send ETH now, and the two purchases show the block (the last question).
