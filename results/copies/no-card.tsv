@@ -75956,7 +75956,6 @@ family	address	why
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfffbadc9c4e493e0bfb29c838bc9722e6bb8adfd	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb1e45485fa7e19060abaf68e12c5ff768a5b9510850d0841303ae09939c40c00	0xf59e71e57a5c9edf6491e80ef4b6ffcbee17a273	check activated gives FAIL: False here, and the card's what rest on it
 0xb2e9075ba7e0af130b6f8fb1ed59aa2aa38b20ae8615c5dd587d2731e23d36b4	0xedfd2e59cd5e5a683d14fc5cbd939a3602203e2f	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
-0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0x117ec8ad107976e1dbcc21717ff78407bc36aadc	check proposer-self gives FAIL: False here, and the card's what rest on it
 0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0xad97c0270a243270136e40278155c12ce7c7f87b	check proposer-self gives FAIL: False here, and the card's what rest on it
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x00000a821407fe92f83d2dc70f6e4bde00046e0b	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x0003762101aaf2050fe72e50eb3930930ace6d84	no copy card yet: tools/copies.py has not asked this copy the card's checks
