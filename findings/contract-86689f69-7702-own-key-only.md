@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the account delegates to exactly 0xa845c743; family is the hash of that delegation; the 64,138 copies match the list and a separate code-diff count at 26,668,129; 20 of 20 sampled"
   claims: "def150dbe477331d391d41eb90cc350e56cc48b2f962260330d6c44d306a8e06"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at 26,438,999: family is the hash of the delegation to 0xa845c743; the list is exactly the 64,657 accounts XATU shows on it, the card's own included; 20 of 20 sampled on the node."
+  claims: "f44d6973e2f777b4598e54d92d983a831eb1f3c94c53d4ab739a76f843fd684b"
 related: []
 ---
 
