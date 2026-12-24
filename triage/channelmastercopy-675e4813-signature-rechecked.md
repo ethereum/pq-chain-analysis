@@ -1,11 +1,11 @@
 ---
 id: channelmastercopy-675e4813-signature-rechecked
 format: 2
-title: Connext Vector channel funds lock if a participant's account takes real code
+title: Channel participant loses its balance if the other's account takes real code
 status: candidate
-severity: HIGH
-justification: Fixed clone with no update path; co-signed states and withdrawals stop verifying, and nothing else
-  moves the funds.
+severity: CRITICAL
+justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
+  loses.'
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -28,8 +28,9 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
-action: Have alice and bob co-sign a withdrawal of the channel's balance before either account takes real code.
+impact: funds-loss
+action: Ask both participants to withdraw the balance with both signatures before either account takes real code;
+  the code cannot change.
 evidence_level: source
 checks:
 - id: clone
@@ -108,15 +109,6 @@ checks:
   for:
   - action
   - whose
-- id: eth
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0x675e4813e92b607c4d3ff0850dd187ae00d7be2b'
-  is: '5'
-  says: 'ETH held at the block: 0.000000000000000005 ETH'
-  for:
-  - notes
 - id: author
   source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
   file: src.sol/CMCWithdraw.sol
@@ -125,6 +117,21 @@ checks:
   says: the verified source of the channel code names Connext as its author
   for:
   - project
+- id: new-dispute
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCAdjudicator.sol
+  lines:
+  - 114
+  - 137
+  has: channelDispute.nonce < ccs.nonce
+  says: a new dispute stores a state only after both signatures on it pass
+  for:
+  - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -139,7 +146,7 @@ related:
 
 ## What happens
 
-This Connext Vector channel pays out only on a state or withdrawal that both participants, alice and bob, signed with ECDSA. If either one's account takes real code, the other can no longer enforce the latest state it holds, and the channel's funds stay locked.
+This channel pays out only on both participants' ECDSA signatures. If either account takes real code, the other can neither withdraw nor answer an old dispute, and loses. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
@@ -154,9 +161,17 @@ The same code family as 0xf83e14ab0ccb59d7715d3101f93c363302820fd8 (code hash 0x
 
 ### Checks
 
-- Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the values it read from its contract (alice, bob, eth) from this one, the others unchanged.
+- Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the values it read from its contract (alice, bob) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
+- Left out here: check past-dispute and what rests on it (evidence-3, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000001634c.
+- Left out here: check past-expiry and what rests on it (evidence-3, notes), because it gives FAIL: 0x0000000000000000000000000000000000000000000000000000000066a76b37.
+- Left out with those parts: check eth.
+- Left out with those parts: check defund-phase.
+- Left out with those parts: check reset.
+- Left out with those parts: check no-exit-alice.
+- Left out with those parts: check no-exit-bob.
+- Left out with those parts: check now.
 
 ### History
 
-- 2026-12-19: Written by script from the reviewed card of the same code (channelmastercopy-f83e14ab-signature-rechecked), by tools/copies.py; no reader has read this address.
+- 2026-12-24: Written by script from the reviewed card of the same code (channelmastercopy-f83e14ab-signature-rechecked), by tools/copies.py; no reader has read this address.

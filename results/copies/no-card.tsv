@@ -15362,13 +15362,7 @@ family	address	why
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	0xffed2d5959131c2c7b5682287490fa966b8819a1	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	0xffeef1d9854527e705d4d6dfa07de1f9697d5eb3	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	0xfff2c8147c03d3fb3ac119af650eb22d3c3f08a9	no copy card yet: tools/copies.py has not asked this copy the card's checks
-0x12d08bd609d0cef725357d5afef6d143da01e883aa4b45ae106340530e2e726a	0x734a1b3098cb0e5a4576a1ee0596f8d619475b36	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x07c488413477272629796ef4cf253712431b521a	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x0d1280838b78e13a01b6973428476f0946ba54ed	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x1532c2278bcdd036d60f06f06767dc6c089d0887	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x91711e6ddb9d27ce2edfe7700e83f6495136ade0	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x956c85816373367b808bd18c0c1abda5215080c5	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af	0x984d73bf28a06cd8d6ad55f074927c98825a6754	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0x19be69a404ce76cab56594d8be840b1c6eac031175e388c0b8df29d1d484ece5	0x79ad924cffbf2df9e8434a97600c81a183d28eff	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0xe29b387b1342beb44a14f3f25f1429734d596467	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -25113,8 +25107,6 @@ family	address	why
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfff0729542b1442b6e46676c6dfcd13eabee406f	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffb44affcf43aa34521803b150999a0d639ab21	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffc4e9191f3e5beceb6c8583c282f34b858058c	no copy card yet: tools/copies.py has not asked this copy the card's checks
-0x453c224457ce1d40024884e1d8384bee6ad1261b9a12f1bcd9ddbe1b85b905b8	0x3f4c235e368205e6faf631aa93f325f38ef05b58	check payout-ok gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what rest on it
-0x5d300a40efbe8176b85ea632a0d3da8988e0256d9c3a36e87e40cc8884a9862f	0xc07ec6b6e3783b6855d000e104e44b3f86bbfc22	check record gives FAIL: could not run: SourceOutage: Blockscout gave no answer here, and the card's what rest on it
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0x14044a40646e872fed563911acc7076f3a4a9ad4	stopped; the code can't restart a stopped game; holds nothing
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0x7bd3b5215a55b97dc6e37e9df37d943c17e41945	stopped; the code can't restart a stopped game; holds nothing
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0xe969b08a8e63f7707f365b5340fd9ba9b18d7e7b	stopped; the code can't restart a stopped game; holds nothing
@@ -149554,7 +149546,6 @@ family	address	why
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffc114f380b59e54b4b0b8588ff691cd22472cc	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffe505b50d00b1b6c04114988c143bd949bc41d	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffeea4b219c04e6b59f68d53e1c0450dbce1df2	no copy card yet: tools/copies.py has not asked this copy the card's checks
-0xefa506b1bf521f701798347b3af3356ab2bcb125cf4aea7552862c924ba3bafe	0x6418c5674d2388e79d30c5cab2fd398b5be24b3b	not a copy of the card's code: it shares only a generic proxy; its implementation 0xd6d07a45b4b8a8165cb996837a8096d08dbe0033 has no refund function and pays only an address its foundation names
 0xf1452c166224eb209235b3f81b706f09374970c038d0d8276c02e6a1c60a3811	0xd9ae9f4ef53ec2e8315354862fb44aa173ddec61	check activated gives FAIL: False here, and the card's what rest on it
 0xf65f58d0d460e66fbd8d7fa114e57310e19aef8e8e36f061a388ed7db808594f	0x71ca2024400e091b21f31ac9d9bb24b1ff67799c	no round can open: a round needs seed source A, slot 12, which is the contract 0x2faa316fc4624ec39adc2ef7b5301124cfb68777; that contract has no call to birth or setSeedSourceA here, and only slot 12 can replace itself; no round was ever opened, and it holds nothing
 0xf7accc3390a7330ec356aed2871f7ad7dfeebcaa1aaa4889691b2be61f1b93ff	0x7c5e1229226a8f9ad768fe5a696d9b3b02dc6103	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
