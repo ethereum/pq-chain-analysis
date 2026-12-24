@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature and isValidSignature compare ecrecover with mpcPublicKey; execute accepts that key directly."
   claims: "081c03689f8a5492fbc61339c29d0bcfbfa862d4d3e734a82b600029302f0fd3"
+- who: "skylenet:T-01a2a6e3-ace6-7157-9780-875fe94fa348, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp and isValidSignature compare ecrecover with mpcPublicKey; the key can send its own operation to EntryPoint v0.6, which takes a caller with code, and call execute directly."
+  claims: "855b3faef2225c7c2bc72871bd640266bacfeea177ef5d5b69937b99e236daa0"
 related: []
 ---
 

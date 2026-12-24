@@ -301,6 +301,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the signer of the operation sends it to the wallet's EntryPoint 0x602ab388... itself; its own wallet runs first in that transaction and vouches for its signature."
+- who: "skylenet:T-01a2a6e3-ace6-7157-9780-875fe94fa348, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp and exec are onlyEntryPoint and compare ecrecover with the owner; the owner can send its own operation to EntryPoint 0x602ab388, which takes a caller with code."
+  claims: "905013245dee46de809f87da62264fbb89d6e873963e7573efa8c303b0353d19"
 related: []
 ---
 

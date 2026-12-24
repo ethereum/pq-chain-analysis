@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp requires the wallet's stored owner to be recovered from the authorization (37-43) in validation; the owner's direct execute on the wallet returns, others revert."
   claims: "5786eec74a2cb99087498e065a2c64e1b2997d9caa0976935df060513cf05510"
+- who: "skylenet:T-01a2a6e3-ace6-7157-9780-875fe94fa348, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner can authorize itself and send its own operation to EntryPoint v0.6, which takes a caller with code, and can call the Kernel directly."
+  claims: "8a029b31331f728e4859f74159ecbc93c1b54125f026e5458de78b779aa37047"
 related: []
 ---
 
