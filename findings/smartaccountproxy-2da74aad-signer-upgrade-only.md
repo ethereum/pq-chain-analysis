@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
   claims: "bc6710e87647fb47a1c5becfad437b60b90fea30c11fca4306bf24cff045eee9"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares the ECDSA recovery with the owner set at creation, and execute answers only the entry point. That entry point takes bundles only from listed bundlers while unrestrictedBundler is false, as at the block, and an empty bundle sent by the owner reverts with 'called by illegal bundler'. So the owner can't bundle its own operation and its wallet can't vouch first: no-vouch holds. The only way to change the logic is the wallet itself, through the same validation. All 22 checks re-ran ok."
+  claims: "fde67aaeb481b8cae5a110277d2e5460431cbd2fbc4180358e4ca00f29f5dd0d"
 related: []
 ---
 
