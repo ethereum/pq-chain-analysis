@@ -146,15 +146,35 @@ checks:
   - evidence-3
   - what
 - id: payee-first
-  source: '0xf7fedf4a250157010807e6ea60258e3b768149ff'
-  file: contracts/interfaces/ITypes.sol
-  lines:
-  - 16
-  - 21
-  has: CONFIRM_SETTLEMENT
-  says: the protocol's stage order puts payment and its confirmation before the settlement stage, so the payee delivers
-    first
+  ref: https://mempool.space/tx/83566c75747cdae90046d2edec377bf3135ab8fb1d277e3690f938d1d93f7523
+  says: the settled trade's bitcoin reached the user in a block of 09:41:11 UTC, 2026-01-28; its OP_RETURN is the hash of the trade id
   for:
+  - evidence-2
+  - justification
+  - what
+- id: payment-format
+  ref: https://github.com/optimex-xyz/market-maker-sdk/blob/a039b7779eb536ed110f1d75aa613a3d2ef0fe5b/README.md
+  says: the team's market maker SDK puts the hash of the trade ids in a bitcoin payment's OP_RETURN
+  for:
+  - evidence-2
+  - notes
+- id: deposit-tx
+  tx: '0x2e2f683d4690c8fcf608330cd59f36edba92baf64404080082ab327f0b014948'
+  to: '0xf7fedf4a250157010807e6ea60258e3b768149ff'
+  ok: true
+  says: the same trade's deposit, 09:24:47 UTC; its input names the bitcoin address that was paid
+  for:
+  - evidence-2
+  - notes
+- id: same-trade
+  logs: '0xf7fedf4a250157010807e6ea60258e3b768149ff'
+  topic: '0x71be2a15cf9fa3274f373780d96c4e649ded827c0954a09699a26d953c790c98'
+  from: 24332520
+  to: 24332520
+  has: '0x5b534b14d47b76b052ef11d102d1259a91a079828dcf1c28ecaae31ad5368b00'
+  says: the settlement at 09:43:23 UTC, two minutes after the bitcoin block, is of that trade id
+  for:
+  - evidence-2
   - justification
   - what
 - id: payee-name
@@ -258,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the settlement and signature checks re-run ok, and the project claim (optimex) is now backed by two re-run checks: the vault names its protocol contract, whose verified source is Optimex's own OptimexProtocol, replacing the prior ref-only backing."
   claims: "4a1c3c26dc7af35199d634f151270c0ff152bb65aa2c419473fd2ddbf4110369"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: in the cited trade the bitcoin payment carries the hash of the trade id, reached the address the deposit names, and was mined before the settlement recovered both signatures; the vault is immutable, only the refund remains"
+  claims: "9b2deccf5b1c5fa908a0d4973811f20e498c1d41051db9b3e115366941cfca6a"
 related: []
 ---
 
@@ -268,14 +294,14 @@ Settlement pays a locked deposit to the selected payee only when the presign rec
 ## Evidence
 
 - [Settlement](https://sourcify.dev/#/lookup/0xf7fedf4a250157010807e6ea60258e3b768149ff) pays only when the presign recovers the trade's recorded ephemeral and MPC addresses.
-- [A settled trade](https://etherscan.io/tx/0x962968a1afe52771cad217c5fb20ab6a63b37fa8361941472daf8db2f14e5a59) passed both checks and paid the payee the deposit minus the fee.
+- In a settled trade, [the payee's bitcoin](https://mempool.space/tx/83566c75747cdae90046d2edec377bf3135ab8fb1d277e3690f938d1d93f7523) reached the user two minutes before [the settlement](https://etherscan.io/tx/0x962968a1afe52771cad217c5fb20ab6a63b37fa8361941472daf8db2f14e5a59) checked both signatures and paid the payee.
 - [Claim](https://sourcify.dev/#/lookup/0xf7fedf4a250157010807e6ea60258e3b768149ff) refunds the recorded refund address after the trade's timeout and needs no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deposit requires the caller to be the trade's user address, locks its payment and records the detail's hash under the trade's id; the detail carries the amount, timeout, MPC address, ephemeral asset address and refund address, all supplied in the deposit call and refused when zero. settlement matches the recorded hash, requires the time to be within the trade's timeout, recovers the presign over the typed Presign(tradeId, keccak256(abi.encode(toAddress, amount))) and requires the detail's ephemeral asset address, then recovers the settlement signature over Settlement(totalFee, keccak256(presign)) and requires the detail's MPC address. On success it deletes the record, pays the fee to the protocol's fee receiver and the remainder, wrapped, to the payee. claim, after the timeout, pays the recorded refund address and needs no signature. The presign binds the payee and amount and is produced before the delivery: the protocol's stage order puts payment and its confirmation before the settlement stage. Under EIP-8151 a recovery of an account with real code returns nothing, so such a trade can no longer settle; the payee has delivered and is not paid, and only the refund path remains. Both recoveries run the built-in ecrecover with all gas. The only setter, setProtocol, guarded by the protocol contract's owner, replaces the protocol address, not a trade's signers. The source does not state who holds each trade's ephemeral asset key.
+deposit requires the caller to be the trade's user address, locks its payment and records the detail's hash under the trade's id; the detail carries the amount, timeout, MPC address, ephemeral asset address and refund address, all supplied in the deposit call and refused when zero. settlement matches the recorded hash, requires the time to be within the trade's timeout, recovers the presign over the typed Presign(tradeId, keccak256(abi.encode(toAddress, amount))) and requires the detail's ephemeral asset address, then recovers the settlement signature over Settlement(totalFee, keccak256(presign)) and requires the detail's MPC address. On success it deletes the record, pays the fee to the protocol's fee receiver and the remainder, wrapped, to the payee. claim, after the timeout, pays the recorded refund address and needs no signature. The presign binds the payee and amount. The payee delivers on the user's destination chain before the settlement checks it, as the cited trade shows: deposit at 09:24:47 UTC, bitcoin to the address named in the deposit in a block of 09:41:11, settlement at 09:43:23. The payment's OP_RETURN equals keccak256(abi.encode(bytes32[])) of that one trade id. Under EIP-8151 a recovery of an account with real code returns nothing, so such a trade can no longer settle: the payee has delivered and only the refund remains. Both recoveries run the built-in ecrecover with all gas. The only setter, setProtocol, guarded by the protocol contract's owner, replaces the protocol address, not a trade's signers. The source doesn't say who holds the ephemeral key.
 
 ### Checks
 
@@ -283,12 +309,12 @@ deposit requires the caller to be the trade's user address, locks its payment an
 - Ruled out: An ERC-1271 path for a signer with code: neither check asks the signer's account; both compare the recovered address with the trade's recorded value (settle-presign, settle-mpc).
 - Ruled out: A fixed gas amount on the way to the precompile: both recoveries run the built-in ecrecover with all gas (recover-precompile).
 - Ruled out: A replaceable key: the two signer addresses live in the trade detail hashed at deposit, and a detail that differs is refused; the only setter, setProtocol, replaces the protocol address, guarded by the protocol contract's owner (bound-at-deposit, get-trade-hash, hash-match, setprotocol).
-- Ruled out: The signer taking the voucher back without migrating: no function cancels or replaces a recorded trade's detail, and only settlement or claim deletes the record (settle-presign, refund-path).
-- Ruled out: Sender gas limits: the dossier lists no replay of this contract, and the card makes no gas-limit claim.
-- Ruled out: The amended text's vouch: only the signer's own code can vouch, and the signer gains when the check fails, so the payee's reliance is not restored; this pattern is not one the amendment covers.
+- Ruled out: The signer taking the voucher back without migrating: no function cancels or replaces a trade's detail; only settlement or claim deletes the record (settle-presign, refund-path).
+- Ruled out: The amended text's vouch: only the signer's own code can vouch, and the signer gains when the check fails.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-24: that the payee delivers first now rests on a settled trade and its bitcoin payment, not on an unused enum. Rating unchanged.
