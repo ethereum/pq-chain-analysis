@@ -1,8 +1,8 @@
 ---
-id: fairxyzdeployer-f5721ffa-signer-upgrade-only
+id: fairxyzdeployer-b406cb63-signer-upgrade-only
 format: 2
 title: Fair.xyz drop's fixed signer key stops working if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; only an upgrade replaces it, and senders cannot
   vouch.
@@ -12,12 +12,12 @@ study:
 as_of: 2026-12-23
 block: 26690000
 contract:
-  address: "0xf5721ffaca8f4d17996378a833b47153fa30efc1"
+  address: "0xb406cb6363440383a9d0a2781f8961b40bb3e4da"
   name: "FairXYZDeployer"
   project: fair-xyz
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xf5721ffaca8f4d17996378a833b47153fa30efc1#code
+  code_url: https://etherscan.io/address/0xb406cb6363440383a9d0a2781f8961b40bb3e4da#code
   proxy_of: "0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3"
   copies: 1
   family:
@@ -160,14 +160,14 @@ checks:
   - justification
   - what
 - id: proxy-code
-  code: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
+  code: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
   is: contract
   bytes: 822
   says: the address is the 822-byte BeaconProxy contract
   for:
   - notes
 - id: beacon-slot
-  storage: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
+  storage: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
   slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
   is: '0x000000000000000000000000c02895b87f218e287a97581f4f308e06790350ec'
   says: the proxy's EIP-1967 beacon slot names the Fair.xyz beacon 0xc028...50ec
@@ -259,15 +259,15 @@ checks:
   for:
   - notes
 - id: signature-released
-  call: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
+  call: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
   fn: signatureReleased()(bool)
-  is: false
-  says: signatureReleased is false at the block
+  is: true
+  says: signatureReleased is true at the block
   for:
   - evidence-3
   - what
 - id: lock-uri
-  call: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
+  call: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
   fn: lockURI()(bool)
   is: false
   says: lockURI is false at the block
@@ -275,111 +275,87 @@ checks:
   - evidence-3
   - what
 - id: minted
-  call: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
+  call: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
   fn: viewMinted()(uint256)
-  is: 500
-  says: 500 tokens have been minted
+  is: 98
+  says: 98 tokens have been minted
   for:
   - evidence-3
   - what
 - id: max-tokens
-  call: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
+  call: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
   fn: tokensAvailable()(uint128,uint128)
   is:
-  - 500
-  - 2
-  says: maxTokens is 500 with a per-wallet limit of 2
+  - 555
+  - 3
+  says: maxTokens is 555 with a per-wallet limit of 3
   for:
   - evidence-3
   - what
-- id: mint-order
-  source: '0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3'
-  file: contracts/v1/ERC721/FairXYZDeployer.sol
-  lines:
-  - 687
-  - 703
-  has: if (currentMintedTokens >= dropData.phaseLimit) revert PhaseLimitEnd();
-  says: mint stops at the active stage and phase limit before the signature check
-  for:
-  - what
-- id: stage-floor
-  source: '0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3'
-  file: contracts/v1/ERC721/FairXYZDeployer.sol
-  lines:
-  - 297
-  - 298
-  has: if (newStage.phaseLimit < _mintedTokens) revert TokenCountExceedsPhaseLimit();
-  says: a new stage's limit cannot be below the minted count
-  for:
-  - what
-- id: stage-cap
-  source: '0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3'
-  file: contracts/v1/ERC721/FairXYZDeployer.sol
-  lines:
-  - 329
-  - 330
-  has: if (newStage.phaseLimit > tokensAvailable.maxTokens) revert PhaseLimitExceedsTokenCount();
-  says: a new stage's limit cannot exceed maxTokens
-  for:
-  - what
-- id: maxmints
-  source: '0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3'
-  file: contracts/v1/ERC721/FairXYZDeployer.sol
-  lines:
-  - 552
-  - 556
-  has: tokensAvailable.globalMintsPerWallet = newGlobalMaxMintsPerWallet;
-  says: setGlobalMaxMints writes only the per-wallet limit, not maxTokens
-  for:
-  - notes
-- id: init-done
-  call: '0xf5721ffaca8f4d17996378a833b47153fa30efc1'
-  data: '0x6e49aa0a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  reverts_with: 'Initializable: contract is already initialized'
-  says: the initializer that set maxTokens cannot run again
-  for:
-  - notes
+- id: uri-admin
+  call: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xfd63b67fde00b77f1f54f050135a475665b815acd10a8e7fd785ba074846734a'
+  - '0x12d960da72e2b9bdf6f8aa23213b1532b3cb63e8'
+  is: true
+  says: "0x12d9...63e8 holds the second-admin role, so it can call changeURI"
+  for: [what, notes]
+- id: uri-wrong-signer
+  call: '0xb406cb6363440383a9d0a2781f8961b40bb3e4da'
+  data: '0xd7818e28000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000041841cf998d70d1b46457ae43c2eb1891bf0f74735e627fb53bc326a6a7d1193bb3b30c9570d3a6e018e40823ad56cb112dc4a7357d76da4b2baf92a3311c949e71b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000178000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x12d960da72e2b9bdf6f8aa23213b1532b3cb63e8'
+  reverts_with: '0x65879c4a'
+  says: "changeURI from that admin refuses another key's signature (UnrecognizableHash)"
+  for: [what, evidence-1, justification]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant signer; only the beacon upgrade replaces it. changeURI open: 0x12d9...63e8 holds the role. URI unlocked. Mint signature released. 98 of 555 minted. Senders cannot make the key vouch."
+  claims: "c309d5bb3067a2d4af3511afed96ba893eb03ddd5a376ceb145293d3caf0ce39"
 related:
 - fairxyzdeployer-fa969c60-signer-upgrade-only
 ---
 
 ## What happens
 
-This Fair.xyz drop checks mints and URI changes against a signer key fixed in its implementation. If that account takes real code, both checks revert; senders cannot make it vouch, so only a beacon upgrade replaces the key. It is sold out, so only URI changes still reach the signer.
+This Fair.xyz drop checks URI changes against a signer key fixed in its implementation. If that account takes real code, the check reverts; senders cannot make it vouch, so only a beacon upgrade replaces the key. Mints no longer need the signature; URI changes still do.
 
 ## Evidence
 
 - The [implementation](https://etherscan.io/address/0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3#code) behind this drop's beacon fixes the signer as a constant and checks it on mint and URI changes.
 - The beacon's owner, a 2-of-3 [Safe](https://etherscan.io/address/0xC5A2f45fF2d4CA27e167600b5225C7E6E187d8C0), can upgrade the implementation; the [signer account](https://etherscan.io/address/0x7A6F5866f97034Bb7153829bdAaC1FFCb8Facb71) has no code.
-- At the block [this drop](https://etherscan.io/address/0xf5721ffaca8f4d17996378a833b47153fa30efc1) has 500 of 500 tokens minted; the mint signature is still required and the URI is unlocked.
+- At the block [this drop](https://etherscan.io/address/0xb406cb6363440383a9d0a2781f8961b40bb3e4da) has 98 of 555 tokens minted; the mint signature is released and the URI is unlocked.
 
 ## Reviewer notes
 
 ### Mechanism
 
-BeaconProxy (822 bytes): the EIP-1967 beacon slot names 0xc02895b87f218e287a97581f4f308e06790350ec, whose implementation() is 0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3, the same FairXYZDeployer as the card fairxyzdeployer-fa969c60-signer-upgrade-only. The implementation fixes FairxyzSignerAddress = 0x7A6F5866f97034Bb7153829bdAaC1FFCb8Facb71 as a constant (lines 95-97). mint (lines 710-721, unless signatureReleased) and changeURI (lines 492-505, needing SECOND_ADMIN_ROLE and lockURI false) recover with ECDSAUpgradeable and compare the result with that constant; recover reverts 'ECDSA: invalid signature' when ecrecover returns no address. merkleMint, for allowlist stages, needs no signature. Only a beacon upgrade replaces the key: upgradeTo is onlyOwner and the owner is the 2-of-3 Safe 0xC5A2f45fF2d4CA27e167600b5225C7E6E187d8C0 (nonce 27). At the block signatureReleased is false, lockURI false, viewMinted 500 and maxTokens 500. Users and the drop's admins send the signer's signatures and cannot make its account vouch: unfixed third-party.
+BeaconProxy (822 bytes): the EIP-1967 beacon slot names 0xc02895b87f218e287a97581f4f308e06790350ec, whose implementation() is 0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3, the same FairXYZDeployer as the card fairxyzdeployer-fa969c60-signer-upgrade-only. The implementation fixes FairxyzSignerAddress = 0x7A6F5866f97034Bb7153829bdAaC1FFCb8Facb71 as a constant (lines 95-97). mint (lines 710-721, unless signatureReleased) and changeURI (lines 492-505, needing SECOND_ADMIN_ROLE and lockURI false) recover with ECDSAUpgradeable and compare the result with that constant; recover reverts 'ECDSA: invalid signature' when ecrecover returns no address. merkleMint, for allowlist stages, needs no signature. Only a beacon upgrade replaces the key: upgradeTo is onlyOwner and the owner is the 2-of-3 Safe 0xC5A2f45fF2d4CA27e167600b5225C7E6E187d8C0 (nonce 27). At the block signatureReleased is true, lockURI false, viewMinted 98 and maxTokens 555. Users and the drop's admins send the signer's signatures and cannot make its account vouch: unfixed third-party.
 
 ### Checks
 
 - eth_getCode at block 26,690,000: 822 bytes
 - EIP-1967 beacon slot at block 26,690,000: beacon 0xc02895b87f218e287a97581f4f308e06790350ec, implementation() 0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3
-- owner() of the beacon at block 26,690,000: 0xc5a2f45ff2d4ca27e167600b5225c7e6e187d8c0
-- Sourcify for 0xf5721ffaca8f4d17996378a833b47153fa30efc1: verified, name BeaconProxy
+- Sourcify for 0xb406cb6363440383a9d0a2781f8961b40bb3e4da: verified, name BeaconProxy
 - Sourcify for 0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3: verified, name FairXYZDeployer
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: an ERC-1271 path for a signer with code: neither isValidSignature selector is in the implementation.
 - Ruled out: a setter for the signer key: it is a constant; only a beacon upgrade replaces it.
 - Ruled out: a fixed gas amount: the ECDSA library calls ecrecover with all gas (line 139).
 - Ruled out: another implementation: the beacon slot names the Fair.xyz beacon and its implementation() is the code read here.
-- Ruled out: a live mint path: minted equals maxTokens, a new stage cannot go above maxTokens or below the minted count, and mint reverts PhaseLimitEnd before the signature check.
+- Ruled out: mints: signatureReleased is true, so mint skips the signer; only changeURI still reaches it.
+- The path is open: 0x12d9...63e8 holds the second-admin role and the default-admin role (from the RoleGranted logs). Run outside this file: with a test key put in the implementation's code, changeURI from that account passes; with the real code it reverts.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of fairxyzdeployer-fa969c60-signer-upgrade-only, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: confirmed by a second reader (#5124), who read the code and ran changeURI with a test key; the lead agreed that a beacon upgrade is no direct replacement.
