@@ -4,8 +4,7 @@ format: 2
 title: EvaCurrency holders with real code lose the moderator-sent withdrawal
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only if a holder''s account takes real code: the withdrawal fails and the moderator who sends
-  it cannot vouch.'
+justification: "Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -160,6 +159,35 @@ checks:
   for:
   - evidence-2
   - what
+- id: fee-staker
+  source: '0x41bcbd5de6860354fb718976d8356d9d825fa125'
+  file: EvaCurrency.sol
+  line: 541
+  has: balances[staker] = balances[staker].add(fee);
+  says: withdrawOnBehalf credits the fee to staker, not to the moderator who sends it
+  for:
+  - what
+  - justification
+
+- id: staker
+  call: '0x41bcbd5de6860354fb718976d8356d9d825fa125'
+  fn: staker()(address)
+  is: '0x24f0c615f188b3d5665c6e566650d8c62c92d2f7'
+  says: the staker who receives the fee is 0x24f0...
+  for:
+  - what
+  - justification
+
+- id: staker-not-moder
+  call: '0xcfcf8f75cc1fdc673ced1c8434dcbf3af038cb0d'
+  fn: onList(address)(bool)
+  args:
+  - '0x24f0c615f188b3d5665c6e566650d8c62c92d2f7'
+  is: false
+  says: the staker 0x24f0... is not on the moderator list, so no sender earns the fee
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -200,7 +228,7 @@ related: []
 
 ## What happens
 
-withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature. With real code at the holder's account, recovery is empty and the withdrawal fails; warming does not help, an EIP-7702 delegation still works. A moderator sends the call, so the holder cannot vouch; transfer still works.
+withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature. With real code at the holder's account, recovery is empty and the withdrawal fails; an EIP-7702 delegation still works. A moderator sends and earns nothing (fee to staker), so the holder cannot vouch; transfer works.
 
 ## Evidence
 
@@ -212,7 +240,7 @@ withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature. 
 
 ### Mechanism
 
-withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), which requires moderList.onList(msg.sender). It hashes (address(0), _amount, _nonce, address(this)) and recovers sender = ecrecover(hash, _v, _r, _s) (531-532), requires lastUsedNonce[sender] < _nonce and _amount <= balances[sender] (534-535), debits balances[sender] (540), credits the fee to staker (541) and removes resultAmount from totalSupply_ (542). Under EIP-8151, real code at the recovered holder makes ecrecover return address(0); balanceOf(0) is 0, so any positive withdrawal reverts. The holder does not send the call: only an address on moderList may call it, and the function calls only comissionList.calcWidthraw, never the holder's account, so the holder's code cannot run first to vouch. Unfixed: no-vouch under the 2026-12-21 interim (#209): the signer loses and someone else sends the call. transferOnBehalf (505-525) also recovers the holder, but direct transfer (194-201, 329-331) moves the same balance, so it is a signed shortcut, not an own-signature-only exit. At the block totalSupply() is 200 and paused() false; moderList() is AddressList 0xcfcf8F75Cc1FDc673CeD1c8434dCBf3Af038Cb0D with owner 0x48D7D2FBcC8D0D4E994E5c57E4afAa6d74961add listed; no ERC-1271 selector exists.
+withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), which requires moderList.onList(msg.sender). It hashes (address(0), _amount, _nonce, address(this)) and recovers sender = ecrecover(hash, _v, _r, _s) (531-532), requires lastUsedNonce[sender] < _nonce and _amount <= balances[sender] (534-535), debits balances[sender] (540), credits the fee to staker (541) and removes resultAmount from totalSupply_ (542). Under EIP-8151, real code at the recovered holder makes ecrecover return address(0); balanceOf(0) is 0, so any positive withdrawal reverts. The holder does not send the call: only an address on moderList may call it, and the function calls only comissionList.calcWidthraw, never the holder's account. The fee goes to staker (checks fee-staker, staker), which is not a moderator (check staker-not-moder), so the moderator who sends earns nothing and no-vouch stays under the owner's sender ruling. transferOnBehalf (505-525) also recovers the holder, but direct transfer (194-201, 329-331) moves the same balance, so it is a signed shortcut, not an own-signature-only exit. At the block totalSupply() is 200 and paused() false; moderList() is AddressList 0xcfcf8F75Cc1FDc673CeD1c8434dCBf3Af038Cb0D with owner 0x48D7D2FBcC8D0D4E994E5c57E4afAa6d74961add listed; no ERC-1271 selector exists.
 
 ### Checks
 
@@ -223,10 +251,10 @@ withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), wh
 - Ruled out: An ERC-1271 path: the final selector 0x1626ba7e is absent from the runtime code; only ecrecover is used.
 - Ruled out: A fixed gas amount: the source calls ecrecover directly with no gas operand, and all CALLs in the runtime code use GAS; the price rise only costs the sender gas.
 - Ruled out: Path closed: paused() is false and the moderator list is a live AddressList contract with its owner listed; the token's owner functions change only the lists, name, staker and pause state, not the recovery.
-- Ruled out: Rechecked later: the signature is checked in the same call that uses it (withdrawOnBehalf); no signature is stored or re-checked.
 - Ruled out: Other copies: none; this address is the token contract itself, not a proxy or an implementation behind one.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: a moderator sends and earns nothing; stays no-vouch.
