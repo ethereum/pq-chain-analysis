@@ -312,3 +312,4 @@ At the block, 29 accounts have a stake, 2.096 trillion SSB in all; 2 of them hav
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 - 2026-12-24: #4660: confirmed. The pause is dormant, not a way out: the token's owner lifts it with unpause, and with it lifted a coded staker is refused while the same account without code withdraws.
+- 2026-12-24: #5097: at 26,690,000, 29 accounts; at 26,699,774, 2 have EIP-7702 delegations: 0x2e71ead5c3aaf642526d898c55ac570c079fd8ae, 0x8b037dd8da22df1f9a6029089ecb4f9571119cbc.

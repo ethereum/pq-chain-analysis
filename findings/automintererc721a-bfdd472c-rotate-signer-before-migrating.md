@@ -1,0 +1,202 @@
+---
+id: automintererc721a-bfdd472c-rotate-signer-before-migrating
+format: 2
+title: NFT sale passes stop if its fixed pass signer's account takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if the stored signer's account takes real code; nothing replaces that key, and minters cannot
+  make it vouch.
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-23
+block: 26690000
+contract:
+  address: "0xbfdd472c3ec692f916d9044a6bc00e97e72daca7"
+  name: "AutoMinterERC721A"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xbfdd472c3ec692f916d9044a6bc00e97e72daca7#code
+  proxy_of: "0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5"
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x420dfb182627d7fdd76027c95de8e6ef1d96564d"
+value:
+  usd: 8
+  whose: operator
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+unfixed: third-party
+action: Sign passes with the owner key, and rotate it with transferOwnership, before the stored pass signer's account takes
+  real code.
+evidence_level: source
+checks:
+- id: clonetarget
+  bytecode: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  has: 363d3d373d3d3d363d73e2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5
+  says: the address is an EIP-1167 clone of 0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5, fixed in its code
+  for:
+  - evidence-2
+  - notes
+- id: recover1
+  source: '0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5'
+  file: contracts/AutoMinterERC721A.sol
+  lines:
+  - 85
+  - 97
+  has: require(signer == owner() || signer == whiteListSignerAddress
+  says: mintWithSignature takes the pass as calldata and requires its signer to be the owner or the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: init
+  source: '0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5'
+  file: contracts/AutoMinterERC721A.sol
+  line: 54
+  has: whiteListSignerAddress = whiteListSignerAddress_;
+  says: initialize, the creation entry, writes the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: rotate
+  source: '0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5'
+  file: '@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol'
+  lines:
+  - 68
+  - 70
+  has: function transferOwnership(address newOwner) public virtual onlyOwner
+  says: the owner can hand ownership to another key
+  for:
+  - action
+  - justification
+- id: owner
+  call: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  fn: owner()(address)
+  is: '0x420dfb182627d7fdd76027c95de8e6ef1d96564d'
+  says: the owner at the read
+  for:
+  - action
+  - notes
+- id: passsigner
+  storage: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  slot: 206
+  is: '0x00000000000000000000000006ba6ad0f02d7b0f54b42833f58736a556a88373'
+  says: the stored pass signer, in the slot the parent card's layout gives it
+  for:
+  - evidence-2
+  - what
+- id: ownercode
+  code: '0x420dfb182627d7fdd76027c95de8e6ef1d96564d'
+  is: empty
+  says: the owner's account at the read
+  for:
+  - notes
+- id: signercode
+  code: '0x06ba6ad0f02d7b0f54b42833f58736a556a88373'
+  is: empty
+  says: the stored signer's account has no code
+  for:
+  - evidence-2
+  - what
+- id: signernonce
+  nonce: '0x06ba6ad0f02d7b0f54b42833f58736a556a88373'
+  is: 0
+  says: the stored signer has sent 0 transactions
+  for:
+  - notes
+- id: remaining
+  call: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  fn: remaining()(uint256)
+  is: 534
+  says: 534 mints remain, so the signed path is open
+  for:
+  - what
+  - notes
+- id: sweep
+  source: '0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5'
+  file: contracts/AutoMinterERC721A.sol
+  line: 233
+  has: function transferBalance(address payable to, uint256 ammount) onlyOwner() public
+  says: the only ETH exit is the owner-only transferBalance, so the ETH held is sale proceeds
+  for:
+  - whose
+- id: open
+  call: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  data: '0xf53a9cad0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000416d7b64adf06c851a409305d6e83f6b68ae4d192d98a329ff8434d18a160ccbfa24a835552a98afdd93ccecd0168544f9c81c0fd72b4a50e01d1811cb2da31fac1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7':
+      stateDiff:
+        '0x00000000000000000000000000000000000000000000000000000000000000ce': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  is: '0x'
+  says: "with a test key as the stored signer, a pass it signed mints"
+  for: [what, evidence-1, justification]
+- id: wrong-signer
+  call: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  data: '0xf53a9cad0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000416d7b64adf06c851a409305d6e83f6b68ae4d192d98a329ff8434d18a160ccbfa24a835552a98afdd93ccecd0168544f9c81c0fd72b4a50e01d1811cb2da31fac1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'The signature provided does not match'
+  says: "the same pass is refused with the real signer stored"
+  for: [evidence-1, justification]
+- id: public
+  call: '0xbfdd472c3ec692f916d9044a6bc00e97e72daca7'
+  fn: IS_PUBLIC_MINTING_OPEN()(bool)
+  is: false
+  says: "public minting is closed"
+  for: [what, notes]
+sources:
+- who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: No setter for the stored signer. With a test signer stored a pass mints; with the real one it reverts. 534 mints remain. Public mint closed. Minter sends and loses."
+  claims: "93e2c1c57724f1928223cb7fdb0b4b1eb188f20914399e9222385efc579ad76c"
+related:
+- automintererc721a-679e268d-rotate-signer-before-migrating
+---
+
+## What happens
+
+This NFT sale clones AutoMinter code. A mint with a pass needs a signature of the owner or of a signer fixed at setup. If that signer's account takes real code, its passes revert: the minter sends the call and cannot make the key vouch. Public minting is closed.
+
+## Evidence
+
+- [mintWithSignature](https://etherscan.io/address/0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5#code) requires the pass signer to be the owner or a signer that initialize writes once.
+- [This clone](https://etherscan.io/address/0xbfdd472c3ec692f916d9044a6bc00e97e72daca7) runs that code; its stored pass signer, [0x06ba...8373](https://etherscan.io/address/0x06ba6ad0f02d7b0f54b42833f58736a556a88373), has no code, and 534 mints remain.
+
+## Reviewer notes
+
+### Mechanism
+
+EIP-1167 clone of AutoMinterERC721A 0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5 (verified), the code of the card automintererc721a-679e268d-rotate-signer-before-migrating. mintWithSignature recovers the pass signer with OpenZeppelin ECDSA.recover and requires owner() or whiteListSignerAddress; the latter is private, written only in initialize, with no setter, and the clone has no upgrade path. At the block the stored signer (slot 206) is 0x06ba6ad0f02d7b0f54b42833f58736a556a88373 (no code, nonce 0), the owner is 0x420dfb182627d7fdd76027c95de8e6ef1d96564d (no code, nonce 150), and remaining() is 534, so passes still mint. The minter sends the call and loses the mint when the check fails; only the signer's own code could vouch and it does not run there, and no direct call replaces that key: unfixed third-party. The owner key rotates with transferOwnership.
+
+### Checks
+
+- eth_getCode at block 26,690,000: 45 bytes
+- EIP-1167 clone of 0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5 (fixed in the code)
+- the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,690,000: 0x420dfb182627d7fdd76027c95de8e6ef1d96564d
+- Routescan for 0xbfdd472c3ec692f916d9044a6bc00e97e72daca7: verified, name AutoMinterERC721A
+- Sourcify for 0xe2f261484be1bb31a1d15f5c4d5a77bf7b0c30e5: verified, name AutoMinterERC721A
+- value at block 26,690,000: 0.00 ETH + 1 priced token = $8
+- Ruled out: an ERC-1271 path: the check compares the recovered address only.
+- Ruled out: a fixed gas amount: OpenZeppelin ECDSA calls the precompile with all remaining gas.
+- Path: open. With a test key in slot 206, a pass it signed mints at the block; with the real signer stored the same pass reverts. Public minting is closed. A public mint is a separate path that the owner can switch, so it does not cover the passes.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: a copy of the code of automintererc721a-679e268d-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: confirmed by a second reader (#5109), who read the code and the stored signer, and minted with a test key at the block.
