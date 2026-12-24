@@ -362,7 +362,7 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: More than 387 days have passed since the channel's last payout, so the signator's account can send withdraw itself and take back what the counterparty has not settled, without migrating. Migrating takes nothing new from the counterparty (AGENTS.md, a channel past its timeout). What is left is the signator's own exit: it sends the call and its own account vouches. The lead agreed on #5142 (13:55 UTC)."
+  note: "fixed: The channel has paid out nothing since it was deployed in August 2022, and more than 387 days have passed since then, so the signator's account can send withdraw itself and take back what the counterparty has not settled, without migrating. Migrating takes nothing new from the counterparty (AGENTS.md, a channel past its timeout). What is left is the signator's own exit: it sends the call and its own account vouches. The lead agreed on #5142 (13:55 UTC)."
 related: []
 ---
 
