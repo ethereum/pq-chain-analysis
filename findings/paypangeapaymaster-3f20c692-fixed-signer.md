@@ -2,7 +2,7 @@
 id: paypangeapaymaster-3f20c692-fixed-signer
 format: 2
 title: Wallets lose this gas sponsor once its fixed signing key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each sponsored operation needs one fixed key's signature; with real code there, none passes and no function replaces
   it.
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5eb-6b98-75ee-910a-d1f197cedabd, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Key fixed (immutable set only in the constructor); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
+  claims: "5e0e93e7ab60a53d42e541cc534eabf3349841d87f7aeb4fc4744f389d2f6837"
 related: []
 unfixed: no-vouch
 checks:
@@ -217,3 +223,4 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
+- 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.

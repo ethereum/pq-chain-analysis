@@ -2,7 +2,7 @@
 id: contract-378943a4-fixed-signer
 format: 2
 title: Wallets lose this gas sponsor once its fixed signing key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each sponsored operation needs one fixed key's signature; with real code there, none passes and no function replaces
   it.
@@ -19,8 +19,8 @@ contract:
   code: decompiled
   code_url: code/be0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464.sol
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 4
+  family: '0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464'
   upgradeable: 'no'
   admin: '0x4e1fd68d9a41a52ab757c6f73b312979209069fd'
 value:
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5eb-6b98-75ee-910a-d1f197cedabd, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Key fixed (bytecode constant, no setter in decompiled code); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
+  claims: "73bbef9b1049f8855cb7af4c92638d088c6b9e34d787141e8e078e372571122d"
 related: []
 unfixed: no-vouch
 checks:
@@ -217,3 +223,5 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the decompiled code, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
+- 2026-12-24: copies set to 4 with family 0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464: three more addresses run this exact code at the block, none of them filed.
+- 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
