@@ -4,7 +4,7 @@ format: 2
 title: Traders whose accounts take real code can no longer trade on Nescrow Exchange
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a trader moves its account to real code; withdrawing its deposit needs no signature.
+justification: "Breaks only if the signer moves to real code; the owner or admin sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -38,6 +38,8 @@ checks:
   - evidence-1
   - evidence-3
   - what
+  - justification
+
 - id: trade-gate
   source: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
   file: NescrowExchangeService.sol
@@ -49,6 +51,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: pay-gate
   source: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
   file: NescrowExchangeService.sol
@@ -59,6 +63,8 @@ checks:
   says: exchangeAndPay can be sent only by the owner or an admin
   for:
   - what
+  - justification
+
 - id: tips-gate
   source: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
   file: NescrowExchangeService.sol
@@ -69,6 +75,8 @@ checks:
   says: tradeWithTips can be sent only by the owner or an admin
   for:
   - what
+  - justification
+
 - id: maker
   source: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
   file: NescrowExchangeService.sol
@@ -248,6 +256,42 @@ checks:
   for:
   - evidence-3
   - what
+- id: fee-maker
+  call: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
+  fn: makerFeeRate()(uint256)
+  is: 0
+  says: the maker fee rate is 0 at the block
+  for:
+  - what
+  - justification
+
+- id: fee-taker
+  call: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
+  fn: takerFeeRate()(uint256)
+  is: 0
+  says: the taker fee rate is 0 at the block
+  for:
+  - what
+  - justification
+
+- id: fee-addr
+  call: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
+  fn: feeAddress()(address)
+  is: '0x42d8d9600445cdfcc327b02bdd916178b4c31ed5'
+  says: feeAddress is 0x42d8..., not the owner or admin
+  for:
+  - what
+  - justification
+
+- id: fee-line
+  source: '0x527aaf059860ed348fe3f2ac1e016f5090f8ee84'
+  file: NescrowExchangeService.sol
+  line: 302
+  has: increaseBalance(feeAddress, addresses[3], safeDiv(amounts[9], makerFeeRate));
+  says: a trade fee goes to feeAddress, not the admin who sends
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -279,12 +323,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. NescrowExchangeService: only the owner or an admin sends a trade, which recovers both traders' signatures; deposits leave by direct calls. PQ-21 INFORM"
   claims: "14b6828b6395c3091c553496c864878e030eb05278bcc6a2721353db00dc38cb"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner or admin sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "0dcc8fb8b5a2db840ca97e2e1563124982b453db651208812b05c551903a31be"
 related: []
 ---
 
 ## What happens
 
-Trades between deposited balances are sent by the owner or an admin and need both traders' ECDSA signatures. A trader whose account takes real code cannot vouch in that call, so its orders fail; an EIP-7702 delegation works. Trading looks dormant, but either key can still send a trade.
+Trades between deposited balances are sent by the owner or an admin and need both traders' ECDSA signatures. Both fee rates are 0 at the block and any fee goes to feeAddress, not the sender, so the sender earns nothing and a trader cannot vouch.
 
 ## Evidence
 
@@ -296,7 +346,7 @@ Trades between deposited balances are sent by the owner or an admin and need bot
 
 ### Mechanism
 
-trade (lines 266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are onlyAdmin (line 46: the owner or an address in admins). Each recovers two EIP-712 order signatures with the built-in ecrecover and requires them to equal the two traders named in the call (280, 287, 329, 336, 371, 380), then moves their deposited balances. No function places or fills an order by the trader's own call. Under EIP-8151 a trader with real code recovers nothing and the call reverts. The amended text lets a wallet vouch only where its code runs first; here the owner or an admin sends the call, and the owner and the one admin read are accounts without code. Hence unfixed: no-vouch, by the lead's interim rule. transferTips, transfer and withdrawByAdmin (120-160) are also admin-sent and need the user's signature. The user's direct exit is tradesLock (242) then withdraw (162), open for 20,000 blocks per lock. ETH leaves by send with 2,300 gas (line 192), so an account whose receive code needs more cannot take ETH there; the holder sends that call itself. State: the trading functions have no pause; the owner's count is 15 at block 8,200,000 and at the block, and the admin 0x101d49cc, still enabled, has the same count, 63, at block 9,500,000 and at the block. Other admins cannot be ruled out: setAdmin emits no event. Trading looks dormant but can resume.
+trade (lines 266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are onlyAdmin (line 46: the owner or an address in admins). Each recovers two EIP-712 order signatures with the built-in ecrecover and requires them to equal the two traders named in the call (280, 287, 329, 336, 371, 380), then moves their deposited balances. No function places or fills an order by the trader's own call. Under EIP-8151 a trader with real code recovers nothing and the call reverts. The owner or an admin sends the call and earns nothing (both fee rates are 0 at the block and fees go to feeAddress, not the sender (checks fee-maker, fee-taker, fee-addr, fee-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. transferTips, transfer and withdrawByAdmin (120-160) are also admin-sent and need the user's signature. The user's direct exit is tradesLock (242) then withdraw (162), open for 20,000 blocks per lock. ETH leaves by send with 2,300 gas (line 192), so an account whose receive code needs more cannot take ETH there; the holder sends that call itself. State: the trading functions have no pause; the owner's count is 15 at block 8,200,000 and at the block, and the admin 0x101d49cc, still enabled, has the same count, 63, at block 9,500,000 and at the block. Other admins cannot be ruled out: setAdmin emits no event. Trading looks dormant but can resume.
 
 ### Checks
 
@@ -309,7 +359,9 @@ trade (lines 266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are 
 - Ruled out: a fixed gas amount: the built-in ecrecover forwards the remaining gas; the dossier lists no replay.
 - Ruled out: the amount held: the tool reads 0 ETH and less than 1 dollar of priced tokens; unpriced tokens were not listed, so the card does not say that it holds nothing.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -22,6 +22,7 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
+unfixed: third-party
 action: Before the signer key's account takes real code, rescue any ETH or tokens left here with a signed withdrawal.
 evidence_level: bytecode
 checks:
@@ -141,6 +142,11 @@ checks:
   for:
   - evidence-2
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets an account with real code vouch, but only its own code can
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,6 +175,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show a clone with the signer fixed in its arguments, ECDSA-only recovery and no 1271; the logic's selectors are only the signed rescues, the deposit and getters."
   claims: "8d78e8851c13cb456af32345fbf024337227a3e95d9a63b4b58ca972c8822677"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer-arg and signer-getter fix the key in the clone's code; recover, compare and no-1271 show ECDSA only, and the only unsigned path deposits to the rollup"
+  claims: "c486b40ba2b7f462acef294542381a71a0122cea020ebd3b831b6aff4417580f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: the signer is fixed in the clone's code and only its ECDSA signature releases stranded funds. Its holder is unknown, so unfixed third-party with the question open."
+  claims: "105956e8728457084320d922d838fad2896cac30512589387547fe5c3f738d7c"
 related: []
 ---
 
@@ -185,7 +203,7 @@ This deposit address forwards tokens it receives to a rollup contract when anyon
 
 ### Mechanism
 
-The address is a 237-byte clone with immutable arguments that delegates every call to 0xa2b76635a0378f66a2720ad99cbd37b1489f95c2. The arguments hold a bytes32, the signer 0xaf6cbce603028456d73357b358f4c04942d45f03, a rollup version 0xfd39c8f7, the rollup contract 0x4427103745f6f62b3cd03990f21b412a4246f148, a helper 0x1c06e76a15accef40f3932398b9100b73c514a96 and a reusable flag (1). Function 0x0080d3fe(token) takes no signature and checks no caller: it requires the rollup's version to equal the stored one, approves the rollup for the token balance and calls the rollup's 0xb304c2c1 deposit. Function 0x4f079834 sends the whole ETH balance to a recipient, and 0x76dfb20e sends a token balance to a recipient; both build an Ethereum signed-message hash over this address, the chain id and their arguments, recover it with OpenZeppelin ECDSA (precompile 1, all gas forwarded), require the result to equal the signer read from the clone arguments (else revert 0xe57e53ce), mark the hash used and transfer. A zero recovery reverts with ECDSAInvalidSignature. The logic has no ERC-1271 call, no delegatecall and no owner function, so the signer cannot be replaced and the code cannot be upgraded.
+The address is a 237-byte clone with immutable arguments that delegates every call to 0xa2b76635a0378f66a2720ad99cbd37b1489f95c2. The arguments hold a bytes32, the signer 0xaf6cbce603028456d73357b358f4c04942d45f03, a rollup version 0xfd39c8f7, the rollup contract 0x4427103745f6f62b3cd03990f21b412a4246f148, a helper 0x1c06e76a15accef40f3932398b9100b73c514a96 and a reusable flag (1). Function 0x0080d3fe(token) takes no signature and checks no caller: it requires the rollup's version to equal the stored one, approves the rollup for the token balance and calls the rollup's 0xb304c2c1 deposit. Function 0x4f079834 sends the whole ETH balance to a recipient, and 0x76dfb20e sends a token balance to a recipient; both build an Ethereum signed-message hash over this address, the chain id and their arguments, recover it with OpenZeppelin ECDSA (precompile 1, all gas forwarded), require the result to equal the signer read from the clone arguments (else revert 0xe57e53ce), mark the hash used and transfer. A zero recovery reverts with ECDSAInvalidSignature. The logic has no ERC-1271 call, no delegatecall and no owner function, so the signer cannot be replaced and the code cannot be upgraded. Amended text: not covered, because no check shows that the depositor, who is owed the funds, holds the signer key.
 
 ### Checks
 
@@ -195,13 +213,15 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 - Ruled out: a fixed gas amount: the recovery staticcall forwards GAS, not a constant.
 - Ruled out: the deposit path being closed: the rollup's version 0xfd39c8f7 equals the stored one at the block, and the reusable flag is set.
 - Ruled out: other copies: the code family has 30 addresses; this card is about this address only.
+- Ruled out: a caller check on the signed withdrawals: the logic has no CALLER or ORIGIN opcode outside its metadata, so they do not look at who sends them.
 
 ### Questions
 
-- Who holds the signer key 0xaf6cbce603028456d73357b358f4c04942d45f03 (the depositing user or the rollup's operator)? It has sent no transaction by the block.
+- Who holds the signer key 0xaf6cbce603028456d73357b358f4c04942d45f03 (the depositing user or the rollup's operator)? It has sent no transaction by the block. If the one owed the funds holds it, its wallet can vouch and the card is covered.
 - Which tokens has this address ever received? Only ETH (0) was read at the block; unpriced or other token balances were not listed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).

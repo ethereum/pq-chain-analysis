@@ -4,7 +4,7 @@ format: 2
 title: Meta Shiba bridge cannot credit users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the user migrates; the admin sends the call, so the user cannot make its wallet vouch.
+justification: "Breaks only if the signer moves to real code; the admin sends mint and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -275,6 +275,15 @@ checks:
   says: with a credit of one token written in, withdraw reverts at the block in the token's own swap
   for:
   - notes
+- id: mint-pay
+  source: '0xd55aa36ac81d9b49461c4311f22322b409cf4fd3'
+  file: bridgeETH.sol
+  line: 136
+  has: uint256 _burn = calculateBurnFee(amount);
+  says: mint burns the 0.5% fee and credits the user, paying the admin nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -308,12 +317,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. BridgeEth for Meta Shiba: the user signs, only the admin sends mint, which recovers the signature and credits the user. A user's account with real code"
   claims: "bd8d6f0d7921702dab7e28aeccc978bc6f4be8f11adb07aee6b2742ba55cc8a6"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the admin sends mint; mint burns the 0.5% fee and credits the user, paying the admin nothing, so the admin is a set party that earns nothing and no-vouch stays"
+  claims: "730691d6cae5639b698ce8ab4f1ff5c0b80a902e5a8e84659655ad23ac745b75"
 related: []
 ---
 
 ## What happens
 
-This bridge credits a user's Meta Shiba only when its admin submits the user's own signature. It is open, but payouts fail today until the token's pool gets WETH. A user's account with real code can't be credited unless it vouches first; the admin can credit another account the user signs with.
+This bridge credits a user's Meta Shiba only when its admin submits the user's own signature. The admin is a set party and earns nothing by mint. It is open, but payouts fail today until the token's pool gets WETH; the admin can credit another account the user signs with.
 
 ## Evidence
 
@@ -325,7 +340,7 @@ This bridge credits a user's Meta Shiba only when its admin submits the user's o
 
 ### Mechanism
 
-mint (lines 123-152) is sent by the admin (line 130), recovers the signer of (to, amount, nonce) with ecrecover (lines 131-132, 172) and requires it to equal the credited user. It then adds the amount less a 0.5% fee to accounts[to].tokens (line 138), the one line that adds credit. withdraw (lines 109-121) pays that credit to its caller, without a signature. The signer is the user, the sender is the admin, and the user loses: its wallet can vouch only if the admin's transaction calls it before the recovery, which nothing here makes it do. Warming does not help, because a cold or warm account with real code and no vouch returns nothing. Payouts at the block: the token's transfer first sells the fees it has collected into its trading pool, which holds 1 wei of WETH, so the sale returns nothing and the transfer reverts. Any WETH sent to the pool and recorded there lets the transfer pass (shown with 2 wei); the admin can also point the bridge at another token (lines 66-69). Neither changes the signature check. Impact is liveness: the signed message names no deposit, so the admin can credit another account of the user. The bridge's 0.014 ETH is a fee a user paid with withdraw.
+mint (lines 123-152) is sent by the admin (line 130), recovers the signer of (to, amount, nonce) with ecrecover (lines 131-132, 172) and requires it to equal the credited user. It then adds the amount less a 0.5% fee to accounts[to].tokens (line 138), the one line that adds credit. withdraw (lines 109-121) pays that credit to its caller, without a signature. The signer is the user, the sender is the admin, and the user loses: its wallet can vouch only if the admin's transaction calls it before the recovery. The admin is a set party that earns nothing by mint: mint burns the 0.5% fee and credits the user, paying the admin nothing (check mint-pay), so the admin loses nothing if the check fails and no-vouch stays under the owner's sender ruling. Payouts at the block: the token's transfer first sells the fees it has collected into its trading pool, which holds 1 wei of WETH, so the sale returns nothing and the transfer reverts. Any WETH sent to the pool and recorded there lets the transfer pass (shown with 2 wei); the admin can also point the bridge at another token (lines 66-69). Neither changes the signature check. Impact is liveness: the signed message names no deposit, so the admin can credit another account of the user. The bridge's 0.014 ETH is a fee a user paid with withdraw.
 
 ### Checks
 
@@ -340,3 +355,4 @@ mint (lines 123-152) is sent by the admin (line 130), recovers the signer of (to
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the admin sends mint and earns nothing; stays no-vouch.

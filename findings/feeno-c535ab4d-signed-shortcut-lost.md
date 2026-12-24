@@ -4,8 +4,7 @@ format: 2
 title: Users whose accounts take real code lose FeeNo's relayed batches
 status: confirmed
 severity: INFORMATIONAL
-justification: Only the owner sends execute, so a user with real code cannot vouch; the user can still make the
-  calls directly.
+justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -106,6 +105,15 @@ checks:
   says: the signer guard applies only to calls with the transferFrom selector
   for:
   - what
+- id: miner-pay
+  source: '0xc535ab4d7b235b8fadb96a6c2597f09022518c8e'
+  file: contracts/FeeNo.sol
+  line: 97
+  has: block.coinbase.sendValue(minerPayment);
+  says: execute pays the miner, not the owner who sends it
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -138,12 +146,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. FeeNo: the owner relays a batch of calls a user signed (execute, owner-only; the user is recovered by ECDSA at line 82 before any call runs; no ERC-1271); the signed batch registers nothing, and the user can still make the same calls directly, so the author moved it from PQ-21 to PQ-19 signed-shortcut-lost, INFORMATIONAL, unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the owner, an EOA, sends the checking call. Correction by the reader on the refuter's objection: what-1 now says only a transferFrom in the batch must take tokens from the signer (the guard at line 88 covers that selector alone), with the refuter's guard-transferfrom-only check added; what-2 and what-3 were shortened to fit 300 characters. Refuter otherwise agreed."
   claims: "becc2e688cc47d2a074a157a65d247f87bc5dc78b39a30f29e9581459f453ab6"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "66b53c485e27cfef34a1aca3e78add2c5aad829d206dbf9f309807b90cb07600"
 related: []
 ---
 
 ## What happens
 
-The owner relays a batch of calls a user signed; a transferFrom in it may take tokens only from that user. A user whose account takes real code no longer signs; an EIP-7702 delegation still works. Only the owner sends the call, so the user's code cannot vouch; the user can still make the calls.
+The owner relays a batch of calls a user signed; a transferFrom in it may take tokens only from that user. A user whose account takes real code no longer signs; an EIP-7702 delegation still works. The owner is a set party that earns nothing; no-vouch stays.
 
 ## Evidence
 
@@ -154,7 +168,7 @@ The owner relays a batch of calls a user signed; a transferFrom in it may take t
 
 ### Mechanism
 
-execute (FeeNo.sol, lines 71-99) is onlyOwner. It hashes the batch with the nonce, deadline and contract address, recovers the user with OpenZeppelin ECDSA.recover (line 82; ecrecover and a zero-address revert, ECDSA.sol lines 79-80), and bumps that user's nonce (line 83). Each message is then called from this contract (line 94); a transferFrom must name the signer as its source (lines 88-91), so the contract spends only the signer's approved tokens. It then pays the block's miner from its own balance. executeSimulation (lines 101-132) is the same, owner-only and gated by a SIMULATION slot that is zero at the block. The owner is an account without code at the block. No ERC-1271 path exists. Under the amended text only the signer's own code can vouch, and it cannot run before the owner's execute call recovers the signature.
+execute (FeeNo.sol, lines 71-99) is onlyOwner. It hashes the batch with the nonce, deadline and contract address, recovers the user with OpenZeppelin ECDSA.recover (line 82; ecrecover and a zero-address revert, ECDSA.sol lines 79-80), and bumps that user's nonce (line 83). Each message is then called from this contract (line 94); a transferFrom must name the signer as its source (lines 88-91), so the contract spends only the signer's approved tokens. It then pays the block's miner from its own balance. executeSimulation (lines 101-132) is the same, owner-only and gated by a SIMULATION slot that is zero at the block. The owner is an account without code at the block. No ERC-1271 path exists. Under the amended text only the signer's own code can vouch, and it cannot run before the owner's execute call recovers the signature. The owner sends the call and earns nothing (the owner is paid nothing; execute pays only the miner (check miner-pay)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -165,7 +179,9 @@ execute (FeeNo.sol, lines 71-99) is onlyOwner. It hashes the batch with the nonc
 - Ruled out: a rated signature-rechecked finding: the signature is checked in the same call that uses it.
 - Ruled out: a proxy: the tool reads no proxy slots and no DELEGATECALL; the code is fixed.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

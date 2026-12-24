@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x70300d32065534a0fa50134506bb232ab6db97e3#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0xf0df28664081fb0703e181227011ea4c318e7780c2a90e57987a38aa5fe6088a'
   upgradeable: "no"
   admin: "0x1096e52027b92bc61f76a06a7272f8786a70dbb9"
 value:
@@ -142,6 +142,15 @@ checks:
   is: [40501935590478089160337, 1606, '0x5a861794b927983406fce1d062e00b9368d97df6', ['0x5a861794b927983406fce1d062e00b9368d97df6']]
   says: 'the wrapper''s subscription holds 40,501.9 LINK'
   for: [notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x7370300d32065534a0fa50134506bb232ab6db97e33f73409741e6a15c1b7f9f54ebf877a917296a635a063f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -154,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the wrapper callback pays the stored player and reverts once it has code; refundBet uses the same transfer and withdrawFunds leaves lockedInBets."
   claims: "f10e62ecd9989e4d26f5952162bb188c1534c06cdaacd1f08f3bc13a7c46b8cc"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x409741e6 have the parent's code hash at block 26,660,000 (other-copies); the push and wrapper checks still pass."
+  claims: "d3fed7b8a22d100628a6d4725d931f939a47aa2478cddd210a2ffa0b3392fcd4"
 related: []
 ---
 
@@ -176,7 +191,7 @@ At the block: balance 0.12 ETH, no bet yet, owner 0x1096e520. A bet placed at th
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block from the wrapper's address, with one winning bet of a stand-in player written into the contract's storage: the callback succeeds while the player has no code, and reverts once it has code that writes storage (over 2,300 gas).
 - Ruled out: another payment of a refused bet: none; the owner can withdraw only what is not set aside.
@@ -185,3 +200,4 @@ At the block: balance 0.12 ETH, no bet yet, owner 0x1096e520. A bet placed at th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4547: filed as a candidate under PQ-40 from a scan of games whose payout runs only in an oracle's callback.
+- 2026-12-23: #4478: `copies` is 2: 0x409741e6 runs the same code, and the family has a list.
