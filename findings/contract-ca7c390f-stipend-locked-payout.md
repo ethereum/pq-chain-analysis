@@ -124,3 +124,4 @@ Etherscan's verified source: read from the bytecode (no verified source anywhere
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: copies 1 -> 3, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
+- 2026-12-24: #5097: at 26,690,000, 65 accounts are owed or hold value; at 26,699,774, 4 have code or an EIP-7702 delegation: 0x473e90ca71e8459e37ed45331130f5851115fb64 (contract), 0x99befee3dd40bbb49a1d5c917bcb0ec9c1cb8d00 (contract), 0x97b91efe7350c2d57e7e406bab18f3617bcde14a, 0xff7ba7db581e9e51c0ad231d89f5a87b89d716d2 (contract).

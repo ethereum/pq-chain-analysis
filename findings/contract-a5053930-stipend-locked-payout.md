@@ -176,3 +176,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
 - 2026-12-23: #4874: corrected: the payout triggers once the pool passes 1.8 times the head's deposit (the head's payout), not twice; confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

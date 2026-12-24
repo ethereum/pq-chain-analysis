@@ -140,3 +140,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
 - 2026-12-22: #4537: checks reworded: the push pays the head with its current code; confirmed by a second reader: every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts are owed or hold value; at 26,699,774, 3 have code or an EIP-7702 delegation: 0xc9af344830d68f599ff244212bc6179416894d9c (contract), 0xa6e2e910515e6cf485462eeb6e454df33c60cb0e, 0xdebfbb0719657648324df3777ac78e194c48dbe6 (contract).

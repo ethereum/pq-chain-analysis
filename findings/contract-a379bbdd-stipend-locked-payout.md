@@ -215,3 +215,4 @@ At the block: 12 entrants, payoutIdx 7, entrant 7 (0x88169e3f, 49 bytes of code)
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: the question answered under the lead's ruling on ethoz-9c8feeb4 (he applied it to this card on #4588): the head's code refuses its payout today, and the card stands for the account behind it. Two executed entries now show the head passed over. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0x88169e3fe20a018286257143a67790304bd333b9 (contract).
