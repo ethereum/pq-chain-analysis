@@ -64,8 +64,8 @@ checks:
 - id: pairing
   source: '0x85814b3ff84da95363c15879b605f3c47fa6a762'
   file: lib/eigenlayer-middleware/src/libraries/BN254.sol
-  line: 218
-  has: staticcall(sub(gas(), 2000), 8
+  line: 262
+  has: staticcall(pairingGas, 8
   says: the check ends in the BN254 pairing precompile (address 8)
   for:
   - what
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: confirmAlert stores only an alert hash after checkSignatures (BN254 pairing); the owner can remove alerts; the proxy admin owner can upgrade"
   claims: "aa7b0afd8a52be259920acc665809f3c4b6ffc3fb8cf8bc4e790b38c188d50f3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the check pairing changed: it now cites BN254.sol line 262, inside safePairing, which BLSSignatureChecker.sol line 327 calls; it ends in the pairing precompile at address 8, as the old line did. All 15 checks and the header facts re-ran ok at the block, and no claim, rating or impact changed."
+  claims: "97925beaa784c05022c98171a9109243181d1c8468f8ff183ee832f8773f9050"
 related: []
 ---
 
@@ -155,3 +161,4 @@ confirmAlert (src/core/MachServiceManager.sol line 267) checks the aggregate sig
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: second reading on #1639: confirmed LOW; the proxy admin's owner read, and nothing in the contract acts on the record.
+- 2026-12-24: the pairing check now cites safePairing, the function the checker calls; it calls the same precompile.
