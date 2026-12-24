@@ -142,6 +142,24 @@ checks:
   says: at the pinned block the relayer manager does not list the relayer that made these claims
   for:
   - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
+  - notes
+- id: "fee"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000657ccb845c12eb0fcb68b34da98c55cd83736170", "0x000000000000000000000000df5888f30a4a99bd23913ae002d5af4dbf0502b4"]
+  from: 26373093
+  to: 26373093
+  has: "0000000000000000000000000000000000000000000000000000000000d60244"
+  says: "a real claim of 1,558.36 USDT paid a fee of 14.03 USDT to the treasury"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,6 +191,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The claim's ECDSA recovery is compared with an address the call carries, not a stored key, no ERC-1271 selector exists, the recovery forwards all gas, and the card says the relayer path is dormant at the block."
   claims: "7d3d5d64ac6a66141dab133b8dcf6bb50c61de0e8993fee77ca2cb78deea1abf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: a registered relayer sends the claim and the contract's treasury earns a fee from it, so the sender's side loses when it fails: it calls the signer's wallet first, which vouches, then claims."
 related: []
 ---
 
@@ -189,7 +212,7 @@ Relayers submit claims; the contract pays the tokens to the recipient it names a
 
 ### Mechanism
 
-Selector 0x89f524e6 on the proxy decodes a claim: a token, an address list, an amount list, an amount, a recipient, a signature list and two metadata structs. It first requires the caller to pass two static calls on the relayer manager (0x6d1d9c41 and 0xdedf2d1b, each with the caller). It hashes the claim with the chain id and this address, reads v, r and s from the signature list and calls OpenZeppelin's ECDSA.recover (the secp256k1 half-order constant 0x7fff...a0, a STATICCALL to 0x01 with all gas, error selectors 0xf645eedf, 0xfce698f7 and 0xd78bce0c). The recovered address is compared with the address in the call's list; a mismatch reverts with 0x28df32c9. Paying the claim moves the token from the treasury contract to the recipient and the fee to the treasury.
+Selector 0x89f524e6 on the proxy decodes a claim: a token, an address list, an amount list, an amount, a recipient, a signature list and two metadata structs. It first requires the caller to pass two static calls on the relayer manager (0x6d1d9c41 and 0xdedf2d1b, each with the caller). It hashes the claim with the chain id and this address, reads v, r and s from the signature list and calls OpenZeppelin's ECDSA.recover (the secp256k1 half-order constant 0x7fff...a0, a STATICCALL to 0x01 with all gas, error selectors 0xf645eedf, 0xfce698f7 and 0xd78bce0c). The recovered address is compared with the address in the call's list; a mismatch reverts with 0x28df32c9. Paying the claim moves the token from the treasury contract to the recipient and the fee to the treasury. Amended text: covered. The signer is the account the claim pays. Only a registered relayer sends, and each claim pays a fee to the treasury (14.03 USDT of 1,558.36 in block 26,373,093), so the operator's side loses when a claim fails. It calls the signer's wallet first, which vouches, then claims. In all 76 claims that succeeded since block 26,373,000 the relayer, the signer and the recipient were one account.
 
 ### Checks
 
@@ -207,3 +230,4 @@ Selector 0x89f524e6 on the proxy decodes a claim: a token, an address list, an a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: moved to fixed/: the sender's side earns a fee from each claim, so it lets the signer's wallet vouch first (#4943).

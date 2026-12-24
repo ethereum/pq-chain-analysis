@@ -165,6 +165,20 @@ checks:
   says: the clone holds no USDT
   for:
   - evidence-2
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
+  - notes
+- id: "own-key"
+  call: "0x99dab6c96a539bbdf87e9ab6d31514e0c255ecc4"
+  fn: "recoveryAddress()(address)"
+  is: "0xfb692be62ab845cd2df738ca2e2fd3407285c5a7"
+  says: "another clone of the same code has another recovery key, so the key belongs to one registration and not to an operator"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -203,6 +217,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed recovery key's signature is the only exit after the one sweep (swept, resweepable false), the key is code-less at the block, and the balances read zero"
   claims: "e921148f9cc484820e694753b1a1e1b1e20399a7d17f71bd0cc2e847f6c13004"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: anyone can send recoverERC20 or recoverETH, the holder of the recovery key included. It signs for its own refund, so its wallet vouches first and calls in the same transaction. Each clone read has its own key."
 related: []
 ---
 
@@ -219,7 +238,7 @@ This Aztec registration clone already made its one sweep into the deposit pool. 
 
 ### Mechanism
 
-The address is a clone (OpenZeppelin clone with immutable args) of RegistrationSIPA at 0x129efe21. Its args, read by _args() (SIPABase.sol line 150) from its own code, are intentHash, recoveryAddress 0x93add41b..., rollupVersion and resweepable=false. sweep (lines 79-92) runs once: resweepable is false and swept is true at the block, so it can never move funds again. recoverERC20 (lines 120-132) and recoverETH (lines 134-146) send the whole token or ETH balance to a target only when ECDSA.recover of a digest over (this, chainid, target, token, nonce) equals recoveryAddress (lines 128, 141). Anyone may submit the signature; msg.sender is not checked, so the key holder has no direct-call path. recoveryAddress lives in the clone's code and no function changes it.
+The address is a clone (OpenZeppelin clone with immutable args) of RegistrationSIPA at 0x129efe21. Its args, read by _args() (SIPABase.sol line 150) from its own code, are intentHash, recoveryAddress 0x93add41b..., rollupVersion and resweepable=false. sweep (lines 79-92) runs once: resweepable is false and swept is true at the block, so it can never move funds again. recoverERC20 (lines 120-132) and recoverETH (lines 134-146) send the whole token or ETH balance to a target only when ECDSA.recover of a digest over (this, chainid, target, token, nonce) equals recoveryAddress (lines 128, 141). Anyone may submit the signature; msg.sender is not checked, so the key holder has no direct-call path. recoveryAddress lives in the clone's code and no function changes it. Amended text: covered. The one who loses is the holder of the recovery key, the only party that can take a refund. recoverERC20 and recoverETH check no caller, so the holder's wallet vouches and calls in one transaction. The key is one registration's own, not an operator's: the eight clones read on chain have eight different keys.
 
 ### Checks
 
@@ -235,3 +254,4 @@ The address is a clone (OpenZeppelin clone with immutable args) of RegistrationS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: moved to fixed/: the holder of the recovery key signs, sends and loses, and its wallet can vouch (#4943).
