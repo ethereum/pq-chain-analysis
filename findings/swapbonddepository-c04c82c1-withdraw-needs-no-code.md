@@ -155,3 +155,4 @@ At the block, 7 vested bonds are open, 186,772.52 SWAP in all, for 6 accounts; 5
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: the question is answered (the lead on #4710, 03:52 UTC): an exit counts only if the holder can use it itself, so the entry stays. The whitelisted redeem is named as the repair.
+- 2026-12-24: #5097: at 26,690,000, 6 accounts; none has code at 26,699,774.

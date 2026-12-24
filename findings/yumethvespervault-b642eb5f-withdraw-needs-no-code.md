@@ -206,3 +206,4 @@ At the block, 60 accounts have a deposit, 1.01265 ETH in all; 3 of them have cod
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 60 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0xf81ed26699f13cd2d93b9b79d2efcef6e5dbf745, 0x34cdfeb92f7dd096ebb8c618875b8eca8fd50d83, 0x0d30ca8dc55d1b5ef9cba4fa504da8341e252cec.
