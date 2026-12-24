@@ -2,7 +2,7 @@
 id: energybridge-5dded30f-signer-quorum
 format: 2
 title: "Energy Web bridge pays EWT on nine authors' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged author keys release the EWT held; the owner Safe can upgrade the bridge."
 category: quantum-exposure
@@ -119,6 +119,20 @@ checks:
   for:
   - what
   - whose
+- id: "not-paused"
+  call: "0x5dded30f8cd557257ccdc4a530cb77ac45f0259d"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - what
+- id: "lowering-on"
+  call: "0x5dded30f8cd557257ccdc4a530cb77ac45f0259d"
+  fn: "loweringEnabled()(bool)"
+  is: true
+  says: "lowering is enabled at the block"
+  for:
+  - what
 - id: "threshold"
   call: "0xfcf8a271d96b8e09e840d025feb33fd0b4e5d37a"
   fn: "getThreshold()(uint256)"
@@ -132,7 +146,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EnergyBridge.sol line 569 maps ecrecover to author ids and line 574 needs two thirds of 13 active authors; not paused, lowering on, and the EWT balance reads 67.97M"
+  claims: "8b67de6213944bc91aeb20bf70d25bdd5a6f0850934c4304b002b78582db2734"
 related:
 - energybridge-5dded30f-rotate-signer-before-migrating
 ---
@@ -150,7 +170,7 @@ This bridge holds the EWT that users moved to Energy Web's network, and pays it 
 
 ### Mechanism
 
-claimLower (line 376) and revertLower call _processLower, which calls _verifyConfirmations(true, ...) (line 548). With five active authors migrated, eight remain and lowers fail with BadConfirmations. For addAuthor, removeAuthor, publishRoot and triggerGrowth the sender's own author id counts without a signature (line 641), so a migrated author still confirms those by sending the transaction itself. An author's T1 address is linked to its id for good and its T2 key cannot change (line 226), so rotating means removeAuthor (refused at 4 or fewer active authors, line 250) and addAuthor of a new author with a fresh T1 and T2 key. The owner, a Safe that needs 3 owner signatures, can upgrade the UUPS implementation (line 442). Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the owner Safe.
+claimLower (line 376) and revertLower call _processLower, which calls _verifyConfirmations(true, ...) (line 548): for lowers every confirmation is an ecrecover mapped to an active author's T1 address (lines 569-574), and two thirds of the active authors, nine of 13, must confirm. The bridge is not paused and lowering is enabled at the block, so the signed path is live. A new author set is ECDSA again (addAuthor, removeAuthor), so rotation does not help. The owner, a Safe that needs 3 owner signatures, can upgrade the UUPS implementation (line 442). Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the owner Safe.
 
 ### Checks
 
@@ -162,8 +182,9 @@ claimLower (line 376) and revertLower call _processLower, which calls _verifyCon
 - Sourcify for 0xa9d38ccaadefeac4cea38d00c411254cdda59386: verified, name EnergyBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Value: the 67,967,047.9 EWT it holds is not a token of tools/tokens.json, so value.usd is 0; it is what users lifted to Energy Web's network (whose: users).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the mechanism rewritten for the quantum point, with the pause and lowering guards read.
