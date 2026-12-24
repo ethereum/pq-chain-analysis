@@ -502,8 +502,10 @@ def carded_lists(root: Path = ROOT, write: bool = False) -> list[str]:
     """COPIES-CARDED, for CI: what is off between the published lists and the cards. For each pattern of a list's reviewed
     cards (named the list's family, not written by script), every listed address has a card of that pattern that names the
     family and its count, or a line of no-card.tsv, not both; and no-card.tsv names only listed addresses, each once per
-    pattern. WRITE fixes what is bookkeeping: a listed card that names no family gets the list's (its count too), and a
-    carded address's line goes. A card that names another family, and an address with neither card nor line, need a person."""
+    pattern. An address whose card is about other code it ran at the card's block (an EIP-7702 account that changed its
+    delegate since) has a line that says so. WRITE fixes what is bookkeeping: a listed card that names no family gets the
+    list's (its count too), and a carded address's line goes. A card that names another family with no such line, and an
+    address with neither card nor line, need a person."""
     listed, no_card = {}, {}
     for path in [*root.glob("studies/*/results/copies/*.txt"), *root.glob("results/copies/*.txt")]:
         listed |= {a: path.stem for a in path.read_text().split()}
@@ -522,16 +524,19 @@ def carded_lists(root: Path = ROOT, write: bool = False) -> list[str]:
     for path, text, pattern, a, family in cards:
         if family in size and path.parent.name != "triage" and MARK not in text and int(get(text.split("\n---", 1)[0], "copies") or 1) > 1:
             patterns.setdefault(family, set()).add(pattern)
-    off, carded = [], set()
+    off, carded, other = [], set(), {}
     for path, text, pattern, a, family in cards:
         want = listed.get(a)
         if want is None or pattern not in patterns.get(want, ()):
             continue
+        if family not in (None, want):
+            other[(a, pattern)] = f"{path.parent.name}/{path.name}: listed under {want}, but its card names {family}"
+            continue
         carded.add((a, pattern))
         if family is None and write:
             path.write_text(named_list(text, want, size[want]))
-        elif family != want:
-            off.append(f"{path.parent.name}/{path.name}: listed under {want}, but its card names {family or 'no family'}")
+        elif family is None:
+            off.append(f"{path.parent.name}/{path.name}: listed under {want}, but its card names no family")
     lines = set()
     for path in [*root.glob("studies/*/results/copies/no-card.tsv"), *root.glob("results/copies/no-card.tsv")]:
         head, *rows = path.read_text().split("\n")
@@ -553,7 +558,7 @@ def carded_lists(root: Path = ROOT, write: bool = False) -> list[str]:
             lines |= {(a, p) for p in names}
         if write and len(keep) != len([r for r in rows if r]):
             path.write_text("\n".join([head, *keep]) + "\n")
-    off += [f"{a} (list {family}) has neither a {p} card nor a line in no-card.tsv" for a, family in sorted(listed.items())
+    off += [other.get((a, p), f"{a} (list {family}) has neither a {p} card nor a line in no-card.tsv") for a, family in sorted(listed.items())
             for p in sorted(patterns.get(family, ())) if (a, p) not in carded and (a, p) not in lines]
     return off
 
@@ -1185,22 +1190,24 @@ def selftest() -> int:
         moved, _ = check_lists(r)
         if moved != [x.replace("findings/a-1.md", "fixed/a-1.md").replace("findings/c-3.md", "fixed/c-3.md") for x in found] or moved == found:
             bad.append(f"check_lists() did not read a family's card in fixed/ as it does in findings/, naming its folder: {moved}")
-    # the lists against the cards: a list of six, whose reviewed card names it; a card beside it that names no family; one that
-    # names another family; a carded address with a no-card line; one with a line only; one with neither
+    # the lists against the cards: a list of seven, whose reviewed card names it; a card beside it that names no family; one that
+    # names another family, with and without a line that says why; a carded address with a no-card line; one with a line only;
+    # one with neither
     with tempfile.TemporaryDirectory() as d:
         r, a = Path(d), lambda i: "0x" + str(i) * 40
         for sub in ("findings", "triage", "results/copies"):
             (r / sub).mkdir(parents=True)
         put = lambda folder, i, family, copies, pat="PQ-40": (r / folder / f"c-{i}.md").write_text(
             f"---\nid: c-{i}\npattern: {pat}\ncontract:\n  address: '{a(i)}'\n  code_url: x\n{copies}{family}  upgradeable: 'no'\n---\nbody\n")
-        put("findings", 1, "  family: 'fa'\n", "  copies: 6\n")
+        put("findings", 1, "  family: 'fa'\n", "  copies: 7\n")
         put("findings", 2, "  family:\n", "  copies: 1\n")
         put("triage", 3, "", "")
         put("findings", 4, "  family: 'other'\n", "  copies: 6\n")
         put("findings", 5, "", "", "PQ-17")  # another pattern: not this list's
-        (r / "results" / "copies" / "fa.txt").write_text("".join(a(i) + "\n" for i in range(1, 7)))
+        put("findings", 8, "  family: 'other'\n", "  copies: 6\n")
+        (r / "results" / "copies" / "fa.txt").write_text("".join(a(i) + "\n" for i in (1, 2, 3, 4, 5, 6, 8)))
         table = r / "results" / "copies" / "no-card.tsv"
-        table.write_text("family\taddress\twhy\n" + "".join(f"fa\t{a(i)}\tits own check gives another answer\n" for i in (3, 5))
+        table.write_text("family\taddress\twhy\n" + "".join(f"fa\t{a(i)}\tits own check gives another answer\n" for i in (3, 5, 8))
                          + f"fb\t{a(7)}\tits own check gives another answer\n")
         off, kinds = carded_lists(r), ("c-2.md: listed under fa, but its card names no family", "c-3.md: listed under fa, but its card names no family",
                                        "c-4.md: listed under fa, but its card names other", f"{a(3)} has a card under PQ-40, so its line goes",
@@ -1211,7 +1218,7 @@ def selftest() -> int:
         left, now = carded_lists(r), (r / "triage" / "c-3.md").read_text()
         if len(left) != 3 or not all(any(k in x for x in left) for k in (kinds[2], kinds[4], kinds[5])):
             bad.append(f"carded_lists(write=True) did not fix exactly the bookkeeping: {left}")
-        if "  code_url: x\n  copies: 6\n  family: 'fa'\n" not in now or a(3) in table.read_text() or a(5) not in table.read_text():
+        if "  code_url: x\n  copies: 7\n  family: 'fa'\n" not in now or a(3) in table.read_text() or a(5) not in table.read_text():
             bad.append(f"carded_lists(write=True) wrote the wrong family, count or lines: {now}")
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "c.txt").write_text(f"{h}\n0x{'cd' * 32}\nnot a hash\n")
