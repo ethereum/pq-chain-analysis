@@ -4,8 +4,7 @@ format: 2
 title: Router users cannot bridge by signature once their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a user moves to real code; the deployer's account sends, so the user cannot run its own
-  vouch.
+justification: "Breaks only if the signer moves to real code; the deployer relayer sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -115,6 +114,8 @@ checks:
   for:
   - what
   - whose
+  - justification
+
 - id: bridge
   source: '0xfad9ad06b75b982d2f2acf91c6b7fc26515e56bf'
   file: router.sol
@@ -123,6 +124,8 @@ checks:
   says: the function then calls the bridge; it has no payment to the caller
   for:
   - what
+  - justification
+
 - id: left
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -203,7 +206,7 @@ related: []
 
 ## What happens
 
-A user signs a cross-chain token transfer, and the router accepts it when ECDSA recovers that user. The deployer's account is the one allowed sender, and the function pays it no fee. If another user's account takes real code, its signed transfers revert: the user cannot make the sender vouch for it.
+A user signs a cross-chain token transfer, and the router accepts it when ECDSA recovers that user. The deployer's account is the one allowed sender and the function pays it no fee, so the user cannot make the sender vouch. Another user's signed transfers revert.
 
 ## Evidence
 
@@ -215,7 +218,7 @@ A user signs a cross-chain token transfer, and the router accepts it when ECDSA 
 
 ### Mechanism
 
-crossChainTransfer (lines 1101-1131) requires _relayersWhitelist[msg.sender], then verify(ct, signature), which recovers the EIP-712 signer and compares it with ct.sender. It raises that user's nonce, runs an optional token permit, pulls ct.amountFromSender from the user into the router with transferFrom, and calls ct.bridge with calldata and ETH chosen by the sender. The constructor (line 1081) is the one place that writes the relayer list, so the deployer's account is the one possible sender. The function sends nothing to msg.sender: the tokens go to the router, then to the bridge; the sender spends gas and the bridge's ETH fee. ETH that reaches the router is forwarded to the owner, the same account (line 1158), so a fee refund would return to it. The path is open at the block: the deployer is on the list and there is no pause. The deployer's account holds an EIP-7702 delegation, not real code. When another user's signature stops counting, the call reverts before any token moves; the user can still use the bridge directly. The delegated sender could batch a call to the user's wallet first, but the user cannot make it do so.
+crossChainTransfer (lines 1101-1131) requires _relayersWhitelist[msg.sender], then verify(ct, signature), which recovers the EIP-712 signer and compares it with ct.sender. It raises that user's nonce, runs an optional token permit, pulls ct.amountFromSender from the user into the router with transferFrom, and calls ct.bridge with calldata and ETH chosen by the sender. The constructor (line 1081) is the one place that writes the relayer list, so the deployer's account is the one possible sender. The function sends nothing to msg.sender: the tokens go to the router, then to the bridge; the sender spends gas and the bridge's ETH fee. ETH that reaches the router is forwarded to the owner, the same account (line 1158), so a fee refund would return to it. The path is open at the block: the deployer is on the list and there is no pause. The deployer's account holds an EIP-7702 delegation, not real code. When another user's signature stops counting, the call reverts before any token moves; the user can still use the bridge directly. The delegated sender could batch a call to the user's wallet first, but the user cannot make it do so. The deployer relayer sends the call and earns nothing (crossChainTransfer sends the tokens to the bridge and pays the caller nothing (checks gate, ctor, bridge)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -225,7 +228,9 @@ crossChainTransfer (lines 1101-1131) requires _relayersWhitelist[msg.sender], th
 - Ruled out: a sender who gains from success: no payment to msg.sender in the function; after the one successful transfer the router kept no USDC.
 - Ruled out: locked funds: the tokens stay in the user's wallet until the call that moves them.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -4,7 +4,7 @@ format: 2
 title: Audit signers whose accounts take real code cannot have signatures recorded
 status: confirmed
 severity: INFORMATIONAL
-justification: A signer's account must sign with ECDSA; once it takes real code its signature no longer recovers.
+justification: "Breaks only if the signer moves to real code; the submitter sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -69,6 +69,8 @@ checks:
   says: only an address with signing rights may submit
   for:
   - what
+  - justification
+
 - id: submitter
   source: '0x34f1ab7fbdd7a4e22af79f7871e2201d2f8bd7fd'
   file: /Users/marvinkruse/Git/misc/auditSign/contracts/auditSign.sol
@@ -79,6 +81,8 @@ checks:
   says: the team's own backend submits signatures, not the signers
   for:
   - what
+  - justification
+
 - id: no-audits
   storage: '0x34f1ab7fbdd7a4e22af79f7871e2201d2f8bd7fd'
   slot: '103'
@@ -105,6 +109,17 @@ checks:
   says: the source says byterocket developed the contract
   for:
   - what
+- id: record-line
+  source: '0x34f1ab7fbdd7a4e22af79f7871e2201d2f8bd7fd'
+  file: /Users/marvinkruse/Git/misc/auditSign/contracts/auditSign.sol
+  lines:
+  - 180
+  - 185
+  has: signatures[_ipfsHash].push(newSignature);
+  says: signAudit records the signature and pays the submitter nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -145,7 +160,7 @@ related: []
 
 ## What happens
 
-byterocket's AuditSign records an audit signer's signature only when it recovers with ECDSA to that signer's address. Only a submitter it allows sends it, so the signer's own code cannot run first to vouch. No audit has been created here.
+byterocket's AuditSign records an audit signer's signature only when it recovers with ECDSA to that signer's address. A submitter it allows sends the call and earns nothing, so the signer's own code cannot run first to vouch. No audit has been created here.
 
 ## Evidence
 
@@ -155,7 +170,7 @@ byterocket's AuditSign records an audit signer's signature only when it recovers
 
 ### Mechanism
 
-signAudit (auditSign.sol, lines 130-186) is onlySigner (line 108: msg.sender must hold signing rights, which the owner sets with modifySigningRights, lines 86-91). It rebuilds the personal-sign message from the IPFS hash, the signer's name and its address, recovers it with OpenZeppelin ECDSA (line 170; ECDSAUpgradeable line 59-60 reverts on a zero result) and requires the result to equal _signer (line 171), then pushes the signature (lines 180-183). signMultipleAudits and createAndSignAudit only loop over signAudit. Nothing else writes the signatures mapping. Under EIP-8151 a signer whose account has real code recovers nothing and the call reverts. The amended vouch needs the signer's own code to run first in the transaction, but the transaction comes from an address with signing rights (byterocket's backend, per the comment at lines 62-63), not from the signer. State at the block: audits length (slot 103) is 0 and audits(0) reverts, so no audit exists; owner is 0xb9ed...bf3e, an account without code (nonce 45), which can still grant rights and the submitter can create audits.
+signAudit (auditSign.sol, lines 130-186) is onlySigner (line 108: msg.sender must hold signing rights, which the owner sets with modifySigningRights, lines 86-91). It rebuilds the personal-sign message from the IPFS hash, the signer's name and its address, recovers it with OpenZeppelin ECDSA (line 170; ECDSAUpgradeable line 59-60 reverts on a zero result) and requires the result to equal _signer (line 171), then pushes the signature (lines 180-183). signMultipleAudits and createAndSignAudit only loop over signAudit. Nothing else writes the signatures mapping. Under EIP-8151 a signer whose account has real code recovers nothing and the call reverts. A submitter sends the call and earns nothing (signAudit records the signature and pays the submitter nothing (checks only-signer, submitter, record-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. State at the block: audits length (slot 103) is 0 and audits(0) reverts, so no audit exists; owner is 0xb9ed...bf3e, an account without code (nonce 45), which can still grant rights and the submitter can create audits.
 
 ### Checks
 
@@ -165,7 +180,9 @@ signAudit (auditSign.sol, lines 130-186) is onlySigner (line 108: msg.sender mus
 - Ruled out: a rated issue: no signature is held by another party and checked later; the check and the record happen in the same call, and the recovery gets all gas.
 - Ruled out: a proxy or unused implementation: the address is not a proxy and was initialized itself (initialized slot 0 is 1, owner set).
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

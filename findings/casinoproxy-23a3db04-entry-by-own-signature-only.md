@@ -4,8 +4,7 @@ format: 2
 title: Edgeless casino players whose accounts take real code can no longer play
 status: confirmed
 severity: INFORMATIONAL
-justification: Only an authorized operator sends the move, so a player with real code cannot vouch; its balance
-  still leaves directly.
+justification: "Breaks only if the signer moves to real code; the authorized operator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -52,6 +51,8 @@ checks:
   says: onlyAuthorized lets only addresses the owner authorized send the move
   for:
   - what
+  - justification
+
 - id: move-sig
   source: '0x23a3db04432123ccdf6ef4459684329cc7c0b022'
   file: casinoProxy.sol
@@ -74,6 +75,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: withdraw-req
   source: '0x23a3db04432123ccdf6ef4459684329cc7c0b022'
   file: casinoProxy.sol
@@ -188,6 +191,17 @@ checks:
   says: the owner is a plain key account
   for:
   - evidence-3
+- id: move-line
+  source: '0x23a3db04432123ccdf6ef4459684329cc7c0b022'
+  file: casinoProxy.sol
+  lines:
+  - 281
+  - 290
+  has: casinoGames[game].call(data)
+  says: move debits the player's balance and calls the game, paying the sender nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -224,7 +238,7 @@ related: []
 
 ## What happens
 
-The operator plays for a player from its balance here, on the player's ECDSA signature. Only an authorized operator sends that move, so the player's code cannot run first to vouch: a player with real code cannot play. Play is closed since 2018; a direct withdrawal still pays balances out.
+The operator plays for a player from its balance here, on the player's ECDSA signature. The authorized operator sends the move and earns nothing, so a player with real code cannot vouch. Play is closed since 2018; a direct withdrawal still pays balances out.
 
 ## Evidence
 
@@ -236,7 +250,7 @@ The operator plays for a player from its balance here, on the player's ECDSA sig
 
 ### Mechanism
 
-move (lines 281-290) is onlyAuthorized and isAlive. It recovers player = ecrecover(keccak256(data), v, r, s), requires no pending withdrawal for that player, debits balanceOf[player] by the stake plus a gas fee with safeSub, and forwards data to the game contract. Under EIP-8151 a player with real code recovers to zero; balanceOf of address zero is 0 at the block, so safeSub fails and the move reverts. Nothing is compared with the recovered address: it becomes the player whose balance pays. The player's balance leaves without a signature by requestWithdrawal then withdraw (lines 100-124), from its own address. At the block closeAt is 1519207382 (2018-02-21), so isAlive (line 162) refuses move and deposit; bankroll() is 0 and line 283 requires bankroll*10000 > value*8, which also refuses every move. open() (lines 154-156) clears closeAt; the owner is an EOA with nonce 875. The contract holds 840 EDG against playerBalance 8406650 (840.665 EDG at 4 decimals), all of it players' balances.
+move (lines 281-290) is onlyAuthorized and isAlive. It recovers player = ecrecover(keccak256(data), v, r, s), requires no pending withdrawal for that player, debits balanceOf[player] by the stake plus a gas fee with safeSub, and forwards data to the game contract. Under EIP-8151 a player with real code recovers to zero; balanceOf of address zero is 0 at the block, so safeSub fails and the move reverts. Nothing is compared with the recovered address: it becomes the player whose balance pays. The player's balance leaves without a signature by requestWithdrawal then withdraw (lines 100-124), from its own address. At the block closeAt is 1519207382 (2018-02-21), so isAlive (line 162) refuses move and deposit; bankroll() is 0 and line 283 requires bankroll*10000 > value*8, which also refuses every move. open() (lines 154-156) clears closeAt; the owner is an EOA with nonce 875. The contract holds 840 EDG against playerBalance 8406650 (840.665 EDG at 4 decimals), all of it players' balances. An authorized operator sends the call and earns nothing (move debits the player's balance and calls the game, paying the sender nothing (checks auth-gate, move-debit, move-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -246,10 +260,12 @@ move (lines 281-290) is onlyAuthorized and isAlive. It recovers player = ecrecov
 - Ruled out: withdrawFor (lines 228-237) is a signed shortcut for the same withdrawal; a migrated player keeps the direct withdraw, so it adds no lock.
 - Ruled out: an empty recovery debiting address zero: balanceOf(address(0)) is 0 at the block, so such a move reverts.
 - Ruled out: path closed for good: the owner EOA (nonce 875, no code) can call open(), and anyone can refill the bankroll by sending EDG, so play can restart.
-- Ruled out: the amended EIP-8151: the player who loses play is the account whose wallet would vouch, so it is covered and no unfixed reason is given; the game contract 0x7450f90f3e020e964829187697fcbc6d82735644 was not read for a separate way to play.
+- Stays no-vouch: the sender is a set party that earns nothing.
 - Ruled out: close(): with players' balances on the contract it waits 30 days after closeAt and then selfdestructs to the owner; under EIP-6780 that moves only ETH (0 held), not the EDG.
+
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

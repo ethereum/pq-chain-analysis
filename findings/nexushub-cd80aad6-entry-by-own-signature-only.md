@@ -4,8 +4,7 @@ format: 2
 title: Urbit ID owners whose accounts take real code cannot join a nexus
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only once an ID's owner and its management proxy both take real code; that ID then cannot
-  join.
+justification: "Breaks only if the signer moves to real code; the inviter or leader sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -78,6 +77,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: gated
   source: '0xcd80aad618ba89061c00413ff050e9418309bb17'
   file: src/NexusHub.sol
@@ -89,6 +90,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: escrow
   source: '0xcd80aad618ba89061c00413ff050e9418309bb17'
   file: src/NexusHub.sol
@@ -108,6 +111,15 @@ checks:
   says: the hub holds 18 URBIT at the block
   for:
   - whose
+- id: member-line
+  source: '0xcd80aad618ba89061c00413ff050e9418309bb17'
+  file: src/NexusHub.sol
+  line: 445
+  has: _isMember[nexusKey][existingUrbitId] = true;
+  says: onboardExistingUrbitID marks the ID a member and pays the sender nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -142,7 +154,7 @@ related: []
 
 ## What happens
 
-This hub adds an existing Urbit ID to a nexus only with an ECDSA signature of the ID's owner or management proxy, sent by the nexus's inviter or leader. Once both accounts take real code, the ID cannot join: the inviter sends the call, so the signer's wallet cannot vouch in it.
+This hub adds an existing Urbit ID to a nexus only with an ECDSA signature of the ID's owner or management proxy, sent by the nexus's inviter or leader. The inviter or leader earns nothing, so the signer cannot vouch. An owner can still join by naming a proxy without real code.
 
 ## Evidence
 
@@ -153,7 +165,7 @@ This hub adds an existing Urbit ID to a nexus only with an ECDSA signature of th
 
 ### Mechanism
 
-onboardExistingUrbitID (NexusHub.sol, lines 403-450) is gated by permissionedAccess (lines 179-188): msg.sender must be the nexus inviter, the Azimuth owner of the nexus leader's ID, or its management proxy when allowed. It builds a personal_sign digest over the nexus, the ID, the recipient and a nonce, recovers it with OpenZeppelin ECDSA.recover (plain ecrecover, ECDSA.sol line 148), and requires the signer to be the Azimuth owner of the joining ID or its management proxy (lines 437-440). On success it marks the ID a member (line 445). The joining owner is not the sender, so its account's code does not run in that transaction and cannot vouch under the amended EIP-8151. An owner whose account takes real code can still join if it names in Azimuth a management proxy that has no real code and has that proxy sign. The hub's URBIT escrow (18 URBIT at the block) is deposited by addInvites (line 292) and leaves by removeInvites, retrieveUrbitTokens or destroyNexus, which take no signature.
+onboardExistingUrbitID (NexusHub.sol, lines 403-450) is gated by permissionedAccess (lines 179-188): msg.sender must be the nexus inviter, the Azimuth owner of the nexus leader's ID, or its management proxy when allowed. It builds a personal_sign digest over the nexus, the ID, the recipient and a nonce, recovers it with OpenZeppelin ECDSA.recover (plain ecrecover, ECDSA.sol line 148), and requires the signer to be the Azimuth owner of the joining ID or its management proxy (lines 437-440). On success it marks the ID a member (line 445). The inviter or leader sends the call and earns nothing (onboardExistingUrbitID marks the ID a member and pays the sender nothing (checks sender, gated, member-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. An owner whose account takes real code can still join if it names in Azimuth a management proxy that has no real code and has that proxy sign. The hub's URBIT escrow (18 URBIT at the block) is deposited by addInvites (line 292) and leaves by removeInvites, retrieveUrbitTokens or destroyNexus, which take no signature.
 
 ### Checks
 
@@ -165,7 +177,9 @@ onboardExistingUrbitID (NexusHub.sol, lines 403-450) is gated by permissionedAcc
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards all available gas.
 - Ruled out: an upgrade path: the code has no upgrade function and the EIP-1967 slot is empty.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -4,8 +4,7 @@ format: 2
 title: A Chronicle validator whose key's account takes real code cannot be registered
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks until a validator key's account takes real code; then it cannot join, and only admins
-  send the call.
+justification: "Breaks only if the signer moves to real code; the authorized account sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -107,6 +106,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: lift-ok
   call: '0xd7825f22d61e09fffdf49213051044e57e1d0b8d'
   data: '0x0760861b79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8000000000000000000000000000000000000000000000000000000000000001c1042861cf92347a404d9cc056392405eff728e3841e3ec222b9a57a06d315bf20d04b49ff4b34792ae62e6f952de5799e290b8bad82876f3af31f44ddf20bf62'
@@ -116,6 +117,8 @@ checks:
   for:
   - action
   - what
+  - justification
+
 - id: lift-badsig
   call: '0xd7825f22d61e09fffdf49213051044e57e1d0b8d'
   data: '0x0760861b79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8000000000000000000000000000000000000000000000000000000000000001b128e7aee7adc6c61a574e24477cc968e0ff6aa72c5e688d9b8b43819b82d76346c1af42edf12c21377cea2de199e37619848389b9a77b67f9d631953b7513cc3'
@@ -220,6 +223,17 @@ checks:
     again
   for:
   - action
+- id: lift-line
+  source: '0xd7825f22d61e09fffdf49213051044e57e1d0b8d'
+  file: src/ValidatorRegistry.sol
+  lines:
+  - 165
+  - 173
+  has: _validators[validatorId] = validator;
+  says: lift stores the validator and pays the authorized sender nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -257,7 +271,7 @@ related: []
 
 ## What happens
 
-The registry adds a Chronicle validator only when one of its authorized accounts submits the validator's key with a signature that recovers to that key's address. If that address takes real code, the signature fails and the validator cannot join; listed validators stay.
+The registry adds a Chronicle validator only when one of its authorized accounts submits the validator's key with a signature that recovers to that key's address. The authorized account earns nothing, so the validator cannot vouch. Listed validators stay.
 
 ## Evidence
 
@@ -268,7 +282,7 @@ The registry adds a Chronicle validator only when one of its authorized accounts
 
 ### Mechanism
 
-lift(pubKey, sig) and its batch form are behind the auth modifier, which reverts NotAuthorized for any caller not in _wards. _lift derives the validator address as keccak256(x, y) of the public key, checks the point is on secp256k1, then recovers the Ethereum-signed hash of keccak256('Chronicle Validator Registration V2', x, y) with ecrecover and requires the result to equal that address (lines 146-163). On success it stores the validator in the slot of its address's top byte. Under EIP-8151 a recovery of an address that holds real code returns nothing, so a validator whose key's account takes real code cannot be lifted; an EIP-7702 delegation still recovers. Under the amended text the validator's own code would have to vouch in the same transaction, but the call is sent by one of the four authorized accounts, not by the validator. Lifted validators are only read afterwards (validators()), never re-checked, so they stay. drop removes a validator by id; a return needs a new lift, which can reuse the old signature (the message has no nonce, lines 66-70) but fails once the key's account has real code. Simulated at the block: a lift from an authorized account with the key of private key 1 and its valid signature passes; the same key with a signature by another key reverts; a caller that is not authorized gets NotAuthorized.
+lift(pubKey, sig) and its batch form are behind the auth modifier, which reverts NotAuthorized for a caller not in _wards. _lift derives the validator address as keccak256(x, y) of the public key, checks the point is on secp256k1, then recovers the Ethereum-signed hash of keccak256('Chronicle Validator Registration V2', x, y) with ecrecover and requires the result to equal that address (lines 146-163). On success it stores the validator in the slot of its address's top byte. Under EIP-8151 a recovery of an address that holds real code returns nothing, so a validator whose key's account takes real code cannot be lifted; an EIP-7702 delegation still recovers. An authorized account sends the call and earns nothing (lift stores the validator and pays the authorized sender nothing (checks auth, lift-ok, lift-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. Lifted validators are only read afterwards (validators()), never re-checked, so they stay. drop removes a validator by id; a return needs a new lift, which can reuse the old signature (the message has no nonce, lines 66-70) but fails once the key's account has real code. Simulated at the block: a lift from an authorized account with the key of private key 1 and its valid signature passes; the same key with a signature by another key reverts; a caller that is not authorized gets NotAuthorized.
 
 ### Checks
 
@@ -280,7 +294,9 @@ lift(pubKey, sig) and its batch form are behind the auth modifier, which reverts
 - Ruled out: Listed validators already broken: none of the 25 listed validator addresses holds code at the block.
 - Ruled out: Copies: the dossier lists no other address running this code.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -4,8 +4,7 @@ format: 2
 title: EQO bridge users must bridge in before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: A user with real code cannot bridge in; only the owner sends collect, so the user's code cannot vouch
-  first.
+justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -147,6 +146,15 @@ checks:
   says: the owner's 20th and last transaction is in block 20,135,022 (2024-06-20)
   for:
   - what
+- id: collect-line
+  source: '0x1cfe58f9dc718a3fc101c22c017811e7e59b20d8'
+  file: BridgeAssistE.sol
+  line: 77
+  has: require(TKN.transferFrom(_sender, address(this), _amount)
+  says: collect moves the user's tokens into the bridge and pays the owner nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -188,7 +196,7 @@ related: []
 
 ## What happens
 
-This EQO bridge takes a user's tokens only when its owner submits the user's ECDSA signature. A user whose account takes real code can no longer bridge in; a 7702 delegation still works. Only the owner sends collect, so the user's code cannot vouch first; the owner has sent nothing since June 2024.
+This EQO bridge takes a user's tokens only when its owner submits the user's ECDSA signature. The owner sends collect and earns nothing, so a user whose account takes real code cannot vouch. The owner has sent nothing since June 2024.
 
 ## Evidence
 
@@ -199,7 +207,7 @@ This EQO bridge takes a user's tokens only when its owner submits the user's ECD
 
 ### Mechanism
 
-collect (lines 75-81) is restricted to the stored owner (lines 54-57). It calls verify (lines 100-103), which requires the nonce stored for _sender and compares _sender with ecrecover of the EIP-712 hash of (amount, nonce); only on a match does it transferFrom _sender into the bridge, bump the nonce and emit Collect. No other function takes tokens in: dispense (lines 83-87) only sends tokens out on the owner's call, transferOwnership changes the owner, the rest are views. Under EIP-8151 a user whose account has real code recovers nothing, so collect reverts with Wrong Metamask sign! and that user cannot bridge in; its tokens stay in its own wallet. Under the amended text the user's wallet could vouch only if its code ran earlier in the owner's transaction; the owner is an account without code that calls collect directly. At the block the contract holds 3,893.9 EQO (EQUOS Origin, unpriced) and no ETH; the owner can send them out with dispense. The bridge is dormant: the owner, the only sender of collect and dispense, has sent nothing since block 20,135,022 (2024-06-20); its nonce is 20 there and at the block.
+collect (lines 75-81) is restricted to the stored owner (lines 54-57). It calls verify (lines 100-103), which requires the nonce stored for _sender and compares _sender with ecrecover of the EIP-712 hash of (amount, nonce); only on a match does it transferFrom _sender into the bridge, bump the nonce and emit Collect. No other function takes tokens in: dispense (lines 83-87) only sends tokens out on the owner's call, transferOwnership changes the owner, the rest are views. Under EIP-8151 a user whose account has real code recovers nothing, so collect reverts with Wrong Metamask sign! and that user cannot bridge in; its tokens stay in its own wallet. The owner sends the call and earns nothing (collect moves the user's tokens into the bridge and pays the owner nothing (checks restricted, collect-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. At the block the contract holds 3,893.9 EQO (EQUOS Origin, unpriced) and no ETH; the owner can send them out with dispense. The bridge is dormant: the owner, the only sender of collect and dispense, has sent nothing since block 20,135,022 (2024-06-20); its nonce is 20 there and at the block.
 
 ### Checks
 
@@ -210,7 +218,9 @@ collect (lines 75-81) is restricted to the stored owner (lines 54-57). It calls 
 - Ruled out: funds locked by migration: the user's tokens stay in its own wallet until collect succeeds, and the owner moves what the bridge holds with dispense, which takes no signature.
 - Ruled out: a fixed gas amount: ecrecover is called through Solidity with all remaining gas.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.
