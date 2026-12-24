@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-unfixed: third-party
 action: Settle the counterparty's signed payments and withdraw the rest before the signator's account takes real code.
 evidence_level: bytecode
 checks:
@@ -201,7 +200,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: More than 387 days have passed since the channel's last payout, so the signator's account can send withdraw itself and take back what the counterparty has not settled, without migrating. Migrating takes nothing new from the counterparty (AGENTS.md, a channel past its timeout). What is left is the signator's own exit: it sends the call and its own account vouches. The lead agreed on #5142 (13:55 UTC)."
 related:
 - contract-859f912e-fixed-signer
 ---
@@ -235,3 +239,4 @@ Same runtime code as the card contract-859f912e-fixed-signer (unverified, read f
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-859f912e-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: moved to fixed/ (#5142): the channel is past its 387-day timeout, so only the signator's own exit is left, and it can vouch.
