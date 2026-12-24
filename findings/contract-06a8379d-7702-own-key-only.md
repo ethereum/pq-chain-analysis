@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (17 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. The open question (an unpriced token held) stays open: a check showing one would make it funds-locked."
   claims: "1737776b6596244c494aab6bffcc0ac2df0b677fb4999591838363e714247bdb"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the account delegates to exactly 0x3e46b3b4; family is the hash of that delegation; 22 accounts by a separate code-diff count, at 26,438,999 and at 26,668,129"
+  claims: "2345e5e49700ecbc60217c19c4ddfe11f780050340cb6ba02df129c001b0aa10"
 related: []
 ---
 
@@ -233,13 +239,12 @@ The account holds an EIP-7702 delegation to 0x3e46b3b413c31dda037ca8a780883495ac
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 23 addresses run this code.
+- Header facts: this address alone, at block 26,438,999. `copies` counts the accounts that delegate to exactly 0x3e46b3b4…c226: 22, at this block and at 26,668,129.
 - Ruled out: an ERC-1271 path or a stored key: the logic has no isValidSignature selector, owner() returns the account itself, and a stranger's signature makes validateUserOp return 1.
 - Ruled out: a direct call to execute or executeBatch: both revert 'not entrypoint', from the account itself too; only the EntryPoint runs them.
 - Ruled out: breaks-by-itself: the recovery forwards all remaining gas to the precompile, so no gas amount is fixed in the code; the dossier lists no replay for this account.
 - Ruled out: the old LOW rating: a change that needs the account to move to real code is a migration notice, INFORMATIONAL.
 - Ruled out: funds kept for it at the EntryPoint: its deposit there is 0 at the block.
-- Ruled out: copies: the row counts 23 addresses on this code; their state was not read here, and EIP-7702 accounts get no copy rows.
 
 ### Questions
 
@@ -250,3 +255,4 @@ The account holds an EIP-7702 delegation to 0x3e46b3b413c31dda037ca8a780883495ac
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was not set): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: #4940: the count and family follow the owner's keying by delegate address (12-23); the account's own delegation was checked again.

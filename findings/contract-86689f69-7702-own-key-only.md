@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic recovers one signature and accepts it only when it equals the account's own address. All 26 checks re-ran ok on the node at block 26,438,999."
   claims: "158e8a62e421d41ab9ffbeb68bc93bf74d195b69f908939cc020f6c53d3a81af"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the account delegates to exactly 0xa845c743; family is the hash of that delegation; the 64,138 copies match the list and a separate code-diff count at 26,668,129; 20 of 20 sampled"
+  claims: "def150dbe477331d391d41eb90cc350e56cc48b2f962260330d6c44d306a8e06"
 related: []
 ---
 
@@ -277,13 +283,13 @@ EOA (nonce 40) delegated by EIP-7702 to unverified logic 0xa845...c1bf (2,303 by
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 64,669 addresses run this code.
+- Header facts: this address alone, at block 26,438,999. `copies` counts the accounts that delegate to exactly 0xa845c743…c1bf, by the list made at block 26,668,129: 64,138. At this card's block they were 64,657.
 - Ruled out: a stored key or ERC-1271 path beside the own key: the logic reads no storage; another key's ERC-1271 query returns 0xffffffff and its user operation validates to 1.
 - Ruled out: a signature-free exit: no execute or executeUserOp; 0xf0513f6e reverts InvalidSender for real callers; relayed batches without signatures, or signed by other keys, revert.
 - Ruled out: the co-signer as a stand-in key: required in addition to the account's signature, never instead. The co-signer 0xdbea...4b14 has no code and the validator owner 0x9287...6384 can replace it; its moving to real code would stop relayed batches for all accounts: the validator's matter, not this row.
 - Ruled out: fixed-gas-recovery: the one recovery forwards all remaining gas (GAS right before STATICCALL to address 1).
 - Ruled out: breaks-by-itself: the family's replays 0x54f1...a189 and 0xbfb0...75cc (other accounts' own transactions) pass under EIP-8151 alone; the first is refused under real code at the sender as not an EOA (EIP-3607). Not this address's transactions: not cited.
-- Ruled out: unused-implementation: a live EOA (nonce 40, 415.56 ETH, its last transaction at block 26,436,441), not the logic; the other 64,668 accounts running this logic are their own rows.
+- Ruled out: unused-implementation: a live EOA (nonce 40, 415.56 ETH, its last transaction at block 26,436,441), not the logic; the other accounts on this delegate are its copies.
 - Ruled out: only ETH is claimed to lock; the account's two tokens (about $71k, mostly USDT) would lock the same way but are not checked here; token allowances it granted earlier (logs) were not read.
 
 ### History
@@ -291,3 +297,4 @@ EOA (nonce 40) delegated by EIP-7702 to unverified logic 0xa845...c1bf (2,303 by
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: #4940: the count and family follow the owner's keying by delegate address (12-23); the list and the account's own delegation was checked again.
