@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf is moderator-only and needs the signature of the holder; both fee checks re-ran: 3,000 of 100,000 on USD, 0 on EUR; on the free path the sender loses nothing: no-vouch, as the lead ruled"
   claims: "cb65a5bf99960c8ea0c9739d3f4dfbe2180b2122dabeecf299ea26dc0de61216"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only a listed moderator sends withdrawOnBehalf (gate) and the holder signs; the fee is 3% on one payment system and 0 on the only one used (fee-usd, fee-eur), so on that path the sender loses nothing: no-vouch; transfer stays open; notes cut under the limit"
+  claims: "fb0b6ea70995b456963c82826e35e9e0244df4676b99836e19e6f1e0997ace41"
 related: []
 ---
 
@@ -280,13 +286,12 @@ withdrawOnBehalf (EvaCurrency.sol 528-547) is guarded by onlyModer (499-502), wh
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Stays no-vouch: only an address on the moderator list can send withdrawOnBehalf (onlyModer, 499-502, 528), so the holder does not send the call. The withdrawal fee is 3% on Payeer_USD_USD and 0 on Payeer_EUR_EUR, so on the fee-free path the sender earns nothing (checks fee-usd, fee-eur).
+- Stays no-vouch: on the payment system with no fee the sender earns nothing (checks fee-usd, fee-eur).
 - Ruled out: Funds locked: a holder can move the same balance with a direct transfer (194-201, 329-331) when not paused, and paused() is false; the tokens are not stuck in the contract.
-- Ruled out: A direct-call equivalent of withdrawOnBehalf: transfer moves the tokens but does not burn them for a pay-system payout; withdrawOnBehalf is the only function that burns a holder's balance on the holder's signature.
+- Ruled out: A direct call that does the same: transfer moves the tokens but burns none for a payout.
 - Ruled out: An ERC-1271 path: the final selector 0x1626ba7e is absent from the runtime code; only ecrecover is used.
 - Ruled out: A fixed gas amount: the source calls ecrecover directly with no gas operand, and all CALLs in the runtime code use GAS; the price rise only costs the sender gas.
 - Ruled out: Path closed: paused() is false and the moderator list is a live AddressList contract with its owner listed; the token's owner functions change only the lists, name, staker and pause state, not the recovery.
-- Ruled out: Other copies: none; this address is the token contract itself, not a proxy or an implementation behind one.
 
 ### History
 
