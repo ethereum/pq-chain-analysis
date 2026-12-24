@@ -4,7 +4,7 @@ format: 2
 title: "Halted bridge pays batches on its validators' forgeable signatures"
 status: candidate
 severity: CRITICAL
-justification: "Forged keys pay out all tokens; only validators can change the set, and none has signed here since 2021."
+justification: "Forged keys pay out all tokens; validators can replace keys, but nothing can change the ECDSA check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -149,6 +149,18 @@ checks:
   has: "IERC20(_tokenContract).safeTransferFrom(msg.sender, address(this), _amount);"
   says: "sendToHub pulls the depositing user's tokens into the bridge"
   for: [whose]
+- id: "no-proxy"
+  storage: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the implementation slot is empty: this code is not behind a proxy"
+  for: [justification, notes]
+- id: "no-upgrade"
+  selector: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgrade function, so the ECDSA check stays"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -172,7 +184,7 @@ This bridge pays out the tokens it holds when validators with enough power sign 
 
 ### Mechanism
 
-submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. The guardian only halts and restarts. No proxy. The last batch or set change was in 2021. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. The guardian only halts and restarts. No proxy. The last batch or set change was in 2021. The validators can replace each other; no function changes the ECDSA check, and the guardian only halts and restarts. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
 
 ### Checks
 

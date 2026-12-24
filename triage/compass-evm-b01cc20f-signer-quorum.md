@@ -4,7 +4,7 @@ format: 2
 title: "Compass bridge pays out on forgeable signatures of two thirds of its power"
 status: candidate
 severity: CRITICAL
-justification: "Forged keys take what it holds; only validators can change it, and none has signed here since 2024."
+justification: "Forged keys take all it holds; validators can replace keys, but nothing can change the ECDSA check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -122,6 +122,18 @@ checks:
   has: "assert ERC20(token).transferFrom(msg.sender, self, amount, default_return_value=True), \"TF fail\""
   says: "users send their tokens into the bridge"
   for: [whose]
+- id: "no-proxy"
+  storage: "0xb01cc20fe02723d43822819ec57fcbadf31f1537"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the implementation slot is empty: this code is not behind a proxy"
+  for: [justification, notes]
+- id: "no-upgrade"
+  selector: "0xb01cc20fe02723d43822819ec57fcbadf31f1537"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgrade function, so the ECDSA check stays"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -145,7 +157,7 @@ This bridge sends the tokens it holds, and makes calls, when validators with two
 
 ### Mechanism
 
-check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,813,039. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,813,039. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
 
 ### Checks
 

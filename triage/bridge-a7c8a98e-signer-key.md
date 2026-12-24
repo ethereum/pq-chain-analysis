@@ -3,8 +3,8 @@ id: bridge-a7c8a98e-signer-key
 format: 2
 title: "Bridge releases and mints on one authority key's forgeable signature"
 status: candidate
-severity: CRITICAL
-justification: "One forged key takes all deposits; only that key can change the code, and nothing shows it still signs."
+severity: MEDIUM
+justification: "One forged key takes all deposits; that key can sign an upgrade to a new check, and it is in use."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -119,6 +119,11 @@ checks:
   is: "0x000000000000000000000000781808d2978dd2646ee4735eb07b425130dd3203"
   says: "the proxy runs this implementation"
   for: [upgradeable]
+- id: "auth-nonce"
+  nonce: "0x8ad12ece771fa4e1ccf310ccf1c8948d57fd116e"
+  min: 100000
+  says: "the authority key has sent over 100,000 transactions, so it is in use"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -142,7 +147,7 @@ This bridge releases locked tokens or mints new ones when its one authority key 
 
 ### Mechanism
 
-verifyMessage recovers each signature with ECDSA and compares it with the stored authority at its index; the set is one plain account. bridgeIn pays or mints on it, changeAuthorities replaces the key and the upgrade runs on it too. The owner only sets up tokens and pauses. No call to this address was found up to block 26.7 million, so nothing shows that the authority still signs. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+verifyMessage recovers each signature with ECDSA and compares it with the stored authority at its index; the set is one plain account. bridgeIn pays or mints on it, changeAuthorities replaces the key and the upgrade runs on it too. The owner only sets up tokens and pauses. No call to this address was found up to block 26.7 million. The authority can sign an upgrade of the code, and its account has sent 133,412 transactions. Rated MEDIUM (exposure rubric): forging the signers takes what the contract holds or can release, and the signers can bring a new check.
 
 ### Checks
 
