@@ -4,7 +4,7 @@ format: 2
 title: Artists whose accounts take real code cannot be recorded as signing a collection
 status: confirmed
 severity: INFORMATIONAL
-justification: The artist signs, but the owner or a manager sends the call; a missed entry costs a record, not funds.
+justification: Breaks only if the signer moves to real code; the owner or a manager sends and earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -207,12 +207,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: addArtistWithSignature (273-279) is onlyManagerOrOwner and needs ECDSA.recover to equal the artist (487-488); the node shows an unlocked, unsigned collection and the call reaching that check."
   claims: "799c238e66b4fb70d08022755dca871fa4584bc7a23845ba722276503b8ee775"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the owner or a manager sends addArtistWithSignature and earns nothing, so no-vouch stays; the artist loses the recording; checks ok on node"
+  claims: "8b44b859f3d31fb316b381b7832e1fdc77840217cf8f367cc1fa07fa2b4f6526"
 related: []
 ---
 
 ## What happens
 
-This registry of art code records an artist for a collection when the artist's ECDSA signature recovers to the artist's address. The owner or a manager sends that call, not the artist, so the wallet of an artist with real code has no turn in it to vouch, and the artist is not recorded.
+This registry of art code records an artist for a collection when the artist's ECDSA signature recovers to the artist's address. The owner or a manager, a set party that earns nothing, sends that call, so an artist with real code cannot vouch and is not recorded.
 
 ## Evidence
 
@@ -224,13 +230,14 @@ This registry of art code records an artist for a collection when the artist's E
 
 ### Mechanism
 
-addArtistWithSignature (lines 273-279, onlyManagerOrOwner) calls _addArtistWithSignature (476-489), which requires a listed, unlocked collection, writes the artist argument, hashes the collection address with its storage contracts under the eth_sign prefix, recovers the signer with ECDSA.recover and reverts InvalidSignature unless it equals the artist argument. Under EIP-8151 the recovery is empty for an artist with real code, so the call reverts and the entry is undone; an EIP-7702 delegation still recovers. The sender is the owner (a Safe) or a manager, not the artist, so the artist's own code does not run first in that transaction unless the artist itself is let send the Safe's approved transaction: no-vouch. Adding a collection writes a zero artist (394, 412); setStorageContracts and setCollectionAddress reset it to zero (429, 438), so a recorded artist has to sign again after such a change. Artists already recorded stay recorded otherwise. lock (461-472) does not ask for an artist.
+addArtistWithSignature (lines 273-279, onlyManagerOrOwner) calls _addArtistWithSignature (476-489), which requires a listed, unlocked collection, writes the artist argument, hashes the collection address with its storage contracts under the eth_sign prefix, recovers the signer with ECDSA.recover and reverts InvalidSignature unless it equals the artist argument. Under EIP-8151 the recovery is empty for an artist with real code, so the call reverts and the entry is undone; an EIP-7702 delegation still recovers. The sender is the owner (a Safe) or a manager, not the artist; the call writes the artist and moves no funds (check record), so the sender earns nothing. Under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays; the artist's own code does not run first in that transaction unless the artist itself is let send the Safe's approved transaction. Adding a collection writes a zero artist (394, 412); setStorageContracts and setCollectionAddress reset it to zero (429, 438), so a recorded artist has to sign again after such a change. Artists already recorded stay recorded otherwise. lock (461-472) does not ask for an artist.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: ECDSA.recover goes straight to ecrecover (ECDSA.sol line 173) and neither isValidSignature selector is in the code.
 - Ruled out: a direct call by the artist: the call from a recorded artist's address reverts OnlyManagerOrOwner. An artist that is a manager, or that sends the owner Safe's transaction from its own account after two owners approve it, could vouch there; that depends on the owners, not on the artist. The recorded artist 0x7c228e74d601ee9414277a674abf9b58950e87cc is itself one of the Safe's owners.
+- Stays no-vouch: the owner or a manager sends addArtistWithSignature and earns nothing (checks gate, record).
 - Ruled out: a path closed for good: collection 12 is unlocked and has no artist, and a call from the owner gets as far as the signature comparison.
 - Ruled out: a stored signer key: the recovered address is compared with the artist named in the call, not with a stored key.
 - Ruled out: a signature relied on earlier and checked later: it is checked in the call that records the artist.
@@ -240,3 +247,4 @@ addArtistWithSignature (lines 273-279, onlyManagerOrOwner) calls _addArtistWithS
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the owner or a manager sends and earns nothing; stays no-vouch.

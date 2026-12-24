@@ -4,7 +4,7 @@ format: 2
 title: DMEX futures traders lose trading once their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: A trader who moves to real code can no longer trade; a settled position still closes without a signature.
+justification: Breaks only if the signer moves to real code; the owner earns the fees, but an admin earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -181,7 +181,41 @@ checks:
   is: '0x95445852148540acb6fcb9e39856d15f1c416381'
   says: the owner, who passes onlyAdmin and sets admins
   for:
+  - justification
   - notes
+- id: fee-account
+  call: '0x86c564090c5d71da84667606456343f9249edbe4'
+  fn: feeAccount()(address)
+  is: '0x95445852148540acb6fcb9e39856d15f1c416381'
+  says: feeAccount, who receives the trading fees, is the owner
+  for:
+  - justification
+  - what
+- id: maker-fee
+  call: '0x86c564090c5d71da84667606456343f9249edbe4'
+  fn: makerFee()(uint256)
+  is: '2500000000000000'
+  says: the maker fee is 0.25% at the block
+  for:
+  - justification
+  - what
+- id: taker-fee
+  call: '0x86c564090c5d71da84667606456343f9249edbe4'
+  fn: takerFee()(uint256)
+  is: '2500000000000000'
+  says: the taker fee is 0.25% at the block
+  for:
+  - justification
+  - what
+- id: fee-line
+  source: '0x86c564090c5d71da84667606456343f9249edbe4'
+  file: Exchange.sol
+  line: 1299
+  has: addBalance(addressValues[0], feeAccount,
+  says: futuresTrade credits the trading fee to feeAccount, the owner
+  for:
+  - justification
+  - what
 - id: admin
   call: '0x86c564090c5d71da84667606456343f9249edbe4'
   fn: admins(address)(bool)
@@ -190,6 +224,7 @@ checks:
   is: true
   says: 0x5d24…091a is an admin at the block
   for:
+  - justification
   - what
 - id: admin-eoa
   code: '0x5d24a9d06df0cdf876132cfc445a247e4533091a'
@@ -321,12 +356,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: futuresTrade is onlyAdmin and compares ecrecover with maker and taker (455-466); no direct call opens a position; settled ones close directly (1514-1523); an admin can still open markets."
   claims: "28bfbc7d8ac133b418f41760497cc214351f2a7027f548cdd45bf597ac9d2152"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the owner earns the fees, but an admin sends the same signed call and earns nothing, so no-vouch stays for that path; checks ok on node"
+  claims: "de170415ca9ec5c0aec1f25e693ce36605a747e854d886ac31573d8071769157"
 related: []
 ---
 
 ## What happens
 
-Futures trades here need both traders' ECDSA signatures. A trader whose account takes real code can no longer trade; an EIP-7702 delegation still works. It cannot vouch: the owner or an admin sends the call. The last recorded signature check is from 2019, but an admin can open new markets.
+Futures trades here need both traders' ECDSA signatures. The owner, who is feeAccount, earns the trading fees; the admin also sends and earns nothing, so a trader whose account takes real code cannot vouch in the admin's call. It can close a settled position without a signature.
 
 ## Evidence
 
@@ -338,12 +379,13 @@ Futures trades here need both traders' ECDSA signatures. A trader whose account 
 
 ### Mechanism
 
-futuresTrade (lines 381-388) is onlyAdmin; batchFuturesTrade (1177-1185), also onlyAdmin, loops over it. After the size and market checks it recovers the maker's and the taker's order signatures with ecrecover (455, 462) and compares each with the address named in the call; on a mismatch it logs INVALID_SIGNATURE and returns 0. After both pass it opens, increases or reduces positions and moves balances kept in the base exchange. There is no ERC-1271 path. A trader with real code recovers as zero, so its orders fail. Its account could vouch only if its own code ran first in that transaction, which the owner or an admin sends; futuresTrade calls no trader. Warming changes only the price. Without a signature a trader can close a position once its market is settled (1514-1523), and forceReleaseReserve (1374) releases collateral after expiry plus an inactivity period. Leaving a position before settlement goes through a signed trade. State at the block: the owner and one admin read are live, that admin can create a market, and the base exchange still lists this address.
+futuresTrade (lines 381-388) is onlyAdmin; batchFuturesTrade (1177-1185), also onlyAdmin, loops over it. After the size and market checks it recovers the maker's and the taker's order signatures with ecrecover (455, 462) and compares each with the address named in the call; on a mismatch it logs INVALID_SIGNATURE and returns 0. After both pass it opens, increases or reduces positions and moves balances kept in the base exchange. There is no ERC-1271 path. A trader with real code recovers as zero, so its orders fail. The owner is feeAccount and earns the trading fees (makerFee and takerFee are 0.25% at the block (checks owner, fee-account, maker-fee, taker-fee, fee-line)); the admin 0x5d24...091a also sends and earns nothing (check admin). Under the owner's sender ruling the owner can call the signer's wallet first, but the admin path is a set party that loses nothing, so no-vouch stays. futuresTrade calls no trader; warming changes only the price. Without a signature a trader can close a position once its market is settled (1514-1523), and forceReleaseReserve (1374) releases collateral after expiry plus an inactivity period. Leaving a position before settlement goes through a signed trade. State at the block: the owner and one admin read are live, that admin can create a market, and the base exchange still lists this address.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a direct call that places a trade: recordNewPosition is private and new positions come from futuresTrade; the direct functions only close a position.
+- Stays no-vouch: the owner is feeAccount and earns the 0.25% fees, but the admin sends and earns nothing (checks owner, fee-account, maker-fee, taker-fee, fee-line, admin).
 - Ruled out: a signature relied on earlier and checked later: order signatures are checked in the call that uses them.
 - Ruled out: a fixed gas amount: every CALL in the runtime code takes its gas from the GAS opcode.
 - Ruled out: a closed path: an admin can create a market and the base exchange still lists this address, so it is dormant, not closed.
@@ -353,3 +395,4 @@ futuresTrade (lines 381-388) is onlyAdmin; batchFuturesTrade (1177-1185), also o
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the owner earns the fees, but the admin sends and earns nothing; stays no-vouch for the admin path.

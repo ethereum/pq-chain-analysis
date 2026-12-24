@@ -4,7 +4,7 @@ format: 2
 title: Switcheo users with real code lose signed trades, but can still withdraw
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a user with real code, who cannot vouch in an admin's call; the slow exit stays open.
+justification: Breaks only if the signer moves to real code; the admin is the operator and earns the fee, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users to cancel offers and withdraw before their accounts take real code; after that, use the slow
   calls.
 evidence_level: source
@@ -366,6 +365,66 @@ checks:
   is: 'true'
   says: the owner is an admin at the block
   for:
+  - justification
+  - what
+- id: operator
+  call: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
+  fn: operator()(address)
+  is: '0x6bae56c7c534c38e08564c4b482a04ea53b7a29c'
+  says: the operator, who is credited the fees, is the owner and the only admin
+  for:
+  - justification
+  - what
+- id: trade-fee
+  source: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
+  file: BrokerV2.sol
+  line: 1918
+  has: _creditFillBalances(_values, _addresses, operatorAddress);
+  says: trade credits the operator the fill fees
+  for:
+  - justification
+  - what
+- id: network-fee
+  source: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
+  file: BrokerV2.sol
+  line: 2022
+  has: _creditMakerFeeBalances(_values, _addresses, operatorAddress);
+  says: networkTrade credits the operator the offer fees
+  for:
+  - justification
+  - what
+- id: withdraw-fee
+  source: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
+  file: BrokerV2.sol
+  lines:
+  - 3052
+  - 3058
+  has: REASON_WITHDRAW_FEE_RECEIVE,
+  says: withdraw credits the operator the signed withdraw fee
+  for:
+  - justification
+  - what
+- id: cancel-fee
+  source: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
+  file: BrokerV2.sol
+  lines:
+  - 3013
+  - 3019
+  has: REASON_CANCEL_FEE_RECEIVE,
+  says: cancel credits the operator the signed cancel fee
+  for:
+  - justification
+  - what
+- id: swap-fee
+  source: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
+  file: BrokerV2.sol
+  lines:
+  - 2569
+  - 2575
+  has: REASON_SWAP_FEE_RECEIVE,
+  says: executeSwap credits the operator the swap fee
+  for:
+  - justification
   - what
 - id: signer-not-admin
   call: '0x5a86fd48addb990bf06a55fa68331e751bb19890'
@@ -505,12 +564,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A Switcheo BrokerV2: users sign trades, swaps, cancels and withdrawals, only an admin can send them, and cancel and withdraw have an unsigned path afte"
   claims: "6876045345505cf5369fcc6fd4be784ecf8b1ddd2c6d586feb3677a924a72441"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the admin is the owner and operator and is credited the fee on every signed path, so it can call the user's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the admin is owner and operator and is credited a fee on every signed path, so it can call the user's wallet first; checks ok on node"
+  claims: "f87b13cd0e776ebe6d656b34db6d033596da676e68fb31db863cf97f80800cd5"
 related: []
 ---
 
 ## What happens
 
-Only admins can send users' signed trades, swaps, cancels and withdrawals. A non-admin user with real code cannot vouch in that call, so it is refused. It can still cancel and withdraw itself, unsigned, after 7 days. The exchange is open but looks unused: its owner has sent nothing since 2019.
+Only admins can send signed trades, swaps, cancels and withdrawals. The admin is the owner and operator, credited the fees on every path, so it can call the user's wallet first. A user with real code can still cancel and withdraw itself, unsigned, after 7 days. It is open but looks unused.
 
 ## Evidence
 
@@ -521,21 +591,21 @@ Only admins can send users' signed trades, swaps, cancels and withdrawals. A non
 
 ### Mechanism
 
-withdraw (BrokerV2.sol 2309-2356), cancel (2068-2112), trade (1894-1945), networkTrade (1997-2036) and createSwap (2467-2521) are onlyAdmin (1486-1490). Each has its signer recovered by plain ecrecover in the linked Utils library (validateSignature, 553-579) and compared with the user named in the call. With real code at that user the recovery is empty and the call reverts; an EIP-7702 delegation still recovers. The user does not send the call and nothing calls the user before the check: no-vouch. An admin that signs for itself, as the owner can, sends its own call and can vouch. Direct siblings: announceWithdraw and slowWithdraw (2396-2447) for withdraw; announceCancel and slowCancel (2192-2296) for cancel. Both waits are 7 days, the maximum. In the Escalated state, set at the block, an admin can also cancel and withdraw for a user without a signature, to that user only (2136-2170, 2366-2389). Offers, fills and swaps have no unsigned sibling: a user with real code can no longer enter them. The state is Active and the owner is still an admin, so the signed path is open; the owner has sent nothing since 30 October 2019. The networkTrade of September 2019 is no sign of outside users: its sender and its maker are both the owner.
+withdraw (BrokerV2.sol 2309-2356), cancel (2068-2112), trade (1894-1945), networkTrade (1997-2036) and createSwap (2467-2521) are onlyAdmin (1486-1490). Each recovers its signer by plain ecrecover in the linked Utils library (validateSignature, 553-579), compared with the user named in the call. With real code at that user the recovery is empty and the call reverts; an EIP-7702 delegation still recovers. The admin is the owner and the operator (checks owner, owner-admin, operator); each signed path credits the operator a fee (trade and networkTrade the fill and offer fees, withdraw and cancel their signed fees, and the swaps the swap fee (checks trade-fee, network-fee, withdraw-fee, cancel-fee, swap-fee)); under the owner's sender ruling the admin can call the user's wallet first, whose code vouches: covered by the amended EIP-8151. Direct siblings: announceWithdraw and slowWithdraw (2396-2447) for withdraw; announceCancel and slowCancel (2192-2296) for cancel. Both waits are 7 days, the maximum. In the Escalated state, set at the block, an admin can also cancel and withdraw for a user without a signature, to that user only (2136-2170, 2366-2389). Offers, fills and swaps have no unsigned sibling: a user with real code can no longer enter them. The state is Active and the owner is still an admin, so the signed path is open; the owner has sent nothing since October 2019.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size branch: validateSignature only calls ecrecover. The deployed library is verified by itself; it differs from the copy in this source only in its signing-domain constant.
-- Ruled out: covered by the vouch: a withdraw signed by a test account passes the signature check from an admin and is refused at the admin check from the signer.
-- Ruled out: funds locked: the holder announces and sends slowWithdraw itself, so its own code can run before the 2,300-gas ETH transfer (3076).
-- Ruled out: a signature another party relied on: each is checked in the call that moves the balances; a created swap is executed or cancelled without a signature.
-- Ruled out: a closed path or a retired copy: the state is Active and an admin's call passes the signature check. The owner's last transaction, on 30 October 2019, is a deposit into another exchange contract, 0x7ee7ca6e75de79e618e88bdf80d0b1db136b22d0; nothing read at this address refuses users or points there.
+- Ruled out: an ERC-1271 or code-size branch: validateSignature only calls ecrecover; the deployed library differs from the source only in its signing-domain constant.
+- Covered by the amended text: the admin is the owner and operator and is credited the fee on every signed path (checks owner, owner-admin, operator, trade-fee, network-fee, withdraw-fee, cancel-fee, swap-fee).
+- Ruled out: funds locked: the holder announces and sends slowWithdraw itself, so its code runs before the 2,300-gas ETH transfer (3076).
+- Ruled out: a signature another party relied on: each is checked in the call that moves the balances; a swap is executed or cancelled without a signature.
+- Ruled out: a closed path or a retired copy: the state is Active and an admin's call passes the signature check; the owner's last transaction, on 30 October 2019, is a deposit into another exchange contract 0x7ee7ca6e...22d0.
 - Ruled out: users' money: the ETH held equals the owner's own booked balance; other tokens were not listed, so the card makes no claim on them.
-- Ruled out: other admins: only the owner can add one (1570-1576); its 49 transactions were read one by one and none calls addAdmin, so the owner is the admin the constructor set and no other was found.
-- Ruled out: a fixed gas amount: the recovery forwards all gas.
+- Ruled out: other admins: only the owner can add one (1570-1576); its 49 transactions were read and none calls addAdmin, so the owner is the admin the constructor set.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the admin is the operator and is credited the fees on every signed path; covered, moves to fixed/.

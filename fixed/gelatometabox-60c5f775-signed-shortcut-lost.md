@@ -4,8 +4,7 @@ format: 2
 title: Dormant Gelato Meta Box refuses relayed calls from accounts with real code
 status: candidate
 severity: INFORMATIONAL
-justification: Dormant at the block (no signer on Gelato's diamond); a user with real code cannot use the relay
-  or vouch.
+justification: Breaks only if the signer moves to real code; Gelato's side earns the relayer fee, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Add checker and executor signers to Gelato's diamond or accept ERC-1271 before relayed calls work; tell
   users to finish them first.
 evidence_level: source
@@ -48,6 +46,7 @@ checks:
   says: metaTxRequestGasTankFee is the relay entry, gated by onlyGelato
   for:
   - evidence-1
+  - justification
   - what
 - id: user-sig
   source: '0x2ea7b5d4d94d57de8fbc88d09fa87288f6be7022'
@@ -58,6 +57,7 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
   - what
 - id: sponsor-sig
   source: '0x2ea7b5d4d94d57de8fbc88d09fa87288f6be7022'
@@ -330,6 +330,24 @@ checks:
   says: the proxy owner has sent transactions
   for:
   - notes
+- id: gelato-fee
+  source: '0x2ea7b5d4d94d57de8fbc88d09fa87288f6be7022'
+  file: contracts/GelatoMetaBox.sol
+  line: 117
+  has: require(_gelatoFee <= _req.maxFee, "Executor over-charged");
+  says: the relayer fee is charged by Gelato's relayer up to the request's maxFee
+  for:
+  - justification
+  - what
+- id: gelato-fee-doc
+  source: '0x2ea7b5d4d94d57de8fbc88d09fa87288f6be7022'
+  file: contracts/GelatoMetaBox.sol
+  line: 95
+  has: "@param _gelatoFee Fee to be charged by Gelato relayer, denominated in _req.feeToken"
+  says: the fee is charged by Gelato's relayer
+  for:
+  - justification
+  - what
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -368,12 +386,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyGelato relay recovers the user (line 124) then calls the target; the diamond has no checker or executor signer, owner Safe can add them; no ERC-1271; PQ-19 no-vouch, dormant."
   claims: "bff1898af9699c0f5dc8cfa46cc5395378f1e14152b2147dad88010b8103dbec"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: Gelato's diamond sends the request and its side earns the relayer fee it charges, so it can call the signer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: Gelato's diamond sends the relay and its side earns the relayer fee, so it can call the signer's wallet first; path dormant; checks ok on node"
+  claims: "1bd617fe97595b7b2ad4aa5bcd3dc87166cd431c399e9b0f20425d16137c2c12"
 related: []
 ---
 
 ## What happens
 
-Gelato's Meta Box recovers a user's ECDSA signature and calls the target with that address appended. Only the fixed caller sends it, so a user with real code cannot use the relay or vouch; an EIP-7702 delegation still works. Dormant at the block: Gelato's diamond has no checker or executor signer.
+Gelato's Meta Box recovers a user's ECDSA signature and calls the target with the address appended. Only Gelato's diamond sends it, and its side earns the relayer fee it charges, so it can call the signer's wallet first. A 7702 delegation still works. Dormant: Gelato's diamond has no signer.
 
 ## Evidence
 
@@ -385,27 +414,27 @@ Gelato's Meta Box recovers a user's ECDSA signature and calls the target with th
 
 ### Mechanism
 
-metaTxRequestGasTankFee (GelatoMetaBox.sol 97-162) is onlyGelato: msg.sender must equal the immutable gelato (45-48, 55-56), 0x3caca7b48d0573d793d3b0279b5f0029180e83b6. It checks the fields and nonce, then _verifyMetaTxRequestSignature(_req, _userSignature, _req.user) (124). _verifyMetaTxRequestSignature (GelatoMetaBoxBase.sol 36-59) calls ECDSA.tryRecover (51-54), which calls ecrecover (ECDSA.sol 173) and maps an empty answer to InvalidSignature (174-176), and requires NoError and recovered == _expectedSigner (55-58). It requires _req.target to be a contract (135) and calls it with _req.gas and abi.encodePacked(_req.data, _req.user) (136-138). Under EIP-8151 ecrecover returns empty for an account with real code, so the request reverts; only the fixed gelato caller submits, so the signer's code cannot run first to vouch. Neither ERC-1271 selector is in the runtime code. The EIP-173 proxy owner 0x6a0a93cd6d6fb7a36bf6234ef4650bf9474e7682 can upgradeTo (EIP173Proxy.sol 61-63). The only caller, Gelato's diamond 0x3caca7b48d0573d793d3b0279b5f0029180e83b6, is dormant at the block: checkerSigners() and executorSigners() both return []; execWithSig and execWithSigs require a registered signer; its owner Safe 0xed5cf41b0fd6a3c564c17ee34d9d26eafc30619b (3-of-6) can add signers.
+metaTxRequestGasTankFee (GelatoMetaBox.sol 97-162) is onlyGelato: msg.sender must equal the immutable gelato (45-48, 55-56), 0x3caca7b48d0573d793d3b0279b5f0029180e83b6. After field and nonce checks it calls _verifyMetaTxRequestSignature(_req, _userSignature, _req.user) (124); that (GelatoMetaBoxBase.sol 36-59) calls ECDSA.tryRecover (51-54), which calls ecrecover (ECDSA.sol 173), maps an empty answer to InvalidSignature (174-176) and requires recovered == _expectedSigner (55-58). It requires _req.target to be a contract (135) and calls it with _req.gas and abi.encodePacked(_req.data, _req.user) (136-138). Under EIP-8151 ecrecover returns empty for an account with real code, so the request reverts; only Gelato's diamond submits, and its side earns the relayer fee it charges (capped by the request's maxFee; checks gelato-fee, gelato-fee-doc); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. The EIP-173 proxy owner 0x6a0a93cd...7682 can upgradeTo (EIP173Proxy.sol 61-63). The only caller, Gelato's diamond, is dormant at the block: checkerSigners() and executorSigners() return []; execWithSig and execWithSigs need a registered signer; its owner Safe 0xed5cf41b...619b (3-of-6) can add signers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: neither isValidSignature selector is in the runtime code; no branch asks the account.
 - Ruled out: Stored or fixed signer: the recovered address is compared with _req.user (124) and _req.sponsor (126-132), both named in the request.
-- Ruled out: Closed path: not closed: dormant at the block (checkerSigners and executorSigners are empty; execWithSig and execWithSigs need a registered signer), but the diamond's owner Safe (3-of-6) can add signers and the proxy owner can upgrade.
+- Covered by the amended text: Gelato's diamond sends and earns the relayer fee (checks gelato-fee, gelato-fee-doc), so it can call the signer's wallet first.
+- Ruled out: Closed path: dormant at the block (checkerSigners and executorSigners empty), but the owner Safe (3-of-6) can add signers and the proxy owner can upgrade.
 - Ruled out: Fixed gas (PQ-14): ECDSA.tryRecover calls ecrecover with the remaining gas (ECDSA.sol 173); no constant goes to the precompile.
 - Ruled out: Checked later (PQ-15): the signature is checked in the same call that calls the target.
-- Ruled out: Entry (PQ-21) or own exit (PQ-16): the relay registers nothing and holds no funds; whether a target accepts a direct call is open.
-- Ruled out: The implementation 0x2ea7b5d4d94d57de8fbc88d09fa87288f6be7022 is its own row; this card is the proxy.
-- Ruled out: Replay or sender gas limit (PQ-18): the dossier's replay record has no transaction of this address.
+- Ruled out: Replay (PQ-18): the dossier's record has no transaction of this address.
+- Ruled out: The implementation 0x2ea7b5d4...7022 is its own row; this card is the proxy.
 - Ruled out: Relay logs: two logs in blocks 15,187,084 and 15,187,177, both naming HelloWorld 0x16aaa06c.
 
 ### Questions
 
-- Other targets that receive calls, and whether each accepts a direct call: the logs read name HelloWorld 0x16aaa06c.
-- Whether the proxy relayed at other blocks: only those blocks and the last 10,000 were read.
+- Other targets that receive calls, and whether each accepts a direct call: the logs read name HelloWorld 0x16aaa06c; only those blocks and the last 10,000 were read.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: Gelato's diamond sends and earns the relayer fee; covered, moves to fixed/.

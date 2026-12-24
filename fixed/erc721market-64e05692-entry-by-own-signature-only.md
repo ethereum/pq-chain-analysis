@@ -4,8 +4,7 @@ format: 2
 title: Erc721Market refuses orders from accounts that take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a trader's account takes real code; it can still fill others' orders, and the market
-  escrows nothing.
+justification: Breaks only if a signer moves to real code; the buyer or seller sends and loses the trade, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -23,7 +22,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell traders to get pending orders filled before their accounts take real code, or to keep an EOA or an
   EIP-7702 delegation.
 evidence_level: source
@@ -169,12 +167,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: no-vouch holds: processSale takes msg.sender as buyer (line 88) and processOffer requires msg.sender == seller (115-118), so the maker never sends its check; paused() false, swap escrows nothing"
   claims: "1d3e975666c6004c850609c383333fca77a2fc12244a33476ce5da2bc107077a"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends processSale and the seller processOffer, each losing the trade if the signature fails, so it can call the signer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the buyer sends processSale and the seller processOffer, each losing the trade if the signature fails, so it calls the signer's wallet first; checks ok on node"
+  claims: "e6254356ec9b3f5b409ec2c6ab27e5ae8747d338b64a4f306068b1da91a088b6"
 related: []
 ---
 
 ## What happens
 
-Sellers list NFTs and buyers make offers by signing; the contract recovers the signer with ECDSA only and swaps from that account. An account with real code cannot place an order: the counterparty sends the fill, so its wallet cannot vouch. It can still buy or accept directly; not paused.
+Sellers list NFTs and buyers make offers by signing; the contract recovers the signer with ECDSA only and swaps from that account. The buyer sends processSale and the seller processOffer, each losing the trade if the signature fails, so it can call the signer's wallet first. Not paused.
 
 ## Evidence
 
@@ -186,21 +195,21 @@ Sellers list NFTs and buyers make offers by signing; the contract recovers the s
 
 ### Mechanism
 
-processSale (lines 56-93) checks endAt, hashes the sale with EIP-712 and requires SigLib.isValidSignature with signer = sale.erc721SellerAddress; SigLib (lines 19-23) recovers with OpenZeppelin ECDSA.recover, which reverts when ecrecover returns nothing, and compares with the named signer. It then checks and increments the seller's token nonce and swaps: the ERC-20 fee and price are pulled from msg.sender (the buyer) and the NFT from the seller (lines 214-245). processOffer (lines 95-143) does the same with signer = offer.erc721BuyerAddress and requires msg.sender == erc721SellerAddress (115-118). So placing a listing needs the seller's ECDSA signature and placing an offer the buyer's; no function places an order by a direct call. Taking an order needs no signature from the taker. incrementTokenNonce and incrementOfferNonce (145-173) let the caller cancel by a direct call. Both swap functions are whenNotPaused; the pauser can pause and unpause and pass the role, and the fee collector can pass its role; nothing else is configurable and nothing is escrowed. Under EIP-8151 a signer whose account has real code recovers nothing, so its orders, including ones signed before it migrated, stop filling; an EIP-7702 delegation still recovers.
+processSale (lines 56-93) checks endAt, hashes the sale with EIP-712 and requires SigLib.isValidSignature with signer = sale.erc721SellerAddress; SigLib (lines 19-23) uses OpenZeppelin ECDSA.recover, which reverts when ecrecover returns nothing, and compares with the named signer. It then checks and increments the seller's token nonce and swaps: the ERC-20 fee and price are pulled from msg.sender (the buyer) and the NFT from the seller (lines 214-245). processOffer (lines 95-143) does the same with signer = offer.erc721BuyerAddress and requires msg.sender == erc721SellerAddress (115-118). So placing a listing needs the seller's ECDSA signature and an offer the buyer's; taking an order needs no signature. incrementTokenNonce and incrementOfferNonce (145-173) let the caller cancel by a direct call. Both swap functions are whenNotPaused; the pauser can pause and unpause and pass the role; nothing else is configurable. Under EIP-8151 a signer whose account has real code recovers nothing, so its orders, including ones signed before it migrated, stop filling; an EIP-7702 delegation still recovers. The buyer sends processSale (msg.sender is erc721BuyerAddress, line 88) and the seller sends processOffer (msg.sender must be erc721SellerAddress, lines 115-118), each losing the trade if the signature fails (check swap); under the owner's sender ruling the sender can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: isValidSignature(bytes32,bytes) is not in the runtime code, and SigLib only recovers with ECDSA (lines 19-23).
 - Ruled out: a direct call that places an order: only processSale and processOffer swap, and each needs the maker's signature (lines 66-74, 105-113); the taker side is a direct call (line 88, lines 115-118).
-- Ruled out: a signature another party already acted on: a maker can cancel its order alone with incrementTokenNonce or incrementOfferNonce (lines 145-173), so migrating adds nothing.
-- Ruled out: a failure with nobody migrating: ECDSA.recover forwards all gas to the precompile; no fixed gas amount and no replay in the dossier.
-- Ruled out: covered by the amended text: the counterparty sends processSale or processOffer (the buyer is msg.sender, and only the seller accepts an offer), so the order's signer cannot send the checking call; by the lead's ruling of 2026-12-21 (#4194): a signer that cannot send the checking call itself is not covered.
-- Ruled out: dormant or closed: paused() is false; the pauser 0x84a4...4892 has no code and has sent 27 transactions, so it can pause but the path is open at the block.
-- Ruled out: funds locked: swap moves the NFT and tokens directly between the two accounts with transferFrom (lines 214-245), so the contract keeps no deposits.
-- Ruled out: use: the dossier has no use leads and logs were not read; whether any order was ever filled here is not established.
+- Ruled out: a signature another party acted on: a maker cancels its order alone with incrementTokenNonce or incrementOfferNonce (lines 145-173), so migrating adds nothing.
+- Ruled out: a failure with nobody migrating: ECDSA.recover forwards all gas; no fixed gas amount and no replay in the dossier.
+- Covered by the amended text: the buyer sends processSale and the seller processOffer, each losing the trade if the signature fails (checks sale-caller, offer-caller, swap).
+- Ruled out: dormant or closed: paused() is false; the pauser 0x84a4...4892 has no code and has sent 27 transactions, so the path is open at the block.
+- Ruled out: funds locked: swap moves the NFT and tokens directly between the accounts with transferFrom (lines 214-245); the contract keeps no deposits.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the buyer or seller sends and loses the trade; covered, moves to fixed/.

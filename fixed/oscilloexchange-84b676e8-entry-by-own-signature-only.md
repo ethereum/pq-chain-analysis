@@ -4,7 +4,7 @@ format: 2
 title: Oscillo traders cannot get orders filled once their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: An approved executor sends the fill, so a trader whose account takes real code cannot vouch in it.
+justification: Breaks only if the signer moves to real code; the executor is paid the trade's gas cost, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Remove this exchange's executors if it is retired; otherwise tell traders with real code to trade from another
   account.
 evidence_level: source
@@ -48,6 +47,7 @@ checks:
   says: the signer comes straight from ecrecover
   for:
   - evidence-1
+  - justification
   - what
 - id: both
   source: '0x84b676e883d8ee7ca37160f2b21e0c5d6b81d0ca'
@@ -58,6 +58,7 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
   - what
 - id: gate
   source: '0x84b676e883d8ee7ca37160f2b21e0c5d6b81d0ca'
@@ -271,6 +272,17 @@ checks:
   says: the executor fills on the second replacement, block 15,178,778
   for:
   - what
+- id: executor-pay
+  source: '0x84b676e883d8ee7ca37160f2b21e0c5d6b81d0ca'
+  file: contracts/OscilloExchange.sol
+  lines:
+  - 162
+  - 163
+  has: if (askTx > 0) IERC20Meta(e.quote).safeTransfer(msg.sender, askTx);
+  says: execute pays the executor who sends it the trade's gas cost
+  for:
+  - justification
+  - what
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -304,12 +316,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute is onlyExecutor (38, 108) and skips a match unless ecrecover returns each trader (LibTrade 57, 104); no other function fills; two executors are still approved at the block, so it is dormant."
   claims: "03075ea9d55f507d4c1d817bdc00b008f1d4aeb5cd7105adc8b67091bd93571a"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the executor sends execute and is paid the trade's gas cost, so it can call the traders' wallets first and the wallets vouch."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the approved executor sends execute and is paid the trade's gas cost, so it can call the traders' wallets first; checks ok on node"
+  claims: "4fdfe2d0976655b4d7a386d7c60dc85101c94122f0f42d4fbb4a8481ee01a08f"
 related: []
 ---
 
 ## What happens
 
-Oscillo's exchange fills a match only when ecrecover returns the seller's and the buyer's own address. An approved executor sends the fill, so a trader whose account takes real code cannot vouch, and the match is skipped. The last fill found is from June 2022; its executor then used newer exchanges.
+Oscillo's exchange fills a match only when ecrecover returns the seller's and buyer's address. An approved executor sends the fill and is paid the trade's gas cost, so it can call the traders' wallets first; a trader whose account takes real code can no longer trade. The last fill is from June 2022.
 
 ## Evidence
 
@@ -321,7 +344,7 @@ Oscillo's exchange fills a match only when ecrecover returns the seller's and th
 
 ### Mechanism
 
-execute (OscilloExchange.sol, lines 108-166) is onlyExecutor. For each match it checks balances and allowances, then e.recover, which rebuilds both EIP-712 orders and requires ecrecover (LibTrade.sol, lines 97-104) to return ask.account and bid.account. If either differs, the match emits Cancelled and is skipped; else price and fill limits are checked and transferFrom pulls the tokens from both wallets. Under EIP-8151 a trader's signature stops recovering once its account has real code; an EIP-7702 delegation keeps working. The amended text lets the trader's own code vouch, but only in a transaction where that code has run first. The executor sends the transaction and execute calls no trader code before the check. A trader loses the ability to trade here; its tokens stay in its own wallet. At the block, 0x0894aa3e28a44723c154e4b9cbe63eb41628ac9a and the owner are approved executors, both accounts without code; both last sent a transaction before 2023-04-22. The first one's last call here was in block 15,007,011 (June 2022); from block 15,055,503 on it filled on 0xbb0cb9007cef526cedec48fdc6d5f750641244f0 and then on 0x63c33e25051cf97312983f5e9624e00e7b4a424a. So this exchange looks replaced, but its executors are still approved and their keys can resume fills: dormant, not closed.
+execute (OscilloExchange.sol, lines 108-166) is onlyExecutor. For each match it checks balances and allowances, then e.recover, which rebuilds both EIP-712 orders and requires ecrecover (LibTrade.sol, lines 97-104) to return ask.account and bid.account. If either differs, the match emits Cancelled and is skipped; else price and fill limits are checked and transferFrom pulls the tokens from both wallets. Under EIP-8151 a trader's signature stops recovering once its account has real code; an EIP-7702 delegation keeps working. The executor sends the transaction and is paid the trade's gas cost: execute transfers askTx and bidTx to msg.sender from the traders' proceeds (lines 162-163). Under the owner's sender ruling the executor's side earns a payment from the call, so it can call the traders' wallets first, whose code vouches: covered by the amended EIP-8151. A trader loses the ability to trade here; its tokens stay in its own wallet. At the block, 0x0894aa3e28a44723c154e4b9cbe63eb41628ac9a and the owner are approved executors, both accounts without code; both last sent a transaction before 2023-04-22. The first one's last call here was in block 15,007,011 (June 2022); from block 15,055,503 on it filled on 0xbb0cb9007cef526cedec48fdc6d5f750641244f0 and then on 0x63c33e25051cf97312983f5e9624e00e7b4a424a. So this exchange looks replaced, but its executors are still approved and their keys can resume fills: dormant, not closed.
 
 ### Checks
 
@@ -329,7 +352,7 @@ execute (OscilloExchange.sol, lines 108-166) is onlyExecutor. For each match it 
 - Ruled out: an ERC-1271 path for traders with code: recoverOrder has none (LibTrade.sol, lines 60-105).
 - Ruled out: a direct call that places or fills an order without a signature: the external functions are execute (executors), setExecutor, setDistributor, distribute, sweep and the ownership functions (owner), and views.
 - Ruled out: locked funds: tokens are pulled from the traders' wallets and paid out in the same call; no balance is kept for a trader.
-- Ruled out: unfixed third-party: the loser is the trader, who is the signer; the sender is an executor, so the reason is no-vouch. An executor that trades for itself sends its own fill and could vouch in it.
+- Covered by the amended text: the executor sends execute and is paid the trade's gas cost (check executor-pay), so it can call the traders' wallets first.
 - Ruled out: a rated finding for a signature relied on earlier: the signature is checked in the call that uses it, and a failed match moves nothing.
 - Ruled out: a fixed gas amount: ecrecover is the Solidity builtin, which forwards the gas left.
 - Ruled out: other executors: the mapping cannot be listed from state; the two named were read by key.
@@ -338,3 +361,4 @@ execute (OscilloExchange.sol, lines 108-166) is onlyExecutor. For each match it 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the executor is paid the trade's gas cost; covered by the amended text, moves to fixed/.
