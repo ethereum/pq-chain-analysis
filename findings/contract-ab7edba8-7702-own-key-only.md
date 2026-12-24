@@ -15,7 +15,7 @@ contract:
   address: '0xab7edba8ea85392d9fdb47dad5724824a426b914'
   code: bytecode
   code_url: https://etherscan.io/address/0xab7edba8ea85392d9fdb47dad5724824a426b914#code
-  copies: 64138
+  copies: 64657
   family: '0xc92577d84ce0d69a1cd2d7a6beb057909abd0e0942d595a5ad4ffee12240d394'
   name: null
   upgradeable: null
@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,438,999. The copy card repeats the PQ-20 judgment of its parent contract-86689f69 for 0xab7edba8 and leaves out only the account-specific nonce and balance checks."
   claims: "e7068e4fce2acd5fbc9ee195c3d88852c631caddc25a470352a58974d62661c6"
+- who: "skylenet:T-01a290a0-3954-721a-811d-75f7ec150eb8, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,438,999. The copy card repeats the PQ-20 judgment of its parent contract-86689f69 for 0xab7edba8 and leaves out only the account-specific nonce and balance checks."
+  claims: "514849f387fed3a8ac811ec2f707de0fd72e105f210d38d39edd2f1624d794dd"
 related:
 - contract-86689f69-7702-own-key-only
 ---

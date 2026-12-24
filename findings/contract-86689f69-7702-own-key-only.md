@@ -15,7 +15,7 @@ contract:
   address: '0x86689f69cd218c5de49b2891089588e5e76015d7'
   code: decompiled
   code_url: code/0xe8a65d1e2f25056ad25ab39c2694e190633e926236877071662ac1e4220e9caa.sol
-  copies: 64138
+  copies: 64657
   family: '0xc92577d84ce0d69a1cd2d7a6beb057909abd0e0942d595a5ad4ffee12240d394'
 value:
   usd: 821195
@@ -283,7 +283,7 @@ EOA (nonce 40) delegated by EIP-7702 to unverified logic 0xa845...c1bf (2,303 by
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999. `copies` counts the accounts that delegate to exactly 0xa845c743…c1bf, by the list made at block 26,668,129: 64,138. At this card's block they were 64,657.
+- Header facts: this address alone, at block 26,438,999. `copies` counts the accounts that delegate to exactly 0xa845c743…c1bf at this block: 64,657.
 - Ruled out: a stored key or ERC-1271 path beside the own key: the logic reads no storage; another key's ERC-1271 query returns 0xffffffff and its user operation validates to 1.
 - Ruled out: a signature-free exit: no execute or executeUserOp; 0xf0513f6e reverts InvalidSender for real callers; relayed batches without signatures, or signed by other keys, revert.
 - Ruled out: the co-signer as a stand-in key: required in addition to the account's signature, never instead. The co-signer 0xdbea...4b14 has no code and the validator owner 0x9287...6384 can replace it; its moving to real code would stop relayed batches for all accounts: the validator's matter, not this row.
@@ -295,6 +295,6 @@ EOA (nonce 40) delegated by EIP-7702 to unverified logic 0xa845...c1bf (2,303 by
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-24: #4940: the count and family follow the owner's keying by delegate address (12-23); the list and the account's own delegation was checked again.
+- 2026-12-01: reviewed again.
+- 2026-12-18: confirmed by another model family.
+- 2026-12-24: #4940: count and family keyed by delegate address.
