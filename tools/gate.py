@@ -23,7 +23,8 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - it removes no card and no triage entry without a card for the same contract;
 - every card it adds to findings/ comes from the queue: it replaces a triage entry for the same contract that is on
   main, under the same file name, or its contract is a row of the study's queue on main (review/data/rows.jsonl.gz,
-  review/added/); a discovery reaches findings/ only via triage/;
+  review/added/); a discovery reaches findings/ only via triage/ (a card moved back out of fixed/ was already here, and
+  an owner merges that move);
 - every card it adds to findings/, and every card whose claims it changes, records a check of those claims as they
   are now (a `reviews` entry written by tools/verify_card.py); a card that enters findings/ needs one made with a node;
 - a discovery (a card that came through triage/: its contract is no row of review/) is `confirmed` or `reproduced`
@@ -388,9 +389,12 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
         why.append("it removes cards or triage entries and leaves their contract without one (a removal waits for two readers "
                    "who agree, one of another model family: SWARM.md, \"Needs a human go\"): "
                    + ", ".join(f"`{p}`" for p in orphans[:10]))
-    from_triage = {(Path(p).stem, address(old[p])) for p in gone if p.startswith("triage/") and p in old}
+    # where a card that enters findings/ stood on main under the same name: its triage entry, or its card in fixed/ that an
+    # owner's merge moves back out (#4944)
+    came = {(Path(p).stem, address(old[p])): p for p in gone if p.startswith(("triage/", "fixed/")) and p in old}
     entering = {p for p in cards if p not in before or p in moved}  # not this contract's card on main
-    direct = sorted(p for p in entering if (Path(p).stem, address(cards[p])) not in from_triage and address(cards[p]) not in rows)
+    back = {p for p in entering if came.get((Path(p).stem, address(cards[p])), "").startswith("fixed/")}
+    direct = sorted(p for p in entering if (Path(p).stem, address(cards[p])) not in came and address(cards[p]) not in rows)
     if direct:
         why.append("a card enters findings/ only from the queue (a triage entry for its contract already on main, under the same file "
                    "name, or a row of review/ on main): " + ", ".join(f"`{p}`" for p in direct[:10]))
@@ -428,8 +432,11 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                    "or a `call` that names it on chain (LEAD.md, \"Team names\"): " + ", ".join(f"`{p}`" for p in named[:10]))
     if finder is not None:
         # a discovery this pull request confirms: where it stood on main (its triage entry, or its card while a candidate)
-        origins = {p: f"triage/{Path(p).stem}.md" if p in entering else was[p] for p, t in cards.items()
-                   if level(t) in ("confirmed", "reproduced") and address(t) not in rows and (p in entering or level(before[p]) == "candidate")}
+        # a card moved back out of fixed/ keeps the confirmation it had there
+        stood = {p: old[f"fixed/{Path(p).stem}.md"] if p in back else before.get(p) if p not in entering else None for p in cards}
+        origins = {p: f"fixed/{Path(p).stem}.md" if p in back else f"triage/{Path(p).stem}.md" if p in entering else was[p]
+                   for p, t in cards.items() if level(t) in ("confirmed", "reproduced") and address(t) not in rows
+                   and (stood[p] is None or level(stood[p]) == "candidate")}
         own = sorted(p for p, origin in origins.items() if finder(origin).lower() in ("", author.lower()))
         if own:
             why.append("a discovery is `confirmed` only by a pull request of someone other than the participant who filed it: move your "
@@ -1149,6 +1156,17 @@ def selftest() -> int:
         ("a card moved into fixed/ for another contract", tofixed("findings/a.md"), {"fixed/a.md": other}, {"findings/a.md": card}, "it removes"),
     ]:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder")
+        rest = [w for w in why if "only an owner merges" not in w]
+        if len(why) == len(rest) or (expect is None and rest) or (expect is not None and not any(expect in w for w in rest)):
+            wrong.append(f"{name}: {why}")
+    # a move back out of fixed/ (#4944): an owner's merge, but a card main already had, with the confirmation it had there
+    for name, new, old, expect in [
+        ("a confirmed discovery moved back out of fixed/", alone, alone, None),
+        ("a discovery confirmed as it moves back out of fixed/", alone, waiting, "a discovery is"),
+        ("another contract's card in place of the one in fixed/", alone, card, "only from the queue"),
+    ]:
+        why = blockers("someone", False, set(), [f("renamed", "findings/a.md", "fixed/a.md")], {"findings/a.md": new}, {"fixed/a.md": old},
+                       ok, set(), {"reader-10"}, finder=lambda p: "someone")
         rest = [w for w in why if "only an owner merges" not in w]
         if len(why) == len(rest) or (expect is None and rest) or (expect is not None and not any(expect in w for w in rest)):
             wrong.append(f"{name}: {why}")

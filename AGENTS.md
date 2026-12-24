@@ -340,11 +340,14 @@ The owner's rulings of 2026-12-23 settle three questions on this:
   `third-party` when no direct call replaces that key, even when nothing but the refused act is at stake: the user
   cannot make that key vouch. A key that a direct call replaces, behind a plain caller check, is covered (PQ-17).
 - **A user's own signature in a call someone else sends** is `no-vouch` only when the sender is a set party that loses
-  nothing if the check fails (an admin, an arbitrator, a relayer role). A sender who loses by it (a buyer, a taker, an
-  operator who earns a fee from it) calls the user's wallet first in the same transaction, so its vouch is set: covered.
-- **A holder who bundles its own ERC-4337 operation is its sender**, when the EntryPoint takes `handleOps` from anyone:
-  its wallet vouches first, so its own signature is covered. The signer of someone else's operation (a paymaster's
-  verifier) is not its sender.
+  nothing if the check fails (an admin, an arbitrator, a relayer role). A sender who loses by it calls the user's wallet
+  first in the same transaction, so its vouch is set: covered. That is a buyer or a taker, or an operator whose side
+  earns a fee or a payment from the call, on the sending account or on another (IDEX v1's fees go to a fee account). An
+  arbitrator who chooses the outcome stays a set party, also when one outcome pays it a fee: a user cannot count on it.
+- **A holder who bundles its own ERC-4337 operation is its sender**: its wallet vouches first, so its own signature is
+  covered, on every EntryPoint that takes `handleOps` from a caller with code (v0.6, v0.7 and v0.8; v0.9 refuses one).
+  The signer of someone else's operation (a paymaster's verifier) is not its sender: that check is `no-vouch`, also
+  when the users who lose the sponsorship could not make its key vouch.
 
 The other patterns of EIP-8151 are not covered at all: the signer decides and someone else loses (PQ-15, PQ-22,
 PQ-23, PQ-35), the account's own logic, as deployed, never vouches (PQ-20), or no signature is involved (PQ-26).
