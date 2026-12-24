@@ -110,6 +110,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp passes a test key once stored as owner, execute answers only EntryPoint v0.7, which takes handleOps from a caller with code, so the owner can vouch itself"
   claims: "2be80ecee48e6169d229b9f4046e169b7b9c0dd1bf4b8c7ce99e2268a1748ff3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its wallet runs first and vouches for the signature; the owner is its sender (#5143)."
 related: []
 ---
 
