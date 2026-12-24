@@ -4,8 +4,7 @@ format: 2
 title: Signed NFT orders fail once the trader who made them has real code
 status: confirmed
 severity: INFORMATIONAL
-justification: A trader whose account takes real code loses its signed trades; the other side sends them, so it
-  cannot vouch.
+justification: "Breaks only if the signer moves to real code; the other side loses the trade, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell traders whose accounts will take real code to fill others' sale and purchase orders instead of signing
   their own.
 evidence_level: source
@@ -139,6 +137,18 @@ checks:
   says: the sender of sell gets the NFT and gives no signature of its own
   for:
   - action
+  - justification
+- id: sell-pays
+  source: '0x919e09eb0ee7bcb0a062f2b249719492d81a0e5b'
+  file: Exchange.sol
+  lines:
+  - 1020
+  - 1025
+  has: transferSellFee(order, royaltyReceipt, royaltyFee, msg.sender);
+  says: sell refuses the seller as sender and charges the buyer the price paid to the seller
+  for:
+  - what
+  - justification
 - id: buy-taker
   source: '0x919e09eb0ee7bcb0a062f2b249719492d81a0e5b'
   file: Exchange.sol
@@ -149,6 +159,29 @@ checks:
   says: the sender of buy hands over the NFT and gives no signature of its own
   for:
   - action
+  - justification
+- id: buy-pays
+  source: '0x919e09eb0ee7bcb0a062f2b249719492d81a0e5b'
+  file: Exchange.sol
+  lines:
+  - 1042
+  - 1047
+  has: transferBuyFee(order, royaltyReceipt, royaltyFee, msg.sender);
+  says: buy refuses the buyer as sender and pays the NFT holder from the buyer's offer
+  for:
+  - what
+  - justification
+- id: bid-pays
+  source: '0x919e09eb0ee7bcb0a062f2b249719492d81a0e5b'
+  file: Exchange.sol
+  lines:
+  - 1178
+  - 1194
+  has: transferBidFee(
+  says: bid is sent by the seller and pays the seller from the bidder's signed bid
+  for:
+  - what
+  - justification
 - id: direct-cancel
   source: '0x919e09eb0ee7bcb0a062f2b249719492d81a0e5b'
   file: Exchange.sol
@@ -247,12 +280,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sell and buy refuse the order's owner as sender (1020, 1042) and compare ecrecover with it (750-754); bid checks the bidder but the seller sends it (1178-1181); no function stores an order."
   claims: "680b248e25756cbe69a11b3ddf216474ad48ee12a185d66e64ffb19718ea55d2"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends a sale, the holder a buy and the seller a bid, and each loses the trade if the signer's signature fails (checks sell-pays, buy-pays, bid-pays), so it can call the signer's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the other side loses the trade, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "5de40c19a9d5ddfc2f3c5bb0f0560636573cfe7212141cfbc76f664ed3c6c884"
 related: []
 ---
 
 ## What happens
 
-Traders on this NFT exchange sign sales, offers and auction bids off-chain. Once a signer's account takes real code, its signature fails and the trade reverts. The other trader sends the trade, so the signer cannot vouch, except a seller who accepts a bid. An EIP-7702 delegation keeps working.
+Traders on this NFT exchange sign sales, offers and auction bids off-chain. The buyer sends a sale, the holder sends a buy and the seller sends a bid; each loses the trade if the signer's signature fails, so it can call the signer's wallet first. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -264,13 +308,14 @@ Traders on this NFT exchange sign sales, offers and auction bids off-chain. Once
 
 ### Mechanism
 
-sell (lines 1009-1029, order type 1) fills a seller's signed order: the caller is the buyer. buy (lines 1031-1051, type 2) fills a buyer's signed offer: the caller is the NFT's holder. Both refuse order.key.owner as the caller and require ecrecover to return that owner (lines 750-754). bid (lines 1162-1197, type 3) is sent by the seller and requires the seller's signature and the bidder's (lines 785-792). recover (lines 607-617) is plain ecrecover, so an empty answer is the zero address and the comparison reverts. Tokens move by transferFrom between the two traders, so a failed trade leaves them where they were. The signer of sell, buy and the bidder's part of bid is never the sender, so its code has not run in that transaction. The seller in bid is the sender and can vouch for its own signature there. No function records an order or a bid by a direct call; cancel (lines 1424-1434) is direct and needs no signature.
+sell (lines 1009-1029, order type 1) fills a seller's signed order: the caller is the buyer. buy (lines 1031-1051, type 2) fills a buyer's signed offer: the caller is the NFT's holder. Both refuse order.key.owner as the caller and require ecrecover to return that owner (lines 750-754). bid (lines 1162-1197, type 3) is sent by the seller and requires the seller's signature and the bidder's (lines 785-792). recover (lines 607-617) is plain ecrecover, so an empty answer is the zero address and the comparison reverts. Tokens move by transferFrom between the two traders, so a failed trade leaves them where they were. The signer of sell, buy and the bidder's part of bid is never the sender; the sender (the buyer in sell, the holder in buy, the seller in bid) loses the trade if the signature fails (checks sell-sender, sell-pays, buy-sender, buy-pays, bid-sender, bid-pays); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. The seller in bid is the sender and can vouch for its own signature there. No function records an order or a bid by a direct call; cancel (lines 1424-1434) is direct and needs no signature.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: validateOrderSignature and validateBidOrderSignature have none (lines 742-794).
 - Ruled out: a direct call that places an order: the external functions are sell, buy, bid, cancel, views and owner setters (lines 1009-1521); none stores an order.
+- Covered by the amended text: the buyer sends a sale, the holder a buy and the seller a bid, and each loses the trade if the signature fails (checks sell-pays, buy-pays, bid-pays), so it can call the signer's wallet first, whose code vouches.
 - Ruled out: a trader with real code is not shut out of trading: it can still send sell or buy to fill another trader's signed order, which asks for no signature of its own.
 - Ruled out: the buyer fee signer as a separate lasting loss: the owner can replace it by a direct call to setBuyerFeeSigner (lines 1479-1483), and the owner is an account without code at the block.
 - Ruled out: a closed path: there is no pause; the fee signer is set and has no code, and ETH and WETH payments need no allow-list entry. How recently the exchange was used was not established.
@@ -280,3 +325,4 @@ sell (lines 1009-1029, order type 1) fills a seller's signed order: the caller i
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the other side loses the trade, so it calls the signer's wallet first; covered, moves to fixed/.

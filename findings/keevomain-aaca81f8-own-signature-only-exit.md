@@ -4,7 +4,7 @@ format: 2
 title: Keevo Card holders whose accounts take real code can no longer burn their card
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder's account takes real code; a minter, not the holder, sends the burn.
+justification: Breaks only if a holder's account takes real code; the minter sends and earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -366,6 +366,17 @@ checks:
   says: the minter's transaction with selector 0xe72c9069, changeTokenMetadata, succeeded
   for:
   - notes
+- id: no-fee
+  source: '0xbe5540a8f1b2d4794b22688d211b8fe240750666'
+  file: contracts/KeevoMain.sol
+  lines:
+  - 395
+  - 420
+  has: emit CardBurned(tokenId, approval.owner);
+  says: burn only burns the card, clears the holder's entry and emits the event; it pays the minter nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -392,12 +403,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Keevo Card, a card that cannot be moved: its holder signs the burn, only a minter sends it, and no unsigned call burns a card: PQ-16, INFORMATIONAL, li"
   claims: "9ead33c7cc5cae5fa3ccfe67258cae846b182b6bf34d3fe9a3e6e8bbab93c141"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if a holder's account takes real code; the minter sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "039283da1bf3913e3731a82de9a48c7f1df5339ffe06ae12197320aa1bcb0e1d"
 related: []
 ---
 
 ## What happens
 
-Keevo Cards cannot be transferred. To burn one, a minter submits its holder's ECDSA signature. If the holder's account takes real code, that signature fails and the card stays. The holder does not send the call, so cannot vouch first. Burning is open, and four cards exist.
+Keevo Cards cannot be transferred. To burn one, a minter submits its holder's ECDSA signature; the minter earns nothing. If the holder's account takes real code, that signature fails and the card stays. The holder is not a minter, so cannot vouch. Burning is open, and four cards exist.
 
 ## Evidence
 
@@ -409,7 +426,7 @@ Keevo Cards cannot be transferred. To burn one, a minter submits its holder's EC
 
 ### Mechanism
 
-The address is an ERC-1967 proxy that runs KeevoMain, a non-transferable ERC-721. burn (KeevoMain, lines 395-419, selector 0x4943a3d9) is onlyMinter. It looks up the card of approval.owner, checks the token id and the expiry, recovers the signer of an EIP-712 approval with ECDSAUpgradeable.recover and requires it to equal approval.owner, then burns. It is the one place in the contract that recovers a signature. Under EIP-8151 the recovery returns nothing for a holder with real code, and the library reverts. An EIP-7702 delegation keeps recovering. Under the amended text the holder's code would have to run earlier in the minter's own transaction, which the holder cannot arrange. The holder loses the ability to have the card removed; mint refuses a second card to the same address (line 258), so it cannot be replaced there either. No funds are involved in burn. A minter can still mark the card disabled without a signature (line 336), which hides its metadata but does not burn it. The owner, a 2-of-3 Safe, can upgrade the contract, and as admin can add minters.
+The address is an ERC-1967 proxy that runs KeevoMain, a non-transferable ERC-721. burn (KeevoMain, lines 395-419, selector 0x4943a3d9) is onlyMinter. It looks up the card of approval.owner, checks the token id and the expiry, recovers the signer of an EIP-712 approval with ECDSAUpgradeable.recover and requires it to equal approval.owner, then burns. It is the one place in the contract that recovers a signature. Under EIP-8151 the recovery returns nothing for a holder with real code, and the library reverts. An EIP-7702 delegation keeps recovering. Under the amended text the holder's code would have to run earlier in the minter's own transaction, which the holder cannot arrange. The holder loses the ability to have the card removed; mint refuses a second card to the same address (line 258), so it cannot be replaced there either. No funds are involved in burn. A minter can still mark the card disabled without a signature (line 336), which hides its metadata but does not burn it. The owner, a 2-of-3 Safe, can upgrade the contract, and as admin can add minters. The minter sends the call and earns nothing: burn only burns the card, clears the holder's entry and emits the event (check no-fee); under the owner's sender ruling the minter is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -421,8 +438,10 @@ The address is an ERC-1967 proxy that runs KeevoMain, a non-transferable ERC-721
 - Ruled out: a closed path: a burn simulated from the minter passes every guard and stops only at the deliberately wrong signature. No burn has happened: ids 1 to 4 all still have an owner.
 - Ruled out: a fixed gas amount: the library uses the plain ecrecover built-in, which sets none.
 - Ruled out: a signature relied on earlier and checked later: the approval is checked in the call that burns, and nothing shows a party acting on it before.
+- Sender ruling: a minter sends burn and earns nothing (check no-fee); none of the four holders has the minter role, so a holder cannot send it and vouch.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the minter sends and earns nothing; stays no-vouch.
