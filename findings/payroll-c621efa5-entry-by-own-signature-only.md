@@ -4,8 +4,7 @@ format: 2
 title: Payroll employers whose accounts take real code lose its signed funding call
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if an employer's account takes real code; it loses the disburse path, and nothing held
-  is touched.
+justification: "Breaks only if the signer moves to real code; the relayer sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -68,6 +67,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: relayer
   call: '0xc621efa5243db10c1dc02029bbae3dacb0036d07'
   fn: getRELAYER_ADDRESS()(address)
@@ -76,6 +77,8 @@ checks:
   says: the relayer at the block
   for:
   - what
+  - justification
+
 - id: relayer-code
   code: '0x2a385426fb84b1948dbd9e3fafcb28fe23c9b8ee'
   is: empty
@@ -124,6 +127,15 @@ checks:
   says: the whitelist admin is set, the owner's account
   for:
   - action
+- id: pull-line
+  source: '0xc621efa5243db10c1dc02029bbae3dacb0036d07'
+  file: src/Payroll.sol
+  line: 234
+  has: IERC20(_tokenAddress).safeTransferFrom(_senderAddress, address(this), _value);
+  says: disburse pulls the employer's tokens into the pool and pays the relayer nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -149,12 +161,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Payroll: disburse takes an employer's tokens into the pool only with the employer's own ECDSA signature (line 286; no ERC-1271), and only the relayer 0x2a38...b8ee, an account without code, sends it; 0.01 USDC held. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209). Correction by the reader on the refuter's unsure answer: an employer with code could still transfer tokens to the pool, and the leaf inserts are public, so whether such a deposit is credited depends on the operator's off-chain signer; the card now claims only the loss of the signed disburse path (title, justification, what-1, what-2), which the checks show. Refuter otherwise agreed."
   claims: "30ff83ed494c05daa878ac23311ffe0b00d1e934b02d4e99b6a4cbd1949b4465"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relayer sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "d9c369093f8b9f2661b48ec2db0b7e1314df33d1ed818f2f89e93a391141ec33"
 related: []
 ---
 
 ## What happens
 
-This payroll pool takes in an employer's tokens through disburse, which checks the employer's ECDSA signature. An employer whose account takes real code can no longer pay in that way; a 7702 delegation works. Only the relayer, an account without code, sends it, so the employer's code cannot vouch.
+This payroll pool takes in an employer's tokens through disburse, which checks the employer's ECDSA signature. The relayer sends it and earns nothing, so an employer whose account takes real code cannot vouch. Employees leave through withdraw by direct call.
 
 ## Evidence
 
@@ -164,7 +182,7 @@ This payroll pool takes in an employer's tokens through disburse, which checks t
 
 ### Mechanism
 
-disburse (Payroll.sol, lines 271-289) is onlyRelayer (modifier lines 57-60; RELAYER_ADDRESS at the block is an account without code). It requires the employer to be whitelisted, recovers two signatures over keccak256(abi.encode(_nc)) with verifyHash, a plain ecrecover of the eth_sign digest (lines 184-194): the first must equal the stored signer, the second _senderAddress (line 286). _disburse then pulls _value of the token from _senderAddress with safeTransferFrom (line 234) and inserts the note commitments. Under EIP-8151 an employer with real code recovers nothing, so line 286 reverts. Under the amended text a vouch needs the employer's code to run first in the same transaction, but only the relayer may send disburse. Employees leave through withdraw (lines 250-269), which checks only the stored signer, not the employer.
+disburse (Payroll.sol, lines 271-289) is onlyRelayer (modifier lines 57-60; RELAYER_ADDRESS at the block is an account without code). It requires the employer to be whitelisted, recovers two signatures over keccak256(abi.encode(_nc)) with verifyHash, a plain ecrecover of the eth_sign digest (lines 184-194): the first must equal the stored signer, the second _senderAddress (line 286). _disburse then pulls _value of the token from _senderAddress with safeTransferFrom (line 234) and inserts the note commitments. Under EIP-8151 an employer with real code recovers nothing, so line 286 reverts. The relayer sends the call and earns nothing (disburse pulls the employer's tokens into the pool and pays the relayer nothing (checks relayer-only, pull-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. Employees leave through withdraw (lines 250-269), which checks only the stored signer, not the employer.
 
 ### Checks
 
@@ -174,7 +192,9 @@ disburse (Payroll.sol, lines 271-289) is onlyRelayer (modifier lines 57-60; RELA
 - Ruled out: the stored signer (setSigner, onlyOwner) is a separate stored-key notice; at the block it is the owner 0x53127719c4a3e24aeaa751a6e76055140db80593, an EIP-7702 delegated account.
 - Ruled out: funds already in the pool: withdraw does not check the employer's signature, so nothing held depends on it.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -17,7 +17,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x129a1663b8a538e8627e9e2a40321c1fa739ac6f#code
   proxy_of: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
-  copies: 1
+  copies: 4
+  family: '0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986'
   upgradeable: 'yes'
   admin: '0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
 value:
@@ -222,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safeMint needs an ECDSA signature from _signer (KitV1.sol:125,144), set only in initialize (line 92), already run; cap 20 reached on node, so the path is dormant until an upgrade"
   claims: "b01dc352b3cfc233edaa1123ceb93cf4a55f4d43aab1707a7ddcfbecae5fa4c4"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: safeMint's ECDSA check, the spent supply (20 of 20) and the upgrade-only signer change are what the card says; its checks re-ran ok at the block."
+  claims: "009bff1fc0443aac74a073723a206a222bc30e878a90635a30f9543a60d25e40"
 related: []
 ---
 

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: "0x453c224457ce1d40024884e1d8384bee6ad1261b9a12f1bcd9ddbe1b85b905b8"
   upgradeable: "no"
   admin: "0x3eb4e123b1068a9b94b3c636261fbc13a5cd5518"
 value:
@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payout is admin-ranked and pays each investor by unchecked send; the Full admin can switch to pull after a payout and grant ranks; investor 0x41fb2505 is no code; with revert-only code its dividend stays."
   claims: "856f595c952a614fc00185d80e7b3b9aab4b2a9124e79347b31750b04d8e68cb"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
+  claims: "2530f35564a68231d7c61189b9041bf2ec3b4355a2ad666c4a247750f1a3942b"
 related: []
 ---
 
@@ -328,13 +334,15 @@ At block 26,660,000 the contract is in push mode with no payout since the wave b
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - payout runs from the Payout key and reverts from others; an investor's getMyDividends and setPullPaymode revert. The round pair runs payout through stand-in code at the Payout key (called with a dummy selector) that returns the contract's balance afterwards.
 - An explorer query of LogProvideAccess over the whole history shows only those two grants.
 - Ruled out: an investor's own exit at the block, and an admin payment to a chosen address.
 - Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
+- Copies (#4356): 2 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH; the lead ruled that a sender that went quiet is presumed live, so the dormant admin keys do not take it out.
+- 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
