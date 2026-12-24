@@ -1,10 +1,10 @@
 ---
 id: contract-0004fef8-entry-by-own-signature-only
 format: 2
-title: Traders can't trade through the relayer here once their accounts take real code
+title: Traders with real code trade here only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a trader takes real code; the orders' relayer sends the match, so the trader cannot vouch in it.
+justification: 'Breaks only if a trader with real code does not vouch: the relayer earns the fees, so it calls the wallet first.'
 category: migration-notice
 pattern: PQ-21
 study:
@@ -30,8 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: liveness
-unfixed: no-vouch
-action: Tell traders to trade from an account without real code; one with an EIP-7702 delegation can still sign orders here.
+action: Call a trader's wallet to vouch before sending a match with its order; an EIP-7702 delegation still signs as before.
 evidence_level: executed
 checks:
 - id: match
@@ -148,6 +147,21 @@ checks:
   absent: true
   says: this older code has no way for a relayer to name a delegate
   for: [what, notes]
+- id: fee
+  logs: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  from: 6799448
+  to: 6799448
+  topics:
+  - '0x00000000000000000000000085cf54dd216997bcf324c72aa1c845be2f059299'
+  - '0x00000000000000000000000019c9ac938ff50a6d840295e6be04b8a768360fb2'
+  has: '00000000000000000000000000000000000000000000000000534fa697fba000'
+  says: in the real match the relayer that sent it received 0.02345 WETH from a trader, its fee
+  for:
+  - what
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-22
@@ -160,12 +174,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Replays show only the named relayer can send (no approveDelegate) (INVALID_SENDER) and that orders sign the one relayer field (INVALID_ORDER_SIGNATURE); no ERC-1271 selector in either form"
   claims: "4091f8ba508329462245494e40cccc41fe95d2b3b5214e0eb66764e69aea9f3d"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the relayer the orders name sends the match and takes its fees (fee), so it calls the trader's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23)."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the replayed match passes only from the orders' relayer (relayer, other) and the real match paid that relayer 0.02345 WETH from a trader (fee)"
+  claims: "1026ccd22495397b08c88976f44ba4deda362e7b0c6b7fbdeb6097dd95bc9da7"
 related: []
 ---
 
 ## What happens
 
-This exchange matches traders' signed orders. Only the relayer the orders name can send a match, and one relayer field serves every order in it. A trader with real code can't vouch in the relayer's match; as its own relayer, every other order must name it too. The path is open but idle.
+This exchange matches traders' signed orders. Only the relayer the orders name can send a match, and the relayer takes the fees. For a trader with real code it calls the trader's wallet first, which vouches; without that the match refuses it. The path is open but idle.
 
 ## Evidence
 
@@ -179,7 +204,7 @@ This exchange matches traders' signed orders. Only the relayer the orders name c
 
 The code is not verified; this reads its bytecode and its replays. matchOrders takes the orders and one set of three addresses for all of them, the relayer among them (`selector`). Replayed one block early, a real match passes from its relayer and reverts with INVALID_SENDER from another account: the sender must be the relayer the orders name (no delegate functions: `nodelegate`). Sent with another relayer in that set, it reverts with INVALID_ORDER_SIGNATURE: every order's signature covers the one relayer field, as the order type text says (`type`). The code holds the signed-message prefix for its signature check (`ethsign`) and neither ERC-1271 selector (`no1271`, `no1271old`).
 
-A trader can sign an order that names itself as relayer and send the match, but each other order must then name it too. An order that names the usual relayer cannot be in that match. So the trader's signature is checked in the relayer's transaction: no-vouch, under the lead's interim rule of 2026-12-21 (#209).
+A trader can sign an order that names itself as relayer and send the match, but each other order must then name it too. An order that names the usual relayer cannot be in that match. So the trader's signature is checked in the relayer's transaction, and the relayer takes the fees: in the real match it received 0.02345 WETH from a trader (`fee`). A refused match costs it that fee, so it calls the trader's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 ### Checks
 
@@ -195,8 +220,10 @@ A trader can sign an order that names itself as relayer and send the match, but 
 - Ruled out: an ERC-1271 path: the code has no such selector.
 - Ruled out: funds locked: it holds no ETH or priced token, and traders keep their tokens until a match.
 - Ruled out: a signature another party relied on: a refused match changes nothing.
+- Ruled out: no-vouch (the 2026-12-21 interim): the relayer that sends the match takes its fees, so it loses by a refused match (the owner's sender rule, 2026-12-23).
 
 ### History
 
 - 2026-12-22: found by the scan of #4479 for exchanges built on Hydro's match.
 - 2026-12-22: confirmed by casparschwa: title, What happens and action limited to trading through the relayer; the question of who runs the exchange is dropped, its team left not established, as on the Zeedex card.
+- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935); unfixed dropped.

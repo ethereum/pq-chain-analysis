@@ -1,11 +1,11 @@
 ---
 id: dmex-base-2101e480-signed-shortcut-lost
 format: 2
-title: DMEX users with real code lose signed withdrawals, but can still withdraw
+title: DMEX users with real code get signed withdrawals only if their wallet vouches
 status: candidate
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an admin sends signed withdrawals, so it cannot vouch; its own
-  exit still pays.'
+justification: 'Breaks only if a user with real code does not vouch: the owner earns each fee, so its admin calls the
+  wallet first.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +26,7 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
-unfixed: no-vouch
-action: Tell users to exit with withdraw, which needs no signature; signed withdrawals refuse an account with real code.
+action: Call a user's wallet to vouch before sending its signed withdrawal; users can also exit with withdraw.
 evidence_level: source
 checks:
 - id: sig
@@ -179,6 +178,9 @@ checks:
   says: a signed withdrawal credits its fee to gasFeeAccount
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-account
   call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   fn: gasFeeAccount()(address)
@@ -186,6 +188,8 @@ checks:
   says: gasFeeAccount is the owner, not the sending admin
   for:
   - notes
+  - what
+  - justification
 - id: unreserved
   source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   file: DMEX_Base.sol
@@ -277,12 +281,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only a set party sends the signed call; its sender passes and another account reverts. Direct exit, wait cap and fee receiver are each backed by a check. Checks and header facts re-ran ok."
   claims: "d1f7c8f3b6682e4e4b3af6c88bb67d5860ce870a61b400599525fe3deba655b9"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an admin sends withdrawForUser for the owner, which earns its fee (fee-with, fee-account), so it calls the user's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23); the user also sends withdraw itself, with no signature and no wait."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only an admin sends withdrawForUser, whose fee goes to gasFeeAccount, the owner (fee-with, fee-account); withdraw pays the unreserved balance with no signature and no wait"
+  claims: "9f492daf56e8fb67888babe5c14fef4718f014936f11c787a9037e907829b535"
 related: []
 ---
 
 ## What happens
 
-An admin sends withdrawals on users' signatures. A user with real code cannot vouch in the admin's call, so the call refuses it. It keeps its money: withdraw pays the caller at once, without a signature, all of its balance that no open futures position reserves.
+An admin sends withdrawals on users' signatures, with a fee for the owner. For a user with real code it calls the user's wallet first, which vouches. Without that the call refuses it; withdraw still pays the caller at once all of its balance that no open position reserves.
 
 ## Evidence
 
@@ -293,18 +308,18 @@ An admin sends withdrawals on users' signatures. A user with real code cannot vo
 
 ### Mechanism
 
-withdrawForUser (DMEX_Base.sol 361-388), batchWithdrawForUser (390-413) and pTokenRedeemForUser (416-441) are onlyAdmin (98-101) and require ecrecover to give the user (374, 430). With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+withdrawForUser (DMEX_Base.sol 361-388), batchWithdrawForUser (390-413) and pTokenRedeemForUser (416-441) are onlyAdmin (98-101) and require ecrecover to give the user (374, 430). With real code at a user's account the recovery is empty and the call reverts. An admin sends these calls for the owner, which earns their fee (below): a refused call costs it the fee, so it calls the user's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 The direct exit: withdraw (324-336) and pTokenRedeem (338-346) pay msg.sender from its available balance, with no wait and no signature. The reserve is the margin of open positions; only the trading contract 0xab851380 changes it (214-249), and a user closes a settled position there by its own call (DMEX_Trading.sol 1208-1211). ETH leaves by a 2,300-gas send (331) that the holder sends itself, so it is not a lock (#3455).
 
-What the sender earns: the withdrawal fee goes to gasFeeAccount (380, 436), which is the owner 0x95445852. The sending admin 0x5d24a9d0 is another account and the contract pays it nothing.
+What the operator earns: the withdrawal fee goes to gasFeeAccount (380, 436), which is the owner 0x95445852. The sending admin 0x5d24a9d0 is another account and the contract pays it nothing; the owner it sends for loses the fee when the check fails.
 
 Use: the last signed withdrawal found is of 2 December 2021 (block 13,725,741; a lead from XATU). Its sender is still an admin. Users still withdraw directly.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the vouch (the earlier reading): only an admin sends the signed calls, never the user who loses them.
+- Ruled out: no-vouch (the 2026-12-21 interim): the admin that sends the signed calls does it for the operator, which earns their fees and so loses by a refused call (the owner's sender rule, 2026-12-23).
 - Ruled out: funds locked: withdraw needs no signature and has no wait.
 - Ruled out: an ERC-1271 path: none in the source.
 - Ruled out: upgradeability: no proxy, no upgrade function in the source.
@@ -316,3 +331,4 @@ Use: the last signed withdrawal found is of 2 December 2021 (block 13,725,741; a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), which has no wait (#4311). The open question on the last signed withdrawal is answered.
+- 2026-12-23: back to fixed/ under the owner's sender rule (#4933, #4935): the operator earns the signed calls' fees, so it calls the user's wallet first; unfixed dropped.

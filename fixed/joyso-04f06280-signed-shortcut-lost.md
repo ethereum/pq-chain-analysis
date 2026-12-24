@@ -1,11 +1,11 @@
 ---
 id: joyso-04f06280-signed-shortcut-lost
 format: 2
-title: Joyso users with real code cannot trade, but can still withdraw themselves
+title: Joyso users with real code trade only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an admin sends the signed calls, so it cannot vouch; its own exit
-  still pays.'
+justification: 'Breaks only if a user with real code does not vouch: the operator earns each fee, so it calls the wallet
+  first.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -27,8 +27,8 @@ value:
 activity:
   txs_90d: 10
 impact: liveness
-unfixed: no-vouch
-action: Tell users to exit with lockMe, then withdraw, which need no signature; signed calls refuse real code.
+action: Call a user's wallet to vouch before sending its signed order or withdrawal; users can also exit with lockMe
+  and withdraw.
 evidence_level: source
 checks:
 - id: verify
@@ -215,6 +215,9 @@ checks:
   says: a signed withdrawal credits its fee to joysoWallet
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-trade
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
@@ -225,6 +228,9 @@ checks:
   says: so does a matched order
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-collect
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
@@ -242,6 +248,7 @@ checks:
   says: joysoWallet is the owner, not the sending admin
   for:
   - notes
+  - what
 - id: cap-setter
   source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
   file: Joyso.sol
@@ -293,12 +300,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only a set party sends the signed call; its sender passes and another account reverts. Direct exit, wait cap and fee receiver are each backed by a check. Checks and header facts re-ran ok."
   claims: "40aad8a85f7ef2924493d5727a009a6573ed03ac0bf5ff753bcef83deb24bf96"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an admin sends the signed match and withdrawal calls for the owner, which earns their fees (fee-with, fee-trade, fee-wallet), so it calls the user's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23); the user also sends lockMe and withdraw itself, with no signature."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only an admin sends the signed match and withdrawal calls, whose fees go to joysoWallet, the owner (fee-with, fee-trade, fee-wallet); lockMe and withdraw need no signature"
+  claims: "712b02d2b035a91de44b692525eecd58e6d7c54ecb8597b44f7bd335ae6769f7"
 related: []
 ---
 
 ## What happens
 
-An admin matches orders and sends quick withdrawals on users' signatures. A user with real code cannot vouch in the admin's call, so both refuse it. It keeps its money: lockMe, then withdraw, pay the caller without a signature after a lock of 30 days, the longest the owner can set.
+An admin matches orders and sends quick withdrawals on users' signatures, with fees for the owner. For a user with real code it calls the user's wallet first, which vouches. Without that both refuse it; lockMe, then withdraw, still pay the caller after a lock of 30 days at most.
 
 ## Evidence
 
@@ -309,18 +327,18 @@ An admin matches orders and sends quick withdrawals on users' signatures. A user
 
 ### Mechanism
 
-matchByAdmin_TwH36 (Joyso.sol 381), matchTokenOrderByAdmin_k44j (461), withdrawByAdmin_Unau (328-374), cancelByAdmin (527) and migrateByAdmin_DQV (561) are onlyAdmin (160-163). Each calls verify (689-691), which requires ecrecover to give the user. With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+matchByAdmin_TwH36 (Joyso.sol 381), matchTokenOrderByAdmin_k44j (461), withdrawByAdmin_Unau (328-374), cancelByAdmin (527) and migrateByAdmin_DQV (561) are onlyAdmin (160-163). Each calls verify (689-691), which requires ecrecover to give the user. With real code at a user's account the recovery is empty and the call reverts. An admin sends these calls for the owner, which earns their fees (below): a refused call costs it the fee, so it calls the user's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 The direct exit: lockMe (247-251) sets the caller's unlock time and withdraw (225-240) pays msg.sender after it. lockPeriod is 30 days at the block; the owner can set 1 to 30 days (303-306), and a change does not move a lock already set. No admin function writes userLock. ETH leaves by a 2,300-gas transfer (230) that the holder sends itself, so it is not a lock (#3455).
 
-What the sender earns: fees go to joysoWallet (365, 785-790), which is the owner 0x3a6386e7 (a contract), and the owner collects them (282-297). The sending admin 0x828d15b4 is another account and the contract pays it nothing.
+What the operator earns: fees go to joysoWallet (365, 785-790), which is the owner 0x3a6386e7 (a contract), and the owner collects them (282-297). The sending admin 0x828d15b4 is another account and the contract pays it nothing; the owner it sends for loses the fee when the check fails.
 
 Use: the last signed withdrawal found is of 11 September 2024 (block 20,728,842; a lead from XATU). Its sender is still an admin. Users still withdraw directly.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: covered by the vouch (the earlier reading): only an admin sends the signed calls, never the user who loses them.
+- Ruled out: no-vouch (the 2026-12-21 interim): the admin that sends the signed calls does it for the operator, which earns their fees and so loses by a refused call (the owner's sender rule, 2026-12-23).
 - Ruled out: funds locked: withdraw needs no signature, and its lock has a fixed upper limit.
 - Ruled out: an ERC-1271 path for users with code: verify compares ecrecover directly (line 690).
 - Ruled out: a signature another party relied on: the signatures are checked in the trade itself, and a refused trade moves nothing.
@@ -330,3 +348,4 @@ Use: the last signed withdrawal found is of 11 September 2024 (block 20,728,842;
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), whose wait is capped (#4311).
+- 2026-12-23: back to fixed/ under the owner's sender rule (#4933, #4935): the operator earns the signed calls' fees, so it calls the user's wallet first; unfixed dropped.

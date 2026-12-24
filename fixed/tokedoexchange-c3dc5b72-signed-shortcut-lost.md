@@ -1,11 +1,11 @@
 ---
 id: tokedoexchange-c3dc5b72-signed-shortcut-lost
 format: 2
-title: Tokedo users with real code cannot trade, but can still withdraw themselves
+title: Tokedo users with real code trade only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an admin sends the signed calls, so it cannot vouch; its own exit
-  still pays.'
+justification: 'Breaks only if a user with real code does not vouch: the operator earns each fee, so it calls the wallet
+  first.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -27,9 +27,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
-action: Tell users to exit with emergencyWithdraw, which needs no signature; trades and admin withdrawals refuse real
-  code.
+action: Call a user's wallet to vouch before sending its signed trade or withdrawal; users can also exit with
+  emergencyWithdraw.
 evidence_level: source
 checks:
 - id: withdraw-sig
@@ -211,6 +210,9 @@ checks:
   says: an admin withdrawal credits its fee to feeAccount
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-trade
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
   file: TokedoExchange.sol
@@ -221,6 +223,9 @@ checks:
   says: a settled trade credits its fees there too
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: cap
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
   file: TokedoExchange.sol
@@ -324,12 +329,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only a set party sends the signed call; its sender passes and another account reverts. Direct exit, wait cap and fee receiver are each backed by a check. Checks and header facts re-ran ok."
   claims: "d5d82c83f4c57166bdb90b5e7be2a9d3834a60557e7326da5958b81c7c6bbc07"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an admin sends adminTrade and adminWithdraw for the operator, whose fee account earns their fees (fee-with, fee-trade), so it calls the user's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23); the user also sends emergencyWithdraw itself, with no signature, after a capped wait."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only an admin sends adminTrade and adminWithdraw, which credit fees to feeAccount (fee-trade, fee-with); emergencyWithdraw pays without a signature after a capped wait"
+  claims: "aedd7a7898cfe08b9e4ce1a4469abee9a7e5b4d97a235635976caeb8eaf39553"
 related: []
 ---
 
 ## What happens
 
-An admin settles trades and quick withdrawals on users' signatures. A user with real code cannot vouch in the admin's call, so both refuse it. It keeps its money: emergencyWithdraw pays the caller without a signature after an idle wait of 2 weeks now, under 26 weeks at most.
+An admin settles trades and quick withdrawals on users' signatures, with fees for the operator. For a user with real code it calls the user's wallet first, which vouches. Without that both refuse it; emergencyWithdraw still pays the caller after an idle wait of 2 weeks now, under 26 at most.
 
 ## Evidence
 
@@ -340,18 +356,18 @@ An admin settles trades and quick withdrawals on users' signatures. A user with 
 
 ### Mechanism
 
-adminTrade (TokedoExchange.sol 300-598), adminWithdraw (245-289) and adminUpdateAccountActivity (154-165) are onlyAdmin (61-64). They require ecrecover to give each maker (390), the taker (579) and the user (161, 260). With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+adminTrade (TokedoExchange.sol 300-598), adminWithdraw (245-289) and adminUpdateAccountActivity (154-165) are onlyAdmin (61-64). They require ecrecover to give each maker (390), the taker (579) and the user (161, 260). With real code at a user's account the recovery is empty and the call reverts. An admin sends these calls for the operator, which earns their fees (below): a refused call costs it the fee, so it calls the user's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 The direct exit: emergencyWithdraw (226-241) pays msg.sender once inactivityReleasePeriod has passed since lastActiveTransaction: 1,209,600 s at the block, under 26 weeks at most (121-125, any admin). An admin cannot stretch it further for a user with real code: its three writes to that clock (163, 285, 566 and 595) come after the user's signature passed, and another account's deposits do not touch it (200, 216). ETH leaves by a 2,300-gas send (234) that the holder sends itself, so it is not a lock (#3455).
 
-What the sender earns: trades (508-537) and admin withdrawals (269-275) credit fees to feeAccount, 0xb4275b35 at the block. The sending admin 0x23312923 is another account and the contract pays it nothing.
+What the operator earns: trades (508-537) and admin withdrawals (269-275) credit fees to feeAccount, 0xb4275b35 at the block. The sending admin 0x23312923 is another account and the contract pays it nothing; the operator it sends for loses the fee when the check fails.
 
 Use: the last signed trade found is of 21 August 2019 (block 8,395,340; a lead from XATU). Its sender is still an admin, so trades can be sent again.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the vouch (the earlier reading): only an admin sends the signed calls, never the user who loses them.
+- Ruled out: no-vouch (the 2026-12-21 interim): the admin that sends the signed calls does it for the operator, which earns their fees and so loses by a refused call (the owner's sender rule, 2026-12-23).
 - Ruled out: funds locked: emergencyWithdraw needs no signature, and its wait has a fixed upper limit.
 - Ruled out: an ERC-1271 path for users with code: the four recoveries compare ecrecover directly.
 - Ruled out: a fixed gas amount: the recoveries are plain Solidity ecrecover calls, which forward all gas.
@@ -362,3 +378,4 @@ Use: the last signed trade found is of 21 August 2019 (block 8,395,340; a lead f
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), whose wait is capped (#4311).
+- 2026-12-23: back to fixed/ under the owner's sender rule (#4933, #4935): the operator earns the signed calls' fees, so it calls the user's wallet first; unfixed dropped.

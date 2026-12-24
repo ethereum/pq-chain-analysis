@@ -1,11 +1,11 @@
 ---
 id: axnetdex-acf999bf-own-signature-only-exit
 format: 2
-title: AXNetDEX depositors whose accounts take real code can no longer withdraw
+title: AXNetDEX depositors with real code withdraw only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a depositor with real code: an admin sends its one exit, so it cannot vouch, and the
-  balance locks.'
+justification: 'Breaks only if a depositor with real code does not vouch: the operator earns each fee, so it calls the
+  wallet first.'
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -26,8 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: no-vouch
-action: Withdraw every deposit through an admin before moving the depositor's account to real code.
+action: Call a depositor's wallet to vouch before sending its signed withdrawal; it has no other way out.
 evidence_level: source
 checks:
 - id: withdraw-sig
@@ -165,6 +164,9 @@ checks:
   says: a withdrawal credits its fee to feeAccount
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-trade
   source: '0xacf999bfa9347e8ebe6816ed30bf44b127233177'
   file: AXNETDEX.sol
@@ -175,6 +177,7 @@ checks:
   says: so does a trade
   for:
   - notes
+  - justification
 - id: fee-account
   call: '0xacf999bfa9347e8ebe6816ed30bf44b127233177'
   fn: feeAccount()(address)
@@ -218,12 +221,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the owner or an admin sends the one payout; the last real withdrawal passes from its admin and reverts from another account. No exit of the depositor's own. Checks re-ran ok."
   claims: "396403e5ee8ea3bf325b7617de1c1678cf8e9748acd939e6904edfc78e564a32"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an admin sends adminWithdraw for the operator, whose fee account earns its fee (fee-with, fee-account), so it calls the depositor's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23). The depositor has no exit of its own, so its money leaves only when the operator does this."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only an admin sends adminWithdraw, the one payout, which credits its fee to feeAccount (gate, fee-with, fee-account); the depositor has no exit of its own"
+  claims: "dd23552a521322ebb0f7b474b476cad85d0057de51fb6251f849786b80ec39f8"
 related: []
 ---
 
 ## What happens
 
-AXNetDEX pays deposits out only through adminWithdraw, which an admin sends on the depositor's ECDSA signature. A depositor with real code cannot vouch in the admin's call, so the call refuses it, and its balance stays locked. An EIP-7702 delegation keeps working.
+AXNetDEX pays deposits out only through adminWithdraw, which an admin sends on the depositor's ECDSA signature, with a fee for the operator. For a depositor with real code it calls the depositor's wallet first, which vouches; without that the call refuses it and the balance stays locked.
 
 ## Evidence
 
@@ -236,9 +250,9 @@ AXNetDEX pays deposits out only through adminWithdraw, which an admin sends on t
 
 deposit and depositToken credit tokens[token][msg.sender] (114-126). The only function that pays a balance out is adminWithdraw (128-149): it is onlyAdmin (105-108) and requires ecrecover to give the depositor (133), then pays ETH with user.send (143) or tokens with transfer. trade (163-183) and cancelOrder (186-191) are onlyAdmin too, need the users' signatures and only move balances inside the contract.
 
-With real code at a depositor's account the recovery is empty and the call reverts. The depositor does not send the call and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209), pending the owner's sender ruling. It has no exit of its own, with or without a wait, so the balance is locked. No key is stored that could be replaced: the signer is the depositor itself.
+With real code at a depositor's account the recovery is empty and the call reverts. An admin sends the call for the operator, which earns its fee (below): a refused withdrawal costs it the fee, so it calls the depositor's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23. The depositor has no exit of its own, with or without a wait, so without that vouch the balance stays locked. No key is stored that could be replaced: the signer is the depositor itself.
 
-What the sender earns: withdrawals (139, at most 5%) and trades (178, 181) credit fees to feeAccount, 0x85705e20 at the block; the owner can change it (110-112). The sending admin 0x4f10a552 is another account and the contract pays it nothing.
+What the operator earns: withdrawals (139, at most 5%) and trades (178, 181) credit fees to feeAccount, 0x85705e20 at the block; the owner can change it (110-112). The sending admin 0x4f10a552 is another account and the contract pays it nothing; the operator it sends for loses the fee when the check fails.
 
 Use: the last withdrawal found is of 8 January 2019 (block 7,031,783; a lead from XATU). Its sender is still an admin and has no code, and nothing pauses the function, so withdrawals can be sent again. This answers the earlier question whether the admin side still runs: no guard is closed.
 
@@ -248,9 +262,11 @@ Use: the last withdrawal found is of 8 January 2019 (block 7,031,783; a lead fro
 - Ruled out: a direct withdrawal by the depositor: only adminWithdraw pays out (lines 114-191), and the fallback reverts (97-99).
 - Ruled out: an owner path that moves a user's balance without its signature: setAdmin and changeFeeAccount only change roles (101-112).
 - Ruled out: an ERC-1271 path for depositors with code: none in the source.
+- Ruled out: no-vouch (the 2026-12-21 interim): the admin that sends adminWithdraw does it for the operator, which earns its fee and so loses by a refused call (the owner's sender rule, 2026-12-23).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: sorted for #4522: unfixed no-vouch, as only an admin sends the check; the question on the admin side is answered, and the card confirmed.
+- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935): the operator earns each withdrawal's fee, so it calls the depositor's wallet first; unfixed dropped.
