@@ -127,7 +127,6 @@ checks:
   says: the time of the last payout; 387 days after it fell in November 2024
   for:
   - action
-  - evidence-3
   - what
 - id: pause-off
   bytecode: '0xb2ee081cd45dade11a6557f05883f88574cba50b'

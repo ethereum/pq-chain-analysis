@@ -1,7 +1,7 @@
 ---
 id: securitizebridge-29b9259d-rotate-signer-before-migrating
 format: 2
-title: Securitize bridge stops issuing HLSCOPE if seven Wormhole guardians take real code
+title: Securitize bridge stops issuing HLSCOPE if 7 Wormhole guardians take real code
 status: candidate
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
