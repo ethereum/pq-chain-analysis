@@ -557,6 +557,33 @@ def locked_requires_clone_coverage():
             assert RC.locked(key, d, folder)[0] is None, "a stale runner row qualifies without code at the block"
 
 
+def locked_leaves_configured_code():
+    """A locked implementation that its deployment configures (a constructor parameter, an immutable) is left to a reader:
+    it can work at its own address with its initializers disabled. UUPSUpgradeable's own `__self` does not count."""
+    from unittest.mock import patch
+    from . import recipes as RC
+    key = row("selftest-locked-configured")
+    d, folder = ROWS[key], S.out_dir(key)
+    source = folder / "source" / ADDRESS / "Scratch.sol"
+    source.parent.mkdir(parents=True)
+    rpc = lambda method, args: hex(2**64 - 1) if method == "eth_getStorageAt" else "0x0" if method == "eth_getBalance" else "0x00"
+    searched = dict(proxies_here=0, run_by_proxy=0, run_by_delegate=0, run_by_7702=0)
+    with patch.object(RC.nf, "rpc", side_effect=rpc), patch.object(RC, "run_by", return_value=searched), \
+         patch.object(RC, "runners", return_value=[]), patch.object(R, "rows", return_value={}):
+        for extra, removed in (("", True), ("    address private immutable __self = address(this);\n", True),
+                               ("    address public immutable keeper;\n", False),
+                               ("    constructor(\n        address keeper_\n    ) { _disableInitializers(); }\n", False),
+                               ("    constructor() { _disableInitializers(); }\n", True),
+                               ("    constructor(/* none */) {}\n", True),
+                               ("    /// @notice constructor (for proxy)\n    // address public immutable old;\n"
+                                "    /*\n     *     constructor(string memory name) {\n     */\n", True)):
+            source.write_text("contract Scratch {\n"
+                              f"    bytes32 constant INITIALIZABLE_STORAGE = {RC.V5_SLOT};\n"
+                              + extra + "    function initialize() external {}\n}\n")
+            card, why = RC.locked(key, d, folder)
+            assert bool(card) == removed, f"{extra.strip() or 'no constructor'}: {why}"
+
+
 def sources_keep_their_names():
     """A dossier's sources written to disk keep their original names for `source` checks (`../`, `https://`)."""
     from unittest.mock import patch
@@ -941,7 +968,7 @@ def main():
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, confirmed_value_needs_whose, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, save_keeps_neutral_notes, save_keeps_later_round, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
+                 file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, locked_leaves_configured_code, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
                  sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, removal_after_filing_drops_links, link_reaches_a_fixed_card,
                  file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card):

@@ -512,6 +512,24 @@ EIP1967_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382b
 V4_FIELD = re.compile(r"\buint8\s+private\s+_initialized\s*;")  # OpenZeppelin 4 Initializable, the root of an upgradeable contract's storage
 DISABLE = re.compile(r"(?<![\w.])_disableInitializers\s*\(\s*\)\s*;")
 INITIALIZER = re.compile(r"\bfunction\s+initiali[sz]e\w*\s*\(")
+
+
+def configured(scoped) -> tuple[str, int, str] | None:
+    """(file, line, text) of a constructor parameter or an immutable other than UUPSUpgradeable's own address: code that
+    its deployment configures, which can work at its own address with its initializers disabled (a vault whose deposits
+    mint shares there, kept by its readers on 2026-12-16)."""
+    for path, lines in scoped:  # comments blanked, newlines kept, so line numbers hold
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group()), "\n".join(lines), flags=re.S)
+        for m in re.finditer(r"\bconstructor\s*\(([^)]*)\)", text):
+            if m.group(1).strip():
+                line = text.count("\n", 0, m.start()) + 1
+                return path, line, lines[line - 1]
+        for i, x in enumerate(text.split("\n")):
+            if re.search(r"\bimmutable\b", x) and not re.search(r"\b__self\b", x):
+                return path, i + 1, lines[i]
+    return None
+
+
 ZERO = "0x" + "0" * 40
 _VALUE: list = []
 _VALUE_LOCK = threading.Lock()
@@ -554,6 +572,9 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
     init = found(INITIALIZER)
     if not init:
         return None, "the source declares no initializer: not upgradeable implementation code"
+    if conf := configured(scoped):
+        return None, (f"its deployment configures this code ({conf[0]} line {conf[1]}: a constructor parameter or an immutable), "
+                      "so it can work here without being set up: a reader")
     v5 = int(nf.rpc("eth_getStorageAt", [a, V5_SLOT, PIN]), 16)
     v5decl = found(re.compile(V5_SLOT[2:], re.I))
     if v5decl and v5 == 2**64 - 1:
