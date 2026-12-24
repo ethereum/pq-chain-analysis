@@ -169,7 +169,7 @@ related:
 
 ## What happens
 
-This bridge holds tokens users locked for another chain. It unlocks them when a key with its signer role signs with ECDSA. A quantum attacker who derives that key can sign unlocks of all the tokens to any address.
+This bridge holds tokens and unlocks them when a key with its signer role signs with ECDSA. A quantum attacker who derives that key can sign unlocks of all the tokens to any address.
 
 ## Evidence
 
@@ -197,7 +197,8 @@ Unverified implementation 0x91f9f146. 0xd66a8032 checks the recipient's nonce, b
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: upgradeable settled (the owner's upgradeToAndCall passes at the block, another account's reverts); whose is open.
 
 ### Questions
 
-- Is the implementation 0x91f9f146519547804d63593ddb09bfb2d18ad652 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- Whose are the tokens it holds: deposits users locked for another chain, or the operator's float, which its withdrawer role moves without a signature? whose stays empty until a lock transaction or the code shows it.

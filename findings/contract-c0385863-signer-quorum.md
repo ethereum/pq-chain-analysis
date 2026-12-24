@@ -2,9 +2,9 @@
 id: contract-c0385863-signer-quorum
 format: 2
 title: "SupraFX vault pays withdrawals on five of seven council members' forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Five forged keys withdraw the deposits; the code is fixed, so the council must move funds to a new vault."
+justification: "Five forged keys withdraw the deposits; the vault has no owner, admin or upgrade, so its council must act."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -170,12 +170,32 @@ checks:
   says: "a user's deposit of 167.96 USDC moved into the vault"
   for:
   - whose
+- id: "verifier-slot"
+  storage: "0xc03858631a160fa1baf6054d4ad734e386952d0e"
+  slot: "0x3"
+  is: "0x000000000000000000000000a8d87c629c153f30619ff7bfec1cbb8be897b755"
+  says: "the verifier's address is kept in storage slot 3"
+  for:
+  - notes
+- id: "not-paused"
+  call: "0xc03858631a160fa1baf6054d4ad734e386952d0e"
+  fn: "paused()(bool)"
+  is: false
+  says: "the vault is not paused at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the cited withdrawal passes on five council signatures and fails with one digit changed; council 7, threshold 5 and the verifier's ecrecover read on the node; not paused"
+  claims: "14f30d347e0633cfba10e6c54ec0559566b6a5fb1aff25c86382312ea1f8eece"
 related:
 - contract-c0385863-fixed-signer
 ---
@@ -194,7 +214,7 @@ This vault holds tokens users deposited for a bridge. It pays a withdrawal that 
 
 ### Mechanism
 
-Unverified. 0x30fa9d6e takes a batch root, a token, an amount, a recipient, a Merkle proof and signatures and passes them to the verifier; any account can send it. 0x47f5be0f runs twelve council operations on the same check. No owner, no admin, no proxy. Rated MEDIUM (exposure rubric, step 3): the council, which still signs, must move the funds to a new vault.
+Unverified. 0x30fa9d6e takes a batch root, a token, an amount, a recipient, a Merkle proof and signatures and passes them to the verifier; it does not check who sends it. 0x47f5be0f runs twelve council operations on the same check. No owner, no admin, no proxy. The verifier's address sits in storage slot 3. Rated MEDIUM (exposure rubric, step 3): the council, which still signs, must act, at least by moving the funds to a new vault.
 
 ### Checks
 
@@ -206,7 +226,9 @@ Unverified. 0x30fa9d6e takes a batch root, a token, an amount, a recipient, a Me
 - value at block 26,700,000: 0.04 ETH + 2 priced tokens = $443
 - Ruled out: a caller check on withdrawals: another account's call passes.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on a withdrawal at the block: the vault is not paused; five of seven council signatures over the batch. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: pause flag and the verifier slot read; justification no longer says the code cannot change the check, since slot 3 holds the verifier. MEDIUM kept (step 3: the council acting).

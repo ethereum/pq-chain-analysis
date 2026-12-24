@@ -2,7 +2,7 @@
 id: tantinbridge-2274d462-signer-key
 format: 2
 title: "TantinBridge takes its fee price on one forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging the price only lowers a sender's fee; its admin can upgrade the bridge."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x54d4f6322ead19b103578029c42d41346ff2a58c"
 value:
   usd: 652
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -92,19 +92,60 @@ checks:
   for:
   - justification
   - action
+- id: "locks-in"
+  source: "0x40b77fec326b2a3b3474d035048a21ec22bcb923"
+  file: "contracts/TantinBridge.sol"
+  lines: [151, 155]
+  has: "address(this),"
+  says: "a deposit of a token that is not burnable locks the sender's tokens in the bridge"
+  for:
+  - whose
+- id: "fee-out"
+  source: "0x40b77fec326b2a3b3474d035048a21ec22bcb923"
+  file: "contracts/TantinBridge.sol"
+  lines: [157, 161]
+  has: "feeAddress,"
+  says: "the fee goes straight to the fee address, so the bridge keeps users' locked deposits"
+  for:
+  - whose
+  - notes
+- id: "fee-from-price"
+  source: "0x40b77fec326b2a3b3474d035048a21ec22bcb923"
+  file: "contracts/TantinBridge.sol"
+  lines: [131, 132]
+  has: "depositData.feeAmount = ((depositData.fee * decimal * 1e6) /"
+  says: "the fee is divided by the signed price"
+  for:
+  - what
+  - justification
+- id: "execute-role"
+  source: "0x40b77fec326b2a3b3474d035048a21ec22bcb923"
+  file: "contracts/TantinBridge.sol"
+  lines: [205, 214]
+  has: ") public onlyRole(BRIDGE_ROLE) {"
+  says: "execute, which pays transfers in, takes only the bridge role's call"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkPriceSignature recovers the price signer with ECDSA (TantinBridge.sol:332) and only sets the fee; execute is onlyRole(BRIDGE_ROLE); the fee leaves at once"
+  claims: "ff79d5e6ce5f4632aebb1755a95c26df991e326943a5b03b10f57562e97c33aa"
 related:
 - tantinbridge-2274d462-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge charges a fee for a transfer out from a price signed with ECDSA by one stored key. A quantum attacker who derives that key can sign a false price and pay almost no fee. Transfers in are voted by relayers and don't use this signature.
+This bridge charges a fee for a transfer out from a price signed with ECDSA by one stored key. A quantum attacker who derives that key can sign a false price and pay almost no fee. Transfers in are paid by a separate path that doesn't use this signature.
 
 ## Evidence
 
@@ -115,7 +156,7 @@ This bridge charges a fee for a transfer out from a price signed with ECDSA by o
 
 ### Mechanism
 
-deposit (TantinBridge.sol 103) checks checkPriceSignature (324) before it takes the tokens and the fee. execute, which pays, runs only after the Vote contract passed a proposal by relayers' own calls. Rated LOW (exposure rubric): the check guards only the fee.
+deposit (TantinBridge.sol 103) checks checkPriceSignature (324) before it takes the tokens and the fee. execute, which pays transfers in, is onlyRole(BRIDGE_ROLE) and checks no price signature. Rated LOW (exposure rubric): the check guards only the fee.
 
 ### Checks
 
@@ -127,7 +168,10 @@ deposit (TantinBridge.sol 103) checks checkPriceSignature (324) before it takes 
 - value at block 26,700,000: 0.15 ETH + 3 priced tokens = $652
 - Ruled out: a payout on this signature: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on deposit at the block: a price signed in the last 600 seconds, the sender not blacklisted, a registered resource; no pause flag is read (it is commented out). The path is live.
+- whose: the fee goes straight to feeAddress; what the bridge keeps is users' locked deposits.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and whose checked; LOW kept (exposure rubric: the check guards only the fee).
