@@ -1,10 +1,10 @@
 ---
 id: cnhctoken-9293c7b4-signed-shortcut-lost
 format: 2
-title: CNHC holders who are not routers lose signed transfers once they have code
+title: CNHC holders with real code transfer by signature only through a vouching wallet
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves its account to real code; a direct transfer by the holder stays open.
+justification: "Breaks only if the signer moves to real code; the router sends and earns the 60 CNHC fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,9 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Tell holders to switch from router-sent signed transfers to direct transfers before their accounts take
-  real code.
+action: Call a holder's wallet to vouch before sending its signed transfer; a holder can still transfer directly.
 evidence_level: source
 checks:
 - id: recover
@@ -91,8 +89,33 @@ checks:
   - 117
   - 119
   has: _transfer(_from,tx.origin,routerFee);
-  says: the holder pays the router fee to the account that sent the transaction
+  says: the holder pays the router fee to tx.origin, which is the router when it sends the transaction
   for:
+  - justification
+  - what
+- id: fee-rate
+  call: '0x9293c7b4b4fb90fb3ee76f7c6189aa841e57e5c0'
+  fn: routerFee()(uint256)
+  args: []
+  is: '60000000'
+  says: the router fee is 60,000,000 base units (60 CNHC at 6 decimals) at the block
+  for:
+  - justification
+  - what
+- id: fee-decimals
+  call: '0x9293c7b4b4fb90fb3ee76f7c6189aa841e57e5c0'
+  fn: decimals()(uint8)
+  args: []
+  is: '6'
+  says: the token has 6 decimals
+  for:
+  - justification
+- id: router-eoa
+  code: '0xd7c8cfd4340a97bfdf6cf48ee9d8199be2f5efb0'
+  is: empty
+  says: the registered router has no code, so its transactions set tx.origin to itself
+  for:
+  - justification
   - what
 - id: direct
   source: '0x9293c7b4b4fb90fb3ee76f7c6189aa841e57e5c0'
@@ -256,12 +279,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. CNHC: a holder signs a transfer, only a registered router sends it, and transfer does the same directly: PQ-19, INFORMATIONAL, liveness, no-vouch for h"
   claims: "cd60119d18152688edada59001e98db414371ed504a393c8ad6adb157b8c4830"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the router sends the call and earns the 60 CNHC router fee at the block, so it can call the holder's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the router sends and earns the 60 CNHC fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "a8308385da432079f50d40dfab7e88df34b89fb21ddba5dc8f369fb5918b876b"
 related: []
 ---
 
 ## What happens
 
-CNHC lets a holder sign a token transfer that a registered router sends for a fee. If the holder's account has real code, the signature no longer matches and the transfer is skipped. Only routers can send it, so other holders cannot vouch. The path is open; direct transfers still work.
+CNHC lets a holder sign a token transfer that a registered router sends for a 60 CNHC fee. The router sends the call and earns that fee, so it can call the holder's wallet first; the wallet vouches for the signature. The path is open; direct transfers still work.
 
 ## Evidence
 
@@ -273,7 +307,7 @@ CNHC lets a holder sign a token transfer that a registered router sends for a fe
 
 ### Mechanism
 
-transferFromByRouter (CNHCToken.sol 197-211, onlyRouter) loops over the transfers and calls transferFromByRouterEach (ERC20WithFeeAndRouter.sol 102-106, also onlyRouter), which calls ecrecover through getVerifySignatureResult (124-126) and compares the result with _from, the holder named in the call. A mismatch has no else branch: the transfer is skipped and the call does not revert. On a match _transferFromByRouter (108-121) moves _from's tokens to _to and routerFee to tx.origin. Once the holder's account has real code, ecrecover returns the zero address, which is not _from. An EIP-7702 delegation still recovers. The signer is the one who loses, and the sender must be a router, so a holder that is not a router cannot run its own code first in that transaction: no-vouch. A holder that is itself a router can send the call and vouch. Without a signature the holder can call transfer (CNHCToken.sol 58-66), or approve a spender. The code cannot be upgraded in place; the owner can add or remove routers, and can call deprecate, which forwards calls to a successor token.
+transferFromByRouter (CNHCToken.sol 197-211, onlyRouter) loops over the transfers and calls transferFromByRouterEach (ERC20WithFeeAndRouter.sol 102-106, also onlyRouter), which calls ecrecover through getVerifySignatureResult (124-126) and compares the result with _from, the holder named in the call. A mismatch has no else branch: the transfer is skipped and the call does not revert. On a match _transferFromByRouter (108-121) moves _from's tokens to _to and routerFee to tx.origin. Once the holder's account has real code, ecrecover returns the zero address, which is not _from. An EIP-7702 delegation still recovers. The sender must be a registered router; the router sends the call and earns the 60 CNHC router fee at the block (routerFee() is 60,000,000 at 6 decimals, and tx.origin is the router when it sends; checks fee-rate, fee-decimals, router-fee, router-eoa), so it loses the fee if the signature fails and can call the holder's wallet first; covered by the amended EIP-8151. A holder that is itself a router can send the call and vouch. Without a signature the holder can call transfer (CNHCToken.sol 58-66), or approve a spender. The code cannot be upgraded in place; the owner can add or remove routers, and can call deprecate, which forwards calls to a successor token.
 
 ### Checks
 
@@ -284,9 +318,11 @@ transferFromByRouter (CNHCToken.sol 197-211, onlyRouter) loops over the transfer
 - Ruled out: other batch functions as signed paths: transferFromByBatch spends an allowance and checks no signature. The cited transaction is a transferFromByRouter call (selector 0xb8464760).
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the remaining gas.
 - Ruled out: a replay as evidence: the dossier lists none for this contract, so the card rests on the verified source.
+- Covered by the amended text: the router sends and earns the 60 CNHC fee at the block (checks fee-rate, router-fee, router-eoa).
 - Ruled out: a holder that is itself a router: the known router holds 120 CNHC and could send its own signed transfer and vouch in it; the card is about the others.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the router sends and earns the 60 CNHC fee, so it calls the holder's wallet first; covered by the amended text, moves to fixed/.

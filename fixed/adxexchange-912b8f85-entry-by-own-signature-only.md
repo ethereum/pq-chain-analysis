@@ -1,11 +1,10 @@
 ---
 id: adxexchange-912b8f85-entry-by-own-signature-only
 format: 2
-title: AdEx advertisers whose accounts take real code can no longer get bids accepted
+title: AdEx advertisers with real code get bids accepted only through a vouching wallet
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if an advertiser moves its account to real code; withdrawing a free deposit needs no
-  signature.
+justification: "Breaks only if the signer moves to real code; the publisher sends and earns the bid, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -26,8 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Tell advertisers to bid from an account without real code; an account that migrated can still call withdraw.
+action: Call an advertiser's wallet to vouch before accepting its signed bid; an advertiser can still withdraw its deposit.
 evidence_level: source
 checks:
 - id: sig
@@ -49,6 +47,7 @@ checks:
   says: acceptBid refuses the advertiser as its sender, so another account has to send it
   for:
   - evidence-1
+  - justification
   - what
 - id: publisher
   source: '0x912b8f85e28b9ec196b48228159e2f13546836e6'
@@ -57,6 +56,7 @@ checks:
   has: bid.publisher = msg.sender;
   says: whoever sends acceptBid becomes the bid's publisher
   for:
+  - justification
   - what
 - id: accept
   source: '0x912b8f85e28b9ec196b48228159e2f13546836e6'
@@ -67,6 +67,15 @@ checks:
   has: bidStates[bidId] = BidState.Accepted;
   says: 'acceptBid in full: the function that puts a bid in progress; it has no pause, deadline or owner condition'
   for:
+  - what
+- id: pay-publisher
+  source: '0x912b8f85e28b9ec196b48228159e2f13546836e6'
+  file: ADXExchange.sol
+  line: 393
+  has: balances[bid.publisher] = SafeMath.add(balances[bid.publisher], bid.amount);
+  says: a completed bid credits its amount to the publisher who sent acceptBid
+  for:
+  - justification
   - what
 - id: recover
   source: '0x912b8f85e28b9ec196b48228159e2f13546836e6'
@@ -260,12 +269,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: acceptBid needs ecrecover to return the advertiser (282, 436) and refuses the advertiser as sender (285); only it sets a bid to Accepted (304); withdraw is direct; a simulated accept succeeds."
   claims: "dfed8fdf32528941aee83ce8feb3c2ba11e36429c300941be62ce48544a9e713"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the publisher sends acceptBid and earns the bid amount when the bid completes, so it can call the advertiser's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the publisher sends acceptBid and earns the bid when it completes, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "5d2974dc9148b320076b9631aa4b1049c55517f67f2be3a1c96423d828431070"
 related: []
 ---
 
 ## What happens
 
-Advertisers deposit ADX and sign ad bids; a publisher accepts one by sending acceptBid with that signature. The advertiser cannot send this call, so once its account takes real code it cannot vouch there and its bids fail. An EIP-7702 delegation keeps working.
+Advertisers deposit ADX and sign ad bids; a publisher accepts one by sending acceptBid with that signature. The publisher sends the call and earns the bid when the bid completes, so it can call the advertiser's wallet first and the wallet vouches. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -277,7 +297,7 @@ Advertisers deposit ADX and sign ad bids; a publisher accepts one by sending acc
 
 ### Mechanism
 
-acceptBid (lines 268-312) takes the advertiser's address and signature, requires a positive amount within the advertiser's free deposit, an unused bid id and didSign (lines 421-437), where ecrecover must return the advertiser. It then refuses the advertiser as sender, records the sender as publisher and reserves the amount in onBids. It is the only function that sets a bid to Accepted. The signer loses the bid and another account sends the checking call, hence no-vouch. The path is open at the block: no pause, deadline or owner condition, and a simulated acceptBid with a funded test advertiser succeeds. cancelBid (315-328) also checks a signature, but its caller's own: that caller can vouch in its own transaction, and an unaccepted bid of a migrated account can no longer be accepted anyway. withdraw, giveupBid, refundBid and verifyBid check the caller, not a signature, so deposits and accepted bids do not depend on ecrecover. The exchange holds 2,475.57 of its ADX token, which the tool does not price; the owner can take it with withdrawToken. What each user is owed was not established: getBalance reads one address at a time, and the users were not listed.
+acceptBid (lines 268-312) takes the advertiser's address and signature, requires a positive amount within the advertiser's free deposit, an unused bid id and didSign (lines 421-437), where ecrecover must return the advertiser. It then refuses the advertiser as sender, records the sender as publisher and reserves the amount in onBids. It is the only function that sets a bid to Accepted. The publisher who sends acceptBid becomes bid.publisher and earns the bid amount when the bid completes (balances[bid.publisher] += bid.amount; checks publisher, pay-publisher), so it loses the deal if the advertiser's signature fails and calls the advertiser's wallet first; covered by the amended EIP-8151. The path is open at the block: no pause, deadline or owner condition, and a simulated acceptBid with a funded test advertiser succeeds. cancelBid (315-328) also checks a signature, but its caller's own: that caller can vouch in its own transaction, and an unaccepted bid of a migrated account can no longer be accepted anyway. withdraw, giveupBid, refundBid and verifyBid check the caller, not a signature, so deposits and accepted bids do not depend on ecrecover. The exchange holds 2,475.57 of its ADX token, which the tool does not price; the owner can take it with withdrawToken. What each user is owed was not established: getBalance reads one address at a time, and the users were not listed.
 
 ### Checks
 
@@ -286,6 +306,7 @@ acceptBid (lines 268-312) takes the advertiser's address and signature, requires
 - Ruled out: a direct call that places a bid: Accepted is set only in acceptBid (line 304), which refuses the advertiser as sender (line 285).
 - Ruled out: a locked deposit: withdraw needs no signature (lines 409-419) and succeeds in simulation; refundBid frees an expired accepted bid by the advertiser's own call (lines 348-363).
 - Ruled out: a signature relied on first and checked later: acceptBid uses the signature in the call that checks it, and until then the advertiser can cancel the bid.
+- Covered by the amended text: the publisher sends and earns the bid when it completes (check pay-publisher).
 - Ruled out: a fixed gas amount: the source calls the built-in ecrecover with no gas amount, and the compiled call to the precompile passes the gas left minus a fixed reserve of 25,710, not a fixed amount.
 - Ruled out: another card's contract: 0x67c9232f2f449f7acd4dd784cc1f20395af5baae is a separate AdEx exchange deployment with its own card.
 
@@ -293,3 +314,4 @@ acceptBid (lines 268-312) takes the advertiser's address and signature, requires
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the publisher sends and earns the bid, so it calls the advertiser's wallet first; covered by the amended text, moves to fixed/.

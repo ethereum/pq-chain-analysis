@@ -1,11 +1,10 @@
 ---
 id: erc721marketplace-a9515eba-entry-by-own-signature-only
 format: 2
-title: Adors buyers whose accounts take real code can no longer make signed NFT offers
+title: Adors buyers with real code make signed offers only through a vouching wallet
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a buyer's account takes real code; offers on unlisted NFTs then fail and have no direct
-  call.
+justification: "Breaks only if the signer moves to real code; the seller sends and receives the payment, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,9 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Tell buyers, before their accounts take real code, that signed offers will then fail and that they can still
-  buy listed NFTs directly.
+action: Call a buyer's wallet to vouch before sending its signed offer; the buyer can still buy listed NFTs itself.
 evidence_level: source
 checks:
 - id: recover
@@ -66,6 +63,7 @@ checks:
   says: executeOfferERC20 can be sent only by the seller named in the call
   for:
   - evidence-2
+  - justification
   - what
 - id: offer-signer
   source: '0xa9515ebae4eae0ef8f63951283868614b7645027'
@@ -90,6 +88,7 @@ checks:
   says: after the signature check, the payment is taken from the buyer
   for:
   - evidence-2
+  - justification
 - id: offerp-sender
   source: '0xa9515ebae4eae0ef8f63951283868614b7645027'
   file: ERC721Marketplace.sol
@@ -124,6 +123,35 @@ checks:
   says: an accepted offer moves the NFT from the seller's own account, not out of a listing
   for:
   - what
+- id: seller-paid
+  source: '0xa9515ebae4eae0ef8f63951283868614b7645027'
+  file: ERC721Marketplace.sol
+  lines:
+  - 1868
+  - 1873
+  has: item.seller
+  says: the sale pays the seller the buyer's price less the marketplace fee and royalty
+  for:
+  - justification
+  - what
+- id: fee-rate
+  call: '0xa9515ebae4eae0ef8f63951283868614b7645027'
+  fn: fee()(uint256)
+  args: []
+  is: '128'
+  says: the marketplace fee is 128 basis points (1.28%) at the block
+  for:
+  - justification
+  - what
+- id: fee-receiver
+  call: '0xa9515ebae4eae0ef8f63951283868614b7645027'
+  fn: feeReceiver()(address)
+  args: []
+  is: '0xb5333b7088cb8b9bcb46e38b8649adad91df66ec'
+  says: the marketplace fee goes to feeReceiver, not the seller
+  for:
+  - justification
+  - notes
 - id: list-escrow
   source: '0xa9515ebae4eae0ef8f63951283868614b7645027'
   file: ERC721Marketplace.sol
@@ -334,12 +362,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Adors: a buyer's signed offer on an unlisted NFT can be sent only by the seller and has no direct call: PQ-21, no-vouch. The refuter agreed."
   claims: "c9f4919b5e3568ab14b2eb4f979a78c5e402313ab964108ad19ce49e573c3977"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the seller sends executeOfferERC20 and receives the buyer's payment, so it can call the buyer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the seller sends executeOfferERC20 and receives the buyer's payment, so it calls the buyer's wallet first.; checks re-ran on the node at the block"
+  claims: "a26a3ad953bb85edac71dabe7396ba4bab2220208ace17fb37ed85ffecb0c6c5"
 related: [erc721marketplace-a9515eba-signed-shortcut-lost]
 ---
 
 ## What happens
 
-On this open NFT market, a buyer can sign an offer for an unlisted NFT, and only the seller can send it. A buyer whose account takes real code cannot vouch in the seller's call, so the offer fails. No direct call makes such an offer; the buyer can still buy listed NFTs itself.
+On this open NFT market, a buyer can sign an offer for an unlisted NFT, and only the seller can send it. The seller sends and receives the buyer's payment, so it can call the buyer's wallet first and the wallet vouches. No direct call makes an offer; the buyer can still buy listed NFTs itself.
 
 ## Evidence
 
@@ -351,7 +390,7 @@ On this open NFT market, a buyer can sign an offer for an unlisted NFT, and only
 
 ### Mechanism
 
-executeOfferERC20 (1693-1736) and executeOfferWithPermitERC20 (1738-1791) are sent by the seller and check the buyer's order signature through _isValidSignature (918-925: ECDSA.tryRecover, then equality with the buyer). Payment is then taken from the buyer's allowance and the NFT moves from the seller's own account to the buyer (1857), so an offer is for an NFT that is not held in a listing. With real code at the buyer the recovery is empty and the call reverts with Invalid order signature. The buyer loses the offer; the seller sends the call, so the buyer cannot run its own code first. Direct calls for a buyer: buyWithETH and buyWithERC20 (fixed listings), createBidETH and createBidERC20 (open auctions). Each needs the seller to have listed the NFT first and none records an offer on an unlisted one. A buyer can also send atomicBuyETH or atomicBuyERC20, which need the seller's signature, not its own. State at the block: the offer functions have no pause; WETH is accepted. The offer used in the checks was signed for this review by a fresh key; it shows who can send, not real use. No transaction in which a seller accepted an offer was looked up, so real use of the offers is not established.
+executeOfferERC20 (1693-1736) and executeOfferWithPermitERC20 (1738-1791) are sent by the seller and check the buyer's order signature through _isValidSignature (918-925: ECDSA.tryRecover, then equality with the buyer). Payment is then taken from the buyer's allowance and the NFT moves from the seller's own account to the buyer (1857), so an offer is for an NFT that is not held in a listing. With real code at the buyer the recovery is empty and the call reverts with Invalid order signature. The seller sends the call and receives the buyer's payment less the marketplace fee and royalty (checks offer-sender, seller-paid, fee-rate); the buyer loses the offer and the seller, which loses the sale if the signature fails, can call the buyer's wallet first; covered by the amended EIP-8151. Direct calls for a buyer: buyWithETH and buyWithERC20 (fixed listings), createBidETH and createBidERC20 (open auctions). Each needs the seller to have listed the NFT first and none records an offer on an unlisted one. A buyer can also send atomicBuyETH or atomicBuyERC20, which need the seller's signature, not its own. State at the block: the offer functions have no pause; WETH is accepted. The offer used in the checks was signed for this review by a fresh key; it shows who can send, not real use. No transaction in which a seller accepted an offer was looked up, so real use of the offers is not established.
 
 ### Checks
 
@@ -362,9 +401,11 @@ executeOfferERC20 (1693-1736) and executeOfferWithPermitERC20 (1738-1791) are se
 - Ruled out: funds locked: a signed offer moves nothing until it is accepted, and payment and signature check are in the same call.
 - Ruled out: a fixed gas amount: the recovery is OpenZeppelin ECDSA, which forwards the remaining gas.
 - Ruled out: a closed path: at the block a seller's call reaches the signature check, and WETH is accepted.
+- Covered by the amended text: the seller sends and receives the buyer's payment (checks offer-sender, seller-paid, fee-rate).
 - Ruled out: sellers' signed sale orders: another issue with its own card, because a seller can list by a direct call.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-23: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the seller sends and receives the buyer's payment, so it calls the buyer's wallet first; covered by the amended text, moves to fixed/.

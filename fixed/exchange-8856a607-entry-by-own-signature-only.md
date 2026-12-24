@@ -1,10 +1,10 @@
 ---
 id: exchange-8856a607-entry-by-own-signature-only
 format: 2
-title: DMEX futures traders whose accounts take real code can no longer trade
+title: DMEX futures traders with real code trade only through a vouching wallet
 status: confirmed
 severity: INFORMATIONAL
-justification: Affects traders who move to real code; their settled positions still close by a direct call.
+justification: "Breaks only if the signer moves to real code; the fee account earns the taker fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,9 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: 'Tell traders to close first: closeFuturesPosition works once a market is settled, forceReleaseReserve later
-  if it never is.'
+action: "Call a trader's wallet to vouch before sending its signed trade; settled positions still close directly."
 evidence_level: source
 checks:
 - id: trade-gate
@@ -39,6 +37,7 @@ checks:
   says: futuresTrade carries the onlyAdmin modifier
   for:
   - evidence-1
+  - justification
   - what
 - id: batch-gate
   source: '0x8856a607269336fd58f5c34d98efac075a33c826'
@@ -60,6 +59,7 @@ checks:
   says: onlyAdmin admits the owner and the accounts the owner set as admins, nobody else
   for:
   - evidence-1
+  - justification
   - what
 - id: maker-sig
   source: '0x8856a607269336fd58f5c34d98efac075a33c826'
@@ -83,6 +83,54 @@ checks:
   says: the taker's order signature must recover to the taker, or the trade returns 0
   for:
   - evidence-1
+  - justification
+  - what
+- id: taker-fee-used
+  source: '0x8856a607269336fd58f5c34d98efac075a33c826'
+  file: Exchange.sol
+  lines:
+  - 932
+  - 942
+  has: takerFee, // fee
+  says: futuresTrade passes takerFee to updateBalances for the taker's side
+  for:
+  - justification
+  - what
+- id: fee-line
+  source: '0x8856a607269336fd58f5c34d98efac075a33c826'
+  file: Exchange.sol
+  line: 1376
+  has: addBalance(addressValues[0], feeAccount, EtherMium(exchangeContract).balanceOf(addressValues[0], feeAccount),
+    pam[0]);
+  says: updateBalances credits the trade fee to feeAccount
+  for:
+  - justification
+  - what
+- id: maker-fee
+  call: '0x8856a607269336fd58f5c34d98efac075a33c826'
+  fn: makerFee()(uint256)
+  args: []
+  is: '0'
+  says: the maker fee is 0 at the block
+  for:
+  - justification
+  - what
+- id: taker-fee
+  call: '0x8856a607269336fd58f5c34d98efac075a33c826'
+  fn: takerFee()(uint256)
+  args: []
+  is: '2500000000000000'
+  says: the taker fee is 0.0025 ETH (0.25%) at the block
+  for:
+  - justification
+  - what
+- id: fee-account
+  call: '0x8856a607269336fd58f5c34d98efac075a33c826'
+  fn: feeAccount()(address)
+  args: []
+  is: '0x95445852148540acb6fcb9e39856d15f1c416381'
+  says: the trading fees go to feeAccount, the owner at the block
+  for:
   - justification
   - what
 - id: open-guard
@@ -363,12 +411,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: futuresTrade is onlyAdmin and compares ecrecover with maker and taker (401-412); no direct call opens a position; settled ones close directly (1553-1557); an admin can still open a market."
   claims: "7da88b2279376ba26ec65fe765539d6149d562f3c36a095818c68b8d885c3761"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the operator's feeAccount earns the taker fee (0.25% at the block), so it can call the traders' wallets first and they vouch."
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the operator's feeAccount earns the taker fee at the block, so it calls the traders' wallets first.; checks re-ran on the node at the block"
+  claims: "401a188507898771cfe2f23c9e0814a5140eee1ae08d71406bee84972c827042"
 related: []
 ---
 
 ## What happens
 
-The owner or an admin submits each trade, with both traders' ECDSA signatures. A trader whose account takes real code can no longer trade, and cannot vouch in a call an admin sends. The last trade found is from July 2019. An admin can open a market, but the oracle that settles markets looks silent.
+The owner or an admin submits each trade, with both traders' ECDSA signatures. The operator's fee account earns the taker fee, so it calls the traders' wallets first and they vouch. The last trade found is from July 2019. An admin can open a market, but the oracle that settles it looks silent.
 
 ## Evidence
 
@@ -380,21 +439,22 @@ The owner or an admin submits each trade, with both traders' ECDSA signatures. A
 
 ### Mechanism
 
-futuresTrade (327-1051) is onlyAdmin (252-255: the owner or an account set by setAdmin); batchFuturesTrade (1212-1232), also onlyAdmin, creates the market if needed and loops over it. After the market checks (394) it recovers the maker's and the taker's order signatures (401, 408) and compares each with the address named in the call; on a mismatch it logs INVALID_SIGNATURE and returns 0. After both pass it opens, increases or reduces the two positions and moves balances and reserves in the base exchange (exchangeContract). A trader whose account has real code recovers as zero, so its orders fail. Its own code would have to run earlier in the same transaction to vouch, but the owner or an admin sends that transaction and futuresTrade calls neither trader. Without a signature a trader can still call closeFuturesPosition (1553) once the market is settled and forceReleaseReserve (1435) once it has expired and the exchange's inactivity period has passed; an admin can settle for it (closeFuturesPositionForUser, 1732). State at the block: the market of the cited trade is closed. The path can run again: the owner and the admin are accounts without code, the admin can create markets, and the base exchange still lists this address. Only the oracle contract settles a market, in an Oraclize callback; the account that sent the last one has sent nothing since January 2022 at the latest, and the connector no longer names it, so a market opened now may never settle.
+futuresTrade (327-1051) is onlyAdmin (252-255: the owner or an account set by setAdmin); batchFuturesTrade (1212-1232), also onlyAdmin, creates the market if needed and loops over it. After the market checks (394) it recovers both order signatures (401, 408) and compares each with the address named in the call; on a mismatch it logs INVALID_SIGNATURE and returns 0. After both pass it opens, increases or reduces the two positions and moves balances and reserves in the base exchange (exchangeContract). A trader whose account has real code recovers as zero, so its orders fail. The owner or an admin sends the call for the operator, whose feeAccount (the owner at the block) earns the taker fee (takerFee 0.0025 ETH = 0.25% at the block, credited to feeAccount in updateBalances; checks taker-fee-used, fee-line, taker-fee, fee-account), so it loses the fee if the signature fails and can call the traders' wallets first; covered by the amended EIP-8151. Without a signature a trader can still call closeFuturesPosition (1553) once settled and forceReleaseReserve (1435) after expiry and the inactivity period; an admin can settle for it (1732). State at the block: the market of the cited trade is closed. The path can run again: owner and admin have no code, the admin can create markets, and the base exchange still lists this address. Only the oracle contract settles a market, in an Oraclize callback; its last sender has sent nothing since January 2022 and the connector no longer names it, so a market opened now may never settle.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: erc1271: the recovered addresses are compared directly (401, 408), and the isValidSignature selector is absent from the code.
-- Ruled out: direct-path: no function opens, increases or reduces a position before settlement on the trader's own call; futuresTrade and batchFuturesTrade are onlyAdmin.
+- Ruled out: erc1271: the addresses are compared directly (401, 408) and the selector is absent.
+- Ruled out: direct-path: no function opens or changes a position before settlement on the trader's own call; futuresTrade and batchFuturesTrade are onlyAdmin.
 - Ruled out: own-signature-only-exit: closeFuturesPosition and forceReleaseReserve act for the caller with no signature.
-- Ruled out: path-closed: dormant, not closed; live keys can create a market and submit trades. Whether another market or position is still open needs event logs, was not read, and the card does not say.
+- Ruled out: path-closed: dormant, not closed; live keys can create a market and submit trades. Whether another market or position is open needs event logs, not read.
 - Ruled out: rechecked-later: both signatures are checked in the call that makes the trade.
-- Ruled out: breaks-by-itself: the Solidity ecrecover call forwards the remaining gas; no gas amount is written in the source, and the dossier lists no replays.
-- Ruled out: third-party as the reason: the trader who signs is the one who loses, while the owner or an admin sends the call, so no-vouch applies.
+- Ruled out: breaks-by-itself: the Solidity ecrecover call forwards the remaining gas; no gas amount is in the source, and the dossier lists no replays.
+- Covered by the amended text: the operator's feeAccount earns the taker fee (checks taker-fee, fee-account, fee-line).
 - Ruled out: funds held here: no ETH at the block; traders' balances are kept in the base exchange, which is not judged here.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the fee account earns the taker fee, so it calls the traders' wallets first; covered by the amended text, moves to fixed/.
