@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The holder signs a transfer only the owner or a trustee can send, so its code cannot vouch; a test-key request passes, and the most derived transferFrom keeps direct transfers open with code at the holder."
   claims: "fb72dd85badcda134a2a8e7a88634ab9cf53d3d28bb3ae5403d5fadb57b1653a"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only family and copies changed, plus the notes sentence that says so: the address runs the same runtime code as feralfileexhibitionv3-2-c4f0ee96, whose list of 2 names both addresses, and the family is that code's hash. Every other claim is as before, and all 34 checks re-ran ok at the block."
+  claims: "b020f5b870fa40ee8e0bec39a25922a52b66e20b8a5ef358f52d3e6fc4c29cb2"
 related:
 - feralfileexhibitionv3-2-c4f0ee96-signed-shortcut-lost
 ---
