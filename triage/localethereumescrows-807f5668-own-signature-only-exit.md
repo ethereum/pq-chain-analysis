@@ -4,8 +4,7 @@ format: 2
 title: Escrow parties who take real code cannot authorise the arbitrator's ruling
 status: candidate
 severity: INFORMATIONAL
-justification: Only the arbitrator sends resolveDispute, which needs a party's ECDSA signature, so that party cannot
-  vouch first.
+justification: "Breaks only if the signer moves to real code; the arbitrator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -155,3 +154,4 @@ The same code family as 0x9f543912b88b98b7a2729ab9dc713217e52c3c75 (the same cod
 ### History
 
 - 2026-12-23: Written by script from the reviewed card of the same code (localethereumescrows-9f543912-own-signature-only-exit), by tools/copies.py; no reader has read this address.
+- 2026-12-24: justification set to its parent's, which was re-judged after this card was written (COPIES-FOLLOW-PARENT).
