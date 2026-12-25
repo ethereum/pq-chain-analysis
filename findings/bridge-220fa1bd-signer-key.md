@@ -3,8 +3,8 @@ id: bridge-220fa1bd-signer-key
 format: 2
 title: BOSS bridge pays claims on one fixed ECDSA key
 status: confirmed
-severity: CRITICAL
-justification: One forged key claims the BOSS held; no one can change the key or the code, and nothing shows it still signs.
+severity: MEDIUM
+justification: One forged federation key claims the BOSS held; that key can sign the whole balance to any address.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the federation key sign out the remaining BOSS to its holders, then retire this bridge.
+action: Have the federation key sign the whole BOSS balance over to a bridge that checks post-quantum signatures.
 evidence_level: source
 checks:
 - id: claim
@@ -75,6 +75,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+  - action
 - id: claimtx
   tx: '0x408fcf49e398b63fe2f4a2f827666e37a583cc1e164637edb8e03d85f8165796'
   to: '0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4'
@@ -142,9 +144,11 @@ checks:
   file: contracts/Bridge.sol
   line: 220
   has: string memory user_bridge = StringsUtil.addressToString(msg.sender);
-  says: the signed claim names the account that calls claimToken
+  says: the signed claim names the account that calls claimToken, so the key can sign for a chosen caller
   for:
   - what
+  - justification
+  - action
 - id: ethonly
   source: '0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4'
   file: contracts/Bridge.sol
@@ -283,7 +287,7 @@ checks:
 - id: noupgrade
   selector: '0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4'
   fn: upgradeTo(address)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeTo selector
   for:
   - justification
@@ -291,34 +295,61 @@ checks:
 - id: noupgrade2
   selector: '0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4'
   fn: upgradeToAndCall(address,bytes)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeToAndCall selector
   for:
   - justification
   - action
+- id: amount
+  source: '0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4'
+  file: contracts/Bridge.sol
+  line: 194
+  has: uint256 amountToTransfer = StringsUtil.stringToUint(claimData.amount);
+  says: the claim pays the amount named in the signed claim fields, with no cap
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: whole
+  call: '0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4'
+  data: '0x31bb9c1b0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000000000026000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000000053137303030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a30786135343933636164366539386465353061353130393936316636396563623663363464636337343800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a307832386139386434363236653431636266336332356436656433663565376634356630343664343232000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004626f7373000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002313800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000163235353835363030303030303030303030303030303000000000000000000000000000000000000000000000000000000000000000000000000000000000000131000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: Invalid signature
+  says: a claim for the whole 2,558.56 BOSS from a fresh account stops only at the signature check
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
 reviews:
+- who: skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: Checks hold: one immutable federation key; claimToken pays on its ecrecover signature; owner moves ETH only; 2,558.56 BOSS held; last claim November 2024.'
+  claims: 4024cc4fded4ca18dbe2452dda81590a997f62100227279ce47a9c68d967d7b1
 - who: "skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold: one immutable federation key; claimToken pays on its ecrecover signature; owner moves ETH only; 2,558.56 BOSS held; last claim November 2024."
-  claims: "4024cc4fded4ca18dbe2452dda81590a997f62100227279ce47a9c68d967d7b1"
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: the fixed federation key can sign a claim for the whole 2,558.56 BOSS to a chosen caller; a whole-balance claim stops only at the signature; rated MEDIUM."
+  claims: "9d905790e8c2309c574cbd5fb479e7a5426dc2773ebe60e47dec1ed79195a0e3"
 related:
 - bridge-220fa1bd-fixed-signer
 ---
 
 ## What happens
 
-This bridge pays BOSS tokens to a user who brings a claim signed by one federation key, fixed at deployment. A quantum attacker who derives that key can claim the 2,558.56 BOSS the bridge holds.
+This bridge pays BOSS tokens to the account that brings a claim signed by one federation key, fixed at deployment. The key can sign a claim for the whole 2,558.56 BOSS balance to a chosen caller address and move it to a new bridge. A quantum attacker who derives the key can claim them.
 
 ## Evidence
 
-- [claimToken](https://etherscan.io/address/0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4#code) pays its caller only when ecrecover returns the immutable federation address.
+- [claimToken](https://etherscan.io/address/0x220fa1bd7d3f9c777af26fbde2c953cb07d5fbc4#code) pays its caller on the fixed key's signature; the key can sign the whole balance for a chosen caller.
 - [A claim](https://etherscan.io/tx/0x408fcf49e398b63fe2f4a2f827666e37a583cc1e164637edb8e03d85f8165796) by another account in November 2024 was paid on the federation key's signature.
 - The bridge holds [2,558.56 BOSS](https://etherscan.io/address/0x28a98d4626e41cbf3c25d6ed3f5e7f45f046d422) at the block; its owner function moves only ETH.
 
@@ -326,7 +357,7 @@ This bridge pays BOSS tokens to a user who brings a claim signed by one federati
 
 ### Mechanism
 
-claimToken (lines 166-208) does not check msg.sender. It hashes the claim fields with msg.sender and the chain id (210-236), refuses a used signature or a claimed hash, and requires verifySignature (238-246): a raw ecrecover result equal to the immutable federationAddress (line 95, written in the constructor, line 131). Then it sends the signed amount of the token to msg.sender (203). An empty recovery is the zero address, which never equals the key (the constructor refuses zero). Nothing writes the key later and the contract is not a proxy. The owner's withdrawEther (259-264) sends ETH only. depositToken (143-164) needs no signature, so deposits still go in when claims fail. The bridge holds 2,558.56 BOSS at the block. The claim is sent by the user it names, so the key's code does not run there by itself; a forger sends from its own account and names itself, and users lose the BOSS held. That claim names chain id 17000 (Holesky, a testnet) as its source; whether the key's holder still signs claims is not known. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check, users leave only on this signature, and the last claim was paid in November 2024.
+claimToken (lines 166-208) does not check msg.sender. It hashes the claim fields with msg.sender and the chain id (210-236), refuses a used signature or a claimed hash, and requires verifySignature (238-246): a raw ecrecover result equal to the immutable federationAddress (line 95, written in the constructor, line 131). Then it sends the signed amount of the token to msg.sender (203). An empty recovery is the zero address, which never equals the key (the constructor refuses zero). Nothing writes the key later and the contract is not a proxy. The owner's withdrawEther (259-264) sends ETH only. depositToken (143-164) needs no signature, so deposits still go in when claims fail. The claim pays the amount named in the signed claim fields with no cap (line 199) to msg.sender (line 203); the hash includes msg.sender (line 220), so the federation key can sign a claim for any chosen caller address. A claim for the whole 2,558.56 BOSS from a fresh account reaches only the signature check and reverts Invalid signature with a dummy signature. The bridge holds 2,558.56 BOSS at the block. The claim is sent by the user it names, so the key's code does not run there by itself; a forger sends from its own account and names itself, and users lose the BOSS held. That claim names chain id 17000 (Holesky, a testnet) as its source; whether the key's holder still signs claims is not known. Rated MEDIUM (exposure rubric, step 3): the one federation key can sign the whole balance to a new bridge; the code itself cannot change.
 
 ### Checks
 
@@ -337,8 +368,10 @@ claimToken (lines 166-208) does not check msg.sender. It hashes the claim fields
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; holds 2,558.56 BOSS
 - federation key 0xfede7509faf888104c835092ff23ca85deda8e97 has no code and nonce 0
 - Ruled out: another exit for the BOSS: token.transfer at line 203 is the one outgoing token call; the owner function sends ETH only.
+- The claim pays the signed amount with no cap; a claim for the whole 2,558.56 BOSS from a fresh account reverts only at the signature check.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): the federation key can sign a claim for the whole balance to any address; the code itself cannot change.

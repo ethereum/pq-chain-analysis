@@ -3,8 +3,8 @@ id: compass-061a4424-signer-quorum
 format: 2
 title: Compass token bridge pays out on validators' ECDSA keys
 status: confirmed
-severity: CRITICAL
-justification: Forged validator keys release what it holds; the code cannot change, and nothing shows the validators still sign.
+severity: MEDIUM
+justification: Forged validator keys release what it holds; two of its three validators can sign the whole balance out.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the validators sign out any tokens left, and retire this bridge.
+action: Have the validators send what it holds to a bridge that checks post-quantum signatures.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -216,7 +216,7 @@ checks:
 - id: noowner
   call: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
   fn: owner()(address)
-  reverts: true
+  reverts: 'true'
   says: 'owner() reverts: the contract has no owner'
   for:
   - what
@@ -224,7 +224,7 @@ checks:
 - id: noadmin
   call: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
   fn: admin()(address)
-  reverts: true
+  reverts: 'true'
   says: 'admin() reverts: the contract has no admin'
   for:
   - what
@@ -257,7 +257,7 @@ checks:
 - id: noupgrade
   selector: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
   fn: upgradeTo(address)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeTo selector
   for:
   - what
@@ -265,54 +265,98 @@ checks:
 - id: noupgrade2
   selector: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
   fn: upgradeToAndCall(address,bytes)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeToAndCall selector
   for:
   - what
   - justification
+- id: pay-any
+  source: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
+  file: Compass.vy
+  line: 306
+  has: assert ERC20(token).transfer(args.receiver[i], args.amount[i], default_return_value=True), "failed transfer"
+  says: the signed batch sets the receivers and the amounts, with no cap
+  for:
+  - justification
+  - action
+  - notes
+- id: pay-all
+  call: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
+  data: '0x14fe978f00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000003c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf0000000000000000000000002b5ad5c4795c026514f8317c7a215e218dccd6cf0000000000000000000000006813eb9362372eef6200f3b1dbc3f819671cba6900000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000057a1eac40000000000000000000000000000000000000000000000000000000055079b7700000000000000000000000000000000000000000000000000000000535679c40000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c5cbd8d66cede53b7bb245c397dafe2efa4445aeb6665c0934361aa7ff2c1a91c6200ab1bdf4344b40f217546724db430b688ca503b1be43e0d417b5323270971000000000000000000000000000000000000000000000000000000000000001b1d46b45478aef6ea39dfad4853a05bc8dc40dbcab27b73e45f09502473c2f45e23a113ab537f6808eff22df5eaa8aa7617d1acc2f5b384dd321edbba53946f76000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  is: 0x
+  override:
+    '0x061a44249c2050adcdeb8ab09213b3e6510cd43f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x17be20f259c6c22abc48c88ba60ed2f038090adc1fab9eb45798ad4557f79194'
+  says: a batch signed by two test validators with the largest two powers passes when last_checkpoint holds their set
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: pay-two
+  call: '0x061a44249c2050adcdeb8ab09213b3e6510cd43f'
+  data: '0x14fe978f00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000003c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf0000000000000000000000002b5ad5c4795c026514f8317c7a215e218dccd6cf0000000000000000000000006813eb9362372eef6200f3b1dbc3f819671cba6900000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000057a1eac40000000000000000000000000000000000000000000000000000000055079b7700000000000000000000000000000000000000000000000000000000535679c40000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b1d46b45478aef6ea39dfad4853a05bc8dc40dbcab27b73e45f09502473c2f45e23a113ab537f6808eff22df5eaa8aa7617d1acc2f5b384dd321edbba53946f76000000000000000000000000000000000000000000000000000000000000001bca3c299b8a21a2af0bc7a24bb105dc46533114a988cb8659e1863693c8c9f2540be6db4469102601179d67539537595590b5d23610dde569890b05590bc1968c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x061a44249c2050adcdeb8ab09213b3e6510cd43f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x17be20f259c6c22abc48c88ba60ed2f038090adc1fab9eb45798ad4557f79194'
+  reverts_with: Insufficient Power
+  says: the two smaller validators alone stay below the threshold and revert Insufficient Power
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
 reviews:
+- who: skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: Checks hold: set 44 has three validators; largest needed for quorum; no proxy or owner; fee manager guard passes; deposit counter zero; last update October 2024.'
+  claims: 03a3fed2232e11a9fca98a9727758111dee4e73a8267b5e4ab07ee0f1f4e8ab1
 - who: "skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold: set 44 has three validators; largest needed for quorum; no proxy or owner; fee manager guard passes; deposit counter zero; last update October 2024."
-  claims: "03a3fed2232e11a9fca98a9727758111dee4e73a8267b5e4ab07ee0f1f4e8ab1"
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: three validators, two including the largest reach the threshold; a signed batch passes and the two smaller alone revert; rated MEDIUM."
+  claims: "ae58809fe7a82997beba728cb4b3411e6331633c3a92b9264db139f37cb3c9ca"
 related:
 - compass-061a4424-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays out tokens when validators with two thirds of the power sign with ECDSA; it has three. A quantum attacker who derives enough of those keys can take tokens bridged to it and install its own validator set. Its deposit counter is zero.
+This bridge pays out tokens when validators with two thirds of the power sign with ECDSA. Two of its three validators, including the largest, can sign a batch of the whole balance to any address and move it to a new bridge. A quantum attacker who derives their keys can take what it holds.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x061a44249c2050adcdeb8ab09213b3e6510cd43f#code) compares each validator with the address ecrecover returns and needs two thirds of the power.
-- [Set 44](https://etherscan.io/tx/0x6b0f17ee8327c92cc84289507c295ddc180b64c5645e2547664ad55a06d6309f) has three validators at 34.2%, 33.2% and 32.6% power; the two smaller stay below two thirds.
-- In the [verified source](https://etherscan.io/address/0x061a44249c2050adcdeb8ab09213b3e6510cd43f#code), update_valset stores a new set after the current validators sign it, whoever sends it.
+- [The source](https://etherscan.io/address/0x061a44249c2050adcdeb8ab09213b3e6510cd43f#code) compares each validator with the address ecrecover returns and needs two thirds of the power.
+- [update_valset](https://etherscan.io/address/0x061a44249c2050adcdeb8ab09213b3e6510cd43f#code) stores a new set after the current validators' signatures pass, whoever sends it.
+- The [last update](https://etherscan.io/tx/0x6b0f17ee8327c92cc84289507c295ddc180b64c5645e2547664ad55a06d6309f) installed set 44 with three validators; the largest holds 1,470,229,188 power.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify_signature (lines 169-171) recovers an eth_sign digest and compares it with the validator at that index. check_validator_signatures (176-186) skips entries with v = 0, adds the power of each match and requires two thirds of 2^32. submit_batch (290-312) calls reserve_security_fee (msg.gas >= gas_estimate and FeeManager.reserve_security_fee), checks the deadline, last_batch_id[token] < batch_id and matching lengths, compares the supplied set to last_checkpoint, then checks signatures and transfers tokens. submit_logic_call (255-272) calls FeeManager.transfer_fees, checks the deadline and message_id_used, the checkpoint and signatures, sets slc_switch, calls and clears it. update_valset (226-250) calls reserve_security_fee, requires a higher valset_id, the new set's power >= threshold, the checkpoint and signatures, then stores the checkpoint. compass_update_batch (418-434), deploy_contract (437-452) and bridge_community_tax_to_paloma (391-408) check the deadline, replay guard, checkpoint and signatures; deploy_erc20 (323-328) is only callable by itself. send_token_to_paloma (282-287) takes tokens from its caller without a signature. The signed functions do not check msg.sender; the signed relayer is not compared with the sender. The set in force is 0xa4b0fdd9 (34.23%), 0x7e24006b (33.21%) and 0xf5cd951e (32.55%), decoded from the update transaction; all three accounts have no code. 0xa4b0fdd9 is needed for any quorum: the other two hold 65.77%, below two thirds; if one of those two is replaced, the remaining pair still reaches the threshold. At the block last_checkpoint is 0x4a11..., set 44, event 1 and gravity nonce 0; it holds no ETH or priced token, and the deposit counter is zero. The fee manager names this address, and the unsigned-batch check reaches the power check, so the fee guard passes. A forger sends a batch to itself and users lose tokens bridged to the contract. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check, users leave only on these signatures, and the validators last signed in October 2024.
+verify_signature hashes with the eth_sign prefix and compares ecrecover's answer with the expected validator. check_validator_signatures walks the list, skips v = 0 entries, requires each signing validator's signature and sums powers until POWER_THRESHOLD (2,863,311,530, two thirds of 2^32). submit_logic_call checks the deadline and message_id_used, the checkpoint and signatures, then makes the call; submit_batch checks the deadline, last_batch_id[token] < batch_id and matching receiver and amount lengths, compares the checkpoint, checks signatures, then transfers tokens to the receivers and amounts the signed batch names, with no cap. update_valset requires a higher valset id, the new set's power >= threshold, the current set matching last_checkpoint and its signatures over the new checkpoint, then stores the checkpoint and increments last_event_id. The signed calls do not check msg.sender. No owner, admin or upgrade; last_checkpoint is written only in __init__ and update_valset. At the block last_valset_id is 44, last_checkpoint is 0x4a11dce86ee7f8f1eea675cf87764d94e5e503597f0c684eb56f98b500169528 in slot 1, last_event_id is 1; the set is the three validators of set 44, powers 1,470,229,188, 1,426,561,911 and 1,398,176,196: the two smaller together stay below the threshold, so the largest is needed for any quorum. A batch signed by two test validators with the largest two powers passes when last_checkpoint holds their set; the two smaller alone revert Insufficient Power; an unsigned batch over the stored set reverts Insufficient Power. Users deposit tokens through send_token_to_paloma; a forger sends a batch to itself and users lose the tokens held. Rated MEDIUM (exposure rubric, step 3): two of its three validators are a few parties and can sign the whole balance out; the code itself cannot change.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 10,438 bytes
+- eth_getCode at block 26,700,000: 6,309 bytes
 - EIP-1967 implementation and admin slots zero; owner() and admin() revert; no upgradeTo or upgradeToAndCall selector; not a proxy
 - Sourcify for 0x061a44249c2050adcdeb8ab09213b3e6510cd43f: verified, name Compass
-- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; deposit counter 0
-- set 44: validators 0xa4b0fdd9, 0x7e24006b and 0xf5cd951e, powers 1,470,229,188, 1,426,561,911 and 1,398,176,196; all three accounts have no code
-- checkpoint 0x4a11..., event 1, gravity nonce 0; the fee manager names this address
-- Ruled out: a way to pass the check without the keys: each signature is compared with the stored validator; no ERC-1271.
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Last update: set 44, checkpoint 0x4a11..., event 1; validators 0xa4b0..., 0x7e24... and 0xf5cd..., no code
+- Ruled out: a way to pass the check without the keys; no ERC-1271.
+- A batch signed by two test validators with the largest two powers passes when last_checkpoint holds their set; the two smaller alone revert Insufficient Power; the signed batch names receivers and amounts with no cap.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): two of its three validators can sign a batch of the whole balance to any address; the code itself cannot change.

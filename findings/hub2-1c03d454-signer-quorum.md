@@ -3,8 +3,8 @@ id: hub2-1c03d454-signer-quorum
 format: 2
 title: Hub bridge pays batches on validators' forgeable ECDSA keys
 status: confirmed
-severity: CRITICAL
-justification: One forged validator key releases what it holds; the code cannot change, and nothing shows the validators still sign.
+severity: MEDIUM
+justification: Forged validator keys release the pool; the guardian can sweep every token to a new bridge first.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the validators sign out any tokens left, and retire this bridge.
+action: Have the guardian move the tokens with panicHalt to a contract that checks post-quantum signatures.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -231,7 +231,7 @@ checks:
   source: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
   file: Hub2.sol
   has: require(msg.sender == guardian, "permission denied");
-  says: the guardian can replace itself and panicHalt sends listed tokens to an address it picks
+  says: changeGuardian and panicHalt require msg.sender == guardian
   for:
   - notes
   - justification
@@ -257,7 +257,7 @@ checks:
 - id: noupgrade
   selector: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
   fn: upgradeTo(address)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeTo selector
   for:
   - what
@@ -265,7 +265,7 @@ checks:
 - id: noupgrade2
   selector: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
   fn: upgradeToAndCall(address,bytes)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeToAndCall selector
   for:
   - what
@@ -273,30 +273,82 @@ checks:
 - id: owner-absent
   call: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
   fn: owner()(address)
-  reverts: true
+  reverts: 'true'
   says: 'owner() reverts: the contract has no owner function'
   for:
   - what
   - justification
+- id: sweep-fn
+  source: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
+  file: Hub2.sol
+  line: 1030
+  has: function panicHalt(address[] memory _tokenContracts, address _safeAddress) public {
+  says: panicHalt takes the tokens and the address, and requires the guardian
+  for:
+  - justification
+  - action
+  - notes
+- id: sweep
+  source: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
+  file: Hub2.sol
+  line: 1035
+  has: token.safeTransfer(_safeAddress, token.balanceOf(address(this)));
+  says: panicHalt sends the whole balance of each listed token to an address the guardian names
+  for:
+  - justification
+  - action
+  - notes
+- id: sweep-call
+  call: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
+  fn: panicHalt(address[],address)()
+  args:
+  - - '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  - '0x000000000000000000000000000000000000bebe'
+  from: '0x70ad4814d105bfacc2426deb15b89626e9af53dd'
+  is: []
+  says: the guardian calls panicHalt at the block and the call succeeds
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: sweep-no
+  call: '0x1c03d454272382aaff97b46fe0f6cd66a65857c1'
+  fn: panicHalt(address[],address)()
+  args:
+  - - '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  - '0x000000000000000000000000000000000000bebe'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: permission denied
+  says: panicHalt reverts for an account that is not the guardian
+  for:
+  - what
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
 reviews:
+- who: skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: Checks hold: threshold 43,690 is below every validator''s power; no proxy or owner; guardian can panicHalt; no ETH or WETH; last set change December 2021.'
+  claims: 1c5f845f73cf5c98eb3d2143c3bf13eb296e00d6917b84dffc250d042378dfae
 - who: "skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold: threshold 43,690 is below every validator's power; no proxy or owner; guardian can panicHalt; no ETH or WETH; last set change December 2021."
-  claims: "1c5f845f73cf5c98eb3d2143c3bf13eb296e00d6917b84dffc250d042378dfae"
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: panicHalt sends every listed token's whole balance to the guardian's address; its call succeeds at the block; rated MEDIUM."
+  claims: "7c8e7ae47cc067cc289b53465dd41bca7e8f3cc4036fdb9492a0686846749248"
 related:
 - hub2-1c03d454-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays out batches and runs logic calls when validators above a 43,690 power threshold sign with ECDSA; each of its eight validators holds more, so one key passes. A quantum attacker who derives one key can release the tokens held and install a new set.
+This bridge pays out batches and runs logic calls when validators above a 43,690 power threshold sign with ECDSA; one key passes. Its guardian can call panicHalt to send every listed token's whole balance to any address. A quantum attacker who derives one key can release the tokens.
 
 ## Evidence
 
@@ -308,7 +360,7 @@ This bridge pays out batches and runs logic calls when validators above a 43,690
 
 ### Mechanism
 
-checkValidatorSignatures (Hub2.sol 625-667) calls verifySig (590-600), which requires ecrecover to return the listed validator, and sums powers until above state_powerThreshold (43,690 at the block). The current set of eight validators has powers summing 4,294,967,290, the smallest 238,539, so any one validator alone passes. submitBatch (749-855) checks the token batch nonce, a timeout above the block, arrays, the checkpoint, then signatures, and transfers tokens (unwrapping WETH if that token). submitLogicCall (866-984) checks a timeout, invalidation nonce, arrays, checkpoint and signatures, transfers listed tokens to a logic contract, makes its call and pays fees to the sender. updateValset (672-743) requires a higher nonce and signatures of the current set over the new checkpoint. The guardian (0x70ad4814, a plain account with nonce 52) can change the guardian and call panicHalt to send any listed token's full balance to an address it picks (1024-1037); both require msg.sender == guardian. There is no owner, admin or upgrade path. The last set change was block 13,727,845 (December 2021), valset nonce 3; event nonce 2 shows no batch, logic call or deposit since. At the block it holds no ETH, no WETH and no priced token. submitBatch and submitLogicCall do not check msg.sender; a forger sends them and names its own recipients, and users lose the tokens held. A quantum attacker who derives the guardian key can also move all listed tokens through panicHalt. Rated CRITICAL (exposure rubric, steps 2 and 4): one forged validator key releases the pooled funds; nobody can change the check, and nothing shows the validators still sign.
+checkValidatorSignatures (625-667) calls verifySig (590-600), which requires ecrecover to return the listed validator, and sums powers until above state_powerThreshold (43,690). The current set of eight validators has powers summing 4,294,967,290, the smallest 238,539, so any one validator alone passes. submitBatch (749-855) checks the token batch nonce, a timeout above the block, arrays, the checkpoint, then signatures, and transfers tokens (unwrapping WETH if that token). submitLogicCall (866-984) checks a timeout, invalidation nonce, arrays, checkpoint and signatures, transfers listed tokens to a logic contract, makes its call and pays fees to the sender. updateValset (672-743) requires a higher nonce and signatures of the current set over the new checkpoint. The guardian (0x70ad4814, a plain account with nonce 52) can change the guardian and call panicHalt (1030-1037): for each token in the list it sends the contract's whole balance to the safe address it names, and both functions require msg.sender == guardian. At the block the guardian's panicHalt call succeeds; another account's call reverts. There is no owner, admin or upgrade path. The last set change was block 13,727,845 (December 2021), valset nonce 3; event nonce 2 shows no batch, logic call or deposit since. At the block it holds no ETH, no WETH and no priced token. submitBatch and submitLogicCall do not check msg.sender; a forger sends them and names its own recipients, and users lose the tokens held. A quantum attacker who derives the guardian key can also move all listed tokens through panicHalt. Rated MEDIUM (exposure rubric, step 3): the guardian, one operator, can move every token to a new contract with panicHalt; the code itself cannot change.
 
 ### Checks
 
@@ -318,10 +370,11 @@ checkValidatorSignatures (Hub2.sol 625-667) calls verifySig (590-600), which req
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; no WETH
 - state_lastValsetNonce 3, state_lastEventNonce 2, state_powerThreshold 43,690; checkpoint 0x1913...
 - ValsetUpdated event at block 13,727,845 lists eight validators; the first has 1,586,256,979 power; all powers exceed 43,690
-- guardian 0x70ad4814 is a plain account with nonce 52; it can change the guardian and call panicHalt (1024-1037)
+- guardian 0x70ad4814 is a plain account with nonce 52; panicHalt (1030-1037) sends each listed token's whole balance to the address it names; its call succeeds at the block and a non-guardian call reverts
 - Ruled out: a way to pass the check without a validator key: verifySig compares ecrecover with each validator; no ERC-1271.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): the guardian, one operator, can move every token with panicHalt; the code itself cannot change.

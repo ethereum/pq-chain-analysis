@@ -3,8 +3,8 @@ id: contract-8f8e8b3c-signer-key
 format: 2
 title: Loom-style gateway pays tokens out on one validator's forgeable signature
 status: confirmed
-severity: CRITICAL
-justification: One forged key withdraws the tokens held; the code cannot change, and nothing shows the validator still signs.
+severity: MEDIUM
+justification: One forged validator key withdraws the LOOM held; the validator can sign the whole balance to any address.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a gateway that checks a post-quantum validator signature and sign the tokens over to it.
+action: Have the validator sign the LOOM over to a gateway that checks post-quantum signatures.
 evidence_level: bytecode
 checks:
 - id: wsig
@@ -190,7 +190,7 @@ checks:
   for:
   - what
   - notes
-  absent: true
+  absent: 'true'
 - id: rds
   bytecode: '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570'
   has: 505af11580156105b1573d6000803e3d6000fd5b505050506040513d60208110156105c757600080fd5b
@@ -221,7 +221,7 @@ checks:
   fn: checkValidator(address)(bool)
   args:
   - '0x620118ad98f2f2c02c823edf96555f8c6494c163'
-  is: true
+  is: 'true'
   says: checkValidator accepts the owner; used only by the token-toggle functions
   for:
   - notes
@@ -230,7 +230,7 @@ checks:
   fn: checkValidator(address)(bool)
   args:
   - '0x8efd82f00b86702186d7ce5849de1d565ad2ec75'
-  is: true
+  is: 'true'
   says: checkValidator accepts the stored validator
   for:
   - notes
@@ -239,7 +239,7 @@ checks:
   fn: checkValidator(address)(bool)
   args:
   - '0x000000000000000000000000000000000000dEaD'
-  is: false
+  is: 'false'
   says: checkValidator refuses an unrelated address
   for:
   - notes
@@ -293,7 +293,7 @@ checks:
 - id: deposit-tx
   tx: '0x0aed61d105f4da37475521ec4d8d9a291cfa28f3af0e0e605b06f0449e7b456c'
   to: '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570'
-  ok: true
+  ok: 'true'
   says: a user account called depositERC20 with 3 LOOM
   for:
   - whose
@@ -337,7 +337,7 @@ checks:
 - id: noupgrade
   selector: '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570'
   fn: upgradeTo(address)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeTo selector
   for:
   - justification
@@ -345,34 +345,66 @@ checks:
 - id: noupgrade2
   selector: '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570'
   fn: upgradeToAndCall(address,bytes)
-  absent: true
+  absent: 'true'
   says: the code has no upgradeToAndCall selector
   for:
   - justification
   - action
+- id: pay-all
+  call: '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570'
+  data: '0x2cd2e930000000000000000000000000000000000000000000000014811e1a74531f06290000000000000000000000000000000000000000000000000000000000000060000000000000000000000000a4e8c3ec456107ea67d3075bf9e3df3a75823db000000000000000000000000000000000000000000000000000000000000000420013acaf9100195568ca6e8e938d50a7b6b0413aaed8ac87319a71ad4a62e7c7244fc50d78f2549df4bc21dcf5763c7966aa5b39e5f9aa6a20914104ff72b52c8a1b000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  is: 0x
+  override:
+    '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570':
+      stateDiff:
+        '0x2448bee2c31fccd4e40469904d6c0f6fa0b541bd7e4f62c9554b7580a874792e': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: a withdrawal of the whole 378 LOOM to a fresh caller passes when a test key's validator slot is set
+  for:
+  - evidence-1
+  - what
+  - justification
+  - action
+  - notes
+- id: pay-all-no
+  call: '0x8f8e8b3c4de76a31971fe6a87297d8f703be8570'
+  data: '0x2cd2e930000000000000000000000000000000000000000000000014811e1a74531f06290000000000000000000000000000000000000000000000000000000000000060000000000000000000000000a4e8c3ec456107ea67d3075bf9e3df3a75823db000000000000000000000000000000000000000000000000000000000000000420013acaf9100195568ca6e8e938d50a7b6b0413aaed8ac87319a71ad4a62e7c7244fc50d78f2549df4bc21dcf5763c7966aa5b39e5f9aa6a20914104ff72b52c8a1b000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: Message not signed by a validator
+  says: the same withdrawal reverts without a validator slot, as deployed
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
 reviews:
+- who: skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: Checks hold: one validator, rotation and withdrawal paths; owner cannot replace it; 378 LOOM from user deposits; BNB cannot leave; no proxy.'
+  claims: 176da62c6821236508ccf2238829fbd2eddb7c417b41f2d1fd3d26635163a3af
 - who: "skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold: one validator, rotation and withdrawal paths; owner cannot replace it; 378 LOOM from user deposits; BNB cannot leave; no proxy."
-  claims: "176da62c6821236508ccf2238829fbd2eddb7c417b41f2d1fd3d26635163a3af"
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: one validator; a withdrawal of the whole 378 LOOM to a fresh caller passes with its slot set and reverts without it; rated MEDIUM."
+  claims: "4a274feaaece5765a17466ddb97d747160943a21eda6f8aa19689cbd47398fa3"
 related:
 - contract-8f8e8b3c-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This gateway holds tokens users deposited for another chain. It pays a withdrawal that its one validator signed with ECDSA. A quantum attacker who derives that key can withdraw them, 378 LOOM at the block. Its 0.1 BNB can't leave this way, since BNB's transfer returns no value.
+This gateway holds tokens users deposited for another chain. It pays a withdrawal its one validator signed with ECDSA; one signed withdrawal takes the whole 378 LOOM to the caller. Its 0.1 BNB can't leave, since BNB's transfer returns no value.
 
 ## Evidence
 
-- [The code](https://etherscan.io/address/0x8f8e8b3c4de76a31971fe6a87297d8f703be8570#code) recovers a withdrawal's signature with ecrecover and refuses a signer that isn't a validator.
+- [The code](https://etherscan.io/address/0x8f8e8b3c4de76a31971fe6a87297d8f703be8570#code) pays withdrawals only on its one validator's signature; a signed withdrawal takes all 378 LOOM to the caller.
 - The gateway lists [one validator](https://etherscan.io/address/0x8efd82f00b86702186d7ce5849de1d565ad2ec75), and changing it needs that validator's signature.
 - It holds [378 LOOM](https://etherscan.io/address/0x8f8e8b3c4de76a31971fe6a87297d8f703be8570); its 0.1 BNB can't leave this way, since BNB's transfer returns no value.
 
@@ -380,21 +412,22 @@ This gateway holds tokens users deposited for another chain. It pays a withdrawa
 
 ### Mechanism
 
-Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v; mode 0 the raw hash, 1 and 2 with an Ethereum message prefix), recovers it with the precompile (all gas forwarded), and requires the recovered address to be set in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It then transfers the token to the caller, increments the caller's nonce and reverts when the token returns fewer than 32 bytes. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. The caller is not checked. removeValidator keeps at least one validator. The owner functions are toggleToken, toggleAllowAnyToken, transferOwnership and renounceOwnership; checkValidator ORs the owner only for the token toggles, not withdrawals or validator changes, and none moves tokens or changes validators. At the block there is one validator, 0x8efd...ec75, no code, nonce 1; the change nonce is 0; the validator can sign addValidator and then removeValidator. The gateway holds 378.24 LOOM and 0.1 BNB. BNB's transfer returns no data and withdrawERC20 reverts when the token returns fewer than 32 bytes, so the BNB cannot leave. The LOOM came from users' deposits (for example block 6,985,309), so whose is users. A forger sends withdrawERC20 from its own account and receives the LOOM; users lose it. Rated CRITICAL (exposure rubric, steps 2 and 4): one forged validator key withdraws the LOOM; nobody can change the check, and nothing shows the validator still signs.
+Unverified code. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v), recovers it with the precompile, and requires the recovered address in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It transfers the token to the caller, increments the caller's nonce and reverts when the token returns fewer than 32 bytes. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. The caller is not checked; removeValidator keeps at least one validator. The owner functions toggleToken, toggleAllowAnyToken, transferOwnership and renounceOwnership; checkValidator ORs the owner only for the token toggles, not withdrawals or validator changes; none moves tokens. At the block there is one validator, 0x8efd...ec75, no code, nonce 1; the change nonce is 0; the validator can sign addValidator and then removeValidator. The gateway holds 378.24 LOOM and 0.1 BNB; BNB's transfer returns no data and withdrawERC20 reverts when the token returns fewer than 32 bytes, so the BNB cannot leave. The LOOM came from users' deposits (block 6,985,309), so whose is users. A test at the block with a test key's validator slot set withdraws the whole 378,238,784,441,298,126,377 LOOM to a fresh caller and reverts without the slot. Rated MEDIUM (exposure rubric, step 3): the one validator can sign the whole balance to a new gateway; the code itself cannot change.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 5,589 bytes
 - EIP-1967 implementation and admin slots zero; no upgradeTo or upgradeToAndCall selector; not a proxy
 - owner() at block 26,700,000: 0x620118ad98f2f2c02c823edf96555f8c6494c163, a plain account with nonce 58
 - Sourcify and Etherscan for 0x8f8e8b3c4de76a31971fe6a87297d8f703be8570: not verified
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $46; 378.24 LOOM and 0.1 BNB held
 - validator 0x8efd82f0 has no code and nonce 1; change nonce 0; one validator
-- Whose: users; a user's deposit transaction in block 6,985,309 moved 3 LOOM to the gateway
+- Whose: users; a user's deposit moved 3 LOOM in block 6,985,309
 - Ruled out: an owner path that replaces the validator or moves tokens; owner functions are the token toggles and ownership transfer.
-- Ruled out: an ERC-1271 path; the selectors 0x1626ba7e and 0x20c13b0b are absent and the recovered address is only looked up in the mapping.
+- Ruled out: an ERC-1271 path; the selectors 0x1626ba7e and 0x20c13b0b are absent.
+- A withdrawal of the whole 378 LOOM to a fresh caller passes when a test key's validator slot is set; the same call reverts without the slot.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): the validator can sign the whole LOOM balance to any address; the code itself cannot change.
