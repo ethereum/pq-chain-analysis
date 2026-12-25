@@ -180,7 +180,7 @@ related:
 
 ## What happens
 
-This contract checks validators' signatures for others. It stores no validator now; anyone can install a set that seven of nine directory keys signed with ECDSA. A quantum attacker who derives seven keys can install itself and pass any message.
+This contract checks validators' signatures for others. It stores no validator now; any account may install a set that seven of nine directory keys signed with ECDSA. A quantum attacker who derives seven keys can install itself and pass any message.
 
 ## Evidence
 
@@ -191,7 +191,7 @@ This contract checks validators' signatures for others. It stores no validator n
 
 ### Mechanism
 
-isValidSignatures (BaseManagedValidator.sol 96-115) needs total - (total - 1) / 3 stored validators and returns false while none is stored. updateValidators takes any caller and an update whose ECDSA signatures the directory validator accepts, seven of nine. No proxy. Rated MEDIUM (exposure rubric, step 3): a new checker.
+isValidSignatures (BaseManagedValidator.sol 96-115) needs total - (total - 1) / 3 stored validators and returns false while none is stored. updateValidators reads no msg.sender and installs an update whose ECDSA signatures the directory validator accepts, seven of nine. No proxy. Rated MEDIUM (exposure rubric, step 3): a new checker.
 
 ### Checks
 
@@ -203,6 +203,10 @@ isValidSignatures (BaseManagedValidator.sol 96-115) needs total - (total - 1) / 
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: forged signatures of a stored validator passing today: none is stored.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### Questions
+
+- Which contract asks this checker, and can it switch to another? Only the owner's setBlockchainRid (block 22,538,404) has ever called it, and the owner cannot change the directory validator. The rating rests on the answer.
 
 ### History
 
