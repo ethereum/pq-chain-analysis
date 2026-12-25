@@ -15,8 +15,8 @@ contract:
   name:
   project:
   label:
-  code: verified
-  code_url: https://etherscan.io/address/0xbc3926fe3d052f5451af02ba04e134edcb741977#code
+  code: decompiled
+  code_url: code/eeb62e7fdca9668cb282070eb6db840a0c87f0b51e707c5827a1df5d97ca3d59.sol
   proxy_of:
   copies: 3
   family: '0x42a1eaab04f1813522a6415566e8269d1899acc2e414b134a9a4fd1195cff947'
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bundle re-run: the entry point refuses a caller with code. XATU lists three senders, all on this delegate; only the account's own key passes. Delegate source verified on Routescan."
   claims: "fb62fe3cc0a5dc9d9c9ffb24920a34e975c0cca57e7040dbefc0312c57da5d78"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: every check re-ran; only the account's own key passes and the entry point refuses a caller with code. Only the code link changed, to the delegate's decompiled code."
+  claims: "3ef6f0d6205072174a3cca50756ee30b961e8aaf314fd9fd92301501fec0f34d"
 related: []
 ---
 
@@ -187,3 +193,4 @@ The account's code is an EIP-7702 delegation to 0xbc3926fe, which Routescan name
 
 - 2026-12-24: found among the accounts of the entry points that refuse a caller with code (#5074).
 - 2026-12-24: confirmed by a second reader (#5093), who ran the bundle on the entry point from a caller with code and from one without, and listed its three senders from XATU again.
+- 2026-12-25: code linked as decompiled, because the merge gate reaches no site that shows this source. The checks are unchanged.

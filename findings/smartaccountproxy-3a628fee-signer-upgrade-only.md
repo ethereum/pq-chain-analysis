@@ -15,8 +15,8 @@ contract:
   name: "SmartAccountProxy"
   project:
   label:
-  code: verified
-  code_url: https://etherscan.io/address/0x3a628fee9b1f0649539c758016d9d0cd759e9cc6#code
+  code: decompiled
+  code_url: code/9d16ca26c8b110551db3036546afd221fc09f43c938bf02c122fb4a13744c20f.sol
   proxy_of: '0xedff28d0ba83597bb79ad6aaf933e4b04b4ad31b'
   copies: 1
   family:
@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 21 wallets read: 20 match this card. One owner is a listed bundler, whose bundle passes even with code; the notes now say so. Logic's source read on Routescan."
   claims: "d4262396a52e18fe99c97f425855d40d677aea7a5cde173dfacfb1bf549be338"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: every check re-ran; the owner is not a listed bundler and can't list itself, so it could not vouch. Only the code link changed, to the wallet logic's decompiled code."
+  claims: "021cb1816424a2a415fdd57edd6600d78d11f01895976940ec9a64e79e20c615"
 related: []
 ---
 
@@ -265,3 +271,4 @@ A SmartAccountProxy runs SmartAccount at 0xedff28d0, whose source Routescan publ
 
 - 2026-12-24: found among the accounts of the entry points that refuse a caller with code (#5074).
 - 2026-12-24: confirmed by a second reader (#5093), who read all 21 wallets on the entry point: 20 match this card, one owner is a listed bundler.
+- 2026-12-25: code linked as decompiled, because the merge gate reaches no site that shows this source. The checks are unchanged.
