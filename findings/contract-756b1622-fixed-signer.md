@@ -51,6 +51,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "6e1d175509cd144f46bd9d748dbf51b4c01779aa711fd8ba2041e4b34bf4e202"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and header facts re-ran ok, no other card covers this issue; the owner is set at deployment, no setter exists and the owner has no exit either: CRITICAL by R3/R4."
+  claims: "6e1d175509cd144f46bd9d748dbf51b4c01779aa711fd8ba2041e4b34bf4e202"
 related: []
 unfixed: third-party
 checks:

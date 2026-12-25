@@ -214,7 +214,7 @@ checks:
   - evidence-3
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -244,6 +244,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "80cac1b39449234bfe86079604bd1bfa1bb90dc9cb0ba0039e0cf49279e1fc9f"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and header facts re-ran ok, no other card covers this issue; users lose their withdrawals and the admin key is set once with no setter or upgrade: CRITICAL by R3/R4."
   claims: "80cac1b39449234bfe86079604bd1bfa1bb90dc9cb0ba0039e0cf49279e1fc9f"
 related: []
 ---

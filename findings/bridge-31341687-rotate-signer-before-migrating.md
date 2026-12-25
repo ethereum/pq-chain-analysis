@@ -306,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "7b0a97cb5bc77175bd0ba665752acf72fd05476199d88c8d76b6ef017af2dd42"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok, no other card covers this issue; all three peers must sign any peer change, so a migrated peer cannot be replaced: CRITICAL by R3/R4."
+  claims: "7b0a97cb5bc77175bd0ba665752acf72fd05476199d88c8d76b6ef017af2dd42"
 related: []
 ---
 

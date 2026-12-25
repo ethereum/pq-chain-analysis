@@ -262,7 +262,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -301,6 +301,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "83a6cd6f8a65c2c5a91721b50727b921dbb7d669e61135d424e80b716257916f"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and header facts re-ran ok, no other card covers this issue; bridgeOwner is immutable and no owner withdrawal or sweep exists: CRITICAL by R3/R4."
   claims: "83a6cd6f8a65c2c5a91721b50727b921dbb7d669e61135d424e80b716257916f"
 related: []
 ---

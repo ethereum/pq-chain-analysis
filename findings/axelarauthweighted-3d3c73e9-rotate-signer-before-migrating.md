@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; only a governance upgrade of the gateway installs new operators, so HIGH, not CRITICAL, by R3/R4."
   claims: "c2517666c24cc4d6c936ac559bae4723491fce986bea960e30e150a801392edf"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and header facts re-ran ok, no other card covers this issue; a governance upgrade of the gateway can install new operators, so only that update prevents the lock: HIGH by R3/R4."
+  claims: "c2517666c24cc4d6c936ac559bae4723491fce986bea960e30e150a801392edf"
 related: []
 ---
 

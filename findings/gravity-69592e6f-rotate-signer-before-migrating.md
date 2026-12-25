@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "137d24482f2111f57957e67ba58aa9529ce90c785d14a5bb63b4f82c0914e94b"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok, no other card covers this issue; one validator holds more than the threshold, so no new set can be signed after it migrates: CRITICAL by R3/R4."
+  claims: "137d24482f2111f57957e67ba58aa9529ce90c785d14a5bb63b4f82c0914e94b"
 related: []
 ---
 

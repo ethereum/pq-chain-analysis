@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "4a8544e30ad9499a07bbb455f22fc8d00437f9c138b675685b8577c47b562c65"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and header facts re-ran ok, no other card covers this issue; the owner can withdraw only the ETH, while holders' staked NFTs stay locked: CRITICAL by R3/R4."
+  claims: "4a8544e30ad9499a07bbb455f22fc8d00437f9c138b675685b8577c47b562c65"
 related: []
 ---
 

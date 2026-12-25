@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 7 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "8ca46b67fd0ee3b9578858049d75d5000087a1fc32b3655a55ca973bbb650b0c"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 7 checks and header facts re-ran ok, no other card covers this issue; the signer set is written by no function and the custodian has no upgrade path: CRITICAL by R3/R4."
+  claims: "8ca46b67fd0ee3b9578858049d75d5000087a1fc32b3655a55ca973bbb650b0c"
 related: []
 ---
 

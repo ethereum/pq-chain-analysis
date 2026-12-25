@@ -51,6 +51,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "e69b071a7eb4f3d8777a7829784aa9743f104e87e8a60c4644cec26f2f8027f1"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and header facts re-ran ok, no other card covers this issue; the admin can rescue other tokens but not the bridged one, and no function replaces a validator: CRITICAL by R3/R4."
+  claims: "e69b071a7eb4f3d8777a7829784aa9743f104e87e8a60c4644cec26f2f8027f1"
 related: []
 unfixed: third-party
 checks:

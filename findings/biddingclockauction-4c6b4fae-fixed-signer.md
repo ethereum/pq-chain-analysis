@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 16 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "2ac9d1559544a22b32b2903c2e59a701fdd83b1061c92539a7cbd98411157adf"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and header facts re-ran ok, no other card covers this issue; the C-level keys can return only the ponies, and users' ETH deposits stay locked: CRITICAL by R3/R4."
+  claims: "2ac9d1559544a22b32b2903c2e59a701fdd83b1061c92539a7cbd98411157adf"
 related: []
 ---
 

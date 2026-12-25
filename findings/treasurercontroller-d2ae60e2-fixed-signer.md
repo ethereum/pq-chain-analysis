@@ -191,7 +191,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
@@ -232,6 +232,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; the wallet owner can still migrate the NFTs, so HIGH, not CRITICAL, by R3/R4."
+  claims: "c2bcd6c3626418a38a5b31379c19e57198b27935a2ee66f3e10f70c5352ab28d"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and header facts re-ran ok, no other card covers this issue; the wallet's owner can migrate the NFTs to a new wallet, so only that act prevents the lock: HIGH by R3/R4."
   claims: "c2bcd6c3626418a38a5b31379c19e57198b27935a2ee66f3e10f70c5352ab28d"
 related: []
 ---

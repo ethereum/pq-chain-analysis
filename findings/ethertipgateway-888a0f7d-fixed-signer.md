@@ -146,7 +146,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -176,6 +176,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "0038ee9a373e2cf1cff72ce6705fd586061f48aec7bf8e93b20edf1796a4d909"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok, no other card covers this issue; the validator is set only in the constructor and register moves no ETH: CRITICAL by R3/R4."
   claims: "0038ee9a373e2cf1cff72ce6705fd586061f48aec7bf8e93b20edf1796a4d909"
 related: []
 ---
