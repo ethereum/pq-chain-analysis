@@ -2,9 +2,9 @@
 id: contract-8bbbea19-signer-quorum
 format: 2
 title: "Deposit wallet pays withdrawals on its service's forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged service keys pay any withdrawal; who may upgrade the contract is not established."
+justification: "Forged service keys pay any withdrawal; a 2-of-6 Safe can upgrade the proxy and the owner Safe can grant that role."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move withdrawals to a contract that checks post-quantum service signatures."
+action: "Upgrade the proxy to check post-quantum service signatures, or move withdrawals to a new contract."
 evidence_level: executed
 checks:
 - id: "real"
@@ -123,6 +123,7 @@ checks:
   for:
   - justification
   - action
+  - admin
 - id: "up"
   selector: "0x0fb8f4e073a52600d7c000f929e151f347a3de0f"
   fn: "upgradeToAndCall(address,bytes)"
@@ -170,12 +171,163 @@ checks:
   says: "the owner is a Safe that needs three signatures"
   for:
   - notes
+- id: role-manager
+  storage: '0x8bbbea19471957247553c86c583a889068f78dfd'
+  slot: '0x71'
+  is: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  says: proxy slot 0x71 holds the role manager 0xdab10e8f01b338cecf6d8c517ff53285bf952adb
+  for:
+  - justification
+  - notes
+- id: rm-code
+  code: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  is: contract
+  bytes: 145
+  says: the role manager is a 145-byte contract (a proxy)
+  for:
+  - notes
+- id: role-count
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xf6e67e455c1170019df813a9dcb568f910c16426a5a6faffb00d325d6f118b67'
+  is: 1
+  says: 'the upgrade role has one member: Safe 0xb2A1B136...'
+  for:
+  - justification
+  - notes
+- id: role-member
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0xf6e67e455c1170019df813a9dcb568f910c16426a5a6faffb00d325d6f118b67'
+  - 0
+  is: '0xb2a1b136b8370c41dac961fdb3c880ab941f9235'
+  says: the role's member 0 is Safe 0xb2A1B136B8370c41dAc961FDB3C880aB941f9235
+  for:
+  - justification
+  - notes
+- id: role-holder
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  fn: checkRole(bytes32,address)(uint256)
+  args:
+  - '0xf6e67e455c1170019df813a9dcb568f910c16426a5a6faffb00d325d6f118b67'
+  - '0xb2a1b136b8370c41dac961fdb3c880ab941f9235'
+  is: 1
+  says: checkRole returns 1 for Safe 0xb2A1B136..., the upgrade role's holder
+  for:
+  - what
+  - justification
+  - action
+- id: role-owner
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xf011ebd6b592b63d041bd479cda0b3ca84ed541a'
+  is: true
+  says: the owner Safe 0xf011... holds the role manager's admin role
+  for:
+  - justification
+  - action
+- id: grant-owner
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  data: '0x2f2ff15df6e67e455c1170019df813a9dcb568f910c16426a5a6faffb00d325d6f118b67000000000000000000000000000000000000000000000000000000000000beef'
+  from: '0xf011ebd6b592b63d041bd479cda0b3ca84ed541a'
+  is: 0x
+  says: the owner Safe can grant the upgrade role to any address
+  for:
+  - justification
+  - action
+- id: grant-stranger
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  data: '0x2f2ff15df6e67e455c1170019df813a9dcb568f910c16426a5a6faffb00d325d6f118b67000000000000000000000000000000000000000000000000000000000000beef'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0xe2517d3f'
+  says: 'a stranger''s grantRole reverts: only the admin may grant'
+  for:
+  - notes
+- id: up-holder
+  call: '0x8bbbea19471957247553c86c583a889068f78dfd'
+  data: '0x4f1ef2860000000000000000000000000fb8f4e073a52600d7c000f929e151f347a3de0f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xb2a1b136b8370c41dac961fdb3c880ab941f9235'
+  is: 0x
+  says: the role holder can upgrade the deposit proxy
+  for:
+  - what
+  - justification
+  - action
+- id: up-holder-rm
+  call: '0xdab10e8f01b338cecf6d8c517ff53285bf952adb'
+  data: '0x4f1ef2860000000000000000000000000fb8f4e073a52600d7c000f929e151f347a3de0f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xb2a1b136b8370c41dac961fdb3c880ab941f9235'
+  is: 0x
+  says: the role holder can also upgrade the role manager
+  for:
+  - notes
+- id: up-stranger
+  call: '0x8bbbea19471957247553c86c583a889068f78dfd'
+  data: '0x4f1ef2860000000000000000000000000fb8f4e073a52600d7c000f929e151f347a3de0f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: role error
+  says: 'a stranger''s upgrade call reverts: the role is required'
+  for:
+  - notes
+- id: payout
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: aggregate3((address,bool,bytes)[])((bool,bytes)[])
+  args:
+  - - - '0xdac17f958d2ee523a2206206994597c13d831ec7'
+      - false
+      - '0x70a082310000000000000000000000008bbbea19471957247553c86c583a889068f78dfd'
+    - - '0xdac17f958d2ee523a2206206994597c13d831ec7'
+      - false
+      - '0x70a08231000000000000000000000000ca11bde05977b3631167028862be2a173976ca11'
+    - - '0x8bbbea19471957247553c86c583a889068f78dfd'
+      - false
+      - '0x50fbe2d9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000003e000000000000000000000000000000000000000000000000000000000000003800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000022c2de24000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000002bec88571550f5a9c0aad5e1f3ac09b0000000000000000000000000000000000000000000000000000000000000040303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030300000000000000000000000000000000000000000000000000000000000000009746573742e7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041a1fba48e6f11c1d077836bbb8260cd4a642ebc3257f56f3226dfd81e6110b9783699f96feca3e7a9337371bf1991901da95e4c642ffd5aecdce54c0251a2e4d81b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a0960d44b9cdbe7319d3ff5b969ec9218c7e8aaa5ece5c021751c902cda356d7781643080f5591d789f0581dd9ff87e501502071449ac247247f037bf3189cca1b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004137e335678c4ca6a562de5372288a4a33c1684b9b9958a8bd88336a5a0fb0d572061e3dbd9a53e855e11f52d979963b582ab7dbf5b67018444fc08da999c68baf1b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000018d7d6275ca6586000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000001563726f73732d636861696e732e636f6e74726163740000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c80000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bc0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000020145e5b76dc1c528065a712e83aae9ddc9b357208a190de7dffa11078e878d3900000000000000000000000000000000000000000000000000000000000000020ae467c314f5c045f3abb045d4ba1f5d8745df005da25755811a973097af353e3'
+    - - '0xdac17f958d2ee523a2206206994597c13d831ec7'
+      - false
+      - '0x70a082310000000000000000000000008bbbea19471957247553c86c583a889068f78dfd'
+    - - '0xdac17f958d2ee523a2206206994597c13d831ec7'
+      - false
+      - '0x70a08231000000000000000000000000ca11bde05977b3631167028862be2a173976ca11'
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0x8bbbea19471957247553c86c583a889068f78dfd':
+      stateDiff:
+        '0xa3c1274aadd82e4d12c8004c33fb244ca686dad4fcc8957fc5668588c11d9502': '0x0000000000000000000000000000000000000000000000000000000000000001'
+        '0x3c8e904cdb19937d60d41c8d984b1a8803ad6e0891b4f9e032dcec2a22c2c7f5': '0x0000000000000000000000000000000000000000000000000000000000000001'
+        '0x0b083aff9656985dfe31da85d804ae48751ca629d18248f32ff52e77f5a2fb2b': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is:
+  - - true
+    - '0x0000000000000000000000000000000000000000000000000000000022c2de24'
+  - - true
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - - true
+    - 0x
+  - - true
+    - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - - true
+    - '0x0000000000000000000000000000000000000000000000000000000022c2de24'
+  says: a test-key withdrawal moves the whole 583,196,196 USDT balance from the proxy to Multicall3
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aaf6-b209-717f-9520-3611a9c56a1c, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays on three ECDSA signatures and a test-key payout moves the whole 583,196,196 USDT via Multicall3 aggregate3; the upgrade role is Safe 0xb2A1B136 and the owner Safe can grant it"
+  claims: "df14d59af712b64bbad5d9994779503c742a6a13c5009e3066cfe89577f923b4"
 related: []
 ---
 
@@ -187,22 +339,25 @@ This contract holds USDT, USDC and ETH users deposit with a cross-chain service,
 
 - [withdraw](https://etherscan.io/address/0x8bbbea19471957247553c86c583a889068f78dfd#code) carries three ECDSA signatures. With one digit of any of them changed, a real withdrawal reverts.
 - [That withdrawal](https://etherscan.io/tx/0x43cf0ded7cb164a0491980ceb05aa2450d1d09e81fee6507dac4322775f2b0d1) paid 1 USDT in block 26,088,754.
-- The contract holds 583 [USDT](https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7?a=0x8bbbea19471957247553c86c583a889068f78dfd) and a little ETH.
+- The contract holds 583 [USDT](https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7?a=0x8bbbea19471957247553c86c583a889068f78dfd) and a little ETH. Its upgrade role is held by a 2-of-6 Safe and the owner Safe can grant it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (0x50fbe2d9) takes the order, a list of two transaction signatures and a server signature. The two must come from stored signers and not repeat ('sig used'); the third must come from the server key and binds the sender ('server sig singer invalid' for any other account). Then it pays the token. The code is unverified; the path was shown by calls. The UUPS implementation has upgradeToAndCall, but a call from the owner Safe or from the factory is refused with 'role error', and who holds that role is not read. The reporter's MEDIUM assumes an upgrade path; step 4 of the exposure rubric would rate it as if nobody can change the check.
+withdraw (0x50fbe2d9) takes the order, a list of two transaction signatures and a server signature. The two must come from stored signers and not repeat ('sig used'); the third must come from the server key and binds the sender ('server sig singer invalid' for any other account). Then it pays the token. The code is unverified; the path was shown by calls. A test-key withdrawal of the whole 583.196196 USDT balance, wrapped in a Multicall3 aggregate3 with USDT balance reads before and after, moves the balance from the proxy to Multicall3. The UUPS implementation's upgradeToAndCall calls the role manager 0xdab10e8f... (proxy slot 0x71) checkRole(0xf6e67e45..., msg.sender). The role has one member, Safe 0xb2A1B136... (2-of-6), which can upgrade the proxy and the role manager; the owner Safe 0xf011ebd6... (3-of-6) holds DEFAULT_ADMIN_ROLE and can grant the role. The owner Safe, the factory and a stranger are refused 'role error'. Rated MEDIUM (exposure rubric, step 3): a contract upgrade or a new deployment. The signers can pay the whole balance out to any address and are one team, so the second CRITICAL condition fails.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 145 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0x0fb8f4e073a52600d7c000f929e151f347a3de0f
-- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: 0xf011ebd6b592b63d041bd479cda0b3ca84ed541a
-- Sourcify and Etherscan for 0x8bbbea19471957247553c86c583a889068f78dfd: not verified
-- Sourcify and Etherscan for 0x0fb8f4e073a52600d7c000f929e151f347a3de0f: not verified
+- EIP-1967 admin slot empty; owner() at block 26,700,000: 0xf011ebd6b592b63d041bd479cda0b3ca84ed541a
+- Sourcify and Etherscan for 0x8bbbea19471957247553c86c583a889068f78dfd: not verified; 0x0fb8f4e073a52600d7c000f929e151f347a3de0f: not verified
 - value at block 26,700,000: 0.02 ETH + 2 priced tokens = $609
+- proxy slot 0x71 at block 26,700,000: 0xdab10e8f01b338cecf6d8c517ff53285bf952adb, a 145-byte role manager
+- checkRole(0xf6e67e45..., 0xb2A1B136...) = 1; getRoleMemberCount = 1; getRoleMember(0) = 0xb2A1B136...
+- DEFAULT_ADMIN_ROLE on the role manager: owner Safe 0xf011... = 1; it can grantRole; a stranger's grantRole reverts 0xe2517d3f
+- upgradeToAndCall from the role holder returns 0x on the proxy and on the role manager; from the owner Safe, the factory and a stranger it reverts 'role error'
 - Ruled out: a pause in force: paused() is false.
 - Ruled out: a single signature being enough: with one, the call fails with "Signature count invalid".
 
@@ -210,7 +365,4 @@ withdraw (0x50fbe2d9) takes the order, a list of two transaction signatures and 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: checked by a second reader: the owner Safe cannot upgrade it ('role error'); the upgrade authority is an open question, so it stays a candidate.
-
-### Questions
-
-- Who holds the role that upgradeToAndCall requires? Neither the owner Safe 0xf011ebd6 nor the factory 0xe7fa367a has it. Until that is read the rating rests on an assumption.
+- 2026-12-25: confirmed: the role is held by Safe 0xb2A1B136... (2-of-6); the owner Safe 0xf011... can grant it; a test-key payout of the whole USDT balance through Multicall3 aggregate3 succeeds.
