@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x02b2101903eb6a51518e63e84b785180859fda9d"
-  name:
+  name: thewhalegame
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x02b2101903eb6a51518e63e84b785180859fda9d#code
   proxy_of:
   copies: 1
@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the push pays the head 42.06 ETH with its current code and pays nothing once its code writes storage; payoutIdx 8 and 0.0211 ETH at the block."
   claims: "c6ffe767a87a8b3df65e386ad7d8da31674c0a9f411ccf155e1bd9016ccad951"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "1620ed57ab6ec72de67049d08894c852fb8bd783868a96dc707c90670825651a"
 related: []
 ---
 
@@ -140,3 +146,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
 - 2026-12-22: #4537: checks reworded: the push pays the head with its current code; confirmed by a second reader: every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 3 accounts are owed or hold value; at 26,699,774, 2 have code or an EIP-7702 delegation: 0xc9af344830d68f599ff244212bc6179416894d9c (contract), 0xdebfbb0719657648324df3777ac78e194c48dbe6 (contract).

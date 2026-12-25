@@ -14,8 +14,8 @@ contract:
   address: '0x02f743a011590201439b85bc97a2134851a7c118'
   code: bytecode
   code_url: https://etherscan.io/address/0x02f743a011590201439b85bc97a2134851a7c118#code
-  copies: 7
-  family: 9f11cba21f881cfafca7838d83dd30f3
+  copies: 6
+  family: '0x7cedb53b726d44969937181334ea55bd575ec6403669f3a57dbeef1b8393af71'
 value:
   usd: 0
   basis: held
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: self-key signed batches (no 1271, no owner), path live (nonce 8, real batch succeeded), balances 0; no duplicate filed."
   claims: "e0c77c325c1789f26ce179dc6131239500b25f508b4b16b0e7460ffee8e84990"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "7e3fc52893d978b6a93981e1afa15b9ec546fcb0b2920ebc21db10ab56f12a58"
 related: []
 ---
 
@@ -175,7 +181,7 @@ The account's code is an EIP-7702 delegation to 0x244e7d67 (unverified, 19,213 b
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the logic.
 - Ruled out: an owner or admin path that moves funds: no owner() selector; the dispatcher has six selectors (two V3 callbacks, sigs, two quote views, the signed batch).
 - Ruled out: a fixed gas amount: the recovery STATICCALL forwards GAS, so nothing breaks under EIP-8151 with nobody migrating; the dossier lists no replays.
@@ -187,3 +193,4 @@ The account's code is an EIP-7702 delegation to 0x244e7d67 (unverified, 19,213 b
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 7 -> 6, every account on the delegate at block 26,438,999 (#3670).

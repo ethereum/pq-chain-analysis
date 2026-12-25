@@ -14,8 +14,8 @@ contract:
   address: '0x4f402c3a601d8ff9722bba3927291ea81666ec00'
   code: bytecode
   code_url: https://etherscan.io/address/0x4f402c3a601d8ff9722bba3927291ea81666ec00#code
-  copies: 942
-  family: 8fc0beda13c90f71cdbe41c40776de85
+  copies: 941
+  family: '0x8d1ca127266f4f234fc61807103cb58ada3a03ea0079e66a2d2c464620637229'
 value:
   usd: 14
   whose: users
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is $14 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
   claims: "d9a16e339aaccc94c624f6219de7d5006813d9c097719a62a201d49eda722cbc"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 941, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1d806ac16dc384e541c1b1ffd37a00d9f2fe6a212b6d21eaff85ce08baaa6047"
 related: []
 ---
 
@@ -179,7 +185,7 @@ The account holds an EIP-7702 delegation to 0x0252…77a6 (6,713 bytes, not veri
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 942 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 941 accounts delegate to this code.
 - Ruled out: an ERC-1271 path for a signer with real code: neither isValidSignature selector is in the code and its only STATICCALL is the ecrecover precompile.
 - Ruled out: a direct call by the account: the dispatch table has eight selectors, and the only state-changing one is the signed batch function (no CALLER test in the code).
 - Ruled out: a fixed gas amount: ecrecover gets GAS, all remaining gas; the dossier lists no replay.
@@ -191,3 +197,4 @@ The account holds an EIP-7702 delegation to 0x0252…77a6 (6,713 bytes, not veri
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to funds-locked (was liveness): holds $14 by value.usd; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 942 -> 941, every account on the delegate at block 26,438,999 (#3670).

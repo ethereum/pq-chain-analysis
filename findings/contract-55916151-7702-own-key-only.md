@@ -15,8 +15,8 @@ contract:
   address: '0x55916151276081684fb899adb0e987b9c09fed53'
   code: bytecode
   code_url: https://etherscan.io/address/0x55916151276081684fb899adb0e987b9c09fed53#code
-  copies: 3
-  family: f2994650eb99937e18d6d1fdcf971542
+  copies: 2
+  family: '0xa4932598be7b20ad745faf80c59067e36c252e4b86eac5eaad04503cd928ec54'
 value:
   usd: 0
   basis: held
@@ -96,6 +96,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the delegate's ERC-1271 routine returns success only when recovery equals address(this); empty signature returned 0xffffffff as claimed; no other finding filed."
   claims: "542f628f730a5b03bfbd254c3b8ab99b46103eb187867916ec1b2b0e560a0473"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "433ce2e779dfa29699e640d3ac9a4a777fe4d19b882b7211646298e084eb5831"
 related: []
 ---
 
@@ -116,7 +122,7 @@ Selector 0x1626ba7e enters at 0x57 and jumps to 0x696 after decoding. The routin
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: The delegation indicator identifies the account separately from the implementation.
 - Ruled out: The validation routine neither reads a second key nor asks another validator. The runtime contains no TSTORE instruction to vouch.
 - Ruled out: The recovery forwards gas without a fixed stipend. No claim about other asset exits.
@@ -125,3 +131,4 @@ Selector 0x1626ba7e enters at 0x57 and jumps to 0x696 after decoding. The routin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

@@ -17,8 +17,8 @@ contract:
   project: railgun
   code: verified
   code_url: https://etherscan.io/address/0x1f74b4339990db761bc0168f20d294a3a141497e#code
-  copies: 3966
-  family: 79e20848e60e28047ef6a4deac67f076
+  copies: 3964
+  family: '0x032c754ef5ac9cd72fc452696b63fa5207ae76726402e33ad4e522270848743c'
 value:
   usd: 129
   whose: users
@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team railgun rests on `author`: contracts/adapt/RelayAdapt7702.sol lines 23-23: * @author Railgun Contributors"
   claims: "5af367dd86d8dc6d4ab7502ff9fd5a8d0be9c64e630f3a0b66bcdf903d56cb1b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3,964, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "77c952dbf64ed71456dc9cbcbd6e1f4662dec7fc06c43e42b2f5dc1feee9d686"
 related: []
 ---
 
@@ -251,7 +257,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to RelayAda
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3,966 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3,964 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 path: multicall and execute compare the recovered address only with address(this) (lines 296, 355), and the runtime code has no isValidSignature(bytes32,bytes) selector.
 - Ruled out: a direct path for another party: shield, transfer, wrapBase and unwrapBase accept only the account itself (onlySelf, lines 67-70); multicall and execute need the account's own signature.
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, which calls the precompile with the gas the call forwards; the family's two replays (0x39961b95949d53f87f3adcaedd249a38d0b5b4beaafae6989b33ef7405f0242e, 0x601c6bd880e027b13bb84303964655bbe267efe0844b4db58a5e1c9214f7d767) are other accounts' execute calls and succeed under EIP-8151.
@@ -262,3 +268,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to RelayAda
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3,966 -> 3,964, every account on the delegate at block 26,438,999 (#3670).

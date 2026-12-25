@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x15d03b33f8abd63059655b98c586f975ffc63401#code
   proxy_of:
-  copies: 3
+  copies: 4
   family: '0x6a418f2ae93295f3126c2fd64166397b9b33bf2512e62e092849cd055128544d'
   upgradeable: "no"
   admin: "0x4f691fb14282fd40517511b47d33fed39dbd6a69"
@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send; nobody has entered yet and the 0.5 ETH is in no counter; checks pass at block 26,660,000."
   claims: "c48f490ba965eb54e79d3dbcce320262f367ecf801e7873865f2261c6dbfe19d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "1fcb49ca336006aacad9ad6e3b7b85ce0c0155e8cf4593640d3c83700d27d142"
 related: []
 ---
 
@@ -141,3 +147,4 @@ At the block: no participants, balance 0.5 ETH. Dormant: nobody is owed anything
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

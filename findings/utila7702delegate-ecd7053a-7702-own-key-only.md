@@ -16,8 +16,8 @@ contract:
   project: utila
   code: verified
   code_url: https://etherscan.io/address/0x5ac4c3f3d60d9186baf971aa1bda7c3924adec4c#code
-  copies: 3277
-  family: f7b3cd73f77f7d9d5d636a0cf803e839
+  copies: 3276
+  family: '0x5ceb1012b80bc2fd2dfd3db6f3d05c6b6f386a466e4fb70eda6ce68bab396220'
 value:
   usd: 144283
   whose: users
@@ -236,6 +236,12 @@ reviews:
     revert away from the logic. Re-rated LOW -> INFORMATIONAL PQ-20 migration notice, impact funds-locked; project
     utila from the verified name and EIP-712 domain; action addressed to the account holder (who holds the key is
     not shown). Refuter agreed with no objection; reader read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3,276, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "8ea47029db101505cf258f65726f812864def283d431a44751e45d057c7b9985"
 related: []
 ---
 
@@ -257,7 +263,7 @@ The address is an EOA (nonce 41) whose code is the EIP-7702 indicator to Utila77
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3,277 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3,276 accounts delegate to this code.
 - Ruled out: a co-signer, guardian or stored key (Utila is a custody provider): the storage struct holds only nonce and hash mappings (lines 24-28); restrictToOrigins and restrictToSenders are optional filters inside the signed message, not signers.
 - Ruled out: an ERC-1271 route for another signer: isValidSignature recovers and compares with the account itself (line 173); a foreign signature returns 0xffffffff at the account.
 - Ruled out: a direct path once the account has real code: execute(Call[]) needs msg.sender to be the account (reverts OnlySelf for a plain caller), and signed batches refuse the account as a target (line 464).
@@ -269,3 +275,4 @@ The address is an EOA (nonce 41) whose code is the EIP-7702 indicator to Utila77
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3,277 -> 3,276 (#3670).

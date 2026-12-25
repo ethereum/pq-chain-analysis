@@ -15,7 +15,8 @@ contract:
   address: '0xb38fa7787e6aaf3773d31517d112e8cfe39d16e5'
   code: verified
   code_url: https://etherscan.io/address/0x7c27e3aecbf42879b64d76f604dc3430f4886462#code
-  copies: 1
+  copies: 3180
+  family: '0x6986d19cae90e97fabbe261be00a02dcdd056940a294cb9b7926ce9e0d3592f2'
 value:
   usd: 6
   whose: users
@@ -201,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims hold: the account is a 23-byte EIP-7702 delegation via proxy 0x7c27e3ae to IthacaAccount 0xa928ab21, getKeys() is empty, its 65-byte own-key check is the only path, and it holds 0.0033 ETH."
   claims: "331b57b54dead2e0877a0977b8de4b72d08bf47ee731bfc9acf2803592612f2f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 3,180) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "bf8ffd904334f52e307a9b106c3b0adb1fb4eff1dbe62287f8f8962fc01ee240"
 related: []
 ---
 
@@ -227,9 +234,10 @@ Account 0xb38fa7787e6aaf3773d31517d112e8cfe39d16e5 holds a 23-byte EIP-7702 dele
 - Ruled out: No ERC-1271 alternative: isValidSignature (IthacaAccount.sol line 275) calls unwrapAndValidateSignature, so it accepts the same own-key signature and nothing else without a stored key.
 - Ruled out: No direct path: execute (ERC7821.sol line 73) routes to _execute, which requires the orchestrator, a self-call, or unwrapAndValidateSignature (IthacaAccount.sol lines 681-720); the orchestrator's _verify calls unwrapAndValidateSignature on the account (Orchestrator.sol line 727).
 - Ruled out: No fixed gas amount: recovery uses Solidity ECDSA.recoverCalldata, which forwards gas; an EIP-7702 delegation still recovers under EIP-8151, so nothing fails with nobody migrating.
-- Ruled out: The address is in use: it holds 0.003295813157476685 ETH, has nonce 1, and its code is a 23-byte delegation; no copies are listed in the dossier.
+- Ruled out: The address is in use: it holds 0.003295813157476685 ETH, has nonce 1, and its code is a 23-byte delegation; the dossier listed no copies.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 3,180, every account on the delegate at block 26,438,999 (#3670).

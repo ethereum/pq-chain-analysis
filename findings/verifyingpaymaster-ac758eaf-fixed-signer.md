@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validatePaymasterUserOp before any code of the fixed signer, so unfixed no-vouch holds; whose the small balance is stays open, so the card is a candidate"
   claims: "c22b5a5c05e42cf0920288a71cfdc90d0120e9dcf352b91ed106aed0856278db"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's claims hold as it stands: the immutable verifyingSigner is compared with the OpenZeppelin ECDSA recovery in _validatePaymasterUserOp on EntryPoint v0.7, with no ERC-1271 or code-size branch and no way to change the signer but a new deployment; family c24b5a05 with copies 27 matches its list. It stays a candidate: whose the 0.0028 ETH and 1 USDC it holds itself is not established (its open question)."
+  claims: "c22b5a5c05e42cf0920288a71cfdc90d0120e9dcf352b91ed106aed0856278db"
 related: []
 ---
 

@@ -14,8 +14,8 @@ contract:
   address: '0x0077e513e9c03a4c243de9cbb0b8f74351922d5e'
   code: verified
   code_url: https://etherscan.io/address/0x23e5f9c457a69ce776d20a8fe812a6701d66fce8#code
-  copies: 78
-  family: 344ddad29f2e39894245cd3337472b7b
+  copies: 77
+  family: '0x749146a2b6ed1ded54cf1fe86a6e1da845bd22c8bd2403a351d813b938dedb4a'
 value:
   usd: 0
   basis: held
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to OtimDelegate verified on the node; executeInstruction, deactivateInstruction and isValidSignature accept only signer == address(this) with no other key, matching PQ-20 as an INFORMATIONAL migration notice; impact liveness fits an account holding no value."
   claims: "db4f15bb4ca6047fba6a6e158f408010b86df5fb86f93fd657eb0d593e4de03e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 77, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "fcc1ca5a4b9e43ad44084ff05d674a36dcb0f3613e2ec537d4da1f4c443769b2"
 related: []
 ---
 
@@ -136,7 +142,7 @@ executeInstruction (OtimDelegate.sol lines 83-150) recovers the EIP-712 instruct
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 78 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 77 accounts delegate to this code.
 - Ruled out: an ERC-1271 path for a signer with code: the account itself is the signer, and isValidSignature only recovers ECDSA (lines 73-80).
 - Ruled out: a fixed gas amount: the recovery goes through ECDSA.tryRecover, which forwards all gas.
 - Ruled out: a break with nobody migrating: as a delegation the account still recovers under EIP-8151.
@@ -145,3 +151,4 @@ executeInstruction (OtimDelegate.sol lines 83-150) recovers the EIP-712 instruct
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 78 -> 77, every account on the delegate at block 26,438,999 (#3670).

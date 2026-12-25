@@ -1,0 +1,2 @@
+family	address	why
+0x25b206f1d7c269e5ae8503953030c7a0c98c2193f217a09e00e13b88bcc71ff1	0xf1fadee45fdde3058cf3d142ff586aa447741783	check holdings gives FAIL: 41999999999580 here, and the card's what rest on it; an earlier token named test, same owner, whose holdings differ from the card's 1,000,000

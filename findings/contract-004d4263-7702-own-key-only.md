@@ -14,8 +14,8 @@ contract:
   address: '0x004d426315474a86d34bb4340505f037d2b67782'
   code: bytecode
   code_url: https://etherscan.io/address/0x004d426315474a86d34bb4340505f037d2b67782#code
-  copies: 16
-  family: 88a0a0cc75404b9bc960b49bcd4c8e93
+  copies: 15
+  family: '0x075dc1cf1c222dc76b1c1a9b4ed23adf2530555bf50366d405e4cd1332e36dbf'
 value:
   usd: 0
   basis: held
@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed checks with the delegation placed on two accounts: the own-key batch passes and the other-key batch reverts 'Invalid signature'; the logic has no ERC-1271 function."
   claims: "0ee7bc300e06608438657ac9b3a415f99fa584174d2428cdefc62d2e312c3cb5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 15, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "12db2fa9262aca0ac205454510ea74009903f9cc72f8782317371963fab46b68"
 related: []
 ---
 
@@ -137,10 +143,11 @@ ownone, otherone, owntwo and othertwo run one batch against throwaway accounts g
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 15 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: no1271 shows the isValidSignature selector absent from the delegate.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 16 -> 15, every account on the delegate at block 26,438,999 (#3670).

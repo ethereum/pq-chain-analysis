@@ -310,3 +310,4 @@ At the block, 8 accounts have a stake, 116,547 POOF in all; 1 of them has code, 
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 8 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x04635cec919cca10780a8a4bc4feed4457a1c3f4.

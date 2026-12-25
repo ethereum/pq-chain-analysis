@@ -15,8 +15,8 @@ contract:
   label: 'deployed by Polytope Labs: Deployer 2'
   code: verified
   code_url: https://etherscan.io/address/0xaad062555800a97af062795189e32a3cbd045612#code
-  copies: 6
-  family: a6d45c9a4bff7ff267db8cad3e2cb577
+  copies: 5
+  family: '0x2c7053c475068fa8bd650e620e3ce2cbf34bf72923ea7cf7e7e2d81f0ad5ad5b'
 value:
   usd: 44
   whose: operator
@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to SolverAccount, own-key-only _rawSignatureValidation and ERC-1271 path, and 0.021 ETH balance all re-checked on the node; PQ-20 migration notice at INFORMATIONAL with funds-locked impact and operator-owned funds follows the rules."
   claims: "ba187fdfd8e473674e7444b8cb08f71972d2646c36333c4ebbfa37524c9669f4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "c9d0eb802d3f9f7ed58795883b793c1a650bcd451282b2c446a18aa00016ed46"
 related: []
 ---
 
@@ -124,7 +130,7 @@ The account's code is an EIP-7702 delegation to SolverAccount. validateUserOp (l
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: an ERC-1271 fallback: isValidSignature itself recovers with ECDSA against the account (lines 204-206), it asks no other code.
 - Ruled out: a fixed gas amount: the recovery uses OpenZeppelin ECDSA.recover, which calls the precompile with all remaining gas.
 - Ruled out: a stored or replaceable signer: the only accepted key is address(this); there is no setter.
@@ -134,3 +140,4 @@ The account's code is an EIP-7702 delegation to SolverAccount. validateUserOp (l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 6 -> 5, every account on the delegate at block 26,438,999 (#3670).

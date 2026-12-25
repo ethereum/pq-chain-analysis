@@ -14,8 +14,8 @@ contract:
   address: '0x4c2bddd6d3bc89940e0f7a4bd3d43825d03a3ce0'
   code: decompiled
   code_url: code/0x29c15f37989858f5f1029ecbac2afadf7e0f2b67beb82b12c84a338f1dc67d82.sol
-  copies: 272
-  family: b4aa3552fb94a8a272fcb9f0f46ca2ac
+  copies: 271
+  family: '0xdf3eae567ba7b9378c08e9313d44be0c1c7a51223a829c8a6ac7719be9ba4833'
 value:
   usd: 18
   whose: users
@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic accepts a recovered signer only if it is the account or an active, unexpired session key. All 27 checks re-ran ok on the node at block 26,438,999."
   claims: "2bb6ab0b584d90b800f7277a34691e2226c7e47ba9ef490e6260dd9ddb883415"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 271, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "8ed1650ac64bb2f87815cfb18dfd755337ea990a360baaad8fef256d04671ac3"
 related: []
 ---
 
@@ -295,7 +301,7 @@ An EOA (nonce 1) delegated by EIP-7702 to unverified logic 0xd00e...0103; eip712
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 272 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 271 accounts delegate to this code.
 - Ruled out: a stored key that outlives the account's key: session keys expire and only the account sets them; they are this address's rotate-signer-before-migrating row.
 - Ruled out: an ERC-1271 or code-aware path: the only STATICCALL is the recovery; no signer's code is asked.
 - Ruled out: a signature-free exit: execute always recovers; the other entry points set, revoke or read session keys, answer ERC-1271 or token hooks.
@@ -310,3 +316,4 @@ An EOA (nonce 1) delegated by EIP-7702 to unverified logic 0xd00e...0103; eip712
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 272 -> 271, every account on the delegate at block 26,438,999 (#3670).

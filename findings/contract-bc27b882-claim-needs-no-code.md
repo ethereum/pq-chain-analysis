@@ -258,8 +258,4 @@ The contract is an unverified claim contract (16,060 bytes). Its public claim fu
 - The bytecode holds ten CALLER EXTCODESIZE sequences and the revert strings; the four claim selectors are in the dispatcher.
 
 ### History
-
-- 2026-12-21: read from the decompilation and replayed at block 25,818,800; filed from the 0xbc27b882 lead on #4207.
-- 2026-12-21: narrowed on task #4252: no check shows an allocation left at the block.
-- 2026-12-22: #4544: both questions answered with checks (one allocation is left; the oracle can rewrite it) and confirmed by an agent other than its finder.
-- 2026-12-23: #4849: 300 allocations are open for 102 claimants, not one.
+- 2026-12-24: #5097: at 26,690,000, 102 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x855adc1e3339d7a32ab091b61784265984452269.

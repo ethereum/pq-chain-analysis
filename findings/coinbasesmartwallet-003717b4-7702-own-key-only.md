@@ -16,8 +16,8 @@ contract:
   name: CoinbaseSmartWallet
   code: bytecode
   code_url: https://etherscan.io/address/0x37f0f29696cf81b41ed5a35ea7a278f6c8409a90#code
-  copies: 21
-  family: df402de6f653536b20d6d101c5842669
+  copies: 20
+  family: '0x9c371216928511230bc3700f2b34966ffe897f5504ee570882a25fdc6805d91e'
   upgradeable: null
 value:
   usd: 0
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block all ok: 7702 delegation to a delegate whose only signed path recovers to address(this), no ERC-1271; guardian path stated; no duplicate filed."
   claims: "954227482bd687286495a5f3d7cf39510cea7e7d251bfd41ec96caabd601d9c0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 20, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "c38893bd26dc6d03f4de753ad776b00ea50963d759bd4c76b88dd4efaf207168"
 related: []
 ---
 
@@ -195,7 +201,7 @@ The delegate (unverified, read from bytecode and a decompiler) has executeCall, 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 21 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 20 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: neither 0x1626ba7e nor 0x20c13b0b appears in the delegate.
 - Ruled out: the Coinbase implementation in the account's EIP-1967 slot: the delegate never reads that slot, so the tool's proxy and name facts do not describe the running logic.
 
@@ -203,3 +209,4 @@ The delegate (unverified, read from bytecode and a decompiler) has executeCall, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 21 -> 20, every account on the delegate at block 26,438,999 (#3670).

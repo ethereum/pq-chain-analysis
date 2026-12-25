@@ -14,8 +14,8 @@ contract:
   address: '0xc367348b7028070cc2926da650b7d9d50004335e'
   code: bytecode
   code_url: https://etherscan.io/address/0xc367348b7028070cc2926da650b7d9d50004335e#code
-  copies: 3
-  family: 16062cc24e04fcfbae3c8514b1ec6369
+  copies: 2
+  family: '0xd109529c5c4fcdd2a500eb4f355b98b066413a5b3bc8d083304e828bc02175a8'
 value:
   usd: 0
   basis: held
@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: two accounts given the delegation each accept only their own key's signature and refuse the other's, proving the logic compares recovery with its own address."
   claims: "61a2c48b027e00876eb531c241c0a1c7dd61503b4215cc1d8f5008204a843fdc"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "4b2201b489977067ed46e0b399447f5290c857d5a744905d0988a2663bd8b9b0"
 related: []
 ---
 
@@ -144,10 +150,11 @@ Checks own1 and own2 show the logic returns the magic value when the signature i
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: Source: none verified, so the card stays a candidate at bytecode level.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

@@ -180,3 +180,4 @@ At the block, 3 accounts have a stake, 10,305,697,207.08 FEAST in all; none of t
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-24: #5097: at 26,690,000, 3 accounts; none has code at 26,699,774.

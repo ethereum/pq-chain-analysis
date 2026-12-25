@@ -211,3 +211,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-19: #3625: second reading from the verified source and calls at the block: every path to CALL or SSTORE needs a signature recovering the account or the account's own call; no stored key or ERC-1271; guards exercised; as real code the account recovers nothing and cannot send, which settles the replay question.
+- 2026-12-24: copies stay 2, every account on the delegate at block 26,650,000 (#3670).

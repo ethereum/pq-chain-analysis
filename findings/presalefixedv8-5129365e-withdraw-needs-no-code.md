@@ -414,3 +414,4 @@ At the block: 97 accounts were migrated and one more, 0x1a310b03, bought directl
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 97 accounts; at 26,699,774, 9 have EIP-7702 delegations: 0x6b16030a272ddf5cf84cd148bd31bc4b89b49cc8, 0x07db5db49744046fea1cdd3af23334a93508afcc, 0x474013d63514c8477b58f9eb3b1541ff278cd55e, 0x4d612d15160c494f301e3c78136a5d6d738030e9, 0x58f4edf6f8a80a6aae80909e553089be256c02a4, 0x5d6b09874aab9c30999c12665164d0c36bbd7dc1, 0x9e09ec95273e6fb19edc489fc36452e147d9eb17, 0xeed5d405f437e1bb10077fdb10331bab3a472c68, 0xef08c0a7597e39d62e8a8975598815adb7860705.

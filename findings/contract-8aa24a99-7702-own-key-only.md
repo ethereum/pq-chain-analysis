@@ -15,10 +15,11 @@ contract:
   address: '0x8aa24a9998ba0a178dcc4122b50c599266676c5e'
   code: verified
   code_url: https://etherscan.io/address/0x9aff917969747d5e3d5d016c57930a3dddc53862#code
-  copies: 225
-  family: 553f746edbbeadc34f333d54e868a86c
+  copies: 224
+  family: '0x40fcbe7cbf7641c433aaee5f8c521cec8c7beb8dd791e0e3f0bf4758f478531f'
 value:
   usd: 1
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -33,6 +34,7 @@ checks:
   target: '0x9aff917969747d5e3d5d016c57930a3dddc53862'
   says: the account's code is an EIP-7702 delegation to the verified DelegateCollect logic
   for:
+  - whose
   - action
   - evidence-2
   - justification
@@ -51,6 +53,7 @@ checks:
   is: '440557664337147'
   says: the account's ETH balance
   for:
+  - whose
   - evidence-2
 - id: nat
   source: '0x9aff917969747d5e3d5d016c57930a3dddc53862'
@@ -111,6 +114,30 @@ reviews:
     lock. Keep the EIP-7702 delegation, or send the funds out with the account''s own key, before this account takes
     INFORMATIONAL PQ-20 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set
     to null (no check shows whose money it is).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DelegateCollect.sol:39 and :65 require ecrecover == address(this) before sending the balance; the logic has no other mover; delegation and 0.00044 ETH re-read ok"
+  claims: "664dbe36bb312bc8d8b91d17a12531afae9cde6c57e7a880a65c57ffe6c5e5cd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DelegateCollect.sol 39 and 65 send ETH or tokens out only if ecrecover equals address(this), with no other key or caller path; deleg and bal back whose users"
+  claims: "1bd94a6474a32979be0f0b3d7e5e825a45563120aa6957b3390a4ea1627149f6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 77 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "9bd3b912f3f37cffcd856deacc5f21b09759609bce62323a1cff77aa18bbca26"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 224, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "c349422f150ebb2b51def3c5d9bcfd6a1b088432b9a4c806527879363e5d4291"
 related: []
 ---
 
@@ -131,14 +158,16 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to Delegate
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 225 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 224 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the logic has none (lines 20-91).
 - Ruled out: a direct-call path: no function sends funds without the signature check (lines 20-69); while the account is an EOA its key can also send transactions itself.
 - Ruled out: breaks-by-itself: plain ecrecover with all gas forwarded, no fixed gas amount; no replay in the dossier.
-- Ruled out: use: the account's signed-transfer counter is 1, so one signed transfer was accepted; the dossier shows no call in the last 90 days.
-- Ruled out: copies: 224 other addresses run the same logic; each has its own state and is its own row.
+- Ruled out: copies: other addresses run the same logic; each has its own state and is its own row.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 225 -> 77, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 77 -> 224, every account on the delegate at the block (#4188).

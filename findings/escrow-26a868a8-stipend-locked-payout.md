@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x26a868a88a558b0cdf7094cd9b84b03ad551a7d4#code
   proxy_of:
-  copies: 7
+  copies: 15
   family: "0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af"
   upgradeable: "no"
   admin:
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: the verified Escrow source pays party_a by transfer (lines 53, 104, 105); with a request in storage the operator's approval pays party A 0.5 ETH, and with code that needs more than 2,300 gas the call fails and nothing reaches it; party_a is 0x865808bb with no code; the contract holds 1.2321 ETH. The only change is the header copies 1 -> 7 with family 0x13fed491 and the matching Reviewer-notes line and History entry."
   claims: "319bfe7e100ba040e232ff33a40158ae3f26d8ab71290221dd86048905e1b754"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "40e3ecacbcf74959d5dc2ab5aec15c28ad4d2512d07de929b7d1547f51c9dbc6"
 related: []
 ---
 
@@ -173,3 +179,4 @@ At the block: balance 1.2321 ETH, no request stored. party_a 0x865808bb: no code
 - 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-22: #4460: reworded: a split that gives the coded party nothing still pays the other one (line 104); what locks is the coded party's own share.
 - 2026-12-22: copies 1 -> 7, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

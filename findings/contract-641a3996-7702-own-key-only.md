@@ -14,8 +14,8 @@ contract:
   address: '0x641a3996480a5610c5d0c448dfa05a50a109db2a'
   code: decompiled
   code_url: code/0x19c9b762daff4af3e84ae33b8622a594de44129723a77aabf821af70d9a89065.sol
-  copies: 3
-  family: 2c40d9d534bdc0edce35fb548802d6d8
+  copies: 2
+  family: '0xef915679b35f0336ee890aed0373cbaa410fe5dfa805065413139572fcd7f9d0'
 value:
   usd: 0
   basis: held
@@ -98,6 +98,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: with the delegate code placed at a key's address, that key's signature gives 0x1626ba7e and another key's gives 0xffffffff; no other finding filed."
   claims: "2298d27240db06eddedbe08f064642f8fbe978a7ca2ffeb80c7acd9500d84b8c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "ab864b486f6e19b627dad7aa20f773c95dbeb5b38ab1834c6f7c0b2f55d2dfc0"
 related: []
 ---
 
@@ -118,7 +124,7 @@ isValidSignature (0x1626ba7e) of the delegate code recovers the signer from a 65
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: ERC-1271 for signers with code: none, the key is the account itself.
 - Ruled out: stored key or setter: none read in the decompiled code.
 - Ruled out: Account holds nothing: not claimed; ETH balance and tokens were not enumerated.
@@ -128,3 +134,4 @@ isValidSignature (0x1626ba7e) of the delegate code recovers the signer from a 65
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

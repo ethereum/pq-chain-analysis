@@ -4,7 +4,7 @@ format: 2
 title: DeCash EURD holders lose signed transfers once their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed transfers and approvals stop for a holder with real code; the holder can still send both directly.
+justification: Signed transfers and approvals stop for a holder with real code; a delegator or the owner sends and earns nothing.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -465,6 +465,55 @@ checks:
   says: transferFromViaSignature requires the signature of _signer, not of _from whose tokens move
   for:
   - evidence-1
+- id: fee-gate
+  source: '0x6851b1f3dadb49b696b588cdad1e2e1f1277546c'
+  file: DeCashToken.sol
+  line: 1739
+  has: require(_isFeeRecipient(_feeRecipient), "Invalid fee recipient");
+  says: the fee recipient must be a listed address named in the holder's signed request, not chosen by the sender
+  for:
+  - what
+  - justification
+- id: fee-line
+  source: '0x6851b1f3dadb49b696b588cdad1e2e1f1277546c'
+  file: DeCashToken.sol
+  lines:
+  - 1277
+  - 1279
+  has: _addBalance(_feeRecipient, _fee);
+  says: any fee is credited to the holder-signed fee recipient, not to the sender
+  for:
+  - what
+  - justification
+- id: d1-fee
+  call: '0x12d77e5599435103011ab6fdb1dd8514c16cb9ec'
+  fn: isFeeRecipient(address)(bool)
+  args:
+  - '0x5f137ef7fab5d221405c5cd8be5f63cd72646b06'
+  is: 'false'
+  says: the first non-owner delegator is not a fee recipient, so it cannot earn the fee
+  for:
+  - what
+  - justification
+- id: d2-fee
+  call: '0x12d77e5599435103011ab6fdb1dd8514c16cb9ec'
+  fn: isFeeRecipient(address)(bool)
+  args:
+  - '0xa5fea8c6eac423bb1aa0241b55a846b08482cd93'
+  is: 'false'
+  says: the second non-owner delegator is not a fee recipient, so it cannot earn the fee
+  for:
+  - what
+  - justification
+- id: owner-fee
+  call: '0x12d77e5599435103011ab6fdb1dd8514c16cb9ec'
+  fn: isFeeRecipient(address)(bool)
+  args:
+  - '0x4eae8803e70278db26cb8596ba72a7a1838057cf'
+  is: 'true'
+  says: the owner, a delegator, is a listed fee recipient
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -490,12 +539,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. DeCash EURD, as CHFD: signed transfers and approvals only a delegator or the owner can send; no-vouch. The refuter agreed; evidence says that one funct"
   claims: "52854d4a51649c228ca07020f170c514515ae67e73b55e6a669f4b30af71f6a1"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed transfers and approvals stop for a holder with real code; a delegator or the owner sends and earns nothing.; checks re-ran on the node at the block"
+  claims: "16436073ced10e1b21bad7cf59351f3c4a4191585a0be664d0aa7ce91e3fbc86"
 related: []
 ---
 
 ## What happens
 
-DeCash EURD holders can sign transfers and approvals that only a delegator or the owner can send. Once a holder's account takes real code, the token refuses its signature; ordinary holders cannot send that call to vouch in it. This is open today. Direct calls and EIP-7702 delegations still work.
+DeCash EURD holders can sign transfers and approvals that only a delegator or the owner can send; the sender earns nothing, and any fee goes to the fee recipient the holder signed. Real code on a holder's account makes the token refuse its signature. Direct calls and EIP-7702 delegations still work.
 
 ## Evidence
 
@@ -507,20 +562,22 @@ DeCash EURD holders can sign transfers and approvals that only a delegator or th
 
 ### Mechanism
 
-The proxy runs the token code at 0x6851...546c and keeps balances and roles in a storage contract, 0x70c7...daf0. transferViaSignature, transferManyViaSignature, approveViaSignature and transferFromViaSignature (lines 1235-1495) first call _validateViaSignatureParams (1730-1742): not paused, sender is a delegator, fee recipient is listed, deadline and signature id are good. They then call Signature.requireSignature (326-435), which compares ecrecover with the named signer in three message formats and has no ERC-1271 path. _isDelegator (653) accepts the delegator role or the owner. addRole on the role contract 0x6b57...7612 names delegators and is open to the owner or an admin. The owner is a 2-approval multisig, 0x4eae8803e70278db26cb8596ba72a7a1838057cf; it or an admin can also upgrade the token through 0xe3e0...96c1. Delegators read at the block: 0x5f13...6b06, 0xa5fe...cd93 and the owner; none holds EURD. The full list of delegators and admins was not read. A holder without that role cannot send the checking call, so it cannot run its own wallet code first; that is why the card is unfixed. transfer, transferMany, approve and transferFrom do the same acts from the caller's own account.
+The proxy runs the token code at 0x6851...546c and keeps balances and roles in a storage contract, 0x70c7...daf0. The four signed functions (lines 1235-1495) call _validateViaSignatureParams (1730-1742): not paused, sender is a delegator, fee recipient is listed, deadline and signature id are good. Signature.requireSignature (326-435) compares ecrecover with the named signer in three formats and has no ERC-1271 path. _isDelegator (653) accepts the delegator role or the owner. addRole on the role contract 0x6b57...7612 names delegators and is open to the owner or an admin. The owner is a 2-approval multisig, 0x4eae...57cf; it or an admin can upgrade the token through 0xe3e0...96c1. Delegators at the block: 0x5f13...6b06, 0xa5fe...cd93 and the owner; none holds EURD. Other delegators were not read. A holder without that role cannot send the checking call, so it cannot run its own wallet code first; that is why the card is unfixed. transfer, transferMany, approve and transferFrom do the same acts from the caller's own account. The sender is a delegator or the owner, a set party: the holder's signature names the fee and its recipient, and any fee goes to that listed fee recipient, not the sender (checks fee-gate, fee-line); the two non-owner delegators are not fee recipients (checks d1-fee, d2-fee), the owner is one (check owner-fee) but is a set party that can upgrade the token; under the owner's sender ruling it loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: requireSignature compares only ecrecover results (lines 346-434).
-- Ruled out: a holder that sends its own signed request: the call from a holder reverts with "Sender is not a delegator"; a delegator that also holds EURD could, but the three delegators read hold none.
-- Ruled out: a closed path or a retired copy: the token is not paused, this address is the registered proxy, and a validly signed zero-token transfer sent by a delegator succeeds in a read-only call.
+- Ruled out: a holder sending its own signed request: a holder's call reverts "Sender is not a delegator"; the three delegators read hold no EURD.
+- Ruled out: a closed path or retired copy: the token is not paused, this is the registered proxy, and a validly signed zero-token transfer sent by a delegator succeeds in a read-only call.
 - Ruled out: locked funds: transfer and approve called by the same holder return true at the block.
 - Ruled out: a fixed gas amount: Solidity's ecrecover forwards the gas left, so nothing fails with nobody migrating.
 - Ruled out: a second signature issue: the mint approvals are counted from callers, not from signatures.
-- Ruled out: a claim of past signed use: none was found in the few block ranges read, so the card cites none.
+- Ruled out: past signed use: none was found in the few block ranges read, so the card cites none.
+- Sender ruling: a delegator or the owner sends; the holder's signature names the fee and its recipient, credited to a listed fee recipient (checks fee-gate, fee-line); the two non-owner delegators are not fee recipients (checks d1-fee, d2-fee).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-23: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: a delegator or the owner sends, and any fee goes to the holder-signed fee recipient; stays no-vouch.

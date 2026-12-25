@@ -215,3 +215,4 @@ At the block, 75 players are owed 1.33260 ETH in all; 1 of them has code, an EIP
 - 2026-12-22: #4656: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: #4690: confirmed; a scan of every player id added the affiliate vaults and the seven players the history-only count missed.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): 0xe567968d has cleared its delegation and has no code.
+- 2026-12-24: #5097: at 26,690,000, 75 accounts; none has code at 26,699,774.

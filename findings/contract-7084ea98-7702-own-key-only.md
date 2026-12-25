@@ -15,8 +15,8 @@ contract:
   address: '0x7084ea983591b6e6a4f1a50f5cb9703caeec6b8e'
   code: decompiled
   code_url: code/0x9488536b675798f1feac388d5b2bd6166b1b988f454673c5f990cc5fd9596b2e.sol
-  copies: 114470
-  family: 116a29a2fbac870e2d674ad40b02ef2e
+  copies: 6864
+  family: '0x7df12796777a35d8b0844f1e5cb544d3c5e3804b093fbd50a310eb484b7f29a4'
 value:
   usd: 23106
   whose: users
@@ -270,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic accepts a recovered signer only when its hash is the account's own address or an owner key the account added. All 25 checks re-ran ok on the node at block 26,438,999."
   claims: "1147809992ac7cd076a5b4b9cb5fbda2a7c96ecc905404019c6c467a22502e9f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (114,470 to 6,864) and family changed: the accounts on the delegate at the card's block by XATU's code changes, each read on the node."
+  claims: "a4a8c2f1d8980a61cf34870be2fa50dbef6484082e9502cb676a205d5727f4f1"
 related: []
 ---
 
@@ -291,7 +297,7 @@ The address is an EOA (nonce 202) whose code is the EIP-7702 indicator to unveri
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 114,470 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6,864 accounts delegate to this code.
 - Ruled out: a stored key or ERC-1271 path for another signer: the logic supports owner keys, but ownerCount() is 0 and an unadded key hash resolves to no validator; another key's ERC-1271 query, user operation and relayed batch are refused.
 - Ruled out: a signature-free exit: execute reverts for any caller but the account; transferFromNative reverts for a plain address (no native allowance, and the only SSTORE to that mapping is its own decrement); delegateAndRevert always reverts.
 - Ruled out: someone else adding an owner: addOwner needs the account as caller; initialize needs the factory read from the clone's code, which a delegated account does not have (the call halts).
@@ -302,5 +308,6 @@ The address is an EOA (nonce 202) whose code is the EIP-7702 indicator to unveri
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-01: reviewed again, rewritten.
+- 2026-12-24: copies 114,470 -> 6,864 (#3670).

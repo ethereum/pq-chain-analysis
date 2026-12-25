@@ -16,8 +16,8 @@ contract:
   name: MASW
   code: verified
   code_url: https://etherscan.io/address/0x50055dc4c85b0c1f6ec8fe34b16aa059ec297896#code
-  copies: 200
-  family: 4741b8a523a58e2bbdc1af9286e9d897
+  copies: 199
+  family: '0xa717056ec8ad3e9799394a201286eb1fe1e7ebb2357dda8844d1e430c79261df'
 value:
   usd: 2018
   whose: users
@@ -198,6 +198,24 @@ reviews:
     recovering to the account itself; no ERC-1271. As real code the account''s funds lock (0.08 ETH, 1,880.12 USDC
     here). LOW -> INFORMATIONAL PQ-20, funds-locked, users. Refuter objected that the code is verified (MASW), to
     ''sender'' and to ''neither sign''; the author reworked the card; the same refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode and calls show executeBatch requires caller == named relayer and the recovered signer == the account (badsig, selfbad revert 0x8baa579f); no 1271; node backs balances and the batch"
+  claims: "8de7cc02d12783206b46ffbe13426dc4a153e42004aa31e94e8eb4ed86f5dbfe"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 188 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "51caba9a2f50448a26942eb75a85496c90e59aab623552b6cc68924acb5b2791"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 199, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "bb0ba897dc27e3b4153e6b9191a0ffa3faf44677e74934fc0c67a0763c0686d8"
 related: []
 ---
 
@@ -226,8 +244,12 @@ The address is an EOA (nonce 1008) whose code is the EIP-7702 indicator to MASW 
 - Ruled out: unused-implementation: a live EOA (nonce 1008) holding 0.08 ETH and 1,880.12 USDC, not the logic; the dossier counts 200 accounts with this code, of which 0x7f3d30510d4ac3c338328de4bae08d95c0f53493 is the richest; EIP-7702 accounts get no per-copy rows.
 - Ruled out: consistency: no other filed card covers MASW.
 - Ruled out: old card: filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked.
+- Copies (#3670): 199 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 200 -> 188, in use (#3670).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).
+- 2026-12-24: copies 188 -> 199, every account on the delegate at the block (#4188).

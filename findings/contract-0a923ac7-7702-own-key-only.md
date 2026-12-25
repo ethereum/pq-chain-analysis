@@ -143,3 +143,4 @@ The account's code is an EIP-7702 delegation to code that implements ERC-1271 is
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (contract-c5e1cc09-7702-own-key-only).
+- 2026-12-24: copies stay 272, every account on the delegate at block 26,664,000 (#3670).

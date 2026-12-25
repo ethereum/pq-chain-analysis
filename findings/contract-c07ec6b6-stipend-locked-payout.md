@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime equals confirmed Rubixi 0xe8271920 (size and run checks, hashes match); push runs with a stand-in entry: plain head paid, coded head skipped; dormant"
   claims: "990e0a1f996a6d5b2d4596ce069d5e7aaf9d6de4fcf815e05c8fc5e8e88c7aea"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "a246ca75f98ca4a9b98382872e3e8e60f515a566e595a3c60e40c34ec7992f5b"
 related: []
 ---
 
@@ -152,3 +158,4 @@ At the block: no participants, balance 0.02 ETH. Dormant: nobody is owed anythin
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

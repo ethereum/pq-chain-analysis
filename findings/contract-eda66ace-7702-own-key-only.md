@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xeda66aceffbfe5a3420942b4db38f0ecaef4dad0#code
   proxy_of:
-  copies: 51
-  family: '0x40d3e0b5e53552b6b190d0a0d1154f90ca0d2c5e882cfa1b02b2982d5f9c7414'
+  copies: 50
+  family: '0xd7485cf542b80db30cefde6629929b2c14f5206333b0eb17c12fdb8014549274'
   upgradeable:
   admin:
 value:
@@ -165,3 +165,4 @@ The address is an EOA delegating to unverified 0xc0c31ca6f12ee51f4239add433991da
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block; impact changed from liveness to funds-locked: the account holds ETH that no path but its own key can move.
+- 2026-12-24: copies 51 -> 50, every account on the delegate at block 26,590,000 (#3670); 1 left out, in another delegate's list.

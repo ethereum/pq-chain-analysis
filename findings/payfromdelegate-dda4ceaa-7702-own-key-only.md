@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x49202decb3be7b3cc14d9f83cc7bf270f33e8277#code
   proxy_of: null
-  copies: 2
-  family: '0x243a9be22ca45cf9c5d9b4afbe1befc76cb2a000676a5e1f924862d9b50a8f98'
+  copies: 3
+  family: '0xa22e947e0f6fb37244b7495eca4e3a6edefbf8275d9b818b1be2d839aae0ebba'
   upgradeable: null
   admin: null
 value:
@@ -146,3 +146,4 @@ The address is an EOA whose code is the EIP-7702 indicator to PayfromDelegate 0x
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): executeOps is the only path that moves value and needs the own key; the account's nonce moved in the last 90 days.
 - 2026-12-09: judged from the verified source (task #557, row 15 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 2 -> 3, every account on the delegate at block 26,590,000 (#3670).

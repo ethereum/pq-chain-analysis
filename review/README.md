@@ -229,6 +229,8 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   addresses that run the code at the card's block). Building one needs the study's alive table, which the lead holds, so `check`
   only reports a missing list (and fails a wrong one); you need not make it. Say on your task that the card has copies, and
   the lead publishes the list.
+- **A PQ-20 family's list holds at most 10,000 accounts, as policy.** Above that, no list is published; `counted.tsv` beside the
+  lists pins the count instead.
 - **One open pull request at a time.** Start the next batch's branch after the previous one is merged. Keep reviewing
   meanwhile; only filing waits.
 - **Merge main, then `review.rows sync`, before `review.file` and `review.rows save`.** `sync` refuses a clone that

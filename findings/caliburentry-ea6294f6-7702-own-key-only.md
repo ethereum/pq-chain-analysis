@@ -17,8 +17,8 @@ contract:
   project: uniswap
   code: verified
   code_url: https://etherscan.io/address/0x000000005c84f8fd50b21cac312528a64437030e#code
-  copies: 47265
-  family: 6d5daa999c3fe77f76a54093d0567224
+  copies: 47256
+  family: '0xbcfbc39b8d77080ae920b2cc359a1be7d07bbb0a8e8b5d3dd1aa47b61b9c7254'
 value:
   usd: 983054
   whose: users
@@ -266,6 +266,12 @@ reviews:
     the delegation or register another key first (a register call from the account succeeds at the block). The sibling
     rotate-signer row on this address is removed: no registered key exists, and a later secp256k1 key could call
     execute directly. Refuter agreed with no objection; reader read the sheet, no correction.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (47,265 to 47,256) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "50936a25e6a4b04b67119a0a5852a791e45bb3489915da97f7d03a7857610a01"
 related: []
 ---
 
@@ -287,7 +293,7 @@ The address is an EOA (nonce 165) whose code is the EIP-7702 indicator to Calibu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 47,265 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 47,256 accounts delegate to this code.
 - Ruled out: a stored key or ERC-1271 path: the code supports registered keys, but keyCount() is 0 and getKey(0) is the account itself.
 - Ruled out: a direct path: execute(BatchedCall) needs the account or a registered key as caller; real code cannot send transactions.
 - Ruled out: ERC-7914: ERC20ETH keeps its default unlimited native allowance here; it pulls ETH for spenders approved on ERC20ETH, not for the holder (its source not read). A plain caller of transferFromNative reverts.
@@ -299,3 +305,4 @@ The address is an EOA (nonce 165) whose code is the EIP-7702 indicator to Calibu
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 47,265 -> 47,256, every account on the delegate at block 26,438,999 (#3670).

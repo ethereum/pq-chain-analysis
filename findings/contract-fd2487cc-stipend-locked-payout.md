@@ -12,13 +12,13 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xfd2487cc0e5dce97f08be1bc8ef1dce8d5988b4d"
-  name:
+  name: Doubler
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xfd2487cc0e5dce97f08be1bc8ef1dce8d5988b4d#code
   proxy_of:
-  copies: 2
+  copies: 3
   family: '0xbfe1b9a62af4eac520cced50443da2264dc94f7c11641f68eac46f2651d8b4cd'
   upgradeable: "no"
   admin: "0x45ab6108cc41c20f416a98615aa8c349f02a275b"
@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0xddac6bf4 no code; 32.44 ETH held."
   claims: "7fa64fcd7649becb6cd46ec1fd8718a3ae691ce343b920786d6760626713b237"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "60b1c74788ba45daa98dfd9b782809f4aa7ea5f1eaf3acf849d0eeb66631d518"
 related: []
 ---
 
@@ -116,3 +122,4 @@ Etherscan's verified source: enter (lines 29-60), also reached by the fallback, 
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

@@ -14,8 +14,7 @@ contract:
   address: '0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb'
   code: bytecode
   code_url: https://etherscan.io/address/0x6608fab3fee18cd56d14e90dc72f3c0fc9284bfb#code
-  copies: 2
-  family: 8549e1bb02ca30720de5b1652e75bcf6
+  copies: 1
 value:
   usd: 1
   whose: users
@@ -138,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code answers isValidSignature only when the recovered address is the account itself. All 10 checks re-ran ok on the node at block 26,438,999."
   claims: "e842d8db7c592426d7c35a441deee5aed9e9bae7f8974d14407e0e0b4409904d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "87859995f9f8980dc8b2598a2b958f6275b30f7fcff2dc6ebdd4b1d5d5f6f6a7"
 related: []
 ---
 
@@ -159,7 +164,7 @@ The account's code is the EIP-7702 indicator for 0x8caef748...0de3 (unverified, 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: a second signer or stored key: the runtime code has no SLOAD or SSTORE and one call to the precompile (0x2ce); the other STATICCALL (0x899) is a token balanceOf.
 - Ruled out: a break with nobody migrating: the recovery forwards all gas (GAS STATICCALL), the dossier lists no replays, and the account holds an EIP-7702 delegation, which EIP-8151 still recovers.
 - Ruled out: a direct path for a migrated account: both state-changing functions require the account to call itself; no signature path runs a batch.
@@ -170,3 +175,4 @@ The account's code is the EIP-7702 indicator for 0x8caef748...0de3 (unverified, 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

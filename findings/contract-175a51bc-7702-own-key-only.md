@@ -16,7 +16,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x175a51bcab02b8f6f58e27802a033a6c3f883167#code
   copies: 2
-  family: 9b0e9034286fff393274a8325bc3f15f
+  family: '0xe4562775ec429326d96706e082ab1cdafe5962eea0ca6944e2d09d39f3aacf24'
 value:
   usd: 13
   whose: users
@@ -206,3 +206,4 @@ The address is an EOA whose code is an EIP-7702 delegation to unverified 0x2852a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies stay 2, every account on the delegate at block 26,438,999 (#3670), and one card's account that joined later.

@@ -15,7 +15,8 @@ contract:
   address: '0x852f969df47b2741e5d028e74e31ecdd46d67633'
   code: verified
   code_url: https://etherscan.io/address/0x55786c38e1f653afdd308c00a525dc438778e16a#code
-  copies: 1
+  copies: 2
+  family: '0x920e5af7c20ab2a6f2a1ef0db9245874692483a358d9b9946e51ba5aaabcde0d'
 value:
   usd: 5
   whose: users
@@ -174,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims hold: the account is a 23-byte EIP-7702 delegation to SessionSpend7702 holding 0.00267 ETH, whose wallet swap requires ecrecover == address(this) with no ERC-1271 path, and the only stored session has expired, so the card's PQ-20 migration notice is settled."
   claims: "c443f2ed7910b40446c251f007e31665e9f44faddd9a4dd36f7746e6dcf7e814"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 2) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "9b1bd52ff5411915b8e5d7ded4548493c67e3b7712c0b022dadb9b6e9194c4be"
 related: []
 ---
 
@@ -205,3 +212,4 @@ The account's code is a 23-byte EIP-7702 delegation to 0x55786c38e1f653afdd308c0
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,438,999 (#3670).

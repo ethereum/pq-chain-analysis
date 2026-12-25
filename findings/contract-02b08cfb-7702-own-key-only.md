@@ -14,8 +14,8 @@ contract:
   address: '0x02b08cfbecfcd43fd2874c51a49bc68fa7e5cf3b'
   code: bytecode
   code_url: https://etherscan.io/address/0x02b08cfbecfcd43fd2874c51a49bc68fa7e5cf3b#code
-  copies: 29
-  family: e1b9066a7c3710e87f23c3132812649c
+  copies: 20
+  family: '0x0d2f7b9d60ec99b525f67e1cde136815883ae56bacb99cc8b215174b29997552'
 value:
   usd: 0
   basis: held
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "a5b0a79f3f4e3463885b8846e077ac9a224e418bcd113af6632aae696a564f75"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 20, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "0dc5d83f5d1e2259e0474803f6e8ae993bbff50f907fe6ff65b68538b0dd85c6"
 related: []
 ---
 
@@ -157,7 +163,7 @@ The account's code is an EIP-7702 delegation to 0xaf01ea70 (unverified). At the 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 29 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 20 accounts delegate to this code.
 - Ruled out: a fixed gas amount to the precompile: the recovery's STATICCALL forwards GAS (bytecode 60015afa), so the recovery itself does not fail under EIP-8151 with nobody migrating.
 - Ruled out: an ERC-1271 or second-key path: isValidSignature exists but calls the same helper that compares with ADDRESS; no storage holds a key; the only stored state is the used-batch mapping written at the logic's own address.
 - Ruled out: a direct execute path for the account: CALLER is compared only with the delegation target (0x09b6) and with a transient value set during an order (0x1feb, token-receipt callbacks); no function runs calls when the account calls itself.
@@ -167,6 +173,7 @@ The account's code is an EIP-7702 delegation to 0xaf01ea70 (unverified). At the 
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed from re-run checks; margin question settled from the code (Checks).
+- 2026-11-19: reported.
+- 2026-12-13: reviewed again; checks re-run.
+- 2026-12-18: confirmed; margin question settled from the code (Checks).
+- 2026-12-24: copies 29 -> 20 (#3670).

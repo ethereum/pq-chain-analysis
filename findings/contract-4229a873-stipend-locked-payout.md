@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x4229a873bbd207deef8f41e807e563c26033d118"
-  name:
+  name: triple
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x4229a873bbd207deef8f41e807e563c26033d118#code
   proxy_of:
   copies: 1
@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0x18106ec4 no code; 1.8 ETH held."
   claims: "94f08a129e124e9692f38c2d1787725f2415c0e1918f74817da948216805017c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "8136e15bcad0beb984b48a0dbfe3124b58dbe871cf80f195fb095279fd8a01ef"
 related: []
 ---
 
@@ -116,3 +122,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 4 accounts are owed or hold value; no refused account is established at 26,699,774.

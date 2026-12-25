@@ -342,3 +342,4 @@ At the block, 14 accounts have a deposit, 1,260 USDT in all; 2 of them have code
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; token, total, implementation admin, guards and depositor codes added.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 14 accounts; at 26,699,774, 2 have EIP-7702 delegations: 0x61615d4da63854b9d4d4e651c92988651ae0a9ae, 0x51242c532f9f93b15f3d0e009ee50a364c0bd59a.

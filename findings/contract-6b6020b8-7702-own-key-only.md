@@ -14,8 +14,7 @@ contract:
   address: '0x6b6020b829a4aacc4a82e3a4cd84c8ee570fec39'
   code: decompiled
   code_url: code/0x2a96aeb8723d550ff34dfe1ad76e15aef9a8c61710795a8815d3b360f2999cdc.sol
-  copies: 2
-  family: 25855c9d685b6fdec9d60a535bbecff4
+  copies: 1
 value:
   usd: 82
   whose: operator
@@ -195,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Trades revert with \"Invalid signature\" unless ECDSA recovers the account's own address; there is no isValidSignature. All 17 checks re-ran ok on the node at block 26,438,999."
   claims: "6ebf83f83e13406ce48d40c3ee2affb4094d1bae011222de1c635978e9f54a99"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "77d5d7658ea6c9b3d2d03fe488e4df8d64d928bcdcc920467def279601ea35b6"
 related: []
 ---
 
@@ -216,7 +221,7 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or second-key path: the logic has no isValidSignature selector, and the recovered address is compared only with address(this).
 - Ruled out: breaks by itself: the family's replay (tx 0xddb392ce..., a CoW settlement that calls this account) succeeds under EIP-8151 alone and reverts only with the logic as real code at the account; it bundles other signed steps, so it is not cited.
 - Ruled out: copies: the logic requires address(this) to be 0x6b6020b8, so no other account can use it.
@@ -227,3 +232,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

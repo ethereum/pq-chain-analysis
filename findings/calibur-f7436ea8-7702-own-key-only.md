@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x00000000557a0daf2659cbb6a45f2beb6081e6ae#code
   proxy_of: null
-  copies: 2
-  family: '0x7ff26bf714cf6651cd5c0877f4953aea4694caa456526f10eb36cc6d4af99e66'
+  copies: 120
+  family: '0xe655fcf34c126db0d140dd37ce7c959d06342576fde47609ffd7a81ee28bd481'
   upgradeable: null
   admin: null
 value:
@@ -193,3 +193,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Calibur 0x00000000
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 36 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): keyCount is 0 and the entry point is EntryPoint v0.8, so only the root key acts; nonce 0 to 1 in the 90 days.
+- 2026-12-24: copies 2 -> 120, every account on the delegate at block 26,590,000 (#3670).

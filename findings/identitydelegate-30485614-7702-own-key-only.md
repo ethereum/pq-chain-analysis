@@ -16,8 +16,7 @@ contract:
   name: IdentityDelegate
   code: verified
   code_url: https://etherscan.io/address/0xe25baccf2d6cb800739bfaa6aae067afca9fa976#code
-  copies: 3
-  family: b5122d58b1ca714255737edda78c5439
+  copies: 1
 value:
   usd: 491
   whose: operator
@@ -178,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature (src/IdentityDelegate.sol:121-124) accepts only signer == address(this); no function sends ETH (act value-less call, line 99); node confirms delegation, engine owner, 0.27 ETH"
   claims: "82b083f66d097f259e12d39cbce2189e538ac1eeeaf1a3f1e560c7d2a727896f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "9ca2b8a8d5674eb421fc69864f54cfaad1eb3f4729275463f785d57015ad2708"
 related: []
 ---
 
@@ -199,7 +204,7 @@ The address is an EOA (nonce 1,223) whose code is the EIP-7702 indicator to Iden
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: the only signature check is the account's own isValidSignature, which compares the recovered address with address(this) (line 123); no second key or code-size branch.
 - Ruled out: direct-path: setAllowed needs a call from the account itself (line 61), which real code cannot send (EIP-3607); act is the engine's only and sends no ETH (lines 85, 99).
 - Ruled out: breaks-by-itself: no fixed gas amount; tryRecover uses plain ecrecover with all gas, and the dossier lists no replays; the three latest transactions to it did not revert.
@@ -210,3 +215,4 @@ The address is an EOA (nonce 1,223) whose code is the EIP-7702 indicator to Iden
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 1, every account on the delegate at block 26,438,999 (#3670).
