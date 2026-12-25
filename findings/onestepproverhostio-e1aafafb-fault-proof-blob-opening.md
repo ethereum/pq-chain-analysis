@@ -362,6 +362,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Own reads match: 252,018.25 ETH and $589,000 in gateway 85001cc4, $529 for chain 6292, only those two inboxes post blobs; my fork run of the dispute ends in a full release of 4663's bridge."
   claims: "d073eb17d4f6d416097130e3c37381b9b8c2c8cbf7e62d828e7b2d5cfad38239"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM by the lead's ruling: both inboxes refuse blobs only on an immutable switch; my fork run of the dispute releases chain 4663's bridge; the calldata chains are no longer called safe; checks re-read"
+  claims: "df5f71642064334840060b42e6f7f42e184369cf50fcb279a5a0ebf5e902dfbd"
 related:
 - bridge-df875533-fault-proof-blob-opening
 - l1erc20gateway-85001cc4-fault-proof-blob-opening
