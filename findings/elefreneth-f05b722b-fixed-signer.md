@@ -3,7 +3,7 @@ id: elefreneth-f05b722b-fixed-signer
 format: 2
 title: Staked Elefren NFTs lock if the fixed unstake signer takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Holders submit the project's unstake signature and lose; the key is fixed and only its account can vouch.
 category: migration-notice
 pattern: PQ-17
@@ -162,6 +162,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unstake requires ECDSA.recover == signatureAddress (ElefrenETH.sol:213), set only at line 32; controller is zero; token 1553 is staked and untransferable; holders cannot make the signer vouch"
   claims: "2cf92f0d57cf494150a7b038a3f1ccbfcc5e48560f314df990beb88cecbe2c87"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "4a8544e30ad9499a07bbb455f22fc8d00437f9c138b675685b8577c47b562c65"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and header facts re-ran ok, no other card covers this issue; the owner can withdraw only the ETH, while holders' staked NFTs stay locked: CRITICAL by R3/R4."
+  claims: "4a8544e30ad9499a07bbb455f22fc8d00437f9c138b675685b8577c47b562c65"
 related: []
 ---
 
@@ -195,3 +207,4 @@ unstake (ElefrenETH.sol lines 194-208) runs the _validSignature modifier (lines 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3439: kept with unfixed: third-party: holders submit the fixed project signer's signature and cannot make that account vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

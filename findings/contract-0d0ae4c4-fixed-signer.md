@@ -3,7 +3,7 @@ id: contract-0d0ae4c4-fixed-signer
 format: 2
 title: Holder reward claims wait on the operator's fixed signer key vouching
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Holders' rewards leave only on the fixed signer's signature; holders cannot make that account
   vouch.
 category: migration-notice
@@ -231,6 +231,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Decompiled; slot 9 is written only in the closed initializer. With a test signer stored a claim passes, with the real one it is refused; no other guard is shut. Holders send and lose. 0.0003 ETH owed to holders."
   claims: "53d2ceea6706257e576088bd22a8caf4fceea73440d532fdd521cd11afe68ff2"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "8bf585e70a8fdc04f93b4674f59a6a343dcee52b4d939ef2d939271347f18cbc"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and header facts re-ran ok, no other card covers this issue; initialize is locked and the clone has no upgrade path: CRITICAL by R3/R4."
+  claims: "8bf585e70a8fdc04f93b4674f59a6a343dcee52b4d939ef2d939271347f18cbc"
 related: []
 ---
 
@@ -266,3 +278,4 @@ The address is a minimal clone of unverified code at 0xe79f98f0. Selector 0xcecd
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: confirmed by an outside reader (#5158), who decompiled the code, read each guard of the claim and ran it with a test key; whose set to users.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
