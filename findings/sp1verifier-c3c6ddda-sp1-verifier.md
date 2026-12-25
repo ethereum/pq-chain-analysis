@@ -433,7 +433,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Celo added as the fifth pool: with any proof accepted a false state settles at once and withdrawals pay the CELO, WETH and WBTC; with the real verifier the proof is refused."
+  claims: "bade9df6b39f19e9b339176aa05ed046fa3b544feb8e5e92af0d2cec47d0f7a5"
 related: []
 ---
 
