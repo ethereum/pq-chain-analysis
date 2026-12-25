@@ -155,3 +155,8 @@ Unverified code of a Tplus deposit vault. One shared helper recovers with ecreco
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read for #5237 (skylenet): left a candidate; who can upgrade the vault is not shown.
+
+### Questions
+
+- Who can upgrade the vault? upgradeToAndCall at the block reverts with 0xc8ab00cf from the credential manager, the settlement admin, an administrator and an outside account alike, so it may need signatures (the security-council threshold reads 3). The rating rests on that path.

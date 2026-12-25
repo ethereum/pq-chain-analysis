@@ -114,3 +114,8 @@ Unverified code. 0x14efeae0 (id, token, amount, signature) hashes the id, the to
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read for #5237 (skylenet): left a candidate; no token is shown to let this contract mint.
+
+### Questions
+
+- Which token lets this contract mint? The claim calls mintForBrdg on the token the caller names, so the path is open only for a token that grants this address that right. An index of the chain's logs shows this address only in its deployment block, 24,505,320, with no claim since. Until such a token is named and checked, whether the signed mint is live, dormant or closed is not established.
