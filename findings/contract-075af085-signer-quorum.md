@@ -3,8 +3,8 @@ id: contract-075af085-signer-quorum
 format: 2
 title: "ETH vault pays anyone its validators' forgeable ECDSA signatures name"
 status: confirmed
-severity: MEDIUM
-justification: "Forged validator keys empty the vault; its fixed signer set can sign the whole balance to a new vault."
+severity: CRITICAL
+justification: "Forged validator keys empty the vault; nobody can change the signers or the code, and their payout isn't a fix."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -454,6 +454,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,700,000; six fixed validators can pay out the whole balance, no upgrade or setter exists, and the related card is a different issue."
   claims: "adf9e3964937ef64090fe809db3bb34c9aa1f338930b47e4209531e9b0180ba0"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawBySigns needs over half of a fixed vote weight by ecrecover; no writer of the weights, no proxy; test payout moves the LINK and the 212 ETH"
+  claims: "2a521568b81a9dd516cec7aa71d54aba6f70c668661bd2a2d5e7fcf770a5ac2b"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: six fixed validators' ecrecover signatures pay the whole balance; owner only transfers ownership, no setter or upgrade; CRITICAL under R1/R2."
+  claims: "2a521568b81a9dd516cec7aa71d54aba6f70c668661bd2a2d5e7fcf770a5ac2b"
 related:
 - contract-075af085-fixed-signer
 ---
@@ -472,7 +484,7 @@ This vault holds 212 ETH. It pays the caller when validators with more than half
 
 ### Mechanism
 
-Unverified code. withdrawBySigns (0x3dc17a52) takes a 20-byte transaction id, token (address(0) for ETH), recipient, amount and signer, r, s, v arrays; it rejects a repeated signer, recovers each signer with ecrecover over keccak256(transaction id, token, recipient, amount), sums voteWeight of the recovered addresses and pays only when the sum exceeds totalVoteWeight / 2 (445,000,000: ten validators at 40,000,000 and one at 45,000,000; six suffice). The caller must be the recipient, the transaction id unused, the amount positive and the token not this contract. The owner can only transfer ownership; no function writes voteWeight (slot 2) or totalVoteWeight (slot 3), and there is no proxy or upgrade. The release path is live: no pause or end guard. Rated MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): the code and the eleven-validator set are fixed, but six validators can sign a payout of the whole balance to any address (the caller must be the recipient), so the funds can move to a new vault; the eleven are one fixed signer set, not shown to be independent operators. A test key's signature, its weight set by stateDiff, pays the whole recorded LINK balance through a Multicall3 aggregate3 call (462.198 LINK leaves, 0.00161 LINK stays) and the whole 212.38 ETH balance in a direct call. A withdrawal succeeded at block 17,949,652 (August 2023); the ruling presumes the keys live.
+Unverified code. withdrawBySigns (0x3dc17a52) takes a 20-byte transaction id, token (address(0) for ETH), recipient, amount and signer, r, s, v arrays; it rejects a repeated signer, recovers each signer with ecrecover over keccak256(transaction id, token, recipient, amount), sums voteWeight of the recovered addresses and pays only when the sum exceeds totalVoteWeight / 2 (445,000,000: ten validators at 40,000,000 and one at 45,000,000; six suffice). The caller must be the recipient, the transaction id unused, the amount positive and the token not this contract. The owner can only transfer ownership; no function writes voteWeight (slot 2) or totalVoteWeight (slot 3), and there is no proxy or upgrade. The release path is live: no pause or end guard. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. Six validators could sign the whole balance to a new vault (the caller must be the recipient), but the forgeable signers paying out the pool isn't a fix. A test key's signature, its weight set by stateDiff, pays the whole recorded LINK balance through a Multicall3 aggregate3 call (462.198 LINK leaves, 0.00161 LINK stays) and the whole 212.38 ETH balance in a direct call. A withdrawal succeeded at block 17,949,652 (August 2023); the ruling presumes the keys live.
 
 ### Checks
 
@@ -489,3 +501,4 @@ Unverified code. withdrawBySigns (0x3dc17a52) takes a 20-byte transaction id, to
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4); checks added for the release path, threshold and setters.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): six validators can sign the whole balance to any address; moved to findings/ at block 26,700,000.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.
