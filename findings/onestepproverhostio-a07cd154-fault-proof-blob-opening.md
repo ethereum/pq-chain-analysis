@@ -3,8 +3,8 @@ id: onestepproverhostio-a07cd154-fault-proof-blob-opening
 format: 2
 title: Arbitrum One and Nova disputes can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: A sequencer setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
+severity: MEDIUM
+justification: "Calldata is no fix: a stolen batch poster's key can still post a blob. Only the owner's upgrade ends the path."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
+action: "Upgrade each inbox to refuse blob batches, or the prover to read no blob, and let disputes over earlier blobs close first."
 evidence_level: source
 primitive: kzg
 checks:
@@ -163,8 +163,8 @@ checks:
   file: src/bridge/SequencerInbox.sol
   lines: [330, 342]
   has: "addSequencerL2BatchFromCalldataImpl("
-  says: "the SequencerInbox code both rollups run still takes a batch poster's batch as calldata: blobs can stop with no contract change"
-  for: [action, justification]
+  says: "that implementation also takes a batch as calldata, which does not stop a blob batch"
+  for: [notes]
 - id: team
   source: '0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf'
   file: src/osp/OneStepProverHostIo.sol
@@ -180,6 +180,27 @@ checks:
   has: "// Copyright 2021-2022, Offchain Labs, Inc."
   says: the verified source carries Offchain Labs' copyright, the team behind Arbitrum
   for: [project]
+- id: blob-gate
+  source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
+  file: src/bridge/SequencerInbox.sol
+  line: 355
+  has: "if (!isBatchPoster[msg.sender]) revert NotBatchPoster();"
+  says: "the same inbox code takes a batch as blobs from any batch poster"
+  for: [what, justification, action, notes]
+- id: blob-switch
+  source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
+  file: src/bridge/SequencerInbox.sol
+  line: 130
+  has: "bool internal immutable hostChainIsArbitrum"
+  says: "the only switch that refuses blobs is fixed in the code: no setter changes it"
+  for: [justification, action, notes]
+- id: remove-poster
+  source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
+  file: src/bridge/SequencerInbox.sol
+  line: 788
+  has: "function setIsBatchPoster("
+  says: "a batch poster can be removed, which stops its calldata batches too"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -227,7 +248,7 @@ related: []
 
 ## What happens
 
-Arbitrum One and Nova's interactive fraud proofs read 32-byte words of L1 blob data through this contract. A word is accepted once the point-evaluation precompile accepts its KZG proof; whoever holds the setup's secret can forge that word for an already-posted commitment, and the dispute follows it.
+Arbitrum One and Nova's fraud proofs read L1 blob data here. A word is accepted once the KZG precompile accepts its proof, so whoever holds the setup's secret can forge it for a posted blob, and the dispute follows it. Calldata batches don't end this: a stolen batch poster's key can add a blob.
 
 ## Evidence
 
@@ -239,16 +260,16 @@ Arbitrum One and Nova's interactive fraud proofs read 32-byte words of L1 blob d
 
 ### Mechanism
 
-`executeReadPreImage` is one step of the one-step proof: for an instruction asking for an Ethereum versioned-hash preimage (`argumentData == 2`), the prover supplies a KZG proof whose first 32 bytes equal the leaf's claimed hash, and precompile 0x0a must accept it. The contract derives the evaluation point z from the requested offset (a root of unity at the bit-reversed index, lines 195-218) and requires the proof's z to equal it (line 219); the value the proof claims at that z (the next 32 bytes) becomes the answer and is written into the machine's memory. The versioned hash (the leaf) comes from the real L1 blob transaction's `blobhash`, fixed before the dispute, and z is fixed by the offset; the ceremony's secret lets a prover open that same commitment at that same z to any value it wants.
+`executeReadPreImage` is one step of the one-step proof: for an instruction asking for an Ethereum versioned-hash preimage (`argumentData == 2`), the prover supplies a KZG proof whose first 32 bytes equal the leaf's claimed hash, and precompile 0x0a must accept it. The point z is fixed by the requested offset (lines 195-219); the value the proof claims at z becomes the answer and is written into the machine's memory. The leaf comes from the real blob transaction, fixed before the dispute; the ceremony's secret lets a prover open that commitment at that z to any value. Guards: a forger who needs a new blob needs a batch poster's key (SequencerInbox line 355); on Nova, also a validator's. No setting refuses only blobs: the owner's setters (lines 779-850) cover time limits, posters, keysets, sequencers and the poster manager, and the delay buffer; the switch for blobs, hostChainIsArbitrum (line 130), is immutable; setIsBatchPoster(poster, false) stops calldata too.
 
 ### Checks
 
 - `proverHostIo()` names this contract, chained from each rollup: One's `rollup -> challengeManager -> oneStepProofEntry -> proverHostIo`; Nova's chain reaches the same `oneStepProofEntry` and the same `proverHostIo`. Both chains share one deployment.
-- One's `validatorWhitelistDisabled()` is true (permissionless); Nova's is false (permissioned).
+- One lets anyone validate; Nova only whitelisted validators.
 - One's and Nova's sequencer inboxes each took a type-3 batch from an authorized poster before the block (3 and 1 blobs).
 - Value: read directly at the block, not from a committed study file (this study covers OP Stack, not Arbitrum). One's `Bridge` (confirmed by `rollup()`) held $1,402,047,097; One's `L1ERC20Gateway` (confirmed by `counterpartGateway()`/`inbox()`) held $626,988,114; Nova's `Bridge` held $7,348,710; Nova's `L1ERC20Gateway` held $287,792. Sum $2,036,671,712; each chain's WETH and custom gateways add more, not read here.
-- Rating: a dispute can only be won on a forged word while the sequencer still posts blobs for that period; the sequencer is one known, already-identified operator (Offchain Labs for both chains), and Nitro's batch poster already supports plain calldata with no contract change. LOW, matching the OP Stack cards on the same mechanism.
-- Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
+- Dispute window: a blob the chain itself posted stays open to a forged opening, with no poster's key needed, until its window closes.
 - Team: Offchain Labs lists this address as Arbitrum One's proverHostIo (OffchainLabs/nitro-contracts, scripts/files/arb1DeployedContracts.json line 13 at b60e33f4), and line 1 of the source is copyright Offchain Labs.
 
 ### History
@@ -256,3 +277,4 @@ Arbitrum One and Nova's interactive fraud proofs read 32-byte words of L1 blob d
 - 2026-12-09: reported (KZG openings of blob preimages in Arbitrum's interactive fraud proofs).
 - 2026-12-09: second reading (#338) found the notes wrong on z: the contract fixes z from the offset (lines 195-219); corrected, the forgery at that fixed z stands; LOW unchanged.
 - 2026-12-09: team name checked for #582.
+- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.

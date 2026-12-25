@@ -3,8 +3,8 @@ id: preimageoracle-086028bf-fault-proof-blob-opening
 format: 2
 title: Chain 2436000's fault proofs accept KZG-checked blob values if blobs are used
 status: confirmed
-severity: LOW
-justification: Its batcher posts no blobs, so no blob is read today; a batcher setting keeps it so, with no contract change.
+severity: MEDIUM
+justification: "The batcher posts no blob, but its stolen key can, and the chain reads it; only a new fault-proof program ends that."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the batcher posting calldata, not type-3 blob transactions, while the KZG setup is pre-quantum.
+action: "Ship a node and fault-proof program that read no blob, and set the new prestate on the games, before KZG can be broken."
 evidence_level: source
 checks:
 - id: loader
@@ -115,6 +115,28 @@ checks:
   is: 0
   says: "the chain's newest game, created block 26,359,598, is still unresolved at the block (30-minute clocks, over a month later)"
   for: [notes]
+- id: blob-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L122-L146"
+  says: "the rollup node reads every blob its batcher's account sends to the batch inbox, whatever the chain usually posts"
+  for: [what, justification, action, notes]
+- id: batcher-gate
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L93-L119"
+  says: "a batch counts when the batcher's account signed it, and transaction types newer than blobs are ignored"
+  for: [justification, notes]
+- id: ecotone-only
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L70-L78"
+  says: "blobs are read from the Ecotone upgrade on; the node has no option to refuse them"
+  for: [justification, action, notes]
+- id: switch-test
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
+  says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
+  for: [notes]
+- id: ecotone
+  call: "0x01f58d674d93e44c12ff2d6edfe1ab499b428501"
+  fn: "scalar()(uint256)"
+  is: 452312848583266388373324160190187140051835877600158453279134631875638723928
+  says: "the chain's fee settings use the Ecotone format (first byte 1)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -132,9 +154,7 @@ related: [preimageoracle-086028bf-fault-proof-precompile]
 
 ## What happens
 
-The fault proofs of OP Stack chain 2436000 would read L1 blob data from this contract, which stores a value once the
-KZG point-evaluation check accepts it. Its batcher posted only calldata and has gone idle; with blobs, a holder of
-the setup's secret could store a false value.
+The fault proofs of OP Stack chain 2436000 read L1 blob data from this contract, which stores a value once the KZG precompile accepts its opening. Its idle batcher posted only calldata, but its stolen key can add a blob, and the setup's secret can then store a false value for it.
 
 ## Evidence
 
@@ -149,12 +169,11 @@ the setup's secret could store a false value.
 The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5
 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the
 opening (commitment, z, y, proof). The VM's step reads the stored value through `readPreimage`, and the game's last
-step settles on it. With the ceremony's secret an opening for any y verifies. Batches sent as calldata are read by
-keccak preimages instead, so this path matters only while a chain's batcher posts blobs.
+step settles on it. With the ceremony's secret an opening for any y verifies.
 
 Chain 2436000: factory 0xee36...3caa (3 games, all at blocks 26,355,993 to 26,359,598), AnchorStateRegistry
 0x953e...942c, portal 0xe397...bb9c, SystemConfig 0x01f5...8501, batcher 0x5386...a2d0: 29 batches, all type 2, at blocks
-26,356,012 to 26,358,046, and none after (XATU). The VM is not verified; its `oracle()` names this contract.
+26,356,012 to 26,358,046, and none after (XATU). The VM is not verified; its `oracle()` names this contract. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox.
 
 ### Checks
 
@@ -164,10 +183,11 @@ in #417's walk; this oracle serves one chain.
 - The chain is idle rather than retired: the SystemConfig still names the same batcher, which has sent nothing since
 block 26,358,046 (about a month before the block), and all 3 of its games (including the newest) sit unresolved
 despite a 30-minute per-side clock; no blob was ever posted in the activity the card found.
-- Rating: no blob is read today, and the chain's single known batcher keeps it so by a setting. LOW, as on the other
-blob-opening cards.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
+- Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
 
 ### History
 
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
-- 2026-12-09: second reading: re-read the chain's games, its batcher's activity and `status()` of its newest game; the chain is idle (no batch or resolved game since early November 2026), not retired, and never posted a blob; rated LOW at step 1.
+- 2026-12-09: second reading: re-read the chain's games, its batcher's activity and `status()` of its newest game; the chain is idle (no batch or resolved game since early November 2026), not retired, and never posted a blob; rated LOW, because no blob is posted.
+- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.

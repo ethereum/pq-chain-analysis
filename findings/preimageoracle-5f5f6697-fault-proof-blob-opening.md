@@ -3,8 +3,8 @@ id: preimageoracle-5f5f6697-fault-proof-blob-opening
 format: 2
 title: Chain 1679's permissioned fault proofs can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
+severity: MEDIUM
+justification: "Calldata is no fix: a stolen batcher key can still post a blob. Only a new fault-proof program ends the path."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: Have the batcher post data as calldata, not type-3 blob transactions, before the KZG setup can be broken.
+action: "Ship a node and fault-proof program that read no blob, and set the new prestate on the games, before KZG can be broken."
 evidence_level: source
 checks:
 - id: loader
@@ -103,10 +103,22 @@ checks:
   ok: true
   says: "a batch to Chain 1679's inbox shortly before the block, sent by that batcher as a type-3 transaction (linked page)"
   for: [evidence-3, notes]
-- id: calldata-path
-  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
-  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
-  for: [action, justification]
+- id: blob-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L122-L146"
+  says: "the rollup node reads every blob its batcher's account sends to the batch inbox, whatever the chain usually posts"
+  for: [what, justification, action, notes]
+- id: batcher-gate
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L93-L119"
+  says: "a batch counts when the batcher's account signed it, and transaction types newer than blobs are ignored"
+  for: [justification, notes]
+- id: ecotone-only
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L70-L78"
+  says: "blobs are read from the Ecotone upgrade on; the node has no option to refuse them"
+  for: [justification, action, notes]
+- id: switch-test
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
+  says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -124,9 +136,7 @@ related: [preimageoracle-5f5f6697-fault-proof-precompile]
 
 ## What happens
 
-The fault proofs of OP Stack chain 1679 read L1 blob data from this contract, which stores a value once the KZG
-point-evaluation check accepts it. Whoever holds the setup's secret can store a false value for a batch posted as a
-blob, and the dispute follows it.
+The fault proofs of OP Stack chain 1679 read L1 blob data from this contract, which stores a value once the KZG precompile accepts its opening. Whoever holds the setup's secret can store a false value for a posted blob. Calldata doesn't end this: a stolen batcher key can still add a blob.
 
 ## Evidence
 
@@ -141,22 +151,21 @@ blob, and the dispute follows it.
 The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5
 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the
 opening (commitment, z, y, proof); nothing else checks y. The VM's step reads the stored value through `readPreimage`,
-and the game's last step settles on it. With the ceremony's secret an opening for any y verifies. Batches sent as
-calldata are read by keccak preimages instead, so this path matters only while a chain's batcher posts blobs.
+and the game's last step settles on it. With the ceremony's secret an opening for any y verifies.
 
 Chain 1679: factory 0x6c00...c86c, permissioned game type 1 (also a type 0 implementation on the same VM), portal
 0xb28b...c0cc, SystemConfig 0xd131...f49e, batcher 0x5df9...f8c2 to inbox 0xff00...2069 (13,826 type-3 batches in the 90
-days to the block, XATU). The VM 0x5f16...11cb is not verified; its `oracle()` names this contract.
+days to the block, XATU). The VM 0x5f16...11cb is not verified; its `oracle()` names this contract. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox.
 
 ### Checks
 
 - Block 26,588,000: each of the 56 DisputeGameFactories that created games in the 90 days to block 26,438,999 (the
 study's consumers list), each `gameImpls(t)`, its `vm()` and the VM's `oracle()`. This oracle serves chain 1679 only.
 - Batch transaction types from XATU's transaction table; the linked batch is one of them.
-- Rating: the batcher is one known operator and can post calldata instead with no contract change. LOW, as on the
-BOB and OP Mainnet cards on the same mechanism.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - The chain's team is not named on chain or in verified source, so `contract.project` stays empty; its portal and
 L1StandardBridge hold 0 ETH at the block.
+- Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
 
 ### History
 
@@ -164,3 +173,4 @@ L1StandardBridge hold 0 ETH at the block.
 - 2026-12-09: second reading: re-read the mechanism, the game/VM/oracle chain, chain 1679's recent batches (type 3)
 and dispute-game activity, and its portal/bridge balance; rated LOW at step 2, matching the BOB and OP Mainnet cards.
 - 2026-12-09: added the op-node source check backing the action (`build.py` found none).
+- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.

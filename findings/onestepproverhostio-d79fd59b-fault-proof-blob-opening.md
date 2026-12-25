@@ -3,8 +3,8 @@ id: onestepproverhostio-d79fd59b-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: The sequencer has posted only calldata (no blob in 120,000 blocks checked); its setting already keeps it so.
+severity: MEDIUM
+justification: "A stolen batch poster's key can post a blob though the chain uses calldata; only the owner's upgrade ends that."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the sequencer posting calldata, not blobs, while the KZG setup is pre-quantum.
+action: "Upgrade the sequencer inbox to refuse blob batches, or the prover to read no blob, before the KZG setup can be broken."
 evidence_level: source
 primitive: kzg
 checks:
@@ -113,8 +113,48 @@ checks:
 - id: calldata-path
   selector: "0x346aa678208f56e4c126462a0b722653b1ae44a4"
   fn: addSequencerL2BatchFromOrigin(uint256,bytes,uint256,address,uint256,uint256)
-  says: "that implementation takes a batch poster's batch as calldata: blobs can stop with no contract change"
-  for: [action, justification]
+  says: "that implementation also takes a batch as calldata, which does not stop a blob batch"
+  for: [notes]
+- id: blob-gate
+  source: "0x346aa678208f56e4c126462a0b722653b1ae44a4"
+  file: src/bridge/SequencerInbox.sol
+  line: 609
+  has: "if (!isBatchPoster[msg.sender]) revert NotBatchPoster();"
+  says: "the same inbox code takes a batch as blobs from any batch poster"
+  for: [what, justification, action, notes]
+- id: blob-switch
+  source: "0x346aa678208f56e4c126462a0b722653b1ae44a4"
+  file: src/bridge/SequencerInbox.sol
+  line: 132
+  has: "bool internal immutable hostChainIsArbitrum"
+  says: "the only switch that refuses blobs is fixed in the code: no setter changes it"
+  for: [justification, action, notes]
+- id: remove-poster
+  source: "0x346aa678208f56e4c126462a0b722653b1ae44a4"
+  file: src/bridge/SequencerInbox.sol
+  line: 1093
+  has: "function setIsBatchPoster("
+  says: "a batch poster can be removed, which stops its calldata batches too"
+  for: [notes]
+- id: batch-poster
+  call: "0x8045b2aa6b823cba8f99ef3d3404f711619d3473"
+  fn: "isBatchPoster(address)(bool)"
+  args: ["0xba7f4cd9f6ad55d1e2452cdeb356cf778e242dd1"]
+  is: true
+  says: "the sender of the cited batch is an authorized batch poster"
+  for: [what, notes]
+- id: poster-key
+  code: "0xba7f4cd9f6ad55d1e2452cdeb356cf778e242dd1"
+  is: empty
+  says: "that poster is an account key, not a contract"
+  for: [notes]
+- id: espresso-gate
+  source: "0x346aa678208f56e4c126462a0b722653b1ae44a4"
+  file: src/bridge/SequencerInbox.sol
+  line: 709
+  has: "bool result = espressoTEEVerifier.verify(signature, reportDataHash, teeType);"
+  says: "a blob batch also needs a signature the Espresso verifier accepts"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -132,7 +172,7 @@ related: []
 
 ## What happens
 
-This prover settles single steps of Arbitrum-stack chains' fraud proofs. A 32-byte word of an L1 blob is accepted once the point-evaluation precompile accepts its KZG proof; whoever holds the setup's secret can open a posted commitment to any value, and the dispute follows it.
+This prover settles steps of Arbitrum-stack fraud proofs. It accepts a 32-byte blob word once the KZG precompile accepts its proof, so the setup's secret opens a posted blob to any value. The chain posts no blob, but a stolen batch poster's key and a forged Espresso signature can add one.
 
 ## Evidence
 
@@ -144,7 +184,7 @@ This prover settles single steps of Arbitrum-stack chains' fraud proofs. A 32-by
 
 ### Mechanism
 
-executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x8045b2aa, rollup 0x28293c78, challenge manager 0xb9b007ae, entry 0x5f8fe936. Its chain's last 24 batches from block 25,000,000 took no blob.
+executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x8045b2aa, rollup 0x28293c78, challenge manager 0xb9b007ae, entry 0x5f8fe936. Its chain's last 24 batches from block 25,000,000 took no blob. Guards: a forger who needs a new blob needs a batch poster's key (SequencerInbox line 609); the validators are whitelisted, so one of their keys too. No setting refuses only blobs: the owner's setters (lines 1085-1147) cover time limits, posters, keysets, sequencers and the poster manager, and the Espresso verifier; the switch for blobs, hostChainIsArbitrum (line 132), is immutable; setIsBatchPoster(poster, false) stops calldata too. On this inbox a blob batch also needs a signature its Espresso verifier accepts (line 709); the owner can replace that verifier, and calldata batches need it too (line 368).
 
 ### Checks
 
@@ -154,15 +194,12 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0xd79fd59b73c814d9607ab93c4a1adcea06f91692: verified, name OneStepProverHostIo
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Second reading: this address holds 0 ETH (value.usd/basis left as filed; the bridge figure below is notes only). Re-read entry-hostio through inbox-impl and calldata-path; re-ran the three source lines against the fetched verified source (same family hash as onestepproverhostio-0003a96b). validatorWhitelistDisabled() on the rollup reads false. The rollup's bridge() 0x19df42e0...013e holds 17.762950478128324324 ETH at the block (Multicall3 getEthBalance, a checked read; its own code is a 4,296-byte proxy, not read further; no USD conversion is checked here). Scanned the inbox's batch log back 120,000 blocks (60 windows of 1,999, the node's cap): 20 batches, type-2, selector 0x8f111f3c; source lines 368-436 show a non-zero `espressoTEEVerifier`, so the real data is an Espresso CAS certificate (`SeparateBatchEvent`, not tx input); either way no blob, no type-3 transaction ever.
-- Not read: who runs this chain; other priced tokens at the bridge.
+- Second reading: validatorWhitelistDisabled() on the rollup reads false. The rollup's bridge() 0x19df42e0...013e holds 17.762950478128324324 ETH at the block (a checked read; not in value.usd). The inbox's batch log back 120,000 blocks: 20 batches, type 2, selector 0x8f111f3c; an Espresso certificate, no blob.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-- 2026-12-09: second reading: confirmed the source and chain-of-calls checks; added a validatorWhitelistDisabled
-and a checked bridge-balance read (Multicall3: 17.762950478128324324 ETH), kept only in notes (value.usd/basis
-left as filed, 0/held, since no check backs a USD price); found the chain posts an Espresso CAS certificate, not
-plain calldata or a blob, so corrected the justification and action to "no blob exists today to forge". Rated LOW
-at the fix step (one known operator, the sequencer, already supports a non-blob path with no contract change).
+- 2026-12-09: second reading: confirmed the source and chain-of-calls checks and the batch log; rated LOW, because the chain posts no blob.
+- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.

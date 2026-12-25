@@ -3,8 +3,8 @@ id: onestepproverhostio-6d25e739-fault-proof-blob-opening
 format: 2
 title: EigenDA-Arbitrum chain disputes rest on KZG openings a forger could fake
 status: confirmed
-severity: LOW
-justification: A sequencer setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
+severity: MEDIUM
+justification: "Calldata is no fix: a stolen batch poster's key can still post a blob. Only the owner's upgrade ends the path."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have each sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
+action: "Upgrade the inbox and the prover so that no blob or EigenDA opening settles a step, and let disputes over earlier blobs close."
 evidence_level: source
 primitive: kzg
 checks:
@@ -121,8 +121,29 @@ checks:
 - id: calldata-path
   selector: "0xf3dacb6e4d53b21dbeea21dc76378bf84cd92e18"
   fn: addSequencerL2BatchFromOrigin(uint256,bytes,uint256,address,uint256,uint256)
-  says: "that implementation takes a batch poster's batch as calldata: blobs can stop with no contract change"
-  for: [action, justification]
+  says: "that implementation also takes a batch as calldata, which does not stop a blob batch"
+  for: [notes]
+- id: blob-gate
+  source: "0xf3dacb6e4d53b21dbeea21dc76378bf84cd92e18"
+  file: src/bridge/SequencerInbox.sol
+  line: 427
+  has: "if (!isBatchPoster[msg.sender]) revert NotBatchPoster();"
+  says: "the same inbox code takes a batch as blobs from any batch poster"
+  for: [what, justification, action, notes]
+- id: blob-switch
+  source: "0xf3dacb6e4d53b21dbeea21dc76378bf84cd92e18"
+  file: src/bridge/SequencerInbox.sol
+  line: 128
+  has: "bool internal immutable hostChainIsArbitrum"
+  says: "the only switch that refuses blobs is fixed in the code: no setter changes it"
+  for: [justification, action, notes]
+- id: remove-poster
+  source: "0xf3dacb6e4d53b21dbeea21dc76378bf84cd92e18"
+  file: src/bridge/SequencerInbox.sol
+  line: 869
+  has: "function setIsBatchPoster("
+  says: "a batch poster can be removed, which stops its calldata batches too"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -140,7 +161,7 @@ related: []
 
 ## What happens
 
-This prover settles single steps of an EigenDA-based Arbitrum-stack chain's fraud proofs. A blob word, or an EigenDA word, is accepted once a KZG opening verifies; whoever holds the setup's secret can open a posted commitment to any value, and the dispute follows it.
+This prover settles steps of an EigenDA-based Arbitrum-stack chain's fraud proofs. A blob or EigenDA word is accepted once a KZG opening verifies, so the setup's secret opens it to any value. Switching to calldata doesn't end this: a stolen batch poster's key can still add a blob.
 
 ## Evidence
 
@@ -152,7 +173,7 @@ This prover settles single steps of an EigenDA-based Arbitrum-stack chain's frau
 
 ### Mechanism
 
-executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 324), and the value claimed at z (line 326) is written into machine memory once precompile 0x0a accepts the proof (line 288). For argumentData 3 the contract opens an EigenDA blob commitment with its own BN254 KZG pairing check (VerifyKzgProofWithG1Equivalence, lines 76-112, called at line 382) and uses the claimed value (line 415). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x12ad349e, rollup 0x451bd781, challenge manager 0xabf29882, entry 0xa8aa9784.
+executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 324), and the value claimed at z (line 326) is written into machine memory once precompile 0x0a accepts the proof (line 288). For argumentData 3 the contract opens an EigenDA blob commitment with its own BN254 KZG pairing check (VerifyKzgProofWithG1Equivalence, lines 76-112, called at line 382) and uses the claimed value (line 415). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x12ad349e, rollup 0x451bd781, challenge manager 0xabf29882, entry 0xa8aa9784. Guards: a forger who needs a new blob needs a batch poster's key (SequencerInbox line 427); anyone may validate. No setting refuses only blobs: the owner's setters (lines 860-922) cover time limits, posters, keysets, sequencers and the poster manager, and the EigenDA certificate verifier; the switch for blobs, hostChainIsArbitrum (line 128), is immutable; setIsBatchPoster(poster, false) stops calldata too.
 
 ### Checks
 
@@ -163,20 +184,12 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - Sourcify/Blockscout for 0x6d25e739016f42b70885e63629c7356c2e29a2d7: verified, name OneStepProverHostIo
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Second reading: re-read entry-hostio through inbox-impl and calldata-path; re-ran all five source lines against
-the fetched verified source (this address's own family: 845 lines, the EigenDA branch, distinct from the other five
-entries in this batch). The cited batch tx is type-3 with 1 blob versioned hash (eth_getTransactionByHash), from
-0x54dd1659..., which isBatchPoster() confirms authorized; validatorWhitelistDisabled() on the rollup reads true
-(permissionless, matching onestepproverhostio-a07cd154's Arbitrum One). calldata-path (0x8f111f3c) is present in
-the inbox's own implementation.
+- Second reading: the cited batch is type 3 with 1 blob, from 0x54dd1659..., an authorized poster; validatorWhitelistDisabled() on the rollup reads true.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-- 2026-12-09: second reading: confirmed the source (both the Ethereum-blob and EigenDA branches) and chain-of-calls
-checks, the blob batch's type and sender, and added a validatorWhitelistDisabled check (true: permissionless).
-Blobs are live on this chain today, and the justification stands unchanged: a dispute over an already-posted blob
-stays open to a forged opening until its window closes, even after the sequencer switches to calldata. Rated LOW
-at the fix step (one known operator, the sequencer, already supports a calldata path with no contract change);
-permissionless disputes don't raise this past LOW, matching Arbitrum One's precedent.
+- 2026-12-09: second reading: confirmed the source and chain-of-calls checks and the blob batch; rated LOW, because the sequencer could switch to calldata.
+- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.

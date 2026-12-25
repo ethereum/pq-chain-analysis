@@ -3,8 +3,8 @@ id: preimageoracle-5431da1e-fault-proof-blob-opening
 format: 2
 title: OpenLedger's fault proofs accept blob values on a KZG opening if blobs are used
 status: confirmed
-severity: LOW
-justification: Its batcher posts calldata, so no blob is read today; a batcher setting keeps it so, with no contract change.
+severity: MEDIUM
+justification: "The batcher posts no blob, but its stolen key can, and the chain reads it; only a new fault-proof program ends that."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: Keep the batcher posting calldata, not type-3 blob transactions, while the KZG setup is pre-quantum.
+action: "Ship a node and fault-proof program that read no blob, and set the new prestate on the games, before KZG can be broken."
 evidence_level: source
 checks:
 - id: loader
@@ -116,6 +116,28 @@ checks:
   is: "0x000000000000000000000000be5beb749e7fd2be8792140ae0ed1bb623fca63f"
   says: "the same batcher is still named at the block"
   for: [notes]
+- id: blob-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L122-L146"
+  says: "the rollup node reads every blob its batcher's account sends to the batch inbox, whatever the chain usually posts"
+  for: [what, justification, action, notes]
+- id: batcher-gate
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L93-L119"
+  says: "a batch counts when the batcher's account signed it, and transaction types newer than blobs are ignored"
+  for: [justification, notes]
+- id: ecotone-only
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L70-L78"
+  says: "blobs are read from the Ecotone upgrade on; the node has no option to refuse them"
+  for: [justification, action, notes]
+- id: switch-test
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
+  says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
+  for: [notes]
+- id: ecotone-ol
+  call: "0x953a64f22d42009288ede75f774ee638abefaaf9"
+  fn: "scalar()(uint256)"
+  is: 452312848583266388373324160190187140051835877600158453279134670530344387928
+  says: "OpenLedger's fee settings use the Ecotone format (first byte 1)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -133,9 +155,7 @@ related: [preimageoracle-5431da1e-fault-proof-precompile]
 
 ## What happens
 
-OpenLedger's fault proofs would read L1 blob data from this contract, which stores a value once the KZG
-point-evaluation check accepts it. Its batcher posts calldata, so no blob is read today; if it switched to blobs, a
-holder of the setup's secret could store a false value.
+OpenLedger's fault proofs read L1 blob data from this contract, which stores a value once the KZG precompile accepts its opening. Its batcher posts no blob, but a stolen batcher key can add one, and whoever holds the setup's secret can then store a false value for it.
 
 ## Evidence
 
@@ -150,12 +170,11 @@ holder of the setup's secret could store a false value.
 The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5
 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the
 opening (commitment, z, y, proof); nothing else checks y. The VM's step reads the stored value through `readPreimage`,
-and the game's last step settles on it. With the ceremony's secret an opening for any y verifies. Batches sent as
-calldata are read by keccak preimages instead, so this path matters only while a chain's batcher posts blobs.
+and the game's last step settles on it. With the ceremony's secret an opening for any y verifies.
 
 OpenLedger (chain 1612): factory 0xb5ec...799c, permissioned game type 1 (also a type 0 implementation on the same VM),
 portal 0xb8e2...9746, SystemConfig 0x953a...aaf9, batcher 0xbe5b...a63f to inbox 0x009e...fe3e: 2,300 batches in the 90
-days to the block, all type 2 (XATU).
+days to the block, all type 2 (XATU). Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox. This chain's calldata is an alt-DA commitment; a blob holding ordinary frames is read all the same.
 
 ### Checks
 
@@ -164,8 +183,10 @@ study's consumers list), each `gameImpls(t)`, its `vm()` and the VM's `oracle()`
 - Batch transaction types from XATU's transaction table; the linked batch is one of them.
 - Every block of the 2,000 blocks to the block that has a transaction from this batcher is type 2 (calldata); none is
 type 3.
-- Rating: no blob is read today and one known operator's setting keeps it so. LOW.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
+- Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). A test written for this card passes a blob batch from the batcher through an alt-DA chain's data source unchanged. No chain's own node was run.
 
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract (lead from #417).
+- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
