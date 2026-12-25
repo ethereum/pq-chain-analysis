@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: rejectOffer and retractOffer return offers by unchecked send; push pays 0.01 ETH, coded offerer gets nothing; acceptOffer and retractOffer selectors present; one 0.01 ETH offer open, 0.11 ETH held."
   claims: "2f677189eed049d56c200f41799526a89c40c123ac345cc56572a0c6c19f7bf3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "71fa9e3629f89ef45d6530bdcabd165ad9df89920c3458967d7d245264e3cd4a"
 related: []
 ---
 

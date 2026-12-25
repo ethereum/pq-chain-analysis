@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by a 2,300-gas CALL whose result is popped, lowering the pot and advancing; checks pass at block 26,660,000."
   claims: "0bb0f2b0b8220f127c41204f45cf92d5b2bff4e5d93f0e2c66739b5ef026cd86"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "c6851bc214f4637eb67a83dc6948cca6b286928011890ced39b84059efa56d28"
 related: []
 ---
 

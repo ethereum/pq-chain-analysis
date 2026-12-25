@@ -101,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fallback pays the queue head by unchecked send, marks it paid and moves the unpaid ETH on as fees; checks pass at block 26,660,000."
   claims: "a087e4ac472e6a0bf9d49caa9674586a4a7b38527f768366d7ca0e94a7e617f3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "47dbdb8c0b2db96faeeefa791781ee213d012f0c318b258c1ecac25ae5907f20"
 related: []
 ---
 

@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pay is owner-only and reverts on a refused transfer (push-coded); the ABI has no bettor claim; owner-takes shows withdrawFees reaches the whole balance"
   claims: "3a9541076eb536a8adbe970ba0b35e655472c71ba26c03b66e62274c5aa8a9ee"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "e001ec0bc658d9b7d442220f3c7fc87059060c6b8c3393e3cdbe45a02c6a869d"
 related: []
 ---
 

@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show nobody has played yet a card holder's 0.02 ETH bet is accepted, and the oracle's callback pays a win of 0.04 ETH by transfer while a coded player gets nothing; the code hash matches the confirmed card's."
   claims: "e8ae6b87e2f30a62f3db3bf7d096fc7e2e6fcc78d1189bca1da2a32518680cc0"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "144b7f95a2507a0562e1ee50284bf4643a1aad7977a3a0a9305402b1d8d7db48"
 related: []
 ---
 

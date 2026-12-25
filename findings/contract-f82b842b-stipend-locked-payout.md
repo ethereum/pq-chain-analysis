@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the game empty yet accepting a 0.01 ETH bet once funded, and the settler's settleBet pays a win of 0.0198 ETH by send while a coded bettor gets nothing; the code hash matches the confirmed card's."
   claims: "e1ce476fe4695cf4ce45dcfff8a361a5c8b3625f17e63bc3587088900da7753c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "e461b4b7f68d4e884c1b98e50f10c638879a911dc48333f92e23424b14f66acb"
 related: []
 ---
 

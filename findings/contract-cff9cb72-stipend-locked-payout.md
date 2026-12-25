@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send in a later entrant's transaction and advances; checks pass at block 26,660,000."
   claims: "85efc965ab9b813baff690904c1ecd0aac56cd139d4b69b19d5f95ed8d6e33f8"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "b4d816cff99f3105d9abda19808ea29f0a5701e2cd950ae4e11aebe236779215"
 related: []
 ---
 

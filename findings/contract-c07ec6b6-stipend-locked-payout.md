@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime equals confirmed Rubixi 0xe8271920 (size and run checks, hashes match); push runs with a stand-in entry: plain head paid, coded head skipped; dormant"
   claims: "990e0a1f996a6d5b2d4596ce069d5e7aaf9d6de4fcf815e05c8fc5e8e88c7aea"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "a246ca75f98ca4a9b98382872e3e8e60f515a566e595a3c60e40c34ec7992f5b"
 related: []
 ---
 

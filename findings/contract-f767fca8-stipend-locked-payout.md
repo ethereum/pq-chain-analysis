@@ -101,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fallback pays a waiting entrant by unchecked send, marks it paid and sends the rest to the owner; checks pass at block 26,660,000."
   claims: "c89d47e57e246d4f037c6fecd0ed0d393c460a24786f0f330f06fc0468ff8c6b"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "70f1242879c79502c0674aeaf48b904b6a6c24dfe63ee005236763ee16bbac8c"
 related: []
 ---
 

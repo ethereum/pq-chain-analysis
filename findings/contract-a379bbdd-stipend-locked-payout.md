@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter pays the head with an unchecked 2,300-gas send and advances payoutIdx; the head's fixed 49-byte code refuses the stipend, and the four entries behind it belong to an account without code."
   claims: "7c21029e2ac4d1e01f8c214728d7843838c485e710d9c557740ecc91fd901d09"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "fe0c380a585cdcfa21a5a733947c2a85a869b9dd5d849a4d454e34cc67fc4429"
 related: []
 ---
 

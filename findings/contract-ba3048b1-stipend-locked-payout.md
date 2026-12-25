@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() takes any amount up to 10 ETH, pays the head 125% by an unchecked 2,300-gas send that a coded payee misses, and the owner only changes the owner; fees go out at each entry."
   claims: "6520ff990ceadbc6527bf70d2076839ab80905f1e77d382e705119e9281de513"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "35f877876fe33b80871ba1868a76af428be0ca8a91f8af7cacbfe496c38e8218"
 related: []
 ---
 

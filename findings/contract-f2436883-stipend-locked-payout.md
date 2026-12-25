@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send; head 0xa6e2e910 has an EIP-7702 delegation and is paid; checks pass at block 26,660,000."
   claims: "469f1330d3c5e606d5be8a3c72662bad90257806d79ad3d7ff6ab611cb1234e2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "731e082582b4556a2cb920a5870bb27ccb963616c59276390678f87eb9022c48"
 related: []
 ---
 

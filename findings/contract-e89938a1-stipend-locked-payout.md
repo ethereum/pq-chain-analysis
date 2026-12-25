@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket sends the jackpot to the stored winner by an unchecked 2,300-gas send once the 40-block round is over and rolls it on if it fails; the contract is its own owner."
   claims: "d04efe1e58b967c52b78886e93d9066e53cfc2884c0061737f050891d975ba82"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "1a82f4c2a2deaf84e7d808bdaa1af08a9c02c90f7ac01630487bb5a37d9f7bae"
 related: []
 ---
 

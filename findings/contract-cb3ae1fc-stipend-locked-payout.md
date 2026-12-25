@@ -80,6 +80,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket pays the stored winner by unchecked send and rolls the jackpot into the next round; checks pass at block 26,660,000."
   claims: "425bd03838c7c385c7394613f29ee3679a298988f2279544b98d401b061a9503"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "dcfa83308b059693ea2420344bef3fe833f9f0749e2f4e7fc59c4c65b4e15146"
 related: []
 ---
 
