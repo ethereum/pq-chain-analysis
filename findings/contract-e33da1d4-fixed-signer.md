@@ -3,7 +3,7 @@ id: contract-e33da1d4-fixed-signer
 format: 2
 title: BABYCOIN claimants' withdrawals stop if the fixed signer takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimants send their own signed withdrawals and cannot make the fixed signer vouch; nothing replaces
   the signer.
 category: migration-notice
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw recovers a signature bound to its sender and compares it with a signer pushed as a code constant (signer-const, recover); the one withdrawal passes for its claimant and reverts Invalid signature from any other sender (claimant-sends, bound-to-sender) and paid that claimant (paid-claimant), so claimants send and cannot make the signer vouch; no setter replaces the constant: unfixed third-party, INFORMATIONAL migration notice. Every check re-ran ok."
   claims: "341fa03462c7906beddb04a8fea5fd9bf6d39eb5364f58008c5c9272c5dbb102"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "576999668caf26090f6a8a5571504aa9f62305689e7bab79becc2aae9c2462d5"
 related: []
 ---
 
@@ -190,3 +196,4 @@ withdraw(uint256,uint256,bytes) (selector 0x744fb6ca) hashes its arguments, reco
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3445: kept with unfixed: third-party; claimants send their own signed withdrawals.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

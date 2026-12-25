@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-3c021b02-signer-quorum
 format: 2
 title: "Hyperlane module for Mantle trusts four of six ECDSA validator keys"
 status: candidate
-severity: LOW
-justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; its routes have four owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -122,8 +122,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x01cd3cf63fa17e9cff521b0f51eefbf861efa85a"
@@ -133,23 +131,50 @@ checks:
   for:
   - evidence-3
 - id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000003c021b02e07c3199a07b1bf11dc82881f2bbe232"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc060000000000000000000000003c021b02e07c3199a07b1bf11dc82881f2bbe232"
+  from: "0xe584b655a6d3d818998670f73c9c0702b66498e2"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the route 0x7dac480d names another module for it in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000003c021b02e07c3199a07b1bf11dc82881f2bbe232"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc060000000000000000000000003c021b02e07c3199a07b1bf11dc82881f2bbe232"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
+  - notes
+- id: "sw-2"
+  call: "0x36273ed64ef47e59addaf9c811372a89dfd951ca"
+  data: "0x0e72cc060000000000000000000000003c021b02e07c3199a07b1bf11dc82881f2bbe232"
+  from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  is: "0x"
+  says: "the owner of the route 0x36273ed6 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002600000000000000000000000007dac480d20f322d2ef108a59a465ccb5749371c40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000036273ed64ef47e59addaf9c811372a89dfd951ca0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000085e9ae52b10f35e3d15264f1e906895b1d7da1a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000c6aeaea457d7b20b9e02096aa0c251de696bfeed0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e584b655a6d3d818998670f73c9c0702b66498e20000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003965ac3d295641e452e0ea896a086a9cd7c6c5b600000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000002a0c642a314eb6dd34c5be2da6504129969e000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000690f4e2f19717a06e1c146b2dce68c2d23e36f4c"
+  says: "who controls one route of each owner: 4 reads, no two owners the same"
+  for:
+  - justification
+  - action
+  - notes
+- id: "eco-refund"
+  call: "0x399dbd5df04f83103f77a58cba2b7c4d3cdede97"
+  data: "0x308adade000000000000000000000000000000000000000000000000000000000000261186e0e6658a997f6a55ab895d884898a3722bfa587c2e0eb7a595521fd620b4fd00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000069a33c85000000000000000000000000b62c5b10ee7c494bf8dd4daa1c64b256a27710e5000000000000000000000000926ee8cf1ab25c0538a24ca933eda71a67b2bc69000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000c5787"
+  from: "0x2222222222222222222222222222222222222222"
+  is: "0x"
+  says: "an order past its deadline: anyone can have Eco's portal send its reward back, with no message"
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -174,7 +199,7 @@ This Hyperlane module decides whether a message from Mantle is genuine: four of 
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0x01cd3cf6 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0x01cd3cf6, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0x01cd3cf6 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0x01cd3cf6, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Four independent owners would each have to act: 0xe584b655 (2 routes), 0x690f4e2f (2 routes), 0x3965ac3d, 0x00002a0c. Nobody can change the module of Eco's order contract here (0x15ecaa8c), but once an order's deadline passes with no proof, anyone can send its reward back to its maker, with no message. A forged proof before that takes the reward; about $106 was open over all of Eco's at the block. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -191,3 +216,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

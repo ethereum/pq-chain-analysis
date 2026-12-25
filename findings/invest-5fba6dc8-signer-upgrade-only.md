@@ -3,9 +3,8 @@ id: invest-5fba6dc8-signer-upgrade-only
 format: 2
 title: Followers' margin locks if the result signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; followers cannot make it vouch, and only an
-  upgrade helps.
+severity: HIGH
+justification: "If the signer's account takes real code, followers' margin stays locked unless the live admin upgrades the contract."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -219,7 +218,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -249,6 +248,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. moved to signer-upgrade-only (same pattern): Bincentive's Invest proxy: an open copy trade closes only when Bincentive's account submits a result signe"
   claims: "420f0b0db294783a7ced99134f16eaf36b20e1fa882c315bb2cc87952ae32db9"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: followers lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "9eda330b054648f6d81bccb0838ef4e984d2bcf074a4cbec15b01f82136ea7c0"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: followers' open-trade margin locks; the live admin can upgrade to replace the recorded signer; checks re-ran at the block."
+  claims: "9eda330b054648f6d81bccb0838ef4e984d2bcf074a4cbec15b01f82136ea7c0"
 related: []
 ---
 
@@ -285,3 +296,4 @@ State: dormant. The Bincentive account's nonce is 174 both at block 10,405,205 (
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): followers lose; only the live admin's upgrade prevents it.

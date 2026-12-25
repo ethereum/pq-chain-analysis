@@ -3,7 +3,7 @@ id: contract-4714b2f2-fixed-signer
 format: 2
 title: Bid escrow payouts wait on the operator's fixed signer key vouching
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Bidders' deposits leave only on the fixed signer's signature; bidders cannot make that account
   vouch.
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok, and against the decompilation the card cites: makeBid, cancelBid and claimBid each compare the recovered address with the constant 0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b (PUSH20 in the runtime code) and revert bad-signature otherwise; the nine-selector dispatcher holds only the three bid functions, owner() and the owner-only setFee/renounceOwnership/transferOwnership, none of which moves ETH or writes the signer, and the contract is no proxy, so the signer is fixed and no user can revive the check. Four bids read open at the block, so bidders' held deposits are what locks. The unfixed: third-party reading holds: bidders lose, the signer's account (which is also the owner) is the only one that could vouch, and no setter exists for anyone to use."
   claims: "349f542c6111bb1182a70f56f29498407a4c4b295a0b1a34f80e2c8bb54d3b22"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "c975aa5058d12fa2d18dd37d1bf6638b7176f79fdc97f262968888895eb168d5"
 related: []
 ---
 
@@ -178,3 +184,4 @@ makeBid, cancelBid and claimBid each recover a signature with ecrecover and requ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
