@@ -2,7 +2,7 @@
 id: contract-3378932e-signer-key
 format: 2
 title: "Message core accepts messages on one guardian's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged guardian key fakes any message and picks the next guardians; that guardian can sign in a new set."
 category: quantum-exposure
@@ -84,7 +84,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One guardian key checks messages and signs the next set and a core upgrade; that upgrade by its own governance can change the scheme, so MEDIUM holds."
+  claims: "fe9b700886d6f4950aa5b8ce724ce70751ef322c798b7f4c4bfff7a8306a6d07"
 related:
 - implementation-3378932e-rotate-signer-before-migrating
 ---
@@ -118,3 +124,4 @@ setter and currentset show the replacement path. Rated MEDIUM (exposure rubric, 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).

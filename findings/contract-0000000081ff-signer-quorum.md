@@ -2,7 +2,7 @@
 id: contract-0000000081ff-signer-quorum
 format: 2
 title: "BridgeCore accepts messages on five guardians' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys fake any message; the owner can install new guardians, not a new scheme."
 category: quantum-exposure
@@ -69,7 +69,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Guardian signatures are recovered by ecrecover against the current set, and only the owner updates the set with keys of the same kind; the fix is the trusting contracts switching, so MEDIUM holds."
+  claims: "6f75814e8c385d620f3ff58ef79cb3f852bfd8455e697148ac9e2f9f0c728ca7"
 related:
 - bridgecore-00000000-rotate-signer-before-migrating
 ---
@@ -102,3 +108,4 @@ Verified source; the checks read its bytecode. A Wormhole-style core: publishMes
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).

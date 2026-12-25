@@ -2,7 +2,7 @@
 id: mayancircle-6731eb1c-guardian-signatures
 format: 2
 title: "Mayan Circle bridge pays USDC to whom forged Wormhole messages name"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A forged message sends USDC on its way here to anyone; nothing in the contract can change the check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -126,7 +126,7 @@ checks:
   line: 19
   has: "IWormhole public immutable wormhole;"
   says: "the core bridge address is fixed at construction"
-  for: [evidence-3, justification, notes]
+  for: [evidence-3, justification, notes, action]
 - id: "fulfil-verify"
   source: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
   file: "src/MayanCircle.sol"
@@ -146,35 +146,71 @@ checks:
   fn: "setWormhole(address)"
   absent: true
   says: "no function sets another Wormhole address"
-  for: [evidence-3, justification, notes]
+  for: [evidence-3, justification, notes, action]
 - id: "no-upgrade"
   selector: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
   fn: "upgradeTo(address)"
   absent: true
   says: "the contract has no upgradeTo"
-  for: [evidence-3, justification, notes]
+  for: [evidence-3, justification, notes, action]
 - id: "no-upgrade2"
   selector: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
   fn: "upgradeToAndCall(address,bytes)"
   absent: true
   says: "the contract has no upgradeToAndCall"
-  for: [evidence-3, justification, notes]
+  for: [evidence-3, justification, notes, action]
 - id: "pause-fn"
-  selector: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
-  fn: "setPause(bool)"
-  says: "the guardian account can pause new transfers"
-  for: [evidence-3, notes]
+  source: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
+  file: "src/MayanCircle.sol"
+  lines: [1044, 1048]
+  has: "function setPause(bool _pause) public { if (msg.sender != guardian) { revert Unauthorized(); } paused = _pause;"
+  says: "only the guardian can pause new transfers"
+  for: [evidence-3, notes, action]
 - id: "rescue-fn"
-  selector: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
-  fn: "rescueToken(address,uint256,address)"
-  says: "the guardian account can move tokens the contract holds"
+  source: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
+  file: "src/MayanCircle.sol"
+  lines: [1055, 1059]
+  has: "function rescueToken(address token, uint256 amount, address to) public { if (msg.sender != guardian) { revert Unauthorized(); } IERC20(token).safeTransfer(to, amount);"
+  says: "only the guardian can move tokens the contract holds"
   for: [evidence-3, notes]
+- id: "guardian"
+  call: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
+  fn: "guardian()(address)"
+  is: "0x933e3922e04d47a466e60a20e486b372b64f1ea8"
+  says: "the guardian account that can pause and rescue"
+  for: [evidence-3, notes]
+- id: "paused"
+  call: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused at the block"
+  for: [notes]
+- id: "emitter-fn"
+  source: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
+  file: "src/MayanCircle.sol"
+  lines: [1096, 1106]
+  has: "function setEmitter(uint16 chainId, bytes32 emitter) public { if (msg.sender != guardian) { revert Unauthorized(); } if (emitter == bytes32(0)) { revert InvalidEmitter(); } if (chainIdToEmitter[chainId] != bytes32(0)) { revert EmitterAlreadySet(); } chainIdToEmitter[chainId] = emitter;"
+  says: "the guardian can set a source emitter once"
+  for: [notes]
+- id: "caller-fn"
+  source: "0x6731eb1cfbb75c59e639587c19539fedcbf3f65c"
+  file: "src/MayanCircle.sol"
+  lines: [1069, 1079]
+  has: "function setDomainCaller(uint32 domain, bytes32 caller) public { if (msg.sender != guardian) { revert Unauthorized(); } if (caller == bytes32(0)) { revert InvalidCaller(); } if (domainToCaller[domain] != bytes32(0)) { revert CallerAlreadySet(); } domainToCaller[domain] = caller;"
+  says: "the guardian can set a CCTP caller once"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae21-638c-76a3-a0b8-560b4ccab351, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fulfillOrder and redeemWithFee verify through the immutable Wormhole core and pay by the signed message; the same code as 0x26cafc45, with no upgrade or verifier setter and only a pause/rescue guardian."
+  claims: "fa561a779df5db4e8bd6760d02ae057fa5cb0a7f0f99bbeeff7022dc13e9580f"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - mayancircle-6731eb1c-rotate-signer-before-migrating
@@ -205,6 +241,7 @@ fulfillOrder and redeemWithFee take Circle's message and a Wormhole message that
 - Routescan for 0x6731eb1cfbb75c59e639587c19539fedcbf3f65c: verified, name MayanCircle; Sourcify and Etherscan: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: Circle's attestation stopping a forger: it covers the transfer to this contract, not the final recipient.
+- Guards at the block: the paused flag gates only new bridges and orders, not fulfillOrder, redeem or refund; the path is live.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 - Who can fix it: nobody on the contract's own side. Mayan's guardian account can pause new transfers, set emitters and Circle addresses, and move tokens the contract holds, not USDC on its way. The payout of a transfer on its way is set by a guardian-signed message, so users can't leave without the forgeable keys. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
@@ -212,3 +249,4 @@ fulfillOrder and redeemWithFee take Circle's message and a Wormhole message that
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: #5330: rated CRITICAL under R1/R2 (the owner, 2026-12-25), not the MEDIUM first drafted: nothing on this contract's own side can change the check.
+- 2026-12-25: confirmed for #5399 at CRITICAL by a reader other than its finder: the guardian cannot change the verifier; the rating holds under R1/R2.

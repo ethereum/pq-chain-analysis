@@ -2,7 +2,7 @@
 id: nativebridge-cd016c75-signer-key
 format: 2
 title: "Swap bridge refunds locked orders on one forgeable backend key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key refunds orders already filled; the owner can replace it by a direct call."
 category: quantum-exposure
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5284, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: refund recovers one backend EIP-712 signature with ECDSA, requires a stored signer and returns the order; setSigner is onlyOwner. The other card at this address is PQ-17, a different issue."
+  claims: "950edf1b64cdf72d5914bf9b31627ffa8485fe27ab213fc79dc514f9806363fa"
 related:
 - nativebridge-cd016c75-rotate-signer-before-migrating
 ---
@@ -120,3 +126,4 @@ refund (NativeBridge.sol 353-366) and refundExternalBridge (373-420) wait for th
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed for #5284 by siriusthemaster:reader-5284 (Grok). The verified NativeBridge source supports the card as filed: refund verifies one backend EIP-712 ECDSA signature and pays the order sender; setSigner is onlyOwner; the bridge is not paused. MEDIUM kept.
