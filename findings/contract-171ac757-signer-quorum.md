@@ -211,6 +211,15 @@ checks:
   for:
   - notes
   - what
+- id: "upgrade-only-tunnel"
+  source: "0x7d1367a7cfbd2cdbcf8cc863520b0e708490b831"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  lines: [36, 38]
+  has: "revert(\"Method upgradeToAndCall disabled. Use upgradeTunnel.\");"
+  says: "the direct UUPS upgrade is disabled, so upgradeTunnel, the admin's, is the only way to upgrade"
+  for:
+  - upgradeable
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -223,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMint needs three of four executors through ecrecover; WUSD unpaused and the tunnel holds MINTER_ROLE; admin upgrades through the hub"
   claims: "258c74206fc118b5ab27e8b2bd8f3ab0ccd4e02fca42acfc7d7127332b68b436"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint needs three of four executors through ecrecover; WUSD unpaused and the tunnel holds MINTER_ROLE; upgrades only through the admin's upgradeTunnel"
+  claims: "3f6bd9b6da587c4b92e9058c3edfa7eaa8c8b3f19d43113367669755c338292a"
 related:
 - tunnelcontract-171ac757-rotate-signer-before-migrating
 ---
@@ -240,7 +255,7 @@ This bridge mints Worldwide USD when three of its four executors have signed the
 
 ### Mechanism
 
-executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkMultiSignatures (Permissions.sol), which requires at least the stored threshold of signers (line 254), each a member of the executor set at the given index (line 279), and checks each signature with __checkSignature (line 248), which compares the given executor with ecrecover (SigVerifier.sol line 19). At the block the set at index 0 is four EOAs with threshold 3, and no later set exists. updateExecutors (Permissions.sol line 182) installs a new set when the current threshold signs, effective 1.5 to 5 days later (line 189). WUSD mints only for MINTER_ROLE and only while not paused (ERC20F.sol 214, 467); at the block it is not paused and this tunnel holds the role. Its pause, a role revoke and the admin's removeProposer could close the path. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: the tunnel has no pause, the first executor set is in force with no later set waiting, and the one listed proposer can propose. The admin, a key account without code, can upgrade the tunnel to a version the hub registered.
+executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkMultiSignatures (Permissions.sol), which requires at least the stored threshold of signers (line 254), each a member of the executor set at the given index (line 279), and checks each signature with __checkSignature (line 248), which compares the given executor with ecrecover (SigVerifier.sol line 19). At the block the set at index 0 is four EOAs with threshold 3, and no later set exists. updateExecutors (Permissions.sol line 182) installs a new set when the current threshold signs, effective 1.5 to 5 days later (line 189). WUSD mints only for MINTER_ROLE and only while not paused (ERC20F.sol 214, 467); at the block it is not paused and this tunnel holds the role. Its pause, a role revoke and the admin's removeProposer could close the path. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: the tunnel has no pause, the first executor set is in force with no later set waiting, and the one listed proposer can propose. The admin, a key account without code, can upgrade the tunnel to a version the hub registered. The direct upgradeToAndCall is disabled (TunnelContract.sol 36-38), so the implementation upgrades only through upgradeTunnel.
 
 ### Checks
 
@@ -257,6 +272,4 @@ executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkM
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader: its source is now verified, so the name and code fields follow it; the executor sets, the proposer and the admin read at the block; MEDIUM kept (exposure rubric, step 3: a contract upgrade).
 
-### Questions
-
-- Is the implementation 0x7d1367a7cfbd2cdbcf8cc863520b0e708490b831 upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
+- 2026-12-24: second reader: the open question on upgradeability answered from the source; the tunnel upgrades only through its admin's upgradeTunnel.

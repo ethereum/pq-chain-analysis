@@ -131,6 +131,15 @@ checks:
   says: "one proposer is listed"
   for:
   - notes
+- id: "upgrade-only-tunnel"
+  source: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  lines: [36, 38]
+  has: "revert(\"Method upgradeToAndCall disabled. Use upgradeTunnel.\");"
+  says: "the direct UUPS upgrade is disabled, so upgradeTunnel, the admin's, is the only way to upgrade"
+  for:
+  - upgradeable
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -143,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeUnlock needs three of four executors through ecrecover; no later set, one proposer; admin upgrades through the hub"
   claims: "9975b8b14548b21b32ce5aeb6e82e8ef86fa4be4038916b52ad3752e96de50ce"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock needs three of four executors through ecrecover; no later set, one proposer; upgrades only through the admin's upgradeTunnel"
+  claims: "1418897d2225d93b879333a7fc2198baebb5f9dbfa52ed7e3dc66f19c32a0784"
 related:
 - tunnelcontract-374368fb-rotate-signer-before-migrating
 ---
@@ -160,7 +175,7 @@ This tunnel holds locked WFBTC and releases it when three of its four executors 
 
 ### Mechanism
 
-updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: the tunnel has no pause, the first executor set is in force with no later set waiting, and the one listed proposer can propose. The admin, a key account without code, can upgrade the tunnel to a version the hub registered.
+updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: the tunnel has no pause, the first executor set is in force with no later set waiting, and the one listed proposer can propose. The admin, a key account without code, can upgrade the tunnel to a version the hub registered. The direct upgradeToAndCall is disabled (TunnelContract.sol 36-38), so the implementation upgrades only through upgradeTunnel.
 
 ### Checks
 
@@ -177,6 +192,4 @@ updateExecutors (182-216) installs a new set only when the current threshold sig
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader: its source is now verified, so the name and code fields follow it; the executor sets, the proposer and the admin read at the block; MEDIUM kept (exposure rubric, step 3: a contract upgrade).
 
-### Questions
-
-- Is the implementation 0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
+- 2026-12-24: second reader: the open question on upgradeability answered from the source; the tunnel upgrades only through its admin's upgradeTunnel.
