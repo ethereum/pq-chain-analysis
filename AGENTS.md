@@ -293,6 +293,12 @@ from the day the party that would act says it will (step 5): the rating is then 
 and HIGH for many independent parties. That a key is presumed live says it can sign, not that its holders will. (The
 owner, 2026-12-25.)
 
+**Many and several.** Wherever a fix needs independent owners or parties, "many" means more than ten of them, or owners
+nobody can list (a permissionless factory's creators). Up to ten is "several", or "a few". Several accounts of one team
+count as one owner. **A mixed module**, a security module whose routes differ in who can fix them, is rated by most of
+its routes, not by its worst part. Most is counted by the number of routes, not by value, since value never changes a
+rating. The card names each route that nobody can fix, with its amount. (The owner, 2026-12-25.)
+
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
 Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
