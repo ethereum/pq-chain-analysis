@@ -2,7 +2,7 @@
 id: staticmerklerootmultisigism-78329f77-signer-quorum
 format: 2
 title: "Hyperlane module for Mode trusts one of two ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys of two committees pass a message; its routes have two owners, who must each switch."
 category: quantum-exposure
@@ -119,9 +119,10 @@ checks:
   fn: "balanceOf(address)(uint256)"
   args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
   is: "10109017316157729672114"
-  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH, the escrow behind bridged ezETH"
   for:
   - what
+  - whose
   - evidence-2
   - notes
 - id: "r1-release"
@@ -279,12 +280,91 @@ checks:
   for:
   - what
   - notes
+- id: "own-99fe35ff"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  fn: "owner()(address)"
+  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  says: "the routing module 0x99fe35ff is owned by 0xd1e66263"
+  for:
+  - justification
+  - notes
+- id: "own-d090a082"
+  call: "0xd090a082a0f6859acbaec1c6e7bb0b4d5a2dec23"
+  fn: "owner()(address)"
+  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  says: "the route 0xd090a082 is owned by 0xa9421c6f"
+  for:
+  - justification
+  - notes
+- id: "sw-other-2"
+  call: "0xd090a082a0f6859acbaec1c6e7bb0b4d5a2dec23"
+  data: "0x0e72cc0600000000000000000000000078329f77209873c2236096cf99552029c4a1ad2d"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot change the route"
+  for:
+  - justification
+  - notes
+- id: "safe-threshold-1"
+  call: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  fn: "getThreshold()(uint256)"
+  is: "3"
+  says: "the owner 0xd1e66263 is a Safe that needs three signatures"
+  for:
+  - justification
+  - notes
+- id: "safe-version-1"
+  call: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  fn: "VERSION()(string)"
+  is: "1.3.0"
+  says: "the owner 0xd1e66263 is a Safe 1.3.0"
+  for:
+  - notes
+- id: "safe-threshold-2"
+  call: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  fn: "getThreshold()(uint256)"
+  is: "1"
+  says: "the owner 0xa9421c6f is a Safe that needs one signature"
+  for:
+  - justification
+  - notes
+- id: "safe-version-2"
+  call: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  fn: "VERSION()(string)"
+  is: "1.4.1"
+  says: "the owner 0xa9421c6f is a Safe 1.4.1"
+  for:
+  - notes
+- id: "ezeth-route-lockbox"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "lockbox()(address)"
+  is: "0xc8140da31e6bca19b287cc35531c2212763c2059"
+  says: "the route releases through the ezETH lockbox 0xc8140da3"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "ezeth-route-token"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "wrappedToken()(address)"
+  is: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  says: "the route's token is ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac40-6135-7515-84f4-48fdffca736b, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: At block 26,700,000 every check holds: both committees must accept, the route pays ezETH from lockbox 0xc8140da3, and two owners must each switch; MEDIUM by the fix."
+  claims: "1357047bf960154349af2b1f44fe18a90ba9720860d47f2de705e5b756b1209f"
 related: []
 ---
 
@@ -318,3 +398,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; two owners must each switch, so MEDIUM by the fix (step 3).
