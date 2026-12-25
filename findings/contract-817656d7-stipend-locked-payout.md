@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wording corrected; checks re-ran and passed: the pool is full and empty, yet 1 ETH sent in is paid out to its stored contributor while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "d7256bad073954dbfad87413b6b9a03e9f8f70782345546ef2584369f940a2cb"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "af4f90e098a56fe5526a45163c110978d6d20457ee34c4de918864a29e143e1d"
 related: []
 ---
 
@@ -176,3 +182,4 @@ Dormant: the pool holds nothing. What opens the next payout is ETH arriving, fro
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
 - 2026-12-23: wording corrected.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

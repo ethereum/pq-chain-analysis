@@ -152,3 +152,4 @@ At the block: balance 0.6641 ETH, almost all of it the house's. The last settled
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-23: #4478: `copies` is 2: 0xf82b842b runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

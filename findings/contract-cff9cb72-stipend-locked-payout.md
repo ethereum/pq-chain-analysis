@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xcff9cb72d19c10df754ae7be6d280e379cdb2354"
-  name:
+  name: quick
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xcff9cb72d19c10df754ae7be6d280e379cdb2354#code
   proxy_of:
   copies: 1
@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send in a later entrant's transaction and advances; checks pass at block 26,660,000."
   claims: "85efc965ab9b813baff690904c1ecd0aac56cd139d4b69b19d5f95ed8d6e33f8"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "b4d816cff99f3105d9abda19808ea29f0a5701e2cd950ae4e11aebe236779215"
 related: []
 ---
 
@@ -126,3 +132,4 @@ At the block: 22 entries, 12 of them passed or paid; the next is 0x07e2eb7b (no 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 9 accounts are owed or hold value; no refused account is established at 26,699,774.

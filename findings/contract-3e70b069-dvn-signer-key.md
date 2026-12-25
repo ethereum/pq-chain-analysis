@@ -2,7 +2,7 @@
 id: contract-3e70b069-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key alone forges messages to one collection that accepts none today; its owner can drop the verifier."
 category: quantum-exposure
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode has ecrecover and the compare with the slot-0 signer; the one collection requiring it names no sender (peers 0); its delegate's setConfig without it passes"
+  claims: "e36dacc4b22dbe2be9f2a5bb4dc06908c32efa3b08a151641098ccdd805ed559"
 related: [contract-3e70b069-rotate-signer-before-migrating]
 ---
 
@@ -133,3 +139,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

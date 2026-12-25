@@ -93,6 +93,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
   claims: "dcfe420f3e29e39abe4d64748e1acdfabdabb04312a654b5ae9b93ca95b7ce31"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "3f8c22d8582bfaaaf993ce2a34f94bc5aaab36e1f7ded5fb1c131a2ee88a7b14"
 related: []
 ---
 
@@ -124,3 +130,4 @@ Etherscan's verified source: read from the bytecode (no verified source anywhere
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: copies 1 -> 3, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
+- 2026-12-24: #5097: at 26,690,000, 65 accounts are owed or hold value; at 26,699,774, 4 have code or an EIP-7702 delegation: 0x473e90ca71e8459e37ed45331130f5851115fb64 (contract), 0x99befee3dd40bbb49a1d5c917bcb0ec9c1cb8d00 (contract), 0x97b91efe7350c2d57e7e406bab18f3617bcde14a, 0xff7ba7db581e9e51c0ad231d89f5a87b89d716d2 (contract).

@@ -177,3 +177,4 @@ At the block: bankroll 0, investorBankroll 0, outstandingPayouts 0, balance 1.96
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed as dormant; investorBankroll (0) checked beside bankroll; Mechanism line numbers corrected (171, 270, 302, 403, 414).
 - 2026-12-23: #4478: `copies` is 4: 0x3beaee50, 0x4761c69d, 0xcd8d76f2 run the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

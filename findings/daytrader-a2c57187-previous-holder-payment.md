@@ -232,3 +232,4 @@ At the block: the stored owner of bag 2, 0x08159176, has no code; the bag costs 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: confirmed by a second reader (#5053), who corrected the way out: the contract's owner can clear a blocked bag.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0x081591764a13e72aeb6bed098e7da34063ea8ac4; none has code at 26,699,774.

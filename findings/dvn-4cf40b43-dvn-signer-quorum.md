@@ -2,7 +2,7 @@
 id: dvn-4cf40b43-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The keys alone forge messages to three empty adapters; one owner can drop this verifier."
 category: quantum-exposure
@@ -155,12 +155,70 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused"
   for: [justification, action, notes, evidence-3]
+- id: "token-4268"
+  call: "0x426882f042af767e8aef37e6adc5ddc0107816ec"
+  fn: "token()(address)"
+  is: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "the adapter releases USDC"
+  for: [what, notes]
+- id: "held-4268"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x426882f042af767e8aef37e6adc5ddc0107816ec"]
+  is: 0
+  says: "the adapter holds no USDC"
+  for: [what, notes]
+- id: "token-605b"
+  call: "0x605b8621f768b0b312ccb810076e108a29884605"
+  fn: "token()(address)"
+  is: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  says: "the adapter releases WBTC"
+  for: [what, notes]
+- id: "held-605b"
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x605b8621f768b0b312ccb810076e108a29884605"]
+  is: 0
+  says: "the adapter holds no WBTC"
+  for: [what, notes]
+- id: "token-a876"
+  call: "0xa8768fae157df330fff4cca6b25c5f2af16c633b"
+  fn: "token()(address)"
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  says: "the adapter releases WETH"
+  for: [what, notes]
+- id: "held-a876"
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa8768fae157df330fff4cca6b25c5f2af16c633b"]
+  is: 0
+  says: "the adapter holds no WETH"
+  for: [what, notes]
+- id: "config-a876"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000a8768fae157df330fff4cca6b25c5f2af16c633b000000000000000000000000000000000000000000000000000000000000759e"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000004cf40b4385f8f002ce62c6965fedcbfb940509e80000000000000000000000000000000000000000000000000000000000000000"
+  says: "the WETH adapter, endpoint 30110: 1 verifiers required, 0 of 0 optional ones; this one is required"
+  for: [what, notes, evidence-3]
+- id: "delegate-a876"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xa8768fae157df330fff4cca6b25c5f2af16c633b"]
+  is: "0x39ace7e33c2d8c720ac7b843fb3444188e88311e"
+  says: "the account that can change its settings"
+  for: [what, notes, evidence-3]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 of 3 signers; the USDC, WBTC and WETH adapters require it alone, hold none of their tokens, and answer to 0x39ace7e3"
+  claims: "95d2fc5135ae4d4efbcb8b1f47687bf3c4246a397eb7b67e8bf7d36fe4e4ad0d"
 related: []
 ---
 
@@ -200,3 +258,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

@@ -245,3 +245,4 @@ At the block, 119 players are owed 5.1028 ETH in all; 3 of them have code, EIP-7
 - 2026-12-22: #4656: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: #4690: confirmed; a scan of every player id found a third coded player with a balance and the affiliate vaults the history-only count missed.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 119 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0xbf6554783aed99b39a27e60fc456a983dbeaac8b, 0xd7ed25d0b2e71feaaff72c894c463bb6a1739c01, 0x0d79e598d81b19f2fe62a2f25eee2519819858a0.

@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x6f2e48f1f29d1eefc5e512009874e8cf1b1085c7"
-  name:
+  name: LastIsMe
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x6f2e48f1f29d1eefc5e512009874e8cf1b1085c7#code
   proxy_of:
   copies: 13
@@ -130,12 +130,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: send result dropped, buyer made lastPlayer, whole balance stored as jackpot (bytecode run, slot 13 = jackpot); push runs back it; the next round's winner takes it: funds-loss"
   claims: "8b90dfa46085619fe473006c037e8643dd6253120ec0afa1937b702aefdfbaf3"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only contract.name and contract.code changed to the tool's Etherscan reading; the card's claims and checks are unchanged."
+  claims: "d06624fc6e8b37ee6192f0f8741c5ba63c50b42efd09657414a2142220f49785"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Name capitalization restored to the Etherscan reading; only contract.name changed."
+  claims: "44ca95b18a489a07378eca2d1cc7837a3700d99dd33d81d183c78347174d4e17"
 - who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to 13 to match its copies list; checks pass at block 26,660,000."
   claims: "7495861537c073eb72f85ef07b4bf621110ffa6ca5cf395f7f418e92879082ec"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "a1bca25cbe5d99dbfe8194a7f96545cb25a655add06995144833aeb89d3e6d0e"
 related: []
 ---
 
@@ -171,3 +189,4 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a jackpot that rolls to the next round is funds-loss (question added).
 - 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

@@ -2,7 +2,7 @@
 id: zkbridgeoraclev2-58ad3a43-dvn-groth16-receipt
 format: 2
 title: "zkBridge verifier passes messages in blocks a forged Groth16 proof can import"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged BN254 proof imports a fake block that approves fake messages; two owners would each have to switch."
 category: classical-exposure
@@ -188,7 +188,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify asks the block updater; the BNB updater imports on a BN254 Groth16 proof; SHAPE and the demo app require it alone under separate owners"
+  claims: "1fb71df8d38167924c1ab0a616a0081a5fdac884125b122ef615e7a1f90665b9"
 related: []
 ---
 
@@ -226,3 +232,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): the owners of SHAPE (0xa8f5f5c7) 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

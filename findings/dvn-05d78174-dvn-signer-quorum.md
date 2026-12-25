@@ -2,9 +2,9 @@
 id: dvn-05d78174-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on three keys an attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "The keys forge an approval that ORA, USDz and 7007 count; three owners would each have to drop it."
+justification: "The keys forge an approval that ORA, USDz and 7007 count; four owners would each have to drop it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -218,12 +218,65 @@ checks:
   is: 1483704247311000000000000
   says: "the USDz adapter holds 1,483,704 USDz"
   for: [what, justification, notes, whose]
+- id: "config-db7a"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000db7a80653bb299cdbc7c737cfa92d29e07c52b660000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000100000000000000000000000005d78174b97cf2ec223ee578cd1f401ff792ca310000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000008ddf05f9a5c488b4973897e278b58895bf87cb24"
+  says: "application 0xdb7a8065, endpoint 30102: this verifier required, and one of LayerZero Labs and another optional"
+  for: [notes, justification]
+- id: "lib-db7a"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xdb7a80653bb299cdbc7c737cfa92d29e07c52b66", 30102]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "messages from that endpoint come through the library that holds this configuration"
+  for: [notes, justification]
+- id: "peer-db7a"
+  call: "0xdb7a80653bb299cdbc7c737cfa92d29e07c52b66"
+  fn: "peers(uint32)(bytes32)"
+  args: [30102]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "it names no sender for that endpoint, so it accepts no message from it today"
+  for: [notes, justification]
+- id: "delegate-db7a"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xdb7a80653bb299cdbc7c737cfa92d29e07c52b66"]
+  is: "0x280d80002b4c493720dae405244ab51b5cb73d12"
+  says: "the account that can change its settings"
+  for: [notes, justification]
+- id: "config-5571"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000557177aa5f5303ded2fa56b413631bab22a738720000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000000000000000000000000000000000000000000300000000000000000000000005d78174b97cf2ec223ee578cd1f401ff792ca3100000000000000000000000006559ee34d85a88317bf0bfe307444116c631b670000000000000000000000000ae4e6a9a8b01ee22c6a49af22b674a4e033a23d"
+  says: "application 0x557177aa, endpoint 30102: LayerZero Labs required, and two of three optional ones, this one among them"
+  for: [notes]
+- id: "peer-5571"
+  call: "0x557177aa5f5303ded2fa56b413631bab22a73872"
+  fn: "peers(uint32)(bytes32)"
+  args: [30102]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "it names no sender for that endpoint, so it accepts no message from it today"
+  for: [notes]
+- id: "delegate-5571"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x557177aa5f5303ded2fa56b413631bab22a73872"]
+  is: "0x1f09ec21d7fd0a21879b919bf0f9c46e6b85ca8b"
+  says: "the account that can change its settings"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 3 on DVN.sol; ORA, 7007 and USDz count it, 0xdb7a8065 and 0x557177aa name it with no peer; four delegates read and their setConfig calls pass"
+  claims: "1599b860bf23d2289cfe6b9edef9f32968ad3df21228b68f15b0d9623a7438c1"
 related: []
 ---
 
@@ -243,9 +296,9 @@ This LayerZero verifier approves cross-chain messages on three ECDSA signatures.
 
 DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exactly quorum x 65 bytes (line 82), each slice recovered with ECDSA.tryRecover (line 91), signers ascending and on the stored list. It then makes the signed call, in practice ReceiveUln302.verify. quorumChangeAdmin (line 132) is open to anyone who holds the signatures and names a new administrator, so the signer keys are enough for both. setSigner is onlySelf and takes an address, so new signers are ECDSA keys too.
 
-LayerZero's registry calls this BitGo's older verifier and marks it deprecated. All three applications require LayerZero Labs (0x589dedbd). ORA then needs two of four optional verifiers, USDz two of three, and 7007 one of four from BNB Chain and two from Arbitrum and Base.
+LayerZero's registry calls this BitGo's older verifier and marks it deprecated. All three applications require LayerZero Labs (0x589dedbd). ORA then needs two of four optional verifiers, USDz two of three, and 7007 one of four from BNB Chain and two from Arbitrum and Base. The application 0xdb7a8065 requires this verifier and one of two others from BNB Chain and Avalanche, and 0x557177aa, of USDz's controller, lists it as optional; neither names a sender there, so they accept nothing today.
 
-Rated MEDIUM (exposure rubric, step 3; #5229): three independent accounts control the settings.
+Rated MEDIUM (exposure rubric, step 3; #5229): four independent accounts control the settings: ORA's, 7007's, USDz's and 0x280d8000, which could set a sender for 0xdb7a8065.
 
 ### Checks
 
@@ -263,3 +316,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): three independent accounts contro
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302, with two more applications that name this verifier (0xdb7a8065, 0x557177aa).

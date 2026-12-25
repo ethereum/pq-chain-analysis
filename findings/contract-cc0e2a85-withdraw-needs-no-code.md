@@ -213,3 +213,4 @@ The code is an unverified FoMo3D-family game (getPlayerPredictMask, onWithdraw, 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
 - 2026-12-20: #3976: the payout path read again from the runtime bytecode at block 26,664,000: the gate reads the caller's code size, and no other path pays a player; who holds a balance stays open.
 - 2026-12-23: settled for #4809: counted the owed accounts from the player book. Five of its 11 players can still withdraw; the earlier note that every player stops at the zero-balance check rested on two of them.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts; at 26,699,774, the number refused is not established.

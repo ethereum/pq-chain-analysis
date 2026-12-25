@@ -699,7 +699,4 @@ At the block, 360 accounts have 1,043,183,096.5 DIONE staked; 32 of them have co
 - massWithdraw was run from the owner as a read-only call, with the withdrawal stage opened and the list cut to its first staker: the burn address gained that staker's stake and reward.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 360 accounts; at 26,699,774, 32 have EIP-7702 delegations (the code checks list them).
