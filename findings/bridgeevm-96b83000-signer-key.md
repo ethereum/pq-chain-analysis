@@ -2,7 +2,7 @@
 id: bridgeevm-96b83000-signer-key
 format: 2
 title: "DNX bridge mints on one operator key's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints up to the cap; the proxy's admin can upgrade the bridge."
 category: quantum-exposure
@@ -102,6 +102,62 @@ checks:
   bytes: 171
   says: "the admin 0xe775e022 is a contract of 171 bytes"
   for: [evidence-1]
+- id: "operator-code"
+  code: "0xe1cfe11a29aea4db4ab22918b61cebd950971960"
+  is: "empty"
+  says: "the operator holds no code at the block"
+  for: [what, evidence-1]
+- id: "safe-impl"
+  call: "0xe775e022a1ae53e2e8376cf445ac07260a55bb50"
+  fn: "masterCopy()(address)"
+  is: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  says: "the admin is a Safe proxy whose singleton is 0x4167…461a"
+  for: [evidence-2, notes]
+- id: "safe-threshold"
+  call: "0xe775e022a1ae53e2e8376cf445ac07260a55bb50"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "two owners must confirm a Safe transaction"
+  for: [evidence-2, notes]
+- id: "safe-owners"
+  call: "0xe775e022a1ae53e2e8376cf445ac07260a55bb50"
+  fn: "getOwners()(address[])"
+  is: ["0xf621a5690a1d99b92afb9dcfe4657f0d99e0b82e", "0x4ce266b4e7ba7498d29943baa08c2d8e5c215c08", "0xd28b3aff6b24126bfe4cb2b194429a690a956888"]
+  says: "the Safe has three owners"
+  for: [evidence-2, notes]
+- id: "token-supply"
+  call: "0x9928a8600d14ac22c0be1e8d58909834d7ceaf13"
+  fn: "totalSupply()(uint256)"
+  is: "109499896758544854"
+  says: "the token's supply sits just below its soft cap"
+  for: [what, justification]
+- id: "token-softcap"
+  call: "0x9928a8600d14ac22c0be1e8d58909834d7ceaf13"
+  fn: "softCap()(uint256)"
+  is: "109500000000000000"
+  says: "the token's mint cap is its soft cap"
+  for: [what, justification]
+- id: "mint-src"
+  source: "0x4baa55ce549b2a252b898926134645228dec713b"
+  file: "contracts/DNX.sol"
+  lines: [70, 77]
+  has: "if (totalSupply() > softCap) revert SoftCapExceeded();"
+  says: "the token refuses a supply above its soft cap"
+  for: [what, justification]
+- id: "softcap-src"
+  source: "0x4baa55ce549b2a252b898926134645228dec713b"
+  file: "contracts/DNX.sol"
+  lines: [52, 56]
+  has: "function setSoftCap(uint256 newSoftCap) public onlyRole(DEFAULT_ADMIN_ROLE) {"
+  says: "the token admin can raise the soft cap up to the hard cap"
+  for: [notes]
+- id: "token-admin"
+  call: "0x9928a8600d14ac22c0be1e8d58909834d7ceaf13"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xe775e022a1ae53e2e8376cf445ac07260a55bb50"]
+  is: true
+  says: "the Safe holds the token's admin role"
+  for: [notes]
 - id: "not-paused"
   call: "0x96b8300007b8e10816c6d80d27f55739615b7a67"
   fn: "paused()(bool)"
@@ -139,33 +195,39 @@ checks:
   slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
   is: "0x000000000000000000000000793f464d5a9b3a7481560602cc451f0de1904e0d"
   says: "the proxy's admin contract is 0x793f…4e0d"
-  for: [justification, action, notes]
+  for: [evidence-2, justification, action, notes]
 - id: "upgrader"
   call: "0x793f464d5a9b3a7481560602cc451f0de1904e0d"
   fn: "owner()(address)"
   is: "0xe775e022a1ae53e2e8376cf445ac07260a55bb50"
   says: "the admin contract's owner is 0xe775…bb50"
-  for: [justification, action, notes]
+  for: [evidence-2, justification, action, notes]
 - id: "do-upgrade"
   call: "0x793f464d5a9b3a7481560602cc451f0de1904e0d"
   data: "0x99a88ec400000000000000000000000096b8300007b8e10816c6d80d27f55739615b7a67000000000000000000000000255443d8cfe2c3f77832b71099155cec35b80386"
   from: "0xe775e022a1ae53e2e8376cf445ac07260a55bb50"
   is: "0x"
   says: "an upgrade of this proxy passes when 0xe775…bb50 calls the admin contract"
-  for: [justification, action, notes]
+  for: [evidence-2, justification, action, notes]
 - id: "do-upgrade-other"
   call: "0x793f464d5a9b3a7481560602cc451f0de1904e0d"
   data: "0x99a88ec400000000000000000000000096b8300007b8e10816c6d80d27f55739615b7a67000000000000000000000000255443d8cfe2c3f77832b71099155cec35b80386"
   from: "0x000000000000000000000000000000000000dead"
   reverts: true
   says: "the same upgrade fails from another account"
-  for: [justification, action, notes]
+  for: [evidence-2, justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveTokens mints on OPERATOR_ROLE's ecrecover; the Safe can swap the role or upgrade; the token's soft cap bounds minting; MEDIUM by the upgrade."
+  claims: "7187eaafea46f6422c33c7f34bf4342c854cdebf50c9259ba935be0b26d5f63c"
 related:
 - bridgeevm-96b83000-rotate-signer-before-migrating
 ---
@@ -176,13 +238,14 @@ This bridge mints DNX to a user whose transfer an account with its operator role
 
 ## Evidence
 
-- An operator, [0xe1cf…1960](https://etherscan.io/address/0xe1cfe11a29aea4db4ab22918b61cebd950971960), is an account without code; the admin contract [0xe775…bb50](https://etherscan.io/address/0xe775e022a1ae53e2e8376cf445ac07260a55bb50) can grant and revoke the role.
+- An operator, [0xe1cf…1960](https://etherscan.io/address/0xe1cfe11a29aea4db4ab22918b61cebd950971960), has no code; the admin Safe [0xe775…bb50](https://etherscan.io/address/0xe775e022a1ae53e2e8376cf445ac07260a55bb50) can grant and revoke the role.
+- The [Safe](https://etherscan.io/address/0xe775e022a1ae53e2e8376cf445ac07260a55bb50) owns the proxy admin, so it can upgrade the bridge.
 
 ## Reviewer notes
 
 ### Mechanism
 
-receiveTokens (BridgeEVM 189-209) needs an unpaused bridge, the transfer's user as caller, a supported source chain and an unused transfer, recovers an EIP-712 digest with OpenZeppelin ECDSA, requires OPERATOR_ROLE (205) and mints. The admin contract grants and revokes the role. The last mint was in 2026. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+receiveTokens (BridgeEVM 189-209) needs an unpaused bridge, the transfer's user as caller, a supported source chain and an unused transfer, recovers an EIP-712 digest with OpenZeppelin ECDSA, requires OPERATOR_ROLE (205) and mints. The Safe holds DEFAULT_ADMIN_ROLE and owns the proxy admin: granting or revoking the role swaps one ECDSA key, while an upgrade can change the check. The token's supply sits just below its soft cap, which the Safe can raise to the hard cap; burns free room. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -198,3 +261,4 @@ receiveTokens (BridgeEVM 189-209) needs an unpaused bridge, the transfer's user 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; the Safe's role changes swap an ECDSA key, the fix is an upgrade.

@@ -2,9 +2,9 @@
 id: eternalstorageproxy-b1bb5202-signer-quorum
 format: 2
 title: "Bridge releases locked RAMP on two forgeable validator signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Two forged keys release the RAMP; the proxy owner can upgrade the bridge."
+justification: "Two forged keys release the RAMP; the upgradeability owner can upgrade the bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -15,8 +15,8 @@ contract:
   name: "EternalStorageProxy"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8#code
+  code: verified
+  code_url: https://routescan.io/address/0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8#code
   proxy_of: "0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8"
   copies: 1
   family:
@@ -137,20 +137,36 @@ checks:
   is: "0xc37bb852641072ff9884d2d917a1bca54bf8d45e"
   says: "the validator contract's owner is 0xc37bb852"
   for: [evidence-2, what]
+- id: "val-add-ok"
+  call: "0xccc7b38640c8424df23e99bd08849ffc51f744ed"
+  fn: "addValidator(address)()"
+  args: ["0x000000000000000000000000000000000000dead"]
+  from: "0xc37bb852641072ff9884d2d917a1bca54bf8d45e"
+  is: ""
+  says: "the validator contract's owner can add a validator"
+  for: [evidence-2, notes]
+- id: "val-add-stranger"
+  call: "0xccc7b38640c8424df23e99bd08849ffc51f744ed"
+  fn: "addValidator(address)()"
+  args: ["0x000000000000000000000000000000000000dead"]
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "a different account cannot add a validator"
+  for: [evidence-2, notes]
 - id: "do-upgrade"
   call: "0xb1bb52029e91454941706e9020ae6f0525664d34"
   data: "0x3ad06d1600000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
   from: "0x8a63fe8fc68c6dee1201d85637b188c9f096a14f"
   is: "0x"
   says: "an upgrade passes when 0x8a63…a14f calls it"
-  for: [justification, action, notes, upgradeable]
+  for: [evidence-3, justification, action, notes, upgradeable]
 - id: "do-upgrade-other"
   call: "0xb1bb52029e91454941706e9020ae6f0525664d34"
   data: "0x3ad06d1600000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
   from: "0x000000000000000000000000000000000000dead"
   reverts: true
   says: "the same upgrade fails from another account"
-  for: [justification, action, notes, upgradeable]
+  for: [evidence-3, justification, action, notes, upgradeable]
 - id: "slot8"
   storage: "0xb1bb52029e91454941706e9020ae6f0525664d34"
   slot: "0x8"
@@ -162,7 +178,7 @@ checks:
   fn: "upgradeabilityOwner()(address)"
   is: "0x8a63fe8fc68c6dee1201d85637b188c9f096a14f"
   says: "the proxy's upgradeability owner is 0x8a63fe8f"
-  for: [upgradeable]
+  for: [upgradeable, evidence-3, justification]
 - id: "noclaim"
   source: "0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e"
   file: "ForeignBridgeErcToErc.sol"
@@ -189,7 +205,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases RAMP on two validators' ecrecover; the validator owner swaps ECDSA keys; the upgradeability owner can upgrade; MEDIUM."
+  claims: "adced5426f235d89321d97f0f61a237a9695c6a0d7fbe5abb293f181e3f22a82"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases RAMP on two validators' ecrecover; the validator owner swaps ECDSA keys; the upgradeability owner can upgrade; MEDIUM."
+  claims: "4b2e3b63eacd0c9d6574109e878f78bff5676c925956ea8b8c02b0a1544c54f0"
 related:
 - eternalstorageproxy-b1bb5202-rotate-signer-before-migrating
 ---
@@ -201,13 +229,14 @@ This bridge holds 6.84 million RAMP that users locked and releases them when bot
 ## Evidence
 
 - [executeSignatures](https://etherscan.io/address/0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e#code), the same code as this bridge's, recovers each signature with ecrecover and requires a listed validator.
-- [addValidator and removeValidator](https://etherscan.io/address/0x08aa27d9530699a40327a1257be7ad15dc43888e#code) let the validator contract's owner replace a validator.
+- [addValidator and removeValidator](https://etherscan.io/address/0x08aa27d9530699a40327a1257be7ad15dc43888e#code) let the validator contract's owner replace a validator with another ECDSA key.
+- The [upgradeability owner](https://etherscan.io/address/0x8a63fe8fc68c6dee1201d85637b188c9f096a14f) can upgrade the bridge.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EternalStorageProxy; its implementation is not verified but equals the verified ForeignBridgeErcToErc at 0x13bb76fe up to the metadata. executeSignatures (752) calls Message.hasEnoughValidSignatures (204-227): requiredSignatures (2), ecrecover, isValidator; then the RAMP goes to the recipient (842). The last release was in block 21,384,138. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+The address is an EternalStorageProxy; its implementation is not verified but equals the verified ForeignBridgeErcToErc at 0x13bb76fe up to the metadata. executeSignatures (752) calls Message.hasEnoughValidSignatures (204-227): requiredSignatures (2), ecrecover, isValidator; then the RAMP goes to the recipient (842). The validator contract's owner (0xc37b…d45e) can replace validators, all ECDSA; the proxy's upgradeability owner (0x8a63…a14f) can upgrade the bridge, which is the fix. Rated MEDIUM (exposure rubric, step 3).
 
 ### Checks
 
@@ -216,6 +245,7 @@ The address is an EternalStorageProxy; its implementation is not verified but eq
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,700,000: 0xd29c294290b9746264f0eadf5d4d3e360e918b60
 - Sourcify for 0xb1bb52029e91454941706e9020ae6f0525664d34: verified, name EternalStorageProxy
+- Routescan for 0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8: verified, name ForeignBridgeErcToErc
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: taking the RAMP with claimTokens: it refuses the bridged token.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -224,3 +254,5 @@ The address is an EternalStorageProxy; its implementation is not verified but eq
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: code: bytecode, because no site shows the source of the implementation.
+- 2026-12-25: confirmed; validator replacement keeps ECDSA, the fix is the upgrade.
+- 2026-12-25: code set to verified from the Routescan source.
