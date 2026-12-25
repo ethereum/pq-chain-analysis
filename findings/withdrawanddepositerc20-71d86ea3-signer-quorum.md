@@ -2,7 +2,7 @@
 id: withdrawanddepositerc20-71d86ea3-signer-quorum
 format: 2
 title: "Partisia's WBTC bridge pays out on two oracles' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged oracle keys release deposited WBTC; the large oracle's signers can upgrade the contract."
 category: quantum-exposure
@@ -101,19 +101,68 @@ checks:
   - justification
   - action
   - upgradeable
+- id: "wbtc-held"
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"]
+  is: 0
+  says: "the bridge holds no WBTC at the block"
+  for:
+  - what
+- id: "token"
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "token()(address)"
+  is: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  says: "the bridged token is WBTC"
+  for:
+  - what
+- id: "cap"
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "withdrawMaximum()(uint256)"
+  is: 222222222
+  says: "withdrawals are capped at 2.22 WBTC"
+  for:
+  - notes
+- id: "withdrawn"
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "withdrawSum()(uint256)"
+  is: 0
+  says: "nothing has been withdrawn"
+  for:
+  - notes
+- id: "o0"
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "oracles(uint256)(address)"
+  args: [0]
+  is: "0x577279fc9fce774ec857cc076d02e44a34602aac"
+  says: "the first oracle key"
+  for:
+  - notes
+- id: "o0-key"
+  nonce: "0x577279fc9fce774ec857cc076d02e44a34602aac"
+  is: 0
+  says: "a key that has sent no transaction"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays WBTC on 2 of 3 oracle ECDSA signatures, capped at 2.22 WBTC and unpaused; the large oracle approves upgrades, so the fix is an upgrade: MEDIUM fits."
+  claims: "abe2d763f469a165fd0559ece7034af84882098973603dbb78a6794022ac27b6"
 related:
 - withdrawanddepositerc20-71d86ea3-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays out WBTC when two of its three oracle keys sign the withdrawal with ECDSA. A quantum attacker who derives two keys can take the WBTC that users deposit. It has held none so far.
+This bridge pays out WBTC when two of its three oracle keys sign the withdrawal with ECDSA. A quantum attacker who derives two keys can take the WBTC that users deposit. It holds none at the block.
 
 ## Evidence
 
@@ -124,7 +173,7 @@ This bridge pays out WBTC when two of its three oracle keys sign the withdrawal 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy to WithdrawAndDepositErc20 (token WBTC). withdraw (lines 1382-1428) hashes the request, walks the bitmask, and for each 65-byte signature requires oracles[offset] == ECDSA.recover(digest, signature) (line 1408); it then needs oracles.length/2 + 1 signatures (line 1417) and sends the tokens (line 1427). At the block there are 3 oracles, so 2 must sign; a submitter can leave one oracle out of the bitmask. update (lines 1326-1363) asks the large oracle contract (largeOracle() = 0x3435...8272) to verify a signature over the new keys (line 1346) and installs the new set (line 1358). withdrawFromPastEpoch pays from a past epoch's Merkle root without oracle signatures. upgradeTo (line 1228) also changes the implementation on a signature that the large oracle verifies (line 1230). Rated MEDIUM (exposure rubric, step 3): a contract upgrade that the large oracle approves.
+The address is an EIP-1967 proxy to WithdrawAndDepositErc20 (token WBTC). withdraw (lines 1382-1428) hashes the request, walks the bitmask, and for each 65-byte signature requires oracles[offset] == ECDSA.recover(digest, signature) (line 1408); it then needs oracles.length/2 + 1 signatures (line 1417) and sends the tokens (line 1427). At the block there are 3 oracles, so 2 must sign; a submitter can leave one oracle out of the bitmask. update (lines 1326-1363) asks the large oracle contract (largeOracle() = 0x3435...8272) to verify a signature over the new keys (line 1346) and installs the new set (line 1358). Each withdrawal is capped: withdrawSum plus the amount may not pass withdrawMaximum (2.22 WBTC; nothing withdrawn yet). withdrawFromPastEpoch pays from a past epoch's Merkle root without oracle signatures. upgradeTo (line 1228) also changes the implementation on a signature that the large oracle verifies (line 1230). Rated MEDIUM (exposure rubric, step 3): a contract upgrade that the large oracle approves.
 
 ### Checks
 
@@ -135,8 +184,9 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20 (token WBTC). withdr
 - Sourcify for 0xaa350d6f83e90275bffd528cb18310880ae170d9: verified, name WithdrawAndDepositErc20
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: the token is WBTC and the bridge holds none; withdrawMaximum is 222,222,222 (2.22 WBTC) and withdrawSum 0; the three oracles are keys that have sent no transaction. No pause guards withdraw.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the holding, cap and oracle checks.
