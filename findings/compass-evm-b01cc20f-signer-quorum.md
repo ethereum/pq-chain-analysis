@@ -2,7 +2,7 @@
 id: compass-evm-b01cc20f-signer-quorum
 format: 2
 title: "Compass bridge pays out on forgeable signatures of two thirds of its power"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Forged keys take all it holds; the way out needs 15 or more of 31 validators to sign the tokens out."
 category: quantum-exposure
@@ -156,7 +156,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5284, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: check_validator_signatures recovers each validator with ecrecover and needs two thirds of the power, submit_batch pays the receivers named in the signed batch, and there is no proxy or upgrade. The other card at this address is PQ-17, a different issue."
+  claims: "07fed4f1a37b2a145395f958188480fd36acea207e96f9729cc6d26b6c6f4ed3"
 related:
 - compass-evm-b01cc20f-rotate-signer-before-migrating
 ---
@@ -191,3 +197,4 @@ check_validator_signatures requires ecrecover to return the validator at each pl
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated CRITICAL in the first draft, HIGH since the lead's ruling on live signers on #5187 (step 3): the way out needs many independent parties.
+- 2026-12-25: confirmed for #5284 by siriusthemaster:reader-5284 (Grok). HIGH holds: the code cannot be upgraded, and moving what it holds needs many independent validators, at least 15 of 31.

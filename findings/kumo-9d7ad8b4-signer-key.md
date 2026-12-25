@@ -2,7 +2,7 @@
 id: kumo-9d7ad8b4-signer-key
 format: 2
 title: "KUMO mints on one of its validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "One forged key mints the reserve; validators can only swap keys, and no signer can move the holders."
 category: quantum-exposure
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5284, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: withdraw recovers the validator with ECDSA, requires a registered validator and mints KUMO on the reserve curve; there is no owner, proxy or upgrade. The other card at this address is PQ-17, a different issue."
+  claims: "0d3ebadb3da740be686fdf055e926c517a216203be77dab726bf48e631cf747d"
 related:
 - kumo-9d7ad8b4-rotate-signer-before-migrating
 ---
@@ -146,3 +152,4 @@ withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the sig
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: kept CRITICAL under the lead's ruling on live signers on #5187: the signers can't move the holders.
+- 2026-12-25: confirmed for #5284 by siriusthemaster:reader-5284 (Grok). CRITICAL holds: one validator signature mints, the code has no owner or upgrade path, and validators cannot move existing holders.
