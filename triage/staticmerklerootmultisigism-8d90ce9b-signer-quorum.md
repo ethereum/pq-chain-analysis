@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Optimism trusts three of five ECDSA validator keys"
 status: candidate
 severity: HIGH
-justification: "Three forged keys pass any message; its routes have 32 owners, who must each switch."
+justification: "Three forged keys pass any message; its routes have 31 owners, who must each switch."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -313,7 +313,7 @@ checks:
   data: "0x308adade000000000000000000000000000000000000000000000000000000000000261186e0e6658a997f6a55ab895d884898a3722bfa587c2e0eb7a595521fd620b4fd00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000069a33c85000000000000000000000000b62c5b10ee7c494bf8dd4daa1c64b256a27710e5000000000000000000000000926ee8cf1ab25c0538a24ca933eda71a67b2bc69000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000c5787"
   from: "0x2222222222222222222222222222222222222222"
   is: "0x"
-  says: "an order past its deadline: anyone can have Eco's portal send its reward back, with no message"
+  says: "an order past its deadline: any account can have Eco's portal send its reward back, with no message"
   for:
   - notes
 - id: "team"
@@ -340,6 +340,24 @@ checks:
   says: "Renzo's old route 0xdff621f9 may mint nothing"
   for:
   - notes
+- id: "shared-signer-1"
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: "isOwner(address)(bool)"
+  args: ["0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca"]
+  is: true
+  says: "0xc3e966e7 signs for the Safe 0x3965ac3d"
+  for:
+  - justification
+  - notes
+- id: "shared-signer-2"
+  call: "0x8181164cb98cab2f6a52283da6f149cdf2d4cf3c"
+  fn: "isOwner(address)(bool)"
+  args: ["0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca"]
+  is: true
+  says: "0xc3e966e7 also signs for the Safe 0x8181164c, so the two Safes count as one owner"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -363,7 +381,7 @@ This Hyperlane module checks messages from Optimism: three of its five validator
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 82 of them reach this module, 15 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xc927767c 5,573.87 USDC; 0x066abc14 5,495.39 USDC; 0x7dca0305 3.3471 ETH; 0x460c6e3d 2,049.41 USDC; 0xdbd0609c 0.2397 ETH). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 1 USDT, 110,251,007.79 UNDEAD, 2.03 LUMIA. Don't add this value to others: other modules' cards count the same routes. 9 of them mint a token on a message, which no price here counts: HYPER, hMERK, hMERK, HYPER, BRETT, BRETT and others. An aggregation module wants one of two: this module or 0xaccb77f2, with the same validators and the same threshold, so three validator keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x542251d1, 0xa514ec2c); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x30df62ac, but three keys satisfy both. Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. 32 independent owners, more than ten, would each have to act, among them 0xa7eccdb9 (12 routes), Superform's admin (3 routes), 0x11bebbf5 (2 routes), 0x18da3563 (2 routes). Accounts that share a Safe signer count as one. Nobody can change the module of Eco's 26 order contracts here, but once an order's deadline passes with no proof, anyone can send its reward back to its maker, with no message. A forged proof before that takes the reward; about $106 was open over all of Eco's at the block. Nobody can fix Renzo's old routes 0x0b386cae and 0xdff621f9: the owner is address 1. The amount is $0, since their mint limit is 0. Nobody can fix 0x35e0248f either, which no owner can switch; it releases nothing with a price ($0).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 82 of them reach this module, 15 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xc927767c 5,573.87 USDC; 0x066abc14 5,495.39 USDC; 0x7dca0305 3.3471 ETH; 0x460c6e3d 2,049.41 USDC; 0xdbd0609c 0.2397 ETH). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 1 USDT, 110,251,007.79 UNDEAD, 2.03 LUMIA. Don't add this value to others: other modules' cards count the same routes. 9 of them mint a token on a message, which no price here counts: HYPER, hMERK, hMERK, HYPER, BRETT, BRETT and others. An aggregation module wants one of two: this module or 0xaccb77f2, with the same validators and the same threshold, so three validator keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x542251d1, 0xa514ec2c); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x30df62ac, but three keys satisfy both. Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. 31 independent owners, more than ten, would each have to act, among them 0xa7eccdb9 (12 routes), Superform's admin (3 routes), 0x11bebbf5 (2 routes), 0x18da3563 (2 routes). Accounts that share a Safe signer count as one. Nobody can change the module of Eco's 26 order contracts here, but once an order's deadline passes with no proof, any account can send its reward back to its maker, with no message. A forged proof before that takes the reward; about $106 was open over all of Eco's at the block. Nobody can fix Renzo's old routes 0x0b386cae and 0xdff621f9: the owner is address 1. The amount is $0, since their mint limit is 0. Nobody can fix 0x35e0248f either, which no owner can switch; it releases nothing with a price ($0).
 
 ### Checks
 
