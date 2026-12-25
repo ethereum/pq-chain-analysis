@@ -2,7 +2,7 @@
 id: undeadbridge-86ca49d3-signer-quorum
 format: 2
 title: "UndeadBridge pays out on two masters' ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys pay out what the bridge holds; a 3-of-5 Safe can upgrade it or replace the masters."
 category: quantum-exposure
@@ -137,19 +137,93 @@ checks:
   says: "73 deposits are recorded"
   for:
   - notes
+- id: "master-a"
+  call: "0x86ca49d37015a8541642b1b5a90af0115ec61994"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x8b8c0776df2c2176edf6f82391c35ea4891146d7a976ee36fd07f1a6fb4ead4c", "0xcc0dce845887410fa8b7fcc5db45d9e19177efd3"]
+  is: true
+  says: "0xcc0d...efd3 holds MASTER_ROLE"
+  for:
+  - notes
+- id: "master-b"
+  call: "0x86ca49d37015a8541642b1b5a90af0115ec61994"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x8b8c0776df2c2176edf6f82391c35ea4891146d7a976ee36fd07f1a6fb4ead4c", "0x2b317e1caa9f34a7af45e23497c574f94e38fbfa"]
+  is: true
+  says: "0x2b31...fbfa holds MASTER_ROLE"
+  for:
+  - notes
+- id: "power-a"
+  call: "0x86ca49d37015a8541642b1b5a90af0115ec61994"
+  fn: "masterPower(address)(uint256)"
+  args: ["0xcc0dce845887410fa8b7fcc5db45d9e19177efd3"]
+  is: 5
+  says: "its power is 5"
+  for:
+  - notes
+- id: "power-b"
+  call: "0x86ca49d37015a8541642b1b5a90af0115ec61994"
+  fn: "masterPower(address)(uint256)"
+  args: ["0x2b317e1caa9f34a7af45e23497c574f94e38fbfa"]
+  is: 5
+  says: "its power is 5"
+  for:
+  - notes
+- id: "powers-required"
+  call: "0x86ca49d37015a8541642b1b5a90af0115ec61994"
+  fn: "powersRequired()(uint256)"
+  is: 10
+  says: "a payout needs power 10"
+  for:
+  - what
+  - notes
+- id: "master-a-key"
+  nonce: "0xcc0dce845887410fa8b7fcc5db45d9e19177efd3"
+  is: 0
+  says: "a key that has sent no transaction"
+  for:
+  - notes
+- id: "master-b-key"
+  nonce: "0x2b317e1caa9f34a7af45e23497c574f94e38fbfa"
+  is: 0
+  says: "a key that has sent no transaction"
+  for:
+  - notes
+- id: "eth-held"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x86ca49d37015a8541642b1b5a90af0115ec61994"]
+  is: 0
+  says: "the bridge holds no ETH at the block"
+  for:
+  - what
+- id: "usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x86ca49d37015a8541642b1b5a90af0115ec61994"]
+  is: 0
+  says: "nor any USDC, the token its deposits used"
+  for:
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: swapOut pays on two master ECDSA signatures reaching power 10, enabled and unpaused; a 3-of-5 Safe owns the proxy admin, so the fix is an upgrade: MEDIUM fits."
+  claims: "0b99f42941cde5488952a9e8da69fabba68fdd67f4e02e08c9133f8a93546060"
 related:
 - undeadbridge-86ca49d3-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays ETH or tokens to a caller who brings signatures of its two master accounts, checked with ECDSA. A quantum attacker who derives both keys can pay itself whatever the bridge holds.
+This bridge pays ETH or tokens to a caller who brings signatures of its two master accounts, checked with ECDSA. A quantum attacker who derives both keys can pay itself whatever the bridge holds, today nothing.
 
 ## Evidence
 
@@ -160,7 +234,7 @@ This bridge pays ETH or tokens to a caller who brings signatures of its two mast
 
 ### Mechanism
 
-The proxy runs UndeadBridge (implementation slot). It then transfers ETH or the token to the caller (lines 201-207). The second master was not identified (it needs a longer log scan); the card does not name it. Deposits (swapIn) need no signature; 73 deposits are recorded, the last at timestamp 1692425411 (August 2023), 69 in ETH and 4 in USDC. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the Safe that owns the proxy admin.
+The proxy runs UndeadBridge. swapOut (lines 179-210) requires swapOutEnabled, a caller not blacklisted, an unused swap id and a signature time within receiveTime (86,400 s), then _verify (lines 213-233) recovers each signature with ECDSA, requires MASTER_ROLE, and requires masterRequired (2) signatures and powersRequired (10) power. It then pays ETH or the token to the caller and the fee to feeHolder (lines 201-207). The two masters, 0xcc0d...efd3 and 0x2b31...fbfa, each have power 5 and are keys that have sent no transaction. hireMaster and fireMaster need MASTER_ADMIN, held by a 3-of-5 Safe that also owns the proxy admin. Deposits (swapIn) need no signature; 73 are recorded. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the Safe that owns the proxy admin.
 
 ### Checks
 
@@ -171,8 +245,9 @@ The proxy runs UndeadBridge (implementation slot). It then transfers ETH or the 
 - Sourcify for 0x3af3a90c8d4e5b150ce2aba2138e71407d904202: verified, name UndeadBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: both masters hold MASTER_ROLE with power 5 each; powersRequired is 10 and swapOutEnabled true; the bridge holds no ETH or USDC.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; rewrote the mechanism, named both masters and added the holding checks.
