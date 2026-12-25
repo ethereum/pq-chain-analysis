@@ -2,7 +2,7 @@
 id: contract-60b4c271-signer-key
 format: 2
 title: "Uniswap position gateway runs agent orders on one ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged signer key plus an agent's key acts on users' positions; the owner can only swap the signer."
 category: quantum-exposure
@@ -112,12 +112,39 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x60b4c271eed9f03f2a37796ca97387f87e97ce89"
+  fn: "paused()(bool)"
+  is: false
+  says: "the gateway is not paused"
+  for:
+  - what
+  - notes
+- id: "owner-live"
+  nonce: "0x81195bf094dfc181c1b2edd603249f40dbbf9f73"
+  min: 18
+  says: "the owner key has sent 18 transactions"
+  for:
+  - justification
+  - notes
+- id: "signer-key"
+  nonce: "0x5fc3e4a0323493cfd696177eca090cbff122c7b4"
+  is: 0
+  says: "the signer is a key that has sent no transaction"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agent operations on users' Uniswap positions need one stored signer's ECDSA signature, unpaused; the code is fixed and the owner only swaps the signer, so the fix is a new deployment users move to: MEDIUM fits."
+  claims: "ba1de39dcd8401164f76df22e8e76dbbd13d7e22b03db41addd4da3ade76e068"
 related:
 - autocoinpoolgateway-60b4c271-rotate-signer-before-migrating
 ---
@@ -147,8 +174,9 @@ Unverified code, read from the disassembly. Selector 0xfd0fb6af reads ownerOf(to
 - Sourcify and Etherscan for 0x60b4c271eed9f03f2a37796ca97387f87e97ce89: not verified
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: the gateway is not paused; the owner is a key with 18 transactions and the one signer a key that has sent none.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the pause, owner and signer checks.
