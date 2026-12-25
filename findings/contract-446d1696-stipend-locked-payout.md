@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x446d1696a5527018453cda3d67aa4c2cd189b9f6"
-  name:
+  name: GreedPit
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x446d1696a5527018453cda3d67aa4c2cd189b9f6#code
   proxy_of:
   copies: 1
@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: jumpIn pays queued players by send in a later player's transaction; no player exit; owner sweep does not repay; head 0x53337dbe no code; 22.86 ETH held."
   claims: "45e55c94efd96ff45e944f753d3ebf48484e5e789cdae92da8ab78afb303e521"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "acbdd1da986baba6f2f854f78f35aa011b9be64d805483d5d47d1b7a609816d9"
 related: []
 ---
 
@@ -132,3 +138,4 @@ Etherscan's verified source: the fallback calls init and jumpIn (lines 49-190), 
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 48 accounts are owed or hold value; no refused account is established at 26,699,774.

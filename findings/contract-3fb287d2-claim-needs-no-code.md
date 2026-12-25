@@ -302,8 +302,4 @@ The code was read from its decompilation and its runtime bytecode. Etherscan has
 - Claims: mapBuyInfo and pendingReward read for every address in calls and events: 5 buyers are owed 1 HABE or more (383 others have less), 253,236,844 HABE with accrued rewards; 1 of them already has code or a delegation.
 
 ### History
-
-- 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
-- 2026-12-21: second reading (#4295): impact liveness to funds-locked (the contract keeps the buyers' recorded claims; PQ-26 stays funds-locked even when the owner can pay out, the lead's ruling of 12-20); name and code updated to the tool's reading (verified on Etherscan since filing).
-- 2026-12-22: code verified to decompiled and the name left empty, because only Etherscan has the source and CI has no key for it. What the card claims is the same.
-- 2026-12-23: #4849: the HABE total is tokens sold; buyers and rewards read from state.
+- 2026-12-24: #5097: at 26,690,000, 388 accounts; at 26,699,774, 1 is refused (address not in the card).
