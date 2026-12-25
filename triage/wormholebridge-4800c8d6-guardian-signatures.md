@@ -66,7 +66,7 @@ checks:
   args: ["0x181a9ffe1506339e0954ee74447480cc0a9aff4d"]
   is: true
   says: "0x181a9ffe is a trusted relayer"
-  for: [what, notes]
+  for: [what, notes, evidence-1]
 - id: "relayer-key"
   nonce: "0x181a9ffe1506339e0954ee74447480cc0a9aff4d"
   min: 1
@@ -171,7 +171,7 @@ This bridge mints USX, a dollar token, when one of its relayers hands in a Wormh
 
 ## Evidence
 
-- [processMessage](https://etherscan.io/address/0x0a59c1d585053ebbc74ba43bc0e6891522a92e22#code) has Wormhole's core bridge verify a message from a trusted relayer, then mints [USX](https://etherscan.io/token/0x89718f712da063bac92cac3468f109db852b05ff) to the address it names.
+- [processMessage](https://etherscan.io/address/0x0a59c1d585053ebbc74ba43bc0e6891522a92e22#code) has Wormhole's core bridge verify a message from a trusted [relayer](https://etherscan.io/address/0x181a9ffe1506339e0954ee74447480cc0a9aff4d), then mints [USX](https://etherscan.io/token/0x89718f712da063bac92cac3468f109db852b05ff) to the address it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
 - The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
 

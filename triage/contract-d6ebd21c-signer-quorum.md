@@ -3,8 +3,8 @@ id: contract-d6ebd21c-signer-quorum
 format: 2
 title: "Bridge releases custody on six of eight guardians' forgeable signatures"
 status: candidate
-severity: CRITICAL
-justification: "Six forged keys release everything; guardians can replace keys, but nothing can change the ECDSA check."
+severity: MEDIUM
+justification: "Six forged keys release everything; the guardians can sign the funds out to a new bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -83,7 +83,7 @@ checks:
   to: "0xd6ebd21c3df90c9175ebdc8d6b377a9361604892"
   ok: true
   says: "a relayer that is not a guardian released tokens with a guardian-signed message"
-  for: [what, evidence-3, notes]
+  for: [what, evidence-3, notes, justification, action]
 - id: "no-proxy"
   storage: "0xd6ebd21c3df90c9175ebdc8d6b377a9361604892"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -130,7 +130,7 @@ This bridge takes tokens into custody and releases them when six of its own eigh
 
 ### Mechanism
 
-Unverified code. release(bytes) parses a message, recovers each signature with ecrecover, compares it with the guardian at its index and needs n*2/3+1 of them, six of eight, before paying out of custody. submitGuardianSetUpgrade installs a new set on the same signatures and is the only writer of the set. The admin can pause, unpause and set tokens; the bridge is paused at the block. It is not a proxy. The last release was in block 26,061,448 (26 September 2026), a day after the guardians last changed their set; none of the eight guardian accounts has sent a transaction. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+Unverified code. release(bytes) parses a message, recovers each signature with ecrecover, compares it with the guardian at its index and needs n*2/3+1 of them, six of eight, before paying out of custody. submitGuardianSetUpgrade installs a new set on the same signatures and is the only writer of the set. The admin can pause, unpause and set tokens; the bridge is paused at the block. It is not a proxy. The last release was in block 26,061,448 (26 September 2026), a day after the guardians last changed their set; none of the eight guardian accounts has sent a transaction. Rated MEDIUM (exposure rubric, step 3): a release names its token, recipient and amount, as the real one shows, so six of the eight guardians can sign custody out to a new bridge once the admin ends the pause; the code itself can't change.
 
 ### Checks
 
@@ -146,3 +146,4 @@ Unverified code. release(bytes) parses a message, recovers each signature with e
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rated CRITICAL in the first draft, MEDIUM since the lead's ruling on live signers on #5187 (step 3): six of eight guardians can sign the funds out.

@@ -55,7 +55,7 @@ checks:
   args: ["0x252cde02ec05bb96381fec47dcc8c58c49499681"]
   is: true
   says: "the relayer that sent the last withdrawal is still registered"
-  for: [what, notes]
+  for: [what, notes, evidence-1]
 - id: "real-pay"
   logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -135,7 +135,7 @@ This adapter has Dola's pool pay a withdrawal when one of its relayers hands in 
 
 ## Evidence
 
-- [receiveWithdraw](code/1379ac53f8611b172c4ba0db7b727c4d8be71279e24fc39d28e8452176d5cc0d.sol) has Wormhole's core bridge verify a message, then has the [pool](https://etherscan.io/address/0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc) pay the user it names.
+- [receiveWithdraw](code/1379ac53f8611b172c4ba0db7b727c4d8be71279e24fc39d28e8452176d5cc0d.sol) has Wormhole's core bridge verify a message a [relayer](https://etherscan.io/address/0x252cde02ec05bb96381fec47dcc8c58c49499681) sends, then has the [pool](https://etherscan.io/address/0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc) pay the user it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
 - The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
 
