@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim about the mechanism still holds (unchanged, all re-run ok). The team name localcryptos rested only on a `ref` to the team's GitHub repository, never re-run; the runtime bytecode is unverified on Sourcify and Routescan and carries no identifying string, so nothing re-runnable names a team. contract.project is emptied and the open question is recorded; the card stays a candidate."
   claims: "40d81f86b9e55667b6de71d462a639f4d95e9f94619705e7d610a77529dbc86b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The arbitrator sends the call and chooses the outcome, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "3ec674be8cd97a1db7c03ee77f5c63184d74c454b479a8e5a43019f6f05af037"
 related: []
 ---
 
@@ -286,13 +292,11 @@ A disputed trade settles only on the buyer's or seller's signature, which only t
 
 ### Mechanism
 
-The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalGasFeesSpentByRelayer) keyed by the hash of the trade arguments. The direct actions gate on the caller: release refuses any sender but the trade's seller, buyerCancel any sender but the buyer, and sellerCancel returns the funds to the seller after its cancel-request window. A ruling (resolveDispute) admits only the stored arbitrator as sender, then recovers a signature over the personal hash of the trade id and the resolve instruction byte and requires it to be the seller or buyer named in the call; it deletes the escrow and pays each party its percent of the value minus recorded fees, by 2,300-gas transfers. The recovery is one shared helper: the personal-message prefix, then the precompile with all remaining gas — no fixed gas amount caps it. Opening an escrow takes the stored relayer's signature over the trade terms; the same account holds the owner and arbitrator roles (one key-held account, no code) and can replace the relayer with setRelayer. A relayer-side batchRelay entry broadcasts party-signed instructions beside the direct functions, the whitepaper's no-relay path. Under the amended text the price fits the forwarded gas for a code-less signer; only real code at a signer stops the recovery, and only its own code can vouch, which the arbitrator's plain call never runs first. Recorded fees are zero, so the ETH held is escrowed deposits; the owner's withdrawal is capped by that record.
+The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalGasFeesSpentByRelayer) keyed by the hash of the trade arguments. The direct actions gate on the caller: release refuses any sender but the trade's seller, buyerCancel any sender but the buyer, and sellerCancel returns the funds to the seller after its cancel-request window. A ruling (resolveDispute) admits only the stored arbitrator as sender, then recovers a signature over the personal hash of the trade id and the resolve instruction byte and requires it to be the seller or buyer named in the call; it deletes the escrow and pays each party its percent of the value minus recorded fees, by 2,300-gas transfers. The recovery is one shared helper: the personal-message prefix, then the precompile with all remaining gas — no fixed gas amount caps it. Opening an escrow takes the stored relayer's signature over the trade terms; the same account holds the owner and arbitrator roles (one key-held account, no code) and can replace the relayer with setRelayer. A relayer-side batchRelay entry broadcasts party-signed instructions beside the direct functions, the whitepaper's no-relay path. Only the arbitrator can send resolveDispute. It chooses the outcome, so no party can count on it to call that party's wallet first, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. Recorded fees are zero, so the ETH held is escrowed deposits; the owner's withdrawal is capped by that record.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271: no isValidSignature selector in the code (legacy magic checked too).
-- Ruled out: Fixed gas: the recovery helper forwards all remaining gas, so the amended price does not fail it.
 - Ruled out: The escrow-creation invitation compares with the stored relayer, which the owner (the same account) can replace: a rotate-before-migrating notice of its own, not this row's issue.
 - Ruled out: The relayer's batchRelay entry broadcasts party-signed instructions beside the direct functions: a signed-shortcut path of its own, not this row's issue.
 - Ruled out: An owner sweep of escrowed ETH: the fee withdrawal is capped by recorded fees, zero at the block.
@@ -309,3 +313,4 @@ The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalG
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: project name removed, nothing re-runnable (#4199).
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: the arbitrator sends the call and chooses the outcome, so it stays no-vouch.

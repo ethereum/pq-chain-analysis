@@ -360,6 +360,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ccTokenDeSwap proxy (impl 0x46959d06): wrap (537-590) is onlyOwner (owner 0x34c31a8e is a code-less EOA), recoverPersonalSignature (527-535) calls ecrecover and requires it to equal the depositing account; no ERC-1271 selector; repository 0x4308a539 holds 0 ccBTC so wrap reverts until funded or changed; admin 0xd78d042a can upgrade; holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (owner sends, depositor cannot vouch)."
   claims: "ad763c9ead655d2141fdec64448317150dc19e6fb0103a2a10b225754ca22406"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner sends the call and is paid nothing on chain, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "56f3391f9cd02c678f7f81ff52b6ac477bddccd6abe7d96fe65e12597e6f20ad"
 related: []
 ---
 
@@ -377,18 +383,15 @@ This contract pays ccBTC from a repository on an owner-sent, depositor-signed wr
 
 ### Mechanism
 
-wrap (ccTokenDeSwap.sol lines 537-590) is onlyOwner (line 549; modifier lines 49-52). It hashes personalMessage(text) (514-525) and calls ecrecover directly in recoverPersonalSignature (527-535). It requires the recovered address to be nonzero (564) and equal to ethAccount (565), then increments wrapSeq and pulls cctokens from cctokenRepository to receiveCCTokenAddress (567-581). At block 26,438,999 the proxy's owner is 0x34c31A8EB47BB08508ed594cE281Cc6e03ec9866 (no code), wrapSeq is 2, and cctokenRepository 0x4308A539B5204516C4ee6D133B5F74A442F48B4C holds no ccBTC, so a positive wrap reverts on transferFrom until it is funded or the owner calls _cctokenRepositorySet (387-393). Under EIP-8151 ecrecover returns empty for an account with real code (an EIP-7702 delegation still recovers), so addr is address(0) and line 564 reverts.
+wrap (ccTokenDeSwap.sol lines 537-590) is onlyOwner (line 549; modifier lines 49-52). It hashes personalMessage(text) (514-525) and calls ecrecover directly in recoverPersonalSignature (527-535). It requires the recovered address to be nonzero (564) and equal to ethAccount (565), then increments wrapSeq and pulls cctokens from cctokenRepository to receiveCCTokenAddress (567-581). At block 26,438,999 the proxy's owner is 0x34c31A8EB47BB08508ed594cE281Cc6e03ec9866 (no code), wrapSeq is 2, and cctokenRepository 0x4308A539B5204516C4ee6D133B5F74A442F48B4C holds no ccBTC, so a positive wrap reverts on transferFrom until it is funded or the owner calls _cctokenRepositorySet (387-393). Under EIP-8151 ecrecover returns empty for an account with real code (an EIP-7702 delegation still recovers), so addr is address(0) and line 564 reverts. Only the owner can send wrap, which pays ccBTC to the depositor and nothing to the owner; the fee it deducts was taken on the other chain, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: ecrecover is called directly (527-535) and neither isValidSignature selector is in the runtime code (no-1271, no-1271-legacy).
 - Ruled out: a direct call for the same act: wrap alone sends cctokens from the repository to a recipient (574-581); unWrap moves the caller's cctokens in (705-736), cancelUnWrapOrder only refunds a request (774-792).
 - Ruled out: a closed path: wrapSeq is 2, getUnWrapOrderNum is 3, paused is false, wrap has no pause modifier, and the owner is a code-less account that passes the gate (wrapseq, orders, paused).
 - Ruled out: re-initialization: setup returns false because wrapSeq is set (setup); transferOwnership is onlyOwner and pendingOwner is zero.
-- Ruled out: a fixed gas amount: recoverPersonalSignature forwards all gas to ecrecover (line 534); the dossier has no replay.
 - Ruled out: a signature rechecked later: it is checked in the same call that transfers the cctokens (563-581); nothing is stored.
-- Ruled out: the implementation itself: this address is an EIP-1967 proxy in use (wrapSeq 2, three unwrap orders, owner set); the implementation 0x46959d0668fa17613604247978b03eb685d4d694 has wrapSeq 0.
 - Ruled out: a signer who can send the call: wrap is onlyOwner and the owner 0x34c31A8EB47BB08508ed594cE281Cc6e03ec9866 has no code; a wrap sent by the signing account 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 reverts 'not owner......' (wrap-nonowner), the owner's succeeds (wrap-owner).
 - Ruled out: an empty repository: it holds no ccBTC at the block (repo-balance), so a positive wrap reverts 'insufficient balance', but the owner can change it (_cctokenRepositorySet, 387-393) and it is an account without code.
 - Ruled out: a wrong comparison: a valid signature for ethAccount 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 succeeds from the owner (wrap-owner) but reverts 'invalid signature' for another ethAccount (wrap-wrong-account).
@@ -397,3 +400,4 @@ wrap (ccTokenDeSwap.sol lines 537-590) is onlyOwner (line 549; modifier lines 49
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: the owner sends the call and is paid nothing on chain, so it stays no-vouch.
