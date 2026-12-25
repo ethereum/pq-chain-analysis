@@ -131,25 +131,6 @@ checks:
   - justification
   - action
   - notes
-- id: "sw-1"
-  call: "0x1af21f438a551bb56d6edeaf6a7932107788fb23"
-  data: "0xf794687a000000000000000000000000be068ca2bcb1245466af900bb18cd966d9122544"
-  from: "0x776b950df1a85876b2f93b99b23c8ba1ea620c7a"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0x1af21f438a551bb56d6edeaf6a7932107788fb23"
-  data: "0xf794687a000000000000000000000000be068ca2bcb1245466af900bb18cd966d9122544"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
 - id: safe-threshold
   call: '0x776b950df1a85876b2f93b99b23c8ba1ea620c7a'
   fn: getThreshold()(uint256)
@@ -228,6 +209,32 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0xb4700630ae7f24882a8655b011f373844d744e41"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000762000000000000000000000000be068ca2bcb1245466af900bb18cd966d9122544"
+  from: "0x776b950df1a85876b2f93b99b23c8ba1ea620c7a"
+  is: "0x"
+  says: "the owner of the routing module 0xb4700630 names another module there for chain 1890 in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xb4700630ae7f24882a8655b011f373844d744e41"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000762000000000000000000000000be068ca2bcb1245466af900bb18cd966d9122544"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x6eaad0a1ca4f82f2b69d532ce0b2c441cc1a984e"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xb4700630ae7f24882a8655b011f373844d744e41"
+  says: "the route 0x6eaad0a1 names its own module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -257,7 +264,7 @@ This Hyperlane module decides whether a message from chain 1890 is genuine: two 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x776b950d, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x776b950d, controls (set on the routing module 0xb4700630), also for the routes that name their own module.
 
 ### Checks
 

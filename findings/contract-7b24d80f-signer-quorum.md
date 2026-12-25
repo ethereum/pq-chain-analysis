@@ -97,25 +97,6 @@ checks:
   - justification
   - action
   - notes
-- id: "sw-1"
-  call: "0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a"
-  data: "0xf794687a0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
-  from: "0x88999248a629a7db08e6f68991e0a4757402841b"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a"
-  data: "0xf794687a0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
 - id: owner-code
   code: '0x88999248a629a7db08e6f68991e0a4757402841b'
   is: empty
@@ -186,6 +167,25 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
+  data: "0x0e72cc060000000000000000000000007b24d80f1a610e2549d196263166915230206575"
+  from: "0x88999248a629a7db08e6f68991e0a4757402841b"
+  is: "0x"
+  says: "the owner of the route 0x20e2ae0f names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
+  data: "0x0e72cc060000000000000000000000007b24d80f1a610e2549d196263166915230206575"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -214,7 +214,7 @@ This Hyperlane module decides whether a message from chain 1943 is genuine: thre
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. 1 of them holds a token with no price here: 6,331,642.03 wVTRS. No second module can pass the same messages, so the threshold that counts for the route is three. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x88999248, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. 1 of them holds a token with no price here: 6,331,642.03 wVTRS. No second module can pass the same messages, so the threshold that counts for the route is three. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x88999248, controls (setInterchainSecurityModule on 0x20e2ae0f).
 
 ### Checks
 

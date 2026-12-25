@@ -268,46 +268,6 @@ checks:
   says: "0xd927917e wants one of its two modules, 0x7cdc3fb5 among them"
   for:
   - notes
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000007cdc3fb5b7b96a8b42855a0e5e698a6c827ef6ab"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000007cdc3fb5b7b96a8b42855a0e5e698a6c827ef6ab"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-ism"
-  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  says: "the route 0x8a60e4ac names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000868b0000000000000000000000000071740bf129b05c4684abfbbed248d80971cce2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
-  says: "for a message from Mode to it, 0xa4854a28 passes the check on to 0xa8c33f47"
-  for:
-  - notes
-- id: "sw-path-2"
-  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000868b0000000000000000000000000071740bf129b05c4684abfbbed248d80971cce2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Mode to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
-  for:
-  - notes
 - id: safe-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   fn: getThreshold()(uint256)
@@ -414,6 +374,53 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000868b0000000000000000000000007cdc3fb5b7b96a8b42855a0e5e698a6c827ef6ab"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the routing module 0x5777ee08 names another module there for Mode in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000868b0000000000000000000000007cdc3fb5b7b96a8b42855a0e5e698a6c827ef6ab"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  says: "the route 0x8a60e4ac names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000868b0000000000000000000000000071740bf129b05c4684abfbbed248d80971cce2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
+  says: "for a message from Mode to it, 0xa4854a28 passes the check on to 0xa8c33f47"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000868b0000000000000000000000000071740bf129b05c4684abfbbed248d80971cce2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Mode to it, 0xa8c33f47 passes the check on to 0x9890de74"
+  for:
+  - notes
+- id: "sw-path-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000868b0000000000000000000000000071740bf129b05c4684abfbbed248d80971cce2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "for a message from Mode to it, 0x9890de74 passes the check on to 0x5777ee08"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -443,7 +450,7 @@ This Hyperlane module checks messages from Mode: three of its five validators mu
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 23 of them reach this module, 7 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x69120888 63,900.76 USDC; 0xdbd0609c 0.2397 ETH; 0xd17c7e32 0.0060 ETH; 0x7dac480d 0.0028 ETH; 0x4f7635a2 3.38 USDT). 1 of them holds a token with no price here: 253,222.05 DIME. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xff3798c3, with the same validators and the same threshold, so three keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x60b1d58b, 0x942451c3); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x50fa00d5, but three keys satisfy both. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 23 of them reach this module, 7 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x69120888 63,900.76 USDC; 0xdbd0609c 0.2397 ETH; 0xd17c7e32 0.0060 ETH; 0x7dac480d 0.0028 ETH; 0x4f7635a2 3.38 USDT). 1 of them holds a token with no price here: 253,222.05 DIME. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xff3798c3, with the same validators and the same threshold, so three keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x60b1d58b, 0x942451c3); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x50fa00d5, but three keys satisfy both. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (set on the routing module 0x5777ee08), also for the routes that name their own module.
 
 ### Checks
 

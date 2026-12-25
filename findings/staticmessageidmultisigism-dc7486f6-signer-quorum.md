@@ -347,46 +347,6 @@ checks:
   says: "0x68150c91 wants one of its two modules, 0xdc7486f6 among them"
   for:
   - notes
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000dc7486f672a19660616add5d4b753c46a3b5d01b"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000dc7486f672a19660616add5d4b753c46a3b5d01b"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-ism"
-  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  says: "the route 0x8a60e4ac names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4b1000000000000000000000000f0f6e34fe0ef3eff572a5d2f3a14d9e5f5cf34e8000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
-  says: "for a message from Arbitrum to it, 0xa4854a28 passes the check on to 0xa8c33f47"
-  for:
-  - notes
-- id: "sw-path-2"
-  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4b1000000000000000000000000f0f6e34fe0ef3eff572a5d2f3a14d9e5f5cf34e8000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Arbitrum to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
-  for:
-  - notes
 - id: setter-owner
   call: '0x67899664446ccfadf75e0d3f5668be262acd1069'
   data: '0x0e72cc06000000000000000000000000dc7486f672a19660616add5d4b753c46a3b5d01b'
@@ -511,6 +471,39 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000dc7486f672a19660616add5d4b753c46a3b5d01b"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the routing module 0x5777ee08 names another module there for Arbitrum in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000dc7486f672a19660616add5d4b753c46a3b5d01b"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x36fda966cffff8a9cdc814f546db0e6378bfef35"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "the route 0x36fda966 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4b101010101010101010101010101010101010101010101010101010101010101010000000100000000000000000000000036fda966cffff8a9cdc814f546db0e6378bfef35000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "for a message from Arbitrum to it, 0x9890de74 passes the check on to 0x5777ee08"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -540,7 +533,7 @@ This Hyperlane module checks messages from Arbitrum: three of its five validator
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 109 of them reach this module, 20 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x67899664 180,395.12 USDC; 0x69120888 63,900.76 USDC; and others). 8 of them hold a token with no price here. Interchain accounts made through Hyperlane follow the same default; they aren't counted. 8 of them mint a token on a message, which no price here counts. An aggregation module wants one of two: this module or 0x56842e28, with the same validators and the same threshold, so three keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x0da79f71, 0x4a14c2d5); there four keys are needed in all. 2 routes also cap the amount with a rate limit (0x647c621c, 0x863f08a3). M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. For Arbitrum the portal sets no limit, so one forged message takes all of it. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x5485195c, but three keys satisfy both. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 109 of them reach this module, 20 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x67899664 180,395.12 USDC; 0x69120888 63,900.76 USDC; and others). 8 of them hold a token with no price here. Interchain accounts made through Hyperlane follow the same default; they aren't counted. 8 of them mint a token on a message, which no price here counts. An aggregation module wants one of two: this module or 0x56842e28, with the same validators and the same threshold, so three keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x0da79f71, 0x4a14c2d5); there four keys are needed in all. 2 routes also cap the amount with a rate limit (0x647c621c, 0x863f08a3). M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. For Arbitrum the portal sets no limit, so one forged message takes all of it. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x5485195c, but three keys satisfy both. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (set on the routing module 0x5777ee08), also for the routes that name their own module.
 
 ### Checks
 
