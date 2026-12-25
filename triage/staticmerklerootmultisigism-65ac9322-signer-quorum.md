@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-65ac9322-signer-quorum
 format: 2
 title: "Hyperlane module for Lisk trusts four of six ECDSA validator keys"
 status: candidate
-severity: LOW
-justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; its routes have three owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -122,8 +122,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x653e9e0314bcfe644aa53ef41502ab6f992b4084"
@@ -133,23 +131,42 @@ checks:
   for:
   - evidence-3
 - id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a00000000000000000000000065ac9322b22d55d606789f8a417a3e7d2c51dbd1"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc0600000000000000000000000065ac9322b22d55d606789f8a417a3e7d2c51dbd1"
+  from: "0xe584b655a6d3d818998670f73c9c0702b66498e2"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the route 0x7dac480d names another module for it in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a00000000000000000000000065ac9322b22d55d606789f8a417a3e7d2c51dbd1"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc0600000000000000000000000065ac9322b22d55d606789f8a417a3e7d2c51dbd1"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
+  - notes
+- id: "sw-2"
+  call: "0x85e9ae52b10f35e3d15264f1e906895b1d7da1a0"
+  data: "0x0e72cc0600000000000000000000000065ac9322b22d55d606789f8a417a3e7d2c51dbd1"
+  from: "0x00002a0c642a314eb6dd34c5be2da6504129969e"
+  is: "0x"
+  says: "the owner of the route 0x85e9ae52 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000007dac480d20f322d2ef108a59a465ccb5749371c40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000085e9ae52b10f35e3d15264f1e906895b1d7da1a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000c6aeaea457d7b20b9e02096aa0c251de696bfeed0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e584b655a6d3d818998670f73c9c0702b66498e200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000002a0c642a314eb6dd34c5be2da6504129969e000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000690f4e2f19717a06e1c146b2dce68c2d23e36f4c"
+  says: "who controls one route of each owner: 3 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -174,7 +191,7 @@ This Hyperlane module decides whether a message from Lisk is genuine: four of it
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 8 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0x653e9e03 counts the same routes. 5 of them mint a token on a message, which no price here counts: hMERK, WETH-REL, hMERK, relayWETH, relayWETH. An aggregation module wants one of two: this module or 0x653e9e03, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 8 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0x653e9e03 counts the same routes. 5 of them mint a token on a message, which no price here counts: hMERK, WETH-REL, hMERK, relayWETH, relayWETH. An aggregation module wants one of two: this module or 0x653e9e03, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Three independent owners would each have to act: 0xe584b655 (2 routes), 0x690f4e2f (2 routes), 0x00002a0c. The relay pools 0x19426e12 and 0x57b68c4e and 0x97a89a28 can't change the check either; depositors can withdraw, and it releases nothing. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -191,3 +208,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

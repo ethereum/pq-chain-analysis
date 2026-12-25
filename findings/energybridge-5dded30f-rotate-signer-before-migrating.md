@@ -3,8 +3,8 @@ id: energybridge-5dded30f-rotate-signer-before-migrating
 format: 2
 title: Energy Web bridge authors must be replaced before moving to real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless authors move to real code; the other authors can replace an author first.
+severity: HIGH
+justification: "If the signers' accounts take real code, users' money stays locked unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -237,6 +237,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open-submit (claimLower, any caller) pays users' lifted EWT on 9 of 13 author ECDSA signatures; only author-confirmed add/remove or an owner upgrade replace an author; no owner sweep"
   claims: "4244c5198dc16a91c270ecd73f0c72fcbe164478bcea2a78d4f9c9a2b11b3a75"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "079dd0f061d4fb4895b7cbb6f14f1a0badbb99b6771f6da5611d9c49a0adcb4c"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' EWT locks; the live owner Safe can upgrade and 9 of 13 authors can rotate keys; checks re-ran at the block."
+  claims: "079dd0f061d4fb4895b7cbb6f14f1a0badbb99b6771f6da5611d9c49a0adcb4c"
 related: []
 ---
 
@@ -269,3 +281,4 @@ claimLower (line 376) and revertLower call _processLower, which calls _verifyCon
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; the live admin's upgrade, or a new signer set signed in time, prevents it.

@@ -44,11 +44,35 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeMint pays only via router and nullifier after a message proof against a batch the diamond proved with s.verifier.verify (Executor 296); DualVerifier legs each make a 0x08 call"
   claims: "e00d64cbbfc661cb6fe77ff73181618cb1121be5b86ef84eed6a3cd69ccc3c47"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only a note was added: at block 26,700,000 chain 324 names verifier 0xab9048c5, which wants both of its proofs; both reads re-ran, and the rest of the card is unchanged."
+  claims: "e5148195dccda698a35b8fa2e43e6c2b6443b8cc707d28bc6784f5343f706deb"
 related:
 - dualverifier-5d5d33b1-bn254-batch-proof
 - eraverifierfflonk-870c0a2b-plonk-fflonk-verifier
 - eraverifierplonk-71ef07eb-plonk-fflonk-verifier
 checks:
+- id: era-now
+  call: '0x32400084c286cf3e17e7b677ea9583e60a000324'
+  fn: getVerifier()(address)
+  at: 26700000
+  is: '0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8'
+  says: at block 26,700,000 chain 324 checks its batches with verifier 0xab9048c5
+  for:
+  - notes
+- id: era-now-both
+  call: '0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8'
+  fn: requiredProofSystems(uint8)(uint8)
+  args:
+  - 0
+  at: 26700000
+  is: 3
+  says: that verifier wants both of its proofs unless the chain switched one off
+  for:
+  - notes
 - id: mint-guard
   source: "0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68"
   file: contracts/bridge/ntv/NativeTokenVaultBase.sol
@@ -288,16 +312,17 @@ This vault holds ZKsync chains' ETH and tokens and pays a withdrawal proven agai
 
 ### Mechanism
 
-A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, implementation 0x39a84774): _finalizeDeposit marks it used, _verifyWithdrawal proves the L2 message with MESSAGE_ROOT.proveL2MessageInclusionShared (lines 552-560, require at 560), then calls L1AssetRouter.finalizeDeposit (line 453). The router (proxy 0x8829ad80, implementation 0x9a6a547a) accepts only the nullifier (line 302) and calls this vault's bridgeMint (onlyAssetRouter, NativeTokenVaultBase line 201). For a token native to L1, _bridgeMintNativeToken debits the chain through L1AssetTracker (L1NativeTokenVault line 329), which reverts above the chain's recorded balance (AssetTrackerBase lines 123-124), then pays from the vault (line 251). The batch roots the message proof uses come from chains' diamonds; chain 324's Executor facet (0x82672900) proves a batch only if s.verifier.verify passes (line 296), and only a validator submits (line 241, onlyValidatorOrPriorityMode). In priority mode one permissionless validator proves instead (ZKChainBase lines 94-95); the chain admin must allow that mode first, and at the block both of its flags at slot 63 are zero, a layout confirmed by slots 10, 40 and 61. The tokens are users' deposits, which the vault pulls from depositors (NativeTokenVaultBase line 504). Its verifier 0x5d5d33b1 routes to an fflonk (0x870c0a2b) or PLONK (0x71ef07eb) verifier, each ending in one staticcall to precompile 0x08. A quantum computer that derives the trapdoor from the fixed setup points, and the key of a validator (a pre-quantum account), proves a false batch carrying a withdrawal, and the vault pays it up to that chain's balance. Other ZK chains settling here have their own verifiers and balances. The fix is a chain type manager upgrade, owned by ZKsync's governance contract 0xe30dca30, that sets a post-quantum verifier; that also needs a new prover, so it is an upgrade, not a setting. Against a classical attacker who breaks BN254 but not secp256k1, a validator's ECDSA key remains a second barrier while priority mode is off.
+A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, implementation 0x39a84774): _finalizeDeposit marks it used, _verifyWithdrawal proves the L2 message with MESSAGE_ROOT.proveL2MessageInclusionShared (lines 552-560, require at 560), then calls L1AssetRouter.finalizeDeposit (line 453). The router (proxy 0x8829ad80, implementation 0x9a6a547a) accepts only the nullifier (line 302) and calls this vault's bridgeMint (onlyAssetRouter, NativeTokenVaultBase line 201). For a token native to L1, _bridgeMintNativeToken debits the chain through L1AssetTracker (L1NativeTokenVault line 329), which reverts above the chain's recorded balance (AssetTrackerBase lines 123-124), then pays from the vault (line 251). The batch roots the message proof uses come from chains' diamonds; chain 324's Executor facet (0x82672900) proves a batch only if s.verifier.verify passes (line 296), and only a validator submits (line 241, onlyValidatorOrPriorityMode). In priority mode one permissionless validator proves instead (ZKChainBase lines 94-95); the chain admin must allow that mode first, and at the block both of its flags at slot 63 are zero, a layout confirmed by slots 10, 40 and 61. The tokens are users' deposits, which the vault pulls from depositors (NativeTokenVaultBase line 504). Its verifier 0x5d5d33b1 routes to an fflonk (0x870c0a2b) or PLONK (0x71ef07eb) verifier, each ending in one staticcall to precompile 0x08. A quantum computer that derives the trapdoor from the fixed setup points, and the key of a validator (a pre-quantum account), proves a false batch carrying a withdrawal, and the vault pays it up to that chain's balance. The fix is a chain type manager upgrade, owned by ZKsync's governance contract 0xe30dca30, that sets a post-quantum verifier; that also needs a new prover, so it is an upgrade, not a setting. Against a classical attacker who breaks BN254 but not secp256k1, a validator's ECDSA key remains a second barrier while priority mode is off.
 
 ### Checks
 
 - Every read is at block 26,628,000: implementation slots, router and nullifier wiring, chain 324's diamond, prove facet and verifier legs with their 0x08 bytes, priority-mode slots, chain 324's ETH balance, and the owners.
-- The scaffold values the vault at $84,296,000 (40,336.77 ETH and 29 priced tokens).
 - Ruled out as the holder: chain 324's diamond holds $30 and the legacy ERC20 bridge 0x57891966 holds $9 at the block.
+- Since this block chain 324 moved to verifier 0xab9048c5, which also wants a hash-based proof (its own card).
 - Not read: the recorded balances of tokens other than ETH, and the verifiers of ZK chains other than 324.
 
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifier itself is carded.
 - 2026-12-14: confirmed on #2632: priority mode read at the block, the deposit path checked for whose, and Evidence 3 narrowed to the checked balance; rating MEDIUM as the lead ruled on #2599.
+- 2026-12-25: note added that chain 324 now needs two proofs (#5321).
