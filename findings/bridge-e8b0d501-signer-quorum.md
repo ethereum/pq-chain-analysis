@@ -3,8 +3,8 @@ id: bridge-e8b0d501-signer-quorum
 format: 2
 title: TON bridge pays out on two of three oracles' forgeable signatures
 status: confirmed
-severity: MEDIUM
-justification: Two forged keys unlock all tokens; the oracles can sign the tokens out to a new bridge.
+severity: CRITICAL
+justification: Two forged oracle keys unlock all tokens; nobody can change the check, and the oracles' own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: 'no'
   admin: '0x77f70325050c611c79f0710bfb8cf9561a52549a'
 value:
   usd: 0
@@ -170,6 +170,7 @@ checks:
   says: 'the implementation slot is empty: this code is not behind a proxy'
   for:
   - justification
+  - upgradeable
   - notes
 - id: no-upgrade
   selector: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
@@ -178,6 +179,7 @@ checks:
   says: the code has no upgrade function, so the ECDSA check stays
   for:
   - justification
+  - upgradeable
   - notes
 - id: signer-1
   nonce: '0x77f70325050c611c79f0710bfb8cf9561a52549a'
@@ -293,6 +295,73 @@ checks:
   for:
   - justification
   - notes
+- id: admin-slot
+  storage: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 admin slot is empty
+  for:
+  - upgradeable
+- id: beacon-slot
+  storage: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 beacon slot is empty
+  for:
+  - upgradeable
+- id: uups-slot
+  storage: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  slot: '0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1822 slot is empty
+  for:
+  - upgradeable
+- id: zos-slot
+  storage: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  slot: '0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the ZeppelinOS implementation slot is empty
+  for:
+  - upgradeable
+- id: no-upgrade2
+  selector: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  fn: upgradeToAndCall(address,bytes)
+  absent: 'true'
+  says: the code has no upgradeToAndCall selector
+  for:
+  - upgradeable
+- id: bases
+  source: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  file: contracts/Bridge.sol
+  line: 20
+  has: contract Bridge is SignatureChecker, ReentrancyGuard, Ownable {
+  says: the bridge inherits no upgrade code
+  for:
+  - upgradeable
+- id: jetton-proxy
+  source: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  file: contracts/Bridge.sol
+  line: 198
+  has: ERC1967Proxy proxy = new ERC1967Proxy(implementation, initData);
+  says: the bridge deploys a proxy for each wrapped jetton, so the proxy's creation code (with its DELEGATECALL) is in the bridge's code
+  for:
+  - upgradeable
+- id: disable-vote
+  source: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  file: contracts/Bridge.sol
+  line: 282
+  has: disabledTokens[tokenAddress] = true;
+  says: the oracles' vote in voteForDisableToken marks a token disabled
+  for:
+  - notes
+- id: disable-lock
+  source: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
+  file: contracts/Bridge.sol
+  line: 146
+  has: 'require(!disabledTokens[token], "lock: disabled token");'
+  says: a disabled token is refused by lock; unlock does not read the flag
+  for:
+  - notes
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-24
@@ -311,6 +380,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: two of three oracles; seven signed unlocks move the whole 66,045,307.04 STARS to a fresh payee within the token 10,000,000 STARS cap; the owner collects only the ETH fees; rated MEDIUM."
   claims: "ae9710e33195d6c8df0b15cbb2fb236974d187b61cb3b962f27528e0bea1de99"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: two of three oracles' ecrecover signatures unlock (lines 123, 131); five proxy slots empty and Bridge inherits no upgrade code (line 20); seven unlocks move all STARS"
+  claims: "b463bd577d3c5cc2cee0125b6b16f9fec805564e72cca4d4780aea14c65132fd"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: two of three oracles' ecrecover signatures unlock; five proxy slots empty, no upgrade; owner cannot change oracles; CRITICAL under R1/R2."
+  claims: "b463bd577d3c5cc2cee0125b6b16f9fec805564e72cca4d4780aea14c65132fd"
 related:
 - bridge-e8b0d501-rotate-signer-before-migrating
 ---
@@ -329,13 +410,13 @@ This bridge holds 66,045,307.04 STARS locked for TON and unlocks them when two o
 
 ### Mechanism
 
-unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137): (2n + 2) / 3 signatures, two of three, each signer in oracleSet and in rising order, checked by ecrecover (SignatureChecker.sol 36). voteForNewOracleSet (250-259) replaces the set on the same quorum. The owner sets fees, collects the 0.000041 ETH fees and changes the admin; none writes oracleSet. No proxy. The last unlock was in block 21,102,969. The oracles can replace each other; no function changes the ECDSA check. One oracle account has sent transactions. Under the 00:04 ruling it is MEDIUM (step 3): two of the three oracles, a few parties, can sign unlocks of the whole 66,045,307.04 STARS balance to any address; the token caps each transfer at 10,000,000 STARS, so the whole balance leaves in seven signed unlocks.
+unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137): (2n + 2) / 3 signatures, two of three, each signer in oracleSet and in rising order, checked by ecrecover (SignatureChecker.sol 36). voteForNewOracleSet (250-259) replaces the set on the same quorum. The owner sets fees, collects the 0.000041 ETH fees and changes the admin; none writes oracleSet. No proxy. The last unlock was in block 21,102,969. The oracles can replace each other; no function changes the ECDSA check. One oracle account has sent transactions. Rated CRITICAL (R1/R2, the owner, 2026-12-25): the owner cannot change the oracles or the check, and the oracles' vote only replaces keys of the same kind. Two of the three oracles could sign seven unlocks of up to 10,000,000 STARS (the token's cap) that move the whole 66,045,307.04 STARS to a new bridge, but the forgeable signers paying out the pool isn't a fix. Their vote to disable a token (272-286) only stops new locks of it (146), which isn't a fix either.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 16,380 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not upgradeable: the EIP-1967 implementation, admin and beacon, EIP-1822 and ZeppelinOS slots are empty; no upgradeTo or upgradeToAndCall selector; Bridge inherits no upgrade code (line 20); the DELEGATECALL is in the creation code of the proxy it deploys for each wrapped jetton (line 198)
 - owner() at block 26,700,000: 0x77f70325050c611c79f0710bfb8cf9561a52549a
 - Sourcify for 0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65: verified, name Bridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -350,3 +431,5 @@ unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137): (2n +
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): two of three oracles, a few parties, can sign the whole balance out to any address.
 - 2026-12-25: confirmed at MEDIUM under the 00:04 ruling: two of three oracles sign unlocks that move the whole 66,045,307.04 STARS to any address, in seven unlocks of up to 10,000,000 STARS.
+- 2026-12-25: upgradeable set to no from the proxy slots and the source.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool, or their vote that stops new locks, is not a fix.

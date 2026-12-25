@@ -3,8 +3,8 @@ id: contract-547afff8-signer-quorum
 format: 2
 title: Old bridge's ETH waits on three fixed peers' forgeable signatures
 status: confirmed
-severity: MEDIUM
-justification: Three forged peer keys take the ETH held; the three fixed peers can sign the whole balance to any address.
+severity: CRITICAL
+justification: Three forged peer keys take the ETH held; nobody can change the peers, and their own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -303,6 +303,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: three fixed peers; a Multicall3 call withdraws the whole 0.01 ETH to a fresh payee with their slots set and reverts with the deployed peers; rated MEDIUM."
   claims: "e9c97e4dadcb7047e2ece3a7d06dc25ba1952de28b73741358e6b59e0bd6958e"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw needs the three peers' ecrecover signatures; adding is closed; no proxy; owner only adds tokens; a Multicall3 test pays the whole 0.01 ETH"
+  claims: "d6b62383b2e4ed4c9f9bebc32c8350f2db1614804c33fe0e15f18e38d482bdad"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: three fixed peers' ecrecover signatures pay the whole 0.01 ETH; adding is closed, no unmark or upgrade; CRITICAL under R1/R2."
+  claims: "d6b62383b2e4ed4c9f9bebc32c8350f2db1614804c33fe0e15f18e38d482bdad"
 related:
 - contract-547afff8-fixed-peers
 ---
@@ -321,7 +333,7 @@ This 2018 bridge holds 0.01 ETH and pays it out when its three peers sign a with
 
 ### Mechanism
 
-Unverified code. withdraw(token, amount, to, txHash, v, r, s, from) (0xeea29e3e) recovers each signature over the packed payout with the Ethereum Signed Message prefix, counts a recovered address once and only when peers[address] is 1, needs peersCount - (peersCount - 1) / 3 of them (3 of 3 here), and pays; the token list is empty, so only ETH can leave. isWhiteListed(from, to) refuses only a registered relay another payee, so a from that isn't registered passes. addPeer reverts once the disable function (0xd486885a) ran; the flag in slot 8 is only ever written to 1, and the peers mapping is only written in addPeer. There is no proxy and no upgrade selector, and the owner in slot 0 can only add tokens. No withdrawal ran after 2018 (all calls to this address up to block 26.7 million were listed), so nothing shows that the peers can still move the ETH. A withdrawal names any amount and any payee; in a Multicall3 aggregate3 call at the block, a withdrawal of the whole 0.01 ETH to a fresh payee, signed by three test keys with their peer slots set, leaves the contract at 0 and the payee with 0.01 ETH; with the deployed peers the same call reverts. Rated MEDIUM (exposure rubric, step 3): the three peers are a few parties and can sign the whole balance to a new vault; the code itself cannot change.
+Unverified code. withdraw(token, amount, to, txHash, v, r, s, from) (0xeea29e3e) recovers each signature over the packed payout with the Ethereum Signed Message prefix, counts a recovered address once and only when peers[address] is 1, needs peersCount - (peersCount - 1) / 3 of them (3 of 3 here), and pays; the token list is empty, so only ETH can leave. isWhiteListed(from, to) refuses only a registered relay another payee, so a from that isn't registered passes. addPeer reverts once the disable function (0xd486885a) ran; the flag in slot 8 is only ever written to 1, and the peers mapping is only written in addPeer. There is no proxy and no upgrade selector, and the owner in slot 0 can only add tokens. No withdrawal ran after 2018 (all calls to this address up to block 26.7 million were listed), so nothing shows that the peers can still move the ETH. A withdrawal names any amount and any payee; in a Multicall3 aggregate3 call at the block, a withdrawal of the whole 0.01 ETH to a fresh payee, signed by three test keys with their peer slots set, leaves the contract at 0 and the payee with 0.01 ETH; with the deployed peers the same call reverts. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The three peers could sign the whole balance to a new vault, but the forgeable signers paying out the pool isn't a fix.
 
 ### Checks
 
@@ -333,10 +345,10 @@ Unverified code. withdraw(token, amount, to, txHash, v, r, s, from) (0xeea29e3e)
 - value at block 26,700,000: 0.01 ETH + 0 priced tokens = $16; the 0.01 ETH reached it through a relay
 - ruled out: an owner path to the ETH: the owner's functions only add tokens
 - ruled out: a signer change: addPeer reverts for the owner, and nothing removes or replaces a peer
-- A Multicall3 aggregate3 call withdraws the whole 0.01 ETH to a fresh payee with three test keys' peer slots set; the contract ends at 0 and the payee holds 0.01 ETH; with the deployed peers it reverts; the token list is empty.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: confirmed CRITICAL (steps 1-4); added checks for the empty implementation and admin slots, the missing upgrade selectors, and the peers and flag writes.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): one signed withdrawal pays the whole balance to any address; the three peers can move it to a new vault.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.
