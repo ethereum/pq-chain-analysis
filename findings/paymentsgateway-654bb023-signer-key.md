@@ -74,7 +74,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyTransferStart recovers with ECDSA (314) and requires owner() (315); it gates only the terms of a payment its sender makes"
+  claims: "8f701b52bfa329e533f2c76df65cde4d8522378e65f141ca2434ce7af72343eb"
 related:
 - paymentsgateway-654bb023-rotate-signer-before-migrating
 ---
