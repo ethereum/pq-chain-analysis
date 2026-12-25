@@ -2,7 +2,7 @@
 id: staticmerklerootmultisigism-8d90ce9b-signer-quorum
 format: 2
 title: "Hyperlane module for Optimism trusts three of five ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Three forged keys pass any message; its routes have 31 owners, who must each switch."
 category: quantum-exposure
@@ -363,7 +363,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aee1-1900-727d-8dbb-57d85319cd28, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: fixed 3-of-5 ECDSA validators in code; 31 route owners after the shared Safe signer support HIGH; a made-up message releases 1,000 ezETH."
+  claims: "a04c735a8000db3ca4ca3abc361b3cb96f692f925563ff8de949abd4182bbdb9"
 related: []
 ---
 
