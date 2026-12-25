@@ -3,7 +3,7 @@ id: contract-358668eb-fixed-signer
 format: 2
 title: Users cannot withdraw if the fixed signer's account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The signer key is fixed and cannot be replaced; if its account takes real code, vouchers fail and
   the balance locks.
 category: migration-notice
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw recovers a voucher signer with ecrecover and compares it with the signer in slot 0, which no function or upgrade changes; voucher holders submit the transaction and cannot make the signer vouch if its account takes real code (third-party)."
   claims: "0aab36719f1debe39fe8fa1c58a481d3dbe7804aa739ec35485d16868a1cde67"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "1084d8d795e566ef110d8106a21fab5dfa06f964f1c85a93f50d0c39dbabf938"
 related: []
 ---
 
@@ -268,3 +274,4 @@ Unverified code, 7,873 bytes, not a proxy and no DELEGATECALL. signer() reads st
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
