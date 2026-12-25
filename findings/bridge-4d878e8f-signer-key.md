@@ -2,7 +2,7 @@
 id: bridge-4d878e8f-signer-key
 format: 2
 title: "Sygma bridge executes transfers on one MPC ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases what the bridge's handlers hold; its admin can pause it and withdraw the tokens."
 category: quantum-exposure
@@ -110,12 +110,27 @@ checks:
   says: "adminUnpauseTransfers unpauses the bridge for an allowed caller once the MPC address is set"
   for:
   - notes
+- id: "paused-at"
+  logs: "0x4d878e8fb90178588cda4cf1dccdc9a6d2757089"
+  topic: "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258"
+  from: 23796006
+  to: 23796006
+  min: 1
+  says: "the bridge logged Paused in block 23,796,006"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (lines 421-425) compares one ECDSA signer with _MPCAddress, which endKeygen sets once (361-364); paused since block 23,796,006, with adminUnpauseTransfers allowed to 0x695b"
+  claims: "9c389e2e6995f41ff364e5a59f52ddd157724ce82fc40efebc37488cb590da9b"
 related:
 - bridge-4d878e8f-fixed-signer
 ---
@@ -133,7 +148,7 @@ This bridge carries out transfers from other chains when one address, held joint
 
 ### Mechanism
 
-executeProposals (Bridge.sol line 317) has no caller gate, only whenNotPaused; it calls verify (lines 407-426), which hashes the proposals with EIP-712, recovers one signature with OpenZeppelin ECDSA and returns signer == _MPCAddress; a mismatch reverts with InvalidProposalSigner (line 319). On a match each unexecuted proposal goes to the handler mapped to its resourceID. _MPCAddress is written only by endKeygen (lines 361-367), which reverts with MPCAddressIsNotUpdatable once it is set; no other function writes it and the contract is not a proxy. adminChangeAccessControl only changes who may call admin functions, not the key. Rated MEDIUM (exposure rubric, step 3): the admin withdraws the tokens to a new deployment.
+executeProposals (Bridge.sol line 317) has no caller gate, only whenNotPaused; it calls verify (lines 407-426), which hashes the proposals with EIP-712, recovers one signature with OpenZeppelin ECDSA and returns signer == _MPCAddress; a mismatch reverts with InvalidProposalSigner (line 319). On a match each unexecuted proposal goes to the handler mapped to its resourceID. _MPCAddress is written only by endKeygen (lines 361-367), which reverts with MPCAddressIsNotUpdatable once it is set; no other function writes it and the contract is not a proxy. adminChangeAccessControl only changes who may call admin functions, not the key. The bridge has been paused since block 23,796,006, so the signed path is dormant; an account the access control allows (0x695b...a049) can reopen it with adminUnpauseTransfers. Rated MEDIUM (exposure rubric, step 3): the admin withdraws the tokens to a new deployment.
 
 ### Checks
 
@@ -144,8 +159,8 @@ executeProposals (Bridge.sol line 317) has no caller gate, only whenNotPaused; i
 - Sourcify for 0x4d878e8fb90178588cda4cf1dccdc9a6d2757089: verified, name Bridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause dated and its reopening condition named.
