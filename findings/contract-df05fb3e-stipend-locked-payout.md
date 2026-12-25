@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by a 2,300-gas CALL whose result is popped, lowering the pot and advancing; checks pass at block 26,660,000."
   claims: "0bb0f2b0b8220f127c41204f45cf92d5b2bff4e5d93f0e2c66739b5ef026cd86"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "c6851bc214f4637eb67a83dc6948cca6b286928011890ced39b84059efa56d28"
 related: []
 ---
 
@@ -139,3 +145,4 @@ At the block: 10 entries, payoutIdx 6; the next is 0x55eaf253 (no code), 0.2 ETH
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

@@ -157,7 +157,7 @@ related: [multipoolsdvn-5db1ccc7-rotate-signer-before-migrating]
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on one ECDSA signature. Five MultiPools tokens trust it alone. A quantum attacker who derives the key can mint any of them without a cap. The verifier's owner can stop that by retiring the signer, which also closes the bridge.
+This LayerZero verifier approves cross-chain messages on one ECDSA signature. Five MultiPools tokens trust it alone. A quantum attacker who derives the key can mint any of them without a cap. Its owner can only stop that by closing the bridge, which strands tokens on other chains.
 
 ## Evidence
 
@@ -171,7 +171,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Fi
 
 verify (src/MultiPoolsDVN.sol line 173) recovers the signer of an eth_sign hash of header, payload hash and chain id, compares it with dvnSigner and calls ReceiveUln302.verify. The tokens mint on delivery and lzReceive checks no cap. The launch contracts 0xf78a76ad and 0xd7ad185f own the tokens and control their settings, but have no function that changes them. The same key, 0xed733ba4, signs for 0x5c9e2fbe as well.
 
-Rated CRITICAL as proposed (exposure rubric): one forged key mints what holders' tokens are worth, and the tokens can't be moved to another check. The verifier's owner can stop every forged mint with one call, but then the bridge closes and tokens on other chains can't come back, because any new signer is an ECDSA key again.
+Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25): one forged key mints what holders' tokens are worth, and nobody can move the tokens to another check. The verifier's owner could stop every forged mint with one call. That isn't a fix: it closes the bridge and strands the tokens on other chains, because any new signer is an ECDSA key again.
 
 ### Checks
 
@@ -192,7 +192,4 @@ Rated CRITICAL as proposed (exposure rubric): one forged key mints what holders'
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
-
-### Questions
-
-- Does removing the signer, which stops forged mints but closes the bridge for good, count as a fix? If it does, this is LOW: one known operator changes a setting. The lead's LOW of 2026-12-25 (#5279) is suspended until the owner rules.
+- 2026-12-25: the rating question is answered, CRITICAL kept (R2, the owner, 2026-12-25): retiring the signer only closes the bridge, so it isn't a fix.

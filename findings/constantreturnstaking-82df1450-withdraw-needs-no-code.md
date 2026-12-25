@@ -277,3 +277,4 @@ At the block, 35 accounts have a stake, 23,053.63 DYP in all; 4 of them have cod
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 35 accounts; at 26,699,774, 4 have EIP-7702 delegations: 0x15528847097eaf5af6c34f13ba655821939a6204, 0x8f33f665727c9d12a476b34aef85da9b53ce63f1, 0xe27ecfe4cbfef2b52e2bcbbee9c17e08a66d1983, 0x0a2dc66bde44a7a3401efc88f385387370716a3c.

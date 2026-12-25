@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xf767fca8e65d03fe16d4e38810f5e5376c3372a8"
-  name:
+  name: LuckyDoubler
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xf767fca8e65d03fe16d4e38810f5e5376c3372a8#code
   proxy_of:
   copies: 1
@@ -101,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fallback pays a waiting entrant by unchecked send, marks it paid and sends the rest to the owner; checks pass at block 26,660,000."
   claims: "c89d47e57e246d4f037c6fecd0ed0d393c460a24786f0f330f06fc0468ff8c6b"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "70f1242879c79502c0674aeaf48b904b6a6c24dfe63ee005236763ee16bbac8c"
 related: []
 ---
 
@@ -133,3 +139,4 @@ At the block: 16 entries, 4 unpaid (8, 9, 11 and 12, counted from 0); entry 8 is
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

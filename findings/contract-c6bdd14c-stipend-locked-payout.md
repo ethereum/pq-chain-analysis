@@ -132,3 +132,4 @@ At the block the only contributor is the operator itself, both its contributions
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4410: the lead's ruling on #4338 (02:09 UTC) answers the open question: nothing is owed to an outside contributor and the operator must reopen contributions first; as a payout a live key can reopen, it stays a dormant notice.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

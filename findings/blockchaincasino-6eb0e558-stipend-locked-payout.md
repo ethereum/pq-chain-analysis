@@ -157,3 +157,4 @@ At the block: balance 1.937 ETH, 0.1911 ETH locked in bets; one bet of 0.1 ETH b
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; anyone may refund or settle, and the payout send's failure is only logged; withdrawFunds is the owner's path (#4338 ruling 1).
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

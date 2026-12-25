@@ -151,3 +151,4 @@ At the block: balance 0.0194 ETH. The simulated bet was placed in block 6,690,43
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: anyone can refund its expired bets, and a refused refund is not kept.
 - 2026-12-24: #5021: re-rated funds-loss on the #4578 ruling: a refused refund is freed for the house; the count of open bets is cut to the bet the push runs back; confirmed by a second reader.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.
