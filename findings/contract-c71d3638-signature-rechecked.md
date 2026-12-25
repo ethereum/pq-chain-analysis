@@ -3,9 +3,8 @@ id: contract-c71d3638-signature-rechecked
 format: 2
 title: Plasma exits fail when the signer of the exited transaction takes real code
 status: confirmed
-severity: LOW
-justification: A live owner can install a module once that changes exits; until then exits re-check another party's
-  signature.
+severity: HIGH
+justification: "A live owner can install a module once that changes exits; without it recipients cannot exit and funds stay locked."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -242,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: startExit recovers the payer's signature and checks only that the caller is the recipient (recstore, zerochk, exitcaller); the recipient loses and cannot make the payer vouch"
   claims: "a5b43bacd9190b2999e5c1d4d846b2007c226e76ad5297df6195fc51e94ebd7d"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "ef9f17b4300b12ea20ec00a14a3c482f2fcde80911120a4554a087fff8fe8745"
 related: []
 ---
 
@@ -259,6 +264,8 @@ This plasma contract holds 1.06 ETH from 4 deposits; 14 blocks were submitted. T
 
 startExit (0x50790907, 0.05 ETH bond) parses the submitted plasma transaction: the parser recovers the signer of its signature with the ecrecover precompile and stores it; a zero result makes it return an empty transaction, so indexing the output fails. It then checks only that msg.sender is the recipient of the chosen output, so a recipient exits on a signature the payer gave. Update path: unknown selectors go to the delegate in slot 6 (0xbde06754), whose fallback delegates to slot 4 (0x06b23cce), whose fallback delegates to slot 5. Slot 5 is empty; 0xcb78f233 lets the owner (slot 7, a plain account with 27 transactions) set it once, so the owner can add code that runs in the plasma's storage, such as an exit without the re-checked signature.
 
+Rated HIGH (R4, the owner, 2026-12-25): recipients cannot exit and funds lock without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
@@ -273,3 +280,5 @@ startExit (0x50790907, 0.05 ETH bond) parses the submitted plasma transaction: t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): recipients cannot exit and funds lock without the update.
+

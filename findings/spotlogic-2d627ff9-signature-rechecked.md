@@ -3,7 +3,7 @@ id: spotlogic-2d627ff9-signature-rechecked
 format: 2
 title: Gluon spot exits stop if the operator's account takes real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: Halted-app exits recheck old operator signatures; no upgrade runs while off, so funds lock.
 category: voided-by-migration
 pattern: PQ-15
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: exitOnHalt (2035-2043, whenOff) needs the operator's entry (2105); state() reads 0, upgrade is whenOn (1905); users lose and cannot make the operator vouch"
   claims: "9c5a5ac1a46108e478d8e63726cf55fad584b83a9c55f6f66e8621676e45ad78"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "86467c109174c7869f457c4cd10e152caaac78541963975585c38d52d4586352"
 related: []
 ---
 
@@ -235,6 +241,8 @@ Gluon's spot app is off; users take their funds back by showing a balance entry 
 
 Gluon.withdraw(appId 2) calls SpotLogic.debit; with the app OFF (state 0, isOn false) the live path is EXIT_ON_HALT -> exitOnHalt (lines 2035-2043), which calls parseAndValidateEntry: parseEntry recovers the signer with ecrecover (lines 1741, 1812) and requires entry.signer == operator (line 2105), then proves the entry in the last confirmed balances root. operator is set in the constructor (line 1893) and no function writes it. Replacing the logic needs upgrade(), which is whenOn (line 1905); Gluon.activate is callable only by the current logic (line 1242), so with the app off no new logic can be installed. The operator cannot submit new roots while off (submit is whenOn, line 2075), so it cannot void users' entries without migrating. The app's ETH balance in Gluon is 6.56 ETH.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -247,3 +255,5 @@ Gluon.withdraw(appId 2) calls SpotLogic.debit; with the app OFF (state 0, isOn f
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated HIGH to CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+

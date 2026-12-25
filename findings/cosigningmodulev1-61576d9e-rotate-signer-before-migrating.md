@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both signature paths run in checkUserOpSignature (validation, line 78), the wallet's ERC-4337 validation, recovering the wallet's stored owner key, a separate account (checksig, signer), so that key's code cannot run first to vouch: unfixed no-vouch, as ruled for 4337 validation of a signer that is not the sender. Every check re-ran ok."
   claims: "21e7dc5345b402a55fac3c2430d328310ce5997c3566f7bb65ab67c6f47a3419"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "21e7dc5345b402a55fac3c2430d328310ce5997c3566f7bb65ab67c6f47a3419"
 related: []
 ---
 
@@ -277,3 +283,5 @@ checkUserOpSignature (lines 78-88) takes a 130-byte co-signature or a 65-byte sl
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3445: kept with unfixed: no-vouch; the key is recovered in user-operation validation.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

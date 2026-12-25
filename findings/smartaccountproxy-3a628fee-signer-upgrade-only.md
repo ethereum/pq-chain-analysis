@@ -272,3 +272,5 @@ A SmartAccountProxy runs SmartAccount at 0xedff28d0, whose source Routescan publ
 - 2026-12-24: found among the accounts of the entry points that refuse a caller with code (#5074).
 - 2026-12-24: confirmed by a second reader (#5093), who read all 21 wallets on the entry point: 20 match this card, one owner is a listed bundler.
 - 2026-12-25: code linked as decompiled, because the merge gate reaches no site that shows this source. The checks are unchanged.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+
