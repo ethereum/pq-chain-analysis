@@ -15,8 +15,8 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9#code
   proxy_of:
   copies: 1
   family:

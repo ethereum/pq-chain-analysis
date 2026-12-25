@@ -15,8 +15,8 @@ contract:
   name: "BurnMintTokenPool"
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35#code
   proxy_of:
   copies: 1
   family:
