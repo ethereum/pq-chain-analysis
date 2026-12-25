@@ -2,7 +2,7 @@
 id: lockbox-963ad432-guardian-signatures
 format: 2
 title: "Solana lockbox pays USDT out on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures release all USDT; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -60,6 +60,25 @@ checks:
   has: "function redeem(bytes calldata encodedVAA) external whenNotPaused {"
   says: "the owner can stop redeem by pausing"
   for: [action, notes]
+- id: "pause-ok"
+  call: "0x963ad4326420ef293ebde641454bcd1938fc7510"
+  data: "0x8456cb59"
+  from: "0x8d7efffc797aa721c52e783485dc04e2d08246f7"
+  is: "0x"
+  says: "the owner's pause call passes"
+  for: [action, notes]
+- id: "pause-no"
+  call: "0x963ad4326420ef293ebde641454bcd1938fc7510"
+  data: "0x8456cb59"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x118cdaa7"
+  says: "another account's pause reverts with OwnableUnauthorizedAccount"
+  for: [notes]
+- id: "owner-live"
+  nonce: "0x8d7efffc797aa721c52e783485dc04e2d08246f7"
+  min: 17
+  says: "the owner account has sent transactions"
+  for: [notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -119,7 +138,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
+  claims: "4bca51dd717a78c0ea3c55f2bbea21749cd817b991030f6443ee13e89d56839d"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - lockbox-963ad432-rotate-signer-before-migrating
@@ -139,7 +164,7 @@ This lockbox holds users' USDT bridged to Solana and pays it out when a Wormhole
 
 ### Mechanism
 
-redeem calls wormhole.parseAndVerifyVM, checks the Solana emitter and pays the amount in the message. The core bridge's address is fixed at construction. The owner can pause redeem and withdraw fees, but no function moves deposits without a message. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+redeem calls wormhole.parseAndVerifyVM, checks the Solana emitter and pays the amount in the message. The core bridge's address is fixed at construction. The owner can pause redeem and withdraw fees, but no function moves deposits without a message. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed at construction, so no call switches the consumer to another verifier. The owner's pause (only the owner's call passes) stops redeem but changes no check and moves no deposits. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification; the owner cannot move the deposits without a message.
 
 ### Checks
 
@@ -150,8 +175,10 @@ redeem calls wormhole.parseAndVerifyVM, checks the Solana emitter and pays the a
 - Sourcify for 0x963ad4326420ef293ebde641454bcd1938fc7510: verified, name Lockbox
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $2
 - Ruled out: the owner moving deposits to safety: withdrawFees covers fees only.
+- Ruled out: a balance-move replay of the redeem: the Solana emitter's message binds the amount and recipient and the USDT at stake is the contract's 2 USDT balance read at the block, so the payout proof is the verified source beside the balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the owner's pause gate and its liveness read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).

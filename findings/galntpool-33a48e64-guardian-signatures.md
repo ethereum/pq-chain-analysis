@@ -2,7 +2,7 @@
 id: galntpool-33a48e64-guardian-signatures
 format: 2
 title: "Gallant bridge pool pays USDC out on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures empty the pool; the owner can upgrade it, and the guardians can change their keys."
 category: quantum-exposure
@@ -153,7 +153,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
+  claims: "22535cc162ce0b4f564d1aea2f32127fd157e8994077a30f7e490b78006d5f42"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - galntpool-33a48e64-rotate-signer-before-migrating
@@ -173,7 +179,7 @@ This pool holds liquidity providers' USDC and pays it to the recipient named in 
 
 ### Mechanism
 
-unlockToken calls wormhole.parseAndVerifyVM, checks the emitter and the pool address, and pays up to the pool's liquidity to the recipient. redeemLiquidityRemote mints pool shares on such a message. The core bridge's address has no setter. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+unlockToken calls wormhole.parseAndVerifyVM, checks the emitter and the pool address, and pays up to the pool's liquidity to the recipient. redeemLiquidityRemote mints pool shares on such a message. The core bridge's address has no setter. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification, so the pool does not depend on them moving it.
 
 ### Checks
 
@@ -189,3 +195,4 @@ unlockToken calls wormhole.parseAndVerifyVM, checks the emitter and the pool add
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).

@@ -2,7 +2,7 @@
 id: tokenbridge-fde17774-guardian-signatures
 format: 2
 title: "Token bridge pays its token out on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures release all tokens; the owner can upgrade it or withdraw them first."
 category: quantum-exposure
@@ -69,6 +69,13 @@ checks:
   min: 1
   says: "a real message paid tokens out of the bridge"
   for: [evidence-1, notes]
+- id: "we-gate"
+  call: "0xfde177747c29d02d2a0a487ee287f56f98c5cae3"
+  data: "0x274a0fce000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000026cafc452a1cf2f0eb56b028f9edc88201fdaed30000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "withdrawEmergency is owner-gated: another account's call reverts before the token check"
+  for: [justification, notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -160,7 +167,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
+  claims: "8692df4f5c40735fd2570d0abd51d56e01f98fbd58991349eeba828b73bdce24"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - tokenbridge-fde17774-rotate-signer-before-migrating
@@ -180,7 +193,7 @@ This bridge holds tokens users sent to other chains and pays them out on a Wormh
 
 ### Mechanism
 
-receiveEncodedToken calls core_bridge.parseAndVerifyVM, checks the registered emitter and pays the amount in the message. The implementation has no setter for the core bridge. withdrawEmergency lets the owner move any token out. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+receiveEncodedToken calls core_bridge.parseAndVerifyVM, checks the registered emitter and pays the amount in the message. The implementation has no setter for the core bridge. withdrawEmergency lets the owner move any token out. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The implementation has no setter for the core bridge, so no call switches the consumer to another verifier. The owner's withdrawEmergency is owner-gated and moves tokens out, which empties the bridge but changes no check. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation plus the owner's upgrade, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -191,8 +204,10 @@ receiveEncodedToken calls core_bridge.parseAndVerifyVM, checks the registered em
 - Sourcify for 0xbcd2619ab95f49b1a660c383756a4c83359ce05d: verified, name TokenBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $1
 - Ruled out: an amount cap: the message sets the amount.
+- Ruled out: a balance-move replay of the release: the bridge holds about $1 of its own bridged token at the block, and the release binds the amount and recipient to the registered emitter's message, so the payout proof is the verified source beside the balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the withdrawEmergency owner gate reads at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's upgrade).

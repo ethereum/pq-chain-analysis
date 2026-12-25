@@ -2,7 +2,7 @@
 id: depositvault-f4bd3f93-guardian-signatures
 format: 2
 title: "Sui deposit vault pays withdrawals on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged withdrawals wait out a dispute period in which the team can cancel them or move the deposits."
 category: quantum-exposure
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
+  claims: "56d6363c7993df62d79aa2b6bb59a809be6a0a28ac0743ef3c1148481c63cc8a"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - depositvault-f4bd3f93-rotate-signer-before-migrating
@@ -146,7 +152,7 @@ This vault holds users' deposits for a Sui application and pays a withdrawal whe
 
 ### Mechanism
 
-submitWithdrawalVAA calls wormhole.parseAndVerifyVM, checks the Sui emitter and stores the withdrawal. After the dispute period anyone finalizes it and the vault pays. Within that period the cold role can invalidate it, the lockers can pause the vault, and the treasury role can move the tokens out. The core bridge's address is fixed at construction. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+submitWithdrawalVAA calls wormhole.parseAndVerifyVM, checks the Sui emitter and stores the withdrawal. After the dispute period anyone finalizes it and the vault pays. Within that period the cold role can invalidate it, the lockers can pause the vault, and the treasury role can move the tokens out. The core bridge's address is fixed at construction. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The vault's roles (the cold role's invalidation, the lockers' pause, the treasury's withdrawal) stop the service or move deposits out but change no check. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -162,3 +168,4 @@ submitWithdrawalVAA calls wormhole.parseAndVerifyVM, checks the Sui emitter and 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).
