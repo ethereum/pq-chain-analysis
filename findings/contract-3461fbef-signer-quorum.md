@@ -2,7 +2,7 @@
 id: contract-3461fbef-signer-quorum
 format: 2
 title: "Bridge validator approves unlocks on two oracles' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged oracle keys unlock what the bridge holds; the owner can replace keys, not the scheme."
 category: quantum-exposure
@@ -103,12 +103,79 @@ checks:
   says: "createUnlock requires the caller to be the address stored in slot 5"
   for:
   - what
+- id: "oracle1code"
+  code: "0xf1310dffd4ec2f30b0530c65b750067a37e8dfbf"
+  is: "empty"
+  says: "the primary oracle account has no code"
+  for:
+  - notes
+  - justification
+- id: "oracle2code"
+  code: "0x17882eb4724e0c8240be35af88c82bbef1f8e35d"
+  is: "empty"
+  says: "the secondary oracle account has no code"
+  for:
+  - notes
+  - justification
+- id: "ownernonce"
+  nonce: "0xe29667f4f7ab97e81a49e29b9ebf18439cfcae30"
+  min: 10
+  says: "the owner has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "ownercode"
+  code: "0xe29667f4f7ab97e81a49e29b9ebf18439cfcae30"
+  is: "empty"
+  says: "the owner is an account without code"
+  for:
+  - notes
+  - justification
+- id: "bridge-uses"
+  call: "0xd5d6b2f2d7a7506c49bb0cb6fb39a67f065d6fc4"
+  fn: "validator()(address)"
+  is: "0x3461FBeF855092283B614AFFb8990E1739229644"
+  says: "the bridge uses this contract as its validator"
+  for:
+  - what
+  - notes
+- id: "bridge-eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd5d6b2f2d7a7506c49bb0cb6fb39a67f065d6fc4"]
+  is: "1313662406100000000"
+  says: "the bridge holds 1.3137 ETH"
+  for:
+  - what
+  - notes
+- id: "unlock-active"
+  source: "0xd5d6b2f2d7a7506c49bb0cb6fb39a67f065d6fc4"
+  file: "Bridge.sol"
+  line: 1580
+  has: "bytes calldata signatureSecondary) external isActive {"
+  says: "the bridge's unlock runs only while the bridge is active"
+  for:
+  - notes
+- id: "unlock-reaches"
+  call: "0xd5d6b2f2d7a7506c49bb0cb6fb39a67f065d6fc4"
+  fn: "unlock(uint128,address,uint256,bytes4,bytes4,bytes32,bytes,bytes)()"
+  args: ["1", "0x0000000000000000000000000000000000000001", "1", "0x00000000", "0x00000000", "0x0000000000000000000000000000000000000000000000000000000000000000", "0x", "0x"]
+  reverts_with: "Validator: wrong lock version"
+  says: "an unlock passes the bridge's active check and reaches this validator"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: two oracle keys, owner live; the verified bridge using it is active and holds 1.31 ETH; MEDIUM per step 3."
+  claims: "76ff73278842e20f89bfb5b501cc5d3322241f05d320229d1cac66fbebd354fd"
 related:
 - contract-3461fbef-rotate-signer-before-migrating
 ---
@@ -126,7 +193,7 @@ A bridge asks this contract to approve each unlock, and it does when two stored 
 
 ### Mechanism
 
-Unverified bytecode. createUnlock (0xceed2d3b, body at 0x733) first requires CALLER to equal the address in slot 5 (the bridge, 'Validator: caller is not the bridge'), checks the lock version and source chain, then hashes the lock data with the blockchainId as an Ethereum signed message. It recovers the first signature with the ecrecover precompile (one STATICCALL at 0xfeb, all gas forwarded) and requires it to equal slot 3, the primary oracle ('invalid primary signature'), then recovers the second and requires slot 4, the secondary oracle ('invalid secondary signature'). setPrimaryOracle (0xf2188066, body 0xcdc) writes slot 3 and setSecondaryOracle (0xd6e0c3b1, body 0xbc7) writes slot 4, both after the Ownable owner check against slot 0. Rated MEDIUM (exposure rubric, step 3): the bridge needs a new validator contract.
+Unverified bytecode. createUnlock (0xceed2d3b, body at 0x733) first requires CALLER to equal the address in slot 5 (the bridge, 'Validator: caller is not the bridge'), checks the lock version and source chain, then hashes the lock data with the blockchainId as an Ethereum signed message. It recovers the first signature with the ecrecover precompile (one STATICCALL at 0xfeb, all gas forwarded) and requires it to equal slot 3, the primary oracle ('invalid primary signature'), then recovers the second and requires slot 4, the secondary oracle ('invalid secondary signature'). setPrimaryOracle (0xf2188066, body 0xcdc) writes slot 3 and setSecondaryOracle (0xd6e0c3b1, body 0xbc7) writes slot 4, both after the Ownable owner check against slot 0. Rated MEDIUM (exposure rubric, step 3): the bridge needs a new validator contract. At the block the bridge, which holds 1.3137 ETH, uses this validator and is active: an unlock passes its active check and stops in the validator. Both oracles are key accounts without code, and the owner, a live key account, can replace them only with other keys.
 
 ### Checks
 
@@ -142,3 +209,5 @@ Unverified bytecode. createUnlock (0xceed2d3b, body at 0x733) first requires CAL
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the oracles, the owner, the bridge that uses this validator, its active flag and its ETH read at the block; MEDIUM kept (exposure rubric, step 3: the bridge needs a new validator contract).
