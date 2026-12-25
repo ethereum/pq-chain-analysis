@@ -2,7 +2,7 @@
 id: wormholebridge-4800c8d6-guardian-signatures
 format: 2
 title: "USX bridge mints stablecoins on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signatures mint any amount of USX; the owner can upgrade the bridge or remove the relayers."
 category: quantum-exposure
@@ -127,6 +127,20 @@ checks:
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
   for: [evidence-3, notes]
+- id: "relayer-set-ok"
+  call: "0x4800c8d6ba7176f084004c0294320b634e3476f8"
+  data: "0x5bea9a27000000000000000000000000181a9ffe1506339e0954ee74447480cc0a9aff4d0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x30848e3801317d91ed6aad4c67afc5fb81b02d68"
+  is: "0x"
+  says: "the owner's manageTrustedRelayers call passes, so the owner can remove the relayers"
+  for: [justification, action]
+- id: "relayer-set-no"
+  call: "0x4800c8d6ba7176f084004c0294320b634e3476f8"
+  data: "0x5bea9a27000000000000000000000000181a9ffe1506339e0954ee74447480cc0a9aff4d0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "another account's manageTrustedRelayers reverts"
+  for: [justification]
 - id: "do-upgrade"
   call: "0x4800c8d6ba7176f084004c0294320b634e3476f8"
   data: "0x3659cfe60000000000000000000000000a59c1d585053ebbc74ba43bc0e6891522a92e22"
@@ -159,7 +173,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows processMessage minting the message's amount to the address it names behind a trusted relayer, the bridge's mint call mints, and only the owner's relayer-management and upgrade calls pass"
+  claims: "54052cc392cfae540def0a14001e507a3479afc728ccced97f1867edbd0dfddf"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - wormholebridge-4800c8d6-rotate-signer-before-migrating
@@ -179,7 +199,7 @@ This bridge mints USX, a dollar token, when one of its relayers hands in a Wormh
 
 ### Mechanism
 
-processMessage calls wormholeCoreBridge.parseAndVerifyVM, requires a trusted emitter and a trusted relayer as sender, and calls mint on USX with the message's amount. A relayer is a plain account whose public key is on chain, so its key falls to the same attacker. USX still accepts mints from this bridge at the block. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+processMessage calls wormholeCoreBridge.parseAndVerifyVM, requires a trusted emitter and a trusted relayer as sender, and calls mint on USX with the message's amount. A relayer is a plain account whose public key is on chain, so its key falls to the same attacker. USX still accepts mints from this bridge at the block. The core bridge's address is set by the initializer, so no call switches the consumer to another verifier. The owner can remove a relayer by one manageTrustedRelayers call (which stops the flow but changes no check) and upgrade the bridge; only the owner's calls pass. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation plus the owner's upgrade, several parties acting; no consumer-side change removes the check. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
 
 ### Checks
 
@@ -191,8 +211,10 @@ processMessage calls wormholeCoreBridge.parseAndVerifyVM, requires a trusted emi
 - Sourcify for 0x0a59c1d585053ebbc74ba43bc0e6891522a92e22: verified, name WormholeBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the relayer check stopping a forger: the relayer's key is ECDSA too.
+- Ruled out: a balance-move simulation of the forged mint: processMessage needs a trusted relayer as sender, a trusted emitter and a fresh message hash, and the trustedRelayers mapping's storage slot does not surface in the implementation's layout, so the mint proof is the verified source (mint to the address the message names, its amount and no cap) beside the check that the bridge's mint call mints.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the relayer-management and upgrade gates read at the block (only the owner's calls pass); MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's upgrade).
