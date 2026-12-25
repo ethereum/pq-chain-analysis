@@ -3,8 +3,8 @@ id: contract-d631656e-signer-quorum
 format: 2
 title: "Hyperlane module for Polygon and chain 7337 trusts two ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -104,6 +104,39 @@ checks:
   - justification
   - action
   - notes
+- id: "sw-1"
+  call: "0x6c6828673152ec307482e72b4a9ad9d84c1d761c"
+  data: "0xf794687a000000000000000000000000d631656ee8aa6876d53de929b4522109662aa8f1"
+  from: "0xd91389a4f36e9476bf696b0aa5c8bbef550598b0"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x6c6828673152ec307482e72b4a9ad9d84c1d761c"
+  data: "0xf794687a000000000000000000000000d631656ee8aa6876d53de929b4522109662aa8f1"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x54db829cb6ef7e996fd67ad5fdd2ac28add069b9"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x05d53dd9ac8ca38487c06ecac818ae6f6bd73278"
+  says: "the route 0x54db829c names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0x05d53dd9ac8ca38487c06ecac818ae6f6bd73278"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100001ca9000000000000000000000000f8158cc824e5794fc35e31d777476e98b51498c00000000100000000000000000000000054db829cb6ef7e996fd67ad5fdd2ac28add069b9000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000d631656ee8aa6876d53de929b4522109662aa8f1"
+  says: "for a message from chain 7337 to it, 0x05d53dd9 passes the check on to 0xd631656e, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -127,7 +160,7 @@ This Hyperlane module decides whether messages from Polygon and chain 7337 are g
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x54db829c 174.58 USDT; 0xb0033665 64.82 USDC). 1 of them mints a token on a message, which no price here counts: GSF. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x54db829c 174.58 USDT; 0xb0033665 64.82 USDC). 1 of them mints a token on a message, which no price here counts: GSF. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xd91389a4, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -144,3 +177,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

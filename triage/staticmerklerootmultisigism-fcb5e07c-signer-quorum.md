@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-fcb5e07c-signer-quorum
 format: 2
 title: "Hyperlane module for six chains trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 8
+  usd: 1076
   whose: users
   basis: "escrow"
 activity:
@@ -135,6 +135,97 @@ checks:
   - justification
   - action
   - notes
+- id: "r1-vault"
+  call: "0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x7a1e026306164e22e0746d0097b92afcfcc45ba6"]
+  is: "621404631"
+  says: "the route 0x7a1e0263 can withdraw 621.40 USDT from the vault 0x04da4b99"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r2-vault"
+  call: "0xb1ea329f0b79d0b213957569594ca2a9de637215"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0xaccd04ac22bddc7e262d507d6f2ffca540dadd42"]
+  is: "287002763560055257"
+  says: "the route 0xaccd04ac can withdraw 0.29 WETH from the vault 0xb1ea329f"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0x7a1e026306164e22e0746d0097b92afcfcc45ba6"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xb94e8e80cf43429fb0857037c4d6de6f3be77458"
+  says: "the route 0x7a1e0263 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0xb94e8e80cf43429fb0857037c4d6de6f3be77458"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100005e250101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000007a1e026306164e22e0746d0097b92afcfcc45ba6000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda000000000000000000000000f9fc8804062c3b0ab37fb99646c6bed1c19fa0c8"
+  says: "0xb94e8e80 wants two of its two modules, 0xfcb5e07c among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0x6cfc3e0579f3706e6f2e4bc039e8372b868f3ca5"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  is: "0x"
+  says: "the owner of the route 0x6cfc3e05 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x6cfc3e0579f3706e6f2e4bc039e8372b868f3ca5"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x7a1e026306164e22e0746d0097b92afcfcc45ba6"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  is: "0x"
+  says: "the owner of the route 0x7a1e0263 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-3"
+  call: "0x8918b0186136130fe8e02bfb221f23cbbbcdde07"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  is: "0x"
+  says: "the owner of the route 0x8918b018 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-4"
+  call: "0xaccd04ac22bddc7e262d507d6f2ffca540dadd42"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  is: "0x"
+  says: "the owner of the route 0xaccd04ac names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-5"
+  call: "0xbbde7efb7a1ab3ed9122a14b33dc5c07d982367e"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  is: "0x"
+  says: "the owner of the route 0xbbde7efb names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -147,19 +238,19 @@ related:
 
 ## What happens
 
-This Hyperlane module decides whether messages from six chains are genuine: two of its three validators must have signed each with ECDSA. Five contracts trust it, and they hold about $8. A quantum attacker who derives two keys can fake a message and take those tokens.
+This Hyperlane module checks messages from six chains: two of its three validators must sign each with ECDSA. Five contracts trust it, and about $1,080 stands behind them, most of it USDT in a lockbox. A quantum attacker with two keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xfcb5e07cb29ea6840ef01852113bfba6b556bbda#code) names its three validators and the threshold of two in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0x8918b0186136130fe8e02bfb221f23cbbbcdde07) holds 4.84 USDC and accepts messages from Optimism through this module.
+- [One route](https://etherscan.io/address/0x7a1e026306164e22e0746d0097b92afcfcc45ba6) pays from [a lockbox](https://etherscan.io/address/0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe) that holds 621.40 USDT, on a message from Incentiv that this module passes.
 - [A delivered message](https://etherscan.io/tx/0xbaa515d591b9b49a4cc1a655f22d3eece102eef6700fadea02a6e3e42431bdc1) passes its check at the block; with one digit of a signature changed, it is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x8918b018 4.84 USDC; 0x7a1e0263 3 USDT). 1 of them mints a token on a message, which no price here counts: CENT. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x8918b018 4.84 USDC; 0x7a1e0263 3 USDT). 1 of them mints a token on a message, which no price here counts: CENT. No second module can pass the same messages, so the threshold that counts for the route is two. The value also counts what routes release from elsewhere: 0x7a1e0263 takes tokens from the vault 0x04da4b99 (621.40 USDT); 0xaccd04ac takes tokens from the vault 0xb1ea329f (0.29 WETH). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x64f6c20e, controls (setInterchainSecurityModule on its 5 routes).
 
 ### Checks
 
@@ -176,3 +267,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

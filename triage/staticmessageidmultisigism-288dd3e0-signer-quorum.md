@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Optimism trusts four of six ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Four forged keys pass any message; each route's owner can name another module."
+justification: "Four forged keys pass any message; its routes have two owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -134,6 +134,49 @@ checks:
   says: "the second module, with the same validators and a threshold of four"
   for:
   - evidence-3
+- id: "sw-1"
+  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000288dd3e0e85293818a3855f5fab961290f2b86d3"
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the routing module 0xcb0407ec names another module there for Optimism in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000288dd3e0e85293818a3855f5fab961290f2b86d3"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000288dd3e0e85293818a3855f5fab961290f2b86d3"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the routing module 0xff641195 names another module there for Optimism in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-ism"
+  call: "0x424712bec7c94a0f804c50f77b641a24f33a138e"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
+  says: "the route 0x424712be names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a000000000000000000000000ea1a15ed2710f860a38091877c6a84b18206b50100000001000000000000000000000000424712bec7c94a0f804c50f77b641a24f33a138e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000cb0407ec7004e9017ead0975d2358c7acb862a0800000000000000000000000099e055700c437d2127b7b0dd9fb96119a7cd021a"
+  says: "for a message from Optimism to it, 0xe6896bbb passes the check on to 0xcb0407ec"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -158,7 +201,7 @@ This Hyperlane module decides whether a message from Optimism is genuine: four o
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). An aggregation module wants one of two: this module or 0x264dc7b1, with the same validators and the same threshold, so four keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). An aggregation module wants one of two: this module or 0x264dc7b1, with the same validators and the same threshold, so four keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0x562dfaac (set on the routing module 0xff641195), 0xa72f2eac (set on the routing module 0xcb0407ec).
 
 ### Checks
 

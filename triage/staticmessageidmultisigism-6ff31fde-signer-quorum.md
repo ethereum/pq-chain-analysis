@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-6ff31fde-signer-quorum
 format: 2
 title: "Hyperlane module for Polygon trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -156,6 +156,46 @@ checks:
   says: "the second module, with the same validators and a threshold of two"
   for:
   - evidence-3
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000006ff31fdea233b938f0dd8e6d16c8b8fb6bf03474"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000006ff31fdea233b938f0dd8e6d16c8b8fb6bf03474"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000089000000000000000000000000cb9f833f4d6d9bb9767cdb25c487da54d67731d600000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from Polygon to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000089000000000000000000000000cb9f833f4d6d9bb9767cdb25c487da54d67731d600000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Polygon to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -180,7 +220,7 @@ This Hyperlane module decides whether a message from Polygon is genuine: two of 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 60 of them reach this module, 6 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0x3c43c421 45,004.66 USDC; 0xeb1b48b2 42,949.84 USDT; 0xa9c9a8fb 23,995.88 USDC; 0xc3f8b345 7,293.92 USDC; 0x460c6e3d 2,049.41 USDC; 0xe0a5921b 0.0899 ETH). 5 of them hold a token with no price here: 435.30 FLT, 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 6 of them mint a token on a message, which no price here counts: hMERK, KII, KII, hMERK, HBTP, HyperlaneRun. An aggregation module wants one of two: this module or 0x4712e960, with the same validators and the same threshold, so two keys are enough for the largest route. 1 route also caps the amount with a rate limit (0xeec6574e). Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 60 of them reach this module, 6 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0x3c43c421 45,004.66 USDC; 0xeb1b48b2 42,949.84 USDT; 0xa9c9a8fb 23,995.88 USDC; 0xc3f8b345 7,293.92 USDC; 0x460c6e3d 2,049.41 USDC; 0xe0a5921b 0.0899 ETH). 5 of them hold a token with no price here: 435.30 FLT, 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 6 of them mint a token on a message, which no price here counts: hMERK, KII, KII, hMERK, HBTP, HyperlaneRun. An aggregation module wants one of two: this module or 0x4712e960, with the same validators and the same threshold, so two keys are enough for the largest route. 1 route also caps the amount with a rate limit (0xeec6574e). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -197,3 +237,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

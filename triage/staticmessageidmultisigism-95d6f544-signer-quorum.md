@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-95d6f544-signer-quorum
 format: 2
 title: "Hyperlane module for World Chain trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 60717
+  usd: 17210480
   whose: users
   basis: "escrow"
 activity:
@@ -156,6 +156,140 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
+  is: "10109017316157729672114"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from World Chain takes 1,000 ezETH out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003643aa647986040000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x0b6842aa"
+  says: "the same message for 1,001 ezETH is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0797c6f55f5c9005996a55959a341018cf69a963"]
+  is: "27371715"
+  says: "the lockbox 0x0797c6f5 holds 27.37 XAUt"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000ea0ad8fc869f5ab97a859c3af110367865699a8d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000019bfcc0"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from World Chain takes 27 XAUt out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000ea0ad8fc869f5ab97a859c3af110367865699a8d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000001b0eb03"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x08c379a0"
+  says: "the same message for 28 XAUt is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  says: "the route 0xc59336d8 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004e00ed1498093c53dfb41f8343c5954e3b20a2ff00000000000000000000000099fe35ffb3548a676168d47c1ec0dbe450959eab"
+  says: "0x3883cfdb wants two of its two modules, 0x4e00ed14 among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x4e00ed1498093c53dfb41f8343c5954e3b20a2ff"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from World Chain to that route, 0x4e00ed14 hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000d61aa10bc5070962e679fc10bfd9b4b315f9cb0e"
+  says: "for a message from World Chain to that route, 0x5777ee08 hands the check to 0xd61aa10b"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0xd61aa10bc5070962e679fc10bfd9b4b315f9cb0e"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000530b6596af6b6ab4d355d7af2b5ff12eaeef826100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000095d6f544c89d4ee713a0397a7f46570d96c8fa11000000000000000000000000afdc0567489621eb5a8efb665e7fd5260e0fbd17"
+  says: "0xd61aa10b wants one of its two modules, 0x95d6f544 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a00000000000000000000000095d6f544c89d4ee713a0397a7f46570d96c8fa11"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a00000000000000000000000095d6f544c89d4ee713a0397a7f46570d96c8fa11"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000485de5aa437d46b925d800929ccca587e6e9d2c300000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from World Chain to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000485de5aa437d46b925d800929ccca587e6e9d2c300000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from World Chain to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -168,19 +302,19 @@ related:
 
 ## What happens
 
-This Hyperlane module decides whether a message from World Chain is genuine: three of its five validators must have signed it with ECDSA. 17 contracts trust it, and they hold about $60,700. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module checks messages from World Chain: three of its five validators must sign each with ECDSA. 17 contracts trust it, and about $17.2 million stands behind them, most of it ezETH in a lockbox. An attacker with three keys can fake a message and take it; the ezETH needs four keys.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x95d6f544c89d4ee713a0397a7f46570d96c8fa11#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0xe1de9910fe71cc216490ac7fcf019e13a34481d7) holds 60,340.07 USDC and accepts messages from World Chain through this module.
+- [One route](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) pays from [a lockbox](https://etherscan.io/address/0xc8140da31e6bca19b287cc35531c2212763c2059) that holds 10,109.02 ezETH, at most 1,000 at a time, on a message from World Chain that this module passes.
 - [A second module](https://etherscan.io/address/0xafdc0567489621eb5a8efb665e7fd5260e0fbd17) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xdbd0609c 0.2397 ETH; 0x04c26a1e 9.01 USDC; 0x7dac480d 0.0028 ETH). 1 of them holds a token with no price here: 235,338.52 deUSD. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xafdc0567, with the same validators and the same threshold, so three keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x56394539); there four keys are needed in all. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xdbd0609c 0.2397 ETH; 0x04c26a1e 9.01 USDC; 0x7dac480d 0.0028 ETH). 1 of them holds a token with no price here: 235,338.52 deUSD. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xafdc0567, with the same validators and the same threshold, so three keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x56394539); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). The first of these also wants a second committee, 0x56394539, so it takes four keys in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -197,3 +331,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

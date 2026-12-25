@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-7dc64c96-signer-quorum
 format: 2
 title: "Hyperlane module for Binance Smart Chain trusts four of six ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Four forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 147033
+  usd: 17496911
   whose: users
   basis: "escrow"
 activity:
@@ -229,6 +229,164 @@ checks:
   says: "the same message for 10 M more is refused, so the M paid is the portal's own"
   for:
   - notes
+- id: "r1-lockbox"
+  call: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
+  is: "10109017316157729672114"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Binance Smart Chain takes 1,000 ezETH out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003643aa647986040000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x0b6842aa"
+  says: "the same message for 1,001 ezETH is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d265c7dd8d76f25155f1a7687c693fdc1220d12"]
+  is: "300492782170"
+  says: "the lockbox 0x6d265c7d holds 300,492.78 USDT"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000000038000000000000000000000000c283600f0a84162c0a062f7273abb1f8f111b40c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6b80b00"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Binance Smart Chain takes 300,492 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000000038000000000000000000000000c283600f0a84162c0a062f7273abb1f8f111b40c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6d33c9a"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 300,494 USDT is refused"
+  for:
+  - notes
+- id: "r3-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x935eaaab78b491cd9281f438e413767893913983"]
+  is: "2200000"
+  says: "the lockbox 0x935eaaab holds 2.20 USDT"
+  for:
+  - notes
+- id: "r3-release"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000003800000000000000000000000054599e9872afc75c6bf70825b636f021641fa3a300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000001e8480"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Binance Smart Chain takes 2 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r3-limit"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000003800000000000000000000000054599e9872afc75c6bf70825b636f021641fa3a300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000000030d400"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 3 USDT is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  says: "the route 0xc59336d8 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004e00ed1498093c53dfb41f8343c5954e3b20a2ff00000000000000000000000099fe35ffb3548a676168d47c1ec0dbe450959eab"
+  says: "0x3883cfdb wants two of its two modules, 0x4e00ed14 among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x4e00ed1498093c53dfb41f8343c5954e3b20a2ff"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Binance Smart Chain to that route, 0x4e00ed14 hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000001982b03dbbcd3e96b6951755574b80d56da298fa"
+  says: "for a message from Binance Smart Chain to that route, 0x5777ee08 hands the check to 0x1982b03d"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0x1982b03dbbcd3e96b6951755574b80d56da298fa"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007dc64c96f11eeb76ae8a24c8006261d7c753fcf2000000000000000000000000969e8a227e1547658c4e2ce46559fda67da69806"
+  says: "0x1982b03d wants one of its two modules, 0x7dc64c96 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000007dc64c96f11eeb76ae8a24c8006261d7c753fcf2"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000007dc64c96f11eeb76ae8a24c8006261d7c753fcf2"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  says: "the route 0x8a60e4ac names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000003800000000000000000000000054599e9872afc75c6bf70825b636f021641fa3a3000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
+  says: "for a message from Binance Smart Chain to it, 0xa4854a28 passes the check on to 0xa8c33f47"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000003800000000000000000000000054599e9872afc75c6bf70825b636f021641fa3a3000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Binance Smart Chain to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -241,19 +399,19 @@ related:
 
 ## What happens
 
-This Hyperlane module checks messages from Binance Smart Chain: four of its six validators must sign each with ECDSA. 77 contracts trust it, with about $147,000. It also guards M0's portal, which holds 156.3 million M. A quantum attacker with four keys can fake a message and take it all.
+This Hyperlane module checks messages from Binance Smart Chain: four of its six validators must sign each with ECDSA. 77 contracts trust it, with about $17.5 million. It also guards M0's portal, which holds 156.3 million M. A quantum attacker with four keys can fake a message and take it all.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x7dc64c96f11eeb76ae8a24c8006261d7c753fcf2#code) names its six validators and the threshold of four in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0xe1de9910fe71cc216490ac7fcf019e13a34481d7) holds 60,340.07 USDC. [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Binance Smart Chain that this module passes.
+- [One route](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) pays from [a lockbox](https://etherscan.io/address/0xc8140da31e6bca19b287cc35531c2212763c2059) with 10,109.02 ezETH. [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Binance Smart Chain this module passes.
 - [A second module](https://etherscan.io/address/0x969e8a227e1547658c4e2ce46559fda67da69806) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 77 of them reach this module, 24 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xeb1b48b2 42,949.84 USDT; 0xa9c9a8fb 23,995.88 USDC; 0x647c621c 17,358.40 USDT; 0x679e1378 1,780.78 USDC; 0xdbd0609c 0.2397 ETH; 0x93a2db22 175.55 USDC). 16 of them hold a token with no price here: 10,011 TBT, 252,440,956.64 FUEL, 194,831.14 ADX, 100 BBB. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 10 of them mint a token on a message, which no price here counts: HYPER, hMERK, NES, sUSN, KII, ETN and others. An aggregation module wants one of two: this module or 0x969e8a22, with the same validators and the same threshold, so four keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x345095b4, 0x8c7e10e6, 0xdbf8b845); there five keys are needed in all. 4 routes also cap the amount with a rate limit (0x3db228c4, 0x647c621c, 0x863f08a3). M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. For Binance Smart Chain the portal sets no limit, so one forged message takes all of it. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 77 of them reach this module, 24 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xeb1b48b2 42,949.84 USDT; others). 16 of them hold a token with no price here. Interchain accounts follow the same default, uncounted. 10 of them mint a token on a message. An aggregation module wants one of two: this module or 0x969e8a22, with the same validators and the same threshold, so four keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x345095b4, 0x8c7e10e6); there five keys are needed in all. 4 routes also cap the amount with a rate limit (0x3db228c4, 0x647c621c, 0x863f08a3). M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which follows the default module. For Binance Smart Chain the portal sets no limit, so one forged message takes all of it. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0xdbf8b845, but four keys satisfy both. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -270,3 +428,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

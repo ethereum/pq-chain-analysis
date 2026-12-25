@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-8eafe86d-signer-quorum
 format: 2
 title: "Hyperlane module for Solana trusts three of four ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -229,6 +229,46 @@ checks:
   says: "the same message for 10 M more is refused, so the M paid is the portal's own"
   for:
   - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000008eafe86d8ad2ba180fe57d3e7ac3319f13e57d60"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000008eafe86d8ad2ba180fe57d3e7ac3319f13e57d60"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001536f6c4d21419dfbe06b0ab41171d012ac511e058f2d036333e003f0c2e6003ac8dea12c00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from Solana to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001536f6c4d21419dfbe06b0ab41171d012ac511e058f2d036333e003f0c2e6003ac8dea12c00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Solana to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -253,7 +293,7 @@ This Hyperlane module checks messages from Solana: three of its four validators 
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 43 of them reach this module, 6 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x67899664 180,395.12 USDC; 0x69120888 63,900.76 USDC; 0xe1de9910 60,340.07 USDC; 0x3c43c421 45,004.66 USDC; 0xa9c9a8fb 23,995.88 USDC; 0x647c621c 17,358.40 USDT; 0xc927767c 5,573.87 USDC). 5 of them hold a token with no price here: 10,011 TBT, 43,097,496.56 ES, 704,652.25 BAT, 253,222.05 DIME. 9 of them mint a token on a message, which no price here counts: ALEO, sUSN, ETN, SMOL, ETH, ETH and others. An aggregation module wants one of two: this module or 0x0684cd58, with the same validators and the same threshold, so three keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. For Solana the portal sets no limit, so one forged message takes all of it. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 43 of them reach this module, 6 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x67899664 180,395.12 USDC; 0x69120888 63,900.76 USDC; 0xe1de9910 60,340.07 USDC; 0x3c43c421 45,004.66 USDC; 0xa9c9a8fb 23,995.88 USDC; 0x647c621c 17,358.40 USDT; 0xc927767c 5,573.87 USDC). 5 of them hold a token with no price here: 10,011 TBT, 43,097,496.56 ES, 704,652.25 BAT, 253,222.05 DIME. 9 of them mint a token on a message, which no price here counts: ALEO, sUSN, ETN, SMOL, ETH, ETH and others. An aggregation module wants one of two: this module or 0x0684cd58, with the same validators and the same threshold, so three keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. For Solana the portal sets no limit, so one forged message takes all of it. M has no price in the repository's token list, so value.usd leaves it out. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -270,3 +310,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

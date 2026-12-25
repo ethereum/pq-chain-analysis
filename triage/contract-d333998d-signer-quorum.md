@@ -3,8 +3,8 @@ id: contract-d333998d-signer-quorum
 format: 2
 title: "Hyperlane module for three chains trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; the one account that owns the bridge and Mailbox can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -218,6 +218,25 @@ checks:
   - justification
   - action
   - notes
+- id: "sw-1"
+  call: "0x599899e6b3b1362ba2460d125756a738ec1592d6"
+  data: "0xf794687a000000000000000000000000d333998d75e49efc88037aacc07a357e4b17e808"
+  from: "0x73d7297753f47414a436c1b4123c5113917a496d"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x599899e6b3b1362ba2460d125756a738ec1592d6"
+  data: "0xf794687a000000000000000000000000d333998d75e49efc88037aacc07a357e4b17e808"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -242,7 +261,7 @@ This Hyperlane module checks that messages from three chains are genuine: two of
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x8932fe77 52,888,401.61 DAI and 1,310,744.42 USDT). The bridge pays at most 20,000,000 DAI, 10,000,000 USDT, 10,000,000 USDC and 1,000,000 ETH a day, each on its own count; anything above is booked as a claim that is paid out on later days under the same limit. One account owns the Mailbox, its proxy admin and the bridge itself. It can name another module or pause the bridge. It has sent transactions, so its key is exposed too: whoever derives it can upgrade the bridge and take everything at once, whatever the daily limit says. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x8932fe77 52,888,401.61 DAI and 1,310,744.42 USDT). The bridge pays at most 20,000,000 DAI, 10,000,000 USDT, 10,000,000 USDC and 1,000,000 ETH a day, each on its own count; anything above is booked as a claim that is paid out on later days under the same limit. One account owns the Mailbox, its proxy admin and the bridge itself. It can name another module or pause the bridge. It has sent transactions, so its key is exposed too: whoever derives it can upgrade the bridge and take everything at once, whatever the daily limit says. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x73d72977, controls (setDefaultIsm on the Mailbox).
 
 ### Checks
 
@@ -259,3 +278,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

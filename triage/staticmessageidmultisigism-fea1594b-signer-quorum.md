@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-fea1594b-signer-quorum
 format: 2
 title: "Hyperlane module for Sonic trusts four of six ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Four forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -131,6 +131,46 @@ checks:
   says: "the second module, with the same validators and a threshold of four"
   for:
   - evidence-3
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000fea1594bca6a3a73f1721bb33276ae2707d04ee1"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000fea1594bca6a3a73f1721bb33276ae2707d04ee1"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x0720747cfc571579f4d182c394dea62fc16914b6"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x1adc1a2e95342a6d5ce16cc6da42a9681edeb686"
+  says: "the route 0x0720747c names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0x1adc1a2e95342a6d5ce16cc6da42a9681edeb686"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b6000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b1a9acc818d937a01eefaf9568bb8c71b9f6a007000000000000000000000000de43714400a92f6d9895f6aee5fa24b6de7b9a05"
+  says: "for a message from Sonic to it, 0x1adc1a2e passes the check on to 0xde437144"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xde43714400a92f6d9895f6aee5fa24b6de7b9a05"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b6000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Sonic to it, 0xde437144 passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -155,7 +195,7 @@ This Hyperlane module decides whether a message from Sonic is genuine: four of i
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module, 1 through a module of their own. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x1c8a2768, with the same validators and the same threshold, so one key are enough for the route named above. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module, 1 through a module of their own. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x1c8a2768, with the same validators and the same threshold, so one key are enough for the route named above. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -172,3 +212,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

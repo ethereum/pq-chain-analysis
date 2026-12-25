@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Blast trusts one of two ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Two forged keys of two committees pass a message; each route's owner can name another module."
+justification: "Two forged keys of two committees pass a message; its routes have two owners, who must each switch."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,8 +23,8 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 0
-  whose:
+  usd: 17049754
+  whose: users
   basis: "escrow"
 activity:
   txs_90d:
@@ -117,6 +117,115 @@ checks:
   says: "the second module, with the same validators and a threshold of one"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
+  is: "10109017316157729672114"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000013e31000000000000000000000000486b39378f99f073a3043c6aabe8666876a8f3c500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Blast takes 1,000 ezETH out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000013e31000000000000000000000000486b39378f99f073a3043c6aabe8666876a8f3c500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003643aa647986040000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x0b6842aa"
+  says: "the same message for 1,001 ezETH is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  says: "the route 0xc59336d8 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100013e31000000000000000000000000486b39378f99f073a3043c6aabe8666876a8f3c500000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004e00ed1498093c53dfb41f8343c5954e3b20a2ff00000000000000000000000099fe35ffb3548a676168d47c1ec0dbe450959eab"
+  says: "0x3883cfdb wants two of its two modules, 0x99fe35ff among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100013e31000000000000000000000000486b39378f99f073a3043c6aabe8666876a8f3c500000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000142823256cf5cc7ad79cd76e04245f87cfa6d9ff"
+  says: "for a message from Blast to that route, 0x99fe35ff hands the check to 0x14282325"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x142823256cf5cc7ad79cd76e04245f87cfa6d9ff"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100013e31000000000000000000000000486b39378f99f073a3043c6aabe8666876a8f3c500000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000097ade239a47f1f960231fe139ec1699a48efa06b000000000000000000000000e7763267b07832de37e4239f27be237ae8135352"
+  says: "0x14282325 wants one of its two modules, 0x97ade239 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000013e3100000000000000000000000097ade239a47f1f960231fe139ec1699a48efa06b"
+  from: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  is: "0x"
+  says: "the owner of the routing module 0x99fe35ff names another module there for Blast in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000013e3100000000000000000000000097ade239a47f1f960231fe139ec1699a48efa06b"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0xc0d005bf99d73daf5a093417ef4446abd939ef15"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000013e3100000000000000000000000097ade239a47f1f960231fe139ec1699a48efa06b"
+  from: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  is: "0x"
+  says: "the owner of the routing module 0xc0d005bf names another module there for Blast in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-3"
+  call: "0xd090a082a0f6859acbaec1c6e7bb0b4d5a2dec23"
+  data: "0x0e72cc0600000000000000000000000097ade239a47f1f960231fe139ec1699a48efa06b"
+  from: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  is: "0x"
+  says: "the owner of the route 0xd090a082 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-ism"
+  call: "0xdfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa343c5c484b617f781a0c3fd32b510e0c2574f10"
+  says: "the route 0xdfa407ed names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa343c5c484b617f781a0c3fd32b510e0c2574f10"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100013e3100000000000000000000000089e3530137ad51743536443a3ec838b502e72eb700000001000000000000000000000000dfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000056957f8b03fec07fc3a3396727a4956665536680000000000000000000000000c0d005bf99d73daf5a093417ef4446abd939ef15"
+  says: "for a message from Blast to it, 0xa343c5c4 passes the check on to 0xc0d005bf"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -129,19 +238,19 @@ related:
 
 ## What happens
 
-This Hyperlane module decides whether a message from Blast is genuine: one of its two validators must have signed it with ECDSA. Three contracts trust it, together with a second committee. A quantum attacker who derives two keys of the two can fake a message and have it accepted.
+This Hyperlane module checks messages from Blast: one of its two validators must sign each with ECDSA. Three contracts trust it together with a second committee, and about $17.0 million stands behind them, most of it ezETH in a lockbox. An attacker with two keys can take it, 1,000 at a time.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x97ade239a47f1f960231fe139ec1699a48efa06b#code) names its two validators and the threshold of one in its own code, so nothing can change them.
-- [One of them](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) accepts messages from Blast through this module.
+- [One route](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) pays from [a lockbox](https://etherscan.io/address/0xc8140da31e6bca19b287cc35531c2212763c2059) that holds 10,109.02 ezETH, at most 1,000 at a time, on a message from Blast that this module passes.
 - [A second module](https://etherscan.io/address/0xe7763267b07832de37e4239f27be237ae8135352) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. An aggregation module wants one of two: this module or 0xe7763267, with the same validators and the same threshold, so two keys are enough for the route named above. 3 of the route and chain pairs also want a second committee (0x205c1935); there two keys are needed in all. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. An aggregation module wants one of two: this module or 0xe7763267, with the same validators and the same threshold, so two keys are enough for the route named above. 3 of the route and chain pairs also want a second committee (0x205c1935); there two keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills). The first of these also wants that second committee, so it takes two keys in all. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0xa9421c6f (set on the routing module 0xc0d005bf and setInterchainSecurityModule on 0xd090a082), 0xd1e66263 (set on the routing module 0x99fe35ff).
 
 ### Checks
 

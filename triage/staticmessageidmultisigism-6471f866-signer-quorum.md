@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-6471f866-signer-quorum
 format: 2
 title: "Hyperlane module for chain 7771777 trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -99,6 +99,35 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "sw-1"
+  call: "0x2a1a585ee56afab42ca3b92ed136657638949afe"
+  data: "0x0e72cc060000000000000000000000006471f866fdbfbaf0ea8260e167bc07b0afc388e0"
+  from: "0x400e7d720785d2d18c32e65db7133708d2e650a1"
+  is: "0x"
+  says: "the owner of the route 0x2a1a585e names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x2a1a585ee56afab42ca3b92ed136657638949afe"
+  data: "0x0e72cc060000000000000000000000006471f866fdbfbaf0ea8260e167bc07b0afc388e0"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x9a8f7e1329f021b84211d31f0ec1bcd1d50799f3"
+  data: "0x0e72cc060000000000000000000000006471f866fdbfbaf0ea8260e167bc07b0afc388e0"
+  from: "0x400e7d720785d2d18c32e65db7133708d2e650a1"
+  is: "0x"
+  says: "the owner of the route 0x9a8f7e13 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -123,7 +152,7 @@ This Hyperlane module decides whether a message from chain 7771777 is genuine: t
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (). 2 of them hold a token with no price here: 1 USDC, 1 USDT. An aggregation module wants one of two: this module or 0x062be4e7, with the same validators and the same threshold, so three keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow. 2 of them hold a token with no price here: 1 USDC, 1 USDT. An aggregation module wants one of two: this module or 0x062be4e7, with the same validators and the same threshold, so three keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x400e7d72, controls (setInterchainSecurityModule on 0x2a1a585e and 0x9a8f7e13).
 
 ### Checks
 
@@ -140,3 +169,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-a9008ae3-signer-quorum
 format: 2
 title: "Hyperlane module for Dymension trusts six of nine ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Six forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Six forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -120,6 +120,45 @@ checks:
   - justification
   - action
   - notes
+- id: "sw-1"
+  call: "0x18e6c30487e61b117bde1218aef2d9bd7742c4cf"
+  data: "0x0e72cc06000000000000000000000000a9008ae328b3e60f4b01db6f90543798e5bbc6e1"
+  from: "0x97e4720ce86428fc2609ea0b36a69f5fb68a6712"
+  is: "0x"
+  says: "the owner of the route 0x18e6c304 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x18e6c30487e61b117bde1218aef2d9bd7742c4cf"
+  data: "0x0e72cc06000000000000000000000000a9008ae328b3e60f4b01db6f90543798e5bbc6e1"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x408c4ecbe5d68a135be87e01adaf91906e982127"
+  data: "0x0e72cc06000000000000000000000000a9008ae328b3e60f4b01db6f90543798e5bbc6e1"
+  from: "0x97e4720ce86428fc2609ea0b36a69f5fb68a6712"
+  is: "0x"
+  says: "the owner of the route 0x408c4ecb names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-3"
+  call: "0x4e19c3e50a9549970f5b7fdab76c9be71c878641"
+  data: "0x0e72cc06000000000000000000000000a9008ae328b3e60f4b01db6f90543798e5bbc6e1"
+  from: "0x97e4720ce86428fc2609ea0b36a69f5fb68a6712"
+  is: "0x"
+  says: "the owner of the route 0x4e19c3e5 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -144,7 +183,7 @@ This Hyperlane module decides whether a message from Dymension is genuine: six o
 
 ### Mechanism
 
-verify(metadata, message) recovers six signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4e19c3e5 0.0085 ETH). 2 of them mint a token on a message, which no price here counts: DYM, KAS. No second module can pass the same messages, so the threshold that counts for the route is six. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers six signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4e19c3e5 0.0085 ETH). 2 of them mint a token on a message, which no price here counts: DYM, KAS. No second module can pass the same messages, so the threshold that counts for the route is six. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x97e4720c, controls (setInterchainSecurityModule on its 3 routes).
 
 ### Checks
 
@@ -161,3 +200,4 @@ verify(metadata, message) recovers six signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

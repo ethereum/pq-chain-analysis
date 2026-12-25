@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-bac19c37-signer-quorum
 format: 2
 title: "Hyperlane module for Osmosis trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -111,6 +111,25 @@ checks:
   - justification
   - action
   - notes
+- id: "sw-1"
+  call: "0xe7935104c9670015b21c6300e5b95d2f75474cda"
+  data: "0x0e72cc06000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d"
+  from: "0x24a9267ce9e0a8f4467b584fdda12baf1df772b5"
+  is: "0x"
+  says: "the owner of the route 0xe7935104 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xe7935104c9670015b21c6300e5b95d2f75474cda"
+  data: "0x0e72cc06000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -135,7 +154,7 @@ This Hyperlane module decides whether a message from Osmosis is genuine: three o
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x24a9267c, controls (setInterchainSecurityModule on 0xe7935104).
 
 ### Checks
 
@@ -152,3 +171,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

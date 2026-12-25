@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-59d94f3e-signer-quorum
 format: 2
 title: "Hyperlane module for LUKSO trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -150,6 +150,39 @@ checks:
   says: "the second module, with the same validators and a threshold of two"
   for:
   - evidence-3
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a00000000000000000000000059d94f3e44dacf6d62977838d1db93383dbfd455"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a00000000000000000000000059d94f3e44dacf6d62977838d1db93383dbfd455"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xed771c2f8a70417e803b4d3e1963c4e980f146df"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xe9d3d400d1dbbed2a46a34de82f8cfac17964db1"
+  says: "the route 0xed771c2f names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xe9d3d400d1dbbed2a46a34de82f8cfac17964db1"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000002a000000000000000000000000652aa63a90fa1d9f56fe1bfd88ebc21383ed000c00000001000000000000000000000000ed771c2f8a70417e803b4d3e1963c4e980f146df000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from LUKSO to it, 0xe9d3d400 passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -174,7 +207,7 @@ This Hyperlane module decides whether a message from LUKSO is genuine: two of it
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe0c2e4f8 20,929.26 USDC; 0xbadd47da 4.4599 ETH; 0x7dac480d 0.0028 ETH). 1 of them holds a token with no price here: 884.44 WMC. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 3 of them mint a token on a message, which no price here counts: hMERK, LYX, hMERK. An aggregation module wants one of two: this module or 0x5016fe59, with the same validators and the same threshold, so two keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe0c2e4f8 20,929.26 USDC; 0xbadd47da 4.4599 ETH; 0x7dac480d 0.0028 ETH). 1 of them holds a token with no price here: 884.44 WMC. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 3 of them mint a token on a message, which no price here counts: hMERK, LYX, hMERK. An aggregation module wants one of two: this module or 0x5016fe59, with the same validators and the same threshold, so two keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -191,3 +224,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-724ebee6-signer-quorum
 format: 2
 title: "Hyperlane module for Soneium trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 5
+  usd: 300129
   whose: users
   basis: "escrow"
 activity:
@@ -207,6 +207,140 @@ checks:
   says: "the same message for 10 M more is refused, the portal's limit for Soneium"
   for:
   - notes
+- id: "r1-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d265c7dd8d76f25155f1a7687c693fdc1220d12"]
+  is: "300492782170"
+  says: "the lockbox 0x6d265c7d holds 300,492.78 USDT"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6b80b00"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Soneium takes 300,492 USDT out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6d33c9a"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 300,494 USDT is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x935eaaab78b491cd9281f438e413767893913983"]
+  is: "2200000"
+  says: "the lockbox 0x935eaaab holds 2.20 USDT"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000074c000000000000000000000000a895a9e1d3a2269f57544a8f7e697300626f090000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000001e8480"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Soneium takes 2 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000074c000000000000000000000000a895a9e1d3a2269f57544a8f7e697300626f090000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000000030d400"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 3 USDT is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  says: "the route 0x88ac0fc4 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000962c5e8f7117d823988177bc263e4337ea084db4000000000000000000000000b4f985142f34bc0a4ea26b2533f15d5a3df4b4c5"
+  says: "0x10eddcdd wants two of its two modules, 0x962c5e8f among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x962c5e8f7117d823988177bc263e4337ea084db4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Soneium to that route, 0x962c5e8f hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000ee93a55405e906e6398bea531a03d50f471c2c4b"
+  says: "for a message from Soneium to that route, 0x5777ee08 hands the check to 0xee93a554"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0xee93a55405e906e6398bea531a03d50f471c2c4b"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c0000000000000000000000002dc335bdf489f8e978477ae53924324697e0f7bb0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000001df08ab637fbcdb37bee4f325f82aee6684ec5b2000000000000000000000000724ebee61777f7836a5f806f253a9224bba60161"
+  says: "0xee93a554 wants one of its two modules, 0x724ebee6 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000724ebee61777f7836a5f806f253a9224bba60161"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000724ebee61777f7836a5f806f253a9224bba60161"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  says: "the route 0x8a60e4ac names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c000000000000000000000000a895a9e1d3a2269f57544a8f7e697300626f0900000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
+  says: "for a message from Soneium to it, 0xa4854a28 passes the check on to 0xa8c33f47"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000074c000000000000000000000000a895a9e1d3a2269f57544a8f7e697300626f0900000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Soneium to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -219,19 +353,19 @@ related:
 
 ## What happens
 
-This Hyperlane module checks messages from Soneium: three of its five validators must sign each with ECDSA. 13 contracts trust it, with about $5. It also guards M0's portal, which holds 156.3 million M. An attacker with three keys can fake a message and take those tokens and up to 4.42 million M.
+This Hyperlane module checks messages from Soneium: three of its five validators must sign each with ECDSA. 13 contracts trust it, with about $300,000. It also guards M0's portal, which holds 156.3 million M. An attacker with three keys can take those tokens and up to 4.42 million M.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x724ebee61777f7836a5f806f253a9224bba60161#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0x7dac480d20f322d2ef108a59a465ccb5749371c4) holds 0.0028 ETH. [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Soneium that this module passes, up to 4,420,147.56 M.
+- [One route](https://etherscan.io/address/0x88ac0fc430130983c0ddeb4c22574056d8340ca8) pays from [a lockbox](https://etherscan.io/address/0x6d265c7dd8d76f25155f1a7687c693fdc1220d12) with 300,492.78 USDT. [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Soneium that this module passes, up to 4,420,147.56 M.
 - [A second module](https://etherscan.io/address/0x1df08ab637fbcdb37bee4f325f82aee6684ec5b2) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 13 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). 1 of them holds a token with no price here: 214,894,260.74 HERE. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 5 of them mint a token on a message, which no price here counts: hMERK, WETH-REL, uBTC, hMERK, relayWETH. An aggregation module wants one of two: this module or 0x1df08ab6, with the same validators and the same threshold, so three keys are enough for the largest route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Soneium to what was bridged there, 4,420,147.56 M. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 13 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). 1 of them holds a token with no price here: 214,894,260.74 HERE. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 5 of them mint a token on a message, which no price here counts: hMERK, WETH-REL, uBTC, hMERK, relayWETH. An aggregation module wants one of two: this module or 0x1df08ab6, with the same validators and the same threshold, so three keys are enough for the largest route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Soneium to what was bridged there, 4,420,147.56 M. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -248,3 +382,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
