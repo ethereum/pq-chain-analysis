@@ -3,7 +3,7 @@ id: testpay-local-unlimit-b1b2c3fd-fixed-signer
 format: 2
 title: testpay deposits lock if its fixed signer's account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Depositors lose and cannot make the fixed signer vouch; nothing replaces the key, and the sender must
   have no code.
 category: migration-notice
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unattend (CM712.sol 58-63) pays only on a recovery equal to the constant 0xc5D8f043 and has no signer caller gate; depositor 0x24b08178 sends, so third-party holds"
   claims: "f83ed8e1de4c156bf007a80a8af72fbc07d9d8f8657bb7c069dc784dfa0b026b"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "21a0eaec29d835e398fbf3627f70ca638c603944482ffca5cf047c26a083ba2b"
 related: []
 ---
 
@@ -215,3 +221,4 @@ attend (lines 24-30) credits deposits to callers with no code. unattend (54-65) 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party. The open question on whose deposits these are is answered under Checks; severity stays INFORMATIONAL (a migration notice).
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
