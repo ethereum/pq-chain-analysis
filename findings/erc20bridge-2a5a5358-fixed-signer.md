@@ -12,8 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
-  name: ERC20Bridge
-  code: verified
+  name:
+  code: bytecode
   code_url: https://etherscan.io/address/0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d#code
   copies: 2
   family: 4e86c9ebe9d82c10a77a7bd6abd54991
@@ -26,14 +26,14 @@ activity:
 impact: funds-locked
 unfixed: third-party
 action: 'Deploy a bridge with a new validator and settle open withdrawals before the validator''s account takes real code.'
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover
-  source: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
+  source: '0x96b57a8abbf2468324eb6ca85869ae77a046c304'
   file: ERC20Bridge.sol
   line: 30
   has: require(recoverSigner(messageHash, signature) == validator, "Invalid signature");
-  says: withdraw recovers a signer with ECDSA
+  says: the source verified for a contract with the same bytecode shows withdraw recovers a signer with ECDSA
   for:
   - evidence-1
   - justification
@@ -55,11 +55,11 @@ checks:
   - evidence-1
   - what
 - id: written
-  source: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
+  source: '0x96b57a8abbf2468324eb6ca85869ae77a046c304'
   file: ERC20Bridge.sol
   line: 17
   has: validator = _validator;
-  says: the signer is written here, at deployment
+  says: the source verified for a contract with the same bytecode writes the signer at deployment
   for:
   - action
   - evidence-2
@@ -91,22 +91,22 @@ checks:
   for:
   - evidence-3
 - id: who-sends
-  source: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
+  source: '0x96b57a8abbf2468324eb6ca85869ae77a046c304'
   file: 'ERC20Bridge.sol'
   line: 29
   has: 'getMessageHash(msg.sender, amount, nonce)'
-  says: 'the signed hash names the caller, so the user sends the withdrawal'
+  says: 'the source verified for a contract with the same bytecode shows the signed hash names the caller, so the user sends the withdrawal'
   for:
   - what
   - justification
   - evidence-1
   - notes
 - id: pays-out
-  source: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
+  source: '0x96b57a8abbf2468324eb6ca85869ae77a046c304'
   file: 'ERC20Bridge.sol'
   line: 32
   has: 'token.transfer(msg.sender, amount)'
-  says: 'withdraw pays the token to the caller'
+  says: 'the source verified for a contract with the same bytecode shows withdraw pays the token to the caller'
   for:
   - what
   - evidence-1
@@ -128,14 +128,13 @@ checks:
   for:
   - what
   - notes
-- id: name
-  source: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
-  file: 'ERC20Bridge.sol'
-  line: 7
-  has: 'contract ERC20Bridge {'
-  says: 'the verified source names the contract ERC20Bridge'
+- id: name-reverts
+  call: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
+  fn: 'name()(string)'
+  reverts: true
+  says: 'name() reverts, so the bridge has no on-chain name'
   for:
-  - name
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -168,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok; the name ERC20Bridge is backed by the verified contract line: CRITICAL by R3/R4."
   claims: "24cc8ef10db939419de69508771aab54b857e20f78df586c8a58ab5b22c471b0"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok; code is bytecode and the name empty, the source checks read the twin's verified source (Similar Match 0x96b57a8a), and name() reverts: CRITICAL by R3/R4."
+  claims: "3e61665d92ce8c8dcfa0004b679996161528e18130289a9803b9f560dc4a0402"
 related: []
 ---
 
@@ -190,6 +195,8 @@ deposit (ERC20Bridge.sol) pulls the token from its caller and emits an event. wi
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Sourcify and Etherscan (a Similar Match only) for 0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d: not verified; Etherscan shows only a Similar Match of 0x96b57a8abbf2468324eb6ca85869ae77a046c304, a lead
+- the source verified for a contract with the same bytecode is at 0x96b57a8abbf2468324eb6ca85869ae77a046c304 (Sourcify, name ERC20Bridge); name() reverts, so contract.name stays empty
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 
 ### History
@@ -198,3 +205,4 @@ deposit (ERC20Bridge.sol) pulls the token from its caller and emits an event. wi
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: users lose and cannot make the key vouch, and no direct call replaces it.
 - 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
+- 2026-12-25: code set to bytecode and contract.name emptied; the source checks read the source verified for a contract with the same bytecode (0x96b57a8a); re-stamped.
