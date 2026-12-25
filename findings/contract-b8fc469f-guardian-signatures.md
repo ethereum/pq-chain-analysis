@@ -4,7 +4,7 @@ format: 2
 title: "Swap escrow pays locked ETH out on forgeable Wormhole signatures"
 status: confirmed
 severity: MEDIUM
-justification: "Forged guardian signatures release every locked order; Wormhole's guardians can still change their keys."
+justification: "Forged guardian signatures release every locked order; without a message, orders refund only after their deadline."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Pause new orders and refund the open ones until Wormhole's guardians sign with post-quantum keys."
+action: "Take no new orders, refund open ones after their deadline (a pause would block that), and move to a post-quantum check."
 evidence_level: source
 checks:
 - id: "core"
@@ -53,7 +53,7 @@ checks:
   selector: "0xb8fc469f66bcb2735881342e27d53bad05835127"
   fn: "refund(bytes32)"
   says: "an order can be refunded to its user"
-  for: [action, notes]
+  for: [action, notes, evidence-3, justification]
 - id: "real-tx"
   tx: "0x43a39469d1727d920c5f0e2f30d85087c045de4d88b8257c6b5730c228ee983d"
   to: "0xb8fc469f66bcb2735881342e27d53bad05835127"
@@ -90,28 +90,38 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
+- id: "refund-open"
+  selector: "0xb8fc469f66bcb2735881342e27d53bad05835127"
+  fn: "refund(bytes32)"
+  says: "an order can be refunded with no message"
+  for: [evidence-3, justification, notes]
+- id: "paused-error"
+  bytecode: "0xb8fc469f66bcb2735881342e27d53bad05835127"
+  has: "0x13d0ff5960e31b"
+  says: "the code carries the error its refund and release raise while paused: Paused()"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -124,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path pays an open deal's or order's deposit to the solver the message names, the core address is a code constant, and the emergencyRefund or refund path bounds the loss to open deals"
   claims: "d69ec84eeb92970cf8d9b8dfb9a90faa2b3a43a76ca8244b389c1a9e43be590e"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source pays a locked order on a forged Wormhole message, while refund returns it to the user after the deadline with no message, and the contract is not paused at the block."
+  claims: "d712dbbea3d26eb609ec39a20cbf3494d1b110ba595306ee17d456c0a3c95256"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-b8fc469f-rotate-signer-before-migrating
@@ -137,13 +153,13 @@ This escrow locks users' ETH and tokens for swap orders and pays them to the sol
 
 - [releaseFunds](code/ecb7604b6dd1bf4febd44d1a7194157d84116cd044f3ddf0aa13639113bbeb30.sol) has Wormhole's core bridge verify a message, then pays the locked order to the solver it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- [refund](code/ecb7604b6dd1bf4febd44d1a7194157d84116cd044f3ddf0aa13639113bbeb30.sol) returns a locked order to its user after the order's deadline, with no message, as long as the contract is not paused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code, an earlier build of the verified SimpleDexLockV2. releaseFunds calls the core bridge's parseAndVerifyVM and pays a locked order, less the fee, to the solver in the message. refund returns an order to its user after the deadline. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The consumer has no switch away from the core address and no pause in its code; a depositor can take an open deal back after its deadline (emergencyRefund), so a forged release only reaches the deals still open. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
+Decompiled code, an earlier build of the verified SimpleDexLockV2. releaseFunds calls the core bridge's parseAndVerifyVM and pays a locked order, less the fee, to the solver in the message. refund returns an order to its user after the deadline. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -156,8 +172,10 @@ Decompiled code, an earlier build of the verified SimpleDexLockV2. releaseFunds 
 - Ruled out: the refund path helping a user whose order a forged message has already paid out.
 - Ruled out: a balance-move simulation of the release: the escrow holds nothing at the block, and a release pays an existing deal's deposit, so the payout proof is the decompiled path beside the zero balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: nobody can change the check, but every order can leave by itself: refund needs no message, only that the order's deadline has passed and the contract is not paused. So once no new orders open, all of them can be out before a forgery is possible. So MEDIUM under R1/R2 (the owner, 2026-12-25).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the core address is a code constant and the emergencyRefund path reads at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
+- 2026-12-25: #5330: MEDIUM kept under R1/R2 (the owner, 2026-12-25), on users leaving by themselves, no longer on the Wormhole guardians.
