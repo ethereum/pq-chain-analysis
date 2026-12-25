@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send; nobody has entered yet and the 0.5 ETH is in no counter; checks pass at block 26,660,000."
   claims: "c48f490ba965eb54e79d3dbcce320262f367ecf801e7873865f2261c6dbfe19d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "1fcb49ca336006aacad9ad6e3b7b85ce0c0155e8cf4593640d3c83700d27d142"
 related: []
 ---
 

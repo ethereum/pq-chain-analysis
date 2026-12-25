@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the escrow empty yet accepting a 1 ETH payment (0.99 ETH stays), and a split pays party A 0.5 ETH while a coded party gets nothing; the code hash matches the confirmed card's."
   claims: "9c3869966be9f38bfafbdce8c06c532e11aa689cf917f6ad7644765d8980ed4a"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "c9911f12dc11f3bc799b8e613a412e1ca2e5351ddb10ff1d8ee70c911a867256"
 related: []
 ---
 

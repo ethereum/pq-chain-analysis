@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
   claims: "61a738d73eb6c3c7a25789a5dbffcae5a4a67d59dfcd9e628eb41ccc5610c526"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "c1afad051be5564f5a2b265e6b6b87df98fe1a62050b72251d2bc497fd6d22bc"
 related: []
 ---
 

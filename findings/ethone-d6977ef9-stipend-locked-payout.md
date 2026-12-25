@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The fallback takes 1 ETH deposits and pays tree positions by unchecked 2,300-gas sends that a coded payee misses; there is no owner, withdraw or selfdestruct, and it still takes deposits."
   claims: "04177dfe81c0a34a73c3835a1bd7ff7f2a5fa3fc26a5d2c901bb9eef16a6b0fb"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "6c0a159177f39e02666b0be6f0452776ead93ad60ccfb286f2f393f9a54cdab1"
 related: []
 ---
 

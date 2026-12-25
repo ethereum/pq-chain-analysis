@@ -75,6 +75,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the deposit that fills the round pays players by unchecked send in its transaction; no owner, withdraw or selfdestruct; 3 ETH held, 31 of 36 slots filled."
   claims: "dade0d0fd7c2d37e5936e8caa603192b6209bded5e40c7befd4cad28f9cd3ad2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "7ccedc59b70b5ffbe06a6154e721c94038f608220f741c34afa8b1c7fc6436fe"
 related: []
 ---
 

@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fallback pays the queue head by unchecked send; nobody has entered yet and the balance is the creator's fees; checks pass at block 26,660,000."
   claims: "825a7cca6546bd7ebbb51c0e9d2d96fac20de722e6a8e030c96a0f452ff97a20"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "2dc8e48c81d9668f026eb5557bf2687de69d6b498a7dec68f1fc4b820463e97c"
 related: []
 ---
 
