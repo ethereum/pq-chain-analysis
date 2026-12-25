@@ -6,6 +6,30 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-25: retired fault-proof provers behind carded verifiers (zero) (#5394)
+
+- Tried: filing two verifiers found behind carded systems, the Orbit prover `0xaf3d2a6b` and the OP Stack
+  PreimageOracle `0xb6670785`, and every other address that runs their code (matched on `init_code_hash`), by
+  @skylenet's session.
+- Scope: at block 26,700,000, `0xaf3d2a6b` and its 13 copies (`init_code_hash` `0x7b578a95…201d`), and `0xb6670785`
+  and its 25 copies (`0x8b26e228…f875`). Each walked from the code to the contract that would trust it: prover, entry,
+  challenge manager, rollup, and the bridge's `rollup()`; or oracle, VM, game, factory and the portal.
+- Yield: zero for the two, accepted as retired by the lead (#5394, 21:27).
+  - `0xaf3d2a6b`: chain 613419's old rollup `0xfcee4185` is paused with no pending node, and its bridge names a new
+    rollup whose prover is carded (`onestepproverhostio-ddad5e59`).
+  - `0xb6670785`: its factory `0xcedfb43e` has `gameCount()` 0, and the chain's portal `0x63ca0023` proves against
+    output roots (`l2Oracle()` `0x0341bb68`).
+  - Of the 13 prover copies, 4 are carded, 7 are out of use (bridges that name other rollups or run stub code, a
+    challenge manager moved to another entry, entries nothing points at), and 2 are live: chains 2911 and 2026, filed
+    under #5394.
+  - None of the 25 PreimageOracle copies is in use: 18 sit in factories with `gameCount()` 0, 5 have VMs no game uses,
+    1 has no VM, and `0xd326e10b`'s games left factory `0xe5965ab5` at block 20,723,924.
+- Retry of: no.
+- Killed by: the code is retired where it was deployed; nothing that holds value trusts it at the block.
+- Worth retrying: only if an owner points a live rollup, factory or portal back at one of them. The walks and the
+  copy lists are on #5394 (comment 8076752780).
+- Evidence: #5394 (comments 8076752780 and 8076831113).
+
 ## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
 
 - Tried: three readings of the CRITICAL row, applied by the lead. If the forgeable signers can pay the pool out, the
