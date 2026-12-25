@@ -2,9 +2,9 @@
 id: contract-223ca78d-signer-key
 format: 2
 title: "Loom-style gateway pays withdrawals on one validator's forgeable signature"
-status: candidate
+status: confirmed
 severity: CRITICAL
-justification: "One forged key withdraws the tokens and NFTs the gateway holds; its code cannot change."
+justification: "One forged key withdraws the tokens the gateway holds; its code cannot change."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -110,19 +110,292 @@ checks:
   for:
   - what
   - evidence-1
+- id: "owner"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "owner()(address)"
+  is: "0x620118ad98f2f2c02c823edf96555f8c6494c163"
+  says: "the owner at the block"
+  for:
+  - notes
+- id: "owner-code"
+  code: "0x620118ad98f2f2c02c823edf96555f8c6494c163"
+  is: empty
+  says: "the owner has no code"
+  for:
+  - notes
+- id: "owner-validator"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "checkValidator(address)(bool)"
+  args: ["0x620118ad98f2f2c02c823edf96555f8c6494c163"]
+  is: true
+  says: "checkValidator returns true for the owner"
+  for:
+  - notes
+- id: "validators"
+  storage: "0x223ca78df868367d214b444d561b9123c018963a"
+  slot: "0xbe53b25f8adc1be288f3aa8d92594aa4ebd57f760e4b0a4a102f2ac784b7c210"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "0x8efd82f0 is in the validators mapping"
+  for:
+  - what
+  - justification
+- id: "validators-owner"
+  storage: "0x223ca78df868367d214b444d561b9123c018963a"
+  slot: "0x83cff61a16d470d32988df28757eff808b52e9752862c08dce679348ce05b7d7"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner is not in the validators mapping"
+  for:
+  - notes
+  - justification
+- id: "nonce"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "nonce()(uint256)"
+  is: 0
+  says: "no signed validator change has ever run"
+  for:
+  - notes
+- id: "impl-slot"
+  storage: "0x223ca78df868367d214b444d561b9123c018963a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "the EIP-1967 implementation slot is empty"
+  for:
+  - justification
+  - notes
+- id: "no-upgrade"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgradeTo function"
+  for:
+  - justification
+  - action
+- id: "no-upgrade2"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgradeToAndCall function"
+  for:
+  - justification
+  - action
+- id: "sel-wd-eth"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawETH(uint256,bytes)"
+  says: "the code has withdrawETH"
+  for:
+  - what
+  - notes
+- id: "sel-wd-erc20"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC20(uint256,bytes,address)"
+  says: "the code has withdrawERC20"
+  for:
+  - what
+  - notes
+- id: "sel-wd-721"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC721(uint256,bytes,address)"
+  says: "the code has withdrawERC721"
+  for:
+  - notes
+- id: "sel-wd-721x"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC721X(uint256,uint256,bytes,address)"
+  says: "the code has withdrawERC721X"
+  for:
+  - notes
+- id: "add-open"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "addValidator(address,uint8[],bytes32[],bytes32[])()"
+  args:
+  - "0x0000000000000000000000000000000000000001"
+  - [27]
+  - ["0x4cc4e606b108aecbc73212f1d5a4d4baa38c49958bc28ef6efcd5289292f77be"]
+  - ["0x45becd4c7af40fa0db346e682f44a66d3208c03bb85949ad5722e4cc9da6961a"]
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  reverts_with: "Not signed by enough validators"
+  says: "addValidator from a test account gets to the validator-signature count"
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: "add-owner"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "addValidator(address,uint8[],bytes32[],bytes32[])()"
+  args:
+  - "0x0000000000000000000000000000000000000001"
+  - [27]
+  - ["0x4cc4e606b108aecbc73212f1d5a4d4baa38c49958bc28ef6efcd5289292f77be"]
+  - ["0x45becd4c7af40fa0db346e682f44a66d3208c03bb85949ad5722e4cc9da6961a"]
+  from: "0x620118ad98f2f2c02c823edf96555f8c6494c163"
+  reverts_with: "Not signed by enough validators"
+  says: "the owner cannot add a validator without a validator signature"
+  for:
+  - notes
+  - justification
+- id: "rm-owner"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "removeValidator(address,uint8[],bytes32[],bytes32[])()"
+  args:
+  - "0x8efd82f00b86702186d7ce5849de1d565ad2ec75"
+  - [27]
+  - ["0x4cc4e606b108aecbc73212f1d5a4d4baa38c49958bc28ef6efcd5289292f77be"]
+  - ["0x45becd4c7af40fa0db346e682f44a66d3208c03bb85949ad5722e4cc9da6961a"]
+  from: "0x620118ad98f2f2c02c823edf96555f8c6494c163"
+  reverts_with: "Not signed by enough validators"
+  says: "the owner cannot remove a validator without a validator signature"
+  for:
+  - notes
+  - justification
+- id: "wd-owner"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC20(uint256,bytes,address)()"
+  args:
+  - 1
+  - "0x004cc4e606b108aecbc73212f1d5a4d4baa38c49958bc28ef6efcd5289292f77be45becd4c7af40fa0db346e682f44a66d3208c03bb85949ad5722e4cc9da6961a1b"
+  - "0xb8c77482e45f1f44de1745f52c74426c631bdd52"
+  from: "0x620118ad98f2f2c02c823edf96555f8c6494c163"
+  reverts_with: "Message not signed by a validator"
+  says: "a withdrawal from the owner still needs a validator signature"
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: "release-ok"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC20(uint256,bytes,address)()"
+  args:
+  - 1
+  - "0x00324672ac80f235d5e4b61174d25165ef6cba1bd806cafa8e9e2b63384990a83c0a89755ceee4e24fb16b0be370dbf2293cabc0d366c90c639d4e7041c393f0411b"
+  - "0x57b9d10157f66d8c00a815b5e289a152dedbe7ed"
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  override:
+    "0x223ca78df868367d214b444d561b9123c018963a":
+      stateDiff:
+        "0x15b21f057f0d8f859e6ca41efec00759c33dd48eeda217a9aaeebb6f820ea729": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: ""
+  says: "with a test key's signature and that key set as validator by stateDiff, withdrawERC20 transfers 1 unit of 0x57b9d101 to the caller"
+  for:
+  - what
+  - justification
+  - action
+- id: "release-revert"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC20(uint256,bytes,address)()"
+  args:
+  - 1
+  - "0x006b9dea469cbf28d9c52ad4ee00b4121123eb5d853bbe3740c6ad91a24be1c4996e62fb6c39ef370d9420adbc0bafcdb5765efb938897faf2049aeef799f043801c"
+  - "0xbddab785b306bcd9fb056da189615cc8ece1d823"
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  override:
+    "0x223ca78df868367d214b444d561b9123c018963a":
+      stateDiff:
+        "0x15b21f057f0d8f859e6ca41efec00759c33dd48eeda217a9aaeebb6f820ea729": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts_with: "Token transfers has been freezed"
+  says: "with the same test key as validator, withdrawERC20 of the frozen token reaches its transfer and reverts"
+  for:
+  - what
+  - justification
+- id: "bnb-reverts"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "withdrawERC20(uint256,bytes,address)()"
+  args:
+  - 1
+  - "0x001d1e9656e4c557a7e8f089cd87996819985649955f49df7cc565f9377a0c0a42776461ec9e53aa1fff500c9da21df242de66c825750555cdc04ede31f88369731c"
+  - "0xb8c77482e45f1f44de1745f52c74426c631bdd52"
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  override:
+    "0x223ca78df868367d214b444d561b9123c018963a":
+      stateDiff:
+        "0x15b21f057f0d8f859e6ca41efec00759c33dd48eeda217a9aaeebb6f820ea729": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "with the test key as validator, withdrawERC20 of BNB reverts because BNB returns no value"
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: "toggle-owner"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "toggleToken(address)()"
+  args: ["0x000000000000000000000000000000000000dEaD"]
+  from: "0x620118ad98f2f2c02c823edf96555f8c6494c163"
+  is: ""
+  says: "the owner can call toggleToken"
+  for:
+  - notes
+- id: "toggle-test"
+  call: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "toggleToken(address)()"
+  args: ["0x000000000000000000000000000000000000dEaD"]
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  reverts: true
+  says: "a non-validator cannot call toggleToken"
+  for:
+  - notes
+- id: "sel-toggle"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "toggleToken(address)"
+  says: "the code has toggleToken"
+  for:
+  - notes
+- id: "sel-allow-any"
+  selector: "0x223ca78df868367d214b444d561b9123c018963a"
+  fn: "toggleAllowAnyToken(bool)"
+  says: "the code has toggleAllowAnyToken"
+  for:
+  - notes
+- id: "no-1271"
+  bytecode: "0x223ca78df868367d214b444d561b9123c018963a"
+  has: "1626ba7e"
+  absent: true
+  says: "the ERC-1271 selector is not in the code"
+  for:
+  - notes
+- id: "eth-bal"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x223ca78df868367d214b444d561b9123c018963a"]
+  is: 0
+  says: "the gateway holds no ETH at the block"
+  for:
+  - notes
+- id: "last-tx"
+  tx: "0x343f485b87a7d62afb374fee68376c110f6f9542a213d695524dcfa00d235c21"
+  to: "0x223ca78df868367d214b444d561b9123c018963a"
+  ok: true
+  says: "a withdrawal succeeded in block 9,564,815 (2019)"
+  for:
+  - justification
+  - notes
+- id: "logs-none"
+  logs: "0x223ca78df868367d214b444d561b9123c018963a"
+  topic: "0x591f2d33d85291e32c4067b5a497caf3ddb5b1830eba9909e66006ec3a0051b4"
+  from: 26000000
+  to: 26700000
+  count: 0
+  says: "no TokenWithdrawn in blocks 26,000,000 to 26,700,000"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-cbd3-7648-84eb-25b39702001e, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: one stored validator; a test-key withdrawal transfers tokens with its slot set; validator changes and code are fixed (no proxy or upgrade; owner cannot withdraw); 72.89 BNB stays because its transfer returns no data."
+  claims: "80c63d4f809b99f6230ad42cbe38889ee02fed33f6d10fa33b46fff1c5f20c3e"
 related:
 - contract-223ca78d-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This gateway holds tokens users deposited for another chain. It pays the caller a withdrawal that its one validator signed with ECDSA. A quantum attacker who derives that key can withdraw the ETH, NFTs and most tokens in it.
+This gateway holds tokens users deposited for another chain. It pays the caller a withdrawal that its one validator signed with ECDSA. A quantum attacker who derives that key can withdraw the tokens whose transfer returns a value; its 72.89 BNB returns none and stays.
 
 ## Evidence
 
@@ -134,19 +407,21 @@ This gateway holds tokens users deposited for another chain. It pays the caller 
 
 ### Mechanism
 
-Unverified. withdrawETH, withdrawERC20, withdrawERC721 and the ERC721X withdrawal recover a 66-byte signature with ecrecover, require a listed validator and pay msg.sender. withdrawERC20 reverts unless transfer returns a value, which BNB's doesn't. addValidator and removeValidator need the validators' votes. The contract isn't a proxy. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check, users leave only on the validator's signature, and nothing shows that the validator still signs.
+Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer to be in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature over the nonce-bound message; with one validator, only that validator can add another, and removeValidator requires more than one. The owner 0x620118ad is a permanent validator for checkValidator, so it can call toggleToken and toggleAllowAnyToken (deposit allowlisting), but it is not in the validators mapping: it cannot add or remove validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. The last TokenWithdrawn is at block 9,564,815 (2019), and there is no TokenWithdrawn in blocks 26,000,000 to 26,700,000; nothing shows the validator still signs. Rated CRITICAL (exposure rubric, steps 2 and 4): the verification cannot change and users cannot move; with the validator not signing since 2019, the fix (a new gateway the validator signs the tokens to) cannot be counted on.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 9,553 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,700,000: 0x620118ad98f2f2c02c823edf96555f8c6494c163
-- Sourcify and Etherscan for 0x223ca78df868367d214b444d561b9123c018963a: not verified
-- value at block 26,700,000: 0.00 ETH + 1 priced token = $33,739
-- Ruled out: an owner path that replaces the validator.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- eth_getCode at block 26,700,000: 9,553 bytes.
+- EIP-1967 implementation slot empty; no upgradeTo or upgradeToAndCall; not a proxy.
+- numValidators() = 1; checkValidator(0x8efd82f0) = true; validators[0x8efd82f0] = 1; validators[owner] = 0; nonce() = 0.
+- owner() = 0x620118ad (no code); checkValidator(owner) = true.
+- addValidator and removeValidator from the owner revert "Not signed by enough validators"; withdrawERC20 from the owner reverts "Message not signed by a validator".
+- With a test key's signature and that key set as validator by stateDiff, withdrawERC20 transfers 1 unit of 0x57b9d101 to the caller; the frozen token reverts at its transfer; BNB reverts because its transfer returns no data.
+- Value at block 26,700,000: 0.00 ETH + 1 priced token = $33,739; deposits users made. One transferable token (0x57b9d101) succeeds with the test key; BNB returns no data and reverts.
+- Sourcify and Etherscan for 0x223ca78df868367d214b444d561b9123c018963a: not verified.
+- Ruled out: an owner path to the funds or to replacing the validator; an ERC-1271 path; a proxy or upgrade.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4); checks added for the release path, owner powers and validators.

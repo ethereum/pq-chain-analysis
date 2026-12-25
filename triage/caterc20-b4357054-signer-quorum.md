@@ -188,3 +188,7 @@ bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the regist
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+### Questions
+
+- The rating needs a second reading that a check cannot settle here.

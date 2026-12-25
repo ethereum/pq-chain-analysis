@@ -2,7 +2,7 @@
 id: contract-453095fc-signer-quorum
 format: 2
 title: "USDT vault pays anyone its validators' forgeable ECDSA signatures name"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Forged validator keys empty the vault; nobody can change its code, its validators or their weights."
 category: quantum-exposure
@@ -18,13 +18,13 @@ contract:
   code: "decompiled"
   code_url: "code/0xaeae05815629010f33d20730096eac1ad0e9360753d0a42f62dc131f1f01d40d.sol"
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: 643a74e6c4169d97a08938ed6a811316
   upgradeable: "no"
   admin: "0xecba1d33b889f66ad426535f970d1e033ba5c79c"
 value:
   usd: 150746
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -50,7 +50,7 @@ checks:
   - evidence-1
   - justification
 - id: "wtx"
-  tx: "0x51c659fe10c923b11052a075548b53f47249eb30586dcca3c4635303a23e300a"
+  tx: "0x3580dac3384dcfeebfc319bbdbed92d7d6bb603f9197f1131a88b2ffa0758bc0"
   to: "0x453095fc585c5fda2756ed16990463038a6d8a17"
   ok: true
   says: "a real withdrawal by validator signatures succeeded"
@@ -60,7 +60,7 @@ checks:
   call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
   fn: "owner()(address)"
   is: "0xecba1d33b889f66ad426535f970d1e033ba5c79c"
-  says: "the owner is an EOA-held address"
+  says: "the owner at the block"
   for:
   - notes
   - admin
@@ -73,6 +73,7 @@ checks:
   for:
   - what
   - evidence-3
+  - whose
 - id: "caller-is-payee"
   bytecode: "0x453095fc585c5fda2756ed16990463038a6d8a17"
   has: "3373ffffffffffffffffffffffffffffffffffffffff16141515610c38"
@@ -180,12 +181,235 @@ checks:
   for:
   - what
   - justification
+- id: "owner-code"
+  code: "0xecba1d33b889f66ad426535f970d1e033ba5c79c"
+  is: empty
+  says: "the owner has no code"
+  for:
+  - notes
+- id: "impl-slot"
+  storage: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "the EIP-1967 implementation slot is empty"
+  for:
+  - justification
+  - notes
+- id: "no-upgrade"
+  selector: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgradeTo function"
+  for:
+  - justification
+  - action
+- id: "no-upgrade2"
+  selector: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgradeToAndCall function"
+  for:
+  - justification
+  - action
+- id: "wbs"
+  selector: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])"
+  says: "the code has withdrawBySigns"
+  for:
+  - what
+  - evidence-1
+- id: "no-set-validator"
+  selector: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "setValidator(address)"
+  absent: true
+  says: "no setValidator function in the code"
+  for:
+  - what
+  - justification
+- id: "no-set-weight"
+  selector: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "setVoteWeight(address,uint256)"
+  absent: true
+  says: "no setVoteWeight function in the code"
+  for:
+  - what
+  - justification
+- id: "no-set-total"
+  selector: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "setTotalVoteWeight(uint256)"
+  absent: true
+  says: "no setTotalVoteWeight function in the code"
+  for:
+  - what
+  - justification
+- id: "deposit-event"
+  bytecode: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  has: "9abc03496c1032d5360782ca78af72ed77b086c26cb5a6a98b01178546795ec0"
+  says: "the deposit functions emit DepositEvent"
+  for:
+  - whose
+  - what
+- id: "release-ok"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])()"
+  args:
+  - "0x4444444444444444444444444444444444444444"
+  - "0x0000000000000000000000000000000000000000"
+  - "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  - 1
+  - ["0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"]
+  - ["0x369ced634510b7526c4e6cf35941064b1acc216cc648d7e81196df1e1c2ac76d"]
+  - ["0x532e2528ac31730d819b003717bb69f75a4d424fb056cfea4283e69e2219295a"]
+  - [27]
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  override:
+    "0x453095fc585c5fda2756ed16990463038a6d8a17":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x1bb56c6965069180500858efaaf2afe604915d0468a1e798ce91e68a19351cb4": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: ""
+  says: "with a test key's signature and its weight set by stateDiff, withdrawBySigns pays the caller 1 wei"
+  for:
+  - what
+  - justification
+  - action
+- id: "payout-reached"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])()"
+  args:
+  - "0x7878787878787878787878787878787878787878"
+  - "0x0000000000000000000000000000000000000000"
+  - "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  - 1
+  - ["0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"]
+  - ["0x8ec1d6bbe343ec243549320d06e9dfe4079f61e2bdb3afd3360d5ed9019e211f"]
+  - ["0x7838a8bae0cb6de10aacc18c3b52e3c463d3d4e43a89db0790e10ca54db6c13f"]
+  - [27]
+  from: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  override:
+    "0x453095fc585c5fda2756ed16990463038a6d8a17":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x1bb56c6965069180500858efaaf2afe604915d0468a1e798ce91e68a19351cb4": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "with the signer's weight above half, the withdrawal reaches the ETH transfer to the recipient and reverts when the recipient rejects it"
+  for:
+  - what
+  - justification
+- id: "below-half"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])()"
+  args:
+  - "0x7878787878787878787878787878787878787878"
+  - "0x0000000000000000000000000000000000000000"
+  - "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  - 1
+  - ["0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"]
+  - ["0x8ec1d6bbe343ec243549320d06e9dfe4079f61e2bdb3afd3360d5ed9019e211f"]
+  - ["0x7838a8bae0cb6de10aacc18c3b52e3c463d3d4e43a89db0790e10ca54db6c13f"]
+  - [27]
+  from: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  override:
+    "0x453095fc585c5fda2756ed16990463038a6d8a17":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000003"
+        "0x1bb56c6965069180500858efaaf2afe604915d0468a1e798ce91e68a19351cb4": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: ""
+  says: "with weight 1 against total 3, the same call returns without paying"
+  for:
+  - what
+  - justification
+- id: "not-payee"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])()"
+  args:
+  - "0x4444444444444444444444444444444444444444"
+  - "0x0000000000000000000000000000000000000000"
+  - "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  - 1
+  - ["0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"]
+  - ["0x369ced634510b7526c4e6cf35941064b1acc216cc648d7e81196df1e1c2ac76d"]
+  - ["0x532e2528ac31730d819b003717bb69f75a4d424fb056cfea4283e69e2219295a"]
+  - [27]
+  from: "0xd5A3E372E68a5b242Feb69d203A4f138Fd5Cf041"
+  override:
+    "0x453095fc585c5fda2756ed16990463038a6d8a17":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x1bb56c6965069180500858efaaf2afe604915d0468a1e798ce91e68a19351cb4": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "a caller that is not the named recipient reverts"
+  for:
+  - what
+  - notes
+- id: "replay"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])()"
+  args:
+  - "0xf97e113f6dc858912d1388e54c6dcc774525e68f"
+  - "0x0000000000000000000000000000000000000000"
+  - "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  - 1
+  - ["0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"]
+  - ["0x3efbe3af30c5cc3b71cb3926a85ab1c77da35965fce8678665c3a57de5995e14"]
+  - ["0x4442d6ffa3fe7f5365f00e9373921b6cf13638b87013963742c26aefec86e604"]
+  - [28]
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  override:
+    "0x453095fc585c5fda2756ed16990463038a6d8a17":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x1bb56c6965069180500858efaaf2afe604915d0468a1e798ce91e68a19351cb4": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "a transaction id already used reverts"
+  for:
+  - notes
+  - justification
+- id: "dup-signers"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  fn: "withdrawBySigns(bytes20,address,address,uint256,address[],bytes32[],bytes32[],uint8[])()"
+  args:
+  - "0x6666666666666666666666666666666666666666"
+  - "0x0000000000000000000000000000000000000000"
+  - "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  - 1
+  - ["0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57", "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"]
+  - ["0x647f2672ffdab3113a3420db8c5d69f6a39c46559c121ce878bc53d745038f5b", "0x647f2672ffdab3113a3420db8c5d69f6a39c46559c121ce878bc53d745038f5b"]
+  - ["0x3206d6cc7bb993597bd106cc044cb2548d4dad9cd46fa9f78163d0c957793170", "0x3206d6cc7bb993597bd106cc044cb2548d4dad9cd46fa9f78163d0c957793170"]
+  - [27, 27]
+  from: "0xee2dEecD43eC023CF31F10d45F9E7c45543E4d57"
+  override:
+    "0x453095fc585c5fda2756ed16990463038a6d8a17":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x1bb56c6965069180500858efaaf2afe604915d0468a1e798ce91e68a19351cb4": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "a signer listed twice reverts"
+  for:
+  - what
+  - justification
+- id: "logs-none"
+  logs: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  topic: "0x1f57a1c5b6fc2c932e07efa54e40446c010acc2e30e1d017e592b7d0f90bc8fc"
+  from: 26000000
+  to: 26700000
+  count: 0
+  says: "no WithdrawEvent in blocks 26,000,000 to 26,700,000"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-cbd3-7648-84eb-25b39702001e, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: 149,312 USDT held; withdrawBySigns pays when recovered signers' weight exceeds half of 445,000,000; weights, validators and code fixed (no setters, no proxy); a test-key withdrawal pays with its weight set."
+  claims: "40783b626ceb1f1619d38f3f39d4d20de31e812ed6a413372abfcdedda58e8f6"
 related:
 - contract-453095fc-fixed-signer
 ---
@@ -196,27 +420,28 @@ This vault holds 149,312 USDT. It pays the caller when validators with more than
 
 ## Evidence
 
-- [The code](https://etherscan.io/address/0x453095fc585c5fda2756ed16990463038a6d8a17#code) adds up the vote weight of the recovered signers and compares it with half of the total.
-- [A withdrawal](https://etherscan.io/tx/0x51c659fe10c923b11052a075548b53f47249eb30586dcca3c4635303a23e300a) went through on validator signatures.
+- [The code](code/0xaeae05815629010f33d20730096eac1ad0e9360753d0a42f62dc131f1f01d40d.sol) adds up the vote weight of the recovered signers and compares it with half of the total.
+- [A withdrawal](https://etherscan.io/tx/0x3580dac3384dcfeebfc319bbdbed92d7d6bb603f9197f1131a88b2ffa0758bc0) went through on validator signatures.
 - The vault holds [149,312 USDT](https://etherscan.io/address/0x453095fc585c5fda2756ed16990463038a6d8a17) at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code. withdrawBySigns (0x3dc17a52) takes arrays of signers, r, s and v, recovers each with ecrecover, adds voteWeight of the recovered addresses and requires more than totalVoteWeight / 2 (445,000,000 in all: ten validators at 40,000,000, one at 45,000,000; six are enough). The caller must be the recipient. No function writes the weights; the owner can only transfer ownership. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check or the validators, users leave only on the validators' signatures, and the last withdrawal ran in August 2023 (block 17,949,669 at the latest), so nothing shows they still sign.
+Unverified code. withdrawBySigns (0x3dc17a52) takes a 20-byte transaction id, token (address(0) for ETH), recipient, amount and signer, r, s, v arrays; it rejects a repeated signer, recovers each signer with ecrecover over keccak256(transaction id, token, recipient, amount), sums voteWeight of the recovered addresses and pays only when the sum exceeds totalVoteWeight / 2 (445,000,000: ten validators at 40,000,000 and one at 45,000,000; six suffice). The caller must be the recipient, the transaction id unused, the amount positive and the token not this contract. The owner can only transfer ownership; no function writes voteWeight (slot 2) or totalVoteWeight (slot 3), and there is no proxy or upgrade. The release path is live: no pause or end guard. The latest WithdrawEvent in the study's logs is at block 17,949,669 (August 2023), and there is no WithdrawEvent in blocks 26,000,000 to 26,700,000; nothing shows the validators still sign. Rated CRITICAL (exposure rubric, steps 2 and 4): the verification cannot change and users cannot move; with the validators not signing since 2023, the fix (a new vault the validators sign the funds to) cannot be counted on.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 7,454 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,700,000: 0xecba1d33b889f66ad426535f970d1e033ba5c79c
-- Sourcify and Etherscan for 0x453095fc585c5fda2756ed16990463038a6d8a17: not verified
-- value at block 26,700,000: 0.35 ETH + 6 priced tokens = $150,746
-- Ruled out: an owner path to the funds: the dispatcher has only ownership, deposits and withdrawBySigns.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- eth_getCode at block 26,700,000: 7,454 bytes; 3 addresses run this code.
+- EIP-1967 implementation slot empty; no upgradeTo, upgradeToAndCall or setter selectors; not a proxy.
+- owner() at block 26,700,000: 0xecba1d33b889f66ad426535f970d1e033ba5c79c (no code, nonce 456); the owner can only transfer ownership.
+- Validator weights at the block: ten 40,000,000 and one 45,000,000; total 445,000,000.
+- A test key's signature, with its weight set by stateDiff, reaches the ETH transfer; below half the same call returns without paying; a caller that is not the recipient, a used transaction id and a repeated signer revert.
+- Sourcify and Etherscan for 0x453095fc585c5fda2756ed16990463038a6d8a17: not verified.
+- Value at block 26,700,000: 0.35 ETH + 6 priced tokens = $150,746; deposits users made, and the owner has no withdrawal path.
+- Ruled out: an owner path to the funds; an upgrade; a setter for the validators or weights; ERC-1271.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4); checks added for the release path, threshold and setters.
