@@ -15,8 +15,8 @@ contract:
   project: rewardy
   code: verified
   code_url: https://etherscan.io/address/0x35114db9886642264dd94a3f6f42fd94737bc286#code
-  copies: 3
-  family: 745ccd5c8d8984594ead4152f6fde779
+  copies: 2
+  family: '0xe6c2f7bdab3fe081828110c3370d8875ff49771efccc6ac143d8cc19c9c8ad63'
 value:
   usd: 1
   whose: users
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed calls (line 301), user operations (230-235, execute onlyEP 119) and isValidSignature (444) accept only address(this); no other key stored; delegation and XAUt balance hold"
   claims: "af5cd214c86bb5dbf4c9130e943e90ee7009e074c733b1254b0f1b94338c76a3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "03efe049a68811b14b488eb8fad6b6f1ec2a44ec13bea8f77076c59cb1db38f9"
 related: []
 ---
 
@@ -200,7 +206,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to RewardyD
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: erc1271: the logic never asks another contract; its own isValidSignature recovers to address(this) only (line 444).
 - Ruled out: direct-path: no function runs calls for a caller without a signature; execute and executeBatch are EntryPoint-only and the EntryPoint needs validateUserOp to pass (lines 119, 230-235).
 - Ruled out: unused-implementation: this is a live account (EOA nonce 1, 4337 counter 1), not the logic contract 0x35114db9...; the other addresses running this code are their own rows.
@@ -211,3 +217,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to RewardyD
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

@@ -15,8 +15,8 @@ contract:
   address: '0x4c078f5c6d8ae27109385dec542e21781d4f58d5'
   code: bytecode
   code_url: https://etherscan.io/address/0x4c078f5c6d8ae27109385dec542e21781d4f58d5#code
-  copies: 4
-  family: c10413f25d754ccf5e33fa3582eeaba4
+  copies: 3
+  family: '0x4a539eb7ef141af1713e1a9d03db5d224809fbc20295a4b083031637356c4bb5'
 value:
   usd: 0
   whose: users
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "c6f7e79549da23a694430737ce277d40a399f85ff1410d9a33486b37dd0abe09"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "be0d13e58707cd5b7a184e3e8535615efb9248aba845efe36297be3ea628bc80"
 related: []
 ---
 
@@ -196,7 +202,7 @@ EOA (nonce 4) delegated by EIP-7702 to unverified logic 0x5954...6b63 (1,882 byt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: erc1271: neither 0x1626ba7e nor its shifted form 0x0b135d3f nor legacy 0x20c13b0b appears in the logic; a foreign signature validates to 1.
 - Ruled out: direct-path: execute and executeBatch refuse any caller but the EntryPoint and the account itself (a stranger gets OnlyEntryPoint); as real code the account cannot send (EIP-3607).
 - Ruled out: breaks-by-itself: the recovery forwards all gas, no fixed gas amount; the dossier's replay of handleOps 0x5e64...56e0 (this account's single user operation) passes under EIP-8151 alone and reverts only with the logic as real code at the account, but that replay is not in the study's published record, so it is not cited.
@@ -208,3 +214,4 @@ EOA (nonce 4) delegated by EIP-7702 to unverified logic 0x5954...6b63 (1,882 byt
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

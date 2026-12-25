@@ -14,8 +14,8 @@ contract:
   address: '0xae6adfaf07f91542e3821b84c173b810048942cf'
   code: decompiled
   code_url: code/0xe4e847632ef7b70b5aa60fc593f1ab75ccc080ee2016b8798d10d56018e2a9e0.sol
-  copies: 4
-  family: a8395f7401fdec7fd2dda860d6047251
+  copies: 3
+  family: '0xfe59ca3bb7f6e07a5e68d5ed30ddbf2372c389b8e5801d70f31dde807f5071f9'
 value:
   usd: 0
   whose: users
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "c3b54d4a2bf106a96359f5ce38bbffe65515c09192831f07df8624bfb073ffa9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "d9c66cc34792127f3c58368aa4c199d58f08022a4a48427e32f9a1865539e792"
 related: []
 ---
 
@@ -193,7 +199,7 @@ The address is an EOA (nonce 19) whose code is an EIP-7702 indicator to the unve
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: fixed-gas-recovery: the STATICCALL to the precompile is preceded by GAS, so it forwards all gas; nothing breaks under EIP-8151 alone while the delegation stays.
 - Ruled out: an ERC-1271 or other key: the isValidSignature selector 0x1626ba7e is absent and only three selectors are dispatched; the only storage written is the counter at slot 0.
 - Ruled out: not-in-use: this is an EOA with nonce 19 and a delegation at the block, not an unused implementation; nonce, ETH balance and counter are unchanged since block 25,790,999, so the card says it is idle.
@@ -206,3 +212,4 @@ The address is an EOA (nonce 19) whose code is an EIP-7702 indicator to the unve
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

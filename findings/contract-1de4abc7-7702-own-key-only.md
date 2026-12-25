@@ -14,8 +14,7 @@ contract:
   address: '0x1de4abc766a9a5f1dd98531f9d7e97daf567832a'
   code: decompiled
   code_url: code/0x3ed87d6c754cdab56fecb51acd19e491de41e8b047dacd1c15ff589dd8477f8d.sol
-  copies: 2
-  family: 95d22ecedd2b282a87021086a0fd0312
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -159,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok, 1 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "fb23936adc8897d5256b715168fff8806cbf97dc334480096ac47fb9e808a7a3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "9132c046354e27809bb1ac6a18efd0dd2398c3d3766280963a7e5c0929db1491"
 related: []
 ---
 
@@ -180,7 +185,7 @@ The account's code is an EIP-7702 delegation to 0xcb29...c425d (unverified, 3,35
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: A direct path: the account's own key can still send a transaction to itself that reaches the two self-only functions (CALLER equals ADDRESS), but only while the account has a delegation; an account with real code cannot send transactions (EIP-3607).
 - Ruled out: An ERC-1271 path for signers with code: the logic has no isValidSignature selector.
 - Ruled out: Something that fails with nobody migrating: nothing found; a real call to the account succeeded on 7 September 2026, no replay under EIP-8151 is listed for this code.
@@ -191,3 +196,4 @@ The account's code is an EIP-7702 delegation to 0xcb29...c425d (unverified, 3,35
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

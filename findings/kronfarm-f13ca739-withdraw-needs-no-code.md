@@ -214,3 +214,4 @@ The reward rounds, which also stop when a staker's code refuses a small transfer
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: found while reading contracts that pay by 2,300-gas transfer; filed as a PQ-26 candidate on the lead's word.
 - 2026-12-22: #4537: pay check widened to lines 1333-1334; checks added for the other four stakers' stakes and code; confirmed by a second reader: every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x221bc159ad348352d75c61399a8749f5d78ef414.

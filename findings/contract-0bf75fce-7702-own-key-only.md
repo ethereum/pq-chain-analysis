@@ -15,7 +15,8 @@ contract:
   address: '0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a'
   code: bytecode
   code_url: https://etherscan.io/address/0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a#code
-  copies: 1
+  copies: 414
+  family: '0x39f55d584ff7790f437e10ade50f3ed5fc6eb251bab0893bd7b3d8e70f95b6a9'
 value:
   usd: 52469
   whose: users
@@ -527,5 +528,6 @@ The EOA (nonce 1) delegates by EIP-7702 to stub 0xd1945bda, a 508-byte BeaconPro
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-21: reviewed again, rewritten.
+- 2026-12-24: copies 1 -> 414 (#3670).

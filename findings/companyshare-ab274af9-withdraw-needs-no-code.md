@@ -18,8 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xab274af9ccf1dd9ac0d7de680fb41ffc2486ce8d#code
   proxy_of:
-  copies: 2
-  family: '0x2886e62ee5f0737f8f8500fb8218758a8469d57bd34a546b5075025379dbd9a9'
+  copies: 1
   upgradeable: 'no'
   admin:
 value:
@@ -50,6 +49,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: the four team accounts read again; whose users to operator, because they are the operator's own."
   claims: "d207df599509f7c85ac4b56df2a5d2249447184cacd7bdbde0d4ddec5f6c99dc"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "377c7f4a1be60f2e1eba90c3b867f1d0f9f6e86d53697252ba271518e4ab4178"
 related: []
 checks:
 - id: gate-size
@@ -268,3 +273,4 @@ isHuman reads extcodesize of the caller (CompanyShare.sol lines 12-19) and rever
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-23: #4849: the four team accounts read again; `whose` users to operator, because they are the operator's own.
+- 2026-12-24: copies 2 -> 1 (#3670): no other address has this exact code; the earlier count took near copies.

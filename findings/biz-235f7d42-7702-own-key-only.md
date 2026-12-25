@@ -17,8 +17,8 @@ contract:
   project: trust-wallet
   code: verified
   code_url: https://etherscan.io/address/0xd2e28229f6f2c235e57de2ebc727025a1d0530fb#code
-  copies: 506663
-  family: 5fca14e7c21e90902ece1b0104ea5d89
+  copies: 506657
+  family: '0x73259c7a28874297ba85048262454e5afbae5c69e028ba50d2d798f8103d2b45'
 value:
   usd: 5101031
   whose: users
@@ -157,6 +157,12 @@ reviews:
     verified Biz logic, whose every path requires the account''s own ECDSA key; the delegation keeps working under
     EIP-8151, but taking Biz as real code would lock the funds (the family replay reverts under eip8151_self_real_code).
     Refuter agrees; Claude read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (506,663 to 506,657) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "269e53e68160e8cdc3d3e37df1e7e52261afcc0968ab3fd5f19a45983dcd56df"
 related: []
 ---
 
@@ -178,7 +184,7 @@ The address is an EOA whose code is the EIP-7702 indicator to Biz (0xd2e2...30fb
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 506,663 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 506,657 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: _validateSignature (line 290) compares only with address(this); Biz keeps no owner.
 - Ruled out: the BizGuard owner (0x2524...56b9) only toggles 4337 support and keeps per-account nonces; it cannot authorise actions for the account.
 - Ruled out: the persistent 4337 flag (slot keccak('Biz(bool Flag4337)')) is 0 at this account, and Biz never writes 6789 there.
@@ -190,3 +196,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Biz (0xd2e2...30fb
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 506,663 -> 506,657, every account on the delegate at block 26,438,999 (#3670).

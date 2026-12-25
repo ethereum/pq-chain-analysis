@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x31c934f4db134d3110e963044836d7a89609b783#code
   proxy_of: null
-  copies: 1028
-  family: '0xcc1df3505d3b52b9aeb7c448708c0f6d74497bd7def1e054d4a1f574602cac90'
+  copies: 1167
+  family: '0xdb9aa48dd6bfb6cdbb3072f7c6dbca6c988d348fdbf8aaadac135d904f4aaabc'
   upgradeable: null
   admin: null
 value:
@@ -155,3 +155,4 @@ The address is an EOA whose code is the EIP-7702 indicator to CTOCDelegate 0x31c
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): only executeTransfer moves value and needs the own key; the account's nonce moved in the last 90 days.
 - 2026-12-09: judged from the verified source (task #557, row 68 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 1,028 -> 1,167, every account on the delegate at block 26,438,999 (#3670).

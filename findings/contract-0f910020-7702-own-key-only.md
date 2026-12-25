@@ -15,8 +15,8 @@ contract:
   address: '0x0f91002050055beb999df9ed3a1bb201767410f7'
   code: verified
   code_url: https://etherscan.io/address/0x45126d6de83cba2d2cb01cd6aba6a6063accf079#code
-  copies: 29
-  family: 9e1c415fb1eb126377a1590e705a3c8f
+  copies: 26
+  family: '0x02d9cefdab6e3d76d6da8e35e3e2eb1d9bc7e471e936be8bb6ec1b69209dcbb1'
 value:
   usd: 109
   whose: users
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CryptoPay7702Account.sol:47 accepts only ECDSA.recover == address(this) for userOps and ERC-1271; execute limited to self/EntryPoint (50-55); node confirms delegation, balances and USDC userOp tx."
   claims: "a822076542009f9ca5338fae91ebdea78c5b00501e8402d99f40fc83b73c0896"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 26, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "62d223a7e171c6429bba4e4ab838fad927807c017fb3e7ddcc00bd58797a6c43"
 related: []
 ---
 
@@ -188,7 +194,7 @@ The address is an EOA whose code is the EIP-7702 indicator to CryptoPay7702Accou
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 29 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 26 accounts delegate to this code.
 - Ruled out: another key, owner or module: the only signature check compares the recovered address with address(this) (line 47); there is no stored signer or admin.
 - Ruled out: a direct path for an account with real code: execute needs msg.sender to be the account itself or the EntryPoint (lines 50-55), and the EntryPoint needs a valid signature; the account's own transactions stop under EIP-3607.
 - Ruled out: the family's replay 0x1ad06fd7b9d4446458caab510359535e4f1559e2a71e21b794778f857b4c04cd belongs to another copy, 0x0b8904750a73d633c13b736d004a7f027625e27a, and is not cited: it also fails under EIP-8151 alone with the account still delegated, which points to a gas limit of that user operation rather than to this notice; the reader may want to look at whether a sender-gas-limits row belongs to the EntryPoint call. The user operation in this account's own transaction 0xb8eac497 sets a verification gas limit of 36,942 (0x904e), not tested here.
@@ -198,3 +204,4 @@ The address is an EOA whose code is the EIP-7702 indicator to CryptoPay7702Accou
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 29 -> 26, every account on the delegate at block 26,438,999 (#3670).

@@ -440,9 +440,4 @@ At the block, 28 accounts have 1.08694 onETH of rewards that a claim would pay n
 - Every account that ever sent the pool a transaction, appears in its events or calls, or is stored in its state was listed, and the unclaimed rewards, code, blocklist and allowlist of those with rewards read at the block.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
-- 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
-- 2026-12-23: #4734: recounted from every account the pool's state and events name: 28 accounts have rewards, 1.08694 onETH, not 27 and 1.07559; 0x97274c1a was missing.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 28 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x0bbdd27e2da45d2cf8bcbb43487a19ad08b393c1.

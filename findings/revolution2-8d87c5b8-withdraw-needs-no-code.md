@@ -151,3 +151,4 @@ At the block, 4 accounts have an investment on record, 2.08365 ETH in all, and d
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
+- 2026-12-24: #5097: at 26,690,000, 4 accounts; none has code at 26,699,774.

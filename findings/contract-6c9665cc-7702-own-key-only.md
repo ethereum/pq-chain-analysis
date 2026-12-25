@@ -15,8 +15,7 @@ contract:
   address: '0x6c9665ccbf12c5885c8f409756bb254573c1574e'
   code: bytecode
   code_url: https://etherscan.io/address/0x6c9665ccbf12c5885c8f409756bb254573c1574e#code
-  copies: 3
-  family: bfc751bafa107306ad273772604b3ae3
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -147,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows the 7702 delegation to 0x8058...1994; own/other calls show the logic runs only a batch signed by the account's own key; no ERC-1271 selector; fits PQ-20"
   claims: "5eb93325187deb916e46753990a3f5f5d6d2566dcdba356c1dc09d71b2751a5a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "91c7e76b2be43d5fd664f31aadc5204cf3fb43205cf6f5f52e8c547ff919261b"
 related: []
 ---
 
@@ -167,7 +172,7 @@ The account's code is the EIP-7702 indicator to 0x8058318996d99adcfc0370ab2ab3ae
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 path or another key: the logic has no isValidSignature(bytes32,bytes) selector, and the only signed entry compares the recovered address with address(this).
 - Ruled out: a fixed gas amount for the recovery: the one STATICCALL in the logic is preceded by GAS, so it forwards all remaining gas.
 - Ruled out: a direct path: execute and executeBatch run for a call from the account itself; a call to execute from 0x...dEaD reverted with Unauthorized (0x82b42900).
@@ -176,3 +181,4 @@ The account's code is the EIP-7702 indicator to 0x8058318996d99adcfc0370ab2ab3ae
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 1, every account on the delegate at block 26,438,999 (#3670).

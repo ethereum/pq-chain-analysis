@@ -16,8 +16,8 @@ contract:
   name: SmartWalletEntry
   code: verified
   code_url: https://etherscan.io/address/0xe40ccb2d94975c51bff0c004efdfd9b3a5796fa4#code
-  copies: 9172
-  family: 099a9a9fdb147cdb55cfae5217bcf9bc
+  copies: 9169
+  family: '0x5cbad49890dec4ae069d37e3f2820e1bd49cd1010776050552f14be57605c0e7'
 value:
   usd: 117206
   whose: users
@@ -228,6 +228,12 @@ reviews:
     answered the author''s question on in-wallet allowances by scanning ApproveToken logs (topic 0xae30...188d)
     from the delegation block to 26,438,999 in 10,000-block windows: none; added that logs check (count 0) to the
     account bullet and removed the question, so the card is confirmed. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 9,169, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "7ce298fbd281259801777b73304d70d6bdf6fc7efb44e7fd2ed307d433d3081c"
 related: []
 ---
 
@@ -249,7 +255,7 @@ EOA (nonce 3) whose code is the EIP-7702 indicator to SmartWalletEntry 0xe40c...
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 9,172 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 9,169 accounts delegate to this code.
 - Ruled out: a stored owner or ERC-1271 route beside the own key: supported by the code, but ownerCount() is 0 and getOwnerKeys() empty.
 - Ruled out: a direct path: execute needs the account or a registered owner as caller (a plain address reverts); real code cannot send.
 - Ruled out: initialize as real code: getImmutableFactory reverts on the logic's own code, so onlyFactory does not open.
@@ -262,3 +268,4 @@ EOA (nonce 3) whose code is the EIP-7702 indicator to SmartWalletEntry 0xe40c...
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 9,172 -> 9,169, every account on the delegate at block 26,438,999 (#3670); 1 left out, in another delegate's list.

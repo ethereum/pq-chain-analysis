@@ -141,3 +141,4 @@ enter() (also the fallback) stores msg.sender as the next entrant (line 46), add
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-23: #4338: `copies` is 2: 0xc8c7b130 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 29 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0x88169e3fe20a018286257143a67790304bd333b9 (contract).

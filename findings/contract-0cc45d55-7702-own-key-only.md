@@ -14,8 +14,8 @@ contract:
   address: '0x0cc45d5520ff41bfca3d4596518c33ebb6876c7e'
   code: decompiled
   code_url: code/0x71ac5f23d3c95afe4f1241265376e2f0f6a19455977060a6e159535a5e03b8ed.sol
-  copies: 10
-  family: 9dde7a85de3b702ebe1745fd35bb8435
+  copies: 9
+  family: '0x9f05b530b338eed4a34483a9a2224423de98c5fd693ed041c04baca8733641ed'
 value:
   usd: 5
   whose: users
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code requires the recovered signer to be the account itself, or the caller to be the account. All 10 checks re-ran ok on the node at block 26,438,999."
   claims: "2e64c6a08a255a31d5748dd1b6c5800430f4cf00e682622e4ef23ec4cd489f8b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 9, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "2121bb5fe7ebef176b12b5e5e5a038ee5b1d1c062a61589a1a522930a629ea57"
 related: []
 ---
 
@@ -151,7 +157,7 @@ The account (EIP-7702 delegation to 0xcc779f85) runs unverified code with two en
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 9 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the only checks are recovered == ADDRESS and CALLER == ADDRESS; no other key is read from storage.
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to the precompile passes GAS, so nothing breaks under EIP-8151 with nobody migrating; the family lists no replays.
 - Ruled out: a fault usable today: the recipient is a constant and the action needs the account's signature or its own call.
@@ -162,3 +168,4 @@ The account (EIP-7702 delegation to 0xcc779f85) runs unverified code with two en
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 10 -> 9, every account on the delegate at block 26,438,999 (#3670).

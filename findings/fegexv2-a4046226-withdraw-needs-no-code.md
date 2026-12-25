@@ -205,3 +205,4 @@ At the block, 7 users have fETH balances, 0.0700031 in all; 1 of them has code. 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 7 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x13806cde4d60a62c342878dbb7df144e7527f350.

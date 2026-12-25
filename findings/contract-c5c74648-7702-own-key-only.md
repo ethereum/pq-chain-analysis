@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x04fb6c8ec1e64736904bef083a7d4aca704d3d89#code
   proxy_of: null
-  copies: 4
-  family: '0xc7cc88a78229ac7282b560405a8edd7fb17e68ce1a61b99c506cf23d6f0bd8e6'
+  copies: 10
+  family: '0xba9225fdb45d0a7ea8285a861cdf0320b48d9c214e30043dd958bc861b53c936'
   upgradeable: null
   admin: null
 value:
@@ -180,3 +180,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x04fb6c8ec1e64736
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 67 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the sponsored call needs the account's own signature as well as the registry's router, and every other entry point answers only the account.
+- 2026-12-24: copies 4 -> 10, every account on the delegate at block 26,590,000 (#3670).

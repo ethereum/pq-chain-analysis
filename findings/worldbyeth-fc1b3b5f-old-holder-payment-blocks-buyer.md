@@ -216,3 +216,4 @@ At the block: 0.18 ETH, all of it the pot. withcom lets the developer take only 
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: corrected the round state (round 2 is open with country 12 owned); the round-opening transfer is not reached at the block; kept a candidate because no check sends ETH from a plain sender.
 - 2026-12-24: confirmed: a `call` check can send ETH now, and the two purchases show the block (the last question).
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xf0333b94f895eb5aab3822da376f9cbcfce8a19c; none has code at 26,699,774.

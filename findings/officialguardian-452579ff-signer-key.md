@@ -1,0 +1,135 @@
+---
+id: officialguardian-452579ff-signer-key
+format: 2
+title: "Loopring guardian contract with no manager set yet"
+status: confirmed
+severity: LOW
+justification: "It has no manager, so no signature passes; its owner can add one, whose ECDSA key would then decide."
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  name: "OfficialGuardian"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x452579ff98fe4380b75956d548d09f044dd06737#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: "Don't add a manager here; use a guardian contract that checks post-quantum signatures."
+evidence_level: source
+checks:
+- id: "recover"
+  source: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  file: "OfficialGuardian.sol"
+  line: 865
+  has: "return isManager(_signHash.recoverECDSASigner(_signature))?"
+  says: "isValidSignature approves only when the ECDSA-recovered signer is a manager"
+  for:
+  - evidence-1
+  - what
+- id: "ecdsa"
+  source: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  file: "OfficialGuardian.sol"
+  line: 635
+  has: "return ecrecover(signHash, v, r, s);"
+  says: "the signer is recovered with the ecrecover precompile"
+  for:
+  - evidence-1
+  - what
+- id: "add"
+  source: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  file: "OfficialGuardian.sol"
+  lines: [814, 819]
+  has: "function addManager(address manager)"
+  says: "the owner adds a manager"
+  for:
+  - evidence-2
+- id: "remove"
+  source: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  file: "OfficialGuardian.sol"
+  lines: [823, 828]
+  has: "removeAddressFromSet(MANAGER, manager);"
+  says: "the owner removes a manager"
+  for:
+  - evidence-2
+- id: "owner"
+  call: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  fn: "owner()(address)"
+  args: []
+  is: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  says: "the owner at the block"
+  for:
+  - evidence-2
+  - justification
+  - action
+- id: "nummgr"
+  call: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  fn: "numManagers()(uint256)"
+  args: []
+  is: "0"
+  says: "no manager is set at the block"
+  for:
+  - evidence-2
+  - what
+  - justification
+  - action
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature approves only an ECDSA-recovered manager (865, 635); numManagers is 0, and the owner can add one"
+  claims: "df6e2ed5be997f4c2f8eaa1a1f2c55c028c9ea9cc8cd6a3456a26ecace58d0bf"
+related:
+- officialguardian-452579ff-rotate-signer-before-migrating
+---
+
+## What happens
+
+This contract signs as a guardian for wallets when one of its managers has signed with ECDSA. It has no manager at the block, so it approves nothing. Once its owner adds one, a quantum attacker who derives that key can approve for those wallets.
+
+## Evidence
+
+- [isValidSignature](https://etherscan.io/address/0x452579ff98fe4380b75956d548d09f044dd06737#code) accepts a signature only if the ECDSA signer is a manager.
+- The [owner](https://etherscan.io/address/0xfbbdec9bd33324b960195d9ff951377d41a35980) can add and remove managers; the manager list is empty.
+
+## Reviewer notes
+
+### Mechanism
+
+transact (lines 879-894) lets a manager call whitelisted targets directly; it needs no signature. At the block numManagers is 0, so the signed path is dormant: the owner can reopen it by adding a manager. Rated LOW (exposure rubric): no key can sign at the block, and one known operator decides whether one can.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 4,126 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,700,000: 0xfbbdec9bd33324b960195d9ff951377d41a35980
+- Sourcify for 0x452579ff98fe4380b75956d548d09f044dd06737: verified, name OfficialGuardian
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

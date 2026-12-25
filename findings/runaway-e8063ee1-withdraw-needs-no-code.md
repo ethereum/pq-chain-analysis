@@ -18,8 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe8063ee1fb96e75db6081657444eed133766e0fc#code
   proxy_of:
-  copies: 2
-  family: '0xe9b1a11d5fb2a6cdf60fbee294d1d8cf6ebe131dfac0ae3c118e88113bc10265'
+  copies: 1
   upgradeable: 'no'
   admin:
 value:
@@ -44,6 +43,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyHuman gate on withdraw (372-385), paying income_ to the caller; the other sends pay the community addresses"
   claims: "7cdbf4f07b1a467f400c762ba9234480127697b62887834cddd01decde5c0a44"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "f01379d62159a0b24d733fbcedf4f469c2770d02c817988798e4e57ad4900572"
 related: []
 checks:
 - id: gate-size
@@ -214,3 +219,4 @@ onlyHuman reads extcodesize of the caller (RunAway.sol lines 18-25) and reverts 
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-24: copies 2 -> 1 (#3670): no other address has this exact code; the earlier count took near copies.

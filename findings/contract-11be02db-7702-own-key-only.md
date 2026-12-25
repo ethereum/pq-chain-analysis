@@ -14,8 +14,8 @@ contract:
   address: '0x11be02db058af52362233eb394930aec57fba2c0'
   code: bytecode
   code_url: https://etherscan.io/address/0x11be02db058af52362233eb394930aec57fba2c0#code
-  copies: 3
-  family: 336d54a47811c23807569f5305050e22
+  copies: 2
+  family: '0xb4fea8fa704eee742e7192f3451a24e1b8ed5df7a3719689c441c199d0174390'
 value:
   usd: 1
   whose: users
@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code compares the recovered signer with the account's own address, and reverts unless the caller is the account. All 6 checks re-ran ok on the node at block 26,438,999."
   claims: "58f6a2aba73923adc4e566141c48d887ac3caf01a533a4088ce7d47d2092a041"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "dc3774b4f2acfea8fd5382eca615833fecc39b518688c461169539ad7d4aa00d"
 related: []
 ---
 
@@ -128,7 +134,7 @@ The account holds an EIP-7702 delegation to 0x25f832c3 (unverified, read from by
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: a stored second key: the only comparison after recovery is with ADDRESS (one occurrence of AND ADDRESS EQ after the recovery routine).
 - Ruled out: a gas amount fixed in code: the precompile call forwards all gas (PUSH1 0x01 GAS STATICCALL).
 - Ruled out: other accounts delegating to the same code (the family has 3 addresses): each is its own row; this card is this account's state alone.
@@ -138,3 +144,4 @@ The account holds an EIP-7702 delegation to 0x25f832c3 (unverified, read from by
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

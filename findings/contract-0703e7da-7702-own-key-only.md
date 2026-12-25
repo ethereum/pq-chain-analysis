@@ -14,8 +14,8 @@ contract:
   address: '0x0703e7dae23163adfc6f36269af8431ed46c2f30'
   code: verified
   code_url: https://etherscan.io/address/0x163f36c23aa7d255b60eb3599a2fbbf7a01aef68#code
-  copies: 19
-  family: 43af3500da6dad0686babfc4897a6ea0
+  copies: 18
+  family: '0xa7f30ad180555c2c49b2bfab4a41eba41d0871fc10347de3fa7611eeb632bafe'
 value:
   usd: 0
   basis: held
@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "2420e43ea2d5bb1435035d6ea5d96eae3c005491df03870bc0ebbfcba5fc09b8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 18, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "308df023288f472cbdc3770857b75acffaf33fb02abeee36aeda94df901045b0"
 related: []
 ---
 
@@ -130,7 +136,7 @@ SmartAccount.isValidSignature (lines 153-171) and BaseAccount._validateUserOp (l
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 19 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 18 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second path for signers with code: only installed validator modules, and none is installed (empty set, storage slot 0 of the module-set location).
 - Ruled out: a stored signer: the logic has none, it is stateless.
 - Ruled out: a fixed gas amount for the recovery: tryRecoverCalldata is OpenZeppelin ECDSA, no gas cap in SmartAccount.
@@ -140,3 +146,4 @@ SmartAccount.isValidSignature (lines 153-171) and BaseAccount._validateUserOp (l
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 19 -> 18, every account on the delegate at block 26,438,999 (#3670).

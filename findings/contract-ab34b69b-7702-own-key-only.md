@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xab34b69b062007ef0d3c7b57a75b9a67dcc16e18#code
   proxy_of: null
-  copies: 30924
+  copies: 142068
   family: '0xc4ccbe092743099a70ae6a593d1eb2c827b3fec98da78fef9063a2d5e4a10699'
   upgradeable: null
   admin: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0x490aac77 code at 26,668,129: every value path needs a recovery equal to the account (0x094e, validator 0x696ada22 checks CALLER) or caller zero; none runs without the account's key."
   claims: "b37d3e629df553acd15b5a557907d7aae5351e8c79ffd2ecbe4260875165c91d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (30,924 to 142,068) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "1b844ac12e8f59d80165699774fd6fe1347223d4b77248991718ac593081db1d"
 related: []
 checks:
 - id: deleg
@@ -206,3 +212,4 @@ The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compar
 
 - 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
 - 2026-12-20: #3864: second reading from the runtime bytecode of the delegate and of its fixed validator 0x696ada22 at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: the unsigned batch functions run only for caller zero, the validator is a constant, its owner can change only the co-signer list; `copies` is the finder's count and stays unconfirmed until its list is published.
+- 2026-12-24: copies 30,924 -> 142,068, every account on the delegate at block 26,668,129 (#3670).

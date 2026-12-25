@@ -14,8 +14,8 @@ contract:
   address: '0x0a34b25d1c07b2bddc8638f347f637aadfefc1c5'
   code: verified
   code_url: https://etherscan.io/address/0x3ddcc72bdf7cfc7965d2e5aeb023a776ffc3bc8e#code
-  copies: 4
-  family: 26dc8ae815b5d5008a2f1c49e938b3bb
+  copies: 3
+  family: '0xa094d5bc6a1e71e494fafc04e9ccb064dadc1bf1a65ffb879d173ae208887873'
 value:
   usd: 540
   whose: users
@@ -137,6 +137,12 @@ reviews:
     code its 0.299 ETH locks. The account''s own balance (users; the refuter''s operator suggestion rested on source
     comments). LOW -> INFORMATIONAL PQ-20, funds-locked. Refuter''s what-3 wording applied by the reader; resubmitted
     ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "3541d2a55253247ee7abc221297afc26855514b528c14cef51435a2118fde248"
 related: []
 ---
 
@@ -157,7 +163,7 @@ This account runs KeeperDelegate through an EIP-7702 delegation, which keeps wor
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the logic has no isValidSignature selector and compares the recovery only with address(this) (line 61); its only storage is the nonce store.
 - Ruled out: a direct path: no function moves funds without the signature; today the key also sends ordinary transactions as a delegated EOA, which real code would stop (EIP-3607).
 - Ruled out: breaks-by-itself: scan.window shows 43 recoveries in the two weeks before the block, all returning this account; the family replay 0xb4a34353...64ef (another account, 0x2aa22bc3...c6c2) succeeds under EIP-8151 alone (+200 gas, the account is warm as the transaction's target), and the call forwards all but 1/64 of the gas, so no gas amount is fixed for the recovery. The same replay reverts with the logic placed as real code at that account.
@@ -168,3 +174,4 @@ This account runs KeeperDelegate through an EIP-7702 delegation, which keeps wor
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

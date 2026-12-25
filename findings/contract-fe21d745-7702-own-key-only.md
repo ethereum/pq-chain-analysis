@@ -15,8 +15,8 @@ contract:
   address: '0xfe21d745f0ba1aaec3fd15766dc03a04c3045408'
   code: verified
   code_url: https://etherscan.io/address/0x25054a2b9d4544ed292dc1a74e8bf1f6f449d988#code
-  copies: 324
-  family: 8ae77dfd89df8ae15f122a5ada5d5bb0
+  copies: 322
+  family: '0x4f1f84b3d68168b8f943f61bd39114001f7107674ab7921892b8c072e1f118e3'
 value:
   usd: 5
   whose: users
@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The delegation, the self-only recovery (lines 56-57), the always-reverting unsigned execute (67-69), the nonce and the balance all check out at the block. INFORMATIONAL PQ-20 migration notice with impact funds-locked for an account holding value, as the pattern says."
   claims: "ba24f754cf2cd142071611dea79cad44540bd868fe62a7d721aefb42e69783de"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 322, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "119f5070d1e7b452b7dd81402db3e1417e7b47b8a3be7fb0ec389601dde1a4f7"
 related: []
 ---
 
@@ -124,7 +130,7 @@ execute(Call[],bytes) hashes the nonce and calls, recovers the signer with OpenZ
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 324 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 322 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second-key path: the contract has none (lines 45-98).
 - Ruled out: a fixed gas amount for the recovery: ECDSA.recover uses the ecrecover builtin with all gas.
 - Ruled out: breaking by itself: the family's replayed execute transaction succeeds under EIP-8151 as a delegation.
@@ -134,3 +140,4 @@ execute(Call[],bytes) hashes the nonce and calls, recovers the signer with OpenZ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 324 -> 322, every account on the delegate at block 26,438,999 (#3670); 1 left out, in another delegate's list.

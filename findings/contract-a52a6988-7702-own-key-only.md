@@ -164,3 +164,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xec3cf3d8d6320fad
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the tracker 0xbefc1cf958230c4ccfd05d213139773e43564474 read: verified Tracker.sol holds only a nonce mapping and useNonce(), which increments the caller's own counter, so it cannot authorise.
+- 2026-12-24: copies 25 -> 25 (#3670).

@@ -15,8 +15,8 @@ contract:
   address: '0x244ed4ab68ee729a812fa62ddf27ba737356f4f2'
   code: bytecode
   code_url: https://etherscan.io/address/0x244ed4ab68ee729a812fa62ddf27ba737356f4f2#code
-  copies: 31
-  family: c3b2add2ca9227e87b89abcd31e54d1a
+  copies: 30
+  family: '0xd2835bee147e3af10e0380fe1248185bb29cfa3b824e52f2de2ac7ed33d3e61d'
 value:
   usd: 0
   whose: users
@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed at block: paymaster execute refuses other-key and unlisted callers, self-call functions enforced, registry owner and paymaster list read; no 1271; no duplicate."
   claims: "b9be19885e555f097e1f6b093721022a5f8fddb14cebd707407cf49a8b8b8278"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 30, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "56cc7543ee28dab21e5f1cc87341637055c56da71e55f097a00ef72c3144ea99"
 related: []
 ---
 
@@ -252,7 +258,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x4a39daa326ce573a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 31 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 30 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second key: the code holds neither isValidSignature selector, and the only comparison after recovery is with ADDRESS.
 - Ruled out: a pause that closes the path: the account's code never calls the registry's paused() or isEIP7702Paused() (both selectors absent), and both read false at the block anyway.
 - Ruled out: a closed path: execute reaches the signature check from a listed paymaster today (an unrelated signature reverts with 'Invalid signature'), and the registry owner can add paymasters.
@@ -263,3 +269,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x4a39daa326ce573a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 31 -> 30, every account on the delegate at block 26,438,999 (#3670).

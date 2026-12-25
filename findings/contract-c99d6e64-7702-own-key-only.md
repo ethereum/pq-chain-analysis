@@ -14,8 +14,8 @@ contract:
   address: '0xc99d6e641fe5fc285564943d1869f3c821eea8f4'
   code: decompiled
   code_url: code/0x255d50c9faa519c96b119943d147cef408b29263a345de63d1aeb97c39249e9d.sol
-  copies: 3
-  family: ff3290cb6c5e339eb6d8f63ec0d28722
+  copies: 2
+  family: '0x31380b477d09ab93688b30f5371f12077dd71e15f3b122d2d9a90f111c012028'
   admin: '0x8aa7d02ffd6d540d2f281c60697565b8e9bb9848'
 value:
   usd: 288
@@ -226,6 +226,12 @@ reviews:
     recovery to equal the account itself (no ERC-1271); the operator''s owner key fixed in the logic sweeps its
     gas money with withdrawGas, so nothing locks (operator). LOW -> INFORMATIONAL PQ-20, liveness. Refuter objected
     only to whose; the reader set operator with its checks and resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b48433f1a69d832c20cb0008c1f898d352d3961e0fa01d45cb6d3c97c9ab9a37"
 related: []
 ---
 
@@ -247,7 +253,7 @@ This account runs TrustlessProposer logic through an EIP-7702 delegation, which 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: funds locking: the owner 0x8aa7d02f...9848 is a separate key with no code and can withdraw the account's ETH through withdrawGas, so impact is liveness, not funds-locked.
 - Ruled out: an ERC-1271 or other-key path for the signed call: the logic has no isValidSignature selector, and the recovery is compared only with ADDRESS.
 - Ruled out: other steps checking the same signer: the two-week window shows 760 recoveries in 746 transactions, every one returning this account and run in this account's own code, so the real-code replay's revert is this logic's check.
@@ -259,3 +265,4 @@ This account runs TrustlessProposer logic through an EIP-7702 delegation, which 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

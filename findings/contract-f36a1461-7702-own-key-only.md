@@ -15,8 +15,8 @@ contract:
   address: '0xf36a146160ec69820542f3c4dec5c72b37403967'
   code: verified
   code_url: https://etherscan.io/address/0x80296ff8d1ed46f8e3c7992664d13b833504c2bb#code
-  copies: 24451
-  family: 1cab59ca573097d480ab7ea35652b50e
+  copies: 24442
+  family: '0xfc042a3345c0f2bcd299bb051be7dbb37f5d7b5664cbaced140fbbbf546a4bbd'
 value:
   usd: 8635199
   whose: users
@@ -355,6 +355,12 @@ reviews:
     54 is the nonce, now ''has nonce 54''. Its note that the header''s 90-day activity is 0 while the account sent
     a USDC approve itself was left: that count is the study''s (calls to the address), not a sentence of the card.
     Resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (24,451 to 24,442) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "19cc448b47b2c0d3c02d4cde8e7fb6f1a543c553f4d4d43785811d875fc50c82"
 related: []
 ---
 
@@ -376,7 +382,7 @@ EOA (nonce 54) delegated by EIP-7702 to verified WalletCore 0x8029...c2bb (walle
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 24,451 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 24,442 accounts delegate to this code.
 - Ruled out: fixed-gas-recovery: OpenZeppelin tryRecover forwards all gas.
 - Ruled out: an ERC-1271 or user-operation route: isValidSignature checks the account or a flagged validator; no validateUserOp.
 - Ruled out: a direct path: self-only functions refuse a plain caller (selfrej); real code cannot send.
@@ -390,3 +396,4 @@ EOA (nonce 54) delegated by EIP-7702 to verified WalletCore 0x8029...c2bb (walle
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 24,451 -> 24,442, every account on the delegate at block 26,438,999 (#3670).

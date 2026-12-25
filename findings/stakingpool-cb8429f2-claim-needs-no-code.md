@@ -462,8 +462,4 @@ At the block, 23 accounts have 256,651.45 MATTER of rewards that a claim would p
 - Every account that staked, withdrew or was paid a reward here was listed, and the unclaimed rewards, code, blocklist and allowlist of those with rewards read at the block. The eco address was included.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
-- 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
-- 2026-12-23: #4773: code read at the head (26,691,755): an EIP-7702 delegation.
+- 2026-12-24: #5097: at 26,690,000, 23 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x8d1b28afff0d6d5f6d87e55ee19f1b5358e336cd.

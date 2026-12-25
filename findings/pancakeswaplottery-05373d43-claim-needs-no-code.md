@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x05373d439429817478f641fc3d3f9f8bd2695f5e#code
   proxy_of:
   copies: 3
-  family: "0xb37da55f438bfe3455f879565c8fc8341930d4d4d0bdf2c32da296bdb0d88cfc"
+  family: '0xb37da55f438bfe3455f879565c8fc8341930d4d4d0bdf2c32da296bdb0d88cfc'
   upgradeable: "no"
   admin: "0x70bf63bbb47032c767dbab5505b02a3a69545395"
 value:
@@ -361,3 +361,5 @@ notContract (lines 690-694) refuses a caller with code (_isContract reads extcod
 - 2026-12-21: filed from the token-holder scan of #3514's CALLER EXTCODESIZE matches on #4207.
 - 2026-12-21: checked on task #4252: no prize is unclaimed at the block (all six winners claimed); the balance is the next lottery's seed; `whose` emptied with the question.
 - 2026-12-21: on task #4329: `whose` set to mixed from each lottery's collected amount, its tickets and whose they are (state reads).
+- 2026-12-24: copies list published (#3670).
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

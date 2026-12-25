@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x39ffccecc551f35f8dfcb52c8c01060919aed1ea#code
   proxy_of:
   copies: 2
-  family: "0x686e8830663ff6cced2525936016ad9b00f766729c6053b5b1faf36565fbcf62"
+  family: '0x686e8830663ff6cced2525936016ad9b00f766729c6053b5b1faf36565fbcf62'
   upgradeable: "no"
   admin:
 value:
@@ -203,3 +203,4 @@ withdraw (lines 502-504) carries isHuman, which reads extcodesize of the caller 
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3741): the gate reads the caller's code, not tx.origin; listed the other ETH sends; added the player-with-code check.
+- 2026-12-24: copies list published (#3670).

@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x673697e90d072aa075dafc1fb79d65d5275c951c4b3a58e1c2b093350b4cd19f'
   upgradeable: "no"
   admin:
 value:
@@ -161,3 +161,4 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
 - 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: the admin-gated setters (store_t/u/v) only change stored addresses, and the admin-gated Unresolved_982e3715 only makes value:0 external calls; neither moves ether. This is the standard FoMo3D Short template otherwise (buyXaddr, buyXid, buyXname, reLoadX*, withdraw, potSwap), with no owner sweep and no second payout function.
+- 2026-12-24: copies 1 -> 2: every address with this exact code (#3670).

@@ -236,3 +236,4 @@ This is a proxy; it runs the code at 0x25c62d54. claim reads the caller's code h
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4766: filed as a PQ-26 candidate: found by listing the proxies that delegate-call the 291 implementations left out on #4710.
+- 2026-12-24: #5097: at 26,690,000, 9 accounts; no refused account is established at 26,699,774.

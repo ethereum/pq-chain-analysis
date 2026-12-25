@@ -15,8 +15,7 @@ contract:
   address: '0x431af7a91de74c7f9268f1a0d2cf8a5d76b18a8f'
   code: verified
   code_url: https://etherscan.io/address/0x977c271bdedacb1744f50847675fb0a67ddc5cd6#code
-  copies: 2
-  family: 4e19c9075575b8392e3cd94446a7d242
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -83,6 +82,12 @@ reviews:
     key. If the holder gave the account real code, that answer fails; a delegation keeps working. Fund moves ask
     a parent and an attestor, not that key. Keep the EIP-7702 delegation, or move to logic that answers isValidSignature
     without relying on the account''s INFORMATIONAL PQ-20 (confirmed), kept from the old entry. Refuter agree.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "1782c02edd96f41abb55f2dc7e089d847a8c15d18f05773d09ad3d09322feb9e"
 related: []
 ---
 
@@ -102,7 +107,7 @@ The account's code is an EIP-7702 delegation to FundAccount. isValidSignature (F
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: genesis: its own-key check is a one-time step already done (parent set at the block, lines 79-81).
 - Ruled out: execute: needs msg.sender == module, the parent's approves() and an attestor's signature, not the account's own key (lines 97-112); so held funds are not locked by this.
 - Ruled out: The one real transaction (3ce785ce...) replays as failing only when the attestor 0x6099...7e75 has real code: a different key and a different issue, not this card's; no check cites it.
@@ -112,3 +117,4 @@ The account's code is an EIP-7702 delegation to FundAccount. isValidSignature (F
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x389559a3ae55cfbc121e46c9cd7b22543d8775e0#code
   proxy_of:
   copies: 6
-  family: '0xa5df00b04b5e52795a169950893340df1c6c6e8960fe1b77b2c18639379e68a8'
+  family: '0x6b0d8eaadac1bf459cf62586b2c1aa9434772a79777dd1c22f4e4895030e65a8'
   upgradeable:
   admin:
 value:
@@ -155,3 +155,4 @@ The address is an EOA delegating to unverified 0xf9baf65835420a75098f86ad9394d1f
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block.
+- 2026-12-24: copies stay 6, every account on the delegate at block 26,590,000 (#3670).

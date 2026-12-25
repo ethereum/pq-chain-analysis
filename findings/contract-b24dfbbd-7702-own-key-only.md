@@ -168,3 +168,4 @@ The verified delegate (BatchCallDelegator, 5,105 bytes) has two value-moving ent
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
 - 2026-12-19: #3776: second reading from the delegate's verified source: every value-moving path accepts only a recovery equal to the account or the account's own call; corrections: the delegate makes only signed transfers, with no own-call path (no CALLER check in the code), so the account's own entry is signed too; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies stay 2, every account on the delegate at block 26,664,900 (#3670).

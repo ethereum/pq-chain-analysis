@@ -16,8 +16,8 @@ contract:
   name: BatchCallAndSponsor
   code: verified
   code_url: https://etherscan.io/address/0x79cd70284ed78fc78e459bdff06a06177f7375d9#code
-  copies: 1131
-  family: ed6fbf2cedae67d69ee43b4906c6ffda
+  copies: 1130
+  family: '0x4c209d7e0942a85d135b2a1799fde8927d1f3030fd2b497b15891db2445c3130'
 value:
   usd: 1644
   whose: users
@@ -198,6 +198,12 @@ reviews:
     a self-call; no ERC-1271, no stored key. As real code the account could not move its funds (replay with the
     logic as real code reverts). 0.91 ETH here. LOW -> INFORMATIONAL PQ-20, funds-locked, users. Refuter agreed
     with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1,130, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "149b8e976d4bd068c85f678d34fa30d824754f38f4f52c07336ffe4a64f1b6b8"
 related: []
 ---
 
@@ -219,7 +225,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to BatchCal
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,131 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,130 accounts delegate to this code.
 - Ruled out: erc1271 or stored key: the logic keeps only a nonce in storage and has no isValidSignature selector; the signed batch compares the recovered address with address(this) only (line 83).
 - Ruled out: direct path for another party: execute(calls) reverts 'Invalid authority' for any caller but the account; a signed batch with a stale signature reverts 'Invalid signature', and one from a caller other than its named sponsor reverts 'Invalid sponsor'.
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, which gives the precompile no fixed gas amount; the family's replay 0xdc6aa24d...be19 (account 0x77389c65c2da72a7770a91abeaee3f2228b0a88b) succeeds under EIP-8151 and reverts only with the logic placed as real code; the tight-limit replay 0xab05783b...e350 also succeeds under EIP-8151, so no gas row.
@@ -231,3 +237,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to BatchCal
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1,131 -> 1,130, every account on the delegate at block 26,438,999 (#3670).
