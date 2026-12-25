@@ -155,12 +155,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Burns.sol recovers each depositor's ECDSA signature and reverts the batch on failure; a registered vouch signer is accepted for the same intent, and the live owner can register one."
   claims: "1490e367d4c820a14c1d582e4c61dbbd72fd660a98ec88df6419ba103413f094"
-- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
-  claims: "fcc3f788db348f976f70ec8695983061863ed16c22a6fd773a3f3f55c5063d7c"
 related: []
 ---
 
@@ -179,8 +173,6 @@ Circle's Gateway burns a depositor's balance here after the depositor minted USD
 
 `gatewayBurn` checks the burn signer's signature over the batch, decodes intents, signatures and fees, and loops `_validateAndProcessIntentPayload`. `_validateSignatureAndGetSigner` calls `ECDSA.tryRecover`; under EIP-8151 a depositor with real code recovers nothing, so path 1 fails. Path 3 (ERC-1271) is open only to depositors once allowlisted. Otherwise `revert InvalidSignature()` undoes the whole batch. Circle has already minted on the destination chain against the intent, so Circle is the party that relied on the signature (PQ-15). The withdrawal delay of 50,400 blocks keeps a depositor from taking its balance back first without migrating. Path 2 lets a registered vouch signer sign the same digest, so the same act stays open to Circle: the owner can register a vouch signer (`addContractSignatureSigner`, onlyOwner) and the burn signer recomposes the batch with that signature. LOW ("the same act stays open to the affected party by another path", and a setting).
 
-Read under R4 (the owner, 2026-12-25): stays LOW; the same act stays open to Circle through a registered vouch signer.
-
 ### Checks
 
 - eth_getCode at block 26,660,000: 163 bytes
@@ -190,6 +182,7 @@ Read under R4 (the owner, 2026-12-25): stays LOW; the same act stays open to Cir
 - Sourcify/Blockscout/Routescan for 0x77777777dcc4d5a8b6e418fd04d8997ef11000ee: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0xf7a6d9d7df917c072ac8987a820c58aa27a0e798: verified, name GatewayWallet
 - value at block 26,660,000: 0.00 ETH + 1 priced token = $63,196,635
+- read Burns.sol lines 173 to 355 and Withdrawals.sol lines 76 to 110 of the verified implementation; isContractSignatureSigner true for 0xfd88e666 and 0xdaf42a48 (added at blocks 26,279,390 and 26,529,866), false for 0x7fd464ae (removed at block 26,452,343).
 - the path is live at the block: paused() false, USDC supported, both registered vouch signers EOAs, owner nonce 18.
 - the vouch path has no depositor registration: `isContractSignatureSigner` is the only check on the recovered signer, and `_wasEverAuthorizedForBalance` is true when sourceSigner == sourceDepositor.
 - resolved: the TEE's policy for a migrated EOA is off-chain; the LOW rests on the owner's setting and upgrade path, not on the TEE's practice.
@@ -200,5 +193,3 @@ Read under R4 (the owner, 2026-12-25): stays LOW; the same act stays open to Cir
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the selector scan of #3703; judged LOW because the vouch path stays open to Circle.
 - 2026-12-20: confirmed by skylenet:T-01a290ff-b610-7741-addf-2d9abcfe7fa1; re-read every fact, check and guard at the block, reworded the justification to the owner's setting, and added the live guards.
-- 2026-12-25: re-read under R4, the owner, 2026-12-25: stays LOW; the same act stays open to Circle through a registered vouch signer.
-

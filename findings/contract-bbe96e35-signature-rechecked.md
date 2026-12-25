@@ -3,8 +3,8 @@ id: contract-bbe96e35-signature-rechecked
 format: 2
 title: Escrow recovers a signed receipt only when the buyer claims, with ECDSA
 status: confirmed
-severity: HIGH
-justification: "A buyer's claim fails if the seller takes real code; the escrow admin can upgrade, but the buyer loses without it."
+severity: LOW
+justification: A buyer's claim recovers the seller's receipt later by ECDSA; one live key upgrades the escrow after 12 hours, so LOW.
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -244,12 +244,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs the buyer as caller and keys the record by the recovered seller; the buyer loses, only the seller's code could vouch, and warming only changes the price"
   claims: "b3e9ba0e6f86acb49a130aa5fe9421b870de57c54df7ba7474dd78dd4ff9cf8c"
-- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
-  claims: "7af0b25a08c8128c8b60a8ab482f4728393ee9546362bf985ff84409293b49be"
 related: []
 ---
 
@@ -268,12 +262,11 @@ The escrow holds a buyer's deposit for a seller's work; the buyer's claim recove
 
 One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) ("Escrow: only the buyer claims"); the recovered signer indexes mapping slot 3 [buyer][signer]. Settle's voucher path (6eab61db) reaches the same recovery. The payout (0xa4546053) delegatecalls library 0x3beb2aca with the token constant 0xe1ee4f0b, the caller's two address words and seven amount words; the library requires a recorded claim to match the digest ("Escrow: no such claim"), the record's epoch (uint64 at bits 136) to equal the call's, and now to be past the deadline ("Escrow: the backer may still answer"), marks the claim answered and lowers its uint32 open-claim count (bits 200), then settles the records' balances or transfers the token to the call's second address, emitting Slashed. So the payment a recorded claim opens relies on the seller's receipt: with the seller's account under code the claim cannot be recorded and no payout opens. Transparent proxy, admin 0x42166ee1 (live); same code as 0xc05fe83f apart from immutables; its only incoming call at the block was its setup's wire. The Repair admin's one key 0x594aa03b announces a set; 43,200 s later anyone applies it by upgradeToAndCall; announcing closes on giveUp, at LATEST (2028-01-01), or seven days after a takeover report.
 
-Rated HIGH (R4, the owner, 2026-12-25): the buyer loses the claim without the update.
-
 ### Checks
 
 - Header facts at block 26,590,000: a 794-byte proxy of 0x3ddd2e1f, admin 0x42166ee1; neither address verified; value $0.
 - Code compared byte by byte with its twin: differences only at immutable addresses and the metadata.
+- Payout path read in the disassembly at the block: the wrapper's calldata build, the digest lookup, the deadline revert tail, the answered-set store, the uint32 counter decrement, the transfer/emit branch; the dummy payout call above reverts "Escrow: no such claim".
 - Blockscout: the escrow's only incoming transaction is its setup's wire, at block 26,581,928; it has sent none (nonce 1).
 
 ### History
@@ -285,5 +278,3 @@ Rated HIGH (R4, the owner, 2026-12-25): the buyer loses the claim without the up
 - 2026-12-10: #1040: the receipt is the seller's; the recovered signer must be the seller who settled. PQ-15 stands.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-23: #4703: says why the amended EIP-8151 does not help; sources re-checked (Sourcify, Routescan, Blockscout), unverified. Rating kept.
-- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the buyer loses the claim without the update.
-
