@@ -15,8 +15,8 @@ contract:
   name: "Bridge"
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b#code
   proxy_of: "0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb"
   copies: 1
   family:
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Relays count by ecrecover; the proxy admin's owner can upgrade the bridge; the owner's other settings leave ECDSA in place; MEDIUM by the fix."
   claims: "56997ee3ab86c7d7c7ad06bb6a3e02104f4331a4a11ab21e55fe8b6ee47c52e8"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relays count by ecrecover; the proxy admin's owner can upgrade the bridge; the owner's other settings leave ECDSA in place; MEDIUM by the fix."
+  claims: "02ebe23701ee1cc67dd2f20e5afa82965cfa4899f86c015f36ae48a3cf88d2a5"
 related:
 - bridge-fe8dd8c0-rotate-signer-before-migrating
 ---
@@ -206,4 +212,4 @@ verifySignedEverscaleEvent decodes the event's round, _countRelaySignatures reco
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; the owner's settings leave the ECDSA check in place, so the fix is the upgrade.
-- 2026-12-25: code set to verified from the Routescan source.
+- 2026-12-25: name and source notes checked against the Routescan source; code stays bytecode.

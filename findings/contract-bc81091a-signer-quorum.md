@@ -15,8 +15,8 @@ contract:
   name: "ChronicleVAO_Centrifuge_deJAAA_Consumer_2"
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd#code
   proxy_of:
   copies: 1
   family:
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pokes verify ECDSA or Schnorr over secp256k1 keys; the ward only swaps those keys and there is no proxy or upgrade; a new oracle is needed; MEDIUM."
   claims: "e4d40bd95c58ef2b96f32f73ec0932e790a8152d033cb7eaf7c88ce983ff5e75"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pokes verify ECDSA or Schnorr over secp256k1 keys; the ward only swaps those keys and there is no proxy or upgrade; a new oracle is needed; MEDIUM."
+  claims: "1203b808967b165d596cee6a6ecf9d3c523b17a7897d1e3a1a50e6bf299509ad"
 related:
 - chroniclevao-centrifuge-acrdx-consumer-4-bc81091a-rotate-signer-before-migrating
 ---
@@ -213,4 +219,4 @@ poke(uPokeData, ecdsas) calls __verifyECDSASignatures (UScribe.sol 154, 167): ea
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; the ward's key changes keep secp256k1, so a new oracle is the fix.
-- 2026-12-25: name and code set from the Routescan verified source.
+- 2026-12-25: named from the Routescan verified source; code stays bytecode.

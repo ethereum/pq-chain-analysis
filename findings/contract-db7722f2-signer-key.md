@@ -15,8 +15,8 @@ contract:
   name: "ChargingGateway"
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0x810b37598f73b44a93ac25802072dc49244d098f#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0xdb7722f2dc692857b92fe015d17aaa1dea94210c#code
   proxy_of: "0x810b37598f73b44a93ac25802072dc49244d098f"
   copies: 1
   family:
@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deposit, register and withdraw verify the server signer's ECDSA; the admin can swap the key or upgrade; the gateway holds no USDC; MEDIUM by the upgrade."
   claims: "2e2f1d3e628828483253681ee0f7b2845a97ff1178aea7e99d03d6f1c636e567"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit, register and withdraw verify the server signer's ECDSA; the admin can swap the key or upgrade; the gateway holds no USDC; MEDIUM by the upgrade."
+  claims: "a784dc284ab1f1cafcc49555694a441f179305146e4ad389ae16b3e6fe6c7f7d"
 related:
 - charginggateway-db7722f2-rotate-signer-before-migrating
 ---
@@ -193,4 +199,4 @@ deposit (183-240), register (244-275) and withdraw (277-318) each hash their ter
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; the admin's key swap keeps ECDSA, the fix is the upgrade.
-- 2026-12-25: name and code set from the Routescan verified source.
+- 2026-12-25: named from the Routescan verified source; code stays bytecode.
