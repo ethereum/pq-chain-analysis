@@ -2,7 +2,7 @@
 id: bridge-aa5f2fc2-signer-quorum
 format: 2
 title: "Broxus bridge pays on two of three relays' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys pass any payout; the team's multisig can upgrade the bridge."
 category: quantum-exposure
@@ -172,7 +172,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: countRelaysSignatures (57-80) counts stored relays from ecrecover; the active USDT lock (10 USDT) and TON minter pay on two; the 2-signature multisig's upgrade passes"
+  claims: "efe29ca0e228ac130f12edd4e2a6b7a8881e40a7cb534777bd530f39077d3ccb"
 related:
 - bridge-aa5f2fc2-rotate-signer-before-migrating
 ---
@@ -190,7 +196,7 @@ Token locks and minters ask this bridge whether two of its three relays signed a
 
 ### Mechanism
 
-countRelaysSignatures (Bridge.sol 57-80) recovers each signature with ecrecover and counts each stored relay once. A lock (broxusBridgeCallback, 117-150) takes any caller, needs its requiredConfirmations (2) and pays the recipient in the signed event; the wrapped TON minter does the same. updateBridgeRelay takes two relay signatures. A 2-signature multisig owns the proxy admin. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+countRelaysSignatures (Bridge.sol 57-80) recovers each signature with ecrecover and counts each stored relay once. A lock (broxusBridgeCallback, 117-150) reads no msg.sender, needs its requiredConfirmations (2) and pays the recipient in the signed event; the wrapped TON minter does the same. updateBridgeRelay takes two relay signatures. A 2-signature multisig owns the proxy admin. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -206,3 +212,4 @@ countRelaysSignatures (Bridge.sol 57-80) recovers each signature with ecrecover 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): two relays sign a payout of any amount to the recipient they name; the multisig's upgrade is the fix, so MEDIUM stands.
