@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the escrow empty yet accepting a 1 ETH payment (0.99 ETH stays), and a split pays party A 0.5 ETH while a coded party gets nothing; the code hash matches the confirmed card's."
   claims: "f086c1b59e3e3ff743ca13d23e1b7275a187111b63ad0397b66ae7c1de008a70"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "8313c96058e66937bf5cfcfc73e8a44a494569805885cdd2022ee7a37d7bf5da"
 related: []
 ---
 
@@ -184,3 +190,4 @@ Dormant: nobody is owed anything until someone pays in, which is open to anyone.
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

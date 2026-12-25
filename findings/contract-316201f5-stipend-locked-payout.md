@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x316201f586706aaa2795bc2a3f0bad2379c363e4"
-  name:
+  name: FountainOfWealth
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x316201f586706aaa2795bc2a3f0bad2379c363e4#code
   proxy_of:
   copies: 1
@@ -95,6 +95,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays earlier investors by unchecked send in the later entrant's transaction, lowering the pot either way; checks pass at block 26,660,000."
   claims: "a2d42fc98a1af3ff2c75f43133596331c001687d06ba5456bc3ca245868fdb49"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "b20b80542280186da401c3caed3b178f8a46bc7b046d066e6c8d8412370616ff"
 related: []
 ---
 
@@ -127,3 +133,4 @@ At the block: 12 entries; four of the first five are the owner's own, the second
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

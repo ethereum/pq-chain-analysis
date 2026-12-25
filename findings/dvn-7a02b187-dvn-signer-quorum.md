@@ -2,7 +2,7 @@
 id: dvn-7a02b187-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "The keys forge one of two approvals the MYT token needs; two owners would each have to drop it."
 category: quantum-exposure
@@ -173,7 +173,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 2; MYT and three LayerZero counters require it with LayerZero Labs; delegates 0x8546f0ce and 0x39f86ece read and their setConfig passes"
+  claims: "42d67ce89a41298fb75f42af81bc56f26023634c9cc45d30b1050dc9afef1dbc"
 related: []
 ---
 
@@ -213,3 +219,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): two independent accounts control 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

@@ -164,3 +164,4 @@ At the block: 9 deposits, 4 paid, the other five 0xb4e8a132's; jackpot 0.095 ETH
 - 2026-12-22: #4460: the selector 0x9a76c4b2 is addJP(address), not deposit(address); kept a candidate with the question above.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4460: rewritten around the jackpot payout, impact funds-loss, by the lead's ruling of 07:08; the owner's share is backed by a push run at this address; confirmed by a second reader.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; none has code at 26,699,774.

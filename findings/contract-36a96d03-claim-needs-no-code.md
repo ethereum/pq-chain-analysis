@@ -285,3 +285,4 @@ The code is unverified (18,510 bytes). claimTickets(uint256,uint256[],uint32[]) 
 - 2026-12-21: checked on task #4252: the operator is live, the claim path is dormant until a draw, and `whose` emptied with the question.
 - 2026-12-21: on task #4329: `whose` set to mixed: the owner bought lottery 2's tickets and one of lottery 3's, another account two.
 - 2026-12-24: copies list published (#3670).
+- 2026-12-24: #5097: at 26,690,000, 2 accounts; at 26,699,774, no refused account is established.
