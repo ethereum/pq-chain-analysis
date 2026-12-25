@@ -272,7 +272,7 @@ finalizeInboundTransfer pays a token to the recipient a message names; it accept
 - Sourcify for 0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0: verified, name TransparentUpgradeableProxy
 - Sourcify for 0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02: verified, name L1ERC20Gateway
 - value at block 26,700,000: 0.00 ETH + 17 priced tokens = $573,769
-- The dispute was tried on a fork, with the proof trees shortened and the state before the disputed step made up. An account off the list cannot post a state, the real precompile refuses the forged proof, and a true word proven first blocks the forger. A full run in which the forger wins and the bridge pays has not finished; that part rests on the source lines above and on the payout simulated here.
+- The dispute was tried on a fork, with the proof trees shortened and the state before the disputed step made up. An account off the list cannot post a state, the real precompile refuses the forged proof, and a true word proven first blocks the forger. That full run was done for the bridge (#5394); a release from this gateway was not run. That part rests on the source lines above and on the payouts simulated here.
 - The bridge 0xdf875533 pays on the same states and has an entry of its own. The prover's card is onestepproverhostio-e1aafafb: it covers the same money.
 - The chain's custom gateway 0x9368eaeb and WETH gateway 0xf7e12b96 hold none of the priced tokens.
 - contract.project is empty: neither the source nor the chain names a team.
