@@ -190,13 +190,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes; no slash has been proposed and no policy is set for proof types 0 to 3; governance owns the bonding registry and can replace the manager: MEDIUM fits."
   claims: "4668619e29e0cc7f7f4200c0e69179d6f2c4480f23f5784e77b8fc0d228f0e70"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes; no slash has been proposed and no policy is set for proof types 0 to 3; governance owns the bonding registry and can replace the manager: MEDIUM fits."
+  claims: "2b64be8b7dd64a17dcd5480d3d4ef0c615146e1f2b0663e4b983d663420b4de6"
 related:
 - slashingmanager-753109ee-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract slashes a node operator when enough members of its committee have signed votes against it, checked with ECDSA. A quantum attacker who derives those members' keys could slash an honest operator, once governance enables a slash policy; none is enabled for its first proof types, and none has been used.
+This contract slashes a node operator when enough members of its committee have signed votes against it, checked with ECDSA. A quantum attacker who derives those members' keys could slash an honest operator once governance enables a slash policy; none has been used.
 
 ## Evidence
 
