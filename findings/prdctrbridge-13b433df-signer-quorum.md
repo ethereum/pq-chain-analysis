@@ -65,7 +65,7 @@ checks:
   file: "project/contracts/PRDCTRBridge.sol"
   lines: [214, 219]
   has: "IERC20(token).safeTransfer(recipient, amount);"
-  says: "claimLower takes a payout from a user or relayer and pays the recipient after the proof is checked, so a user submits the authors' signatures"
+  says: "claimLower takes a payout from a user or relayer and pays after the proof is checked, so a user submits the authors' signatures"
   for:
   - evidence-1
   - what
@@ -261,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source: 3-of-5 author keys, not paused, test-author payouts pass; upgrade by owner's 2-of-4 Safe succeeds, question answered; MEDIUM per step 3."
   claims: "7fa9ec8e1c60d7f0bbdc8aa32a26548ef4defdb78908038cd4310ee1eb07255e"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source: 3-of-5 author keys, not paused, test-author payouts pass; upgrade by owner's 2-of-4 Safe succeeds, question answered; MEDIUM per step 3."
+  claims: "8c419cb1121e5157e74194af9760ee5fb34b14e14845f211d46236155c8bc4ae"
 related:
 - prdctrbridge-13b433df-rotate-signer-before-migrating
 ---
