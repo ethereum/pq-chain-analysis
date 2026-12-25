@@ -830,8 +830,13 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("a category that is not the pattern's", {"change": (ed, "category: quantum-exposure", "category: migration-notice")},
          "must be the pattern's"),
         ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL only for"),
-        ("a migration notice rated CRITICAL without `unfixed`",
-         {"change": (f"findings/{br_id}.md", "severity: INFORMATIONAL", "severity: CRITICAL")}, "a migration notice is INFORMATIONAL"),
+        ("a migration notice rated CRITICAL without `unfixed`",  # funds locked, so only the missing `unfixed` refuses it
+         {"extra": {f"findings/{br_id}.md": bridge.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+                    .replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, "a migration notice is INFORMATIONAL"),
+        ("a PQ-41 migration notice with funds locked, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": bridge.replace("pattern: PQ-17", "pattern: PQ-41")
+                    .replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+                    .replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
         ("a migration notice that says `unfixed`, locks funds, rated CRITICAL",
          {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
         ("a migration notice that says `unfixed` with impact liveness, rated CRITICAL",
