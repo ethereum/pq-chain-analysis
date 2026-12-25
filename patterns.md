@@ -34,7 +34,9 @@ What a reader sees. The card shows the name in quotes; `<change>` is the change 
   counting if its signer moves its account to real code, or a key revealed on chain stops counting once whoever
   learned it gives its address code.
 - **migration-notice** ("Check before you migrate"): works until a key holder moves its own account to real code;
-  that key then stops counting here, so the holder acts first. Always `INFORMATIONAL`.
+  that key then stops counting here, so the holder acts first. `INFORMATIONAL` for the holder's own loss; when someone
+  else would lose funds or have them locked for good and the amended text does not cover the card (it says `unfixed`,
+  or the pattern is PQ-41), it is rated by `AGENTS.md`'s `CRITICAL` and `HIGH` rows (the owner, 2026-12-25).
 
 "Real code" is contract code. Under EIP-8151 an account that holds an EIP-7702 delegation still signs as before; only
 an account with real code stops counting.

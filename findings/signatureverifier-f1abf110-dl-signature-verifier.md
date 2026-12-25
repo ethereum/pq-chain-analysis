@@ -8,8 +8,8 @@ justification: Transmitter and watcher roles rest on ECDSA; fixing needs new dep
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98'
   name: SignatureVerifier
@@ -20,14 +20,15 @@ contract:
   upgradeable: 'no'
   admin: '0xeef6520437a6545b4f325f6675c4cd49812d457b'
 value:
-  usd: 0
-  basis: held
+  usd: 2519
+  whose: users
+  basis: escrow
 activity:
-  txs_90d: 10173
+  txs_90d: 6188
 impact: funds-loss
 action: Deploy a post-quantum verifier, set it on TransmitManager, and redeploy switchboard and execution manager
   using it
-evidence_level: source
+evidence_level: executed
 checks:
 - id: c1
   source: '0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98'
@@ -60,23 +61,63 @@ checks:
   - evidence-2
   - justification
   - what
-- id: c7
-  source: '0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98'
-  file: contracts/switchboard/default-switchboards/SwitchboardBase.sol
-  line: 165
-  has: address tripper = signatureVerifier__.recoverSigner(
-  says: tripGlobal recovers the tripper via recoverSigner
-  for:
-  - justification
-- id: c8
-  source: '0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98'
-  file: contracts/switchboard/default-switchboards/SwitchboardBase.sol
-  line: 199
-  has: address watcher = signatureVerifier__.recoverSigner(
-  says: tripPath recovers the watcher via recoverSigner
-  for:
-  - evidence-3
-  - what
+- id: "tm"
+  call: "0xed037afbffc65a94e9cc592947e851fb2f730341"
+  fn: "signatureVerifier__()(address)"
+  is: "0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98"
+  says: "Socket's transmit manager recovers transmitters with this verifier"
+  for: [what, evidence-2, notes]
+- id: "em"
+  call: "0x98cad9a205f1f7a7150241ef2d565d1702bce57c"
+  fn: "signatureVerifier__()(address)"
+  is: "0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98"
+  says: "Socket's execution manager recovers executors with this verifier"
+  for: [what, notes]
+- id: "fsb"
+  call: "0xd5a83a40f262e2247e6566171f9adc76b745f5cd"
+  fn: "signatureVerifier__()(address)"
+  is: "0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98"
+  says: "the switchboard recovers watchers with this verifier"
+  for: [what, notes]
+- id: "uses-tm"
+  call: "0x943ac2775928318653e91d350574436a1b9b16f9"
+  fn: "transmitManager__()(address)"
+  is: "0xed037afbffc65a94e9cc592947e851fb2f730341"
+  says: "Socket uses that transmit manager"
+  for: [what, notes]
+- id: "uses-em"
+  call: "0x943ac2775928318653e91d350574436a1b9b16f9"
+  fn: "executionManager__()(address)"
+  is: "0x98cad9a205f1f7a7150241ef2d565d1702bce57c"
+  says: "and that execution manager"
+  for: [what, notes]
+- id: "held"
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8f5247072e9580624be243d4ec8cd3f3abff86b9"]
+  is: 5180001
+  says: "the fullest vault left holds 0.05 cbBTC"
+  for: [what, evidence-3, notes, whose]
+- id: "pays"
+  call: "0xab722902681a260762084a78a2d8f19cfa6a46ef"
+  data: "0xc41f1f6c0000000000000000000000000000000000000000000000000000000000001ecf000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000004f0a61070707070707070707070707070707070707070707070707070707070707070700000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x943ac2775928318653e91d350574436a1b9b16f9"
+  is: "0x"
+  says: "one message delivered by Socket pays that whole balance to an account it names"
+  for: [what, evidence-3, justification, notes]
+- id: "pays-other"
+  call: "0xab722902681a260762084a78a2d8f19cfa6a46ef"
+  data: "0xc41f1f6c0000000000000000000000000000000000000000000000000000000000001ecf000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000004f0a61070707070707070707070707070707070707070707070707070707070707070700000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xc59f8f7c"
+  says: "the same call from an account other than Socket is refused"
+  for: [notes]
+- id: "emptied"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000002e000000000000000000000000000000000000000000000000000000000000003a00000000000000000000000009d39a5de30e57443bff2a8307a4256c8797a349700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a082310000000000000000000000005f3b301b4967623fdb3ae52bb8ff4db01c460cd300000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000dff78a949e47c1e90f3dd6dd7fe2fa72b42a75f700000000000000000000000000000000000000000000000000000000000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a0823100000000000000000000000064df894688c5052beadc35371cf69151ebc5d658000000000000000000000000000000000000000000000000000000000000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c59900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a082310000000000000000000000002344621d5aa6e784e8c6f4c54b0b29dd9c3ad4b6000000000000000000000000000000000000000000000000000000000000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000052b82b3a096a592f3f28d4736c4796445bb98ef00000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000002a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000c90d000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000156a6028c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  says: "what the five vaults that held most hold now: next to nothing"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -90,32 +131,41 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoverSigner is ECDSA.recover (line 43); Socket's transmit and execution managers and switchboard name this verifier; a message Socket delivers empties the fullest vault left, and another caller is refused"
+  claims: "fef50fd51b463f1cab528eaa8a5299289a5ed7cc5fe1b335c228acde711fb3d5"
 related: []
 ---
 
 ## What happens
 
-This contract returns the signer of a digest by plain ECDSA recovery, and Socket's TransmitManager and switchboards trust that address to check roles. With forged transmitter and executor keys, a quantum attacker could get fake cross-chain messages accepted by Socket plugs.
+Socket's transmitters, executors and watchers sign with ECDSA, and this contract recovers who signed. A quantum attacker who derives a transmitter's and an executor's key can have fake messages delivered, which pay out the vaults that rely on Socket. Those vaults hold about $2,500 today.
 
 ## Evidence
 
 - [recoverSigner](https://etherscan.io/address/0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98#code) returns ECDSA.recover over the eth_sign digest.
 - [checkTransmitter](https://etherscan.io/address/0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98#code) takes the transmitter from recoverSigner.
-- [tripPath](https://etherscan.io/address/0xf1abf110d1b6ff0e2e8c05dd64fbf9eba4d8af98#code) identifies the watcher through recoverSigner too.
+- The [fullest vault](https://etherscan.io/address/0x8f5247072e9580624be243d4ec8cd3f3abff86b9) left holds 0.0518 cbBTC, and a message Socket delivers pays all of it out.
 
 ## Reviewer notes
 
 ### Mechanism
 
-SignatureVerifier.recoverSigner (lines 35-44) prefixes the digest with the eth_sign header and returns ECDSA.recover(digest, signature_) (line 43), which calls ecrecover in OpenZeppelin tryRecover (line 139). Callers check the role of the returned address: TransmitManager.checkTransmitter (line 82) for TRANSMITTER_ROLE on packet roots, setTransmissionFees (line 100) for fee updaters, and SwitchboardBase.tripGlobal/tripPath (lines 165, 199) for watchers. Per kev, ExecutionManager uses it for executors, and FastSwitchboard allows a packet after a timeout absent a watcher trip, so forged transmitter and executor keys let a fake inbound message reach plugs whose vaults release tokens.
+SignatureVerifier.recoverSigner (lines 35-44) prefixes the digest with the eth_sign header and returns ECDSA.recover(digest, signature_) (line 43), which calls ecrecover in OpenZeppelin tryRecover (line 139). Callers check the role of the returned address: TransmitManager.checkTransmitter (line 82) for TRANSMITTER_ROLE on packet roots, setTransmissionFees (line 100) for fee updaters, and SwitchboardBase.tripGlobal/tripPath (lines 165, 199) for watchers. ExecutionManager uses it for executors, and FastSwitchboard allows a packet after a timeout when no watcher trips it, so forged transmitter and executor keys let a fake message reach the vaults.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the vaults behind Socket hold, $2,519, by basis `escrow`.
+- Read for it: the 175 contracts ever connected to Socket 0x943ac277 and the 130 vaults and controllers behind them, priced tokens and ETH only.
+- The vaults held $5.79 million at block 26,600,000 (cards 5f3b301b, dff78a94, 64df8946, 2344621d, 052b82b3). Between blocks 26,657,023 and 26,685,962 nearly all of it was withdrawn to the Safe 0x0f575355 by ordinary messages.
 - Ruled out: The solmate ERC20 permit in the sources is library code, not this contract's verification path.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: value moved from $0 to what the vaults behind Socket hold (`escrow`), read at block 26,700,000; a release simulated.

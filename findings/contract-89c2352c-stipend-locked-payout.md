@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x89c2352cb600df56fe4bfb5882caadef3e96213f"
-  name:
+  name: TwoAndAHalfPonzi
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x89c2352cb600df56fe4bfb5882caadef3e96213f#code
   proxy_of:
   copies: 1
@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fallback queues each entrant and pays the queue head by unchecked send in a later entrant's transaction; checks pass at block 26,660,000."
   claims: "66539c1c47908bd2e16f5fcfbdea93c980c82f385a75daa3721683385b9daa70"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "75efc155ec40661d99b3eb432a9595e19b14b4351e15fbf8436cd948fbe8cc75"
 related: []
 ---
 
@@ -121,3 +127,4 @@ At the block: 3 entries, 1 of them passed or paid; the next is 0xab914e7b (no co
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0x0a5dbab7357f935200d9e71b067060042ede417d (contract).

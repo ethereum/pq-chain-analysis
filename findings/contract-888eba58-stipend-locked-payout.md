@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() takes 0.01 ETH entries up to 100 ETH, pays the head 1.8 times its deposit by an unchecked 2,300-gas send once the pool passes it, and a coded payee misses it."
   claims: "882acd8563b46376ddc9144709381ebac784e040bdfe2d07a46c3c30098b97fc"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "da6e9f2797ff2021c5cc399cbbc3402a1d36260318b45626d52c59d4aabd04f5"
 related: []
 ---
 
@@ -176,3 +182,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
 - 2026-12-23: #4874: corrected: the payout triggers once the pool passes 1.8 times the head's deposit (the head's payout), not twice; confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.
