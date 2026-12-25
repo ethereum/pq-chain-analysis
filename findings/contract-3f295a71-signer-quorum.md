@@ -2,7 +2,7 @@
 id: contract-3f295a71-signer-quorum
 format: 2
 title: "Bridge pays withdrawals on validators' forgeable ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys withdraw what the bridge holds; its owner can upgrade it."
 category: quantum-exposure
@@ -59,6 +59,7 @@ checks:
   - evidence-3
   - justification
   - action
+  - upgradeable
 - id: "paused"
   call: "0x3f295a715848e31d00c04ce196a7cc666424c76a"
   fn: "paused()(bool)"
@@ -83,12 +84,33 @@ checks:
   for:
   - justification
   - notes
+- id: "usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3f295a715848e31d00c04ce196a7cc666424c76a"]
+  is: 0
+  says: "the bridge holds no USDC at the block"
+  for:
+  - what
+- id: "owner-live"
+  nonce: "0xa0fce335075de9f33a91a629ebb314fcee4493da"
+  min: 5
+  says: "the owner key has sent 5 transactions"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdrawals pay on validator ECDSA signatures passing two thirds of power, unpaused; the owner key can upgrade by a direct call (checked), so MEDIUM fits; it holds no priced tokens."
+  claims: "3f383ef42b5df07da9770ad758c1fe94ef53426c5e04d1e3f2b91cb0dc428604"
 related:
 - contract-3f295a71-fixed-signer
 ---
@@ -118,12 +140,9 @@ The address is a UUPS proxy to 0xcbe0d91b7fbd8cc9fa207759b6c659c2b781c04c. batch
 - Sourcify and Etherscan for 0xcbe0d91b7fbd8cc9fa207759b6c659c2b781c04c: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: upgradeToAndCall to the same implementation succeeds from the owner and reverts from another address, so the implementation itself carries the upgrade path. The bridge holds no USDC or ETH, and 1e29 units of the unpriced Duhash.games token; its last USDC transfer was at block 26,176,058. The owner is a key with 5 transactions.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0xcbe0d91b7fbd8cc9fa207759b6c659c2b781c04c upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-25: confirmed at MEDIUM; the upgrade call answers the open question; added the holding and owner checks.
