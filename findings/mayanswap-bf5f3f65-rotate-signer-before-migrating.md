@@ -34,7 +34,7 @@ unfixed: third-party
 action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c"
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
