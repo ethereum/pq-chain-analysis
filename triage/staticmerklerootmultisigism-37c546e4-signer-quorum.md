@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for BOB trusts one ECDSA validator key"
 status: candidate
 severity: LOW
-justification: "One forged key passes any message; one owner can point every route to another module with a setting."
+justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -117,26 +117,31 @@ checks:
   says: "the second module, with the same validators and a threshold of one"
   for:
   - evidence-3
-- id: "own-1"
-  call: "0x93840e9885c6dedcc0e9f4440d3defe914b755c3"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0x37c546e4ad667ca9a17d359bea6c0b5f22598d7a"]
+- id: "sw-1"
+  call: "0x456d415a0399fc638be7adc2a83d7694e538dee1"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000ed8800000000000000000000000037c546e4ad667ca9a17d359bea6c0b5f22598d7a"
   from: "0x34d42b0acdfa33cfca6847b5280db425f1b75f74"
   is: "0x"
-  says: "the owner of the route 0x93840e98 names another module in one call"
+  says: "the owner of the routing module 0x456d415a names another module there for BOB in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-other"
-  call: "0x93840e9885c6dedcc0e9f4440d3defe914b755c3"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0x37c546e4ad667ca9a17d359bea6c0b5f22598d7a"]
+- id: "sw-other"
+  call: "0x456d415a0399fc638be7adc2a83d7694e538dee1"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000ed8800000000000000000000000037c546e4ad667ca9a17d359bea6c0b5f22598d7a"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
+  - notes
+- id: "sw-ism"
+  call: "0x93840e9885c6dedcc0e9f4440d3defe914b755c3"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x456d415a0399fc638be7adc2a83d7694e538dee1"
+  says: "the route 0x93840e98 names its own module"
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -161,7 +166,7 @@ This Hyperlane module decides whether a message from BOB is genuine: its one val
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0x93840e98 6 USDT). No module with an older card guards these routes. The card of 0xab483b62 counts the same routes. An aggregation module wants one of two: this module or 0xab483b62, with the same validators and the same threshold, so one validator key is enough for the route. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x34d42b0a, who can name another module by a setter call.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0x93840e98 6 USDT). No module with an older card guards these routes. The card of 0xab483b62 counts the same routes. An aggregation module wants one of two: this module or 0xab483b62, with the same validators and the same threshold, so one validator key is enough for the route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x34d42b0a, controls (set on the routing module 0x456d415a), also for the routes that name their own module.
 
 ### Checks
 

@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for chain 14508 trusts four of seven ECDSA validator keys"
 status: candidate
 severity: LOW
-justification: "Four forged keys pass any message; one owner can point every route to another module with a setting."
+justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -163,21 +163,19 @@ checks:
   says: "0x34c588ea wants one of its two modules, 0xa3c30a49 among them"
   for:
   - notes
-- id: "own-1"
-  call: "0x45767896a25d8020b8f1a7191a4eef516ca885f4"
-  fn: "setDefaultIsm(address)()"
-  args: ["0xa3c30a4979efdb489642a0a11d1bc527e01857d8"]
+- id: "sw-1"
+  call: "0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000038ac000000000000000000000000a3c30a4979efdb489642a0a11d1bc527e01857d8"
   from: "0xde94dd1289dbde810b46b8ea46068178d52dc68a"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the routing module 0x172c88d6 names another module there for chain 14508 in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-other"
-  call: "0x45767896a25d8020b8f1a7191a4eef516ca885f4"
-  fn: "setDefaultIsm(address)()"
-  args: ["0xa3c30a4979efdb489642a0a11d1bc527e01857d8"]
+- id: "sw-other"
+  call: "0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000038ac000000000000000000000000a3c30a4979efdb489642a0a11d1bc527e01857d8"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
@@ -207,7 +205,7 @@ This Hyperlane module checks messages from chain 14508: four of its seven valida
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens, about $1 in all. Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0xc6af1195, with the same validators and the same threshold, so four validator keys are enough for the route. The value also counts what routes release from elsewhere: 0x3e911cb1 takes tokens from the vault 0xfe81d1d1 (10.16 USDC). Rated LOW (exposure rubric, step 3): every route answers to one owner, 0xde94dd12, who can name another module by a setter call.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens, about $1 in all. Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0xc6af1195, with the same validators and the same threshold, so four validator keys are enough for the route. The value also counts what routes release from elsewhere: 0x3e911cb1 takes tokens from the vault 0xfe81d1d1 (10.16 USDC). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xde94dd12, controls (set on the routing module 0x172c88d6).
 
 ### Checks
 

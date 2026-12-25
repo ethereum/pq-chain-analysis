@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Celestia trusts three of five ECDSA validator keys"
 status: candidate
 severity: LOW
-justification: "Three forged keys pass any message; one owner can point every route to another module with a setting."
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -132,10 +132,9 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
-- id: "own-1"
+- id: "sw-1"
   call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  fn: "setDefaultIsm(address)()"
-  args: ["0x3516a79e417e4a4b128f8f63cf0445cb9764fb98"]
+  data: "0xf794687a0000000000000000000000003516a79e417e4a4b128f8f63cf0445cb9764fb98"
   from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   is: "0x"
   says: "the owner of the Mailbox names another default module in one call"
@@ -143,10 +142,9 @@ checks:
   - justification
   - action
   - notes
-- id: "own-other"
+- id: "sw-other"
   call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  fn: "setDefaultIsm(address)()"
-  args: ["0x3516a79e417e4a4b128f8f63cf0445cb9764fb98"]
+  data: "0xf794687a0000000000000000000000003516a79e417e4a4b128f8f63cf0445cb9764fb98"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
@@ -176,7 +174,7 @@ This Hyperlane module decides whether a message from Celestia is genuine: three 
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x26cba9f1 0.0290 ETH). One of them holds a token with no price here: 20.43 eUSD. Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-00123b82-signer-quorum. One of them mints a token on a message, which no price here counts: TIA. An aggregation module wants one of two: this module or 0x00123b82, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x562dfaac, who can name another module by a setter call.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x26cba9f1 0.0290 ETH). One of them holds a token with no price here: 20.43 eUSD. Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-00123b82-signer-quorum. One of them mints a token on a message, which no price here counts: TIA. An aggregation module wants one of two: this module or 0x00123b82, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
 
 ### Checks
 

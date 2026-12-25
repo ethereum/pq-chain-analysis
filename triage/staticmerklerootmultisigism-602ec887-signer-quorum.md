@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for LUKSO trusts two of three ECDSA validator keys"
 status: candidate
 severity: LOW
-justification: "Two forged keys pass any message; one owner can point every route to another module with a setting."
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -131,37 +131,55 @@ checks:
   says: "the second module, with the same validators and a threshold of two"
   for:
   - evidence-3
-- id: "own-1"
-  call: "0x6ffbf42324e05fe6ce457a6ea5b43cb9263f6459"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0x602ec8873b65e6258cd6496414a77014642d76db"]
-  from: "0x67e5855aa4d5786c086b7fc6b4203a5ea50e93f8"
+- id: "sw-1"
+  call: "0xb53fdbdb650ef99b1055bcc149e923dd56f9e18f"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000602ec8873b65e6258cd6496414a77014642d76db"
+  from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   is: "0x"
-  says: "the owner of the route 0x6ffbf423 names another module in one call"
+  says: "the owner of the routing module 0xb53fdbdb names another module there for LUKSO in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-other"
-  call: "0x6ffbf42324e05fe6ce457a6ea5b43cb9263f6459"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0x602ec8873b65e6258cd6496414a77014642d76db"]
+- id: "sw-other"
+  call: "0xb53fdbdb650ef99b1055bcc149e923dd56f9e18f"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000602ec8873b65e6258cd6496414a77014642d76db"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
   - notes
-- id: "own-2"
-  call: "0xda88228ffe15a4289cf3de0073501dfe25f0dcbf"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0x602ec8873b65e6258cd6496414a77014642d76db"]
-  from: "0x67e5855aa4d5786c086b7fc6b4203a5ea50e93f8"
+- id: "sw-2"
+  call: "0xf83b63d1c299336f8d64dad9ba79c01cf5086d03"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000602ec8873b65e6258cd6496414a77014642d76db"
+  from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   is: "0x"
-  says: "the owner of the route 0xda88228f names another module in one call"
+  says: "the owner of the routing module 0xf83b63d1 names another module there for LUKSO in one call"
   for:
   - justification
   - action
+  - notes
+- id: "sw-ism"
+  call: "0x6ffbf42324e05fe6ce457a6ea5b43cb9263f6459"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x76061d613634ae070d50e26d248d519ccab57d59"
+  says: "the route 0x6ffbf423 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0x76061d613634ae070d50e26d248d519ccab57d59"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000002a0000000000000000000000006602dc9b6bd964c2a11bbda9b2275308d1bbc14f000000010000000000000000000000006ffbf42324e05fe6ce457a6ea5b43cb9263f6459000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000fc440a9c946bf4840623e4adf49646089361584a0000000000000000000000004037929e9c00723318edb00a0c43f12e5520500a"
+  says: "for a message from LUKSO to it, 0x76061d61 passes the check on to 0xfc440a9c"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xfc440a9c946bf4840623e4adf49646089361584a"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000002a0000000000000000000000006602dc9b6bd964c2a11bbda9b2275308d1bbc14f000000010000000000000000000000006ffbf42324e05fe6ce457a6ea5b43cb9263f6459000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000dc98a856fb9112894c2fe32267da8bf35645faf3000000000000000000000000f83b63d1c299336f8d64dad9ba79c01cf5086d03"
+  says: "for a message from LUKSO to it, 0xfc440a9c passes the check on to 0xf83b63d1"
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -186,7 +204,7 @@ This Hyperlane module decides whether a message from LUKSO is genuine: two of it
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. One of them holds a token with no price here: 1.80 LYX. No module with an older card guards these routes. The card of 0xb1f99e48 counts the same routes. An aggregation module wants one of two: this module or 0xb1f99e48, with the same validators and the same threshold, so two validator keys are enough for the route named above. 1 of the route and chain pairs also wants a second committee (0x65b9b2ad); there three keys are needed in all. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x67e5855a, who can name another module by a setter call.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. One of them holds a token with no price here: 1.80 LYX. No module with an older card guards these routes. The card of 0xb1f99e48 counts the same routes. An aggregation module wants one of two: this module or 0xb1f99e48, with the same validators and the same threshold, so two validator keys are enough for the route named above. 1 of the route and chain pairs also wants a second committee (0x65b9b2ad); there three keys are needed in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x3965ac3d, controls (set on the routing modules 0xb53fdbdb and 0xf83b63d1), also for the routes that name their own module.
 
 ### Checks
 

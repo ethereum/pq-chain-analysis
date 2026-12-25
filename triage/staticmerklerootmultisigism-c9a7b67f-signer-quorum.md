@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Injective EVM trusts one ECDSA validator key"
 status: candidate
 severity: LOW
-justification: "One forged key passes any message; one owner can point every route to another module with a setting."
+justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -125,37 +125,31 @@ checks:
   says: "the second module, with the same validators and a threshold of one"
   for:
   - evidence-3
-- id: "own-1"
-  call: "0xed56728fb977b0bbdacf65bcdd5e17bb7e84504f"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xc9a7b67fc43b377183b9e4ca9ba6b884ca691288"]
+- id: "sw-1"
+  call: "0xe5072fc58d92adc51f966961bc193a3c06f8df9d"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000009dd000000000000000000000000c9a7b67fc43b377183b9e4ca9ba6b884ca691288"
   from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   is: "0x"
-  says: "the owner of the route 0xed56728f names another module in one call"
+  says: "the owner of the routing module 0xe5072fc5 names another module there for Injective EVM in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-other"
-  call: "0xed56728fb977b0bbdacf65bcdd5e17bb7e84504f"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xc9a7b67fc43b377183b9e4ca9ba6b884ca691288"]
+- id: "sw-other"
+  call: "0xe5072fc58d92adc51f966961bc193a3c06f8df9d"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000009dd000000000000000000000000c9a7b67fc43b377183b9e4ca9ba6b884ca691288"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
   - notes
-- id: "own-2"
-  call: "0xab852e67bf03e74c89af67c4ba97dd1088d3da19"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xc9a7b67fc43b377183b9e4ca9ba6b884ca691288"]
-  from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
-  is: "0x"
-  says: "the owner of the route 0xab852e67 names another module in one call"
+- id: "sw-ism"
+  call: "0xed56728fb977b0bbdacf65bcdd5e17bb7e84504f"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xe5072fc58d92adc51f966961bc193a3c06f8df9d"
+  says: "the route 0xed56728f names its own module"
   for:
-  - justification
-  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -180,7 +174,7 @@ This Hyperlane module decides whether a message from Injective EVM is genuine: i
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xab852e67 25,184.01 USDT; 0xed56728f 18,900.08 USDC). No module with an older card guards these routes. The card of 0xa394ef39 counts the same routes. An aggregation module wants one of two: this module or 0xa394ef39, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x3965ac3d, who can name another module by a setter call.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xab852e67 25,184.01 USDT; 0xed56728f 18,900.08 USDC). No module with an older card guards these routes. The card of 0xa394ef39 counts the same routes. An aggregation module wants one of two: this module or 0xa394ef39, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x3965ac3d, controls (set on the routing module 0xe5072fc5), also for the routes that name their own module.
 
 ### Checks
 

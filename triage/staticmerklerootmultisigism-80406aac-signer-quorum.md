@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-80406aac-signer-quorum
 format: 2
 title: "Hyperlane module for Robinhood Chain trusts three of four ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have two owners, who would each have to name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -146,24 +146,6 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
-- id: "own-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  fn: "owner()(address)"
-  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  says: "the owner of the Mailbox, who sets its default module"
-  for:
-  - justification
-  - action
-  - notes
-- id: "own-2"
-  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
-  fn: "owner()(address)"
-  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
-  says: "the owner of 0x7dca0305, who sets its module"
-  for:
-  - justification
-  - action
-  - notes
 - id: "factory-once"
   source: "0x72b3288863ba7d39b329667baa4878a19d4db9f7"
   file: "src/CoinDeployer.sol"
@@ -178,6 +160,39 @@ checks:
   lines: [305, 309]
   has: "_open(message);"
   says: "a message to the factory only opens a coin"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a00000000000000000000000080406aac6283b86e441007d58a472ebbf813a8a3"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a00000000000000000000000080406aac6283b86e441007d58a472ebbf813a8a3"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xff52c5736ad036d2a29712b0f5c12b75d7b241cf"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xbba8ce5ae24d173135955890817c384dcb9ed5e0"
+  says: "the route 0xff52c573 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xbba8ce5ae24d173135955890817c384dcb9ed5e0"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100001237010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000ff52c5736ad036d2a29712b0f5c12b75d7b241cf000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Robinhood Chain to it, 0xbba8ce5a passes the check on to 0x9890de74, the Mailbox's default module"
   for:
   - notes
 sources:
@@ -203,7 +218,7 @@ This Hyperlane module decides whether a message from Robinhood Chain is genuine:
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x07c747b0 0.0380 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. One of them mints a token on a message, which no price here counts: iKAS. An aggregation module wants one of two: this module or 0xa56e1a37, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes answer to 2 owners, who would each have to name another module (0x562dfaac, 0x3965ac3d). The factories 0xff52c573 and 0x432d6de4 aren't counted: their module was set once for good, but a message only opens a new coin there.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x07c747b0 0.0380 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. One of them mints a token on a message, which no price here counts: iKAS. An aggregation module wants one of two: this module or 0xa56e1a37, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -219,3 +234,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-6976391c-signer-quorum
 format: 2
 title: "Hyperlane module for Blast trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; its routes have three owners, who would each have to name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -218,47 +218,44 @@ checks:
   says: "0x605c6c9c wants one of its two modules, 0x6976391c among them"
   for:
   - notes
-- id: "own-1"
+- id: "sw-1"
   call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  fn: "owner()(address)"
-  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  says: "the owner of the Mailbox, who sets its default module"
+  data: "0xf794687a0000000000000000000000006976391cd50cceb8de4e46bedb226762a86bf780"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-2"
-  call: "0xdfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80"
-  fn: "owner()(address)"
-  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
-  says: "the owner of 0xdfa407ed, who sets its module"
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000006976391cd50cceb8de4e46bedb226762a86bf780"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
   for:
   - justification
-  - action
   - notes
-- id: "own-3"
-  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
-  fn: "owner()(address)"
-  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
-  says: "the owner of 0xc59336d8, who sets its module"
-  for:
-  - justification
-  - action
-  - notes
-- id: "old-0b386c"
-  call: "0x2416092f143378750bb29b79ed961ab195cceea5"
-  fn: "mintingMaxLimitOf(address)(uint256)"
-  args: ["0x0b386cae2851e954b52d10aee4ba8ccdc11463e1"]
-  is: 0
-  says: "Renzo's old route 0x0b386cae may mint nothing"
+- id: "sw-ism"
+  call: "0x0b386cae2851e954b52d10aee4ba8ccdc11463e1"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa1cd40aeb1f4c0f8f4be5bd0c11edc18d7156a62"
+  says: "the route 0x0b386cae names its own module"
   for:
   - notes
-- id: "old-dff621"
-  call: "0x2416092f143378750bb29b79ed961ab195cceea5"
-  fn: "mintingMaxLimitOf(address)(uint256)"
-  args: ["0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b"]
-  is: 0
-  says: "Renzo's old route 0xdff621f9 may mint nothing"
+- id: "sw-path-1"
+  call: "0xa1cd40aeb1f4c0f8f4be5bd0c11edc18d7156a62"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100013e31000000000000000000000000b951c9b16603825c285bf59b14e983047d421af5000000010000000000000000000000000b386cae2851e954b52d10aee4ba8ccdc11463e1000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000068c2181ecc6c64a0ed6cfddd356b173be20234e0000000000000000000000002377f54245e42901051d7621dbc2112ba5fc29cb"
+  says: "for a message from Blast to it, 0xa1cd40ae passes the check on to 0x2377f542"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x2377f54245e42901051d7621dbc2112ba5fc29cb"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100013e31000000000000000000000000b951c9b16603825c285bf59b14e983047d421af5000000010000000000000000000000000b386cae2851e954b52d10aee4ba8ccdc11463e1000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Blast to it, 0x2377f542 passes the check on to 0x9890de74, the Mailbox's default module"
   for:
   - notes
 sources:
@@ -284,7 +281,7 @@ This Hyperlane module checks messages from Blast: two of its three validators mu
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x91f822fa 0.3685 WETH; 0xdbd0609c 0.2397 ETH; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 6 of them mint a token on a message, which no price here counts: xUltraETHs, hMERK, WETH-REL, hMERK, ANDY, xUltraETHs. An aggregation module wants one of two: this module or 0x205c1935, with the same validators and the same threshold, so two validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills). The first of these also wants a second committee, 0x97ade239, but two keys satisfy both. Rated MEDIUM (exposure rubric, step 3): the routes answer to 3 owners, who would each have to name another module (0x562dfaac, 0xa9421c6f, 0xd1e66263). Renzo's old routes 0x0b386cae and 0xdff621f9 aren't counted: the owner is address 1, so nobody can switch them, but the mint limit is 0 and nothing is released.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x91f822fa 0.3685 WETH; 0xdbd0609c 0.2397 ETH; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 6 of them mint a token on a message, which no price here counts: xUltraETHs, hMERK, WETH-REL, hMERK, ANDY, xUltraETHs. An aggregation module wants one of two: this module or 0x205c1935, with the same validators and the same threshold, so two validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills). The first of these also wants a second committee, 0x97ade239, but two keys satisfy both. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -300,3 +297,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

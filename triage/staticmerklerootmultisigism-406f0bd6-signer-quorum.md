@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Arbitrum trusts three of five ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have three owners, who would each have to name another module."
+justification: "Three forged keys pass any message; its routes have two owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -132,32 +132,58 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
-- id: "own-1"
+- id: "sw-1"
+  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000406f0bd6e5bc9e66990a610f1bc21d4ace2ac0ee"
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the routing module 0xcb0407ec names another module there for Arbitrum in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000406f0bd6e5bc9e66990a610f1bc21d4ace2ac0ee"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0xda27a1aa43333b1446d2d200ca31ce6b7ca442fe"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000406f0bd6e5bc9e66990a610f1bc21d4ace2ac0ee"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the routing module 0xda27a1aa names another module there for Arbitrum in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-3"
+  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000406f0bd6e5bc9e66990a610f1bc21d4ace2ac0ee"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the routing module 0xff641195 names another module there for Arbitrum in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-ism"
   call: "0x424712bec7c94a0f804c50f77b641a24f33a138e"
-  fn: "owner()(address)"
-  is: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
-  says: "the owner of 0x424712be, who sets its module"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
+  says: "the route 0x424712be names its own module"
   for:
-  - justification
-  - action
   - notes
-- id: "own-2"
-  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
-  fn: "owner()(address)"
-  is: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
-  says: "the owner of 0x6e34d5f4, who sets its module"
+- id: "sw-path-1"
+  call: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4b1000000000000000000000000736f1150203e88e6aba183f216a4a51b6ca1215600000001000000000000000000000000424712bec7c94a0f804c50f77b641a24f33a138e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000cb0407ec7004e9017ead0975d2358c7acb862a0800000000000000000000000099e055700c437d2127b7b0dd9fb96119a7cd021a"
+  says: "for a message from Arbitrum to it, 0xe6896bbb passes the check on to 0xcb0407ec"
   for:
-  - justification
-  - action
-  - notes
-- id: "own-3"
-  call: "0xe0d19eb19dbefe967a41ff7b650434b1c85011fc"
-  fn: "owner()(address)"
-  is: "0xaced1b5e8b5ffe49b74e93b2c5ff1504558b7fd9"
-  says: "the owner of 0xe0d19eb1, who sets its module"
-  for:
-  - justification
-  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -182,7 +208,7 @@ This Hyperlane module decides whether a message from Arbitrum is genuine: three 
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-288dd3e0-signer-quorum. An aggregation module wants one of two: this module or 0x024963f2, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes answer to 3 owners, who would each have to name another module (0xa72f2eac, 0xdbf7e43f, 0xaced1b5e).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-288dd3e0-signer-quorum. An aggregation module wants one of two: this module or 0x024963f2, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0x562dfaac (set on the routing modules 0xda27a1aa and 0xff641195), 0xa72f2eac (set on the routing module 0xcb0407ec).
 
 ### Checks
 

@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for chain 3501 and chain 3502 trusts one ECDSA validator key"
 status: candidate
 severity: LOW
-justification: "One forged key passes any message; one owner can point every route to another module with a setting."
+justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -125,48 +125,41 @@ checks:
   says: "the second module, with the same validators and a threshold of one"
   for:
   - evidence-3
-- id: "own-1"
-  call: "0xac866b5a8119324e2b2ee5464973874dd534efca"
-  fn: "setDefaultIsm(address)()"
-  args: ["0xa598765309cb7b463b287f92aa6ee89e0e6781aa"]
+- id: "sw-1"
+  call: "0x58a098405b6a6a4888ec28b08a8820b84d860751"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000dae000000000000000000000000a598765309cb7b463b287f92aa6ee89e0e6781aa"
   from: "0x124f5438467d5d685bf3c54ecf13b1a535062f72"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the routing module 0x58a09840 names another module there for chain 3502 in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-other"
-  call: "0xac866b5a8119324e2b2ee5464973874dd534efca"
-  fn: "setDefaultIsm(address)()"
-  args: ["0xa598765309cb7b463b287f92aa6ee89e0e6781aa"]
+- id: "sw-other"
+  call: "0x58a098405b6a6a4888ec28b08a8820b84d860751"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000dae000000000000000000000000a598765309cb7b463b287f92aa6ee89e0e6781aa"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
   - notes
-- id: "own-2"
-  call: "0x56122b44789d0824f07a6a6c451c23c9bd33af43"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xa598765309cb7b463b287f92aa6ee89e0e6781aa"]
+- id: "sw-2"
+  call: "0x76556325692034ac9a468d695bf30355e1092b96"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000dad000000000000000000000000a598765309cb7b463b287f92aa6ee89e0e6781aa"
   from: "0x124f5438467d5d685bf3c54ecf13b1a535062f72"
   is: "0x"
-  says: "the owner of the route 0x56122b44 names another module in one call"
+  says: "the owner of the routing module 0x76556325 names another module there for chain 3501 in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-3"
-  call: "0x423ccb322bf1ae01d4be818fc93a0302826a4e6c"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xa598765309cb7b463b287f92aa6ee89e0e6781aa"]
-  from: "0x124f5438467d5d685bf3c54ecf13b1a535062f72"
-  is: "0x"
-  says: "the owner of the route 0x423ccb32 names another module in one call"
+- id: "sw-ism"
+  call: "0x56122b44789d0824f07a6a6c451c23c9bd33af43"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x58a098405b6a6a4888ec28b08a8820b84d860751"
+  says: "the route 0x56122b44 names its own module"
   for:
-  - justification
-  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -192,7 +185,7 @@ This Hyperlane module decides whether messages from chain 3501 and chain 3502 ar
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x681fed0b 2,509.41 USDT). One of them holds a token with no price here: 2,000 MVP. No module with an older card guards these routes. The card of 0xf38274a3 counts the same routes. One of them mints a token on a message, which no price here counts: WJFIN. An aggregation module wants one of two: this module or 0xf38274a3, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x124f5438, who can name another module by a setter call.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x681fed0b 2,509.41 USDT). One of them holds a token with no price here: 2,000 MVP. No module with an older card guards these routes. The card of 0xf38274a3 counts the same routes. One of them mints a token on a message, which no price here counts: WJFIN. An aggregation module wants one of two: this module or 0xf38274a3, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x124f5438, controls (set on the routing modules 0x58a09840 and 0x76556325), also for the routes that name their own module.
 
 ### Checks
 

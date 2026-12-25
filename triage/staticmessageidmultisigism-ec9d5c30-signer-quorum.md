@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for CarrChain trusts one ECDSA validator key"
 status: candidate
 severity: LOW
-justification: "One forged key passes any message; one owner can point every route to another module with a setting."
+justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -124,59 +124,38 @@ checks:
   says: "the second module, with the same validators and a threshold of one"
   for:
   - evidence-3
-- id: "own-1"
-  call: "0x4c8adade648d26d2c3245b2067ab08c5a3f9e998"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xec9d5c30ff8ac04249ea01283e07f9a5b1190d77"]
+- id: "sw-1"
+  call: "0x017f6d9034e5b0781bc2729e8e94a8660c5eacb7"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000001df3000000000000000000000000ec9d5c30ff8ac04249ea01283e07f9a5b1190d77"
   from: "0x483ab386966d4b1691c4222029852e42e0b23b84"
   is: "0x"
-  says: "the owner of the route 0x4c8adade names another module in one call"
+  says: "the owner of the routing module 0x017f6d90 names another module there for CarrChain in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-other"
-  call: "0x4c8adade648d26d2c3245b2067ab08c5a3f9e998"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xec9d5c30ff8ac04249ea01283e07f9a5b1190d77"]
+- id: "sw-other"
+  call: "0x017f6d9034e5b0781bc2729e8e94a8660c5eacb7"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000001df3000000000000000000000000ec9d5c30ff8ac04249ea01283e07f9a5b1190d77"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
   - notes
-- id: "own-2"
-  call: "0x25b0f02b26cb369fefa6efc3f8e8edb5371c55bc"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xec9d5c30ff8ac04249ea01283e07f9a5b1190d77"]
-  from: "0x483ab386966d4b1691c4222029852e42e0b23b84"
-  is: "0x"
-  says: "the owner of the route 0x25b0f02b names another module in one call"
+- id: "sw-ism"
+  call: "0x4c8adade648d26d2c3245b2067ab08c5a3f9e998"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xe0aab14b3c1688e142d45633d4ad00f96ce37e1d"
+  says: "the route 0x4c8adade names its own module"
   for:
-  - justification
-  - action
   - notes
-- id: "own-3"
-  call: "0x7f3ab91a586c34b7e0a7c0fdd2241c5f29d89a6e"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xec9d5c30ff8ac04249ea01283e07f9a5b1190d77"]
-  from: "0x483ab386966d4b1691c4222029852e42e0b23b84"
-  is: "0x"
-  says: "the owner of the route 0x7f3ab91a names another module in one call"
+- id: "sw-path-1"
+  call: "0xe0aab14b3c1688e142d45633d4ad00f96ce37e1d"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100001df30000000000000000000000002ea98401a0af88cb44b9666b4c970b7a4f3217b2000000010000000000000000000000004c8adade648d26d2c3245b2067ab08c5a3f9e998000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000017f6d9034e5b0781bc2729e8e94a8660c5eacb70000000000000000000000005145d0b46dd7b41560862d8184f5e38a355ef49c"
+  says: "for a message from CarrChain to it, 0xe0aab14b passes the check on to 0x017f6d90"
   for:
-  - justification
-  - action
-  - notes
-- id: "own-4"
-  call: "0xc4ae629abe0ce3de55b7db8f6bebf97d52afe9f7"
-  fn: "setInterchainSecurityModule(address)()"
-  args: ["0xec9d5c30ff8ac04249ea01283e07f9a5b1190d77"]
-  from: "0x483ab386966d4b1691c4222029852e42e0b23b84"
-  is: "0x"
-  says: "the owner of the route 0xc4ae629a names another module in one call"
-  for:
-  - justification
-  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -201,7 +180,7 @@ This Hyperlane module decides whether a message from CarrChain is genuine: its o
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4c8adade 4.20 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-969e8a22-signer-quorum. The card of 0xd2b9720f counts the same routes. An aggregation module wants one of two: this module or 0xd2b9720f, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x483ab386, who can name another module by a setter call.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4c8adade 4.20 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-969e8a22-signer-quorum. The card of 0xd2b9720f counts the same routes. An aggregation module wants one of two: this module or 0xd2b9720f, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x483ab386, controls (set on the routing module 0x017f6d90), also for the routes that name their own module.
 
 ### Checks
 

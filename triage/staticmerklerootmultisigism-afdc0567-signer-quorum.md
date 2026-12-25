@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-afdc0567-signer-quorum
 format: 2
 title: "Hyperlane module for World Chain trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have four owners, who would each have to name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -248,41 +248,45 @@ checks:
   says: "0xd61aa10b wants one of its two modules, 0xafdc0567 among them"
   for:
   - notes
-- id: "own-1"
+- id: "sw-1"
   call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  fn: "owner()(address)"
-  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  says: "the owner of the Mailbox, who sets its default module"
+  data: "0xf794687a000000000000000000000000afdc0567489621eb5a8efb665e7fd5260e0fbd17"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
   for:
   - justification
   - action
   - notes
-- id: "own-2"
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000afdc0567489621eb5a8efb665e7fd5260e0fbd17"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
   call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
-  fn: "owner()(address)"
-  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
-  says: "the owner of 0xe1de9910, who sets its module"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
   for:
-  - justification
-  - action
   - notes
-- id: "own-3"
-  call: "0xdfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80"
-  fn: "owner()(address)"
-  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
-  says: "the owner of 0xdfa407ed, who sets its module"
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000485de5aa437d46b925d800929ccca587e6e9d2c300000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from World Chain to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
   for:
-  - justification
-  - action
   - notes
-- id: "own-4"
-  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
-  fn: "owner()(address)"
-  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
-  says: "the owner of 0xc59336d8, who sets its module"
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000001e0000000000000000000000000485de5aa437d46b925d800929ccca587e6e9d2c300000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from World Chain to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
   for:
-  - justification
-  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -307,7 +311,7 @@ This Hyperlane module checks messages from World Chain: three of its five valida
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xdbd0609c 0.2397 ETH; 0x04c26a1e 9.01 USDC; 0x7dac480d 0.0028 ETH). One of them holds a token with no price here: 235,338.52 deUSD. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0x95d6f544, with the same validators and the same threshold, so three validator keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x56394539); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). The first of these also wants a second committee, 0x56394539, so it takes four keys in all. Rated MEDIUM (exposure rubric, step 3): the routes answer to 4 owners, who would each have to name another module (0x562dfaac, 0x3965ac3d, 0xa9421c6f, 0xd1e66263).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xdbd0609c 0.2397 ETH; 0x04c26a1e 9.01 USDC; 0x7dac480d 0.0028 ETH). One of them holds a token with no price here: 235,338.52 deUSD. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0x95d6f544, with the same validators and the same threshold, so three validator keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x56394539); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). The first of these also wants a second committee, 0x56394539, so it takes four keys in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -323,3 +327,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
