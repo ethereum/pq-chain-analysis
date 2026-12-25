@@ -2,7 +2,7 @@
 id: cryptomonksbridge-1a5daf86-signer-key
 format: 2
 title: "CryptoMonks bridge mints on its owner's ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only serves a caller who gave up an old token; the owner can hand its role to another key."
 category: quantum-exposure
@@ -87,12 +87,58 @@ checks:
   says: "CryptoMonksV2 still accepts a mint from this bridge at the block"
   for:
   - what
+- id: "notbridge"
+  call: "0xa96fbef9ecbde887a0d6936a9dd364c359a9b62b"
+  fn: "mintMachine(address,uint256)(uint256)"
+  args: ["0x000000000000000000000000000000000000dEaD", 1]
+  from: "0xf9c2ba78ae44ba98888b0e9eb27eb63d576f261b"
+  reverts_with: "Not Bridge"
+  says: "CryptoMonksV2 refuses a mint from the owner directly"
+  for:
+  - notes
+  - justification
+- id: "migrated"
+  call: "0x1a5daf86e27fe2e66088e138a9ca9e06500a3e43"
+  fn: "totalMigrated()(uint32)"
+  is: "1"
+  says: "one claim has gone through the bridge"
+  for:
+  - notes
+  - justification
+- id: "migcontract"
+  call: "0x1a5daf86e27fe2e66088e138a9ca9e06500a3e43"
+  fn: "Migrate_Contract()(address)"
+  is: "0xa96fbef9ecbde887a0d6936a9dd364c359a9b62b"
+  says: "the bridge mints on this migration contract"
+  for:
+  - notes
+  - justification
+- id: "ownercode"
+  code: "0xf9c2ba78ae44ba98888b0e9eb27eb63d576f261b"
+  is: "empty"
+  says: "the owner is an account with no code at the block"
+  for:
+  - notes
+  - justification
+- id: "owner-live"
+  nonce: "0xf9c2ba78ae44ba98888b0e9eb27eb63d576f261b"
+  min: 682
+  says: "the owner key has sent 682 transactions"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires ecrecover to equal owner() and a deposited old token; CryptoMonksV2 still mints for the bridge; live key owner"
+  claims: "4fad26df034b904ed179be364d7ec553f2ab722c3c2c78819a57e81f62683d53"
 related:
 - cryptomonksbridge-1a5daf86-rotate-signer-before-migrating
 ---
@@ -110,7 +156,7 @@ This bridge gives a collector a CryptoMonksV2 token for an old one it deposited,
 
 ### Mechanism
 
-claim (CryptoMonksBridge.sol, lines 106-120) requires that the caller deposited a token (idsAndSenders) and that _oldId was not migrated, recovers the signer of the prefixed hash with ecrecover (line 114) and requires it to equal owner() (lines 115-116). It then calls mintMachine on Migrate_Contract (CryptoMonksV2, 0xa96fbef9...). Rated LOW (exposure rubric): the signature only serves a caller's own deposit.
+claim (CryptoMonksBridge.sol, lines 106-120) requires that the caller deposited a token (idsAndSenders) and that _oldId was not migrated, recovers the signer of the prefixed hash with ecrecover (line 114) and requires it to equal owner() (lines 115-116). It then calls mintMachine on Migrate_Contract (CryptoMonksV2, 0xa96fbef9...). Rated LOW (exposure rubric): the signature only serves a caller's own deposit. The path is live at the block: CryptoMonksV2 still mints for this bridge and refuses the owner directly, and one claim has gone through. The owner whose key signs is a key account that has sent transactions.
 
 ### Checks
 
@@ -126,3 +172,5 @@ claim (CryptoMonksBridge.sol, lines 106-120) requires that the caller deposited 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the claim guards, the migration contract and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator, and the signature serves only a caller's own deposit).
