@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: 0x0a-gated store at PreimageOracle.sol:291-338, HashKey game->VM->this oracle; registry addresses.json:250 lists it as chain 177 (hashkeychain.toml: HashKey Chain)"
   claims: "074f4bec04df221bc0a535953745df29ba356a3b73776fa1bf111996f3163102"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
+  claims: "ab10c99643b1c34db7496cc42b14b661d764c5ed876f2221e38f2e0deb044f6b"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 

@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: 0x0a-gated store at PreimageOracle.sol:346-393, BOB respected game->VM->this oracle; registry addresses.json:928 lists it as chain 60808 (bob.toml: BOB)"
   claims: "7cdc0e7afc7734314a03d7de9ad258b1da0c0cc6eff63df8f9d5ec871af67e1d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
+  claims: "c9c8a6ffdacfb884a84cab0f82bda1bb58c608361c32c642ee1be7f5df0d4d9c"
 related: [preimageoracle-70a3e311-fault-proof-precompile]
 ---
 

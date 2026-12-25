@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: 0x0a-gated store at PreimageOracle.sol:346-393, OP Mainnet game->VM->this oracle; registry addresses.json:16 lists it as chain 10 (op.toml: OP Mainnet, chain_id line 8)"
   claims: "77f55b140e0f984e785b4dc3b84c49d4368eb41d04da278a465dca905f67aece"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
+  claims: "24cfe27c37eb726d5c479e86e4ae46a946707381c2d9412d3bfbb0b12814cbe2"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 

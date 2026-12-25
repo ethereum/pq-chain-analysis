@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; all 8 chains game -> VM -> this oracle checked; batcherHash senders of the cited txs match, each tx type-3 (node read)"
   claims: "a3e43aa2bff54081153c6853e7bd8f519afec8578847d25c3dcd068328f5ab2a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
+  claims: "e44dbec69c3c5258edcc73e321c7fae861a40efe80475eaeb94f9a2dd0363505"
 related: [preimageoracle-1fb8cdfc-fault-proof-precompile]
 ---
 

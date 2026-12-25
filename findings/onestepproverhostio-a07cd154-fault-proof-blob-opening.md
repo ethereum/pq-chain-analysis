@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readBlobPreimagePart stores a value once precompile 0x0a accepts the opening; the verified source carries Offchain Labs' copyright for Arbitrum"
   claims: "5ba358e9e626fd7494b7c8b6fe37f3a333e0aa3c4fff5ae261538bbfa8d42009"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: the inbox takes a blob batch from any batch poster (line 355), its blob switch is immutable, and no setter refuses only blobs."
+  claims: "247a66bfa765958fe08ea42500a2cb21992c9baf5f2dd7edbcdf55f494d151b0"
 related: []
 ---
 
