@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-b6f86563-signer-quorum
 format: 2
 title: Hyperlane module of the Pangea bridge trusts one ECDSA validator key
 status: confirmed
-severity: MEDIUM
-justification: Two forged keys mint coins; the bridge's owner can't change the check, only Hyperlane can, by an upgrade.
+severity: CRITICAL
+justification: Two forged keys mint coins; the check cannot change, and the Mailbox admin is an outside party, not a fix.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -53,6 +53,7 @@ checks:
   for:
   - evidence-1
   - upgradeable
+  - justification
   - notes
 - id: meta
   source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
@@ -63,6 +64,7 @@ checks:
   for:
   - evidence-1
   - upgradeable
+  - justification
   - notes
 - id: recover
   source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
@@ -694,6 +696,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run at block 26,700,000: all checks hold. One validator is fixed in code, each of its three routes needs both 1-of-1 modules, the bridge owner can't move off ECDSA, and Hyperlane's Safe can upgrade the Mailbox (step 3, MEDIUM)."
   claims: "f56c59ab38201b6e47aa2042a3364e718042ddff02992df078a373931d2cb26b"
+- who: "skylenet:T-01a2ac09-73a3-72a6-a04a-6d845b6fe92a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at block 26,700,000: checks hold. One validator is fixed in code, its three routes need both modules, the bridge owner can't move off ECDSA; Hyperlane's Safe's Mailbox upgrade is an outside party's action, not a fix (R2: CRITICAL)."
+  claims: "929aaa7703cd7f875171b92232316f807e48debb93fca3e1227d5e0ba392776d"
 related:
 - contract-b6f86563-fixed-signer
 ---
@@ -712,7 +720,7 @@ This Hyperlane module passes a message to the Pangea bridge when its one validat
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ECDSA and wants validator 0xa5962efa. The module is a MetaProxy fixing its validator and threshold 1 in its code; no owner or upgrade. PangeaBridgeV4 (0x52a4b40f) takes Hyperlane messages through adapter 0x0dc0deb0; its per-origin StaticAggregationIsm wants both 1-of-1 modules. For Robinhood Chain, Elysium and Solana this module is the second leaf, swappable by the owner only to another ECDSA-factory module via replaceIsm; our leaves are 0xf73c4ed8 (0xcb999d59), 0x8b106a39 (0x4e8029e1) and 0x1227e98d (0xc2fcc756). The relayer delivers the message through the Mailbox; coin holders and forged-coin buyers lose. At the block: adapterOf[2] set, route peer and chain pair match, coin listed on origin and transport 2, id fresh, plain mode, no receive pause, bridgeMint (0x813d705a, e/acc) bridge-only with no cap. With both modules accepting, a made-up message from Robinhood Chain minted 1,000,000 coins; with one, the Mailbox refused it. The coin is unpriced here, so value.usd is 0; value.basis is market-cap, its supply (an upper bound on dilution; a forged mint is not capped by it); sale pools aren't counted. The bridge's owner 0xb791cb08 can't move off ECDSA: setTransport refuses an adapter already set, replaceIsm keeps our leaf and accepts only the pinned ECDSA factory's modules (0x5371942d), setIsm refuses an existing origin, and no function closes or pauses an incoming route. Rated MEDIUM (exposure rubric, step 3; the lead's 05:22 ruling on #5187): the fix is a contract upgrade by a known party: the Mailbox admin (0x75ee15ee), owned by Safe 0x562dfaac (threshold 6, 10 owners, live), can upgrade it; upgrade passes from the Safe, reverts from another.
+verify(metadata, message) recovers one signature over the message's checkpoint with ECDSA and wants validator 0xa5962efa. The module is a MetaProxy fixing its validator and threshold 1 in its code; no owner or upgrade. PangeaBridgeV4 (0x52a4b40f) takes Hyperlane messages through adapter 0x0dc0deb0; its per-origin StaticAggregationIsm wants both 1-of-1 modules. For Robinhood Chain, Elysium and Solana this module is the second leaf, swappable by the owner only to another ECDSA-factory module via replaceIsm; our leaves are 0xf73c4ed8 (0xcb999d59), 0x8b106a39 (0x4e8029e1) and 0x1227e98d (0xc2fcc756). The relayer delivers the message through the Mailbox; coin holders and forged-coin buyers lose. At the block: the route guards and mint checks hold; bridgeMint (0x813d705a, e/acc) is bridge-only with no cap. With both modules accepting, a made-up message from Robinhood Chain minted 1,000,000 coins; with one, the Mailbox refused it. The coin is unpriced, so value.usd is 0; value.basis is market-cap, its supply (a forged mint is not capped by it); sale pools aren't counted. The bridge's owner 0xb791cb08 can't move off ECDSA: setTransport refuses an adapter already set, replaceIsm keeps our leaf and accepts only the pinned ECDSA factory's modules (0x5371942d), setIsm refuses an existing origin, and no function closes or pauses an incoming route. Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25): the module is fixed and the bridge's owner cannot change the check; the Mailbox admin (0x75ee15ee, Safe 0x562dfaac, threshold 6, live) can upgrade it, but that is an outside party's action, not a fix.
 
 ### Checks
 
@@ -728,3 +736,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 ### History
 
 - 2026-12-25: scaffolded at block 26700000; confirmed with route, setter and Mailbox checks; value.basis changed from escrow to market-cap.
+- 2026-12-25: re-rated MEDIUM to CRITICAL under R2, the owner, 2026-12-25.
