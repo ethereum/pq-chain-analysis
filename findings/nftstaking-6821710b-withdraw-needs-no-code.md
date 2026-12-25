@@ -639,6 +639,13 @@ checks:
   for:
   - notes
   - evidence-2
+- id: head-code
+  code: '0xe42c37f8f382fe2f2e042b518c5e72d3247100e8'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -657,6 +664,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, pause, expiration and lock, the deposit lists and the zero reward re-run at the block; the withdraw-reverts claim corrected."
   claims: "293dbb842d577bb7308bb55a284363cafd921079a75609a74b0510845acf1e99"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "eb9e7d66e33c60f51ae0b67e06ebb19aa968603e0099022515e19da48c6e885f"
 related: []
 ---
 
@@ -675,7 +688,7 @@ NftStaking holds 339 WorldofDypians NFTs for 5 accounts and gives an NFT back on
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and send the NFT only to the caller. The owner's withdrawTokens moves the reward token, not the NFTs, and no function lets anyone else return them. withdraw also pays rewards; the reward for 0x09e62eb7's NFT is zero at the block, so withdraw and emergencyWithdraw both work.
 
-At the block, 5 accounts have 339 NFTs staked, 326 of them the owner's (0x910090ea). One of the five has code, an EIP-7702 delegation. It can clear the delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 5 accounts have 339 NFTs staked, 326 of them the owner's (0x910090ea). One of the five has code, an EIP-7702 delegation. It can clear the delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -689,3 +702,5 @@ At the block, 5 accounts have 339 NFTs staked, 326 of them the owner's (0x910090
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, pause, expiration, deposit lists and withdraw added; the withdraw-reverts claim corrected.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0xe42c37f8f382fe2f2e042b518c5e72d3247100e8.

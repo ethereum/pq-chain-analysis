@@ -4,7 +4,7 @@ format: 2
 title: Bridge claims fail for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a user moves its account to real code; the owner sends trigger, so the user cannot vouch.
+justification: "Breaks only if a user's account takes real code; the owner sends the call and earns nothing, and the user can't vouch."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -256,6 +256,14 @@ checks:
   says: deposit pulls the token from the caller into the bridge; it pays nothing out
   for:
   - notes
+- id: fee-zero
+  call: '0x4fc253b3d25a0be792b7e338aa01ddf6ac17d831'
+  fn: feeValues()(uint128)
+  is: 0
+  says: the platform fee is 0 at the block, so trigger pays the owner no fee
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -293,12 +301,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trigger is onlyOwner and requires ecrecover == user; the owner sends it, so a migrated user cannot vouch; proxy implementation, owner, upgrade and liveness checks re-ran."
   claims: "78a34e5bff279b69ab8cfc91d113dfb7112f71e2c78b263ce713368bae114d68"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: trigger is onlyOwner and needs the signature of the user; feeValues is 0 at the block and the call pays the owner nothing, so the sender is a set party with no loss: no-vouch"
+  claims: "0dc0523d5f4611cf61b332726cd58e53f1e620b5b04ed4c32ce8feba8f0bbec2"
 related: []
 ---
 
 ## What happens
 
-This proxy runs a burn bridge: trigger mints or releases bridged tokens to the recipient after recovering the named user's ECDSA signature. Only the owner can call trigger, so a user whose account has real code cannot vouch and its bridged tokens stay locked. An EIP-7702 delegation still recovers.
+This proxy runs a burn bridge: trigger mints or releases bridged tokens after recovering the named user's ECDSA signature. Only the owner can call trigger, and it earns nothing (the platform fee is 0), so a user whose account has real code cannot vouch and its bridged tokens stay locked.
 
 ## Evidence
 
@@ -310,7 +324,7 @@ This proxy runs a burn bridge: trigger mints or releases bridged tokens to the r
 
 ### Mechanism
 
-The proxy 0x4fc253b3 delegates (OwnedUpgradeabilityProxy.sol 176) to implementation() 0x2d9f3e1d at the block, the verified Bridge. proxyOwner() is 0x5547801e and upgradeTo is onlyProxyOwner (line 95). Bridge.trigger (Bridge.sol 158-267) is onlyOwner (171; Ownable.sol 24): owner() is 0x99834733 at the block. trigger calls verifySignature (172-179), which hashes user, sourceChainType, currentChainType, amount and to (288), recovers the signer with UtilityHelper.recoverSigner (293; UtilityHelper.sol 22 ecrecover) and requires the recovered address to equal user (293). It then mints or transfers the bridged tokens to _to (204, 212, 220). Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so trigger reverts INVALID Signature! when the user's account has real code. The owner sends trigger, not the user; nothing in the call runs the user's account before verifySignature, so the user's code cannot vouch in that transaction (unfixed: no-vouch, lead interim 2026-12-21 #209). No ERC-1271 path exists. The proxy is in use: uniqueID 8, currentChainType 1, owner set, maintenance false.
+The proxy 0x4fc253b3 delegates (OwnedUpgradeabilityProxy.sol 176) to implementation() 0x2d9f3e1d at the block, the verified Bridge. proxyOwner() is 0x5547801e and upgradeTo is onlyProxyOwner (line 95). Bridge.trigger (Bridge.sol 158-267) is onlyOwner (171; Ownable.sol 24): owner() is 0x99834733 at the block. trigger calls verifySignature (172-179), which hashes user, sourceChainType, currentChainType, amount and to (288), recovers the signer with UtilityHelper.recoverSigner (293; UtilityHelper.sol 22 ecrecover) and requires the recovered address to equal user (293). It then mints or transfers the bridged tokens to _to (204, 212, 220). Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so trigger reverts INVALID Signature! when the user's account has real code. The owner sends trigger, not the user, and the owner is a set party that earns nothing: feeValues() is 0 at the block (check fee-zero), so trigger pays no platform fee to the receiver. The owner loses nothing if the check fails, so the user cannot count on a vouch and no-vouch stays under the owner's sender ruling. No ERC-1271 path exists. The proxy is in use: uniqueID 8, currentChainType 1, owner set, maintenance false.
 
 ### Checks
 
@@ -322,9 +336,10 @@ The proxy 0x4fc253b3 delegates (OwnedUpgradeabilityProxy.sol 176) to implementat
 - Ruled out: Unused implementation: the row's address is the proxy, in use (owner set, uniqueID 8, currentChainType 1, not in maintenance), delegating to the verified Bridge 0x2d9f3e1d.
 - Ruled out: A closed path: owner 0x99834733 has sent 3,667 transactions and is live; the proxy is not in maintenance; trigger has no pause.
 - Ruled out: A sender-gas-limit failure or replay: the dossier lists no transactions or replays of this address.
-- Ruled out: Covered by the amended text: the signer is the one who loses and the owner sends trigger, so the signer cannot vouch; unfixed no-vouch (lead interim 2026-12-21, #209).
+- Ruled out: Covered by the amended text: the signer is the one who loses and the owner sends trigger, so the signer cannot vouch; unfixed no-vouch (the owner's sender rule, 2026-12-23).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the owner sends trigger and earns nothing; stays no-vouch.

@@ -14,8 +14,7 @@ contract:
   address: '0x71c84e81a777fd6b45d090a1054015677f6b3d95'
   code: bytecode
   code_url: https://etherscan.io/address/0x71c84e81a777fd6b45d090a1054015677f6b3d95#code
-  copies: 2
-  family: 0b92be37be0b50915d86dd426341b42d
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -241,6 +240,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the 23-byte delegation, the unverified logic's ecrecover-to-ADDRESS compare and mismatch revert, the account's stored nonce 1 and zero balances hold."
   claims: "02ee462eb6c1401210f0ce2db31474ab77f9d33bf184d254746518f0eea53f17"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "38b766606b54cd42c1b56a7b41551ae875ef91c354b5ea71166910c913866d12"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "ced22303090f74cf9d8ef21a3725c9d738b01b3facfaca95825400cc59708f49"
 related: []
 ---
 
@@ -262,16 +273,16 @@ This address is an EOA (nonce 42) whose code is a 23-byte EIP-7702 delegation to
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or code-size branch: one STATICCALL to precompile 0x01 and two balanceOf calls; selector 0x1626ba7e is absent (check erc1271).
 - Ruled out: a direct path: the instruction stream has no CALLER opcode, and a call from the account's own address still reverts with 0x28b751ea(recovered, account) (check mismatch-self).
 - Ruled out: a stored key or owner: the only storage read is the nonce slot 0x60537cd6…22c, the only SSTORE increments it after the address comparison, and owner() and admin() are absent (checks owner, admin).
 - Ruled out: a break under EIP-8151 alone: the recovery forwards all remaining gas (check ecrec), and the account is an EIP-7702 delegation, which EIP-8151 still recovers (check deleg).
 - Ruled out: a missing accepting path: with this code at test address 0x7e5f4552…95bdf a call signed by that address's own key succeeds (check accepts); another signer reverts here (check mismatch).
 - Ruled out: value: the account holds 0 ether, 0 USDC and 0 USDT (checks eth, usdc, usdt); unpriced tokens and NFTs were not ruled out without logs.
-- Ruled out: other copies: this card reads this address's own state only; the header's copies count is the row data.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

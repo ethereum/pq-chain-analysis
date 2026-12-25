@@ -16,8 +16,8 @@ contract:
   name: SemiModularAccount7702
   code: verified
   code_url: https://etherscan.io/address/0x77021100bd87b7008e5e1989d0eb38555d0d0000#code
-  copies: 30422
-  family: 8554540d6b65a7c2598143cb0037076a
+  copies: 30421
+  family: '0x118eed5955df567ecb130242f2738085e769a59dfd92995c2b97d756f763f892'
 value:
   usd: 90710
   whose: users
@@ -286,6 +286,12 @@ reviews:
     carried in a bundler''s transaction): now ''has nonce 3'', in the sentence and the nonce check; resubmitted
     ACCEPTED. The pre-review card contract-0cfabe8a treats the no-signer-stored state as PQ-17; this card follows
     the PQ-20 ruling.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (30,422 to 30,421) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "eefe84658df43fcb5498f9e9fcf9d606bd493acf9fdecb9ce5c3a68186f18f6c"
 related: []
 ---
 
@@ -307,7 +313,7 @@ EOA delegated to SemiModularAccount7702 since block 25,984,982. Fallback user op
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 30,422 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 30,421 accounts delegate to this code.
 - Ruled out: erc1271: CONTRACT_OWNER is refused for the account itself (190-191); the bare branch compares with address(this) (106).
 - Ruled out: direct-path: the runtime route needs msg.sender == the account; execute from a plain address reverts.
 - Ruled out: upgrade: upgradeToAndCall reverts (52-53); re-delegating is the action.
@@ -322,3 +328,4 @@ EOA delegated to SemiModularAccount7702 since block 25,984,982. Fallback user op
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 30,422 -> 30,421, every account on the delegate at block 26,438,999 (#3670).

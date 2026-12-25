@@ -15,8 +15,8 @@ contract:
   address: '0x12bd37646d8d0096765c5d9fbe52f281e78ba560'
   code: decompiled
   code_url: code/0xd67053e6c3985094fdaf6a6d7d6a8a8a15dfbdadf909db89762b0ad7cc74756b.sol
-  copies: 5
-  family: 879574a2a749d961013549922d33563b
+  copies: 3
+  family: '0x390bac013b2793a06988847690c1fec8b885d163d9f891cf4be9fdb1c8a8a0e4'
 value:
   usd: 0
   basis: held
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: 1271 accepts only the account own key; execute only via the fixed bundler proxy (1967 slot read); the card keeps the funds-lock as an open question rather than a claim."
   claims: "57c5a94e52f98863d5aed30d99b721e00b1feca5df9c469258ccab69a1bf3f70"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "9babc2638f212109bd32683c5089635ccb6ba829241c69cf4976a449b89330a3"
 related: []
 ---
 
@@ -168,7 +174,7 @@ The account (nonce 5) holds the EIP-7702 indicator to unverified logic 0x3117bde
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: a stored or second signer: the logic has no SSTORE-backed key; the only comparison after ecrecover is with ADDRESS (bytes 0x469-0x46e).
 - Ruled out: a signed execute: execute is gated by CALLER == 0x32eb046cf0fb1a9a32978f1fb41c3ab19587f667, not by a signature; the logic has one CALL and no DELEGATECALL.
 - Ruled out: funds-locked impact: execute stays callable by 0x32eb046cf0fb1a9a32978f1fb41c3ab19587f667 (an upgradeable proxy whose implementation calls execute), so a lock for the holder is not shown; impact is set to liveness.
@@ -182,3 +188,4 @@ The account (nonce 5) holds the EIP-7702 indicator to unverified logic 0x3117bde
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; both questions settled from the card's own reads (see Checks).
+- 2026-12-24: copies 5 -> 3, every account on the delegate at block 26,438,999 (#3670).

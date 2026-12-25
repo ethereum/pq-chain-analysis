@@ -144,6 +144,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x563153823d702516f92fc24edd9358d6973f60f9'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -156,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on claimAll, the 101 stakers and 620 FGame NFTs re-run at the block; no other function returns a staked NFT."
   claims: "a4898da623d8679ef3ce9e0c66d8dbc15189402b4e3a6a665af45d0fb3b597bd"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "95a20fa8e3490afe6d3390bda5647d5fb4b28c3e72eb3f31142b9e8217bdc2d1"
 related: []
 ---
 
@@ -174,7 +187,7 @@ This pool keeps FGame NFTs that users stake and gives them back only to the stak
 
 claimAll(bool) carries noCheaters, which reads the caller's code size, and returns a token only to its recorded staker. The owner has no function that moves a staked NFT.
 
-At the block, 101 accounts have 620 FGame NFTs staked, and 12 of those accounts have code, all of it EIP-7702 delegations, with 62 NFTs. ownerOf names the pool as the owner of all 620, although the token's own balance count for the pool says 68. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 101 accounts have 620 FGame NFTs staked, and 12 of those accounts have code, all of it EIP-7702 delegations, with 62 NFTs. ownerOf names the pool as the owner of all 620, although the token's own balance count for the pool says 68. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 12 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -187,3 +200,5 @@ At the block, 101 accounts have 620 FGame NFTs staked, and 12 of those accounts 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 101 accounts; at 26,699,774, 13 have EIP-7702 delegations: 0x03d0f9aeff01352dd162f7e1c76d0efd6ff3011d, 0x1bab7425200ac67f45245435a2852c84f2aabad2, 0x1cc882f91e3456e345185bd881031d7714172c67, 0x563153823d702516f92fc24edd9358d6973f60f9, 0x7e4a82326dcb5f40851dcf67b145a3ee68fb1d19, 0x85914d049aa004d037cae65bad275ed4147f172e, 0x8c508979509d8fa3d91d3cc164045229abeba7c3, 0xbdd95abe8a7694ccd77143376b0fbea183e6a740, 0xcffedfa3fef4f820e04a52ed01990f4e6229f565, 0xdeeba212b56427ddbd2d2a1c74d49aa75cbccbbe, 0xe143b411d2b6be49478002061627af4ac3f08897, 0xe332de3c84c305698675a73f366061941c78e3b4, 0xf2a5d9c71ddc45ca98476d39f3dfc2f16dccab68.

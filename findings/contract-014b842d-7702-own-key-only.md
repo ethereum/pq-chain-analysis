@@ -14,8 +14,8 @@ contract:
   address: '0x014b842d5913497c9a7a4f6c04bfabd5334efdc6'
   code: bytecode
   code_url: https://etherscan.io/address/0x014b842d5913497c9a7a4f6c04bfabd5334efdc6#code
-  copies: 73
-  family: 4b12790327fcbad3a8802804ddccce0b
+  copies: 72
+  family: '0x8999a14029c737e684c8ce76a9e573842ad8c85b8e6dd99cfe027183b82c68fa'
 value:
   usd: 0
   whose: users
@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed: a foreign-key signed batch reverts, the unsigned batch reverts for strangers and passes for the account itself; no ERC-1271; nonce, ETH, USDT and USDC are read."
   claims: "d1fd85e8fb7f392ce0f82037d22c997242a026bf81fe804fb81e674901424744"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 72, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "8f7d510b0e21794c804a8ec9ce5f47deb73f39764894d24c9884002aa74db4bc"
 related: []
 ---
 
@@ -205,7 +211,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to unverifi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 73 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 72 accounts delegate to this code.
 - Ruled out: erc1271 or a stored key: the code has only the three selectors above, isValidSignature 0x1626ba7e is absent, and storage holds only the nonce in slot 0.
 - Ruled out: direct-path for another party: the unsigned batch reverts 'Invalid authority' for a caller other than the account; a signed batch whose signature recovers to another address reverts 'Invalid signature'.
 - Ruled out: breaks-by-itself: the recovery forwards all gas (PUSH1 0x01 GAS STATICCALL), so no fixed gas amount fails under EIP-8151; the dossier lists no replay.
@@ -216,3 +222,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 73 -> 72, every account on the delegate at block 26,438,999 (#3670).

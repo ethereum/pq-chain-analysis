@@ -19,12 +19,12 @@ contract:
   code_url: https://etherscan.io/address/0x9d9d35ffd945be6e1a75e975fd696ac4736e65c8#code
   proxy_of:
   copies: 2
-  family: '0x2886e62ee5f0737f8f8500fb8218758a8469d57bd34a546b5075025379dbd9a9'
+  family: '0x87dd3df41228e8165e1365cfc50ed52d0dc9cc39743a4051fef45a043eb7a56b'
   upgradeable: 'no'
   admin:
 value:
   usd: 685
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gate on withdraw (CompanyShare.sol 82-94), the only ETH send; four team balances read"
   claims: "2f1843fa60f128a0e490cdb0541bd359f08e33bc62f9322d37cf07f033ba8759"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: the four team accounts read again; whose users to operator, because they are the operator's own."
+  claims: "b7993396435d79ad7d89e6aad573c855821fc370d0e355ad33339d174fc25df8"
 related: []
 checks:
 - id: gate-size
@@ -256,7 +262,10 @@ isHuman reads extcodesize of the caller (CompanyShare.sol lines 12-19) and rever
 ### Checks
 
 - At block 26,663,900: team_(1) is 0x446c67dc80e44588405dbbfcfd1de5718797cde8 with 0.126209483490308214 ETH; team_(2) has 0.063104741745154104 ETH, team_(3) 0.031552370872577048 ETH and team_(4) 0.031552370872577066 ETH. withdraw called from WETH reverts with "sorry humans only"; from team member 1, which has no code, it succeeds; from team member 1 with a state override that gives the account one byte of code it reverts with "sorry humans only". All four team addresses have no code today.
+- Whose: the four accounts are the team the constructor names, and nobody else is owed anything: their 0.2524 ETH and whatever else the contract was sent as the team's share is the operator's.
 
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-23: #4849: the four team accounts read again; `whose` users to operator, because they are the operator's own.
+- 2026-12-24: copies list published (#3670).

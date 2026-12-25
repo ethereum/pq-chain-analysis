@@ -361,6 +361,30 @@ checks:
   for:
   - what
   - notes
+- id: stored-account
+  call: '0x54c532e367031f56c401c6024ac4abeff2b03534'
+  fn: earned(address)(uint256)
+  args:
+  - '0x97274c1a2ec3af8df3e7e842d49ed89a5dbb4ac0'
+  is: 11347949938345299
+  says: 0x97274c1a, which never sent the pool a transaction, has 0.0113479 onETH of rewards
+  for:
+  - notes
+- id: stored-claims
+  call: '0x54c532e367031f56c401c6024ac4abeff2b03534'
+  data: '0x3d18b912'
+  from: '0x97274c1a2ec3af8df3e7e842d49ed89a5dbb4ac0'
+  is: 0x
+  says: its claim goes through, as it has no code
+  for:
+  - notes
+- id: head-code
+  code: '0x0bbdd27e2da45d2cf8bcbb43487a19ad08b393c1'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -373,6 +397,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on getReward, the coded refusal, the 27 holders with 1.07559 onETH, every guard and the stake exit re-run at the block; no other function pays the rewards."
   claims: "54fba2283e4e0ec4f152cb199f76ad932f4b60232d9e7a27d64293e03b88fd0c"
+- who: "skylenet:T-01a2a10b-8d43-760d-810c-bfceb75812c9, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gate refuses a coded caller unless the governor allows it; their-code and refused show a delegated staker refused today; stored-account backs the recounted 28 accounts"
+  claims: "bef3565db329d01266157dae36be9ad354dc8c91dfeac4d75d7aeec095393eb3"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "1ea87f402b04764f8a7d8215863d7142d23995276ce4ddf78ff1ea6f11f1dad8"
 related: []
 ---
 
@@ -391,7 +427,7 @@ This staking pool pays each staker's onETH rewards only when the staker's accoun
 
 This is a proxy; it runs the code at 0x569c1e3e. getReward() and getReward(address), which a third party can call for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is allowlisted; rewards2Token is not set, and the rewardsDistribution contract has approved the pool for the rewardsToken. withdraw returns the stake and has no such check; exit pays rewards only through getReward(), and no other function transfers the rewardsToken to a staker. Unclaimed rewards stay recorded per account. The governor can allow every account with code (allowContract) or a single one (allowlist) with setConfig, and can change the rewards allowance on the rewardsDistribution contract with approvePool; the proxy's admin (a ProxyAdmin owned by the governor) can replace the code; nothing obliges any of them to.
 
-At the block, 27 accounts have 1.07559 onETH of rewards that a claim would pay now; 1 of them has code, an EIP-7702 delegation, with 0.104904 onETH. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay.
+At the block, 28 accounts have 1.08694 onETH of rewards that a claim would pay now; 1 of them has code, an EIP-7702 delegation, with 0.104904 onETH. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -401,10 +437,7 @@ At the block, 27 accounts have 1.07559 onETH of rewards that a claim would pay n
 - A claim call from each account with rewards was run at the block: it succeeded for every account without code and reverted with No allowContract for the one with code.
 - The guards were read at the block: allowContract is 0, no holder is blocklisted or allowlisted, rewards2Token is 0, and the rewardsDistribution contract has approved the pool for at least the total owed.
 - A withdraw call from an account with code succeeded.
-- Every account that ever staked, withdrew or was paid a reward here was listed, and the unclaimed rewards, code, blocklist and allowlist of those with rewards read at the block.
+- Every account that ever sent the pool a transaction, appears in its events or calls, or is stored in its state was listed, and the unclaimed rewards, code, blocklist and allowlist of those with rewards read at the block.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
-- 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
+- 2026-12-24: #5097: at 26,690,000, 28 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x0bbdd27e2da45d2cf8bcbb43487a19ad08b393c1.

@@ -4,8 +4,7 @@ format: 2
 title: LIME bridge users must bridge in before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: A user with real code cannot bridge in; only the owner sends collect, so the user's code cannot vouch
-  first.
+justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -144,6 +143,15 @@ checks:
   says: the owner sends tokens out with dispense, without a signature
   for:
   - notes
+- id: collect-line
+  source: '0xecab05bb8215023796bda1a33514c44a6b80777d'
+  file: BridgeAssistE.sol
+  line: 77
+  has: require(TKN.transferFrom(_sender, address(this), _amount)
+  says: collect moves the user's tokens into the bridge and pays the owner nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -173,12 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner-only collect needs the user's EIP-712 signature (chain id, nonce); no 1271, no upgrade; owner idle; checks ok: PQ-21 no-vouch per interim"
   claims: "3f77e0367c304771737d61f27773c1a992b514315c13e66302d0829aba384738"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "5cfb049493982a5609f060a4ed3e52a8b3f9d56d00fdd1f5ebf55d94d5359e42"
 related: []
 ---
 
 ## What happens
 
-This LIME bridge takes a user's tokens only when its owner submits that user's ECDSA signature. A user whose account takes real code can no longer bridge in; a 7702 delegation still works. Only the owner sends collect, so the user's code cannot vouch first; the owner is idle since block 25,000,000.
+This LIME bridge takes a user's tokens only when its owner submits that user's ECDSA signature. The owner sends collect and earns nothing, so a user whose account takes real code cannot vouch. The owner is idle since block 25,000,000.
 
 ## Evidence
 
@@ -189,7 +203,7 @@ This LIME bridge takes a user's tokens only when its owner submits that user's E
 
 ### Mechanism
 
-collect (lines 75-81) is restricted to the stored owner (lines 54-57). It calls verify (lines 100-103), which requires the nonce stored for _sender and compares _sender with ecrecover of the EIP-712 hash of (amount, nonce); only on a match does it transferFrom _sender into the bridge, bump the nonce and emit Collect. No other function takes tokens in: dispense (lines 83-87) only sends tokens out on the owner's call, transferOwnership changes the owner, the rest are views. Under EIP-8151 a user whose account has real code recovers nothing, so collect reverts and that user cannot bridge in; its tokens stay in its own wallet. Under the amended text the user's wallet could vouch only if its code ran earlier in the owner's transaction; the owner is an account without code that calls collect directly. The bridged token is LIME (0x9d0b65a7). At the block the contract holds 731537720116206743 base units of LIME (unpriced) and no ETH; the owner can send them out with dispense. The owner's nonce is 222 at block 25,000,000 and at the block, so the bridge has had no collect or dispense since block 25,000,000; a live owner key could resume it.
+collect (lines 75-81) is restricted to the stored owner (lines 54-57). It calls verify (lines 100-103), which requires the nonce stored for _sender and compares _sender with ecrecover of the EIP-712 hash of (amount, nonce); only on a match does it transferFrom _sender into the bridge, bump the nonce and emit Collect. No other function takes tokens in: dispense (lines 83-87) only sends tokens out on the owner's call, transferOwnership changes the owner, the rest are views. Under EIP-8151 a user whose account has real code recovers nothing, so collect reverts and that user cannot bridge in; its tokens stay in its own wallet. The owner sends the call and earns nothing (collect moves the user's tokens into the bridge and pays the owner nothing (checks restricted, collect-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. The bridged token is LIME (0x9d0b65a7). At the block the contract holds 731537720116206743 base units of LIME (unpriced) and no ETH; the owner can send them out with dispense. The owner's nonce is 222 at block 25,000,000 and at the block, so the bridge has had no collect or dispense since block 25,000,000; a live owner key could resume it.
 
 ### Checks
 
@@ -199,10 +213,11 @@ collect (lines 75-81) is restricted to the stored owner (lines 54-57). It calls 
 - Ruled out: funds locked by migration: the user's tokens stay in its own wallet until collect succeeds, and the owner moves what the bridge holds with dispense, which takes no signature (lines 83-87).
 - Ruled out: a signature relied on before it is checked: on this chain it is checked only in collect, in the same call that pulls the tokens.
 - Ruled out: a fixed gas amount: ecrecover is called through Solidity with all remaining gas.
-- Ruled out: an upgrade that could add a vouch-aware or ERC-1271 check: the code has no upgrade function and is not a proxy.
-- Ruled out: the owner's transaction calling the user's wallet first (a batch) so that it vouches: kept as no-vouch under the lead's interim rule for owner-sent checks, as on the other BridgeAssistE card (0x1cfe58f9, a separate deployment with another owner and token).
+- Stays no-vouch: the sender is a set party that earns nothing.
+
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -364,6 +364,13 @@ checks:
   for:
   - what
   - notes
+- id: head-code
+  code: '0x6fba054e916d8dd1c1599832678abed2da708eab'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -376,6 +383,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on getReward, the coded refusal, the 12 holders with 759.573 ONS, every guard and the stake exit re-run at the block; no other function pays the rewards."
   claims: "19ad1115782e00f5c0c934d72f25f24de5e6171aa3f0030d532f4c288ad50ab3"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "693ca09d0aa305d56edca638c8cfcdaaaba83fdb8e06399ad1441928be03827c"
 related: []
 ---
 
@@ -394,7 +407,7 @@ This staking pool pays each staker's ONS rewards only when the staker's account 
 
 This is a proxy; it runs the code at 0x569c1e3e. getReward() and getReward(address), which a third party can call for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is allowlisted; rewards2Token is not set, and the rewardsDistribution contract has approved the pool for the rewardsToken. withdraw returns the stake and has no such check; exit pays rewards only through getReward(), and no other function transfers the rewardsToken to a staker. Unclaimed rewards stay recorded per account. The governor can allow every account with code (allowContract) or a single one (allowlist) with setConfig, and can change the rewards allowance on the rewardsDistribution contract with approvePool; the proxy's admin (a ProxyAdmin owned by the governor) can replace the code; nothing obliges any of them to.
 
-At the block, 12 accounts have 759.573 ONS of rewards that a claim would pay now; 1 of them has code, an EIP-7702 delegation, with 0.613908 ONS. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay.
+At the block, 12 accounts have 759.573 ONS of rewards that a claim would pay now; 1 of them has code, an EIP-7702 delegation, with 0.613908 ONS. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -411,3 +424,5 @@ At the block, 12 accounts have 759.573 ONS of rewards that a claim would pay now
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 12 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x6fba054e916d8dd1c1599832678abed2da708eab.

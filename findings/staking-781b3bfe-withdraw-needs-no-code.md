@@ -206,6 +206,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0x3be2a0727eb9dc377b62e5853f60d952667a1fea'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -218,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 2.1 trillion SHIBA and records 1.402 trillion staked; 3 stakers have EIP-7702 delegations holding 1 SHIBA each (0x3be2a072, 0x515f7f17, 0x7f8aebab), their withdrawal is refused today and passes once the delegation is cleared; the owner's removeTokens is locked until two hours after the reward period. No other card covers this address."
   claims: "83efffd94f1110ecd3a41be1a574b7719a6f507e99fecbdd42b9327a936fb0a5"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "04e594b4aa2a33c5bab56c6c6dee37d95ed437eb2a96e1a6b13ec73af28c29ed"
 related: []
 ---
 
@@ -236,7 +249,7 @@ This SHIBA staking pool keeps the SHIBA that users put in and gives it back only
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with removeTokens two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 61 accounts have a stake, 1.402 trillion SHIBA in all; 3 of them have code, all of it EIP-7702 delegations, with 3 SHIBA. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 61 accounts have a stake, 1.402 trillion SHIBA in all; 3 of them have code, all of it EIP-7702 delegations, with 3 SHIBA. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 3 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -249,3 +262,5 @@ At the block, 61 accounts have a stake, 1.402 trillion SHIBA in all; 3 of them h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 61 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0x3be2a0727eb9dc377b62e5853f60d952667a1fea, 0x515f7f172287452141614616cf6d31147508ebfa, 0x7f8aebab87a784b51421dba5f6d6826690bd3c1f.

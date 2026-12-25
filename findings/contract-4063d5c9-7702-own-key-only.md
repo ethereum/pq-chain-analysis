@@ -14,8 +14,7 @@ contract:
   address: '0x4063d5c96f0bfd70a7cd54edc5af8d0fa9aeb822'
   code: decompiled
   code_url: code/0x1e9facf34cf4714fddf51f7954e48d5f9aa3243d530d5585ddaab30c6dc736ee.sol
-  copies: 1177
-  family: de0aef2bae00effda2c9c60643385c51
+  copies: 1
 value:
   usd: 0
   whose: users
@@ -125,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "1491cfd9a764a1721ffafedc65765815fe6c27fe35a2318fa7dffecfa0fdfdda"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "d54d23ce5c3befbcb1cbe178e5edb63561eae22962cb35d7b83ea5214238347f"
 related: []
 ---
 
@@ -145,7 +150,7 @@ The address holds an EIP-7702 delegation to 0xa25230ed…a127 (unverified, 12,85
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,177 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: this code is itself the ERC-1271 answer; it asks no other signer and holds no second key (the path reads no storage).
 - Ruled out: unused-implementation: the row is the account, not the implementation; it set the delegation itself and has nonce 4 at the block.
 - Ruled out: breaks-by-itself: the recovery forwards all remaining gas (GAS before STATICCALL), so the higher price does not break it; the dossier lists no replays and no recoveries in the trace window.
@@ -158,3 +163,4 @@ The address holds an EIP-7702 delegation to 0xa25230ed…a127 (unverified, 12,85
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 1,177 -> 1, every account on the delegate at block 26,438,999 (#3670).

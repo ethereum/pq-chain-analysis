@@ -15,8 +15,8 @@ contract:
   address: '0x94182a281bab6f36077c77a9fd8f6fc63bfa0492'
   code: bytecode
   code_url: https://etherscan.io/address/0x94182a281bab6f36077c77a9fd8f6fc63bfa0492#code
-  copies: 27
-  family: 188f6ffa89f7ba2b53f917c393294959
+  copies: 22
+  family: '0x8810d4261d66978ae3df873ec259489dec1eef464b84ecd28ff79bee5ef6373c'
   admin: '0x94182a281bab6f36077c77a9fd8f6fc63bfa0492'
 value:
   usd: 0
@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (15 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "d48d43cd2d43c89d7e3f907e9b76e8115a93d9c613a1ba10bd7c623e2749a5c9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 22, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "fd0be4a88ac340adb759d00bdf8fec21accbe6d59af040224bc9adec9eb314ee"
 related: []
 ---
 
@@ -229,7 +235,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x78608e7a956fe1ca
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 27 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 22 accounts delegate to this code.
 - Ruled out: Not a fixed gas amount: the recovery is a staticcall to 0x01 with all remaining gas, not a constant.
 - Ruled out: Not a sender gas limit here: the family's only replay (0x55389b6e) belongs to another account, 0x75e732608bc17b23d01f01728562ee844196dcc3, and this address has no replay in the dossier, so none is cited.
 - Ruled out: The stored-owner path is dormant, not closed: the owner slot is zero and transferOwnership, which writes it, answers only the current owner (the account itself) at the block.
@@ -242,3 +248,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x78608e7a956fe1ca
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 27 -> 22, every account on the delegate at block 26,438,999 (#3670), and one card's account that joined later.

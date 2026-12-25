@@ -232,6 +232,13 @@ checks:
   says: withdraw waits 7,776,000 seconds after the last deposit
   for:
   - notes
+- id: head-code
+  code: '0x1b50afed405c9930eae5fb3803418b03f9615b1c'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -250,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner, the owner's rescue and the coded staker re-run at the block; no other function pays the stake."
   claims: "773f6ea0bda172ca63930d4ab5b1e6bbb975eedb4ec591a0321ff0d1ed8f1962"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "325af0e2e57aa3752c001fd9398dfd9134ace34a7bdb895a494d68a329d7fd6b"
 related: []
 ---
 
@@ -268,7 +281,7 @@ This DYP farm keeps the DYP/USDT LP tokens that users put in and gives them back
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. Both wait out a cliff after the last deposit, and the cliff has passed for every staker at the block. The owner can't move the deposited tokens out: transferAnyERC20Token and transferAnyOldERC20Token refuse them.
 
-At the block, 12 accounts have a stake, 0.000121426 DYP/USDT LP tokens in all; 1 of them has code, an EIP-7702 delegation, with 1.45163e-08 DYP/USDT LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 12 accounts have a stake, 0.000121426 DYP/USDT LP tokens in all; 1 of them has code, an EIP-7702 delegation, with 1.45163e-08 DYP/USDT LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -282,3 +295,4 @@ At the block, 12 accounts have a stake, 0.000121426 DYP/USDT LP tokens in all; 1
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; holder count, staked total, cliff, owner and owner rescue added.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

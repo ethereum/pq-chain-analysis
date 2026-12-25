@@ -485,6 +485,13 @@ checks:
   says: 'that staker has GEM NFT 54 staked'
   for:
   - notes
+- id: head-code
+  code: '0x19d69924b545feb6b50096addf540c5618663291'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -497,6 +504,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: addressVerify (2882) gates unstakeBatch; a staker with code is refused, one without passes; pool holds 1,128 GEM NFTs; 20 coded stakers each read; UUPS upgrade is the owner's alone (3347)"
   claims: "07cb8c23a828cea6ffac47466c6f99733dfe872cd09b6e29a1242c73021db374"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "b5debabf8f0a95b899949d790e5c758e139711e23850c6953717eb04d8c11389"
 related: []
 ---
 
@@ -515,7 +528,7 @@ This pool holds the GEM NFTs that users stake and releases them only when the st
 
 This is a proxy; it runs the code at 0x97a268d4. unstakeBatch and claimRewards carry addressVerify, which reads the caller's code size; unstakeBatch returns a token only to its recorded staker. The owner, 0xf9d38742 (no code, has sent transactions), can replace the code: the proxy upgrades itself, and only its owner may. Only that would let an account with code out in place; nothing obliges it to. The owner's sendAvailableRewards moves tokens by an ERC-20 transfer, which the GEM collection, a proxy running 0x8c3693a4, does not have.
 
-At the block, 116 accounts have 1,128 GEM NFTs staked; 20 of them have code, all of it EIP-7702 delegations, with 280 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 116 accounts have 1,128 GEM NFTs staked; 20 of them have code, all of it EIP-7702 delegations, with 280 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 20 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -529,3 +542,4 @@ At the block, 116 accounts have 1,128 GEM NFTs staked; 20 of them have code, all
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: checked; every token read again (1,128 staked by 116 accounts, 20 with code), and the owner that can upgrade read at the block.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -15,7 +15,8 @@ contract:
   address: '0x2ff064d951996c9fe70d6ba22d8684f37b2e24ec'
   code: bytecode
   code_url: https://etherscan.io/address/0x2ff064d951996c9fe70d6ba22d8684f37b2e24ec#code
-  copies: 1
+  copies: 2
+  family: '0x780d99c575b9661c524b7e31ea99c69ed05e087b8cb29a67098a72e5d92dadda'
 value:
   usd: 507
   whose: users
@@ -166,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code answers a signature as valid only when it recovers the account's own address. All 13 checks re-ran ok on the node at block 26,438,999."
   claims: "adcd80bc513569d297dffd61879bcad76ad271e88cc4ca3f3c21fcd2d0de99a8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 2) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "e8f4151d0888be5c096f234467addd56e4ccd6fdf69890bf06731308c6451839"
 related: []
 ---
 
@@ -192,10 +199,11 @@ The account is an EOA (nonce 378) whose code is the EIP-7702 indicator to 0x2a0f
 - Ruled out: breaks-by-itself: the recovery's STATICCALL forwards GAS, no constant; the row has no replays.
 - Ruled out: unused: the account's key has sent 378 transactions and it holds about 0.275 ETH and 27,000 PNK at the block.
 - Ruled out: liveness only: the operator can move PNK only to the same address on another chain, and no function moves the account's ETH, so funds-locked fits.
-- Ruled out: the delegate address 0x2a0fbbc7 itself was removed in review as not used on its own; the dossier lists no other account delegating to this code.
+- Ruled out: the delegate address 0x2a0fbbc7 itself was removed in review as not used on its own; the dossier listed no other account delegating to this code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,438,999 (#3670).

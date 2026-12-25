@@ -15,8 +15,8 @@ contract:
   address: '0x54d5a9dfddf49971c8a1b5d2fbecb4e019c6278a'
   code: decompiled
   code_url: code/0x31d681a4c20d9268a48bd6d93a5a8e7071e7adf4917a35b66716caf75e0bf74a.sol
-  copies: 324
-  family: a2995169a9f477f194f0fa21eff458ff
+  copies: 11
+  family: '0x88b01f8bd8fb90301eb15681b9a2a4c25f760d41320cb4e13545b0aaf18025c0'
 value:
   usd: 0
   basis: held
@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "324767f2fd0e39da62e7fbe72b7c21e14c0341fada55e8b7c4c48f2b548d72cf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: family is the hash of the account's delegation code (to 0xecefcc07); 11 accounts hold that code there, all read on the node and in the list. Judgment unchanged."
+  claims: "56543fed7a878722616449c7d3d8ce21e96d2b5abe55baaca78d4a8800534304"
 related: []
 ---
 
@@ -161,11 +167,11 @@ The account's code is an EIP-7702 delegation to 0xecefcc07 (unverified, 2,179 by
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 324 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 11 accounts delegate to its logic, 0xecefcc07.
 - Ruled out: an ERC-1271, owner or unsigned path: the dispatcher has only the signed batch and two views; other calldata reverts (bytecode 0x00-0x36).
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to precompile 1 is given GAS (all remaining gas).
 - Ruled out: breaking by itself: the family's replayed batch transaction 0x9bac9dbe (another account delegated to the same logic) succeeds under EIP-8151.
-- Ruled out: copies: 323 other addresses run the same logic; this card is this account's own.
+- Ruled out: copies: 10 other accounts delegate to the same logic; this card is this account's own.
 
 - Settled: the key holder and the owner of the funds are named neither by the code nor on chain: the one batch sent USDC to 0xc1039cc8..., the address the logic returns from selector 0x29113bc8, as the card says. The header's value.usd is 0, so value.whose stays empty, and the card claims no owner.
 
@@ -175,3 +181,4 @@ The account's code is an EIP-7702 delegation to 0xecefcc07 (unverified, 2,179 by
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; the key-holder question settled as a scope note (see Checks).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: keyed by the delegate, and `copies` 324 -> 11, the accounts on it at the block (#4933, #4188).

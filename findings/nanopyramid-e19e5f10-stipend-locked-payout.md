@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe19e5f100d6a31169b5dca265c9285059c41d4f6#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x5d690b11cdf08b82fd88e790a76b159c6f5fed068a173e5905232e6e56023312'
   upgradeable: "no"
   admin:
 value:
@@ -91,6 +91,15 @@ checks:
   is: '0x000000000000000000000000000000000000000000000000000000000000008c'
   says: '140 entries have been made'
   for: [evidence-2, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73e19e5f100d6a31169b5dca265c9285059c41d4f63f739f1d916a456b96146e9f0dbbd0e107a1f389a0613f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -103,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send and advances either way; checks pass at block 26,660,000."
   claims: "5af01e6833372219498122c66d429020da46c361e381462ee6a521389ca06c93"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x9f1d916a have the parent's code hash at block 26,660,000 (other-copies); enter's send and queue still pass."
+  claims: "b9d096d39192da99bde2207f008a5eed53214d2b0cff15312f712e84c45a7ab3"
 related: []
 ---
 
@@ -125,7 +140,7 @@ At the block: 140 entries, 43 of them passed or paid; the next is 0xad1ed098 (no
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: the participant's own path: there is no withdraw or refund; it can only enter again with new money.
@@ -135,3 +150,5 @@ At the block: 140 entries, 43 of them passed or paid; the next is 0xad1ed098 (no
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-23: #4478: `copies` is 2: 0x9f1d916a runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 13 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0xb7cea56bfc73e658ac2f298d5976efc956ad738c (contract).

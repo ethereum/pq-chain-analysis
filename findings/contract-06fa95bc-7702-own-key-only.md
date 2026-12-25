@@ -14,8 +14,7 @@ contract:
   address: '0x06fa95bc11fd6d98e7b30be156a65c09a8ea6f7c'
   code: verified
   code_url: https://etherscan.io/address/0xa276f84dfc9c54481e41fe54cbf4d6b160b6589a#code
-  copies: 3
-  family: 2f011a1e234fcb69586af3c71d9827c1
+  copies: 1
 value:
   usd: 2
   whose: users
@@ -163,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute (FrxAccount.sol:176-184) and isValidSignature (:159) accept only a signature recovering address(this) (SignerEIP7702:22-23); node shows the 7702 delegation, nonce 2, recovery hash set"
   claims: "6e9fa35e18e9f1c536ed4ca5c82307ce11ef5ad1d2dc0b66174caa26a064939a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "372efa014f1df135aa54f27fb1a882b36fafcf264f67d64cccdfa1beb455598f"
 related: []
 ---
 
@@ -184,7 +189,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to FrxSocia
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: funds-locked: rescue (lines 212-217) moves funds without a signature when the guardian presents the recovery secret, and the account's recovery hash is set; impact is liveness of the holder's own path, not a lock.
 - Ruled out: erc1271: no path asks a signer with code; isValidSignature itself recovers only the account's own key (line 159, SignerEIP7702 line 23).
 - Ruled out: breaks-by-itself: ECDSA.tryRecover calls the ecrecover builtin with all gas (ECDSA.sol line 190); no fixed gas amount. No replays listed.
@@ -195,3 +200,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to FrxSocia
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 1, every account on the delegate at block 26,438,999 (#3670).

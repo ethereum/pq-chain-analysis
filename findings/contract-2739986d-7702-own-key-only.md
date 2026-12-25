@@ -14,8 +14,8 @@ contract:
   address: '0x2739986db387fd2d1f4651dbd74d4b5e73ebb435'
   code: bytecode
   code_url: https://etherscan.io/address/0x2739986db387fd2d1f4651dbd74d4b5e73ebb435#code
-  copies: 6
-  family: 695eb6975c9a159510ba879e17226e71
+  copies: 5
+  family: '0x03d81cf56a363984142badea6ce41a61512ca29d73585aa1a960f6b0f10a4ea9'
 value:
   usd: 0
   basis: held
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (15 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "ff21d20c8b1b5b758045b9f271df2d38944f0a9408d5f05012fd43eb6e204354"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "4aeb2934e5e78249446dc1cd1c91570a431d9520c74abe6e16cd862dab0e83d6"
 related: []
 ---
 
@@ -199,7 +205,7 @@ The account 0x2739986db387fd2d1f4651dbd74d4b5e73ebb435 holds an EIP-7702 delegat
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: neither 0x1626ba7e nor the legacy 0x20c13b0b appears in the logic's code.
 - Ruled out: a fixed gas amount for the recovery: the precompile call forwards all gas (GAS STATICCALL), so nothing breaks with nobody migrating.
 - Ruled out: another way out through the logic: no selector besides the two signed functions moves anything; unknown calls and empty calls stop.
@@ -211,3 +217,4 @@ The account 0x2739986db387fd2d1f4651dbd74d4b5e73ebb435 holds an EIP-7702 delegat
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 6 -> 5, every account on the delegate at block 26,438,999 (#3670).

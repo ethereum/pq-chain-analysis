@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x26a868a88a558b0cdf7094cd9b84b03ad551a7d4#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 15
+  family: "0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af"
   upgradeable: "no"
   admin:
 value:
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: party payouts are transfers (Escrow.sol 105); a zero share is skipped (104), so the other party can be paid alone; a coded party's own share can't leave"
   claims: "971ad28ab8512977a3010b3780132c6a50ea39961a4655d4b536d630a5b3439b"
+- who: "skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: the verified Escrow source pays party_a by transfer (lines 53, 104, 105); with a request in storage the operator's approval pays party A 0.5 ETH, and with code that needs more than 2,300 gas the call fails and nothing reaches it; party_a is 0x865808bb with no code; the contract holds 1.2321 ETH. The only change is the header copies 1 -> 7 with family 0x13fed491 and the matching Reviewer-notes line and History entry."
+  claims: "319bfe7e100ba040e232ff33a40158ae3f26d8ab71290221dd86048905e1b754"
 related: []
 ---
 
@@ -153,10 +159,12 @@ At the block: balance 1.2321 ETH, no request stored. party_a 0x865808bb: no code
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 7 addresses run this code.
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: an owner rescue: the operator's wallet has one vote and no withdrawal of its own.
+
+- Copies (#4478): 7 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
@@ -164,3 +172,4 @@ At the block: balance 1.2321 ETH, no request stored. party_a 0x865808bb: no code
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-22: #4460: reworded: a split that gives the coded party nothing still pays the other one (line 104); what locks is the coded party's own share.
+- 2026-12-22: copies 1 -> 7, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).

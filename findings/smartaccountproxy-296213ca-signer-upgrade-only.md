@@ -4,8 +4,8 @@ format: 2
 title: Smart account locks if its owner's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Only a listed bundler sends its operations, so the owner's code cannot vouch; only an upgrade replaces
-  the key.
+justification: Only a listed bundler sends its operations, so the owner cannot self-bundle to vouch; only an
+  upgrade replaces the key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -147,6 +147,44 @@ checks:
   says: execution is open only to the EntryPoint
   for:
   - what
+- id: entrypoint
+  call: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
+  fn: entryPoint()(address)
+  is: '0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789'
+  says: the implementation trusts EntryPoint v0.6
+  for:
+  - what
+  - justification
+- id: validationsowner
+  call: '0x228e505d1f21948968fb52794ea823f65053a294'
+  fn: owner()(address)
+  is: '0xa07ae4bdfa7ba8bc0e8a8525bcc768300a8970bb'
+  says: the allow-list is controlled by another account, so the owner cannot add itself
+  for:
+  - justification
+  - what
+- id: ownercannotwhitelist
+  call: '0x228e505d1f21948968fb52794ea823f65053a294'
+  fn: setBundlerOfficialWhitelist(address,bool)
+  args:
+  - '0xd928ace81df2f0646666791bba50a24f43524bee'
+  - true
+  from: '0xd928ace81df2f0646666791bba50a24f43524bee'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: the owner cannot add itself to the allow-list
+  for:
+  - justification
+  - what
+- id: handleops-open
+  call: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
+  data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  is: 0x
+  says: EntryPoint v0.6 handleOps accepts a coded caller (Multicall3), so the account's allow-list is what blocks
+    the owner
+  for:
+  - what
+  - justification
 - id: validations
   call: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
   fn: VALIDATIONS()(address)
@@ -205,12 +243,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp needs a listed bundler as tx.origin (lines 45-48, 78), which refuses owner 0xd928ace8, and no setter replaces the owner: the no-vouch case of a bundler validating a non-sender"
   claims: "3babd365e2ff43d213dfb7a63ab2519d64fba2eacdf6ddd7dfd9e682dcc78fd3"
+- who: "skylenet:T-01a2a614-9138-706b-bc33-542e840db780, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp requires an allow-listed tx.origin (bundlergate, validateop); the owner is refused (ownernotbundler) and cannot whitelist itself (ownercannotwhitelist), so no-vouch holds."
+  claims: "ac1f62857d622c81405a22e5649f95074ba747b1cd46284ef220b20c3f0fff7f"
 related: []
 ---
 
 ## What happens
 
-This smart account runs an operation only when ECDSA recovers its stored owner, and only in a transaction sent by a bundler its allow-list names; the owner is not one. No function replaces the owner. If its account takes real code, its code cannot run first to vouch, and the ETH stays.
+This smart account runs an operation only when ECDSA recovers its stored owner, and only in a transaction sent by a bundler its allow-list names. The owner is not listed and cannot add itself, so it cannot bundle its own operation to vouch. If its account takes real code, the ETH stays.
 
 ## Evidence
 
@@ -222,7 +266,7 @@ This smart account runs an operation only when ECDSA recovers its stored owner, 
 
 ### Mechanism
 
-The proxy's fallback delegatecalls the implementation named in slot 0. Its initialize(address,bytes) reverts once slot 0 is set. The implementation stores the owner at slot 2 during that setup and recovers the signature with ecrecover against it; it dispatches no transferOwnership, setOwner or changeOwner. Same implementation as the parent card's account, but this account has its own owner and balance. validateUserOp (SmartAccountV2.sol 70-79) also requires tx.origin to pass validateBundlerWhiteList of the fixed Validations contract 0x228e505d (unverified); unrestrictedBundler is false and the owner is refused, and no module is enabled; execution is EntryPoint-only. Under the amended EIP-8151 an owner with real code would have to vouch from its own code before validation, in a transaction only an allow-listed bundler sends; warming the owner costs 3,000 gas instead of 5,900 but does not make the recovery pass.
+The proxy's fallback delegatecalls the implementation named in slot 0. Its initialize(address,bytes) reverts once slot 0 is set. The implementation stores the owner at slot 2 during that setup and recovers the signature with ecrecover against it; it dispatches no transferOwnership, setOwner or changeOwner. Same implementation as the parent card's account, but this account has its own owner and balance. validateUserOp (SmartAccountV2.sol 70-79) also requires tx.origin to pass validateBundlerWhiteList of the fixed Validations contract 0x228e505d (unverified); unrestrictedBundler is false and the owner is refused, and no module is enabled; execution is EntryPoint-only. Under the amended EIP-8151 an owner with real code would have to vouch from its own code before validation, in a transaction only an allow-listed bundler sends; warming the owner costs 3,000 gas instead of 5,900 but does not make the recovery pass. The implementation trusts EntryPoint v0.6 (check entrypoint), whose handleOps takes a caller with code (check handleops-open), so the EntryPoint does not block self-bundling. The account's own allow-list does: the owner is refused (check ownernotbundler), cannot add itself (check ownercannotwhitelist) and another account owns the list (check validationsowner), so the owner cannot send its own operation and its code never runs first; the self-bundling ruling does not cover it.
 
 ### Checks
 
@@ -231,10 +275,16 @@ The proxy's fallback delegatecalls the implementation named in slot 0. Its initi
 - Ruled out: the owner already has real code: its code is empty at the block.
 - Ruled out: breaks by itself: the recovery forwards the remaining gas, not a fixed amount (as the parent card's bytecode reading shows).
 - Ruled out: calls in the 90 days before the block: not read; the card does not say the account is in use.
-- Ruled out: the owner bundling its own operation: validateBundlerWhiteList reverts for it at the block, and unrestrictedBundler is false.
+- Ruled out: self-bundling on EntryPoint v0.6: handleOps takes a caller with code (check handleops-open), but
+  validateUserOp requires tx.origin on the allow-list (checks bundlergate, validateop); the owner is refused (check
+  ownernotbundler), cannot add itself (check ownercannotwhitelist), unrestrictedBundler is false (check
+  unrestricted), and another account owns the list (check validationsowner).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed no-vouch.
+- 2026-12-24: #5002: re-judged under the owner's self-bundling ruling: EntryPoint v0.6 takes a coded caller, but the
+  account's allow-list refuses the owner and another account owns it, so the owner cannot bundle its own operation;
+  stays no-vouch.

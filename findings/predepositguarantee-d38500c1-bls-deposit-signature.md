@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd38500c184a15fef3c82a321587cf0051e243999#code
   proxy_of: "0xda24b1fa8a453f5b720c15891dbfbd3b1402592c"
-  copies: 1
-  family:
+  copies: 2
+  family: '0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8'
   upgradeable: "yes"
   admin: "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
 value:
@@ -101,6 +101,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: predeposit checks the BLS12-381 deposit signature via EIP-2537 (lines 274, 437) before the vault's 1-ETH deposit; the proxy's admin 0x3e40d73e is Lido's upgradeable app proxy, so an upgrade can replace the check."
   claims: "2986037299bc869f2e32529d34bc035a1bea0abbd7cec36141a9d4ae5c67e6e1"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deposit-signature path claims hold at the block (source, domain and pairing checks re-read); the proxy admin re-read unchanged."
+  claims: "872fb651f857d2417689ff7d2ea53170137aa9094593e367d1444d4c358322d2"
+- who: "skylenet:T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deposit-signature path claims hold at the block (source, domain and pairing checks re-read); the proxy admin re-read unchanged."
+  claims: "6d9f7bacb377c7f997fb5ceec6e3d3ab12eaccd8df98b7d121c4f21c4fa330d7"
 related:
 - predepositguarantee-7b49b203-eip2537-preconf
 - predepositguarantee-f4bf42c6-bls-validator-format

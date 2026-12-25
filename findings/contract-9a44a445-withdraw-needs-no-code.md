@@ -130,6 +130,13 @@ checks:
   for:
   - upgradeable
   - notes
+- id: head-code
+  code: '0x45e030331bb83b92c067374b4df5e10503b86cf9'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -142,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw refuses a coded caller; 1 player with code is refused and a delegation can clear; no other payout reaches the balance."
   claims: "670c025baf378bc2e5e9390d04c5969af1f082c5bfde5af3705cf1c92a2eaf72"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "09c9db2a1625b0c2c71c1771b5ef1bd451f8c0c662ff48a0d5585c5dd5dac5ce"
 related: []
 ---
 
@@ -160,7 +173,7 @@ This FoMo3D-style game keeps what players have won or earned and pays it only in
 
 withdraw reads the caller's code size and pays the player id of the caller. By their public signatures, where one is known, the code's other functions buy keys, spend a player's vaults on keys, register names, run the game or read it.
 
-At the block, 8 players are owed 0.0198926 ETH in all; 1 of them has code, an EIP-7702 delegation. The contract holds 0.020662 ETH; the rest is the pot and the operator's share. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay.
+At the block, 8 players are owed 0.0198926 ETH in all; 1 of them has code, an EIP-7702 delegation. The contract holds 0.020662 ETH; the rest is the pot and the operator's share. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -173,3 +186,4 @@ At the block, 8 players are owed 0.0198926 ETH in all; 1 of them has code, an EI
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

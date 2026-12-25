@@ -210,6 +210,13 @@ checks:
   says: a new round replaces the investor store
   for:
   - notes
+- id: head-code
+  code: '0x16535dae342c3cc2daa881f220d580ba8e7aa459'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -222,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on getMyDividends and doInvest, the five coded accounts' zero dividends and the balance re-run at the block."
   claims: "927538cd079bdfa2f6f1579e448c82f745491d596b51630a95674b942d9a5bcb"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "796994b14c76f7c39c7e367021dd1dac1d6c1018bbfb37cd0d575142e57d436f"
 related: []
 ---
 
@@ -240,7 +253,7 @@ Revolution2 pays its investors daily dividends out of the ETH it holds, only whe
 
 getMyDividends requires that the caller has no code, works out its dividends since its last payout and sends them; a plain ETH transfer to the contract reaches the same function. doInvest carries the check too. When the dividends are larger than the balance, the contract sends what it has and starts a new round, which forgets all earlier investments.
 
-At the block: balance 7.77727e-06 ETH, far less than the dividends recorded, so the first to ask takes it. Of 134 accounts that ever sent the contract a transaction, 22 without code can take dividends now, and none with code is owed any.
+At the block: balance 7.77727e-06 ETH, far less than the dividends recorded, so the first to ask takes it. Of 134 accounts that ever sent the contract a transaction, 22 without code can take dividends now, and none with code is owed any. At the head (block 26,691,755), the accounts with code still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -253,3 +266,5 @@ At the block: balance 7.77727e-06 ETH, far less than the dividends recorded, so 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 134 accounts; at 26,699,774, 5 have EIP-7702 delegations: 0x16535dae342c3cc2daa881f220d580ba8e7aa459, 0x69bd7f72b98aeecf78ac87823e9ad45ffa85b0c1, 0x6d1d5389e906374afbe175913282fde0eb6124a6, 0x9ec7043efb31e7ac8d2982204042ec4904780771, 0xe95c9c331f208e5a1d4ad9f6351a4504b202cd82.

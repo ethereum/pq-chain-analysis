@@ -15,8 +15,8 @@ contract:
   address: '0x117bfc508f5fb842eb617f9e6b847d1d24ce22a5'
   code: bytecode
   code_url: https://etherscan.io/address/0x117bfc508f5fb842eb617f9e6b847d1d24ce22a5#code
-  copies: 17
-  family: cf3edf426c21558518c3478a07319c13
+  copies: 16
+  family: '0xc9e78f5477b0b98c5bd6597de10e36e48ee265544ad684f4dd5a09c9e20e36be'
 value:
   usd: 0
   whose: users
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "618f3680420584d42316d86c5765d7e4d19b235676045362ae5d00ea154a32e7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 16, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "9c5c1f8c77317f9e185fef3b3cd1a3ac06f8a363bfef3f915c4fc018a0909f7d"
 related: []
 ---
 
@@ -156,7 +162,7 @@ The account (nonce 112) holds an EIP-7702 delegation to unverified code 0x42025f
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 17 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 16 accounts delegate to this code.
 - Ruled out: a direct path: the disassembly has no CALLER or ORIGIN opcode and only three selectors; only 0x143ca9b0 makes an outgoing CALL.
 - Ruled out: a fixed gas amount: the precompile call forwards all gas (GAS before STATICCALL at 0x1ef).
 - Ruled out: a failure under EIP-8151 alone: the family's replay of tx 0x07813bc5 succeeds under the eip8151 run (another account of the same code); with the delegation in place the recovery still returns the account.
@@ -169,3 +175,4 @@ The account (nonce 112) holds an EIP-7702 delegation to unverified code 0x42025f
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; the holdings question settled as a scope note (see Checks).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 17 -> 16, every account on the delegate at block 26,438,999 (#3670).

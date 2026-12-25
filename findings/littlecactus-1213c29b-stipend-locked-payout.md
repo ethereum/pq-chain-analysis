@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x1213c29b5e1a6f33e0d044f850a57b665e3cde21#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x51d997789936d7db076b99e029a67910f48ad8e2f4a6ac7a184270196628dec0'
   upgradeable: "no"
   admin: "0xebb8cd1cee016ad4b5b54d9f686523223e4ed273"
 value:
@@ -84,6 +84,15 @@ checks:
   is: 3438404698788456908
   says: 'the contract holds 3.4384 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copy
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x731213c29b5e1a6f33e0d044f850a57b665e3cde213f73c8c7b130cafbee09f117a2a24da55ce94b6eb0be3f1460005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the code hash of 0xc8c7b130 equals this contract''s'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
@@ -96,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0x5c3f567f no code; 3.4384 ETH held."
   claims: "0341ca620b579f6fb6546c141ca40d1729378091e537c21b049b692d15e32ded"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xc8c7b130 have the parent's code hash at block 26,660,000 (other-copy); enter's record and send still pass."
+  claims: "16b3c9eac5b269fa3c947fb9cd889f2e04b5e22f90c136c212ae7eeb61585f09"
 related: []
 ---
 
@@ -116,7 +131,7 @@ enter() (also the fallback) stores msg.sender as the next entrant (line 46), add
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code: 0xc8c7b130 (`other-copy`).
 - Source: Sourcify's copy of the verified source.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only take collectedFees and change the owner.
@@ -125,3 +140,5 @@ enter() (also the fallback) stores msg.sender as the next entrant (line 46), add
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-23: #4338: `copies` is 2: 0xc8c7b130 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 29 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0x88169e3fe20a018286257143a67790304bd333b9 (contract).

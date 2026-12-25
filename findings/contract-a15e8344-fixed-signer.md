@@ -2,10 +2,10 @@
 id: contract-a15e8344-fixed-signer
 format: 2
 title: Party depositors lose their NFT purchase if the fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Buy accepts only a fixed signer key; if that account takes real code the buy stops. Depositors can
-  withdraw.
+justification: If the fixed signer's account takes real code, the caller loses the buy; they cannot make it vouch or
+  replace it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,8 +25,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Keep the signer account free of real code (an EIP-7702 delegation still works) until the party buys its
-  NFT; depositors can withdraw now.
+unfixed: third-party
+action: Keep the signer free of real code (an EIP-7702 delegation still works) while the party can buy or holds its NFT; depositors can exit now.
 evidence_level: bytecode
 checks:
 - id: proxy-slot
@@ -82,10 +82,11 @@ checks:
 - id: signer-constant
   bytecode: '0x36ff0c3c161de6f664b4fca9149942e733f50ec7'
   has: ccab4577f1c989228735a34eefc8c9f2df5c354c
-  says: the implementation bytecode embeds the signer 0xccab4577
+  says: the implementation bytecode embeds the fixed signer 0xccab4577; no direct call replaces it
   for:
   - evidence-1
   - justification
+  - notes
   - what
 - id: ecrecover
   bytecode: '0x36ff0c3c161de6f664b4fca9149942e733f50ec7'
@@ -179,6 +180,50 @@ checks:
   - evidence-2
   - justification
   - what
+- id: buy-open
+  call: '0xa15e8344b0815298bae7f870a0ccc077ab22813c'
+  data: '0x49fb1f1a000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000016345785d8a00009dc21e320dee5d447b5724b55d35988493b74ca7564a476e8e72bc3355006f3400000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000419070fd32dc0e31c11abb745890e179c06ae99f4f325c61186e8f44bde5a22d6d71df6e6bc342f3ec31079aed7ac2ab94600f47332113d761ce359727e81c14a01b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Unauthorized! Signatures don''t match.'
+  says: "a buy signed by another key is refused"
+  for: [what, evidence-1, justification]
+- id: approve-check
+  call: '0xa15e8344b0815298bae7f870a0ccc077ab22813c'
+  data: '0x7a41b571000000000000000000000000000000000000000000000000000000000000cafe6e09e3bb6df93c2734053e38d151b8c85042d261dc39e80133bb60294c87d69000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c9473cc029c875ef7fcd40443cde5f64d17e8d9e049010beafca883c044e1a8c776c7d2c70d70e570b4c03501ee42c677f70ec46b32008b2304f61956bd1d45f1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Unauthorized! Signatures don''t match.'
+  says: "0x7a41b571, which approves a spender for the bought NFT, needs the same signer"
+  for: [action, notes]
+- id: held-blocks-burn
+  call: '0xa15e8344b0815298bae7f870a0ccc077ab22813c'
+  data: '0x42966c680000000000000000000000000000000000000000000000000000000000000001'
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0xa15e8344b0815298bae7f870a0ccc077ab22813c':
+      stateDiff:
+        '0x797464dbf411727de94027e1fdf88bb523a37123d715877a38fefe312b70e15a': '0x0000000000000000000000000000000000000000000000000000000000000064'
+    '0x97597002980134bea46250aa0510c9b90d87a587':
+      code: '0x73a15e8344b0815298bae7f870a0ccc077ab22813c60005260206000f3'
+  reverts_with: 'cannot burn while asset is held'
+  says: "with the NFT set as owned by the party, the burn exit is closed"
+  for: [action, notes]
+- id: nft-owner
+  call: '0x97597002980134bea46250aa0510c9b90d87a587'
+  fn: ownerOf(uint256)(address)
+  args: [247]
+  is: '0x7791b2fe86bfb20a134138a2ffe46b0e75147e4b'
+  says: 'the party does not own NFT 247 at the block'
+  for: [what, action]
+- id: signer-code
+  code: '0xccab4577f1c989228735a34eefc8c9f2df5c354c'
+  is: empty
+  says: 'the signer has no code at the block'
+  for: [action, notes]
+- id: signer-nonce
+  nonce: '0xccab4577f1c989228735a34eefc8c9f2df5c354c'
+  is: 28
+  says: 'the signer has sent 28 transactions'
+  for: [notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -214,12 +259,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm the proxy delegates to 0x36ff0c3c, its 0x49fb1f1a buy needs the constant ECDSA signer, and the unsigned 0x42966c68 lets depositors withdraw; PQ-17 fits and no duplicate."
   claims: "6da8e17fc0ba8e2b6ca295003b79300bec27dbd7e0a8f4cc666a1131141a9447"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fixed signer is a bytecode constant with no setter; the caller sends the buy and loses it, while the signer does not and no direct call replaces the key."
+  claims: "64c9ad46233cfc3fab907567036035d120a0724c78bbdf2e0b57e326cf3003e6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled; signer is a code constant, no upgrade. With a test key in the code the buy passes, with the real one it is refused; no state guard. Depositors can burn for ETH, since the party holds no NFT: liveness."
+  claims: "295effa7660830182e22d3c87226dde6bfe19658fcd0a31fcef299a0af92a822"
 related: []
 ---
 
 ## What happens
 
-Proxy 0xa15e8344 delegates to unverified 0x36ff0c3c, a party buying NFT 247. Buy call 0x49fb1f1a accepts only a caller-supplied ECDSA signature from the fixed key 0xccab4577, never asking its account. If the key takes real code the buy stops; depositors can still burn tokens for their ETH share.
+This proxy runs a party that pools ETH to buy NFT 247. Its buy call needs a signature of one key fixed in the code. If that key's account takes real code, the party can no longer buy, and the sender cannot make the key vouch. Depositors can still burn their tokens for their share of the ETH.
 
 ## Evidence
 
@@ -230,17 +287,21 @@ Proxy 0xa15e8344 delegates to unverified 0x36ff0c3c, a party buying NFT 247. Buy
 
 ### Mechanism
 
-The 172-byte proxy at 0xa15e8344 reads its implementation from storage slot 0 (0x36ff0c3c) and DELEGATECALLs every call to it; it has no upgrade selector and no SSTORE. The implementation's 0x49fb1f1a body (0x0c7c) builds two hashes from the caller's arguments, recovers each signer through the ECDSA helper (0x2abe, ecrecover STATICCALL to 0x01 at 0x3233) and compares the result with the constant returned by 0x2ae5 (0xccab4577); a mismatch reverts with 'Unauthorized! Signatures don't match.'. Passing then CALLs an external target with the party's ETH. State slot 0x9c is 0, totalSupply slot 0x35 is 4,400, and the contract holds 0.44 ETH. The admin setters 0x56de96db and 0x61241c28 require msg.sender == 0xccab4577. The unsigned function 0x42966c68 (body 0xaec) checks the caller's token balance, burns the tokens through 0x25cc and sends the caller their share of the ETH balance at the stored rate (slot 0x97); a call with a state override giving a test address 100 tokens succeeds.
+The 172-byte proxy at 0xa15e8344 reads its implementation from storage slot 0 (0x36ff0c3c) and DELEGATECALLs every call to it; it has no upgrade selector and no SSTORE. The implementation's 0x49fb1f1a body (0x0c7c) builds two hashes from the caller's arguments, recovers each signer through the ECDSA helper (0x2abe, ecrecover STATICCALL to 0x01 at 0x3233) and compares the result with the constant returned by 0x2ae5 (0xccab4577); a mismatch reverts with 'Unauthorized! Signatures don't match.'. Passing then CALLs an external target with the party's ETH. State slot 0x9c is 0, totalSupply slot 0x35 is 4,400, and the contract holds 0.44 ETH. The admin setters 0x56de96db and 0x61241c28 require msg.sender == 0xccab4577. The unsigned function 0x42966c68 (body 0xaec) checks the caller's token balance, burns the tokens through 0x25cc and sends the caller their share of the ETH balance at the stored rate (slot 0x97); a call with a state override giving a test address 100 tokens succeeds. Amended text: the caller submits the fixed signer's signature and loses the buy when the key's account takes real code; the key does not lose and the caller cannot make it vouch. The signer is a bytecode constant and the proxy has no upgrade, so no direct call replaces it: unfixed third-party. Depositors can still burn tokens for their ETH share.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the implementation has no 0x1626ba7e selector; the signer's account is never asked.
-- Ruled out: An upgrade or key setter: the proxy has no upgrade selector and no SSTORE; slot 0 holds the implementation and the signer is a bytecode constant.
+- Ruled out: An upgrade or direct call replacing the signer: the proxy has no upgrade selector and no SSTORE; slot 0 holds the implementation and the signer is a bytecode constant.
 - Ruled out: Locked funds: 0x42966c68 burns a holder's tokens and pays their ETH share without a signature (call with a balance override succeeds), so impact is liveness.
 - Ruled out: A direct buy path without the signature: the only buy path 0x49fb1f1a requires the constant signer's ECDSA signature.
+- Path: open. The buy tests only the two signatures, no state, deadline or nonce. Run outside this file: with a test key in place of the signer in the implementation's code, a buy sending 0.1 ETH passes; with the real code it is refused.
+- After a purchase the burn exit closes while the party holds the NFT, and approving a spender for a sale (0x7a41b571) needs the same signer. At the block the party holds no NFT, so impact stays liveness.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the caller loses the buy and cannot make the constant signer vouch; no direct call replaces it.
+- 2026-12-24: confirmed by an outside reader (#5158), who decompiled the code, ran the buy with a test key and the burn exit with and without the NFT held.

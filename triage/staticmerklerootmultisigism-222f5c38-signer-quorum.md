@@ -1,0 +1,228 @@
+---
+id: staticmerklerootmultisigism-222f5c38-signer-quorum
+format: 2
+title: "Hyperlane module for Arc trusts three of four ECDSA validator keys"
+status: candidate
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  name: "StaticMerkleRootMultisigIsm"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x222f5c38069c665ff04b0629ec99405bdf6e11f6#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "none"
+value:
+  usd: 84322
+  whose: users
+  basis: "escrow"
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Point the routes to a module that checks post-quantum validator signatures."
+evidence_level: bytecode
+checks:
+- id: "vt"
+  call: "0x222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0xa2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xad5f240f0187d16281f407ed8f019569a5ae6c48"], 3]
+  says: "the module names 4 validators and a threshold of 3"
+  for:
+  - evidence-1
+  - what
+- id: "set-in-code"
+  bytecode: "0x222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  has: "0000000000000000000000004f977a59fdc2d9e39f6d780a84d5b4add1495a36000000000000000000000000a2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03000000000000000000000000ad5f240f0187d16281f407ed8f019569a5ae6c48"
+  says: "the validators stand in the module's own code, so nothing can change them"
+  for:
+  - evidence-1
+  - upgradeable
+- id: "recover"
+  bytecode: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
+  has: "6020604051602081039080840390855afa"
+  says: "the implementation calls ecrecover with all remaining gas"
+  for:
+  - evidence-1
+  - what
+- id: "clone"
+  bytecode: "0x222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  has: "73d4dacca08737d2a910b4ad401f805f83d0c170f3"
+  says: "the code is a small proxy that pushes this one implementation address"
+  for:
+  - notes
+- id: "no-owner"
+  call: "0x222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  fn: "owner()(address)"
+  reverts: true
+  says: "the module answers no owner call"
+  for:
+  - notes
+- id: "route-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  data: "0xde523cf3"
+  is: "0x000000000000000000000000a6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route names its own module"
+  for:
+  - evidence-2
+  - what
+- id: "step-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b2010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "0xa6ee6d81 wants one of its two modules, 0x7ff375ef among them"
+  for:
+  - evidence-2
+- id: "step-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b2010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Arc, 0x7ff375ef hands the check to 0x9890de74"
+  for:
+  - evidence-2
+- id: "step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b2010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - evidence-2
+- id: "step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b2010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000003c9f04d68d58fbf24360dcaa6444587ecf214c7"
+  says: "for a message from Arc, 0x5777ee08 hands the check to 0x03c9f04d"
+  for:
+  - evidence-2
+- id: "step-5"
+  call: "0x03c9f04d68d58fbf24360dcaa6444587ecf214c7"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b2010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000222f5c38069c665ff04b0629ec99405bdf6e11f6000000000000000000000000c9bc31a423876f0866c326e6b8b21d8418a60461"
+  says: "0x03c9f04d wants one of its two modules, 0x222f5c38 among them"
+  for:
+  - evidence-2
+  - evidence-3
+- id: "holds-e1de99-usdc"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe1de9910fe71cc216490ac7fcf019e13a34481d7"]
+  is: "60340071127"
+  says: "the route 0xe1de9910 holds 60,340.0711 USDC"
+  for:
+  - what
+  - evidence-2
+- id: "holds-a9c9a8-usdc"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa9c9a8fb36ce3e5ffbac3757da7141262723541f"]
+  is: "23995884737"
+  says: "the route 0xa9c9a8fb holds 23,995.8847 USDC"
+  for:
+  - what
+- id: "can-change"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "owner()(address)"
+  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  says: "the owner of the route, a Safe that needs three signatures"
+  for:
+  - justification
+  - action
+  - notes
+- id: "twin"
+  call: "0xc9bc31a423876f0866c326e6b8b21d8418a60461"
+  data: "0x2e0ed23400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000040000000000000000000000004f977a59fdc2d9e39f6d780a84d5b4add1495a36000000000000000000000000a2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03000000000000000000000000ad5f240f0187d16281f407ed8f019569a5ae6c48"
+  says: "the second module, with the same validators and a threshold of three"
+  for:
+  - evidence-3
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b200000000000000000000000056a255a080584de4433d0fe6587f4c010571558900000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from Arc to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000013b200000000000000000000000056a255a080584de4433d0fe6587f4c010571558900000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Arc to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This Hyperlane module decides whether a message from Arc is genuine: three of its four validators must have signed it with ECDSA. Six contracts trust it, and they hold about $84,300. A quantum attacker who derives three keys can fake a message and take those tokens.
+
+## Evidence
+
+- [The module](https://etherscan.io/address/0x222f5c38069c665ff04b0629ec99405bdf6e11f6#code) names its four validators and the threshold of three in its own code, so nothing can change them.
+- [The largest route](https://etherscan.io/address/0xe1de9910fe71cc216490ac7fcf019e13a34481d7) holds 60,340.07 USDC and accepts messages from Arc through this module.
+- [A second module](https://etherscan.io/address/0xc9bc31a423876f0866c326e6b8b21d8418a60461) can pass the same messages in its place, so its value is this same value, not more.
+
+## Reviewer notes
+
+### Mechanism
+
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xa9c9a8fb 23,995.88 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. An aggregation module wants one of two: this module or 0xc9bc31a4, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 310 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() and admin() at block 26,700,000: no answer
+- Etherscan for 0x222f5c38069c665ff04b0629ec99405bdf6e11f6: verified, name StaticMerkleRootMultisigIsm
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a caller check: any account can deliver a message.
+- Ruled out: a setter: the validators are part of the code.
+
+### History
+
+- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

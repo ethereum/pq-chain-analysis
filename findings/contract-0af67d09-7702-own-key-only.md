@@ -14,8 +14,8 @@ contract:
   address: '0x0af67d09005041517562a7cd5a71b5f4a2196e98'
   code: bytecode
   code_url: https://etherscan.io/address/0x0af67d09005041517562a7cd5a71b5f4a2196e98#code
-  copies: 3
-  family: e6b9d17e6e59c6cd128d1ae3e89710f1
+  copies: 2
+  family: '0xcce89223eb547e2b43684e0d575fc2c150e393a92bb867e4fe65fd497c5c9cde'
 value:
   usd: 0
   basis: held
@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed on a throwaway account given the delegation: execute takes only the account own-key signature, refuses another key even with ERC-1271 code there; no duplicate."
   claims: "41a8a306f4310e0897152ce1a70a298f9f358cdd87bf6140a49ce583384b9328"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b0e24c9e8823aa94c3643eb38f34050400f9d4526ad743d5cc6f9fc08164f31d"
 related: []
 ---
 
@@ -138,10 +144,11 @@ deleg shows the account's code is a delegation to the delegate. own-ok runs exec
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: a direct-call path: not read, so the card makes no claim about it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

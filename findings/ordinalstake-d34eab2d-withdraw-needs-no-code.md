@@ -262,6 +262,13 @@ checks:
   says: 'that coded staker has 1 oDoge in it'
   for:
   - notes
+- id: head-code
+  code: '0x6b5cf1eefbf4e919690cc06f6daa25cd0c925130'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -274,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notContract gates withdraw and emergencyWithdraw; a no-code caller withdraws and a coded one is refused; all 4 coded stakers read; recoverERC20 is onlyOwner after the period; the lock ended in 2023."
   claims: "eb1fde563f50d670a8df7927c6c70fefe2e3429e30cdf5522b3c9e213da1a543"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "7a563d89abedf1d40a8002ee10c7eaca71ddfd096646e45b741f9a9d92af3d49"
 related: []
 ---
 
@@ -292,7 +305,7 @@ This oDoge staking pool keeps the oDoge that users put in and gives it back only
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. Withdraw waits for the reward period to end while the contract is locked, and that period ended before the block. exit calls withdraw, so it is refused too. The owner can take any token out with recoverERC20 two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 36 accounts have a stake, 8.221 trillion oDoge in all; 4 of them have code, EIP-7702 delegations, with 46,443,119,031 oDoge. The contract holds 0.868454 oDoge, less than the recorded total, so not every stake can be paid in full, code or not. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 36 accounts have a stake, 8.221 trillion oDoge in all; 4 of them have code, EIP-7702 delegations, with 46,443,119,031 oDoge. The contract holds 0.868454 oDoge, less than the recorded total, so not every stake can be paid in full, code or not. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 4 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -306,3 +319,5 @@ At the block, 36 accounts have a stake, 8.221 trillion oDoge in all; 4 of them h
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 36 stakers, 4 with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 36 accounts; at 26,699,774, 4 have EIP-7702 delegations: 0x6b5cf1eefbf4e919690cc06f6daa25cd0c925130, 0x3c26d82cdc6576c0af1e2b40ca86cff352e85153, 0xbef244b96f861a3b15b498d03631423ed80991a7, 0x3aef8c8c3bcfb75708a69aa9219917030e302cce.

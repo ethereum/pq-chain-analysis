@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -537,6 +537,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both signatures gate withdraw and disputeChannel; the other party loses, cannot make the signer vouch; gas-all: no fixed gas; amounts, path state and whose all checked"
   claims: "0dd87e0c05697b9c499d38e63d80ba7a1d25b1f0e9520b98c516297be92ff783"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: both ECDSA signatures gate withdraw and disputeChannel (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); the clone is fixed, no dispute or exitable amount exists, 1,000 DAI is held: path live"
+  claims: "ddeacbac7a3522295bff376929095dc95870a5f9a7ec3902ee83f3e8bf48c42c"
 related: []
 ---
 
@@ -558,7 +564,7 @@ A 45-byte clone of ChannelMastercopy 0xd105b6b4...0476. alice (0xe688...a910) an
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
 - Ruled out: a way out without both signatures: exit pays only registered amounts, none is registered for either participant, no dispute is stored, and the mastercopy has no owner, transferOwnership, transferAnyERC20Token or withdraw() selector.
 - Ruled out: unseen assets: balanceOf checks cover every ERC-20 and ERC-1155 the explorer lists as received; besides 1,000 DAI it holds only two unpriced tokens sent by third parties.

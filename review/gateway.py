@@ -1,6 +1,9 @@
 """The only node address review agents get: one request to the node at a time, state read only at a named block.
 
-    python3 review/gateway.py --upstream ARCHIVE_NODE_URL [--port 8546] [--dir review/work/gateway]
+    ETH_RPC_URL=ARCHIVE_NODE_URL python3 review/gateway.py [--port 8546] [--dir review/work/gateway]
+
+The node's URL is read from ETH_RPC_URL (or --upstream), and is never printed: a URL can carry an API key, and an
+argument shows in every process listing.
 
 Clients use http://127.0.0.1:8546/<name>; the name is only used for the log (DIR/log/<name>.jsonl).
 
@@ -21,10 +24,12 @@ Standard library only. Started once by the reader; see review/README.md.
 
 import argparse
 import json
+import os
 import re
 import sqlite3
 import threading
 import time
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -146,14 +151,22 @@ class Gateway(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=8546)
-    ap.add_argument("--upstream", required=True, help="an Ethereum mainnet archive node (state at block 26,438,999)")
+    ap.add_argument("--upstream", default=os.environ.get("ETH_RPC_URL"),
+                    help="an Ethereum mainnet archive node (state at block 26,438,999); default: $ETH_RPC_URL")
     ap.add_argument("--dir", type=Path, default=Path(__file__).resolve().parent / "work" / "gateway")
     args = ap.parse_args()
+    if not args.upstream:
+        ap.error("set ETH_RPC_URL to an archive node (or pass --upstream)")
+    up = urllib.parse.urlsplit(args.upstream)
+    if up.scheme not in ("http", "https"):
+        ap.error("ETH_RPC_URL must start with http:// or https://")
+    if up.hostname in ("127.0.0.1", "localhost") and up.port == args.port:
+        ap.error(f"ETH_RPC_URL points at this gateway (port {args.port}): give it the archive node's URL")
     (args.dir / "log").mkdir(parents=True, exist_ok=True)
     Gateway.upstream, Gateway.root = args.upstream, args.dir
     Gateway.cache = sqlite3.connect(args.dir / "cache.db", check_same_thread=False)
     Gateway.cache.execute("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
-    print(f"rpc gateway on http://127.0.0.1:{args.port}/<name> -> {args.upstream}", flush=True)
+    print(f"rpc gateway on http://127.0.0.1:{args.port}/<name>", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), Gateway).serve_forever()
 
 

@@ -4,8 +4,7 @@ format: 2
 title: ProofBox device owners who take real code can no longer approve a transfer
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a device owner's account takes real code; an authorised sender, not that owner, submits
-  the signature.
+justification: "Breaks only if the signer moves to real code; an authorised sender sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -252,6 +251,15 @@ checks:
   for:
   - justification
   - what
+- id: sender-pay
+  source: '0xc9ca68b489706cd31fb888bd771e3c4dd84251ae'
+  file: ProofBox.sol
+  line: 439
+  has: deviceMap[_deviceId].deviceOwner=newOwner;
+  says: approveTransfer only records the new owner and emits deviceTransfer; it pays the sender nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -280,12 +288,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. ProofBox, a registry of devices: the recorded device owner signs, and only a sender the contract's owner authorised can submit the call that transfers,"
   claims: "0b9b9f95f44a026e5b65d5dca69c3c209482a69e80c9a72b0e53e815e78463f1"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: an authorised sender sends the signed calls; approveTransfer only records the owner and pays the sender nothing, so the sender is a set party that earns nothing and no-vouch stays"
+  claims: "cda3b201aad9498d8b2adec559047a115d54c5d727240f244083d4e69c50fb22"
 related: []
 ---
 
 ## What happens
 
-ProofBox records an owner for each device. Transferring, removing or proving a device needs that owner's ECDSA signature, sent by an authorised sender. If the owner's account takes real code, the signature fails, and the owner does not send the call, so cannot vouch first. The path is open.
+ProofBox records an owner for each device. Transferring, removing or proving a device needs that owner's ECDSA signature, sent by an authorised sender that earns nothing by the call. If the owner's account takes real code, the signature fails and the owner cannot vouch first; the path is open.
 
 ## Evidence
 
@@ -296,7 +310,7 @@ ProofBox records an owner for each device. Transferring, removing or proving a d
 
 ### Mechanism
 
-Registration (line 366) stores the recovered signer as the device's owner. approveTransfer (427-445), destructProof (380-400), writeMessage (451-463) and approveProof (490-503) each recover a signer with ecrecover and require it to equal that stored owner. All four carry authorizedUser (343), so the sender must be on a list that only the contract's owner edits (521-541). No function changes, removes or proves a device without the device owner's signature, and the contract's owner has no function that replaces a device's owner. Under the amended text a signer with real code recovers only if its own code vouched earlier in the same transaction. The sender is an authorised address, so the device owner's code runs first only if that sender arranges it. A transfer needs two signatures: the new owner's in requestTransfer (406-421), then the present owner's in approveTransfer. An EIP-7702 delegation keeps recovering.
+Registration (line 366) stores the recovered signer as the device's owner. approveTransfer (427-445), destructProof (380-400), writeMessage (451-463) and approveProof (490-503) each recover a signer with ecrecover and require it to equal that stored owner. All four carry authorizedUser (343), so the sender must be on a list that only the contract's owner edits (521-541). No function changes, removes or proves a device without the device owner's signature, and the contract's owner has no function that replaces a device's owner. Under the amended text a signer with real code recovers only if its own code vouched earlier in the same transaction. The sender is an authorised address, a set party that the contract pays nothing: approveTransfer only records the new owner and emits deviceTransfer (check sender-pay), so the sender loses nothing if the check fails and no-vouch stays under the owner's sender ruling. A transfer needs two signatures: the new owner's in requestTransfer (406-421), then the present owner's in approveTransfer. An EIP-7702 delegation keeps recovering.
 
 ### Checks
 
@@ -312,3 +326,4 @@ Registration (line 366) stores the recovered signer as the device's owner. appro
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: an authorised sender sends and earns nothing; stays no-vouch.

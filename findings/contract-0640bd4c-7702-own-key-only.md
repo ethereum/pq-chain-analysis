@@ -14,8 +14,8 @@ contract:
   address: '0x0640bd4cbb1fa63522b67288a9ea381e8ce2a33d'
   code: bytecode
   code_url: https://etherscan.io/address/0x0640bd4cbb1fa63522b67288a9ea381e8ce2a33d#code
-  copies: 16
-  family: ca8347c9dd526e36e73f9fc16dff708d
+  copies: 15
+  family: '0x74bad5c8cfdf41ac197291a26e5e2edbafe4e72c1d18c9bf8b069a1dac1487ad'
 value:
   usd: 0
   basis: held
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0xf58b8f78 reaches the one recovery check (0x0eec), which compares the result with ADDRESS; the logic has no 1271 selector or DELEGATECALL, and the account is a 7702 delegation"
   claims: "e9b861565964916536d6ae2e7e0d8a522c08c49b49fc07ac85c21bb7e2d12809"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 15, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "eb4d55a7071bb10e2acb6249c367e7bdec8ad19a97a5d80fa1e37df4c314d15b"
 related: []
 ---
 
@@ -150,7 +156,7 @@ The account's code is an EIP-7702 delegation to 0x4be6e297…808e (unverified, 1
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 15 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: the selector 0x1626ba7e is absent from the logic's runtime code.
 - Ruled out: a second signer: the logic has one recovery call site (0x2d04, reached only from 0x2ab2 and 0x262e, called once at 0x10ad), compared with ADDRESS only.
 - Ruled out: a gas fixed in code: the recovery forwards GAS, so no fixed-gas issue.
@@ -166,3 +172,4 @@ The account's code is an EIP-7702 delegation to 0x4be6e297…808e (unverified, 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 16 -> 15, every account on the delegate at block 26,438,999 (#3670).

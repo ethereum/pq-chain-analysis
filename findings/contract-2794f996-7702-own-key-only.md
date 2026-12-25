@@ -14,8 +14,8 @@ contract:
   address: '0x2794f9962d909316fae43c83376e5b7fe9c05b22'
   code: bytecode
   code_url: https://etherscan.io/address/0x2794f9962d909316fae43c83376e5b7fe9c05b22#code
-  copies: 3
-  family: f1d9b813fab2b93627fe8a50dd2abb7f
+  copies: 2
+  family: '0x6d09e074c6aa55748d65808f2910da99cdd013949bc1c42e5735d0197560e0bf'
 value:
   usd: 0
   basis: held
@@ -280,6 +280,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the delegation, the unverified logic's ecrecover-to-ADDRESS compare, the missing ERC-1271 selectors and the real batch tx at block 23,288,518 hold."
   claims: "544aed1a8fca6ec28d3c845cd23c3ba934a45061852dc37947bfcabec0e11664"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "3dbbc332677288e0689a53292abf39e75e484904caa845df33ff4a0ecb21f855"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1b4fa546daee1c9394ee9c787c63fdac3994836ee68879556f54c5e59f57795e"
 related: []
 ---
 
@@ -301,13 +313,12 @@ The account's code is the 23-byte EIP-7702 delegation to 0xd5cf29d8832997b736bf2
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: fixed gas: ecrecover is called by STATICCALL with all remaining gas (bytecode 60015afa); no fixed 3,000-gas check.
 - Ruled out: ERC-1271: both isValidSignature selectors (0x1626ba7e, 0x20c13b0b) are absent; a 0x1626ba7e call reverts with empty data.
 - Ruled out: stored key: owner() reverts; the only SLOAD is slot 0, the batch nonce, and the only SSTORE is the nonce bump.
 - Ruled out: another action: only 0x25ba5f6d, nonce() and domainSeparator() are dispatched; any other selector reverts.
 - Ruled out: unused implementation: this is the delegating account (delegation, nonce 1, slot 0 = 1), not the logic 0xd5cf29d8.
-- Ruled out: other copies: the row's data says 3 addresses run this code; the dossier lists none; this card covers this account only.
 - Ruled out: breaks by itself: the delegation keeps working under EIP-8151; the dossier lists no replay.
 - Ruled out: replay: the dossier has no scan or use data; the checks are direct calls at the block and at the account's past blocks.
 - Ruled out: old rating: the old row rated it LOW; a migration notice is INFORMATIONAL.
@@ -322,3 +333,4 @@ The account's code is the 23-byte EIP-7702 delegation to 0xd5cf29d8832997b736bf2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

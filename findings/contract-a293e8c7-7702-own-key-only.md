@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x53e3ba12677c461939ef60c94abe33d8a833da10#code
   proxy_of: null
   copies: 71
-  family: '0xc1ed4095a896157bdf707b66d2f39147244342e0541ae0d3fe3a9d6d43c1ca1c'
+  family: '0x330d75e95ec33130bf628247ab9d253e6f6335673919b54b10500a65f06a1566'
   upgradeable: null
   admin: null
 value:
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
   claims: "a22c47a14cae4a3b71e667cd69e69580f6288dc5f406926d59428d7c34ae2571"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 71 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "4a59965b85a6f61475863d2c28b35151c5d5cea9e47bad86f20f9f8edf3d5dc9"
 related: []
 ---
 
@@ -174,3 +180,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x53e3ba12677c4619
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 63 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the signed entry point is 0xb63d5113, operator-only (0x5d00bb12 is isNonceUsed); the open question is settled in Checks.
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

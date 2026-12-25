@@ -150,6 +150,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x132db8234171cc9d8a65853cf03d5c0f46c8867e'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -162,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and exit, the delegated staker's refusal and the FEAST balance re-run at the block; no other function returns the stake."
   claims: "ad881a48034bd31ee9f286f21e72b628d9c8a95251fd862e40c84183953b8907"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "a1827854a980dc564846bd8202e107445857292d7a74939f977ed363d0f23952"
 related: []
 ---
 
@@ -180,7 +193,7 @@ This FEAST farm keeps the FEAST that users put in and gives it back only to the 
 
 withdraw carries a check that reads the caller's code size, and pays only the caller. exit calls withdraw, so it is refused too. The owner can take tokens out with emergencySaveLostTokens, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 154 accounts have a stake, 59.04 trillion FEAST in all; 6 of them have code, all of it EIP-7702 delegations, with 1.52688 FEAST. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 154 accounts have a stake, 59.04 trillion FEAST in all; 6 of them have code, all of it EIP-7702 delegations, with 1.52688 FEAST. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 6 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -193,3 +206,5 @@ At the block, 154 accounts have a stake, 59.04 trillion FEAST in all; 6 of them 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 154 accounts; at 26,699,774, 6 have EIP-7702 delegations: 0x75d076f0a9d560654fcadcf6a78c212c38e60bf5, 0xbadd8aae03978b6d4771382bea523296fa72cc16, 0x483ca9370064ba03200fade3b37603eb8cf464c6, 0xcc739acdaca742ba8f1a67fcae2aa528137e1662, 0xdc4fd106500e9c2f2e6c56c0d1c61d0c31c3dbfa, 0x132db8234171cc9d8a65853cf03d5c0f46c8867e.

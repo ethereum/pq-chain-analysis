@@ -16,8 +16,8 @@ contract:
   name: BatchCallAndSponsor
   code: verified
   code_url: https://etherscan.io/address/0xda1333d76a1b9883022513c089a0ca84043cf079#code
-  copies: 7
-  family: f91cd57fb7eda266e9ce5791e236c12c
+  copies: 6
+  family: '0xe6e1738aeeb555b7b1391ab4b69909c2d5af773034a934ef057fce419bccbcdf'
 value:
   usd: 0
   whose: users
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the own key gates both batches: recover must equal address(this) (BatchCallAndSponsor.sol:58), the unsigned one needs msg.sender == this (:70); the node shows the delegation and 0 ETH"
   claims: "16a3f3307919dad205c572264d56323adf08a9e057890461d53f0e39faac9878"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "957327dd43d3074f3e2a3d5fd920a11b590d24522a35620f6605d8b44faeac25"
 related: []
 ---
 
@@ -176,7 +182,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6 accounts delegate to this code.
 - Ruled out: another key, owner or ERC-1271 path: the logic keeps only a nonce and compares with address(this) only (lines 24, 57-58, 70).
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA calls the ecrecover builtin with all gas (ECDSA.sol line 148); no fixed gas.
 - Ruled out: a direct path for a migrated account: the unsigned batch needs msg.sender == address(this), which an account with real code cannot send (EIP-3607).
@@ -186,3 +192,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 7 -> 6, every account on the delegate at block 26,438,999 (#3670).

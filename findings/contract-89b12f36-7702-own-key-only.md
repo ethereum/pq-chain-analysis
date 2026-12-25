@@ -15,8 +15,7 @@ contract:
   address: '0x89b12f36b38dd7f5592b5a3cb2189a6471aa1600'
   code: bytecode
   code_url: https://etherscan.io/address/0x89b12f36b38dd7f5592b5a3cb2189a6471aa1600#code
-  copies: 2
-  family: b234b8c18c014983df7a7ff87f959de8
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -275,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (24 ok, 2 written records). The hex check reads 1 HEX held. The new checks mkt-t0, mkt-t1 and mkt-weth show the Uniswap V2 HEX/WETH pair 0x55d5c232 holding 75.91 WETH, so HEX has a market and impact stays funds-locked at value.usd 0, as the lead's ruling on #3895 says. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "134a420d0112404adc048084e520291693982ad42c78ec3b5346a0a69cf102c3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "ba0e62da13ec972f9c28dc67e58bd656c6657e121242ca00a3a505026f059f33"
 related: []
 ---
 
@@ -296,7 +301,7 @@ The address is an EOA (nonce 38) whose code is an EIP-7702 delegation to unverif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or second-key path: isValidSignature and owner() selectors are absent from the delegate, and an empty-data isValidSignature call reverts.
 - Ruled out: a fixed gas amount: the recovery staticcall forwards all gas (PUSH1 1 GAS STATICCALL).
 - Ruled out: other holdings from the explorer's token lists: WETH, WBTC, the two NFT collections and the ERC-1155 token all read 0 at the block.
@@ -307,3 +312,4 @@ The address is an EOA (nonce 38) whose code is an EIP-7702 delegation to unverif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact stays funds-locked at value.usd 0: the HEX it holds trades in the Uniswap V2 HEX/WETH pair 0x55d5c232 (checks mkt-t0, mkt-t1, mkt-weth); the lead's ruling on #3895 (#3895).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

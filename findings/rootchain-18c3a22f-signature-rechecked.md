@@ -149,6 +149,10 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25f3a-cd7a (Zhipu GLM), #3512's verified-source name search at block 26,650,000"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: reported
 reviews:
 - who: "skylenet:T-01a29386-1b34-73f0-96b8-db0a57414007, Amazon Ergo"
   date: 2026-12-20

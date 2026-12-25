@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
+unfixed: third-party
 action: Withdraw any funds sent to this clone with the recovery key before giving that recovery account real code.
 evidence_level: bytecode
 checks:
@@ -143,6 +144,54 @@ checks:
   says: the address holds no DAI
   for:
   - what
+- id: deposit-from
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000045aef32573ba60b6ddbdfb47416e77dcb49406c7'
+  - '0x000000000000000000000000133f9540bb8a3c674fc9fb98a962e9f28056f949'
+  from: 25931250
+  to: 25931250
+  count: 1
+  says: the DAI this address swept arrived from 0x45aef325, an account other than the recovery address
+  for:
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets an account with real code vouch, but only its own code can
+  for:
+  - notes
+- id: sister-in
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000037fa0923b4715e99a4c9ea8e34da0fadaa955871'
+  - '0x00000000000000000000000086b30e4e369dfdc115227c162a322a10ba10ceb0'
+  from: 25887324
+  to: 25887324
+  count: 1
+  says: 0x37fa0923 sent USDC to the clone 0x86b30e4e
+  for:
+  - notes
+- id: sister-out
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000086b30e4e369dfdc115227c162a322a10ba10ceb0'
+  - '0x00000000000000000000000037fa0923b4715e99a4c9ea8e34da0fadaa955871'
+  from: 25891468
+  to: 25891468
+  count: 1
+  says: the clone 0x86b30e4e refunded USDC to the account that had sent it
+  for:
+  - notes
+- id: sister-key
+  call: '0x86b30e4e369dfdc115227c162a322a10ba10ceb0'
+  fn: recoveryAddress()(address)
+  is: '0xa37a07d8a0166b85adac76ec9cf3f1fece303f9a'
+  says: the refund of 0x86b30e4e was signed by a separate recovery key, not by the depositing account
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,6 +220,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative or action hold. A migration notice at INFORMATIONAL, a candidate with its questions."
   claims: "9221818b53839d25046072cefef1a66e29d8fcd11ce8eb7b5fb07c44a1a2e529"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoveryAddress, ecdsa-compare, no-1271, swept and resweepable hold at the block; the refund path is the only exit; deposit-from shows the DAI came from 0x45aef325"
+  claims: "499e4a7f61ec1bf71becb02a74cb9f62142c26bd0fdbd0fce282cdc1eafc4e67"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: refunds need the clone's fixed recovery key. The sister clone's refund shows a separate key signs, not who holds it, so unfixed third-party with the question open."
+  claims: "13f5fc29aba13bce77bfcd12424b29350540b0c51e11874914c86327bac857dc"
 related: []
 ---
 
@@ -187,7 +248,7 @@ This deposit address swept its DAI to a deposit pool once and cannot sweep again
 
 ### Mechanism
 
-The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unverified) and carries its intent in appended data: intent hash, recovery address 0x7575…2245, rollup version, deposit pool 0x2778…a822, a fee contract, and a resweepable flag (false). recoverETH(bytes,address,bytes32) and recoverERC20(bytes,address,address,bytes32) require a non-zero balance and an unused nonce, hash (this address, chain id, recipient[, token], nonce) with the EIP-191 prefix, recover it with OpenZeppelin ECDSA.recover (precompile with all gas), require the result to equal the recovery address read from the clone data (bytecode 0x25e-0x2c4 and 0x4d1), mark the nonce and send the whole balance to the recipient. The sweep (0xa764995f) checks the intent hash and the pool's rollup version, and when resweepable is false requires swept to be false before setting it (0x5c8-0x601). Swept is true at the block, so the sweep is closed for good and the refund functions are the way out for anything sent later. The recovery address has no code and has sent no transaction.
+The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unverified) and carries its intent in appended data: intent hash, recovery address 0x7575…2245, rollup version, deposit pool 0x2778…a822, a fee contract, and a resweepable flag (false). recoverETH(bytes,address,bytes32) and recoverERC20(bytes,address,address,bytes32) require a non-zero balance and an unused nonce, hash (this address, chain id, recipient[, token], nonce) with the EIP-191 prefix, recover it with OpenZeppelin ECDSA.recover (precompile with all gas), require the result to equal the recovery address read from the clone data (bytecode 0x25e-0x2c4 and 0x4d1), mark the nonce and send the whole balance to the recipient. The sweep (0xa764995f) checks the intent hash and the pool's rollup version, and when resweepable is false requires swept to be false before setting it (0x5c8-0x601). Swept is true at the block, so the sweep is closed for good and the refund functions are the way out for anything sent later. The recovery address has no code and has sent no transaction. Amended text: not covered, because no check shows that the depositor, who is owed the funds, holds the recovery key.
 
 ### Checks
 
@@ -197,11 +258,11 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 - Ruled out: Upgrade: the clone delegates to a constant address; the implementation has no DELEGATECALL, SELFDESTRUCT or upgrade function.
 - Ruled out: Fixed gas: the recovery staticcall forwards all gas (GAS before STATICCALL at 0xdb3).
 - Ruled out: Not in use: the address ran its own sweep in its deployment transaction at block 25,931,260; it is not a bare implementation.
-- Ruled out: Root issue: the row was filed as a signed shortcut beside a direct call, but there is no direct path and the signer is fixed in the clone data, so it is a fixed signer.
+- Ruled out: a signed shortcut: there is no direct path.
 
 ### Questions
 
-- Who holds the recovery address 0x75753e6a0697cc44b3093dd85ab2f50a29022245 (the depositor or the service), so that an action can name who must refund before migrating?
+- Who holds the recovery address 0x75753e6a0697cc44b3093dd85ab2f50a29022245 (the depositor or the service)? Its DAI came from 0x45aef325. Clone 0x86b30e4e refunded its depositor in block 25,891,468, signed by a separate key: that does not say who holds the key.
 - Does the address hold any unpriced token other than DAI at the block? Only ETH, DAI, USDC, USDT and WETH were read (all zero).
 - Which team runs this deposit system? The factory and implementation are unverified.
 - Whose money would this clone hold: the depositor's or the service's? No check shows whose funds the recovery address refunds, so whose is left empty.
@@ -210,3 +271,4 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).

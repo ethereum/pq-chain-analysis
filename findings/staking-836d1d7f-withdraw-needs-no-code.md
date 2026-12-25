@@ -430,6 +430,13 @@ checks:
   says: 0xbf7125bb has 2,204 ETF in it
   for:
   - notes
+- id: head-code
+  code: '0x56abbf32376d57b1c6ea2ebeb939f4256e536817'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -448,6 +455,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the owner Safe, the lock, the owner's rescue and all 13 coded stakers' stakes and codes re-run at the block."
   claims: "1f80b1b4cd7d0e8d6f8ecd3d1080fa39f543d7f01b01df06882f7de00e99d724"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "4979c9e548f7f36f1acf2ab2cd459e91834ed2c7662543ac22cfeaa94a465462"
 related: []
 ---
 
@@ -466,7 +479,7 @@ This ETF staking pool keeps the ETF that users put in and gives it back only to 
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller and emergencyWithdraw pays the caller in full; the pool is not locked at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 137 accounts have a stake, 319,426.88 ETF in all; 13 of them have code, EIP-7702 delegations, with 13,033 ETF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 137 accounts have a stake, 319,426.88 ETF in all; 13 of them have code, EIP-7702 delegations, with 13,033 ETF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 13 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -480,3 +493,5 @@ At the block, 137 accounts have a stake, 319,426.88 ETF in all; 13 of them have 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 137 accounts; at 26,699,774, 13 have EIP-7702 delegations: 0x56abbf32376d57b1c6ea2ebeb939f4256e536817, 0x05dc467b8173a6c4e8fb222df4e6b3a80b9d1673, 0x0c66a047dcf775550b0ca77b1b2b65c63449cca0, 0x134d0698e39839fceb54d3a66f1f177c85ebc683, 0x2c62c2482ebfda9a120d0d5e802bac2a8b75d512, 0x2dfda8db71bdbeb43bbacaed68e47351e7217a80, 0x3f3a64c8bbac60a4d756aed973fbda1582df825c, 0x5f881cd28943525fccb3543e92eaf30a06198961, 0x62cddc591a5361c8b5f4a4ab0c9b78c06fd7fc3d, 0x8aff07a77c81c5130a1c90b98e13946f861a4b86, 0x99f2da74b6021ce80df53df02ddd0700e5ae2f06, 0xac40d87fdb0982474758c936bacd1badef41df49, 0xbf7125bb605b3d4efe305b53d132a248c6c4b300.

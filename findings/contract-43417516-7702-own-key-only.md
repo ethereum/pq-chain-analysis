@@ -15,8 +15,7 @@ contract:
   address: '0x43417516e73eb7ed2f907d95a404ccc41ae4a819'
   code: bytecode
   code_url: https://etherscan.io/address/0x43417516e73eb7ed2f907d95a404ccc41ae4a819#code
-  copies: 2
-  family: 4b309d3d641c5a1f72f87ad37920f008
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -193,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: batch needs self-key signature (no 1271, no unsigned path), counter 4 and last batch tx match, delegation and balance read; no duplicate."
   claims: "82f90c4409490baf27a6e10b3f21b20ba3af41dc2f21d3d1865218cd958f2488"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "ca868e7db1e147899918f8e594150dc60ba4c9dc2bd302a21d549822d10ad179"
 related: []
 ---
 
@@ -214,7 +219,7 @@ The address is an EOA (nonce 101) whose code is the EIP-7702 indicator to unveri
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: neither 0x1626ba7e nor 0x20c13b0b is in the delegate's code; no isValidSignature path.
 - Ruled out: direct-path: the only call-running function is the signed batch; the dispatcher has five selectors and a receive path that only forwards ETH to 0x42ac444795f01e747d581b5370f8f394cbe8da3c.
 - Ruled out: breaks-by-itself: the recovery is a STATICCALL to the precompile with GAS (all gas), no fixed amount; the dossier lists no replays for this family.
@@ -226,3 +231,4 @@ The address is an EOA (nonce 101) whose code is the EIP-7702 indicator to unveri
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

@@ -14,8 +14,8 @@ contract:
   address: '0xcb5a53f71b78b3f1e8019d9fdfac95ecca03c420'
   code: decompiled
   code_url: code/0x8defab6f6f57759b6e21f859e9a33f3aa0e6ea4dac075f68a3d81964f7412d72.sol
-  copies: 3
-  family: 0948a02be17330606a110bd164c1c79a
+  copies: 2
+  family: '0x1301f5796f20ac4d1d58598c7de852a520f3f2180a0f441f86dd72f48b0ed230'
 value:
   usd: 0
   basis: held
@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the logic staticcalls precompile 1 and compares recovery with ADDRESS, reverting on mismatch; its isValidSignature is the same own-key check; no other finding filed."
   claims: "c08dea64d6b7b19af70568c2c4e5743828aabc21733209e60673ba474ad7083b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "d7a79ab670a00d238dedfe3d36ba00ff59a717b73641568f05f6025ca17d09aa"
 related: []
 ---
 
@@ -109,7 +115,7 @@ The account's code is a delegation to 0xef40ac..7fab. In that logic the signed-c
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: A stored key or an ERC-1271 call for a signer with code: the logic has one STATICCALL (to address 1) and no storage compare of the signer, read from the bytecode.
 - Ruled out: Holdings: not claimed; the card says nothing about what the account holds.
 - Ruled out: The latest traced call of the signed-call function reverted; not cited.
@@ -118,3 +124,4 @@ The account's code is a delegation to 0xef40ac..7fab. In that logic the signed-c
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

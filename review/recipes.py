@@ -512,6 +512,50 @@ EIP1967_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382b
 V4_FIELD = re.compile(r"\buint8\s+private\s+_initialized\s*;")  # OpenZeppelin 4 Initializable, the root of an upgradeable contract's storage
 DISABLE = re.compile(r"(?<![\w.])_disableInitializers\s*\(\s*\)\s*;")
 INITIALIZER = re.compile(r"\bfunction\s+initiali[sz]e\w*\s*\(")
+
+
+def configured(files) -> tuple[str, int, str] | None:
+    """(file, line, text) of whatever lets this code's deployment set it up, so that it can work at its own address with its
+    initializers disabled (a vault whose deposits mint shares there, kept by its readers on 2026-12-16): a constructor that
+    takes a parameter, calls a parent with arguments or does more than disable initializers; an immutable other than
+    UUPSUpgradeable's own `__self`; a state variable given a value where it is declared, unless constant. Every file of the
+    verified source counts, so a parent the scope can't name (an aliased import) is still read; another contract's
+    constructor in those files only sends the row to a reader."""
+    blank = lambda m: re.sub(r"[^\n]", " ", m.group())
+    for path, lines in files:  # comments and string literals blanked, newlines kept, so line numbers hold
+        text = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', blank, "\n".join(lines), flags=re.S)
+        text = re.sub(r"\baddress\s+(?:(?:private|internal)\s+)?immutable\s+__self\s*=\s*address\s*\(\s*this\s*\)\s*;", blank, text)
+        at = lambda pos: (path, text.count("\n", 0, pos) + 1, lines[text.count("\n", 0, pos)])
+        for m in re.finditer(r"\bconstructor\s*\(([^)]*)\)([^{;]*)\{", text):
+            depth, k = 1, m.end()
+            while depth and k < len(text):
+                depth += {"{": 1, "}": -1}.get(text[k], 0)
+                k += 1
+            body = re.sub(r"\b_disableInitializers\s*\(\s*\)\s*;", "", text[m.end():k - 1])
+            if m.group(1).strip() or re.search(r"\(\s*[^)\s]", m.group(2)) or body.strip():
+                return at(m.start())
+        if (m := re.search(r"\bimmutable\b", text)):
+            return at(m.start())
+        for c in re.finditer(r"\b(?:contract|abstract\s+contract)\s+\w+[^{;]*\{", text):
+            depth, k, start = 1, c.end(), c.end()
+            while depth and k < len(text):
+                ch = text[k]
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 1:
+                        start = k + 1
+                elif ch == ";" and depth == 1:
+                    stmt = text[start:k]
+                    if "=" in stmt and not re.search(r"\bconstant\b", stmt) and not re.match(
+                            r"\s*(?:using|event|error|function|modifier|struct|enum|type|constructor|fallback|receive)\b", stmt):
+                        return at(start + len(stmt) - len(stmt.lstrip()))
+                    start = k + 1
+                k += 1
+    return None
+
+
 ZERO = "0x" + "0" * 40
 _VALUE: list = []
 _VALUE_LOCK = threading.Lock()
@@ -554,6 +598,9 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
     init = found(INITIALIZER)
     if not init:
         return None, "the source declares no initializer: not upgradeable implementation code"
+    if conf := configured(files):
+        return None, (f"its deployment can set this code up ({conf[0]} line {conf[1]}: its constructor, an immutable or a state "
+                      "variable's value), so it can work here without an initializer: a reader")
     v5 = int(nf.rpc("eth_getStorageAt", [a, V5_SLOT, PIN]), 16)
     v5decl = found(re.compile(V5_SLOT[2:], re.I))
     if v5decl and v5 == 2**64 - 1:
@@ -609,7 +656,7 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
             + (f": {' and '.join(gone)} at this address" if gone else "") + ". Nothing is held here. "
             + (f"Its code runs at {copy} with that account's own state, which is a row of its own. " if copy else "")
             + "Not used on its own, so not affected here.")
-    draft = {"verdict": "not-affected", "issue": r["issue"], "disproof": {"text": text, "checks": [c["id"] for c in checks]},
+    draft = {"verdict": "not-affected", "issue": r["issue"], "disproof": {"text": text, "checks": [c["id"] for c in checks], "rests_on": "not-in-use"},
              "questions": [], "checks": checks, "copy_in_use": copy, "copies_in_use": [p for p, _ in confirmed]}
     return draft, "fits"
 

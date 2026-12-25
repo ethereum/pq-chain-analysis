@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x7c9dbd81f867e0ab59b51cf710223f99791620a1#code
   proxy_of:
   copies: 2
-  family: "0xe9c479af661bdaf6e5cc02bef0c246582eada33c23937b6d03995f888eda70bc"
+  family: '0xe9c479af661bdaf6e5cc02bef0c246582eada33c23937b6d03995f888eda70bc'
   upgradeable: "no"
   admin: "0x076a5e1c1ce3165020324dd03014ec99d05d911d"
 value:
@@ -137,3 +137,4 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
 - 2026-12-18: confirmed; the game's record of what it owes this player and the owner functions were read.
+- 2026-12-24: copies list published (#3670).

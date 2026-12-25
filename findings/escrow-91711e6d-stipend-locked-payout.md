@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x91711e6ddb9d27ce2edfe7700e83f6495136ade0#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 15
+  family: '0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af'
   upgradeable: "no"
   admin:
 value:
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code as confirmed escrow 0x26a868a8 (checked); party payouts by transfer (105, 108), zero share skipped; copied #4209 sentence dropped"
   claims: "55b83f9c4769786a5466790f19dfc4e32587243ece658d559c97424968a29f19"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 15 to match its copies list; checks pass at block 26,660,000."
+  claims: "8127aed639ebbb88fa389a6c1bc3e888ff1150fd2cbe094f8c08ba52fa7ebe16"
 related: []
 ---
 

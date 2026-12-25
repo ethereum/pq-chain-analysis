@@ -4,8 +4,7 @@ format: 2
 title: Edgeless Casino players whose accounts take real code cannot play
 status: confirmed
 severity: INFORMATIONAL
-justification: Only an authorized sender submits a player's signed move, so the player cannot vouch; its balance
-  still leaves directly.
+justification: "Breaks only if the signer moves to real code; the authorized sender sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -40,6 +39,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: wf-recover
   source: '0x1d1ff336189f16fcb5aea6f00398c06bec5fd0cc'
   file: casinoProxy.sol
@@ -60,6 +61,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: auth-gate
   source: '0x1d1ff336189f16fcb5aea6f00398c06bec5fd0cc'
   file: casinoProxy.sol
@@ -346,6 +349,15 @@ checks:
   says: a player that is not authorized cannot start a game by calling the game contract itself
   for:
   - notes
+- id: pay-line
+  source: '0x1d1ff336189f16fcb5aea6f00398c06bec5fd0cc'
+  file: casinoProxy.sol
+  line: 250
+  has: assert(edg.transfer(receiver, amount));
+  says: withdrawFor pays the player's named receiver, not the authorized sender
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -379,12 +391,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Edgeless Casino's proxy: the player signs moves and relayed withdrawals, and only an address the owner authorized can send them; a player whose account"
   claims: "dc09e6ecb657d77bdf8846e93faf8dc6ddce1ccd67c36254aeb9be2c6376edc9"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the authorized sender sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "3d89c49791025d2dabc1ff368824db0985018f7557a89648a71ac789f60f4043"
 related: []
 ---
 
 ## What happens
 
-Authorized senders pay out players or relay their moves on the player's ECDSA signature. The player cannot send these calls to vouch, so both fail once its account has real code. Direct withdrawal needs no signature. The casino is dormant: it holds no EDG, and only its owner can reopen it.
+Authorized senders pay out players or relay their moves on the player's ECDSA signature. The authorized sender earns nothing, so a player whose account takes real code cannot vouch. Direct withdrawal needs no signature; the casino is dormant and holds no EDG.
 
 ## Evidence
 
@@ -396,22 +414,24 @@ Authorized senders pay out players or relay their moves on the player's ECDSA si
 
 ### Mechanism
 
-withdrawFor (lines 243-252) is onlyAuthorized. It recovers the player from (receiver, amount, count[receiver]), compares it with nothing, and debits balanceOf[player] with safeSub before it sends EDG to the receiver. When a player's account has real code the recovery is empty, the player becomes address zero, whose balance is 0, and safeSub reverts for any amount of one EDG or more. move (lines 320-326) is onlyAuthorized and isAlive; it recovers the player from the signed data and asserts that it is the address in that data (checkAddress, lines 333-345), so an empty recovery reverts. Neither function calls the player first, and the player is not the sender, so its code has no turn in which to vouch. The direct way out is requestWithdrawal, then withdraw (lines 100-124), from the player's own address. State at the block: closeAt is 1519207054, so isAlive refuses deposit and move. withdrawFor and withdraw have keepAlive, not isAlive, but playerBalance is 3660 (0.366 EDG) and the contract holds 0 EDG, so neither can pay one whole EDG. The owner, a key account with nonce 875, can call open() and restart deposits.
+withdrawFor (lines 243-252) is onlyAuthorized. It recovers the player from (receiver, amount, count[receiver]), compares it with nothing, and debits balanceOf[player] with safeSub before it sends EDG to the receiver. When a player's account has real code the recovery is empty, the player becomes address zero, whose balance is 0, and safeSub reverts for any amount of one EDG or more. move (lines 320-326) is onlyAuthorized and isAlive; it recovers the player from the signed data and asserts that it is the address in that data (checkAddress, lines 333-345), so an empty recovery reverts. An authorized sender sends the call and earns nothing (withdrawFor pays the player's receiver and move forwards the player's call (checks wf-gate, wf-debit, pay-line)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. The direct way out is requestWithdrawal, then withdraw (lines 100-124), from the player's own address. State at the block: closeAt is 1519207054, so isAlive refuses deposit and move. withdrawFor and withdraw have keepAlive, not isAlive, but playerBalance is 3660 (0.366 EDG) and the contract holds 0 EDG, so neither can pay one whole EDG. The owner, a key account with nonce 875, can call open() and restart deposits.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for players with real code: withdrawFor and move use only ecrecover (lines 245 and 322).
-- Ruled out: a player sending the signed call itself: withdrawFor and move are onlyAuthorized (lines 187-190), and only the owner adds an address (lines 268-270). The owner's address is authorized at the block; the other authorized addresses were not listed, as that needs the transactions.
+- Ruled out: a player sending the signed call itself: withdrawFor and move are onlyAuthorized (lines 187-190), and only the owner adds an address (lines 268-270); the owner is authorized at the block.
 - Ruled out: a full replacement: the direct withdrawal waits 7 minutes and pays only the caller, while withdrawFor pays any receiver the player signs for.
 - Ruled out: a direct way to play: this contract has none, and the game contract 0xfc44094c starts and settles games only for authorized callers (blackjack.sol lines 87-90, 135, 213); a player's own initGame call reverts at the block.
-- Ruled out: authorizeCasino and deauthorizeCasino (lines 286-303) as part of the uncovered path: they also need the player's signature, but anyone can send them, so the player can send and vouch in one transaction.
+- Stays no-vouch: the sender is a set party that earns nothing.
 - Ruled out: a path closed for good: open() called by the owner succeeds at the block, and the owner has a live key account.
 - Ruled out: a retired copy: nothing read here names a replacement that took over this address's role; the owner reopens this same address with one call.
 - Ruled out: a signature relied on earlier and checked later: withdrawFor checks the signature in the call that pays.
 - Ruled out: a fixed gas amount: ecrecover is the language's built-in call, with no gas amount set in the source.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

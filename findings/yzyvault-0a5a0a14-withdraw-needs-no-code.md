@@ -394,6 +394,13 @@ checks:
   says: 0xffc041b1 has 7.65112e-6 LP tokens in it
   for:
   - notes
+- id: head-code
+  code: '0xac5373587b5187346e25c1b0b47d60a7c2d22e21'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -412,6 +419,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the lock and fee, the 1.74 ETH, the owner's token withdrawal, the reward claims and every one of the 11 coded stakers re-run at the block."
   claims: "0ad4729e62681b890fe9c6ab050ed54e4bf6e488db18e9185d46a3f6b5adee4b"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "cf6421241653d095da04ec72078a67a21b8d8a88de74c3fadb7a22d26fa8c72f"
 related: []
 ---
 
@@ -430,7 +443,7 @@ YZYVault keeps the YZY/WETH LP tokens that users put in and gives them back only
 
 unstake carries a check that reads the caller's code size, and pays only the caller. unstake also waits out the lock period, which has ended for every staker at the block, and takes a 10% fee only while a staker's lock is active. The owner can take out the vault's own token with emergencyWithdrawToken, but no function lets anyone else pay out a user's LP tokens. The reward claims carry no caller-code check, but they pay only rewards, not the stake.
 
-At the block, 89 accounts have a stake, 61.962 YZY/WETH LP tokens in all; 11 of them have code, EIP-7702 delegations, with 3.0371 YZY/WETH LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Its 1.74 ETH is change from the liquidity that stakers' ETH bought; no function pays it out.
+At the block, 89 accounts have a stake, 61.962 YZY/WETH LP tokens in all; 11 of them have code, EIP-7702 delegations, with 3.0371 YZY/WETH LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Its 1.74 ETH is change from the liquidity that stakers' ETH bought; no function pays it out. At the head (block 26,691,755), all 11 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -444,3 +457,5 @@ At the block, 89 accounts have a stake, 61.962 YZY/WETH LP tokens in all; 11 of 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, staked total, lock, owner token withdrawal and every coded staker added; the reward-claim wording corrected.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 89 accounts; at 26,699,774, 11 have EIP-7702 delegations: 0xac5373587b5187346e25c1b0b47d60a7c2d22e21, 0x44d6c9d5bce0831ec038d874dfb62464f40861b0, 0x6e332bf9deeabfcbdbea05023b48ddb2590ecd4a, 0xbba60570d0f850aaa99a9319224c1f64a583d2e7, 0xccee88812bea9ba2820afa1737e25771988d57d1, 0xcd65dc7ec875cbefd2291e45efba36a9960f254f, 0xd25fa1a20b701e8b22e9c66d2702e5c2cbf752dd, 0xd8c22132684460e9d4cbe5d4d53ed79db2ee936c, 0xecb989588be2e2d839f8030fd0cfbcff6430a922, 0xf03b5f229a14b53094d9566642fb5e2e7273586d, 0xffc041b1c734f8bc0502a9fc0d7c35ab437c416d.

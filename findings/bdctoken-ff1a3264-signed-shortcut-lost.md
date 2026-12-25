@@ -4,8 +4,7 @@ format: 2
 title: BDCToken holders other than its owner lose signed transfers with real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed transfers stop for a holder, other than the owner, that moves to real code; direct transfers
-  still work.
+justification: Signed transfers stop for a non-owner holder with real code; the owner sends and earns nothing; direct transfers work.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -16,7 +15,8 @@ contract:
   name: BDCToken
   code: verified
   code_url: https://etherscan.io/address/0xff1a326484b877d8f3b96d72dd0451ec1fd1ef38#code
-  copies: 1
+  copies: 2
+  family: '0x25b206f1d7c269e5ae8503953030c7a0c98c2193f217a09e00e13b88bcc71ff1'
   upgradeable: 'no'
   admin: '0x6c643992d016d077cf426de39b207304297a3166'
 value:
@@ -301,6 +301,17 @@ checks:
   says: the owner holds 1,000,000 units of the other token too
   for:
   - notes
+- id: no-fee
+  source: '0xff1a326484b877d8f3b96d72dd0451ec1fd1ef38'
+  file: BDCToken.sol
+  lines:
+  - 244
+  - 256
+  has: balances[_to] = balances[_to].add(_value);
+  says: _transfer moves the holder's tokens to the recipient only; it pays the owner who sends nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -333,12 +344,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. BDCToken: a holder signs a transfer, only the contract's owner can send it, and transfer does the same directly: PQ-19, INFORMATIONAL, liveness, no-vou"
   claims: "77f453739de381f4a73311de8f4d3cc037952f1de0a7544578bd96572c0414e0"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed transfers stop for a non-owner holder with real code; the owner sends and earns nothing; direct transfers work.; checks re-ran on the node at the block"
+  claims: "1496501d2f41f5493703476b9be9931524d9eb9fb0f59b9ddc861e553eb33c06"
 related: []
 ---
 
 ## What happens
 
-BDCToken's owner can move a holder's tokens with that holder's ECDSA signature. If another holder's account takes real code, this reverts: only the owner can send the call, so that holder cannot vouch. Direct transfers still work. The path is open but unused; the owner holds all tokens.
+BDCToken's owner can move a holder's tokens on that holder's ECDSA signature and earns nothing. If another holder's account takes real code, this reverts: only the owner sends the call, so that holder cannot vouch. Direct transfers still work. The path is open but unused; the owner holds all tokens.
 
 ## Evidence
 
@@ -350,18 +367,20 @@ BDCToken's owner can move a holder's tokens with that holder's ECDSA signature. 
 
 ### Mechanism
 
-ECDSATransfer (lines 96-111) can be called by contractOwner only. It recovers an address from the signature (lines 215-242) and moves that address's tokens with _transfer (lines 244-256). An empty recovery yields the zero address, which holds nothing and cannot be credited by a transfer or a mint, so a transfer of any positive amount reverts in SafeMath.sub. A holder other than the owner cannot send the call, so its wallet cannot vouch first in that transaction. The owner, when it is itself the holder, can send its own signed call, and at the block it holds everything minted. transfer, approve and the allowance functions act for the caller with no signature. The owner's account sent three transactions after deploying this token: the mint here, the deployment of a second token, 0xc767d1c1 (BDC Token), and a call to it. Its count has not moved since, so ECDSATransfer was never called successfully here.
+ECDSATransfer (lines 96-111) can be called by contractOwner only. It recovers an address from the signature (lines 215-242) and moves that address's tokens with _transfer (lines 244-256). An empty recovery yields the zero address, which holds nothing and cannot be credited by a transfer or a mint, so a transfer of any positive amount reverts in SafeMath.sub. A holder other than the owner cannot send the call, so its wallet cannot vouch first in that transaction. The owner, when it is itself the holder, can send its own signed call, and at the block it holds everything minted. transfer, approve and the allowance functions act for the caller with no signature. The owner's account sent three transactions after deploying this token: the mint here, the deployment of a second token, 0xc767d1c1 (BDC Token), and a call to it. Its count has not moved since, so ECDSATransfer was never called successfully here. The owner sends the call and earns nothing: ECDSATransfer moves the recovered holder's tokens to the recipient only (check no-fee); under the owner's sender ruling the owner is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a retired copy: 2,800 blocks later the same owner deployed 0xc767d1c1 (BDC Token) and holds 1,000,000 units there too, which suggests a replacement. Nothing on chain retires this address: no pause or migration exists in its code, its tokens still exist, and a signed transfer and a direct transfer both pass at the block. The second token is a separate address and has no part in this card.
 - Ruled out: a path closed for good: the owner is an account without code that has sent transactions, and the signed call passes from it at the block.
 - Ruled out: an ERC-1271 or code-size path for holders with real code: recover calls ecrecover alone (line 240).
 - Ruled out: unfixed: third-party, as the row's note proposed: the holder is the one who loses the signed transfer. The owner has no claim on it.
 - Ruled out: a fixed gas amount: Solidity's ecrecover forwards the remaining gas (line 240).
+- Sender ruling: the contract owner sends ECDSATransfer and earns nothing (check no-fee); a holder other than the owner does not send it.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the owner sends and earns nothing; stays no-vouch; 2 addresses run this code at the block.

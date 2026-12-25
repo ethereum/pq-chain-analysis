@@ -157,6 +157,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: entrypoint-used
+  call: '0xa0ad43a8e2fb81807366dc00bc06e9c49bacad66'
+  fn: entryPoint()(address)
+  is: '0xceb6e002b787c3987b7029051f876947aaaede2b'
+  says: "the account trusts the account's entry point 0xceb6e002..."
+  for: [what]
+- id: handleops-refused
+  call: '0xceb6e002b787c3987b7029051f876947aaaede2b'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  reverts_with: '0xab143c06'
+  says: "the account's entry point 0xceb6e002... refuses a bundle sent by a caller with code (Multicall3)"
+  for: [what]
+- id: handleops-plain
+  call: '0xceb6e002b787c3987b7029051f876947aaaede2b'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  is: '0x'
+  says: "the same bundle from an account without code runs"
+  for: [what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,12 +211,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
   claims: "706d806f2f1aff8bae2868db5f7508552c9dabd9bec4e8c7d3178bb14a91292e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: still no-vouch: the signer's own wallet can't send the operation and vouch first, as the card's checks and text now say"
+  claims: "41e1f9624b3ad5c36f02ec9628046bd75fe7a208b274b70165ecd6f830ef1f64"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs user operations only when ECDSA recovers its stored owner; it has no ERC-1271 path. If the owner's account takes real code, signed operations fail, but the owner can still call execute or upgrade directly, and no vouch can be set in the bundler's validation.
+This smart account runs a user operation only when ECDSA recovers its stored owner. If the owner's account takes real code, that stops: the account's entry point refuses a sender with code, so the owner's wallet can't send the operation and vouch first. The owner can still call execute directly.
 
 ## Evidence
 
@@ -222,3 +248,4 @@ The address is a 130-byte EIP-1967 proxy to unverified code 0xcfff8d84 (an ERC-4
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5002: still `no-vouch`: the entry point refuses a sender with code.

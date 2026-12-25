@@ -15,7 +15,8 @@ contract:
   name: WingEcosystem
   code: verified
   code_url: https://etherscan.io/address/0xded592f5b10ffe396aae18f0af39a5212403c7cf#code
-  copies: 1
+  copies: 12
+  family: fadfeead5236f4194006cb00f11b3449
   upgradeable: 'no'
   admin: '0xc754e5d9a2da20903ffd549c1a691b59a90ab3c1'
 value:
@@ -251,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (Contract.sol:177-198) needs ecrecover to return the stored verifier, setVerifier (204-206) is onlyOwner (setok/setno), and paused=false plus badsig show the path is live"
   claims: "90104c11aeff71475135d2856b7e3f451fb230bfaa4c347b4fb3813990011c67"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw's ecrecover-to-verifier check, the owner's setVerifier and the nothing-held state are what the card says; its checks re-ran ok at the block."
+  claims: "5a3db70c321173a1d9056b13e48c7ffd11a6b9c792febaa162f764d53e7bbc83"
 related: []
 ---
 

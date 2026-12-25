@@ -176,6 +176,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0x3be2a0727eb9dc377b62e5853f60d952667a1fea'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -188,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 1,537,562.22 BONES and records 1,250,034 staked; staker 0x3be2a072 holds 1 BONES with an EIP-7702 delegation, its withdrawal is refused today and passes once the delegation is cleared; the owner's removeTokens is locked until two hours after the reward period. No other card covers this address."
   claims: "a4ffc6f99ccd073e55794815c900b1a720f5ca9cbfb013bee3e1dcdb5976a2eb"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "4196008a018dd33cbe9b545dad4187fb396e6d328aa5f42bd644093bf4fb16b5"
 related: []
 ---
 
@@ -206,7 +219,7 @@ This BONES staking pool keeps the BONES that users put in and gives it back only
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with removeTokens two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 39 accounts have a stake, 1,250,034 BONES in all; 1 of them has code, all of it EIP-7702 delegations, with 1 BONES. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 39 accounts have a stake, 1,250,034 BONES in all; 1 of them has code, all of it EIP-7702 delegations, with 1 BONES. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -219,3 +232,5 @@ At the block, 39 accounts have a stake, 1,250,034 BONES in all; 1 of them has co
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 39 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x3be2a0727eb9dc377b62e5853f60d952667a1fea.

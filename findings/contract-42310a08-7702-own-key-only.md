@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xb197b363d5329b31fd0aeeac74c7b12602b71a69#code
   proxy_of: null
-  copies: 47
-  family: '0x80e0f4a5918796d74c4276a4cbb2b9f77787af2eba4ed2eefd1c00277f624ebb'
+  copies: 121
+  family: '0xbdc3449b8d9f7fc7f271c7ebeac311e4d8146d721ffb0a91a6ff720a32c5b066'
   upgradeable: null
   admin: null
 value:
@@ -145,6 +145,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
   claims: "d6a110a100e6c6c14677fa8ecb94aae89e442c7781cb806e9ac9186433e4c819"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ec and cmp show the delegate compares the recovered signer with ADDRESS; not-operator and operator-needs-sig show nobody acts without the account's key; bal, usdt, usdc back evidence-2"
+  claims: "4886c3c6b8c913ed62683db90f8ddb9181fb00d7cca97adfd9a9fd8bfa8b5462"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 113 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "c905e89c86bddf5f57809bddbf4390e2496fc64f5eed001758bf6ebe19caac46"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 121, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "8ce1f49097dfd3f5807ccedbbd04c903ee9ee334f8147229cb4e5288dea0a581"
 related: []
 ---
 
@@ -168,6 +186,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 47 new accounts delegating to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69; type-4 authorizations since 2026-10-20 show 89 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Every entry point read: in the delegate's dispatcher only 0xb63d5113 writes (0x3644e515, 0x570ca735, 0x5d00bb12, 0x6d584de6 and 0x9537bee2 are views). A stranger's call reverts NotOperator (not-operator), and the operator's own call with another signature reverts InvalidSignature (operator-needs-sig): the operator cannot move value without the account's key.
+- Copies (#3670): 121 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
@@ -176,3 +195,6 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the signed entry point is 0xb63d5113, operator-only (0x5d00bb12 is isNonceUsed); the open question is settled in Checks.
 - 2026-12-10: back to its #764 version at block 26590000, which lane reader-29's filing in #900 had overwritten with
   its own reading at block 26438999 (status candidate); that reading is kept as a source.
+- 2026-12-19: copies 47 -> 113, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 113 -> 121, every account on the delegate at the block (#4188).

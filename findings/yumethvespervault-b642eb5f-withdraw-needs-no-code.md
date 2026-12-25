@@ -149,6 +149,13 @@ checks:
   - whose
   - notes
 
+- id: head-code
+  code: '0x0d30ca8dc55d1b5ef9cba4fa504da8341e252cec'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -161,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the delegated depositor's refusal and the vault's recorded deposits re-run at the block; no other function pays a deposit."
   claims: "256ed8406a1c0f4b58b56b3f1e10260e2e06431fa8b67e8eb3e2213b63e5471f"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "4516a4e2222748bab2178e00ff92ea1308d6079a91660918b3c372f2ede36e38"
 related: []
 ---
 
@@ -179,7 +192,7 @@ YumEthVesperVault keeps the ETH that users put in and gives it back only to the 
 
 withdraw carries a check that reads the caller's code size, and pays only the caller. Governance can change the oracle, the limits and the vault adapter, but no function pays one account's deposit for it.
 
-At the block, 60 accounts have a deposit, 1.01265 ETH in all; 3 of them have code, all of it EIP-7702 delegations, with 1.55713e-05 ETH. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Most depositors have a loan against the deposit. repay and liquidate, which pay it down, refuse an account with code too, so such an account can neither close its loan nor withdraw. The deposits sit in a strategy, not in this contract.
+At the block, 60 accounts have a deposit, 1.01265 ETH in all; 3 of them have code, all of it EIP-7702 delegations, with 1.55713e-05 ETH. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Most depositors have a loan against the deposit. repay and liquidate, which pay it down, refuse an account with code too, so such an account can neither close its loan nor withdraw. The deposits sit in a strategy, not in this contract. At the head (block 26,691,755), all 3 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -192,3 +205,5 @@ At the block, 60 accounts have a deposit, 1.01265 ETH in all; 3 of them have cod
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 60 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0xf81ed26699f13cd2d93b9b79d2efcef6e5dbf745, 0x34cdfeb92f7dd096ebb8c618875b8eca8fd50d83, 0x0d30ca8dc55d1b5ef9cba4fa504da8341e252cec.

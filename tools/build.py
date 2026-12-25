@@ -44,6 +44,7 @@ STUDY_SECTIONS = ("Goal", "Setup", "Procedure", "Reproduce", "Results", "Limits"
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 ADDRESS = re.compile(r"^0x[0-9a-f]{40}$")
 TX = re.compile(r"^0x[0-9a-f]{64}$")
+PRECOMPILES = frozenset((*range(0x01, 0x12), 0x100))  # ecrecover to the BLS12-381 ones, and P-256 (EIP-7951)
 COMMIT = re.compile(r"[0-9a-f]{40}")
 PATTERN_HEADING = re.compile(r"^## (PQ-\d+): (.+)$", re.M)
 CATEGORY_ITEM = re.compile(r'^- \*\*([a-z][a-z-]*)\*\* \("([^"]+)"\):', re.M)
@@ -85,7 +86,7 @@ SHOWN_BANNED = ((re.compile(r"\bCHECKED\b|\bINFERRED\b"), "CHECKED or INFERRED")
 # `checks`: what `tools/verify.py` re-runs. kind: (required fields, optional fields); the kind's own value is an
 # address, except for tx and replay (a transaction hash) and ref (a link pinned to a commit).
 CHECK_KINDS = {"code": ({"is"}, {"bytes", "target"}), "bytecode": ({"has"}, {"absent"}), "storage": ({"slot", "is"}, set()),
-               "call": (set(), {"fn", "data", "args", "is", "reverts", "reverts_with", "from", "override"}), "source": ({"file", "has"}, {"line", "lines"}),
+               "call": (set(), {"fn", "data", "args", "is", "reverts", "reverts_with", "from", "value", "override"}), "source": ({"file", "has"}, {"line", "lines"}),
                "selector": ({"fn"}, {"absent"}), "tx": (set(), {"to", "ok"}), "nonce": (set(), {"is", "min"}),
                "replay": ({"run", "ok"}, set()), "ref": (set(), set()),
                "logs": ({"topic", "from"}, {"to", "topics", "count", "min", "has"})}  # one emitter, one event, a range
@@ -194,6 +195,9 @@ def override_problem(ov) -> str | None:
     for a, spec in ov.items():
         if not isinstance(a, str) or not ADDRESS.match(a):
             return f"{a!r} is not a lowercase 0x address, quoted"
+        if int(a, 16) in PRECOMPILES:  # #4859: clients answer a replaced precompile differently
+            return (f"{a} is a precompile, and clients do not all run a replaced one: sign with a test key and put its "
+                    "address in the signer's slot with `stateDiff`")
         if not isinstance(spec, dict) or not spec or not set(spec) <= {"code", "state", "stateDiff"}:
             return f"{a}: `code`, `state` or `stateDiff`, nothing else"
         if "state" in spec and "stateDiff" in spec:
@@ -386,6 +390,8 @@ def check_shape(c: dict) -> str | None:
         return "absent must be true or false; give the byte sequence in `has`, one check per sequence"
     if "override" in c and (why := override_problem(c["override"])):
         return f"override: {why}"
+    if "value" in c and not (re.fullmatch(r"\d+", str(c["value"])) and c.get("from")):
+        return "value is the wei the call sends, a whole number, from the account named in `from`"
     return None
 
 
@@ -854,7 +860,18 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
               ("a balance, which it does not take", '{"' + other + '": {"balance": "0x1"}}', "nothing else"),
               ("an empty map", "{}", "a map of address"),
               ("a short slot", '{"' + other + '": {"state": {"0x01": "0x' + "0" * 64 + '"}}}', "maps slots to values"),
-              ("an uppercase address", '{"0x' + "A" * 40 + '": {"code": "0x6000"}}', "lowercase 0x address"))],
+              ("an uppercase address", '{"0x' + "A" * 40 + '": {"code": "0x6000"}}', "lowercase 0x address"),
+              ("replaced ecrecover", '{"0x' + "0" * 39 + '1": {"code": "0x6000"}}', "is a precompile"),
+              ("replaced P-256 verification", '{"0x' + "0" * 37 + '100": {"code": "0x6000"}}', "is a precompile"),
+              ("an address just past the precompiles", '{"0x' + "0" * 38 + '12": {"code": "0x6000"}}', None))],
+        *[(f"a call check that sends {what}", {"change": (ed, "checks:\n- id: signed-order", "checks:\n- id: paid\n  call: \"" + ed_addr + "\"\n"
+                                                          "  fn: f()()\n  is: []\n  says: a call that sends ETH\n  for: [action]\n"
+                                                          f"{more}- id: signed-order")}, want)  # #5014
+          for what, more, want in (
+              ("wei from a named account", f'  from: "{other}"\n  value: 28000000000000000\n', None),
+              ("wei from nobody", "  value: 1\n", "value is the wei"),
+              ("an amount with a unit", f'  from: "{other}"\n  value: 1 ether\n', "value is the wei"),
+              ("a negative amount", f'  from: "{other}"\n  value: -1\n', "value is the wei"))],
         *[(f"absent as {what}", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", f"  fn: upgradeTo(address)\n  absent: {value}")},
            "absent must be true or false")
           for what, value in (("a hex string", "'0x1626ba7e'"), ("bare hex", "1626ba7e"), ("a number", "1"), ("a list", "['0x1626ba7e']"))],

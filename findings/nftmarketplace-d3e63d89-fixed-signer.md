@@ -4,7 +4,8 @@ format: 2
 title: Marketplace sales stop if the fixed minter takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Sales need the fixed minter's voucher signature; if that account takes real code, every sale reverts.
+justification: If the fixed minter's account takes real code, buyers lose their purchases; they cannot make it vouch
+  or replace it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new marketplace with a replaceable minter before the minter's account takes real code.
 evidence_level: source
 checks:
@@ -41,10 +43,12 @@ checks:
   - 35
   - 37
   has: minter = _minter;
-  says: the constructor sets minter once
+  says: the constructor sets minter once; no direct call replaces it
   for:
   - action
   - evidence-1
+  - justification
+  - notes
   - what
 - id: minter-getter
   call: '0xd3e63d89264e5f97dc04e35797f13c1e49f870fe'
@@ -92,8 +96,10 @@ checks:
   line: 80
   has: function createToken(LazyNFTVoucher calldata voucher, uint256 supply, address sellerAddress) public payable
     nonReentrant returns (uint256) {
-  says: createToken is a signed sale entry point
+  says: createToken is a signed sale entry point the buyer sends
   for:
+  - justification
+  - notes
   - what
 - id: sale-1155
   source: '0xd3e63d89264e5f97dc04e35797f13c1e49f870fe'
@@ -101,8 +107,10 @@ checks:
   line: 96
   has: function createMarketSale1155(LazyNFTVoucher calldata voucher, address sellerAddress, uint256 supply) public
     payable nonReentrant {
-  says: createMarketSale1155 is a signed sale entry point
+  says: createMarketSale1155 is a signed sale entry point the buyer sends
   for:
+  - justification
+  - notes
   - what
 - id: sale-721
   source: '0xd3e63d89264e5f97dc04e35797f13c1e49f870fe'
@@ -110,8 +118,10 @@ checks:
   line: 109
   has: function createMarketSale721(LazyNFTVoucher calldata voucher, address listerAddress, address _nftContract)
     public payable nonReentrant {
-  says: createMarketSale721 is a signed sale entry point
+  says: createMarketSale721 is a signed sale entry point the buyer sends
   for:
+  - justification
+  - notes
   - what
 - id: match
   source: '0xd3e63d89264e5f97dc04e35797f13c1e49f870fe'
@@ -177,12 +187,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks show the constructor-set minter, ECDSA-only voucher recovery in every sale function, and no ERC-1271 path; PQ-17 fits and no duplicate."
   claims: "393a8e91d55c5d52b06c40fab53a79fd809da8aedf198e99d5792d48380dd1c6"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NFTMarketplace.sol:35-37 sets minter once in the constructor and the sale functions require minter == recover(voucher); buyers lose purchases, the minter does not, and no direct call replaces it."
+  claims: "a12112a3e289515e534e4f7122fa685cfc8326d4e0d96a0412793c8c9ffde36a"
 related: []
 ---
 
 ## What happens
 
-NFTMarketplace's createToken and sale calls need a voucher signed by fixed minter 0x4557A6d1. The voucher is recovered with ECDSA only and never asks that account; the owner cannot replace the minter. If the minter takes real code, every voucher reverts; the contract holds no ETH.
+NFTMarketplace's createToken and sale calls need fixed minter 0x4557A6d1's ECDSA voucher, never asking it. The owner cannot replace it. If the minter takes real code, buyers lose their purchases; it does not, they cannot make it vouch, and no direct call replaces the minter. It holds no ETH.
 
 ## Evidence
 
@@ -193,13 +209,13 @@ NFTMarketplace's createToken and sale calls need a voucher signed by fixed minte
 
 ### Mechanism
 
-NFTMarketplace is not a proxy and has no upgrade selector. The constructor sets the public minter (NFTMarketplace.sol 24, 35-37); no function in the source assigns it again. recover (60-70) hashes the EIP-712 LazyNFTVoucher(tokenId, price, uri, buyer) and calls OpenZeppelin ECDSA.recover(digest, voucher.signature) (68). createToken (80), createMarketSale1155 (96) and createMarketSale721 (109) each require minter == recover(voucher) (82, 99, 112) before charging the buyer and transferring the NFT. No ERC-1271 path. At the block minter is 0x4557a6d1 (no code, nonce 10), owner is 0x858e1904 (no code, nonce 32); the contract holds 0 ETH. The owner can change ETHdepot and transfer ownership but not minter.
+NFTMarketplace is not a proxy and has no upgrade selector. The constructor sets the public minter (NFTMarketplace.sol 24, 35-37); no function in the source assigns it again. recover (60-70) hashes the EIP-712 LazyNFTVoucher(tokenId, price, uri, buyer) and calls OpenZeppelin ECDSA.recover(digest, voucher.signature) (68). createToken (80), createMarketSale1155 (96) and createMarketSale721 (109) each require minter == recover(voucher) (82, 99, 112) before charging the buyer and transferring the NFT. No ERC-1271 path. At the block minter is 0x4557a6d1 (no code, nonce 10), owner is 0x858e1904 (no code, nonce 32); the contract holds 0 ETH. The owner can change ETHdepot and transfer ownership but not minter. Amended text: the buyer submits the voucher and loses the purchase when the minter's account takes real code; the minter does not lose and the buyer cannot make it vouch. The constructor sets minter once and no direct call replaces it: unfixed third-party.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the source has no isValidSignature path; OpenZeppelin ECDSA.recover is the only check.
-- Ruled out: A minter setter: minter is set in the constructor and no function in the verified source assigns it again.
+- Ruled out: A minter setter or direct call replacing the minter: minter is set in the constructor and no function in the verified source assigns it again.
 - Ruled out: A direct unsigned sale path: every createToken and market-sale function checks minter == recover(voucher).
 - Ruled out: Locked funds: the contract holds 0 ETH and reverts before moving funds.
 
@@ -207,3 +223,4 @@ NFTMarketplace is not a proxy and has no upgrade selector. The constructor sets 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the buyer submits the voucher and loses the purchase; the constructor-set minter has no setter and cannot be made to vouch.

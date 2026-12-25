@@ -17,8 +17,8 @@ contract:
   project: tangem
   code: verified
   code_url: https://etherscan.io/address/0xb94b392b61c16ddb7118849d4970570c07f75dd1#code
-  copies: 12658
-  family: 2fa0fe8d98cedbe152a7b3095d970ccf
+  copies: 12656
+  family: '0xeb57a1f4f4c372087c4059055e6e27ef6c0cabc8e57b1c0687cf8de993cb0791'
 value:
   usd: 2549511
   whose: users
@@ -203,6 +203,12 @@ reviews:
     check would also fail with real code, so it does not isolate the signature check. Action: keep the delegation
     or move to logic with another key before taking real code. Refuter agreed with no objection; reader read the
     sheet, no correction.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (12,658 to 12,656) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "a705c43ab1c7c3700dfa137ef8ffe8a0dc6499f8a9f4a47053b8384ed879207b"
 related: []
 ---
 
@@ -224,7 +230,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb94b392b61c16ddb
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 12,658 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 12,656 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the logic has no isValidSignature selector, and both checks compare only with address(this) (lines 289, 312); the only stored value is nonce.
 - Ruled out: a direct path: no execute function the account can call on itself exists; today, as a delegated EOA, the holder's key also sends ordinary transactions, which real code would stop (EIP-3607).
 - Ruled out: breaks-by-itself: family replay 0xda90...3d68 (another account of this code, USDC approve through the entry point) succeeds under EIP-8151 alone (+200 gas). The signed maxTokenFee cap could only bite on a fee already within a few hundred gas of it; no gas amount is fixed for the recovery.
@@ -236,3 +242,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb94b392b61c16ddb
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 12,658 -> 12,656, every account on the delegate at block 26,438,999 (#3670).

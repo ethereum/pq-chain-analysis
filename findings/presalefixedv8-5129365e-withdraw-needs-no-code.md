@@ -350,6 +350,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0x6b16030a272ddf5cf84cd148bd31bc4b89b49cc8'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -368,6 +375,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The claim gate, the migrated and direct buyers' claims, the nine coded accounts and the owner's withdrawal of the sale proceeds re-run at the block."
   claims: "ede222ad796d3e0a792ef378a05b70b176f74ef9ece409a38944f8a41aa1b3a3"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "53a83a4fec6b65021c06572f6de5a141be9b7f48e5269ea12e1e1f2467d8dec2"
 related: []
 ---
 
@@ -386,7 +399,7 @@ This presale records the HABE that buyers pay for and hands it out only when the
 
 claimToken requires that the caller has no code, then that claims have started, and sends the caller what it bought and earned. The two buying functions carry the same check. The owner starts claims with startClaim and can move tokens out with withdrawToken, so it could pay a refused buyer by hand; nothing obliges it to.
 
-At the block: 97 accounts were migrated and one more, 0x1a310b03, bought directly and is not migrated, so 98 accounts have HABE to claim; 9 of them have code, all EIP-7702 delegations. Claims not started, and the contract holds no HABE yet, so nobody can claim. 0x1a310b03 (no code) bought 38.41 HABE, 0x6b16030a 88,921.77. Dormant: the owner has to fund the contract and start the claims.
+At the block: 97 accounts were migrated and one more, 0x1a310b03, bought directly and is not migrated, so 98 accounts have HABE to claim; 9 of them have code, all EIP-7702 delegations. Claims not started, and the contract holds no HABE yet, so nobody can claim. 0x1a310b03 (no code) bought 38.41 HABE, 0x6b16030a 88,921.77. Dormant: the owner has to fund the contract and start the claims. At the head (block 26,691,755), all 9 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -400,3 +413,5 @@ At the block: 97 accounts were migrated and one more, 0x1a310b03, bought directl
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 97 accounts; at 26,699,774, 9 have EIP-7702 delegations: 0x6b16030a272ddf5cf84cd148bd31bc4b89b49cc8, 0x07db5db49744046fea1cdd3af23334a93508afcc, 0x474013d63514c8477b58f9eb3b1541ff278cd55e, 0x4d612d15160c494f301e3c78136a5d6d738030e9, 0x58f4edf6f8a80a6aae80909e553089be256c02a4, 0x5d6b09874aab9c30999c12665164d0c36bbd7dc1, 0x9e09ec95273e6fb19edc489fc36452e147d9eb17, 0xeed5d405f437e1bb10077fdb10331bab3a472c68, 0xef08c0a7597e39d62e8a8975598815adb7860705.

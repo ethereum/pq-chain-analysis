@@ -15,8 +15,8 @@ contract:
   name: DelegatedWalletV2
   code: verified
   code_url: https://etherscan.io/address/0x5be8343c4e0ca42ff6dc7649b402d2a868a45c38#code
-  copies: 6
-  family: 982b9b67bab1a49bd674a29ce9786d46
+  copies: 4
+  family: '0x067aa5bad728e8146dafb676ce3c68d6cc49df1e515ca5f0b966e411823e54d4'
 value:
   usd: 0
   whose: users
@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute reverts unless ECDSA recovers address(this) (DelegatedWalletV2.sol:65), only a nonce is stored (line 24), and the node shows the 7702 delegation, logic nonce 0 and 0 ETH"
   claims: "734435cd53588795738fc47fcec07908a7132f75969fca4f341ee57e6db8b0ea"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 4, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "3ae26747722801788f25240335634c3d45742e9baad6ea55d7ae5e71ee8b9832"
 related: []
 ---
 
@@ -176,7 +182,7 @@ The address is an EOA whose code is the EIP-7702 indicator to DelegatedWalletV2 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 4 accounts delegate to this code.
 - Ruled out: another key, owner or ERC-1271 path: the logic keeps only a nonce (line 24) and compares the recovered address with address(this) only (line 65).
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA calls the ecrecover builtin with all gas (ECDSA.sol line 148); no fixed gas.
 - Ruled out: unused-implementation: the address is a delegating EOA (nonce 1), not the logic contract; the logic 0x5be8343c... and the other accounts that delegate to it are their own rows.
@@ -186,3 +192,4 @@ The address is an EOA whose code is the EIP-7702 indicator to DelegatedWalletV2 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 6 -> 4, every account on the delegate at block 26,438,999 (#3670).

@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Peers are written only by the add behind addPeer and addPeers, both of which now revert; three marked peers with count 3, each with no code and nonce 0."
   claims: "7db9bfa7b5f97f05c7c36b0f5a124db52c90d4057dc22d51bd0aef544931fd55"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addPeer and addPeers both mark peers and both revert for the owner, as now written; the registry's code does what the Mechanism says; peers and quorum hold."
+  claims: "f7a01c91350e5820004d986225044058120645576ced2b7f056fe1887de27cf0"
 related: []
 ---
 
@@ -311,14 +317,14 @@ This bridge pays out ETH and tokens only when all three of its peers sign the wi
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xfa7ed6fa2982e2200aec830ed389a003ff12f2a3#code) recovers each signature with ecrecover and counts only addresses marked as peers; with three peers marked it needs all three.
-- The owner switched [adding peers](https://etherscan.io/tx/0x754313221a6a2ef04191f60b1279b782efbd6f2aa5fea9936527e836544d7175) off for good: addPeer, the only function that marks a peer, now reverts even for the owner.
+- The owner switched [adding peers](https://etherscan.io/tx/0x754313221a6a2ef04191f60b1279b782efbd6f2aa5fea9936527e836544d7175) off for good: addPeer and addPeers, the only functions that mark a peer, now revert even for the owner.
 - The three peers have no code and have never sent a transaction; the contract holds [0.06 ETH](https://etherscan.io/address/0xfa7ed6fa2982e2200aec830ed389a003ff12f2a3).
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a relay check on from with the registry in slot 5. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 3. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer and addPeers, which revert once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH: the owner (0x86709bdd, a plain account with nonce 162) can only add tokens. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and withdraw has no caller check: anyone who holds the peers' signatures can send it. Every past one was sent by 0xb3a74a0f, through a relay. When a peer does not vouch, the user loses the payout and the peer loses nothing: third-party.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which refuses a registered relay any payee outside that relay's list and passes any from that is not registered. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 3. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer and addPeers, which revert once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH: the owner (0x86709bdd, a plain account with nonce 162) can only add tokens. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and withdraw has no caller check: anyone who holds the peers' signatures can send it. Every past one was sent by 0xb3a74a0f, through a relay. When a peer does not vouch, the user loses the payout and the peer loses nothing: third-party.
 
 ### Checks
 
@@ -338,4 +344,5 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
-- 2026-12-23: #4701: every storage write and call in the code read again. addPeer reverts for the owner and nothing unmarks a peer. whose is mixed, not users: part of the ETH came straight from the team's account. Confirmed.
+- 2026-12-23: #4701: code read again. whose is mixed, not users: part of the ETH came straight from the team's account. Confirmed.
+- 2026-12-23: #4736: registry slot corrected to 6; addPeers named.

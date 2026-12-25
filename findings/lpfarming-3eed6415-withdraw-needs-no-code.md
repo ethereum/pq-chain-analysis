@@ -409,6 +409,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0xe36a124caa7ee0b75a96a934499ce68dac6d9562'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -421,6 +428,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw, claim and claimAll carry the noContract gate on extcodesize(msg.sender) with an owner-controlled whitelist; withdraw pays only msg.sender and no owner function moves a stake; 207 JPEG stakers (158,594,404.63 JPEG, 11 with 7702 code holding 9,198,802.85 JPEG) and 22 LP stakers (9,051.05 LP, none with code) stand at the block, and a coded staker's withdrawal reverts today while it passes after clearing the delegation or whitelisting. No other card covers this address."
   claims: "8bf6952ed6bc647ff81681f840d643fe0014205a522185c7c687a863c9002678"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "89db1f17ae5bf512266598f482c1ae1301871c053a7f541e3f9dc02cdc8417ce"
 related: []
 ---
 
@@ -439,7 +452,7 @@ This farm keeps the JPEG and LP tokens users stake and pays them back only to th
 
 withdraw, claim and claimAll carry noContract, which lets a caller through when it has no code or when whitelistedContracts names it. withdraw pays only the caller. The way out is setContractWhitelisted(address,bool): only the farm's owner can call it, and it takes effect at once. The owner is a Safe, 0x51c2cef9, that needs two signatures of its five owners. The owner has no function that moves a stake.
 
-At the block, 207 accounts have 158,594,404.63 JPEG staked; 11 of them have code, all of it EIP-7702 delegations, with 9,198,802.85 JPEG. 22 accounts have 9,051.05 SushiSwap JPEG/ETH LP tokens staked, and none of them has code. The farm holds 182,914,520.76 JPEG. A delegated account can also clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay, so such an account needs the whitelist.
+At the block, 207 accounts have 158,594,404.63 JPEG staked; 11 of them have code, all of it EIP-7702 delegations, with 9,198,802.85 JPEG. 22 accounts have 9,051.05 SushiSwap JPEG/ETH LP tokens staked, and none of them has code. The farm holds 182,914,520.76 JPEG. A delegated account can also clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay, so such an account needs the whitelist. At the head (block 26,691,755), all 11 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -452,3 +465,5 @@ At the block, 207 accounts have 158,594,404.63 JPEG staked; 11 of them have code
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 207 accounts have JPEG staked and 22 have LP tokens staked; at 26,699,774, 11 of the 207 have EIP-7702 delegations: 0xe36a124caa7ee0b75a96a934499ce68dac6d9562, 0x641d99580f6cf034e1734287a9e8dae4356641ca, 0x90c414725306020d26f305c0df1fc3e6d71f5e2d, 0x587c632db714654ece0476d0c21957c724a2c233, 0x20288c00bff0a616a1ec9e7d351948f1ef77b974, 0x7801e3fb9b49032213f604323ce41c001fa4c664, 0xb03f5438f9a243de5c3b830b7841ec315034cd5f, 0x87438f604ef68bfcd7ae26f296f62098d8bb1051, 0xab59ef8dafbb38eccf5195c23c6a17be228a3064, 0xbdfc087a5c32f6b6e425697c1a19a10e378136ee, 0x1ba070217eefcd3983e206ad214977d59704a388; none of the 22 has code.

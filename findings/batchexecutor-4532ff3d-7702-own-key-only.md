@@ -16,8 +16,8 @@ contract:
   name: BatchExecutor
   code: verified
   code_url: https://etherscan.io/address/0x51269e17b18424e76d216de363ea3bcb764b87d6#code
-  copies: 3
-  family: 0e24e680f3ef6621fac637b7a2efed18
+  copies: 2
+  family: '0x828386f9d6efdb334c4ee0549b123edf00e03d0579dc1a06f5d90ecb1bb27e6a'
 value:
   usd: 6609
   whose: users
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sponsored batches need ecrecover == address(this) (BatchExecutor.sol:136, 202), unsigned batches need msg.sender == address(this) (79, 98); delegation and 3.66 ETH read on node"
   claims: "12b2949d5fdc7d41e34f970916a55f39a07182399be20776697a23b2ed7470a5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "5264668fe91881da518df915634f09b8d8a4dd3454bc9b2c3222da0c3e8b7e26"
 related: []
 ---
 
@@ -192,7 +198,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to BatchExe
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: erc1271 or stored key: the logic stores only usedNonces (line 48) and has no isValidSignature; the recovered address is compared with address(this) only (line 136).
 - Ruled out: direct-path: executeGroups reverts Unauthorized for any caller but the account (call from 0x19e7...ff2a); with the account itself as caller it returns.
 - Ruled out: breaks-by-itself: the recovery is Solidity's ecrecover, which forwards all gas; no fixed gas amount. The dossier lists no replays and no recent use (0 calls in 90 days).
@@ -203,3 +209,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to BatchExe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

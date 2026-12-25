@@ -16,8 +16,8 @@ contract:
   name: Executor
   code: verified
   code_url: https://etherscan.io/address/0x1768774c969070f8f6f7ad198c7919cdfcb0c282#code
-  copies: 164
-  family: f869cc9508579c2775e09464219dca1e
+  copies: 163
+  family: '0x4044675b8df094c29097d8a99ee7c54318e3341769c19675687672a6a73d73d8'
 value:
   usd: 32
   whose: users
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Account delegates (7702) to Executor; signer must equal address(this) (SanityChecks.sol:15-19), batchExecute onlySelf (Executor.sol:69); no key setter; all checks ok."
   claims: "df7551dcefc148aa6db9dc4a9cc1fe824594c9a62574553a77ac2b95dc214664"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 163, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b40021872a9b9b5c1dff3c69d6c435ed3eff0e79aca7f09d2e07ad771abda20d"
 related: []
 ---
 
@@ -193,7 +199,7 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to the veri
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 164 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 163 accounts delegate to this code.
 - Ruled out: a stored key or an owner setter: the logic keeps only a nonce (Executor.sol 217-221) and compares with address(this) alone (SanityChecks.sol 15-19).
 - Ruled out: an ERC-1271 or other path for an account with real code: the source has no isValidSignature, and batchExecute needs msg.sender == address(this) (lines 45-48, 69).
 - Ruled out: an implementation that only proxies use: this row is an account delegating to the logic, with nonce 3 and its own funds; the logic address and the other 163 accounts of the family are rows of their own.
@@ -203,3 +209,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to the veri
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 164 -> 163, every account on the delegate at block 26,438,999 (#3670).

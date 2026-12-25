@@ -4,8 +4,7 @@ format: 2
 title: Mint signing key cannot be replaced before its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The signer is set at deployment and cannot be replaced; signed mints stop if it takes real code.
-  Sale is now unsigned.
+justification: "Mints need the key only in the first two sale states; the owner sets the state, which today needs no signature."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +92,24 @@ checks:
   says: the owner that sets the sale state
   for:
   - what
+- id: "who-sends"
+  source: "0xa0187abcadbbc15f2cb553dc05736ce4e28fb26b"
+  file: "contracts/AgentsOfZAF.sol"
+  line: 200
+  has: "function mintAgents(bytes memory signature, MintKey calldata mintKey) external payable doesNotExceedMaxSupply(mintKey.quantity) {"
+  says: "mintAgents does not test its sender: any account can send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: setopen
+  call: '0xa0187abcadbbc15f2cb553dc05736ce4e28fb26b'
+  fn: setSaleState(uint8)()
+  args: [4]
+  from: '0x2e7c22d084a6c1d7d88a22c8a4193bd9ecca4d7b'
+  is: '0x'
+  says: the owner can set the last sale state, which needs no signature, by a direct call
+  for: [what, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -115,12 +132,29 @@ reviews:
     states need a signature from one stored signer key. Nothing replaces that key, so signed mints stop if its account
     takes real code; an EIP-7702 delegation keeps working. The sale is now in its last, unsigned state; the owner
     can set a signed one again. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the signed mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "aa93fd8fb8ac17a51abf807d7dfd747fb730cc467f72a4e0674ccd889017df7f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner sends setSaleState, a direct call, and mintAgents then mints without asking for the key's signature; no wallet has to vouch."
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner's direct setSaleState opens a state where mintAgents skips verify (gate, setopen, state), so no vouch is needed; the sale is in that state at the block"
+  claims: "2689a2ffb1dd8a2f1168ae7a2106d4988e124b063e4d042dfd2b9adc1e735909"
 related: []
 ---
 
 ## What happens
 
-Mints in the two early sale states need a signature from one stored signer key. Nothing replaces that key, so signed mints stop if its account takes real code; an EIP-7702 delegation keeps working. The sale is now in its last, unsigned state; the owner can set a signed one again.
+Mints in the first two sale states need a signature from a key that nothing replaces, so they stop if its account takes real code. The owner can set a later state by a direct call, and the same function then mints without a signature. The sale is in its last state, which needs none.
 
 ## Evidence
 
@@ -132,7 +166,7 @@ Mints in the two early sale states need a signature from one stored signer key. 
 
 ### Mechanism
 
-mintAgents (AgentsOfZAF.sol 200-229) checks verify() only when the sale state is PREMINT or IMMUNITY_BOOST (217-219). verify (275-293) returns ECDSA.recover(digest, signature) == _addresses.signer. _addresses.signer is written once, in the constructor (129); no other line of the file assigns it, and the contract is not a proxy and has no delegatecall. At the block the signer (storage slot 23, next to the treasury at 24) is an account without code. Under EIP-8151 recover would return nothing for it once it holds real code, so every signed mint reverts with InvalidSignature. The owner (an account without code, nonce 14) can only change the sale state (192-194) and the treasury, prices, royalty and URI; nothing replaces the signer.
+mintAgents (AgentsOfZAF.sol 200-229) checks verify() only when the sale state is PREMINT or IMMUNITY_BOOST (217-219). verify (275-293) returns ECDSA.recover(digest, signature) == _addresses.signer. _addresses.signer is written once, in the constructor (129); no other line of the file assigns it, and the contract is not a proxy and has no delegatecall. At the block the signer (storage slot 23, next to the treasury at 24) is an account without code. Under EIP-8151 recover would return nothing for it once it holds real code, so every signed mint reverts with InvalidSignature. The owner (an account without code, nonce 14) can only change the sale state (192-194) and the treasury, prices, royalty and URI; nothing replaces the signer. Amended text: minters cannot make the key vouch, but the owner's setSaleState moves the sale to a state where mintAgents skips verify, so the mint needs no signature: covered.
 
 ### Checks
 
@@ -143,8 +177,11 @@ mintAgents (AgentsOfZAF.sol 200-229) checks verify() only when the sale state is
 - Ruled out: setter: the old row said a function replaces the key; it does not, so the root issue is fixed-signer. The owner functions replace only the treasury.
 - Ruled out: value: the contract holds no ETH at the block; no funds are at stake, only the ability to run signed mints.
 - Ruled out: breaks-by-itself: nothing here fails under EIP-8151 unless the signer moves its account to real code; the dossier lists no replay.
+- Simulated at the block: mintAgents with an empty signature, state 4 and the 0.024 ETH price mints; 3,042 tokens are left.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: moved to fixed/: the owner can switch the signature check off by direct calls (#5040).

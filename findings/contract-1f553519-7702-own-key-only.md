@@ -15,8 +15,7 @@ contract:
   address: '0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e'
   code: bytecode
   code_url: https://etherscan.io/address/0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e#code
-  copies: 2
-  family: 6120fe8cd2f644f922fd88b447f75914
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -151,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account points to the delegate through EIP-7702. All 11 checks re-ran ok on the node at block 26,438,999."
   claims: "2ed11363d29d0376c8f1cf969efa1234a2cf4caf8e619aa0370f91ac7e3123c7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "0af081e38f29a0a4224e9ce795f756a44bd914304fc2496e2cecb875114235ee"
 related: []
 ---
 
@@ -171,7 +176,7 @@ Selector 0x2df486cc enters at 0x14c. Slot 2 is zero, so the guard at 0x534 permi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: The other five selectors return data. No alternate signer branch, direct execution bypass or transient storage write appears in the runtime. GAS feeds the recovery call.
 
 ### History
@@ -179,3 +184,4 @@ Selector 0x2df486cc enters at 0x14c. Slot 2 is zero, so the guard at 0x534 permi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

@@ -4,8 +4,7 @@ format: 2
 title: Trecena's approval key cannot be replaced if its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed approval key's account takes real code; that account can vouch in each approval
-  transaction.
+justification: 'If the fixed key''s account takes real code, warriors lose their approvals; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Plan for the approval key's account to vouch in every approval transaction before it takes real code.
+unfixed: third-party
+action: 'Keep the approval key''s account free of real code, or deploy a new contract with an approval key that can be replaced.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -203,6 +203,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: caller-bound
   source: '0xc9616def53fbc81690652ea2e771634d9dadd230'
@@ -215,6 +216,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: last-sample-block
   storage: '0xc9616def53fbc81690652ea2e771634d9dadd230'
@@ -291,12 +293,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each claim rests on a passing check: immutable TemploMayor, ECDSA-only approvals, separate caller and warrior, zero offerings in cycles 388-390, last sample 2025-11-26."
   claims: "7ac48a45a588e312e234ccd551df48cb0121e99ab3886c2a3a98f31f5c32466c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the warrior or bettor sends the fixed key's approval and loses the entry; nobody who loses can make the immutable key vouch, and no function replaces it"
+  claims: "23145072b88d0ac088fbea6db03c75278e4923a78bbcb23542b23448025c3ddc"
 related: []
 ---
 
 ## What happens
 
-Warriors offer USDC only while the fixed TemploMayor key's signature approves them. If that key's account takes real code, an approval counts only where that account vouches in the transaction. Rewards need no signature. No offerings came in cycles 388-390; the last time sample is from 2025-11-26.
+Warriors offer USDC only while a fixed key's signature approves them. If that key's account takes real code, the approvals warriors send fail: they lose the entry, the key does not, and they cannot make it vouch. Rewards need no signature. No offerings came in cycles 388-390.
 
 ## Evidence
 
@@ -307,7 +315,7 @@ Warriors offer USDC only while the fixed TemploMayor key's signature approves th
 
 ### Mechanism
 
-ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 338-435) hash an EIP-712 message that binds msg.sender, the warrior, the current cycle and an expiry block, recover the signer with OpenZeppelin ECDSA (an empty answer reverts) and revert unless it equals TemploMayor. TemploMayor is an immutable set in the constructor (lines 31, 142); no function replaces it and the contract has no owner or upgrade path. Ready and Rearm set approvedUntilCycle to the current cycle plus 12; Disarm ends the approval and marks 13 cycles revoked. These are the only writes of approvedUntilCycle. SunOffering and MoonOffering revert for a warrior not approved for the current cycle (line 464). ReceiveRewards pays a warrior's refund or winnings from its own offerings with no signature (lines 506-546). At the block TemploMayor is 0x3602f5bc9a6eeafbc7d0a09a434042c25ce4fd97, an account with no code and nonce 0; the current cycle is 390, net offerings total 9,580.31 USDC, and the contract holds 19.80 USDC. The functions take any caller, and the signed message names the caller and the warrior separately (lines 338-352), so the Mayor key's account vouches in the transaction when it sends an approval itself; an approval sent by anyone else stops counting once that account has real code. No offerings were made in cycles 388-390, and lastSampleBlock is 23,886,278 (2025-11-26).
+ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 338-435) hash an EIP-712 message that binds msg.sender, the warrior, the current cycle and an expiry block, recover the signer with OpenZeppelin ECDSA (an empty answer reverts) and revert unless it equals TemploMayor. TemploMayor is an immutable set in the constructor (lines 31, 142); no function replaces it and the contract has no owner or upgrade path. Ready and Rearm set approvedUntilCycle to the current cycle plus 12; Disarm ends the approval and marks 13 cycles revoked. These are the only writes of approvedUntilCycle. SunOffering and MoonOffering revert for a warrior not approved for the current cycle (line 464). ReceiveRewards pays a warrior's refund or winnings from its own offerings with no signature (lines 506-546). At the block TemploMayor is 0x3602f5bc9a6eeafbc7d0a09a434042c25ce4fd97, an account with no code and nonce 0; the current cycle is 390, net offerings total 9,580.31 USDC, and the contract holds 19.80 USDC. The functions take any caller, and the signed message names the caller and the warrior separately (lines 338-352); an approval stops counting once the Mayor has real code. No offerings were made in cycles 388-390, and lastSampleBlock is 23,886,278 (2025-11-26). Amended text: the warrior submits the approval and loses the entry when it fails; the key does not lose. The key's account could send approvals itself and vouch, but no warrior can make it do so, and no function replaces the key: unfixed third-party (patterns.md PQ-17; #4883).
 
 ### Checks
 
@@ -322,3 +330,4 @@ ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 338-435) h
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

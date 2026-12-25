@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xb5e9f0ad611154bf8f135c85683981dd5ac84a94#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x20ca2e5b0a04422eaff9179f2075646d06c13465272caed98d64e60b1295e9ab'
   upgradeable: "no"
   admin: "0xfd7df01283f7658d721bb37706476beeb54bdaf0"
 value:
@@ -78,6 +78,15 @@ checks:
   is: 1200000000000000000
   says: 'the contract holds 1.2 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copy
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73b5e9f0ad611154bf8f135c85683981dd5ac84a943f737b878869b9971e0c94ca66d8e6c1488fa97158ab3f1460005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the code hash of 0x7b878869 equals this contract''s'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
@@ -90,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: makeDeposit pays the queue head by unchecked send in a later depositor's transaction; no withdraw; deposit 589 0x491bb449 no code; 1.2 ETH held."
   claims: "8bab0aed057ddf04c806f95eaab8418d8473441a3ef66a090a4d0514768e7295"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x7b878869 have the parent's code hash at block 26,660,000 (other-copy); makeDeposit's send still passes."
+  claims: "4215bac8c4eaeca4a68ec8dd3378eaf5d57aa15c08222870acc3fff2d3c590b1"
 related: []
 ---
 
@@ -110,7 +125,7 @@ The fallback calls makeDeposit (lines 157-183), which takes exactly 1 ETH, queue
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code: 0x7b878869 (`other-copy`).
 - Source: Sourcify's copy of the verified source.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner only receives 10% of each deposit and can transfer ownership.
@@ -119,3 +134,5 @@ The fallback calls makeDeposit (lines 157-183), which takes exactly 1 ETH, queue
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-23: #4338: `copies` is 2: 0x7b878869 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

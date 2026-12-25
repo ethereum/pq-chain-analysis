@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x3f4c235e368205e6faf631aa93f325f38ef05b58#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x453c224457ce1d40024884e1d8384bee6ad1261b9a12f1bcd9ddbe1b85b905b8'
   upgradeable: "no"
   admin:
 value:
@@ -190,3 +190,4 @@ At the block: push mode, no payout yet, balance 0.0249 ETH. The admin 0x4c1e7c2a
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

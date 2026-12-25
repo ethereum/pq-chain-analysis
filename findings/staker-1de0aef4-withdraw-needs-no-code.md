@@ -142,6 +142,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x96bf033fc331b6341e10ce23fec919ce6faa2344'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -154,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the 125 stakers and 977 Occult NFTs held re-run at the block; no other function returns a staked NFT."
   claims: "471f673fe71a9e4b9871c3b63d0e04d9c7bb05350a1c97bc3dd564e73a6c2742"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "8b3922b65275331228ad38bbaa3e83ccd751f0ca56d1131d7efdd728524d5a44"
 related: []
 ---
 
@@ -172,7 +185,7 @@ This pool keeps Occult NFTs that users stake and gives them back only to the sta
 
 withdraw(uint16[]) starts with a check, which reads the caller's code size, and returns a token only to its recorded staker. The owner has no function that moves a staked NFT.
 
-At the block, 125 accounts have 977 Occult NFTs staked, and 19 of those accounts have code, all of it EIP-7702 delegations, with 179 NFTs. The pool holds 977. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 125 accounts have 977 Occult NFTs staked, and 19 of those accounts have code, all of it EIP-7702 delegations, with 179 NFTs. The pool holds 977. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 19 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -185,3 +198,5 @@ At the block, 125 accounts have 977 Occult NFTs staked, and 19 of those accounts
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 124 accounts; at 26,699,774, 19 have EIP-7702 delegations: 0xa9b62ed67f1f4dd0e20f47c28c22d133bbfe8976, 0xdda42f12b8b2ccc6717c053a2b772bad24b08cbd, 0x96bf033fc331b6341e10ce23fec919ce6faa2344, 0x8679363d3ad84555c95b6e7f0d9f38ba5df5b32b, 0x57f2f154f87944582396da5f0703abefe4d16397, 0xd5866129ed35ce1e360df1bee3390192961ac386, 0x67a91d0e355545e4342a6c233f47712218ea7fec, 0x2f2fc34e798a5884efb4022c8caa402baf94c35f, 0x2279d531567f00d718fd11e2af05d317efa0944f, 0xa1a1ea2f4ef2c85d24de68057939c1d2daf4a131, 0xe757970b801e5b99ab24c5cd9b5152234cff3001, 0x34bbf3b83f82342f16ac3c5d7d3256f9be9441bc, 0x91f34a7979e873f54bde6837420d6c7800020b17, 0x5e190617c7cfb30c3c87dd55920e117280d3f8e6, 0x89914e35a8f5fd735f4245037ff67f4775605bf1, 0xdc7f18d80c8d4b3ca9a72beaa87bf2a865004c97, 0xab769309ebceeda984e666ab727b36211ba02a8a, 0x9a15342876e19052c3fabcef9bad8507b9623c12, 0x1005fbf6ff95df199813d173c9325286052c26cf.
