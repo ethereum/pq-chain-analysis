@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"
-  name: "ChronicleVAO_Centrifuge_deJAAA_Consumer_2"
+  name:
   project:
   label:
   code: bytecode
@@ -33,13 +33,6 @@ impact: funds-loss
 action: "Deploy an oracle that checks post-quantum signatures instead of adding validators here."
 evidence_level: source
 checks:
-- id: "name"
-  source: "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"
-  file: "script/instances/Consumer.sol"
-  line: 6
-  has: "contract ChronicleVAO_Centrifuge_deJAAA_Consumer_2 is"
-  says: "the contract declaration"
-  for: [name]
 - id: "pokeecdsa"
   source: "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"
   file: "dependencies/uscribe-1.3.0/src/UScribe.sol"
@@ -185,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pokes verify ECDSA or Schnorr over secp256k1 keys; the ward only swaps those keys and there is no proxy or upgrade; a new oracle is needed; MEDIUM."
   claims: "1203b808967b165d596cee6a6ecf9d3c523b17a7897d1e3a1a50e6bf299509ad"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pokes verify ECDSA or Schnorr over secp256k1 keys; the ward only swaps those keys and there is no proxy or upgrade; a new oracle is needed; MEDIUM."
+  claims: "ccf0929530f180159bcdee0365e0ec0340d1b7c2cd8e7ffda322f4a7b682941e"
 related:
 - chroniclevao-centrifuge-acrdx-consumer-4-bc81091a-rotate-signer-before-migrating
 ---
@@ -219,4 +218,4 @@ poke(uPokeData, ecdsas) calls __verifyECDSASignatures (UScribe.sol 154, 167): ea
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; the ward's key changes keep secp256k1, so a new oracle is the fix.
-- 2026-12-25: named from the Routescan verified source; code stays bytecode.
+- 2026-12-25: code stays bytecode; the name stays empty, as Etherscan shows only a Similar Match of another address and the Routescan source is not read there.
