@@ -2,7 +2,7 @@
 id: contract-f208fdab-signer-key
 format: 2
 title: "Bridge releases USDT on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged validator key releases the USDT; the proxy owner can upgrade the bridge."
 category: quantum-exposure
@@ -136,6 +136,22 @@ checks:
   is: "0xd050d300ff0db28b9229dde3ce12199b9828f470"
   says: "the validator contract's owner is 0xd050d300"
   for: [evidence-3]
+- id: "val-add-ok"
+  call: "0x23f267441a9b947d7cc8b7b7ad6b50565691933e"
+  fn: "addValidator(address)()"
+  args: ["0x000000000000000000000000000000000000dead"]
+  from: "0xd050d300ff0db28b9229dde3ce12199b9828f470"
+  is: ""
+  says: "the validator contract's owner can add a validator"
+  for: [evidence-3, notes]
+- id: "val-add-stranger"
+  call: "0x23f267441a9b947d7cc8b7b7ad6b50565691933e"
+  fn: "addValidator(address)()"
+  args: ["0x000000000000000000000000000000000000dead"]
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "a different account cannot add a validator"
+  for: [evidence-3, notes]
 - id: "noclaim"
   source: "0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e"
   file: "ForeignBridgeErcToErc.sol"
@@ -162,13 +178,19 @@ checks:
   fn: "upgradeabilityOwner()(address)"
   is: "0xd050d300ff0db28b9229dde3ce12199b9828f470"
   says: "the proxy's upgradeability owner is 0xd050d300"
-  for: [upgradeable]
+  for: [upgradeable, evidence-3, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases USDT on one validator's ecrecover; the owner swaps ECDSA keys or upgrades the proxy; the bridge holds 1.99 USDT; MEDIUM."
+  claims: "aba4740aead999ae012f8098ca4e0d7e96689ecb8c5290381f1766af96c78dd9"
 related:
 - eternalstorageproxy-f208fdab-rotate-signer-before-migrating
 ---
@@ -179,15 +201,15 @@ This bridge holds USDT that users locked and releases it when its one listed val
 
 ## Evidence
 
-- [executeSignatures](https://etherscan.io/address/0x13bb76fee4b9a71c07b7db4d3a3a5dc9d8fbd23e#code) recovers each signature with ecrecover and requires a listed validator.
+- [executeSignatures](https://etherscan.io/address/0x13bb76fe2d6f25776a11ee9fd0e5beb55652b97e#code) recovers each signature with ecrecover and requires a listed validator.
 - The [validator contract](https://etherscan.io/address/0x23f267441a9b947d7cc8b7b7ad6b50565691933e) lists one validator and asks for one signature.
-- The [proxy owner](https://etherscan.io/address/0xd050d300ff0db28b9229dde3ce12199b9828f470) can upgrade the code and replace the validator.
+- The [proxy owner](https://etherscan.io/address/0xd050d300ff0db28b9229dde3ce12199b9828f470) can upgrade the code and replace the validator with another ECDSA key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EternalStorageProxy; its implementation 0xa740d5eb is not verified, but its code equals the verified ForeignBridgeErcToErc at 0x13bb76fe up to the metadata. executeSignatures (752) calls Message.hasEnoughValidSignatures (204-227): requiredSignatures (1), ecrecover, isValidator; then the USDT goes to the recipient (842). One key owns the proxy and the validator contract. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+The address is an EternalStorageProxy; its implementation 0xa740d5eb is not verified, but its code equals the verified ForeignBridgeErcToErc at 0x13bb76fe up to the metadata. executeSignatures (752) calls Message.hasEnoughValidSignatures (204-227): requiredSignatures (1), ecrecover, isValidator; then the USDT goes to the recipient (842). One account owns the proxy and the validator contract: it can add or remove validators, all ECDSA, or upgrade the proxy, which is the fix. Rated MEDIUM (exposure rubric, step 3).
 
 ### Checks
 
@@ -203,3 +225,4 @@ The address is an EternalStorageProxy; its implementation 0xa740d5eb is not veri
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; validator replacement keeps ECDSA, the fix is the upgrade; corrected the Evidence link to the verified twin.

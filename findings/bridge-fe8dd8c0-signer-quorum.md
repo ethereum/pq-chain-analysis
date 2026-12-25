@@ -2,7 +2,7 @@
 id: bridge-fe8dd8c0-signer-quorum
 format: 2
 title: "Broxus bridge accepts events on forgeable signatures of its relays"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged relay keys fake any event; the proxy admin's owner can upgrade the bridge."
 category: quantum-exposure
@@ -128,6 +128,26 @@ checks:
   says: "the contract declaration"
   line: 29
   for: [name]
+- id: "bridge-owner"
+  call: "0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b"
+  fn: "owner()(address)"
+  is: "0x94f83bd9b51541afc6c9bd4f969d3d14f26d191b"
+  says: "the bridge owner is 0x94f8…191b"
+  for: [evidence-2, justification, notes]
+- id: "min-src"
+  source: "0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb"
+  file: "contracts/bridge/Bridge.sol"
+  lines: [145, 151]
+  has: "function updateMinimumRequiredSignatures("
+  says: "the owner can change the minimum number of signatures"
+  for: [notes]
+- id: "submit-src"
+  source: "0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb"
+  file: "contracts/bridge/Bridge.sol"
+  lines: [283, 287]
+  has: "function setRoundSubmitter("
+  says: "the owner names the round submitter, who can install relays"
+  for: [notes]
 - id: "impl"
   storage: "0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -139,7 +159,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relays count by ecrecover; the proxy admin's owner can upgrade the bridge; the owner's other settings leave ECDSA in place; MEDIUM by the fix."
+  claims: "3a422136c3dc4d44cb7d72b24356b75ea989f202d6dd41806bd5aa8efd2e412a"
 related:
 - bridge-fe8dd8c0-rotate-signer-before-migrating
 ---
@@ -157,7 +183,7 @@ This bridge verifies Everscale events for contracts that pay on them. An event c
 
 ### Mechanism
 
-verifySignedEverscaleEvent decodes the event's round, _countRelaySignatures recovers each signature with ECDSA and counts a relay of the round that isn't banned (Bridge 415), and the round's required number must be met before its time runs out. setRoundRelays installs the next relays on such an event; the round submitter can force them without signatures. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+verifySignedEverscaleEvent decodes the event's round, _countRelaySignatures recovers each signature with ECDSA and counts a relay of the round that isn't banned (Bridge 415), and the round's required number must be met before its time runs out. setRoundRelays installs the next relays on such an event; the round submitter can force them without signatures. The owner is the round submitter and can also change the required number, ban relays and pause; each leaves the ECDSA check in place, and replacing relays keeps ECDSA too. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -173,3 +199,4 @@ verifySignedEverscaleEvent decodes the event's round, _countRelaySignatures reco
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; the owner's settings leave the ECDSA check in place, so the fix is the upgrade.

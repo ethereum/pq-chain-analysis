@@ -2,7 +2,7 @@
 id: contract-db7722f2-signer-key
 format: 2
 title: "USDC gateway pays merchants on one server key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out merchants' USDC; the owner can upgrade the gateway."
 category: quantum-exposure
@@ -66,8 +66,33 @@ checks:
   file: "project/contracts/ChargingGateway.sol"
   lines: [322, 327]
   has: "function setSigner(address signer_) external onlyAdmin {"
-  says: "the admin can replace the stored signer"
+  says: "the admin can replace the stored signer with another key"
   for: [evidence-2, what]
+- id: "owner"
+  call: "0xdb7722f2dc692857b92fe015d17aaa1dea94210c"
+  fn: "owner()(address)"
+  is: "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
+  says: "the owner is 0xb10a…f675"
+  for: [evidence-3, justification, notes]
+- id: "admin-code"
+  code: "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
+  is: "empty"
+  says: "the admin account holds no code at the block"
+  for: [evidence-2, what]
+- id: "upgrade-src"
+  source: "0x810b37598f73b44a93ac25802072dc49244d098f"
+  file: "project/contracts/ChargingGateway.sol"
+  lines: [439, 441]
+  has: ") internal override onlyOwner {}"
+  says: "only the owner can upgrade the gateway"
+  for: [evidence-3, justification, action, notes]
+- id: "usdc-bal"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdb7722f2dc692857b92fe015d17aaa1dea94210c"]
+  is: 0
+  says: "the gateway holds no USDC at the block"
+  for: [notes, what]
 - id: "signer"
   call: "0xdb7722f2dc692857b92fe015d17aaa1dea94210c"
   fn: "signer()(address)"
@@ -92,14 +117,14 @@ checks:
   from: "0xb10a89619b728a4fc907b5ed02d04584ed8df675"
   is: "0x"
   says: "an upgrade passes when 0xb10a…f675 calls it"
-  for: [justification, action, notes]
+  for: [evidence-3, justification, action, notes]
 - id: "do-upgrade-other"
   call: "0xdb7722f2dc692857b92fe015d17aaa1dea94210c"
   data: "0x4f1ef286000000000000000000000000810b37598f73b44a93ac25802072dc49244d098f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
   from: "0x000000000000000000000000000000000000dead"
   reverts: true
   says: "the same upgrade fails from another account"
-  for: [justification, action, notes]
+  for: [evidence-3, justification, action, notes]
 - id: "deposit-credit"
   source: "0x810b37598f73b44a93ac25802072dc49244d098f"
   file: "project/contracts/ChargingGateway.sol"
@@ -112,7 +137,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit, register and withdraw verify the server signer's ECDSA; the admin can swap the key or upgrade; the gateway holds no USDC; MEDIUM by the upgrade."
+  claims: "17a71455b1aa102c1974201029c1b7fa5331478026832bc2ffce397cd7f90b6a"
 related:
 - charginggateway-db7722f2-rotate-signer-before-migrating
 ---
@@ -124,13 +155,14 @@ This gateway holds merchants' USDC and pays a withdrawal when its stored server 
 ## Evidence
 
 - [_verifySignature](https://etherscan.io/address/0x810b37598f73b44a93ac25802072dc49244d098f#code) recovers the signer with ECDSA and reverts unless it equals the stored signer.
-- [setSigner](https://etherscan.io/address/0x810b37598f73b44a93ac25802072dc49244d098f#code) lets the admin, an account with no code, replace the signer.
+- [setSigner](https://etherscan.io/address/0x810b37598f73b44a93ac25802072dc49244d098f#code) lets the admin replace the signer with another ECDSA key; the admin is an account with no code.
+- The [owner](https://etherscan.io/address/0xb10a89619b728a4fc907b5ed02d04584ed8df675) can upgrade the gateway.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deposit (183-240), register (244-275) and withdraw (277-318) each hash their terms with EIP-712 and call _verifySignature (430-437): ECDSA.recoverCalldata must return signer. setSigner is the admin's. The gateway was deployed in 2026 and has taken no deposit yet. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+deposit (183-240), register (244-275) and withdraw (277-318) each hash their terms with EIP-712 and call _verifySignature (430-437): ECDSA.recoverCalldata must return signer. setSigner is the admin's, which swaps one ECDSA key; _authorizeUpgrade is onlyOwner, so the owner can upgrade the gateway. The gateway holds no USDC at the block. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -147,3 +179,4 @@ deposit (183-240), register (244-275) and withdraw (277-318) each hash their ter
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; the admin's key swap keeps ECDSA, the fix is the upgrade.
