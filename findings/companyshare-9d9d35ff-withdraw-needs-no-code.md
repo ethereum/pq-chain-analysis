@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x9d9d35ffd945be6e1a75e975fd696ac4736e65c8#code
   proxy_of:
   copies: 2
-  family: '0x2886e62ee5f0737f8f8500fb8218758a8469d57bd34a546b5075025379dbd9a9'
+  family: '0x87dd3df41228e8165e1365cfc50ed52d0dc9cc39743a4051fef45a043eb7a56b'
   upgradeable: 'no'
   admin:
 value:
@@ -268,3 +268,4 @@ isHuman reads extcodesize of the caller (CompanyShare.sol lines 12-19) and rever
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-23: #4849: the four team accounts read again; `whose` users to operator, because they are the operator's own.
+- 2026-12-24: copies list published (#3670).

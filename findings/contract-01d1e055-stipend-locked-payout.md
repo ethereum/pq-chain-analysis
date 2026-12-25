@@ -156,3 +156,4 @@ At the block: balance 1.7861 ETH. The last payout was in block 9,319,925 (Januar
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4544: the question answered: 0.25 ETH belongs to 19 unsettled requests. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.

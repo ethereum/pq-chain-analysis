@@ -15,8 +15,8 @@ contract:
   address: '0x53e4934aa62b7dc1d57461aafda670a1483832e3'
   code: decompiled
   code_url: code/0xa2a03bebdfc090c12836afd038451a02cd4760913699d5468ae7c6efe34293d8.sol
-  copies: 7
-  family: 00280b372fc886e60acc5110b9bcbf10
+  copies: 5
+  family: '0xe913e06e56682657b55e92d753f0da020cf824f55a3f189915c532aaa9239285'
 value:
   usd: 0
   basis: held
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code recovers the signer and compares it with the account's own address. All 8 checks re-ran ok on the node at block 26,438,999."
   claims: "1bee16874f54d47cdc3bc75dbaf94a35a7a8030ee6481236d3e849f26a1b96eb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "70c36fa8538d020baf4b163a4c4d50f8ac23669fa24615dbd17063578b96eab9"
 related: []
 ---
 
@@ -141,7 +147,7 @@ The account's code is an EIP-7702 delegation to 0xd4a9a268. Its relay function (
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: A fixed gas amount for the recovery: both STATICCALLs to precompile 1 forward GAS.
 - Ruled out: An ERC-1271 path for a signer with code: the logic compares the recovered address with its own address and asks no other contract.
 - Ruled out: A replay failing under EIP-8151 alone: the dossier lists none.
@@ -151,3 +157,4 @@ The account's code is an EIP-7702 delegation to 0xd4a9a268. Its relay function (
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 7 -> 5, every account on the delegate at block 26,438,999 (#3670); 1 left out, in another delegate's list.

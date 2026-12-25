@@ -16,8 +16,8 @@ contract:
   label: 'Bitget Wallet: 7702 v0.0.1'
   code: bytecode
   code_url: https://etherscan.io/address/0x37f21ab551f010353fd071c27d53496aa94763c6#code
-  copies: 10579
-  family: d51eb37435c14be494bdd014dc684fdf
+  copies: 10553
+  family: '0xa553ca8bd0e56b9a1a3fd3e26b1e6b1e1211aa0879b06aa077960b56f5b6dd1e'
 value:
   usd: 133443
   whose: users
@@ -158,13 +158,19 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Sent back once (the lock happens only if an account takes this logic as its real code, not any real
     code); the new card says so. A fresh refuter re-read both codes byte by byte and agrees; sheet read by Claude.
-    Bitget Wallet 7702 v0.0.1: $621,881 across 10,579 delegated accounts; INFORMATIONAL notice.'
+    Bitget Wallet 7702 v0.0.1: $621,881 across the 10,579 accounts counted then; INFORMATIONAL notice.'
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The deployed code recovers each signature and compares the result with the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "f68e0ff0fbb7a5dedc426abbab60c2eb1ffb64ffe7881535e277d4c1f14f516c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (10,579 to 10,553) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "3d3ba5c586bd9273d6068aabe0161c0bd92a1db30ecd69e795d105b8aae25f72"
 related: []
 ---
 
@@ -186,7 +192,7 @@ The address is an EIP-7702 delegation to 0x4428...3433 (unverified, 5,249 bytes,
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 10,579 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 10,553 accounts delegate to this code.
 - Ruled out: an ERC-1271 path for the account's own key: the only comparison is with ADDRESS in the account code, and the helper's verifier compares the recovered address with CALLER and has no 1626ba7e selector.
 - Ruled out: a signature-free path to move funds: the account code has no SLOAD and no owner; 0x9265bb9d is the only function that executes calls and it requires the helper's check; the fallback only accepts ETH and token-receipt hooks.
 - Ruled out: breaks with nobody acting: both recoveries forward all gas, and the dossier's replay under EIP-8151 alone succeeds; the helper's stored signer 0xdbea...4b14 has no code at the block.
@@ -197,3 +203,4 @@ The address is an EIP-7702 delegation to 0x4428...3433 (unverified, 5,249 bytes,
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 10,579 -> 10,553, every account on the delegate at block 26,438,999 (#3670).

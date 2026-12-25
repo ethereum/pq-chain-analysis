@@ -14,8 +14,8 @@ contract:
   address: '0x13c5e7359885cacaced63dfdd45a4c999f613c40'
   code: verified
   code_url: https://etherscan.io/address/0x3cf32d4d57e91e0a1c3658884040889dafbe5103#code
-  copies: 407
-  family: aa81bb7735b6eb6d65411677cda03115
+  copies: 405
+  family: '0xf89ccc4b2b6bc4d66571744cd67461578dee4f6ae421048188a291827a2e835a'
 value:
   usd: 1942
   whose: users
@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every signed path (lines 280-285, 341-347, 520) recovers only to address(this), execute is EntryPoint-only, storage holds no key; delegation and balances re-read ok."
   claims: "1065cf809dfd77b084da6b857ebe0133f283f5b019a9f7a3fa627a01e82daa55"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 405, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "aa6af432dfcf8b6f1e272fbf80f391db3ab8e27eae56c044b7c276995116b6bd"
 related: []
 ---
 
@@ -217,7 +223,7 @@ The address is an EOA (nonce 22) whose code is the EIP-7702 indicator to Rewardy
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 407 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 405 accounts delegate to this code.
 - Ruled out: erc1271: isValidSignature exists but itself requires the account's own ECDSA key (line 520); a test call with a non-matching signature returns 0xffffffff.
 - Ruled out: direct-path: execute called from the account itself reverts OnlyEntryPoint (0xbd07c551); executeWithAuthorization from another caller with a wrong signature reverts InvalidSignature (0x8baa579f). No function runs calls on the caller's word alone.
 - Ruled out: a stored key, guardian or co-signer: the storage struct (lines 65-69) holds only nonce, locked and nonce4337; the immutables are the EntryPoint and the pause beacon.
@@ -229,3 +235,4 @@ The address is an EOA (nonce 22) whose code is the EIP-7702 indicator to Rewardy
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 407 -> 405, every account on the delegate at block 26,438,999 (#3670).

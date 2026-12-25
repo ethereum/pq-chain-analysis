@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x9aece4f269f261668343dd5d008b222f69bfe965#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 60
+  family: '0xd0b2d0e366a6e94f8c60277b027201e08397aa674a901e7b1f78040103c480b9'
   upgradeable:
   admin: "0x341336d43a85760585c5c295df34f47a675bcdf9"
 value:
@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The implementation's isValidSignature accepts only the account's own key, and no function takes another signer; the forwarder and beacon were read at the block."
   claims: "32957c2e758d207a8b011b9ce0412ed1348770fa22206e3e042a020391aa01ce"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 60) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "d41db4dc78b16155b68edd3ddb5359515fbedbbaa6cf06dd666ff27d29ad536f"
 related: []
 checks:
 - id: deleg
@@ -165,3 +171,4 @@ The account's code is an EIP-7702 delegation to 0x9c24f8c2980f3e99836b9e59cab0cd
 
 - 2026-12-23: set aside earlier as the account's own delegate; read again on the census rows of #4709: the logic recovers only the account's own key; scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: #4797: confirmed by another agent; the forwarder and the beacon have verified source on Etherscan.
+- 2026-12-24: copies 1 -> 60, every account on the delegate at block 26,680,000 (#3670).

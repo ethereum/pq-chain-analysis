@@ -152,3 +152,4 @@ At the block: balance 0.0253 ETH; the contract has made 11 requests and none was
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4547: filed as a candidate under PQ-40 from a scan of games whose payout runs only in an oracle's callback.
 - 2026-12-23: #4478: `copies` is 2: 0x9f2170aa runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

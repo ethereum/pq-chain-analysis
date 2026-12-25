@@ -15,8 +15,8 @@ contract:
   address: '0xef276ac9af9acea86ae1ab38223b6a65fb661326'
   code: verified
   code_url: https://etherscan.io/address/0xa34995732725b87aa889a31af23dac5029ec019a#code
-  copies: 37
-  family: 9db42e15e015c90eb9350f5730945e84
+  copies: 36
+  family: '0xaa82ac61891de0485d90843d9c734538eab1ce9f9ac641720e023d17854b425e'
 value:
   usd: 1
   whose: users
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifyIntent needs signer == address(this) (KentuckyDelegate.sol:299); other functions are onlySelf (:146); no isValidSignature; delegation and balances re-read"
   claims: "77a54219413ff199e3db90466f7ecb1d34f11d80e3934a6b430ab7e453719041"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 36, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "51cbf24552b6db804b2e8736d4ff0edc7054f63cbdcbeb56c2be2b4f2bb6e6f9"
 related: []
 ---
 
@@ -151,7 +157,7 @@ smartExecute and smartExecuteBatch (lines 197-272) call _verifyIntent (lines 279
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 37 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 36 accounts delegate to this code.
 - Ruled out: a stored owner or second key: the logic's only storage is the intent counter (line 125); the oracle is an immutable price feed, not a signer.
 - Ruled out: an ERC-1271 path: the logic has no isValidSignature and asks no contract.
 - Ruled out: the relayer's signature: it is checked against the caller and cannot authorise the account's acts (lines 330-345).
@@ -163,3 +169,4 @@ smartExecute and smartExecuteBatch (lines 197-272) call _verifyIntent (lines 279
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 37 -> 36, every account on the delegate at block 26,438,999 (#3670).

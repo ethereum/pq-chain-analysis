@@ -15,8 +15,8 @@ contract:
   address: '0x0125c7b060899508327352cbbbf122698132c728'
   code: decompiled
   code_url: code/0xf610437ef1776cb11c66b30b4aef31bfc6a2287676e70ce02f7282d0d84d1c2f.sol
-  copies: 3
-  family: ac3ea37c98a1c6b49597ffe3cd6d6d60
+  copies: 2
+  family: '0xbb53abf1850dd1305e38e851917f3e3fe5e07bc6014f64694f1fd111a8b4f3a6'
 value:
   usd: 43
   whose: users
@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Signed calls run only when ECDSA recovers the account's own address; its ERC-1271 answer compares with it too. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "f95da19b8cec178560ec5a8b200e81d8ab794942d82c4a7494ff9ac579e5524a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "ee168e34ff61993886ff559407cc8d852171be7733b5d81f6d66de8cf52c8546"
 related: []
 ---
 
@@ -199,7 +205,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x309fa75a8ae282f8
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second-key path: the logic's outgoing static calls go only to the relayer registry (0xbabcc539), an L1-fee oracle address guarded by a code-size check, and the ecrecover precompile; no 0x1626ba7e call out, and no SLOAD of an owner.
 - Ruled out: a direct path that survives migration: unsigned execution needs the account to call itself, which EIP-3607 stops once it has real code.
 - Ruled out: breaks by itself: the precompile call forwards all gas (0x178c-0x178f) and the dossier lists no replays for this code, so nothing is shown to fail under the change with nobody migrating.
@@ -211,3 +217,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x309fa75a8ae282f8
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

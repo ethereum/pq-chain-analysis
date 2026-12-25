@@ -14,8 +14,8 @@ contract:
   address: '0x26f763448076e1dd8f590f29419ddaee95861e70'
   code: bytecode
   code_url: https://etherscan.io/address/0x26f763448076e1dd8f590f29419ddaee95861e70#code
-  copies: 6712
-  family: f9887a6c619f367ef18c3760ca65b67a
+  copies: 6711
+  family: '0x8b05acded0b1bc842330de9d979023174ef655eb767fea3c1644e741ecfa6f47'
 value:
   usd: 600
   whose: users
@@ -143,6 +143,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's logic runs a signed batch only when the signature recovers the account itself, and has no ERC-1271 answer. All 10 checks re-ran ok on the node at block 26,438,999."
   claims: "cf17ef6b21c22d2dd4bf6376a6152abfeb67e66527ee89fc65f7d2e2954c0e7b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own and own-call show a signed batch needs the account's own key, self and self-call show the unsigned batch takes only the account itself; no1271 absent, bal reads 0.333 ETH"
+  claims: "9d7f11b0439d345a10553f55c8db4f8f980589d50071d9fede7bd58eeeffaef7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 494 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "58911f78e82ac4e24651669e8ea3901179f99e1286796375bccef5c4d3d314fe"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 6,711, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "e54a80a1451c1cda972c5e9a5aa1b1e11b785ba1e9bcb6d020fcb5db64e0524a"
 related: []
 ---
 
@@ -168,10 +186,14 @@ The address is an EOA (nonce 9) whose code is the EIP-7702 indicator to unverifi
 - Ruled out: an ERC-1271 path or second key: the logic has no isValidSignature selector, and every signed path compares the recovered address with the account's own address (offset 0x25d).
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to the precompile forwards GAS (offset 0x773), so nothing breaks under EIP-8151 while the delegation stays.
 - Ruled out: a replay showing the change: the dossier lists no replay and no transaction called this account in the 90 days to the block.
-- Ruled out: other copies: 6,711 other accounts delegate to the same logic; this card covers this account alone.
+- Ruled out: other copies: 6,710 other accounts delegate to the same logic; this card covers this account alone.
+- Copies (#3670): 6,711 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 6,712 -> 494, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 494 -> 6,711, every account on the delegate at the block (#4188).

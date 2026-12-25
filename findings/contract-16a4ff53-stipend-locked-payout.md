@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x16a4ff536001405f2b0d7ddafc79f6a10d024640"
-  name:
+  name: plusOnePonzi
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x16a4ff536001405f2b0d7ddafc79f6a10d024640#code
   proxy_of:
   copies: 1
@@ -81,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the queue head by unchecked send in a later entrant's transaction; no owner or withdraw; head 0x06046ea7 no code; 2.18 ETH held."
   claims: "67a149c9a1a0b291ba026d989b606dec3093f73dfe2e7862e9273c1f9d23099d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "2d9a269a85fde06393f6db6e2e1a23b277f63c96fc3a8b844273454cc5352c38"
 related: []
 ---
 
@@ -110,3 +116,4 @@ Etherscan's verified source: The fallback stores msg.sender as the next payee (l
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

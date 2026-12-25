@@ -320,3 +320,4 @@ At the block, 36 accounts have a stake, 1.444 trillion OBAYC in all; 4 of them h
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 36 stakers, 4 with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 36 accounts; at 26,699,774, 4 have EIP-7702 delegations: 0xfb6d9a31d8e2d4ad08d112f3814f6d4fb2af6488, 0x8bee4f0d95283a80206ee69a4321888f2c2fb693, 0x3aef8c8c3bcfb75708a69aa9219917030e302cce, 0xbef244b96f861a3b15b498d03631423ed80991a7.

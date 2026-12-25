@@ -14,7 +14,8 @@ contract:
   address: '0x5757d6ac0a07c197339ce38f91630a4beb1a6ec2'
   code: bytecode
   code_url: https://etherscan.io/address/0x5757d6ac0a07c197339ce38f91630a4beb1a6ec2#code
-  copies: 1
+  copies: 2
+  family: '0x9e026fbef2226d4025812048b5ac673529bc63794230c088fc85b82f7053a04f'
   admin: '0x341336d43a85760585c5c295df34f47a675bcdf9'
 value:
   usd: 0
@@ -230,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegation to 0x086f\u2026fa59; beacon returns verified 0x44a9\u2026e8c4 whose isValidSignature accepts only recovered == address(this), no stored key; 0 ETH, nonce 1"
   claims: "17490ad551dc52ff669512152e421b09c543435146b41986a7a57679b75b02c9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 2) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "11998cb4658d54ddbb9e92750364a9059fe832fc56491149a1cab08dd83c224a"
 related: []
 ---
 
@@ -265,3 +272,4 @@ The account's code is a 23-byte EIP-7702 delegation to 0x086f15a2cdcc8c91acd9bc0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-23: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,438,999 (#3670).

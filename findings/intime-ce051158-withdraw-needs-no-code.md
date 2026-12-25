@@ -18,8 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xce051158b8edfb00ae72b3418a80369728e17536#code
   proxy_of:
-  copies: 2
-  family: '0xcb9775bee100f41b8452783bd4dd5b21f8fdd66653daf91262695c5b0b4cedab'
+  copies: 1
   upgradeable: 'no'
   admin:
 value:
@@ -50,6 +49,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: both participants read again; whose users to mixed, by the operator's part."
   claims: "4aa06a526c05e5d2d7fa775d15b828eb26f863601b174cfc4bdef6d36e3df49d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "821e59c93e233e9bebc250f717efa35a53bf179a1ca303b0082531fef3f03eca"
 related: []
 checks:
 - id: gate-size
@@ -270,3 +275,4 @@ isHuman reads extcodesize of the caller (INTIME.sol lines 81-88) and reverts wit
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-23: #4849: both participants read again; `whose` users to mixed, by the operator's part.
+- 2026-12-24: copies 2 -> 1 (#3670): no other address has this exact code; the earlier count took near copies.

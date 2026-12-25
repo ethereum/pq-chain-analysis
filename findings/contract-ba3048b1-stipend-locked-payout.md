@@ -12,14 +12,14 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xba3048b17d1e8c1412ea29af9af795786065b5f9"
-  name:
+  name: copypaste
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xba3048b17d1e8c1412ea29af9af795786065b5f9#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 4
+  family: "0x3ebf95461454a9a03cd1be9ab6eb4c9a7cfe8bb94d80fd6f467116554f520bf2"
   upgradeable: "no"
   admin: "0xe115816138e9d0ab30e1a080edeb3bf787c733f4"
 value:
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() takes any amount up to 10 ETH, pays the head 125% by an unchecked 2,300-gas send that a coded payee misses, and the owner only changes the owner; fees go out at each entry."
   claims: "6520ff990ceadbc6527bf70d2076839ab80905f1e77d382e705119e9281de513"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "35f877876fe33b80871ba1868a76af428be0ca8a91f8af7cacbfe496c38e8218"
 related: []
 ---
 
@@ -176,3 +182,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
 - 2026-12-23: #4874: corrected: enter() takes any amount (no 0.01 ETH minimum; at most 10 ETH counts) and the first entry goes to the pool in full; confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

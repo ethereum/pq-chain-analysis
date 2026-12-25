@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x2b33f53bcccb7b9d6655826d7d9f2e599c510b9f#code
   proxy_of:
   copies: 5
-  family: '0xe86f77a762a6dd13fe09fe59a78816670dc3d58013cef86e4f60df477023cc5e'
+  family: '0x62904597ba1ef6f847b00bd2f4c876adfcbbe04612770162e5ecfcdac7a55221'
   upgradeable:
   admin:
 value:
@@ -146,3 +146,4 @@ The address is an EOA delegating to unverified 0x2b33f53b. 0x22882665 takes a pa
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): the two selectors' roles were swapped (0x22882665 is the signed execute, 0xd651c384 the self-called relay); corrected from the replay trace and the runtime disassembly, and the path's state added.
+- 2026-12-24: copies stay 5, every account on the delegate at block 26,590,000 (#3670).

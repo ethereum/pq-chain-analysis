@@ -4,8 +4,7 @@ format: 2
 title: Voters whose accounts take real code cannot have their votes recorded
 status: confirmed
 severity: INFORMATIONAL
-justification: The signature path stops for a voter with real code; the operator sends the call, so the voter cannot
-  vouch.
+justification: Breaks only if the signer moves to real code; the operator sends and earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -72,6 +71,7 @@ checks:
   - action
   - evidence-1
   - evidence-2
+  - justification
   - what
 - id: recordvote-writes
   source: '0x20a7f824c6fb025c0b70e879df76c628081ae01f'
@@ -80,8 +80,9 @@ checks:
   - 157
   - 161
   has: votes[proposalId][voter] = weight;
-  says: a passing vote is stored and added to the yes total
+  says: a passing vote is stored, added to the yes total and pays the operator nothing
   for:
+  - justification
   - what
 - id: verify
   source: '0x20a7f824c6fb025c0b70e879df76c628081ae01f'
@@ -333,12 +334,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recordVotes is operator-only and verify compares ecrecover with the voter (EIP712DomainVoting 87, 113); owner can upgrade; proposal 0 cancelled, a new one can start; PQ-21 no-vouch."
   claims: "df294e794b9de47598afb12b5a36716b395c08400d88121b18eab1660da54207"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the operator role holder sends recordVotes and earns nothing, so no-vouch stays; recording a vote moves no assets; checks ok on node"
+  claims: "7c69a197b7d1b509e7dfa79311baa219fff4ed8eaed1f4dbd92866c03761ccf6"
 related: []
 ---
 
 ## What happens
 
-This DAO records a vote only when ecrecover returns the voter named in it. An operator sends the call, so a voter whose account takes real code cannot be recorded and cannot vouch first. An EIP-7702 delegation still works. The one proposal is cancelled; its author can still start a new one.
+This DAO records a vote only when ecrecover returns the voter named in it. An operator, a set role that earns nothing, sends the call, so a voter whose account takes real code cannot be recorded and cannot vouch first. An EIP-7702 delegation still works. The one proposal is cancelled.
 
 ## Evidence
 
@@ -350,22 +357,24 @@ This DAO records a vote only when ecrecover returns the voter named in it. An op
 
 ### Mechanism
 
-recordVotes (BlocksportDaoV2.sol 164-168), onlyRole(OPERATOR_ROLE), loops over the Vote array and calls recordVote (129-162). recordVote requires the proposal to be Active (132), checks that the voter has not voted (137-140) and the timestamp is in the window (142-145), then calls verify (147); on false it emits InvalidSignature and returns (148-149). verify (EIP712DomainVoting.sol 69-88) hashes the Upvote and calls _recoverSigner (90-114), which calls ecrecover (113); it returns signer == upvote.voter (87). A passing vote writes votes[proposalId][voter] = weight and adds it to _yesVotesTotalWeight (157-160). recordVotesAndCloseProposal (189-192) is also operator-only. Under EIP-8151 ecrecover returns nothing for an account with real code, so such a voter fails verify; the operator sends the call and recordVote's only external read is token.balanceOf(voter), so the voter's code cannot vouch first. At the block proposalIndex is 1, proposal 0 (author 0xD6Bf8dCe36636F796F3ba32B13081ab881820C92) is Cancelled, and its author holds 80,000.5 BSPT above the 80,000 threshold, so createProposal (111-127) can start a new one. The owner 0x9142f58115ab870a3915476ef242ab4600963abf is an account without code with DEFAULT_ADMIN_ROLE; _authorizeUpgrade (231-235) is onlyOwner.
+recordVotes (BlocksportDaoV2.sol 164-168), onlyRole(OPERATOR_ROLE), loops over the Vote array and calls recordVote (129-162). recordVote requires the proposal Active (132), the voter not yet voted (137-140) and the timestamp in the window (142-145), then calls verify (147). verify (EIP712DomainVoting.sol 69-88) hashes the Upvote and calls _recoverSigner (90-114), which calls ecrecover (113); it returns signer == upvote.voter (87). A passing vote writes votes[proposalId][voter] = weight and adds it to _yesVotesTotalWeight (157-160). recordVotesAndCloseProposal (189-192) is also operator-only. Under EIP-8151 ecrecover returns nothing for an account with real code, so such a voter fails verify; the operator role holder sends the call and earns nothing (recording a vote moves no assets; checks gate, recordvote-writes); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. At the block proposalIndex is 1, proposal 0 is Cancelled, and its author holds 80,000.5 BSPT above the 80,000 threshold, so createProposal (111-127) can start a new one. The owner 0x9142f581...3abf is an account without code with DEFAULT_ADMIN_ROLE; _authorizeUpgrade (231-235) is onlyOwner.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: neither the final 0x1626ba7e nor the legacy 0x20c13b0b selector is in the implementation code.
-- Ruled out: a direct way for a voter to vote: recordVote is internal (129) and both recording functions are onlyRole(OPERATOR_ROLE) (164, 189); no other function writes votes.
-- Ruled out: a fixed gas amount: _recoverSigner calls the ecrecover builtin with all gas (EIP712DomainVoting.sol 113); the dossier lists no replay or failing transaction.
+- Ruled out: a direct way for a voter to vote: recordVote is internal (129) and both recording functions are onlyRole(OPERATOR_ROLE); no other function writes votes.
+- Stays no-vouch: the operator role holder sends recordVotes and earns nothing (checks gate, recordvote-writes).
+- Ruled out: a fixed gas amount: _recoverSigner calls ecrecover with all gas (EIP712DomainVoting.sol 113).
 - Ruled out: a signature rechecked after reliance: the signature is checked in the same call that records the vote (147), a relayed call.
 - Ruled out: an unused implementation: the implementation slot names 0x20a7f824... and owner, token, proposals and roles are read through the proxy.
-- Ruled out: a closed path: proposal 0 is Cancelled, but proposalIndex is 1, createProposal is public (111) and its author holds 80,000.5 BSPT above the threshold; the operator role is held by an account without code.
-- Ruled out: a second exit or locked funds: recording a vote moves no assets, and the contract holds 0 ETH at the block.
+- Ruled out: a closed path: proposalIndex is 1 and createProposal (111) is public; the operator role is held by an account without code.
+- Ruled out: locked funds: recording a vote moves no assets; the contract holds 0 ETH at the block.
 - Ruled out: the amended text covering it: the voter cannot send the operator's call (onlyRole(OPERATOR_ROLE)) and recordVote never calls the voter, so no vouch; a warm signer only changes gas.
-- Ruled out: The 2024 vote call's gas limit: tx 0x6bb471e5... used 306,881 of 311,138 gas; four cold recoveries add 11,600 gas under the amended EIP-8151; a sender-gas-limits row.
+- Ruled out: The 2024 vote call's gas limit: tx 0x6bb471e5... used 306,881 of 311,138 gas; four cold recoveries add 11,600 gas; a sender-gas-limits row.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the operator sends and earns nothing; stays no-vouch.

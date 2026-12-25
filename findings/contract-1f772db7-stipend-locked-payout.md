@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x1f772db718238d8413bad9b309950a9c5286fd71#code
   proxy_of:
-  copies: 2
+  copies: 3
   family: "0x12d08bd609d0cef725357d5afef6d143da01e883aa4b45ae106340530e2e726a"
   upgradeable:
   admin: "0x2c4c97388c10667d904a012539ca5759dd2b6ef2"
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: 0xd37c5755 is owner-only and pays a stored participant by transfer; the owner's run pays 0.008 ETH, the same with code at the participant fails, and from another account it fails; owner withdraw is not an obligation; balance and totalBalance are 1.0943 ETH. The only change is the header copies 1 -> 2 with family 0x12d08bd6 and the matching Reviewer-notes line and History entry."
   claims: "366868416392173c379f897167b01e8cf9e9327df263c6b78d1e02be45a4e752"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "355c73b1700d5c54bbd9523f6c45b435d9fe96ce5b73a961cab24ca5e5bb1340"
 related: []
 ---
 
@@ -166,3 +172,4 @@ At the block: balance and totalBalance 1.0943 ETH. The last payout was in block 
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; a run from another account shows only the owner can send the paying call.
 - 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.

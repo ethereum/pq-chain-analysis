@@ -14,8 +14,8 @@ contract:
   address: '0x08a26b6fe60c1bd0b1da1aef16f2d3227cef45f9'
   code: bytecode
   code_url: https://etherscan.io/address/0x08a26b6fe60c1bd0b1da1aef16f2d3227cef45f9#code
-  copies: 22
-  family: e64259639b98213121875f5ea6aba95a
+  copies: 10
+  family: '0xf80396c63fec6cbc6b62da37639228c00c83089cac51a379f382d33f108398aa'
 value:
   usd: 0
   basis: held
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "d1a3571bf64249ac28d0ee27dd76924771f70a0cd10110c34b00f3322c86c312"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: family is the hash of the account's delegation code (to 0xd51da1eb); 10 accounts hold that code there, all read on the node and in the list. Judgment unchanged."
+  claims: "d6d216804e68059e8a4f55aeb7d797ca29793d9a2ac6f779462e341191afe8b9"
 related: []
 ---
 
@@ -192,11 +198,11 @@ The account holds an EIP-7702 delegation to 0xd51da1eb (2,130 bytes, unverified)
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 22 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 10 accounts delegate to its logic, 0xd51da1eb.
 - Ruled out: an ERC-1271 or second signer path: the dispatcher has only the three selectors listed, and the only comparison is with ADDRESS.
 - Ruled out: a fixed gas amount to the precompile: the recovery STATICCALL passes GAS, so nothing breaks at activation by itself; the dossier lists no replays.
 - Ruled out: an implementation that is not in use: this address itself holds the delegation and relayers called it in two successful transactions at blocks 25,965,471 and 25,965,474.
-- Ruled out: the 21 other addresses delegating to the same code are not covered by this card; their holdings and use differ.
+- Ruled out: the nine other accounts delegating to the same logic are not covered by this card; their holdings and use differ.
 - Ruled out: an operator name: the sweeps send USDT to 0x4f2f11cb34bb43dfe29e44959058cd71c0277730, which runs the same code, and nothing on chain names the operator; the card names no project.
 
 ### History
@@ -205,3 +211,4 @@ The account holds an EIP-7702 delegation to 0xd51da1eb (2,130 bytes, unverified)
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; the operator question settled as a scope note (see Checks).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: keyed by the delegate, and `copies` 22 -> 10, the accounts on it at the block (#4933, #4188).

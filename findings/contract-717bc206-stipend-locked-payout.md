@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x717bc206b352db68c53f91aa38510b4cc3af0a2a#code
   proxy_of:
-  copies: 8
+  copies: 13
   family: "0x8c638826bd18c2ca0262dde0e392c0e75d34da466799d3ccb2555306e008a03e"
   upgradeable: "no"
   admin: "0x7ac328ebda09d27098e2c40d18bb9c39cb95bc34"
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: send result dropped, buyer made lastPlayer, whole balance stored as jackpot (bytecode run, slot 13 = jackpot); push runs back it; the next round's winner takes it: funds-loss"
   claims: "f374798ad64d6c3cc613f8f6683ccf1543268952c868121dbc176ad306a71d7d"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 13 to match its copies list; checks pass at block 26,660,000."
+  claims: "c5e18afdc7376a4a84fa353efa71c271be3474df66e688d800e296e15747a7d0"
 related: []
 ---
 
@@ -165,3 +171,4 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a jackpot that rolls to the next round is funds-loss (question added).
 - 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x157c9856e7b3c75375dd8bfcc7ee78546a25a37d#code
   proxy_of: null
-  copies: 4
-  family: '0xf3462ea6acaf3e31c41dfca2bca4404412ccdf1251a030b134122ae0d439dcb3'
+  copies: 60
+  family: '0xae5f50dea0b935a855b6ce8387cc28ebcdae5b4f021fdd1cf2eea09b8e5281bc'
   upgradeable: null
   admin: null
 value:
@@ -165,3 +165,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 82 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): both execute paths need a recovery equal to address(this) or the account itself; the account holds USDC.
+- 2026-12-24: copies 4 -> 60, every account on the delegate at block 26,590,000 (#3670).

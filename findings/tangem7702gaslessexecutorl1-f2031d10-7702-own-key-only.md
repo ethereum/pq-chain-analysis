@@ -17,8 +17,8 @@ contract:
   project: tangem
   code: verified
   code_url: https://etherscan.io/address/0xe3014e9ab2739adef234b3829c79128746160178#code
-  copies: 15150
-  family: eb9b8185d15f7619811ceeae7ad61f54
+  copies: 15149
+  family: '0x903dfacce56cdd1296fef0de28d2c7bb1b9c0b43128939af68b207a3ad02c7db'
 value:
   usd: 429485
   whose: users
@@ -187,6 +187,12 @@ reviews:
     keeps working), impact funds-locked (no signed exit and EIP-3607 stops sending). Action: keep the delegation
     or move to logic with another key before taking real code. Refuter agreed with no objection; reader read the
     sheet, no correction.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (15,150 to 15,149) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "4270c50853983e8349569d878c665ed2bbca44be9797cb81f6c1e8d696b70d64"
 related: []
 ---
 
@@ -208,7 +214,7 @@ The address is an EOA (nonce 263) whose code is the EIP-7702 indicator to 0xe301
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 15,150 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 15,149 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the logic has no isValidSignature selector, and the check compares only with address(this) (line 171); the only stored value is nonce.
 - Ruled out: a direct path: no execute function the account can call on itself exists; today, as a delegated EOA, the holder's key also sends ordinary transactions (nonce 263), which real code would stop (EIP-3607).
 - Ruled out: breaks-by-itself: family replay 0x0eed...416f (another account of this code) succeeds under EIP-8151 alone (+200 gas); the call forwards all gas but a fixed reserve, so no gas amount is fixed for the recovery. The signed maxTokenFee cap could only bite on a fee already within a few hundred gas of it. No real-code replay exists for this code.
@@ -219,3 +225,4 @@ The address is an EOA (nonce 263) whose code is the EIP-7702 indicator to 0xe301
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 15,150 -> 15,149, every account on the delegate at block 26,438,999 (#3670).

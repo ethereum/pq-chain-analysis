@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa379bbdd0af814502eb9b38d475c7fa7411bb4ec"
-  name:
+  name: quadrupler
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa379bbdd0af814502eb9b38d475c7fa7411bb4ec#code
   proxy_of:
   copies: 1
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter pays the head with an unchecked 2,300-gas send and advances payoutIdx; the head's fixed 49-byte code refuses the stipend, and the four entries behind it belong to an account without code."
   claims: "7c21029e2ac4d1e01f8c214728d7843838c485e710d9c557740ecc91fd901d09"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "fe0c380a585cdcfa21a5a733947c2a85a869b9dd5d849a4d454e34cc67fc4429"
 related: []
 ---
 
@@ -215,3 +221,4 @@ At the block: 12 entrants, payoutIdx 7, entrant 7 (0x88169e3f, 49 bytes of code)
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: the question answered under the lead's ruling on ethoz-9c8feeb4 (he applied it to this card on #4588): the head's code refuses its payout today, and the card stands for the account behind it. Two executed entries now show the head passed over. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0x88169e3fe20a018286257143a67790304bd333b9 (contract).

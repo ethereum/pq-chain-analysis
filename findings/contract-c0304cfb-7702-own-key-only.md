@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xc0304cfb46b94c98906bd7a22a008ed924ae7d19#code
   proxy_of:
-  copies: 162
+  copies: 160
   family: '0xbf48cc867146acf4d521d3b8d5bdf59649d700861a1cd8fb43a6b4dd4e666fd1'
   upgradeable:
   admin:
@@ -171,3 +171,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x000d4c8bd3
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: only 0x81d51aa9 sweeps, and only ERC-20 tokens, 0x6ba06be3 is a view; checks for the sweep selector, the recovery routine and the revert; the unchecked "anyone", "no CALLER" and "ETH never leaves" claims dropped; `copies` (162) is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies 162 -> 160, every account on the delegate at block 26,650,000 (#3670); 2 left out, in another delegate's list.

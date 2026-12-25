@@ -16,8 +16,8 @@ contract:
   project: uniswap
   code: verified
   code_url: https://etherscan.io/address/0x000000009b1d0af20d8c6d0a44e162d11f9b8f00#code
-  copies: 159930
-  family: 545783d93e913a4554fc99faccb15177
+  copies: 145861
+  family: '0xbb1a21a37f4391e14c4817bca5df4ed60b84e372053b367731ccd8ab0fb6daf1'
 value:
   usd: 1083814
   whose: users
@@ -255,6 +255,12 @@ reviews:
     that key. Re-rated LOW -> INFORMATIONAL PQ-20 migration notice, impact funds-locked. Header left unnamed: the
     account itself has no verified name (the logic''s name is in the text and link). Action: keep the delegation
     or register another key first. Refuter agreed with no objection; reader read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (159,930 to 145,861) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "8a960a526fc8b46e408c4fb311fc1c8bdd0e6973f27fe2cfbdd1f01e2c4afbea"
 related: []
 ---
 
@@ -276,7 +282,7 @@ The address is an EOA (nonce 64) whose code is the EIP-7702 indicator to Calibur
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 159,930 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 145,861 accounts delegate to this code.
 - Ruled out: a stored key or ERC-1271 path: the code supports registered keys, but keyCount() is 0 and getKey(0) is the account itself.
 - Ruled out: a direct path: execute(BatchedCall) needs the account or a registered key as caller; real code cannot send transactions.
 - Ruled out: ERC-7914: nativeAllowance for ERC20ETH is 0 at this account and a plain caller of transferFromNative reverts (AllowanceExceeded).
@@ -288,3 +294,4 @@ The address is an EOA (nonce 64) whose code is the EIP-7702 indicator to Calibur
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 159,930 -> 145,861, every account on the delegate at block 26,438,999 (#3670).

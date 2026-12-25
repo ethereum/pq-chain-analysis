@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x0909babe99b0a5f8c1fbfcd5e2510e6c15082c53#code
   proxy_of:
   copies: 5
-  family: '0x6b8daa85f6685696e10e0ff4648b0154289b804e4501ea295374f7af37e2a27c'
+  family: '0xbd4a997789ec9d8995311b63a8104491fcfbba8b3b08ec221b21b5f0618efc54'
   upgradeable:
   admin:
 value:
@@ -163,3 +163,4 @@ The account's code is the EIP-7702 indicator to CaliburEntry at 0x0909babe (veri
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block.
+- 2026-12-24: copies stay 5, every account on the delegate at block 26,590,000 (#3670).

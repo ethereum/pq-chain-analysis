@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x1e95852c885f08854c2437845e1e6d5e50d03cbc"
-  name:
+  name: Pyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x1e95852c885f08854c2437845e1e6d5e50d03cbc#code
   proxy_of:
   copies: 2
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the queue empty yet accepting a 1 ETH entry, and three later entries pay the head 2.7 ETH by send while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "a98179e3a0ad3cefeb911da238b4c5b856a2a266b9685d1b5dec314ea043598e"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "4d06f00ba3520cb285ba750717ea245a1c674da0d604607b2279167173077206"
 related: []
 ---
 
@@ -160,3 +166,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

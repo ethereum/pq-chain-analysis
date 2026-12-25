@@ -17,8 +17,8 @@ contract:
   project: tokenpocket
   code: verified
   code_url: https://etherscan.io/address/0xcc0c946eecf01a4bc76bc333ea74ceb04756f17b#code
-  copies: 35128
-  family: 09f44ab9e8d66b99aceebcde8d72c20d
+  copies: 35127
+  family: '0x6194ac0f48d1bef1b0960da4dc4ef347fcffea92b6780cc028d3a5f5374211af'
 value:
   usd: 11010285
   whose: users
@@ -172,6 +172,12 @@ reviews:
     stops sending). Name and project from the verified logic; the explorer label (which belongs to the logic) left
     off. Action: keep the delegation or move to logic with another key first. Refuter agreed with no objection;
     reader read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (35,128 to 35,127) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "b90287a0fcdcbc210ba8852d66cea0cc6cac97474328e0d4005546e4aa6356c1"
 related: []
 ---
 
@@ -193,7 +199,7 @@ The address is an EOA (nonce 58) whose code is the EIP-7702 indicator to TokenPo
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 35,128 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 35,127 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 fallback in the logic: _checkSignature (line 40) compares only with address(this), and the logic keeps no owner or signer.
 - Ruled out: unused-implementation: this address is a live account (nonce 58, 3,343.0 ETH, 4.98 million USDC; 20 own-key recoveries by it in the two-week trace window, 85 transactions calling it in 90 days), not the logic; the other 35,127 accounts delegating to this logic are their own rows and are not described here.
 - Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.recover, a precompile call that forwards all gas; no fixed amount.
@@ -203,3 +209,4 @@ The address is an EOA (nonce 58) whose code is the EIP-7702 indicator to TokenPo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 35,128 -> 35,127, every account on the delegate at block 26,438,999 (#3670).

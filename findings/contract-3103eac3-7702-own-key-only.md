@@ -14,10 +14,11 @@ contract:
   address: '0x3103eac3008efe93975bf3ee5ca46c8376f792a3'
   code: verified
   code_url: https://etherscan.io/address/0xb9bc78efbbd78170f51f0672310fea8e3b7e25c0#code
-  copies: 3
-  family: 75aad94930c369723710ed239cf5c1ec
+  copies: 2
+  family: '0xd527a5b437a8166c2010c5c4d72f7ee0bf9e37acd2a847dadefefbfbd9ac61eb'
 value:
   usd: 1211
+  whose: users
   basis: held
 activity:
   txs_90d: 8
@@ -35,12 +36,14 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: nonce
   nonce: '0x3103eac3008efe93975bf3ee5ca46c8376f792a3'
   is: 15
   says: the account's nonce is 15
   for:
   - evidence-2
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -161,6 +164,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wallet7702 gates execute to msg.sender==address(this) (line 59) and ERC-1271 to a recovery equal to address(this) (line 176); the account delegates to it, so only the own key works."
   claims: "c9af74da0df03086be7fd7c4b36b764379996d109b91e838cca70471d12ff637"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b8a71ba7b259c79558adec32d80cc6a5350a7f472be205c27939a7d0ff661a86"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only value.whose is new: the account is an EOA whose nonce is 15 and whose batches and signatures need its own key, so what it holds is that holder's."
+  claims: "1713c17630478d6f61df20844e17136e34356b16b2d4eee8789228843621ab42"
 related: []
 ---
 
@@ -181,7 +196,7 @@ The address is an EOA whose code is the EIP-7702 indicator to Wallet7702 0xb9bc7
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: a stored key or admin that could sign for the account: the wallet has no storage (the recoverer acts only on the deployment, where address(this) == SELF).
 - Ruled out: a fixed gas amount for ecrecover: Solady passes all gas, so nothing breaks by the gas change itself.
 - Ruled out: another path to move value: every entry runs through _execute, and batch-of-batches calls execute again.
@@ -192,3 +207,5 @@ The address is an EOA whose code is the EIP-7702 indicator to Wallet7702 0xb9bc7
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).
+- 2026-12-24: `value.whose` filled: the account is a plain key holder's, which only that key can move (#3670).

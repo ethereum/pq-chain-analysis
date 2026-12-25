@@ -15,8 +15,8 @@ contract:
   address: '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
   code: verified
   code_url: https://etherscan.io/address/0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f#code
-  copies: 88
-  family: 25389f99c26b41da2a992d6b3ac72b77
+  copies: 87
+  family: '0xbd4ebedf300e5ca968e63901183fbfc8befc517f20534c2348dd47c4db7ad7b1'
 value:
   usd: 0
   whose: users
@@ -145,12 +145,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBatch (GiddyEoaDelegator.sol:81-89) accepts only a signature recovering to address(this); node shows the 7702 delegation, balance, nonce 1 and the successful tx"
   claims: "d0b9441a37ab4561c57f986384512f272be66bbb4fe9ed7acdfe68dde3e2b2a2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeBatch reverts unless the recovered signer is address(this) (GiddyEoaDelegator.sol:81-89); the only other entries are views and empty receive/fallback; live delegation holding ETH"
+  claims: "c7ea214e8ea4d2753648dddffc3f07e87d2ebad0d0ce7a3c5c668a82537aa039"
 - who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "2fbff5bc72b6dbd81c615169dfd3c2cefa96c68c14aad71c7132f59dc81beea0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 60 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "5173480bfeb0ddfa7ca7fe024cd50d45caa42271fcf671b1675c4f9fc4ed4616"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 87, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "2198fc491ab43244cc4399fb912456e9dc14a5372abc6705ab85cbb0f8e437ac"
 related: []
 ---
 
@@ -176,10 +194,14 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - Ruled out: an ERC-1271 path or a stored key: the only recovery is compared with address(this) (lines 80-89); the contract keeps no storage.
 - Ruled out: a direct path without a signature: executeBatch is the only function that makes calls or moves value; receive and fallback are empty (lines 196-201).
 - Ruled out: a failure with nobody migrating: the ECDSA library forwards all gas to the recovery and the dossier lists no replays for this code.
-- Ruled out: other accounts that delegate to the same code (88 addresses in the study's family) are their own rows; this card covers this account only.
+- Ruled out: other accounts that delegate to the same code (86 at the block) are their own rows; this card covers this account only.
+- Copies (#3670): 87 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 88 -> 60, in use (#3670).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 60 -> 87, every account on the delegate at the block (#4188).

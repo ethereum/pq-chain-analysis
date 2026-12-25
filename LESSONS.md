@@ -6,6 +6,140 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
+
+- Tried: three readings of the CRITICAL row, applied by the lead. If the forgeable signers can pay the pool out, the
+  card isn't CRITICAL (00:04). A switch by a shared module's admin is a fix (05:22). So is a switch that only closes
+  the bridge (07:25).
+- Scope: 19 confirmed CRITICAL bridge cards re-rated to MEDIUM or HIGH (#5232 and others), Pangea's seven Hyperlane
+  modules, and the MultiPools entries.
+- Yield: none of the three holds. Seventeen of the 19 return to CRITICAL (#5319). Two stay MEDIUM because their code
+  names a migration or rescue role. Pangea's seven are CRITICAL (#5296), and so are the MultiPools entries.
+- Retry of: no.
+- Killed by: the owner's R1 and R2 of 2026-12-25 (#5305). A fix is made by the contract's own administration and
+  leaves the funds recoverable. The signers paying out, a switch that strands funds, and an outside party's action
+  aren't fixes; the card names each as something that could be done.
+- Worth retrying: no.
+- Evidence: #5187, #5232, #5296, #5305, #5319.
+
+## 2026-12-25: filing entries without checking the not-reviewed list (#5311)
+
+- Tried: filing quantum-exposure entries under #5187 without looking up whether their addresses had review rows set
+  aside as unreviewed.
+- Scope: five addresses: a USDT pool's committee, two LayerZero DVNs and two Hyperlane modules.
+- Yield: UNREVIEWED-IDLE-ONLY failed on main. A set-aside row must have no card naming its address, and five did.
+  #5311 requeued the five rows (#5312).
+- Retry of: no.
+- Killed by: the owner's ruling of 2026-12-25. Run `tools/find.py` on each address before filing, and requeue a
+  set-aside row in the same pull request. The gate will refuse the rest (#5324).
+- Worth retrying: no.
+- Evidence: #5311, #5312, #5324.
+
+## 2026-12-25: leaving a row out for a second guard or an idle signer account (#5187)
+
+- Tried: setting rows aside because a second contract also checks the payout, or because a signer account never sent
+  a transaction.
+- Scope: rows 131 to 375 of #5187.
+- Yield:
+  - Row 361's second guard asks another validator, which accepts one ECDSA signature by a stored key, so a quantum
+    attacker satisfies both.
+  - The eight guardians of `contract-d6ebd21c` signed a release on 2026-09-26 from accounts with nonce 0.
+- Retry of: no.
+- Killed by: reading what the guard checks, and the contract's last accepted signature.
+- Worth retrying: no.
+  - Name each guard and the account behind it, and say what it can do.
+  - Look for the last accepted signature on the contract, not only at the account's nonce: keys are presumed live.
+- Evidence: #5187 (parithosh, 2026-12-25 01:09).
+
+## 2026-12-24: proving a factory's list of contracts complete by its nonce (#1312)
+
+- Tried: counting a factory's creations by its nonce at the block.
+- Scope: one factory's list (#1312).
+- Yield: since Spurious Dragon (EIP-161) a contract's nonce starts at 1 and rises by one with each creation it
+  attempts (CREATE and CREATE2, failed ones included), so nonce n means n − 1 attempts. When the creation logs name
+  n − 1 addresses, every attempt succeeded and none is missing, and a `nonce` check puts the proof in the file; fewer
+  proves nothing. A factory deployed before block 2,675,000 started at 0. It counts only what the factory creates
+  itself, and doesn't say which code each one runs.
+- Retry of: no.
+- Killed by: nothing.
+- Worth retrying: yes, for any list of a factory's contracts.
+- Evidence: #1312 (parithosh, 2026-12-24 18:37).
+
+## 2026-12-24: PQ-26 payout gates in code created or first used after the scans (#5098)
+
+- Tried: the gate that refuses a caller with code on a holder's own exit, in code that appeared after block 26,438,999.
+- Scope: 941,502 contracts created in blocks 26,439,000 to 26,696,999 (223,419 distinct codes, all scanned); the 86
+  gated contracts holding value created up to block 26,699,716; 69,592 older contracts first called on or after
+  2026-11-18; the implementations behind 11,410 EIP-1167 clones. The same pass finds the gate in 520 of the 553 codes
+  that PQ-26 cards name.
+- Yield: nothing to file.
+- Retry of: #3427 (verified source, 2026-12-18), over new code.
+- Killed by: nothing.
+- Worth retrying: yes, at a later block: new code keeps appearing (the owner, 2026-12-24).
+- Evidence: #5098.
+
+## 2026-12-24: keys revealed by design, after #3664's search (#5099)
+
+- Tried: code that holds secp256k1's generator x, and transaction input that passes it.
+- Scope: 436,066 creations in blocks 26,600,001 to 26,699,397 (runtime and init code); the 107 addresses in all of
+  history whose code holds it; the input of 25.1 million transactions.
+- Yield: nothing to file. The same query over blocks 26,400,000 to 26,600,000 finds 18 creations, 17 of them carded,
+  so the zero is a read result.
+- Retry of: #3664, over new code.
+- Killed by: nothing.
+- Worth retrying: yes, at a later block (the owner, 2026-12-24).
+- Evidence: #5099.
+
+## 2026-12-24: removals argued only by an empty account at the pin (#5096, #5171)
+
+- Tried: reading again, at a current block, the addresses of rows removed because they held no code at block
+  26,438,999.
+- Scope: the rows removed since 2026-12-21 (#5096); then every row settled `removed`, 5,569 addresses (#5171).
+- Yield: eight live contracts behind the recent removals (six of them behind that reason alone), filed in #5112 and
+  #5165; of all removals, 12 were empty at the pin, and one more is live (#5175).
+- Retry of: no.
+- Killed by: nothing.
+- Worth retrying: yes, whenever the pinned block moves: code deployed after the pin can be live.
+- Evidence: #5096, #5112, #5165, #5171, #5175.
+
+## 2026-12-24: dormant, not removed: a path a live key can reopen (#5117, #1312)
+
+- Tried: two removals. One was a retired copy: no account holds its burn role, redemptions moved elsewhere, and it
+  holds nothing (#5117). The other was code that reads its owner as zero, with `initialize` locked, so it can never set
+  a signing key, while a live proxy admin can upgrade it (#1312).
+- Scope: the two rows.
+- Yield: both keep their cards, as dormant. The role's admin can grant it again with one call; the upgrade reopens the
+  other (`patterns.md`, "Choosing between patterns": an unpause, a setter, an upgrade).
+- Retry of: no.
+- Killed by: `AGENTS.md`, "Stating a fact", rule 7, and the owner's ruling of 2026-12-24 on #1312 (`patterns.md`
+  unchanged).
+- Worth retrying: no. Name the reopening condition and who can act on it. Before calling an unset key closed, check
+  that the recovery refuses an empty result.
+- Evidence: #5117, #1312.
+
+## 2026-12-24: one line per uncarded copy, and full PQ-20 lists (#5104, #5114)
+
+- Tried: a `no-card.tsv` line for each copy no card names ("not yet asked"), and a full list for every PQ-20 delegate.
+- Scope: 334,501 placeholder lines in two files (55 MB), and PQ-20 lists of up to 172,118 accounts.
+- Yield: the lines signalled nothing a reader acts on, and slowed every tool and review that reads them.
+- Retry of: no.
+- Killed by: the owner's ruling of 2026-12-24: one `*` line per family, PQ-20 lists of up to 10,000 accounts, and
+  `counted.tsv` above that.
+- Worth retrying: no.
+- Evidence: #5104, #5114, #5130.
+
+## 2026-12-24: a copy-card guard that checks labels without the bullets dropped (#5157)
+
+- Tried: letting `follows()` accept a copy card whose Evidence labels moved up when some set of dropped bullets
+  explained them: first each check alone, then any set of the right size.
+- Scope: `tools/copies.py`, `card()` and `follows()`.
+- Yield: both were unsound. A check moved onto a kept bullet it never backed passed. The owner's census session found
+  the first version's hole, and skylenet's DeepSeek reading found the second's.
+- Retry of: no.
+- Killed by: #5157 as merged: `card()` passes the bullets it dropped, and `follows()` renumbers by that set alone.
+- Worth retrying: no. A guard checks a transformation against the input that transformation used.
+- Evidence: #5122, #5157.
+
 ## 2026-12-23: judging coverage by what is lost, or by who sends alone (#3675, #4372 to #4526, #4903)
 
 - Tried: two shortcuts for whether the amended EIP-8151 covers a card. The first read a refused mint or claim as covered

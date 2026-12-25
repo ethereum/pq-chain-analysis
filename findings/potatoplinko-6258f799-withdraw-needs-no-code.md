@@ -227,3 +227,4 @@ The verified source is PotatoPlinko.sol. NotContract (lines 526-527) requires !_
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
 - 2026-12-21: second reading (#4295): whose users to mixed, and What happens and evidence-3 reworded: deposits go into one pool with no per-player record (lines 560-563), and withdraw pays any amount the operator signs up to the pool (line 571).
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

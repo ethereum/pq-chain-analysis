@@ -15,8 +15,8 @@ contract:
   address: '0xca6b1cfd3757ff4fde506f90f9488f5ffc73b5fd'
   code: verified
   code_url: https://etherscan.io/address/0xe73d866b2acc6f93476a722ad2d26c89104d360b#code
-  copies: 262
-  family: 986431d852cd00f0f986aebcb6f72893
+  copies: 354
+  family: '0x83b1dda1da5e683041745f53f8198918297b2a9dd1defe53759c0779be679646'
 value:
   usd: 415
   whose: users
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SimpleCustodySponsorV2 execute and isValidSignature (lines 52, 98-99, 106) accept only signatures recovering address(this); node shows the 7702 delegation, 0.228 ETH and 4.4 USDT"
   claims: "b903a1aceb8a4c11475e5d08ca5146c5875ae14428ccc66d89ca0e5596f6855a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 354, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "25108faa54930ccc3a42111784a8d4fb03093ce59b2f86ffc93ac277b3f52fbd"
 related: []
 ---
 
@@ -167,7 +173,7 @@ The address is an EOA whose code is the EIP-7702 indicator to SimpleCustodySpons
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 262 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 354 accounts delegate to this code at block 26,590,000.
 - Ruled out: another key or ERC-1271 path: _verifySignature and isValidSignature compare the recovered address with address(this) only (lines 99, 106).
 - Ruled out: a direct path without the signature: execute has no msg.sender branch (lines 40-52); the only other way to act is the account sending its own transaction, which EIP-3607 stops once it has real code.
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA.recover calls the ecrecover builtin (ECDSA.sol line 148), which forwards all gas; the family's replay of a copy's batch (0xa2f21cc7…, account 0xcd4af643…) succeeds under EIP-8151.
@@ -177,3 +183,4 @@ The address is an EOA whose code is the EIP-7702 indicator to SimpleCustodySpons
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 262 -> 354, every account on the delegate at block 26,590,000 (#3670).

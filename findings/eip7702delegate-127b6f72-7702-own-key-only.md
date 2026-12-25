@@ -15,8 +15,8 @@ contract:
   name: EIP7702Delegate
   code: verified
   code_url: https://etherscan.io/address/0x704abfe3429c888bcb8c9a5256f3a8a61331acfa#code
-  copies: 3
-  family: 8be5e00a7a034de007eb9433f7e141e8
+  copies: 2
+  family: '0x6839ac381f11e064f7522f36e91300ba243368d15f9d4631d31d939a615addd5'
 value:
   usd: 0
   basis: held
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature (EIP7702Delegate.sol:97-98) returns 0x1626ba7e only when recovered == _executionAuthority() (= address(this), :266); okown/badother confirm own key accepted, other key refused."
   claims: "1e7592efd5835902e8d2ccdc02ae9b2093250e3fb1e417d3094311adf629a23c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks re-run; source checks not (only Blockscout has it, no answer). Copies is now 2, each account read on the node."
+  claims: "9b1574ea8b80ee4479aaf7118722825bffcfc9cf2f6f5dfdfae60de179cd37c9"
 related: []
 ---
 
@@ -142,10 +148,11 @@ isvalid and authority: the check compares the ECDSA recovery with the account's 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: an ERC-1271 path through another account: authority shows the compare target is the account itself.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

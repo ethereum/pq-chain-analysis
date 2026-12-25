@@ -4,13 +4,12 @@ format: 2
 title: Axelar auth module trusts operator ECDSA keys a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: Forgeable ECDSA operator quorum, fixed by a governance upgrade to a post-quantum module and new validator
-  keys
+justification: "Unused today; if governance brings it back, forged operator keys pay out the gateway, and only governance can fix it."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0xe3b83f79fbf01b25659f8a814945ab82186a8ad0'
   name: AxelarAuthWeighted
@@ -22,13 +21,13 @@ contract:
   admin: '0x4f4495243837681061c4743b74b3eedf548d56a5'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
-  txs_90d: 14357
+  txs_90d: 8425
 impact: funds-loss
-action: Upgrade the gateway to a post-quantum auth module and have the Axelar validators sign with post-quantum
-  keys
-evidence_level: source
+action: "Don't return the gateway to this module; its next module should check post-quantum signatures."
+evidence_level: executed
 checks:
 - id: c1
   source: '0xe3b83f79fbf01b25659f8a814945ab82186a8ad0'
@@ -69,6 +68,38 @@ checks:
   for:
   - evidence-2
   - what
+- id: "now"
+  call: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  fn: "authModule()(address)"
+  is: "0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0"
+  says: "the gateway uses another module at the block"
+  for: [what, evidence-1, notes]
+- id: "old-names"
+  call: "0x99b5fa03a5ea4315725c43346e55a6a6fbd94098"
+  fn: "authModule()(address)"
+  is: "0xe3b83f79fbf01b25659f8a814945ab82186a8ad0"
+  says: "the gateway's previous implementation names this module"
+  for: [what, evidence-1, notes]
+- id: "back"
+  call: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  data: "0xa3499c7300000000000000000000000099b5fa03a5ea4315725c43346e55a6a6fbd940987d8ba71c940fc633465d77bc7c2b2d7c4d7fcc0d397d8f699d0345fcad13621600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7acbae6cba67d78aaf69e47000884ae00f9b2525"
+  is: "0x"
+  says: "Axelar's governance can upgrade the gateway back to that implementation"
+  for: [what, evidence-1, justification, notes]
+- id: "back-other"
+  call: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  data: "0xa3499c7300000000000000000000000099b5fa03a5ea4315725c43346e55a6a6fbd940987d8ba71c940fc633465d77bc7c2b2d7c4d7fcc0d397d8f699d0345fcad13621600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xb56f932c"
+  says: "the same call from another account is refused"
+  for: [notes]
+- id: "owner"
+  call: "0xe3b83f79fbf01b25659f8a814945ab82186a8ad0"
+  fn: "owner()(address)"
+  is: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  says: "the gateway still owns this module"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -82,17 +113,23 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: authModule() is 0x3d3c73e9, the previous implementation names this module, governance's upgrade back passes and another account's is refused; the signature path is ecrecover to a weight threshold"
+  claims: "e00b9102385d2dc0477b5ca596e2c9ffcdbb684ca2a3afadd940db9e666b3da4"
 related: []
 ---
 
 ## What happens
 
-This module checks Axelar gateway command proofs by recovering ECDSA signers and summing operator weights up to a threshold. A quantum attacker who derives a weighted quorum of operator keys can make proofs that it accepts.
+This module checked the command batches of Axelar's Ethereum gateway until block 26,395,170, by recovering ECDSA signatures of weighted operators. The gateway uses a newer module now, but governance can bring this one back. Forged operator keys would then pay out the gateway.
 
 ## Evidence
 
-- [validateProof](https://etherscan.io/address/0xe3b83f79fbf01b25659f8a814945ab82186a8ad0#code) passes each proof to _validateSignatures for the operator set's epoch.
+- The [gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5)'s [previous implementation](https://etherscan.io/address/0x99b5fa03a5ea4315725c43346e55a6a6fbd94098#code) names this module; an upgrade back to it by Axelar's governance passes in a simulation.
 - [_validateSignatures](https://etherscan.io/address/0xe3b83f79fbf01b25659f8a814945ab82186a8ad0#code) recovers each signer with ECDSA and accepts the proof once the summed weight reaches the threshold.
 - [recover](https://etherscan.io/address/0xe3b83f79fbf01b25659f8a814945ab82186a8ad0#code) returns the signer from ecrecover.
 
@@ -104,7 +141,8 @@ validateProof (line 30) decodes operators, weights, threshold and signatures. It
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
+- Dormant: the gateway's authModule() is 0x3d3c73e9 since tx 0x412a5698 (block 26,395,170), so nothing asks this module now and it guards no money. It isn't closed: the upgrade back was simulated from governance 0x7acbae6c, and refused from another account.
 - Ruled out: The module holds no funds itself.
 - Ruled out: Rotating ECDSA operators does not remove the exposure.
 
@@ -112,3 +150,4 @@ validateProof (line 30) decodes operators, weights, threshold and signatures. It
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: marked dormant (the lead, #209, 2026-12-25): the gateway left this module, and governance can bring it back; both read at block 26,700,000.

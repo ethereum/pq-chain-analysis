@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x5884bff4876c979271e65d2fea8d0cf3bf6e6ccc#code
   proxy_of: null
-  copies: 3
-  family: '0x91e8ed82b165a4bf8739a0d72ccd6b88a92d5f0d9c7d8566c7010eee1c0f4bef'
+  copies: 185
+  family: '0xa47d976c71f983eaaf26bbf15b68d09409fa72f167b4cd783b5a48ac959f5af3'
   upgradeable: null
   admin: null
 value:
@@ -156,3 +156,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Delegate 0x5884bff
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): every value-moving path needs the own key or a call from the account itself; it holds USDC.
 - 2026-12-09: judged from the verified source (task #557, row 47 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 3 -> 185, every account on the delegate at block 26,438,999 (#3670).

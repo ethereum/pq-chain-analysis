@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x0fc53f7c2659a708f46d0c4336eb8c1e0f551307#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x3c7d889cdf27dab97f8991c96bc7f4072bf2b455ab1c0a0cf9a777731888194c'
   upgradeable: "no"
   admin:
 value:
@@ -199,3 +199,4 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
 - 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: this contract is the standard FoMo3D Long template (buyXaddr, buyXid, buyXname, reLoadXaddr/Xid/Xname, potSwap, activate, withdraw), with no owner sweep and no second payout function; the only ether leaving the contract is the deposit forwarded at face value to an affiliate game in the buy/reload flow, and withdraw's own transfer to the caller. activate is admin-gated but only flips a round flag, no value movement.
+- 2026-12-24: copies 1 -> 2: every address with this exact code (#3670).
