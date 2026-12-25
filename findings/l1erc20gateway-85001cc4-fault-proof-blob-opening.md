@@ -3,8 +3,8 @@ id: l1erc20gateway-85001cc4-fault-proof-blob-opening
 format: 2
 title: "Chain 4663's token gateway pays out if a forged blob opening wins a dispute"
 status: confirmed
-severity: LOW
-justification: "One operator's setting, calldata instead of blobs, ends it; blobs already posted stay open until their windows close."
+severity: MEDIUM
+justification: "A forged blob opening takes the tokens; the owner's Safe can switch the prover, but a blob-free one must be built."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have the sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out before KZG can break."
+action: "Have the rollup owner set a challenge manager whose prover reads no blob, or upgrade the inbox to refuse blob batches."
 evidence_level: executed
 checks:
 - id: "outbox"
@@ -298,6 +298,87 @@ checks:
   has: "require(l2ToL1Sender == counterpartGateway, \"ONLY_COUNTERPART_GATEWAY\");"
   says: "the outbox must report the counterpart gateway as the L2 sender"
   for: [what, notes, evidence-1]
+- id: "inbox"
+  call: "0x23a19d23e89166adedbdcb432518ab01e4272d94"
+  fn: "sequencerInbox()(address)"
+  is: "0xbd0d173eeb87d57a09521c24388a12789f33ba96"
+  says: "the rollup takes its batches through this inbox"
+  for: [notes]
+- id: "blob-gate"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [361, 369]
+  has: "if (!isBatchPoster[msg.sender]) revert NotBatchPoster();"
+  says: "a blob batch is accepted only from a listed batch poster"
+  for: [notes, justification]
+- id: "inbox-owner"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [108, 116]
+  has: "if (msg.sender != rollup.owner()) revert NotOwner(msg.sender, rollup.owner());"
+  says: "only the rollup owner may change the inbox settings"
+  for: [notes]
+- id: "set-max-time"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [813, 815]
+  has: "function setMaxTimeVariation("
+  says: "the owner's setter for time bounds"
+  for: [notes]
+- id: "set-poster"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [822, 825]
+  has: "function setIsBatchPoster("
+  says: "the owner's setter for one batch poster"
+  for: [notes]
+- id: "set-keyset"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [832, 834]
+  has: "function setValidKeyset("
+  says: "the owner's setter for data-availability keysets"
+  for: [notes]
+- id: "invalidate-keyset"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [851, 853]
+  has: "function invalidateKeysetHash("
+  says: "the owner's setter that invalidates a keyset"
+  for: [notes]
+- id: "set-sequencer"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [864, 867]
+  has: "function setIsSequencer("
+  says: "the owner's setter for the sequencer flag"
+  for: [notes]
+- id: "set-poster-manager"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [874, 876]
+  has: "function setBatchPosterManager("
+  says: "the owner's setter for the poster manager"
+  for: [notes]
+- id: "set-fee-pricer"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [883, 885]
+  has: "function setFeeTokenPricer("
+  says: "the owner's setter for the fee pricer"
+  for: [notes]
+- id: "set-buffer"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  lines: [895, 897]
+  has: "function setBufferConfig("
+  says: "the owner's setter for the delay buffer"
+  for: [notes]
+- id: "poster-code"
+  code: "0xdaa526086787d9debe1d7f3ffdb1fe50cf8687f4"
+  is: "empty"
+  says: "the batch poster is a plain account, so its key is ECDSA"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -310,12 +391,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the two validators, Safe, timelock and pause call re-read; the counterpart-gateway guard and the four token payouts simulated at the block."
   claims: "4e8d43f4f3e6cadbaa8fe81688f5955da305629ac5e5caf43493cb1bc17253bd"
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: validators, dispute delays, blob gate and inbox setters, owner Safe and timelock, and the four token payouts simulated at the block."
+  claims: "eb285fb97335068c2fd80ac63d235d696903f8e05292e27faf1785db0f703055"
 related: []
 ---
 
 ## What happens
 
-This gateway pays out tokens on messages from chain 4663, taken from states its rollup confirms. A dispute over a state can turn on one word of blob data, proven by a KZG opening. With the setup secret and a validator's key, a quantum attacker wins with a forged word and takes the tokens.
+This gateway pays out tokens on messages from chain 4663, taken from states its rollup confirms. A dispute can turn on one word of blob data, proven by a KZG opening. With the setup secret, a validator's key and a batch poster's key, a quantum attacker forges a word and takes the tokens.
 
 ## Evidence
 
@@ -327,23 +414,17 @@ This gateway pays out tokens on messages from chain 4663, taken from states its 
 
 ### Mechanism
 
-finalizeInboundTransfer pays a token to the recipient a message names; it accepts only messages the bridge delivers from the counterpart gateway 0xfd9b1720. The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes its withdrawals root to the outbox 0xf0ce991e, which makes the bridge 0xdf875533 pay. Only two listed validators, both plain accounts, may post a state or open a dispute, so the attacker needs one of their keys; the list lifts if they stay idle for 201,600 blocks. It posts a false state. When the other validator disputes it, the dispute narrows to one machine step, and the attacker makes that step a read of a blob word. The prover 0xe1aafafb takes the word from a KZG opening, which the setup's secret forges for any value. Anyone may submit the last proof, and the first side proven wins: its rival can't be confirmed any more. An honest validator that proves the true word first blocks the forger. The winner waits 14,400 more blocks (2 days). No amount is capped. Who can stop it: the owner 0x552603b4 acts for a 7-of-8 Safe at once, a timelock after 7 days; it can pause the rollup or name another dispute contract. Rated LOW like Arbitrum One and Nova's prover card (onestepproverhostio-a07cd154): one known batch poster can post calldata with no contract change, and new batches then need no blob proof. Blobs posted earlier stay disputable until their windows close. 
+finalizeInboundTransfer pays a token to the recipient a message names, only for messages the bridge delivers from its counterpart gateway 0xfd9b1720. The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes its root to the outbox 0xf0ce991e, which makes the bridge pay. Only two listed validators, both plain accounts, may post a state or open a dispute, so the attacker needs one of their keys; the list lifts if they stay idle for 201,600 blocks. It posts a false state. When the other validator disputes it, the dispute narrows to one machine step, and the attacker makes that step a read of a blob word. The prover 0xe1aafafb takes the word from a KZG opening, which the setup's secret forges for any value. Anyone may submit the last proof, and the first side proven wins; an honest validator that proves the true word first blocks the forger. The winner waits 14,400 more blocks (2 days). No amount is capped. The batch poster 0xdaa52608 is a plain account, so a forger with its key can post a blob batch of its own. Who can stop it: the owner 0x552603b4 acts for a 7-of-8 Safe at once, a timelock after 7 days; it can pause the rollup or name another dispute contract (setChallengeManager). The inbox 0xbd0d173e takes a blob batch from any listed batch poster; its owner-callable setters (time bounds, posters, keysets, sequencer, poster manager, fee pricer, buffer config) do not refuse them. Rated MEDIUM (R1/R2, the owner, 2026-12-25; the lead's 19:48 ruling on #5409): calldata is no fix; the owner's switch or inbox upgrade needs a prover that reads no blob built first.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 2,202 bytes
-- EIP-1967 implementation slot at block 26,700,000: 0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02
-- EIP-1967 admin slot at block 26,700,000: 0x1232813bdd40aa9d53066a880de78a4be70b90fd
-- Sourcify for 0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0: verified, name TransparentUpgradeableProxy
-- Sourcify for 0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02: verified, name L1ERC20Gateway
-- value at block 26,700,000: 0.00 ETH + 17 priced tokens = $573,769
-- The dispute was tried on a fork, with the proof trees shortened and the state before the disputed step made up. An account off the list cannot post a state, the real precompile refuses the forged proof, and a true word proven first blocks the forger. That full run was done for the bridge (#5394); a release from this gateway was not run. That part rests on the source lines above and on the payouts simulated here.
-- The bridge 0xdf875533 pays on the same states and has an entry of its own. The prover's card is onestepproverhostio-e1aafafb: it covers the same money.
-- The chain's custom gateway 0x9368eaeb and WETH gateway 0xf7e12b96 hold none of the priced tokens.
-- contract.project is empty: neither the source nor the chain names a team.
+- eth_getCode at block 26,700,000: 2,202 bytes; EIP-1967 implementation 0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02, admin 0x1232813bdd40aa9d53066a880de78a4be70b90fd; Sourcify verified both (L1ERC20Gateway, TransparentUpgradeableProxy).
+- value at block 26,700,000: 0.00 ETH + 17 priced tokens = $573,769.
+- The dispute was tried on a fork with shortened proof trees and a made-up prior state: an account off the list cannot post a state, the real precompile refuses the proof, and a true word proven first blocks the forger. The full run was for the bridge (#5394); a release from this gateway was not run, resting on the source lines and simulated payouts.
+- The bridge 0xdf875533 pays on the same states; prover card onestepproverhostio-e1aafafb covers the same money. Custom gateway 0x9368eaeb and WETH gateway 0xf7e12b96 hold no priced tokens. contract.project is empty: neither source nor chain names a team.
 
 ### History
 
-- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written for #5394; the payouts were simulated at the card's block.
+- 2026-12-25: scaffolded at block 26700000; judgment written for #5394, payouts simulated at the card's block.
 - 2026-12-25: confirmed for #5394: the validator list, Safe owners, timelock delay, pause call and gateway guards re-read; checks added.
+- 2026-12-25: re-rated MEDIUM by the lead's 19:48 ruling on #5409: calldata is no fix; the owner's Safe can switch the challenge manager or upgrade the inbox, given a blob-free prover.
