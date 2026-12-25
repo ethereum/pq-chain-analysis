@@ -2,7 +2,7 @@
 id: supremecrosschainbridge-66641035-signer-quorum
 format: 2
 title: "SupremeCrossChainBridge releases tokens on ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys release the tokens held; the owner can replace validators, not the scheme."
 category: quantum-exposure
@@ -116,12 +116,54 @@ checks:
   for:
   - justification
   - action
+- id: "required"
+  call: "0x66641035f7aeeb2957b34b09e91d89c0f519b077"
+  fn: "requiredConfirmations()(uint256)"
+  is: 2
+  says: "a completion needs 2 signatures"
+  for:
+  - what
+  - notes
+- id: "not-paused"
+  call: "0x66641035f7aeeb2957b34b09e91d89c0f519b077"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused, so completeTransfer is open"
+  for:
+  - what
+  - notes
+- id: "owner-validator"
+  call: "0x66641035f7aeeb2957b34b09e91d89c0f519b077"
+  fn: "validators(address)(address,bool,uint256,uint256,uint256)"
+  args: ["0x7e4836e7c9e9505e67b44daa72f610716b10b383"]
+  is:
+  - "0x7e4836e7c9e9505e67b44daa72f610716b10b383"
+  - true
+  - 1000000000000000000000
+  - 1757319899
+  - 0
+  says: "the owner is an active validator"
+  for:
+  - evidence-2
+- id: "owner-live"
+  nonce: "0x7e4836e7c9e9505e67b44daa72f610716b10b383"
+  min: 468
+  says: "the owner key has sent 468 transactions, so it can change validators or pause"
+  for:
+  - evidence-2
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: completeTransfer pays out on 2 active-validator ECDSA signatures, not paused; the contract cannot be upgraded, so the fix is a new deployment: MEDIUM fits."
+  claims: "97e28d9ceaefb964b4916625b21a6771df245b78b2b1c14f8c94f630cae84703"
 related:
 - supremecrosschainbridge-66641035-rotate-signer-before-migrating
 ---
@@ -150,8 +192,9 @@ completeTransfer (lines 338-370) is external, nonReentrant and whenNotPaused; it
 - Sourcify for 0x66641035f7aeeb2957b34b09e91d89c0f519b077: verified, name SupremeCrossChainBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: requiredConfirmations is 2, the bridge is not paused, and the owner, an active validator, is a key with 468 transactions that delegates to code under EIP-7702. The owner can pause (line 478), which stops payouts but does not fix the scheme.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the quorum, pause and owner checks.
