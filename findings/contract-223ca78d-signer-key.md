@@ -3,8 +3,8 @@ id: contract-223ca78d-signer-key
 format: 2
 title: "Loom-style gateway pays withdrawals on one validator's forgeable signature"
 status: confirmed
-severity: CRITICAL
-justification: "One forged key withdraws the tokens; its code cannot change and its signer cannot move the 72.89 BNB."
+severity: MEDIUM
+justification: "One forged validator key withdraws the transferable token; its one validator can sign the whole balance to any address."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a gateway that checks a post-quantum validator signature and sign the tokens over to it."
+action: "Deploy a gateway that checks a post-quantum validator signature and sign the transferable tokens over to it."
 evidence_level: bytecode
 checks:
 - id: "numval"
@@ -412,13 +412,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,700,000; one fixed validator pays out the transferable token, the BNB release reverts, and no upgrade or owner withdrawal exists."
   claims: "16973e45e641b951a4bd36d1723f15a6d78c33880e3a68c369cf0b8218c4810b"
+- who: "skylenet:T-01a2ab04-3961-7746-b3ba-b27c93d6f906, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,700,000; the one validator can sign the whole 100,000 transferable token balance to any address, while the 72.89 BNB cannot leave for anyone."
+  claims: "0ee431a5bf50b3426587b06a5365516a836e3e44d1b1c90be23b37d4f3c4af19"
 related:
 - contract-223ca78d-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This gateway holds tokens users deposited for another chain. It pays the caller a withdrawal that its one validator signed with ECDSA. A quantum attacker who derives that key can withdraw the tokens whose transfer returns a value; the 72.89 BNB returns none and stays.
+This gateway holds tokens deposited for another chain. It pays the caller a withdrawal its one validator signed with ECDSA. A forged key can take the 100,000 units of the transferable token 0x57b9d101; the validator can sign the whole balance to any address, and the 72.89 BNB returns none and stays.
 
 ## Evidence
 
@@ -430,7 +436,7 @@ This gateway holds tokens users deposited for another chain. It pays the caller 
 
 ### Mechanism
 
-Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer to be in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature over the nonce-bound message; with one validator, only that validator can add another, and removeValidator requires more than one. The owner 0x620118ad passes checkValidator, so it can call toggleToken and toggleAllowAnyToken (deposit allowlisting), but is not in the validators mapping: it cannot add or remove validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. Rated CRITICAL (exposure rubric, steps 2 and 4, the lead's 00:04 ruling): the code and the one validator are fixed; the validator cannot move the 72.89 BNB (withdrawERC20 reverts when BNB's transfer returns no data), so a new gateway cannot move the priced balance. A test key's signature, its validator slot set by stateDiff, through a Multicall3 aggregate3 call pays the whole 100,000 HQG units (the only token whose transfer returns a value); the 72.89 BNB release reverts and the balance stays. A withdrawal succeeded at block 9,564,815 (2019); the validator key has nonce 1 and is presumed live.
+Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature; with one validator, only it adds, and removeValidator needs two. Owner 0x620118ad passes checkValidator, so it can toggle deposit allowlisting, but is not in the validators mapping: it cannot change validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. Rated MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): the code and the one validator are fixed, but the validator can sign the whole transferable balance (100,000 units of 0x57b9d101) to any address (msg.sender), so those tokens can move to a new gateway; one validator is one party. The 72.89 BNB cannot leave for anyone: withdrawERC20 reverts when BNB's transfer returns no data, so a forged key cannot take it. A test key's signature, its validator slot set by stateDiff, via Multicall3 aggregate3 pays all 100,000 HQG units (the only transferable token); the 72.89 BNB release reverts and the balance stays. A withdrawal succeeded at block 9,564,815 (2019); the key is presumed live.
 
 ### Checks
 
@@ -446,4 +452,4 @@ Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4).
-- 2026-12-25: confirmed and moved to findings/ at block 26,700,000; CRITICAL kept (exposure rubric, steps 2 and 4, the lead's 00:04 ruling): the signer pays the 100,000 HQG units but cannot move the 72.89 BNB.
+- 2026-12-25: confirmed and moved to findings/ at block 26,700,000; re-rated CRITICAL to MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): the validator can sign the whole transferable balance to any address; the 72.89 BNB cannot leave.
