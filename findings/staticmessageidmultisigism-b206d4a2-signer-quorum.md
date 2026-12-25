@@ -17,7 +17,7 @@ contract:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xb206d4a298abe1a27ac7e13876c6ebdc4c14bac8#code
-  proxy_of:
+  proxy_of: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
   copies: 1
   family:
   upgradeable: "no"
@@ -63,6 +63,7 @@ checks:
   has: "735371942d3ed75b10d77f0f4184ddc85cc35a1420"
   says: "the code is a small proxy that pushes this one implementation address"
   for:
+  - proxy_of
   - notes
 - id: "no-owner"
   call: "0xb206d4a298abe1a27ac7e13876c6ebdc4c14bac8"
@@ -412,6 +413,13 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [justification, notes]
+- id: "impl-name"
+  source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  file: "contracts/isms/multisig/StaticMultisigIsm.sol"
+  line: 49
+  has: "contract StaticMessageIdMultisigIsm is"
+  says: "the implementation's verified source names the contract StaticMessageIdMultisigIsm"
+  for: [name, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -424,6 +432,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 of 4 fixed ECDSA validators; six route owners can switch their routes; the Mailbox switch is outside their administration; the value is shared with 06275026."
   claims: "a9131bdb4bf4810c05b12dacd74626bfc8c75bd67acde207badfaa52eec7d72b"
+- who: "skylenet:T-01a2acc9-79a5-7339-8b36-99db3399ddf3, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the module is a MetaProxy over verified StaticMessageIdMultisigIsm with 3 of 4 validators; six route owners can switch their routes; the Mailbox switch is outside their administration; the value is shared with 06275026."
+  claims: "b6bf956f2a41997089f019fc6a0fa1bed6c61610f5a943c0743a1ae6337a87c5"
 related:
 - contract-b206d4a2-fixed-signer
 ---
@@ -448,7 +462,7 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 
 - eth_getCode at block 26,700,000: 310 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- MetaProxy over implementation 0x5371942d (verified); no owner or admin
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0xb206d4a298abe1a27ac7e13876c6ebdc4c14bac8: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
