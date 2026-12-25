@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both rollups walked, 2,617 calldata batches and no blob, guards re-read, the 0.0702 ETH release re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
   claims: "9bb02d904cba7a301bf1123206b3c6d4a4c0f3e459b0254dc1d2f09aed7f6354"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the owner contract's setIsBatchPoster call passes on both inboxes, and with no poster a forced message was asserted and confirmed on both rollups in simulation."
+  claims: "c81d38c65e65f7ba887baacbf33cb08797d0981a2fb2994cf6de8d568eb2aadc"
 related: []
 ---
 

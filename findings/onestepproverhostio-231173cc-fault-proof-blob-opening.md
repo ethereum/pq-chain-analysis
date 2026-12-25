@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Walk, 1,127 calldata batches, poster and validator keys, the pause and the 23.5966 ETH release re-read and re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
   claims: "5aeba81e7f9340c7e66af4f2a8c8b2cc4185c95895d3be12f8c92534e91c39b2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the poster can be removed, but the rollup is paused, so nothing settles; the release and the poster key check re-run."
+  claims: "8d0d1473bd7d2b1f2499d81573b6bfc80f4bb6efb94cbae949ba7b1b0a667829"
 related: []
 ---
 

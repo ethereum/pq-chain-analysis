@@ -469,6 +469,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All seven chains walked, batches recounted (348 blobs on 1024, last at 20,629,425), guards and release re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
   claims: "01f1134a3d319eb8d0c020eb4ffaf1654e708902ca23503b7532f7db59c8eb05"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: seven rollups with seven owner contracts would each have to remove a poster, and chain 98881 is paused; checks re-run."
+  claims: "0949e6caf893e0a4c61981ea4cf6772e5ecfbbe958e0287bd1c45ce77fb18194"
 related: []
 ---
 
