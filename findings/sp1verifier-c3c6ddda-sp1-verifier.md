@@ -440,7 +440,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Celo added as the fifth pool: with any proof accepted a false state settles at once and withdrawals pay the CELO, WETH and WBTC; with the real verifier the proof is refused."
   claims: "bade9df6b39f19e9b339176aa05ed046fa3b544feb8e5e92af0d2cec47d0f7a5"
-related: []
+related:
+- availbridgev1-054fd961-snark-proof-release
 ---
 
 ## What happens
@@ -476,3 +477,4 @@ What each pool adds. Base: its game contract takes one ZK proof from anyone who 
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: valued at what a forged proof releases, as escrow (was 0, held), for #5321: moved to block 26,700,000, four releases simulated, Base and Mantle added. MEDIUM kept under R1/R2.
 - 2026-12-25: Celo added as the fifth pool, $1.5 million in priced tokens, its release simulated (#5321).
+- 2026-12-25: #5394: the holder card of Avail's bridge, which releases on this verifier's proofs, named in related.

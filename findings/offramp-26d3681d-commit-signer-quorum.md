@@ -561,7 +561,10 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 commit quorum with ecrecover, blessing off on all 37 lanes, open manual execution after 3,600 s, and each pool's release simulated from this off-ramp settle every claim"
   claims: "6a63563f450e2dc540f96544a488692943c1547169b6561be2fc3e99dd355d19"
-related: []
+related:
+- lockreleasetokenpool-a1f0caf8-ccip-commit-signers
+- fusdlockreleasetokenpool-37757748-ccip-commit-signers
+- lockreleasetokenpool-bc1324f4-ccip-commit-signers
 ---
 
 ## What happens
@@ -592,3 +595,4 @@ commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: value moved from $0 to what the pools of its lanes hold (`escrow`), read at block 26,700,000; releases simulated. The question on whose LINK it is no longer decides `whose`: LINK is under 1% of the value.
+- 2026-12-25: #5394: the holder cards of the token pools that release on its reports, named in related.
