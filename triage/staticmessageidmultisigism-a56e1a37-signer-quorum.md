@@ -319,7 +319,7 @@ checks:
   for:
   - notes
 - id: route-handle
-  source: '0x7dca030594c6695fc24b874917d0beaa38715639'
+  source: '0x8735c42efa4a9ff4e2b04a0df5aa425721cfadb6'
   file: contracts/client/Router.sol
   lines:
   - 97
@@ -330,7 +330,7 @@ checks:
   - what
   - evidence-2
 - id: route-router
-  source: '0x7dca030594c6695fc24b874917d0beaa38715639'
+  source: '0x8735c42efa4a9ff4e2b04a0df5aa425721cfadb6'
   file: contracts/client/Router.sol
   line: 103
   has: require(_router == _sender, "Enrolled router does not match sender");
@@ -339,7 +339,7 @@ checks:
   - what
   - evidence-2
 - id: route-pay
-  source: '0x7dca030594c6695fc24b874917d0beaa38715639'
+  source: '0x8735c42efa4a9ff4e2b04a0df5aa425721cfadb6'
   file: contracts/token/libs/TokenCollateral.sol
   line: 21
   has: Address.sendValue(payable(_recipient), _amount);

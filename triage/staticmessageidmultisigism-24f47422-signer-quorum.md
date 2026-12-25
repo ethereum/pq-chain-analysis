@@ -160,7 +160,7 @@ checks:
   for:
   - notes
 - id: route-handle
-  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  source: '0xb94a7328efb4ee125036822df08a53d87be32445'
   file: src/bridge/AtosCollateral.sol
   lines:
   - 260
@@ -171,7 +171,7 @@ checks:
   - what
   - evidence-2
 - id: route-router
-  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  source: '0xb94a7328efb4ee125036822df08a53d87be32445'
   file: src/bridge/AtosCollateral.sol
   line: 266
   has: if (msg.sender != address(mailbox)) revert NotMailbox(msg.sender);
@@ -180,7 +180,7 @@ checks:
   - what
   - evidence-2
 - id: route-sender
-  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  source: '0xb94a7328efb4ee125036822df08a53d87be32445'
   file: src/bridge/AtosCollateral.sol
   line: 268
   has: if (sender != atoshiAssetApp) revert WrongSender(sender, atoshiAssetApp);
@@ -188,7 +188,7 @@ checks:
   for:
   - what
 - id: route-collateral
-  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  source: '0xb94a7328efb4ee125036822df08a53d87be32445'
   file: src/bridge/AtosCollateral.sol
   line: 288
   has: if (amount > lockedAmount) revert InsufficientCollateral(amount, lockedAmount);
@@ -196,7 +196,7 @@ checks:
   for:
   - what
 - id: route-pay
-  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  source: '0xb94a7328efb4ee125036822df08a53d87be32445'
   file: src/bridge/AtosCollateral.sol
   line: 291
   has: IERC20(wrappedToken).safeTransfer(recipient, amount);
