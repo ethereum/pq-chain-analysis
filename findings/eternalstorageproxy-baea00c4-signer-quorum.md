@@ -195,7 +195,7 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: uninitialized (init-false, val-zero), so relays revert now; initialize and upgradeTo pass only from the upgradeability owner, a live account without code"
+  note: "tools/verify_card.py, another model, from --prepare: isInitialized is false and no validator contract is set, so relays revert now; initialize and upgradeTo pass only from the upgradeability owner, a live account without code"
   claims: "b38639bebff629ca81cf46131017fb1aa1e4d05ee1e12953adb35417715a4690"
 related:
 - eternalstorageproxy-baea00c4-rotate-signer-before-migrating
