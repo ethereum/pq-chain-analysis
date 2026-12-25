@@ -112,3 +112,10 @@ mintNft (Gateway.sol 242) and the other attested calls run _verifyContributions 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read for #5237 (skylenet): left a candidate; the attested mint's guards and what a forged mint gains are not on the card.
+
+### Questions
+
+- mintNft also needs attestedMintEnabled (true at the block; the owner's disableAttestedMint turns it off for good) and consumes the Reserve's attestedMintCapSats (10,000,000,000 sats at the block). The card should name both, and say what a forged collateral NFT lets its holder take (the gateway's debt token), so that funds-loss is shown.
+- claimCollateralForRefresh and mintAndBurnNfts take the same contributions: what do they let a forger move, and are they capped?
+- Can the Reserve's owner point the Reserve at a new gateway? The rating's fix, a new gateway, rests on it.
