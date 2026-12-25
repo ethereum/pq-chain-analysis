@@ -359,6 +359,32 @@ checks:
   is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000"
   says: "on the off-ramp's word the pool pays 55,000 LINK to an account it names"
   for: [notes]
+- id: "box-55d5"
+  call: "0x79209c183527bb0f1a8b51cd3c1a885d0021d429"
+  fn: "getLockBox()(address)"
+  is: "0x55d5cd350527a43b5061dc0dbdfcd3592560fadb"
+  says: "the syrupUSDT pool keeps its tokens in the lock box 0x55d5cd35"
+  for: [notes, whose]
+- id: "held-55d5"
+  call: "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x55d5cd350527a43b5061dc0dbdfcd3592560fadb"]
+  is: 52561236471864
+  says: "that box holds 52,561,236 syrupUSDT"
+  for: [notes, whose]
+- id: "limit-55d5"
+  call: "0x79209c183527bb0f1a8b51cd3c1a885d0021d429"
+  data: "0x2422ac4500000000000000000000000000000000000000000000000015980d8672ad338a0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000080c72b38f40000000000000000000000000000000000000000000000000000000006b2d04d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000080c72b38f400000000000000000000000000000000000000000000000000000000092821a80000000000000000000000000000000000000000000000000000008da7e2bea60000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000008da7e2bea6000000000000000000000000000000000000000000000000000000000a128b6c0"
+  says: "its limit for that chain lets out 9,734,513 syrupUSDT now and refills 233,608,320 a day"
+  for: [notes]
+- id: "release-55d5"
+  call: "0x79209c183527bb0f1a8b51cd3c1a885d0021d429"
+  data: "0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000015980d8672ad338a000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000008da7e2bea60000000000000000000000000356b8d89c1e1239cbbb9de4815c39a1474d5ba7d0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000329ba3067e7b7a192463aed8ab4735d4c5454d2b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x5b859e596c4285bf489e1bfa222b97db431da7ec"
+  is: "0x000000000000000000000000000000000000000000000000000008da7e2bea60"
+  says: "on the off-ramp's word the pool pays 9,734,513 syrupUSDT from the box to an account it names"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -385,7 +411,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Mantle lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $172 million pay out on them.
+This CommitStore takes message roots for CCIP's Mantle lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit fake messages, which anyone can execute an hour later, and pools holding $172 million and 53 million syrup tokens pay out on them.
 
 ## Evidence
 
@@ -401,14 +427,16 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools this lane reaches hold, $172,460,910, by basis `escrow`.
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $172,460,910, by basis `escrow`.
 - What each pool holds and pays on this lane: GHO 128,634,224, 5,000,000 now and 86,400,000 a day; USD1 20,902,662, 22,000,000 now and 21,954,240 a day; rsETH 12,080, 300 now and 300 a day; LINK 317,697, 55,000 now and 1,319,155 a day. Each release was simulated from the off-ramp.
 - The same money is on the holders' own cards (06179f7c, 36a72ed0, 55e5a21b, 1b7492c3) and on those of the other lanes: it must not be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
 - Rated MEDIUM: the fix needs new verification code, not a setting.
+- Not in the value (no on-chain price): syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day; and smaller ones.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
 - 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
+- 2026-12-25: lock boxes of version 2.0 pools added, which the first count missed (they hold tokens with no price here); releases simulated.
