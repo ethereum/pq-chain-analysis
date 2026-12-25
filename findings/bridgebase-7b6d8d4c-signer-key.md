@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySign (line 121) requires ecrecover to equal the admin, set only in the constructor; no setter or upgrade selector; holds 899,999,989.98 CELA (14 decimals)"
   claims: "e2d7d2cfc982b4f34b0006b177383038ef6ab576801ff886ed3960f59672319d"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySign (line 121) requires ecrecover to equal the admin, set only in the constructor; no setter or upgrade selector; holds 899,999,989.98 CELA (14 decimals)"
+  claims: "fb96eaceb0a8597a92069e0975e163ac0777b21fe470eaf3d0e55060fd5dbff3"
 related:
 - bridgebase-7b6d8d4c-fixed-signer
 ---
