@@ -2,7 +2,7 @@
 id: phoenixnfts-4b951678-signer-key
 format: 2
 title: "Phoenix NFT bridge unlocks NFTs on one operator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged operator key mints or unlocks bridged NFTs; the admin can upgrade the contract."
 category: quantum-exposure
@@ -94,6 +94,13 @@ checks:
   says: "batchMintOrUnlock mints or transfers ids held by the contract to the caller after the signature check"
   for:
   - what
+- id: "not-paused"
+  call: "0x4b95167877fd498d62153e6dac6a167bdb8f20f5"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused at the block"
+  for:
+  - notes
 - id: "owner-now"
   call: "0x4b95167877fd498d62153e6dac6a167bdb8f20f5"
   fn: "owner()(address)"
@@ -125,7 +132,7 @@ This contract mints or unlocks NFTs that come back from another chain when an op
 
 ### Mechanism
 
-batchMintOrUnlock (nft.sol 198-235) and batchLockNFT (244-268) check array length, an expiry, an unused nonce, then build a message over chain id, the caller, the token ids and the nonce, and call _verifySignature (276-283). It recovers the signer with plain ecrecover over the eth-signed hash (VerifyByteSignature.sol 23-33) and returns hasRole(NFT_OPERATOR, signer). The roles cannot be enumerated (no getRoleMemberCount), so other holders are not ruled out by a check; the six later grants in the logs were of another role. The same owner owns the ProxyAdmin, so the implementation can also be upgraded. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+batchMintOrUnlock (nft.sol 198-235) and batchLockNFT (244-268) check array length, an expiry, an unused nonce, then build a message over chain id, the caller, the token ids and the nonce, and call _verifySignature (276-283). It recovers the signer with plain ecrecover over the eth-signed hash (VerifyByteSignature.sol 23-33) and returns hasRole(NFT_OPERATOR, signer). The roles cannot be enumerated (no getRoleMemberCount), so other holders are not ruled out by a check; the six later grants in the logs were of another role. The same owner owns the ProxyAdmin, so the implementation can also be upgraded. It is not paused at the block, so the path is live. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -136,8 +143,8 @@ batchMintOrUnlock (nft.sol 198-235) and batchLockNFT (244-268) check array lengt
 - Sourcify for 0x1022bf304c2c6825aa3d3afe525bf7b794ab2317: verified, name PhoenixNFTs
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

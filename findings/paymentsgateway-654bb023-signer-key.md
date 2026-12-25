@@ -2,7 +2,7 @@
 id: paymentsgateway-654bb023-signer-key
 format: 2
 title: "Payments gateway accepts payment requests its owner's key signs"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged request only sets the terms of a payment its sender makes; the owner can move to another key."
 category: quantum-exposure
@@ -103,8 +103,8 @@ _verifyTransferStart (src/PaymentsGateway.sol, line 297) recovers a signer on li
 - Sourcify for 0x654bb023bc21e69de646b4cf350df20d18f5093a: verified, name PaymentsGateway
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
