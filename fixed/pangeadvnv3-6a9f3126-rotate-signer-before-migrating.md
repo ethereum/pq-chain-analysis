@@ -87,7 +87,7 @@ sources:
   verdict: reported
   rating: LOW
 reviews: []
-related: []
+related: [pangeadvnv3-6a9f3126-dvn-signer-key]
 ---
 
 ## What happens
