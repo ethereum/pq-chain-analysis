@@ -2,7 +2,7 @@
 id: tenupethbridgev2-1268602a-signer-key
 format: 2
 title: "Tenup bridge pays TUP on one validator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key withdraws the TUP held; the owner account can upgrade the bridge."
 category: quantum-exposure
@@ -116,12 +116,66 @@ checks:
   says: "validator() returns 0x2071…5dc3"
   for:
   - what
+- id: "initialized"
+  storage: "0x1268602a133d88887366a60732bc59ccd4610b1d"
+  slot: "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the proxy is initialized at version 1"
+  for:
+  - notes
+  - justification
+  - evidence-3
+- id: "owner-eoa"
+  code: "0x31eaf184446bdadd28b856870ce5226eab739105"
+  is: "empty"
+  says: "the owner account has no code"
+  for:
+  - notes
+  - justification
+  - evidence-3
+- id: "owner-nonce"
+  nonce: "0x31eaf184446bdadd28b856870ce5226eab739105"
+  says: "the owner account has sent 34 transactions"
+  for:
+  - notes
+  - justification
+  - evidence-3
+  min: 34
+- id: "validator-eoa"
+  code: "0x2071742c864a8f9c73f53cdcd4432ef46a355dc3"
+  is: "empty"
+  says: "the validator account has no code"
+  for:
+  - notes
+  - justification
+  - evidence-3
+- id: "impl"
+  storage: "0x1268602a133d88887366a60732bc59ccd4610b1d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000005940782809f5edfff53862886be0bff4b5a032a2"
+  says: "the proxy runs the TenupETHBridgeV2 implementation"
+  for:
+  - notes
+  - justification
+  - evidence-3
+- id: "validator-nonce"
+  nonce: "0x2071742c864a8f9c73f53cdcd4432ef46a355dc3"
+  is: "0"
+  says: "the validator account has sent no transaction from itself"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One validator key, whitelist off, TUP held, owner key can upgrade: all read at the block; MEDIUM per step 3."
+  claims: "7eb223bd9932292134c5aa0af8e32df1ce5fdb8c9987735e62ecc098ffb75262"
 related:
 - tenupethbridgev2-1268602a-signer-upgrade-only
 ---
@@ -157,3 +211,5 @@ withdrawTokens (lines 458-487) requires msg.sender to be the recipient _to, rebu
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the validator, the whitelist flag, the TUP held, the implementation and the owner read at the block; MEDIUM kept (exposure rubric, step 3: an upgrade by the owner).
