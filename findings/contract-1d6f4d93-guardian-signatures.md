@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x1d6f4d93ac7aa8574865666ab863de72129c1781"
-  name: nttmanager
+  name: NttManager
   project:
   label:
   code: verified
@@ -112,6 +112,13 @@ checks:
   reverts_with: "0x118cdaa7"
   says: "another account's setTransceiver reverts with OwnableUnauthorizedAccount"
   for: [justification]
+- id: "name"
+  source: "0x5ac8d63cefff25a5336c601655b6b72de9708b9d"
+  file: "src/NttManager/NttManager.sol"
+  line: 38
+  has: "contract NttManager is INttManager, RateLimiter, ManagerBase {"
+  says: "the verified implementation behind the proxy declares itself NttManager"
+  for: [name]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -205,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager paying out its custody on the transceivers' approvals, the custody balance is read at the block, and only the owner's setTransceiver and upgrade calls pass"
   claims: "c4a185db745196deb736e55284bff083ece7dedda30ff5a180dfc2e3ffe6ae4a"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified implementation behind the proxy declares itself NttManager at src/NttManager/NttManager.sol line 38, and the custody balance, transceiver gate and upgrade gate read at the block"
+  claims: "af11c5f8d584be77248b3bd220f29d3b7da9ca83638a326a200cfddbf9159a03"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-1d6f4d93-rotate-signer-before-migrating
