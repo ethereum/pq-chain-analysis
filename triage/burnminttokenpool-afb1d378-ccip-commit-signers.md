@@ -123,6 +123,12 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0xafb1d37876ae69df052eb6a46a648942b38e7779"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
 - id: "version"
   call: "0xafb1d37876ae69df052eb6a46a648942b38e7779"
   fn: "typeAndVersion()(string)"
@@ -142,7 +148,7 @@ related:
 
 ## What happens
 
-This pool mints rwaUSDi on Ethereum when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. No limit is set, so one message can mint any amount.
+This pool mints rwaUSDi on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. No limit is set, so one message can mint any amount.
 
 ## Evidence
 
@@ -166,11 +172,12 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0xf25c404c101d40d88b5dcd64b82583dbc918dd25
 - Sourcify and Etherscan for 0xafb1d37876ae69df052eb6a46a648942b38e7779: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 1 source chain can release here; 1 of them sets no limit.
 - Inbound limits by source chain (now, a day): none.
+- Who sets the limits: the owner.
 - No verified source: the behaviour rests on the reads and simulations above.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.
