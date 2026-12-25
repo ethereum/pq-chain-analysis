@@ -2,7 +2,7 @@
 id: officialguardian-030f85f9-signer-key
 format: 2
 title: "Loopring guardian contract approves on one manager's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged manager key signs as guardian for every wallet that chose it; there is no upgrade."
 category: quantum-exposure
@@ -83,12 +83,50 @@ checks:
   for:
   - justification
   - action
+- id: "mgrcode"
+  code: "0x4124109608be3d401edcd85e8947e8388b0a1257"
+  is: "delegation"
+  says: "the manager's account holds an EIP-7702 delegation"
+  for:
+  - notes
+- id: "mgrnonce"
+  nonce: "0x4124109608be3d401edcd85e8947e8388b0a1257"
+  min: 1
+  says: "the manager's account has sent transactions"
+  for:
+  - notes
+- id: "owner-key"
+  code: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  is: "empty"
+  says: "the owner is a key account"
+  for:
+  - notes
+  - justification
+- id: "owner-live"
+  nonce: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  min: 500
+  says: "the owner has sent over 500 transactions, so it is live"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One manager, a key account; owner live and can only swap keys; no upgrade. MEDIUM per step 3."
+  claims: "8ac9777f249a528d7e09a44c0bc67f5f2558c81e8ce9ecf6d9df7ba9017d3a86"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One manager, a key account; owner live and can only swap keys; no upgrade. MEDIUM per step 3."
+  claims: "3ea9b59a9ca1d29b6c7a8dfeab968d2512fcd728f3a74b45aeef30549e2cfe36"
 related:
 - officialguardian-030f85f9-rotate-signer-before-migrating
 ---
@@ -105,7 +143,7 @@ Loopring wallets can name this contract as a guardian. It approves whatever one 
 
 ### Mechanism
 
-body: the whole function recovers the address, tests it with isManager and returns the magic value or 0. ecdsa and match: the recovery and test lines. magic: a match returns the magic value. add and remove: the manager list is changed by owner-only functions; owner reads the owner. Rated MEDIUM (exposure rubric, step 3): each wallet has to replace this guardian.
+isValidSignature recovers the signer with ECDSA, tests it with isManager and returns the magic value on a match; nothing else guards it. The one manager is a key account with an EIP-7702 delegation that has sent transactions. The owner, a live key account, adds and removes managers, which can only be other keys, so the fix is that each wallet replaces this guardian. Rated MEDIUM (exposure rubric, step 3).
 
 ### Checks
 
@@ -121,3 +159,5 @@ body: the whole function recovers the address, tests it with isManager and retur
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the manager list, the manager account and the owner read at the block; MEDIUM kept (exposure rubric, step 3: each wallet replaces this guardian).

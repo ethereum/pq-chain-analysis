@@ -2,7 +2,7 @@
 id: nativebridge-0e4298bd-signer-quorum
 format: 2
 title: "Native-token bridge pays out on validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys pay out the ETH held; the owner can replace validators, not the scheme."
 category: quantum-exposure
@@ -113,12 +113,110 @@ checks:
   says: "two validator signatures release a transfer"
   for:
   - what
+- id: "owner-live"
+  nonce: "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d"
+  min: 20
+  says: "the owner account has sent 20 transactions: a live key"
+  for:
+  - notes
+  - what
+  - justification
+- id: "v0"
+  call: "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+  fn: "validators(uint256)(address)"
+  args: ["0"]
+  is: "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d"
+  says: "the first validator is the owner"
+  for:
+  - notes
+  - what
+  - justification
+- id: "v1"
+  call: "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+  fn: "validators(uint256)(address)"
+  args: ["1"]
+  is: "0xbda83db19c92f5cd38095a241a3636ea58ee4b45"
+  says: "the second validator"
+  for:
+  - notes
+  - what
+  - justification
+- id: "v2"
+  call: "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+  fn: "validators(uint256)(address)"
+  args: ["2"]
+  is: "0x0cf4499912cde9d833a0876653e41ff1a045ff25"
+  says: "the third validator"
+  for:
+  - notes
+  - what
+  - justification
+- id: "v3"
+  call: "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+  fn: "validators(uint256)(address)"
+  args: ["3"]
+  reverts: true
+  says: "there are exactly three validators"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c0"
+  code: "0x2f7e48cac0e3ab2ae287847a5499beb077165d9d"
+  is: "empty"
+  says: "the first validator has no code at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c1"
+  code: "0xbda83db19c92f5cd38095a241a3636ea58ee4b45"
+  is: "empty"
+  says: "the second validator has no code at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c2"
+  code: "0x0cf4499912cde9d833a0876653e41ff1a045ff25"
+  is: "empty"
+  says: "the third validator has no code at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"]
+  is: "0"
+  says: "the bridge holds no ETH at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "paused"
+  call: "0x0e4298bd81dd9d1779adb40fa140a987f645a5b2"
+  fn: "paused()(bool)"
+  args: []
+  is: "false"
+  says: "the bridge is not paused"
+  for:
+  - notes
+  - what
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Validators, threshold 2, no pause, 0 ETH, live owner all read at the block; MEDIUM matches step 3 (new deployment)."
+  claims: "5b3cb14413805423e4c88d234b1d36a9aed6a2af36dd24281dc4cf8ec53f8dc1"
 related:
 - nativebridge-0e4298bd-rotate-signer-before-migrating
 ---
@@ -152,3 +250,5 @@ unLockTokenVL (lines 324-370) requires msg.sender to be a validator and _verifyS
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the validators, the threshold, the pause flag, the ETH held and the owner read at the block; MEDIUM kept (exposure rubric, step 3: validators can only be other ECDSA keys, so the fix is a new deployment).

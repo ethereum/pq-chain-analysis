@@ -2,7 +2,7 @@
 id: messenger-203e8785-signer-quorum
 format: 2
 title: "Allbridge messenger confirms messages on two ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged validator keys fake a message that releases the bridge's tokens; the owner can replace keys only."
 category: quantum-exposure
@@ -125,12 +125,73 @@ checks:
   says: "the verified source names Allbridge"
   for:
   - notes
+- id: "ownereoa"
+  code: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  is: "empty"
+  says: "the owner is an account with no code"
+  for:
+  - notes
+  - justification
+- id: "ownernonce"
+  nonce: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  min: 1000
+  says: "the owner has sent over a thousand transactions, so it is live"
+  for:
+  - notes
+  - justification
+- id: "primslot"
+  storage: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  slot: "4"
+  is: "0x0000000000000000000000008bcf20def78f3b564894db99d95db43aab76631a"
+  says: "the primary validator is set at the block"
+  for:
+  - notes
+  - justification
+- id: "primcode"
+  code: "0x8bcf20def78f3b564894db99d95db43aab76631a"
+  is: "empty"
+  says: "the primary validator has no code today"
+  for:
+  - notes
+  - justification
+- id: "open"
+  call: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  fn: "receiveMessage(bytes32,uint256,bytes32,bytes32,bytes32,bytes32)()"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0", "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000"]
+  reverts_with: "Messenger: invalid primary"
+  says: "receiveMessage is not paused and stops at the primary signature check"
+  for:
+  - notes
+  - justification
+- id: "bowner"
+  call: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  fn: "owner()(address)"
+  is: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  says: "the bridge has the same owner as the messenger"
+  for:
+  - notes
+  - justification
+- id: "receive-gated"
+  source: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  file: "contracts/Bridge.sol"
+  line: 132
+  has: "external payable override whenCanSwap {"
+  says: "the bridge pays out a received message only while swaps are on"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim backed by checks at the block: two-key receive path, swaps stopped behind whenCanSwap, owner replaces keys only; MEDIUM matches step 3."
+  claims: "79ac68b1ce94f847d5a4308eb3c6abcb37a74f5a3691a1a57313b57c3d1a1f39"
 related:
 - messenger-203e8785-rotate-signer-before-migrating
 ---
@@ -148,7 +209,7 @@ Allbridge's bridge pays out on messages that this contract marks as received. It
 
 ### Mechanism
 
-Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new messenger.
+Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new messenger. The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code.
 
 ### Checks
 
@@ -164,3 +225,5 @@ Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix i
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the swap flag, the receive guard, the primary validator and the owner read at the block; MEDIUM kept (exposure rubric, step 3: the validators can only be other ECDSA keys, so the fix is a new messenger).

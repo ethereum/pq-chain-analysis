@@ -2,7 +2,7 @@
 id: pegnetbridgepool-0e07ddfd-signer-key
 format: 2
 title: "PegNet pool pays out on its fixed owner's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes the PEG and pUSD held; the owner can sign the tokens out to their holders first."
 category: quantum-exposure
@@ -107,12 +107,73 @@ checks:
   for:
   - justification
   - action
+- id: "signercode"
+  code: "0xebef9cedbe4883a3679bf524d09dcd8fe2f58033"
+  is: "empty"
+  says: "the owner's account has no code"
+  for:
+  - notes
+  - what
+- id: "pusd"
+  call: "0x93d3296cac208422bf587c3597d116e809870f2b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0e07ddfd23c5fa254f55437519dbda2aa176fef8"]
+  is: "9019504418684"
+  says: "the pool holds about 90,195 pUSD (8 decimals)"
+  for:
+  - notes
+  - what
+- id: "slot0"
+  storage: "0x0e07ddfd23c5fa254f55437519dbda2aa176fef8"
+  slot: "0"
+  is: "0x996b396b88cc4a1d8df3dbd1c088cdfaee17e6d4"
+  says: "the pool pays this PEG token"
+  for:
+  - notes
+  - what
+- id: "slot1"
+  storage: "0x0e07ddfd23c5fa254f55437519dbda2aa176fef8"
+  slot: "1"
+  is: "0x93d3296cac208422bf587c3597d116e809870f2b"
+  says: "the pool pays this pUSD token"
+  for:
+  - notes
+  - what
+- id: "pegsym"
+  call: "0x996b396b88cc4a1d8df3dbd1c088cdfaee17e6d4"
+  fn: "symbol()(string)"
+  is: "PEG"
+  says: "the first token is PEG"
+  for:
+  - notes
+  - what
+- id: "pusdsym"
+  call: "0x93d3296cac208422bf587c3597d116e809870f2b"
+  fn: "symbol()(string)"
+  is: "pUSD"
+  says: "the second token is pUSD"
+  for:
+  - notes
+  - what
+- id: "owner-sent"
+  nonce: "0xebef9cedbe4883a3679bf524d09dcd8fe2f58033"
+  min: 3
+  says: "the owner key has sent transactions"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed owner key, no setter or proxy, PEG and pUSD held read at the block; owner signs tokens out; MEDIUM per step 3."
+  claims: "416a1055992335368e3b4492ed87cb6759589909132402977c5a64191cff0bfa"
 related:
 - pegnetbridgepool-0e07ddfd-fixed-signer
 ---
@@ -130,7 +191,7 @@ This pool pays PEG and pUSD to users who bring its owner's ECDSA signature. The 
 
 ### Mechanism
 
-getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token type and this address, recovers the signer with ecrecover (83) and requires it to equal owner (31). owner is set to the deployer when the contract is created (20) and is written nowhere else; the address is not a proxy. The owner is an account without code; nonces are single use; there is no pause or date. The latest payout found is of 21 December 2021 (a lead from XATU), so whether the team still signs was not established. Rated MEDIUM (exposure rubric, step 3): the owner can sign the tokens out; nothing else moves them.
+getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token type and this address, recovers the signer with ecrecover (83) and requires it to equal owner (31). owner is set to the deployer when the contract is created (20) and is written nowhere else; the address is not a proxy. The owner is an account without code; nonces are single use; there is no pause or date. The latest payout found is of 21 December 2021 (a lead from XATU), so whether the team still signs was not established. Rated MEDIUM (exposure rubric, step 3): the owner can sign the tokens out; nothing else moves them. At the block the pool holds about 4.64 million PEG and 90,195 pUSD; the owner is a key account that has sent three transactions, so it is presumed live, and getBridgeAmount pays whoever brings its signature, the owner included, so the owner alone can move the tokens out.
 
 ### Checks
 
@@ -146,3 +207,5 @@ getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the tokens held, the fixed owner and its account read at the block; MEDIUM kept (exposure rubric, step 3: the code cannot change, and the owner signs the tokens out).
