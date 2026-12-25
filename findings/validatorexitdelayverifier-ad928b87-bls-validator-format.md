@@ -2,7 +2,7 @@
 id: validatorexitdelayverifier-ad928b87-bls-validator-format
 format: 2
 title: "Lido's new exit-delay verifier cannot prove late exits after the fork"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Late-exit reports stop at the fork; Lido's Agent can point the locator at a fixed verifier."
 category: breaks-at-activation
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-run on the node and the verified source read here: record rebuilt with the exit request's 48-byte key (295-318); live locator names the old verifier, Agent can upgrade it."
+  claims: "f822a1cf951b4c7ecfa732764c750104a37f277f84d4229e07f7cbc2778a45ad"
 related: []
 ---
 
@@ -162,3 +168,4 @@ verifyValidatorExitDelay and verifyHistoricalValidatorExitDelay (lines 186 and 2
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26703000.
 - 2026-12-25: judgment written for issue #5215.
+- 2026-12-25: confirmed for issue #5245; the proof path and the way to replace the contract re-read in the verified source and on chain.

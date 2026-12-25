@@ -2,7 +2,7 @@
 id: consolidationgateway-d6f4f887-bls-validator-format
 format: 2
 title: "Lido's new consolidation gateway cannot prove targets after the fork"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Consolidation proofs assume the eight-field record; Lido's Agent can upgrade the locator and vault to a fixed gateway."
 category: breaks-at-activation
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-run on the node and the verified source read here: key root and credentials proven as siblings (line 163) for each target; Lido's Agent administers locator and vault."
+  claims: "9054ec92648af64d42fedc33eebc80c6fb21b20097c30581fa9eb651be0f529b"
 related: []
 ---
 
@@ -184,3 +190,4 @@ addConsolidationRequests checks each group's target with _validatePubKeyWCProof 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26703000.
 - 2026-12-25: judgment written for issue #5215.
+- 2026-12-25: confirmed for issue #5245; the proof path and the way to replace the contract re-read in the verified source and on chain.
