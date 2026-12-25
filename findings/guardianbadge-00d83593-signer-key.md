@@ -2,7 +2,7 @@
 id: guardianbadge-00d83593-signer-key
 format: 2
 title: "GuardianBadge mint admits minters on one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only lets a wallet mint; nothing holders own can be taken, and the owner can replace it."
 category: quantum-exposure
@@ -77,12 +77,46 @@ checks:
   for:
   - justification
   - notes
+- id: "signer-code"
+  code: "0x33dbb930562e0c75359a4d2db204a12803ff9e53"
+  is: "empty"
+  says: "the signer's account has no code: an ECDSA key controls it"
+  for:
+  - notes
+- id: "one-per-wallet"
+  source: "0x00d835939cc14b175c43872c602e658a19680f12"
+  file: "contracts/GuardianBadge.sol"
+  line: 66
+  has: "require(balanceOf(msg.sender) == 0, \"Already owns a badge\");"
+  says: "mint's only other guard is one badge per wallet"
+  for:
+  - notes
+- id: "minted"
+  call: "0x00d835939cc14b175c43872c602e658a19680f12"
+  fn: "totalSupply()(uint256)"
+  is: "74"
+  says: "74 badges are minted at the block"
+  for:
+  - notes
+- id: "owner-live"
+  nonce: "0x68dac27d70fd34be622a83aadf3998cb3ef72fd8"
+  min: 22
+  says: "the owner key has sent 22 transactions"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint requires the stored codeless signer and one badge per wallet (GuardianBadge.sol 66-76); 74 minted; owner key replaces the signer"
+  claims: "69fcd215599048c66f8be185c4f565514e46ac414d1c425aaabba156609e4cee"
 related:
 - guardianbadge-00d83593-rotate-signer-before-migrating
 ---
@@ -100,7 +134,7 @@ This contract mints a badge NFT to a wallet that brings one stored key's ECDSA s
 
 ### Mechanism
 
-mint (contracts/GuardianBadge.sol, line 65) recovers a signer on line 75 and tests it on line 76 against the signer it keeps in storage (signerAddress() returns 0x33dbb930562e0c75359a4d2db204a12803ff9e53). Neither isValidSignature selector is in the code, so that account is never asked. setSigner (contracts/GuardianBadge.sol, line 87) writes it. Rated LOW (exposure rubric): the signature only admits a mint, and one known operator can replace the key.
+mint (contracts/GuardianBadge.sol, line 65) recovers a signer on line 75 and tests it on line 76 against the signer it keeps in storage (signerAddress() returns 0x33dbb930562e0c75359a4d2db204a12803ff9e53). Neither isValidSignature selector is in the code, so that account is never asked. setSigner (contracts/GuardianBadge.sol, line 87) writes it. Rated LOW (exposure rubric): the signature only admits a mint, and one known operator can replace the key. The path is live at the block: mint has no pause, cap or window, only one badge per wallet; 74 are minted, the signer has no code and the owner key that replaces it has sent transactions.
 
 ### Checks
 
@@ -116,3 +150,5 @@ mint (contracts/GuardianBadge.sol, line 65) recovers a signer on line 75 and tes
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the mint guards, the signer and the owner read at the block; LOW kept (exposure rubric, step 3: the signature only admits a mint, and one known operator can replace the key).

@@ -2,7 +2,7 @@
 id: withdrawanddepositerc20-35ad4b0b-signer-quorum
 format: 2
 title: "Partisia WBTC bridge copy with no oracle keys set yet"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No oracle key is stored, so nothing passes; the large oracle can install keys, which would sign with ECDSA."
 category: quantum-exposure
@@ -112,12 +112,51 @@ checks:
   says: "upgradeTo changes the implementation on a signature the large oracle verifies"
   for:
   - upgradeable
+- id: "token"
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  fn: "token()(address)"
+  is: "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+  says: "the bridged token is WBTC"
+  for:
+  - notes
+  - justification
+- id: "deposits"
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  fn: "depositNonce()(uint64)"
+  is: "0"
+  says: "no deposit has been made"
+  for:
+  - notes
+  - justification
+- id: "wbtc"
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"]
+  is: "0"
+  says: "the bridge holds no WBTC"
+  for:
+  - notes
+  - justification
+- id: "impl-slot"
+  storage: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000085e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  says: "the address is an EIP-1967 proxy of 0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw needs a majority of stored oracle keys; none is stored, no deposit was made and no WBTC is held: dormant"
+  claims: "b32f20ba0a57946997490010b038775e450e5f9227d2cf3ea33d8b4a87325f5e"
 related:
 - withdrawanddepositerc20-35ad4b0b-rotate-signer-before-migrating
 ---
@@ -135,7 +174,7 @@ This copy of Partisia's WBTC bridge pays withdrawals on its oracles' ECDSA signa
 
 ### Mechanism
 
-The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with token WBTC, zero oracle keys and large oracle 0x3435...8272. withdraw (lines 1378-1424) walks the bitmask and requires oracles[offset] == ECDSA.recover(digest, signature) (line 1404), then oracles.length/2 + 1 signatures (line 1413); with no oracle stored the loop stops at once and the call reverts with Not enough signatures. update (lines 1322-1358) accepts any large-oracle nonce at or above the stored one (0), asks largeOracle.verifyUpdate (line 1342) and stores the new keys (line 1354); a test call with nonce 37 and a wrong signature reverts on the signature. upgradeTo (line 1226) changes the implementation when the large oracle's verifyContractUpdate accepts. Rated LOW (exposure rubric): no key can sign at the block.
+The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with token WBTC, zero oracle keys and large oracle 0x3435...8272. withdraw (lines 1378-1424) walks the bitmask and requires oracles[offset] == ECDSA.recover(digest, signature) (line 1404), then oracles.length/2 + 1 signatures (line 1413); with no oracle stored the loop stops at once and the call reverts with Not enough signatures. update (lines 1322-1358) accepts any large-oracle nonce at or above the stored one (0), asks largeOracle.verifyUpdate (line 1342) and stores the new keys (line 1354); a test call with nonce 37 and a wrong signature reverts on the signature. upgradeTo (line 1226) changes the implementation when the large oracle's verifyContractUpdate accepts. Rated LOW (exposure rubric): no key can sign at the block. The path is dormant at the block: no oracle key is stored, so every withdrawal reverts, no deposit has been made and the bridge holds no WBTC.
 
 ### Checks
 
@@ -151,3 +190,5 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with to
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the oracle set, the deposits and the WBTC held read at the block; LOW kept (exposure rubric, step 3: no key can sign at the block).

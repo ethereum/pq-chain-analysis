@@ -2,7 +2,7 @@
 id: noxtestnetnameresolver-0e451aaa-signer-key
 format: 2
 title: "Resolver of the test name test.nox.eth trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the admin can replace the signer or the resolver."
 category: quantum-exposure
@@ -76,12 +76,32 @@ checks:
   says: "the stored gateway signer at the block"
   for:
   - what
+- id: "admin-code"
+  code: "0x782ec159bc5b5c0f36a66802db68e3661d682cf4"
+  is: "empty"
+  says: "the admin's account has no code"
+  for:
+  - notes
+  - justification
+- id: "signer-code"
+  code: "0xf979271dc2fc0e21915547c07cecc911cce0330a"
+  is: "empty"
+  says: "the signer's account has no code: an ECDSA key controls it"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
+  claims: "b3efae363a66ceeacebd8409506336ae31b4ba3830736d0e5401bbfd30ac2bc9"
 related:
 - noxtestnetnameresolver-0e451aaa-rotate-signer-before-migrating
 ---
@@ -99,7 +119,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve() reverts with an EIP-3668 offchain lookup; the client fetches the answer from the gateway and calls resolveWithProof, a view function, which decodes (result, expires, signature), checks the expiry, and requires OpenZeppelin ECDSA.recover over responseDigest (EIP-191 version 0: 0x1900 prefix, this address, expiry, request and result hashes; the scheme of ENS's offchain resolver) to return the stored signer. setSigner (onlyAdmin) rotates the key; setAdmin moves the admin role. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve() reverts with an EIP-3668 offchain lookup; the client fetches the answer from the gateway and calls resolveWithProof, a view function, which decodes (result, expires, signature), checks the expiry, and requires OpenZeppelin ECDSA.recover over responseDigest (EIP-191 version 0: 0x1900 prefix, this address, expiry, request and result hashes; the scheme of ENS's offchain resolver) to return the stored signer. setSigner (onlyAdmin) rotates the key; setAdmin moves the admin role. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are the answer expiry and the stored signer, a key without code; the admin that replaces it has no code.
 
 ### Checks
 
@@ -115,3 +135,5 @@ resolve() reverts with an EIP-3668 offchain lookup; the client fetches the answe
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer and the admin read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).

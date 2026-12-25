@@ -2,7 +2,7 @@
 id: offchainresolver-0eb8b476-signer-key
 format: 2
 title: "payfra.me's ENS resolver trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
 category: quantum-exposure
@@ -77,12 +77,57 @@ checks:
   for:
   - justification
   - action
+- id: "owner-live"
+  nonce: "0xc2a442dc163daecd8eb36fd060389d9a358ebb64"
+  min: 6
+  says: "the owner account has sent 6 transactions: a live key"
+  for:
+  - notes
+  - justification
+- id: "signer-1"
+  call: "0x0eb8b476b2d346537f302e99419b215d191a7efa"
+  fn: "signers(address)(bool)"
+  args: ["0xb9e7de28c2e6c8f3c29fc0e061485a34c5864614"]
+  is: true
+  says: "the first gateway key is on the signer list at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-2"
+  call: "0x0eb8b476b2d346537f302e99419b215d191a7efa"
+  fn: "signers(address)(bool)"
+  args: ["0xfbf1c84653574103358ab8b04ea70470146f8f7f"]
+  is: true
+  says: "the second gateway key is on the signer list at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-1-code"
+  code: "0xb9e7de28c2e6c8f3c29fc0e061485a34c5864614"
+  is: "empty"
+  says: "the first gateway key has no code at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-2-code"
+  code: "0xfbf1c84653574103358ab8b04ea70470146f8f7f"
+  is: "empty"
+  says: "the second gateway key has no code at the block"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered key in signers (OffChainResolver.sol 98-101); two codeless keys listed and a live owner at the block"
+  claims: "2f3496d0d00d29b8ac787ed2f31c58dce116b58adfce21c7f011a30f7856fc3a"
 related:
 - offchainresolver-0eb8b476-rotate-signer-before-migrating
 ---
@@ -99,7 +144,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve reverts with OffchainLookup pointing clients to the gateway URL stored in url (payfra.me). Clients call resolveWithProof (a view function) with the gateway's response; SignatureVerifier.verify (line 27) recovers the signer with OpenZeppelin ECDSA.recover, which calls the ecrecover precompile forwarding all gas (ECDSA.sol line 142), and checks expiry; resolveWithProof requires signers[signer] (OffChainResolver.sol lines 98-101). setSigners (lines 128-133) adds keys and removeSigner (lines 140-143) removes one, both onlyOwner. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve reverts with OffchainLookup pointing clients to the gateway URL stored in url (payfra.me). Clients call resolveWithProof (a view function) with the gateway's response; SignatureVerifier.verify (line 27) recovers the signer with OpenZeppelin ECDSA.recover, which calls the ecrecover precompile forwarding all gas (ECDSA.sol line 142), and checks expiry; resolveWithProof requires signers[signer] (OffChainResolver.sol lines 98-101). setSigners (lines 128-133) adds keys and removeSigner (lines 140-143) removes one, both onlyOwner. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are each answer's expiry and the signer list, which holds two keys without code, and the owner key that changes the list has sent transactions.
 
 ### Checks
 
@@ -115,3 +160,5 @@ resolve reverts with OffchainLookup pointing clients to the gateway URL stored i
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer list and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).

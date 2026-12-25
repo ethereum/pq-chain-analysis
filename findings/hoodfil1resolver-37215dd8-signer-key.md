@@ -2,7 +2,7 @@
 id: hoodfil1resolver-37215dd8-signer-key
 format: 2
 title: "hoodfi.eth's resolver trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; a 2-of-3 Safe can replace the signer or the resolver."
 category: quantum-exposure
@@ -107,12 +107,33 @@ checks:
   says: "the verified source names its project, hoodfi"
   for:
   - notes
+- id: "signer"
+  call: "0x37215dd89d0fd4ea0dbce690bde58490fb7f7cf2"
+  fn: "signer()(address)"
+  is: "0xcf5441a75edaab232165d91f683e8e43add8aaa7"
+  says: "the stored gateway signer at the block"
+  for:
+  - notes
+  - justification
+- id: "signercode"
+  code: "0xcf5441a75edaab232165d91f683e8e43add8aaa7"
+  is: "empty"
+  says: "the signer's account has no code yet"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
+  claims: "2e18e45248592e5189969254fc9693e18f9a36065739547acee60a446e0af543"
 related:
 - hoodfil1resolver-37215dd8-rotate-signer-before-migrating
 ---
@@ -130,7 +151,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve() routes queries for the apex name (keccak256(name) == parentNameHash) to on-chain records; every other name reverts with OffchainLookup to the stored gateway url. The client then calls resolveWithProof(response, extraData), a view function: SignatureVerifier.verify decodes (result, expires, sig), recovers the signer with OpenZeppelin ECDSA.recover over 0x1900 || this || expires || keccak(request) || keccak(result), requires expires >= block.timestamp, and resolveWithProof reverts InvalidSignature unless the recovered address equals storage `signer`. setSigner (onlyOwner) replaces it. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve() routes queries for the apex name (keccak256(name) == parentNameHash) to on-chain records; every other name reverts with OffchainLookup to the stored gateway url. The client then calls resolveWithProof(response, extraData), a view function: SignatureVerifier.verify decodes (result, expires, sig), recovers the signer with OpenZeppelin ECDSA.recover over 0x1900 || this || expires || keccak(request) || keccak(result), requires expires >= block.timestamp, and resolveWithProof reverts InvalidSignature unless the recovered address equals storage `signer`. setSigner (onlyOwner) replaces it. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are the answer expiry and the stored signer, a key without code.
 
 ### Checks
 
@@ -146,3 +167,5 @@ resolve() routes queries for the apex name (keccak256(name) == parentNameHash) t
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the stored signer and the owner Safe read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).

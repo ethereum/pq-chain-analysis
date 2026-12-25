@@ -2,7 +2,7 @@
 id: entrylogic-2ef5513e-signer-key
 format: 2
 title: "Bridge entry accepts fee quotes signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged quote only changes the fee on the sender's own transfer; a 3-of-5 multisig can replace the key."
 category: quantum-exposure
@@ -114,12 +114,57 @@ checks:
   for:
   - justification
   - action
+- id: "signer-code"
+  code: "0x80dff35ffb88ee93fa98bedb4063c9d6fd015895"
+  is: "empty"
+  says: "the fee signer has no code at the block"
+  for:
+  - notes
+  - justification
+- id: "safe-owners"
+  call: "0xd4090073472f02d860e65f71f8b96d3ac236d3ce"
+  fn: "getOwners()(address[])"
+  is: ["0xb47c72b96e495383302c7780d76a42174dfd3bda", "0x7b845a87e7b892b5e58ab0c2e0620719b367bef5", "0x4379b2fb78fc84b03bb9ccc7bebdbc3e232081f7", "0x325157bbf176640750d975dd1be69ec4178ce782", "0x9977d8c8023c9bef000a516162171879198913f8"]
+  says: "the Safe has 5 owners"
+  for:
+  - notes
+  - justification
+- id: "safe-nonce"
+  call: "0xd4090073472f02d860e65f71f8b96d3ac236d3ce"
+  fn: "nonce()(uint256)"
+  is: "26"
+  says: "the Safe has executed 26 transactions, so it is live"
+  for:
+  - notes
+  - justification
+- id: "paused"
+  call: "0x9047d3093777adb3cb3406ba4a18a65310f030b5"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
+  - justification
+- id: "auth-slot"
+  storage: "0x2ef5513ed9c44ddff9ff10b5120426cabd27c49d"
+  slot: "0"
+  is: "0x9047d3093777adb3cb3406ba4a18a65310f030b5"
+  says: "the proxy's Authorization contract is 0x9047...30b5"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateFeeQuote requires the stored fee signer; codeless signer, unpaused bridge, a 3-of-5 Safe replaces it; the quote releases nothing held"
+  claims: "ebd0246d5d8a5efab5cf789cb75eb3e619a326236868d8501654f700b496e9eb"
 related:
 - entrylogic-2ef5513e-rotate-signer-before-migrating
 ---
@@ -137,7 +182,7 @@ This bridge takes a transfer only with a fee quote that its fee service has sign
 
 ### Mechanism
 
-emitMessage, emitMessagePayload and emitMessageToken (EntryLogic, behind this EIP-1967 proxy) all call _validateFeeQuote. It reads the fee signer from the FeeCollector at proxy slot 4 (0xa420...54bf), returns early when that signer is zero (validation off), checks the fee token and the quote's ttl, builds the EIP-712 digest bound to msg.sender and the message, recovers with OpenZeppelin ECDSA.recover and reverts InvalidFeeSignature unless it equals the fee signer (lines 199-241). Setting the fee signer to zero also turns the signature check off. Rated LOW (exposure rubric): the check guards only a fee quote on the sender's own transfer.
+emitMessage, emitMessagePayload and emitMessageToken (EntryLogic, behind this EIP-1967 proxy) all call _validateFeeQuote. It reads the fee signer from the FeeCollector at proxy slot 4 (0xa420...54bf), returns early when that signer is zero (validation off), checks the fee token and the quote's ttl, builds the EIP-712 digest bound to msg.sender and the message, recovers with OpenZeppelin ECDSA.recover and reverts InvalidFeeSignature unless it equals the fee signer (lines 199-241). Setting the fee signer to zero also turns the signature check off. Rated LOW (exposure rubric): the check guards only a fee quote on the sender's own transfer. The path is live at the block: the bridge's Authorization contract is not paused and a fee signer without code is set; the 3-of-5 Safe that replaces it has executed transactions.
 
 ### Checks
 
@@ -153,3 +198,5 @@ emitMessage, emitMessagePayload and emitMessageToken (EntryLogic, behind this EI
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the fee signer, the pause flag and the Safe read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the quote releases nothing held).

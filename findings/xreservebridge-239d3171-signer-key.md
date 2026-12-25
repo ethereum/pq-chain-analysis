@@ -2,7 +2,7 @@
 id: xreservebridge-239d3171-signer-key
 format: 2
 title: "USDC bridge entry accepts deposits one ECDSA key has signed"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only admits the sender's own deposit; the owner can replace the key."
 category: quantum-exposure
@@ -70,12 +70,63 @@ checks:
   for:
   - justification
   - notes
+- id: "signer-code"
+  code: "0xad938b235df9db4aad9963f84b451d834a871153"
+  is: "empty"
+  says: "the signer's account has no code: an ECDSA key controls it"
+  for:
+  - notes
+- id: "unpaused"
+  call: "0x239d317147afcd4ac7ea2131d35bd1b444e15a0e"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
+- id: "pause-guard"
+  source: "0x239d317147afcd4ac7ea2131d35bd1b444e15a0e"
+  file: "ethereum/contracts/XReserveBridge.sol"
+  line: 68
+  has: "external whenNotPaused {"
+  says: "fundsInXReserve runs only while the bridge is not paused"
+  for:
+  - notes
+- id: "own-funds"
+  source: "0x239d317147afcd4ac7ea2131d35bd1b444e15a0e"
+  file: "ethereum/contracts/XReserveBridge.sol"
+  line: 85
+  has: "IERC20(params.token).safeTransferFrom(msg.sender, address(this), params.amount);"
+  says: "the deposit pulls the caller's own tokens"
+  for:
+  - justification
+- id: "only-out"
+  source: "0x239d317147afcd4ac7ea2131d35bd1b444e15a0e"
+  file: "ethereum/contracts/XReserveBridge.sol"
+  lines: [180, 183]
+  has: "IERC20(token).safeTransfer(msg.sender, amount);"
+  says: "commission leaves only to the commission collector, with no signature"
+  for:
+  - justification
+  - notes
+- id: "owner-live"
+  nonce: "0xad938b235df9db4aad9963f84b451d834a871153"
+  min: 180
+  says: "the owner account, which is also the signer, has sent 180 transactions"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fundsInXReserve requires the stored codeless signer and pulls only the caller's tokens; not paused; commission leaves only to the collector"
+  claims: "3177d20271c19b803c03b5c0d4e62e312c32cb4fa457d8f4d04042d81e8242fa"
 related:
 - xreservebridge-239d3171-rotate-signer-before-migrating
 ---
@@ -93,7 +144,7 @@ This contract sends a user's USDC on to another chain, and takes the deposit onl
 
 ### Mechanism
 
-fundsInXReserve (ethereum/contracts/XReserveBridge.sol, line 65) recovers a signer on line 77 and tests it on line 77 against the signer it keeps in storage (getSignerAddress() returns 0xad938b235df9db4aad9963f84b451d834a871153). Neither isValidSignature selector is in the code, so that account is never asked. setSignerAddress (ethereum/contracts/XReserveBridge.sol, line 149) writes it. Rated LOW (exposure rubric): the signature only sets the terms of the sender's own deposit.
+fundsInXReserve (ethereum/contracts/XReserveBridge.sol, line 65) recovers a signer on line 77 and tests it on line 77 against the signer it keeps in storage (getSignerAddress() returns 0xad938b235df9db4aad9963f84b451d834a871153). Neither isValidSignature selector is in the code, so that account is never asked. setSignerAddress (ethereum/contracts/XReserveBridge.sol, line 149) writes it. Rated LOW (exposure rubric): the signature only sets the terms of the sender's own deposit. The path is live at the block: the bridge is not paused, and its other guards are the deadline, a nonce used once and a commission below the amount. The stored signer is the owner key itself, an account without code; tokens leave only as commission to the collector, with no signature.
 
 ### Checks
 
@@ -109,3 +160,5 @@ fundsInXReserve (ethereum/contracts/XReserveBridge.sol, line 65) recovers a sign
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the pause flag, the guards of fundsInXReserve and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and nothing held can be taken through the check).

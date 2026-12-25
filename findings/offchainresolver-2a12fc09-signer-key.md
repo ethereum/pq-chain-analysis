@@ -2,7 +2,7 @@
 id: offchainresolver-2a12fc09-signer-key
 format: 2
 title: "Nimi's ENS resolver trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
 category: quantum-exposure
@@ -93,12 +93,50 @@ checks:
   for:
   - justification
   - notes
+- id: "owner-live"
+  nonce: "0xf006779eabe823f8eed05464a1628383af1f7afb"
+  min: 1
+  says: "the owner account has sent transactions and is live at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-set"
+  call: "0x2a12fc09c8034767e4b681aa069960e72d6a0803"
+  fn: "signers(address)(bool)"
+  args: ["0x7edf51bd4eadcca3929697370252e513978274e6"]
+  is: true
+  says: "signer 0x7edf51bd4eadcca3929697370252e513978274e6 is enabled at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-eoa"
+  code: "0x7edf51bd4eadcca3929697370252e513978274e6"
+  is: "empty"
+  says: "the enabled signer has no code at the block"
+  for:
+  - notes
+  - justification
+- id: "remove-signers"
+  source: "0x2a12fc09c8034767e4b681aa069960e72d6a0803"
+  file: "OffchainResolver.sol"
+  line: 97
+  has: "function removeSigners(address[] calldata _signers) external onlyOwner {"
+  says: "removeSigners removes signers and only the owner can call it"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered enabled signer (OffchainResolver.sol); a codeless signer and a live owner at the block"
+  claims: "c223b3f63631688c30da727b013e2b6b7b2186c561d1dd12d86be538e857719c"
 related:
 - offchainresolver-2a12fc09-rotate-signer-before-migrating
 ---
@@ -115,7 +153,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve() reverts OffchainLookup with url https://gateway.nimi.id and callback resolveWithProof (OffchainResolver.sol lines 53-58). resolveWithProof calls SignatureVerifier.verify (lines 65-69), which decodes (result, expires, sig), hashes target, expires, request and result, and calls ECDSA.recover (SignatureVerifier.sol line 27). resolveWithProof then requires signers[signer] (OffchainResolver.sol line 67). The signers mapping (line 22) is written by initialize (lines 30-36) and by addSigners and removeSigners, both onlyOwner (lines 87-101); the owner check requires owner() == msg.sender (OwnableUpgradeable.sol line 56). Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve() reverts OffchainLookup with url https://gateway.nimi.id and callback resolveWithProof (OffchainResolver.sol lines 53-58). resolveWithProof calls SignatureVerifier.verify (lines 65-69), which decodes (result, expires, sig), hashes target, expires, request and result, and calls ECDSA.recover (SignatureVerifier.sol line 27). resolveWithProof then requires signers[signer] (OffchainResolver.sol line 67). The signers mapping (line 22) is written by initialize (lines 30-36) and by addSigners and removeSigners, both onlyOwner (lines 87-101); the owner check requires owner() == msg.sender (OwnableUpgradeable.sol line 56). Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are each answer's expiry and the signer set, which holds a key without code, and the owner key that changes the set has sent transactions.
 
 ### Checks
 
@@ -131,3 +169,5 @@ resolve() reverts OffchainLookup with url https://gateway.nimi.id and callback r
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer set and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).

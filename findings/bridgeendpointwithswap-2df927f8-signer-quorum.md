@@ -2,7 +2,7 @@
 id: bridgeendpointwithswap-2df927f8-signer-quorum
 format: 2
 title: "ALEX swap endpoint would release on four validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The registry has not approved this endpoint, so signed orders fail; its owner multisig can approve it."
 category: quantum-exposure
@@ -84,12 +84,57 @@ checks:
   for:
   - justification
   - notes
+- id: "registry"
+  call: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  fn: "registry()(address)"
+  is: "0x13b72A19e221275D3d18ed4D9235F8F859626673"
+  says: "this endpoint uses the registry 0x13b7…6673"
+  for:
+  - notes
+  - justification
+- id: "revert"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "setOrderValidatedBy(bytes32,address,bool)()"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000001", "0x2AdeE869D14C6B0a4a6e847Df4a8C384aD746Df4", true]
+  from: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  reverts_with: "ALX#400"
+  says: "the registry refuses this endpoint's order marking with NOT_AUTHORIZED"
+  for:
+  - notes
+  - justification
+- id: "sel-grant"
+  selector: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "grantValidators(address[])"
+  says: "the deployed registry has grantValidators"
+  for:
+  - notes
+  - justification
+- id: "sel-revoke"
+  selector: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "revokeValidators(address[])"
+  says: "the deployed registry has revokeValidators"
+  for:
+  - notes
+  - justification
+- id: "msig-live"
+  nonce: "0xf289bbc3207322bb5531b041540ad2119c01adc2"
+  min: 183
+  says: "a signer of the owner multisig has sent transactions"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateOrder needs 4 registry validators; the registry refuses this unapproved endpoint, so orders revert until the owner multisig approves it"
+  claims: "926f56f5e342036ca23cf85a1ee515ef9f8fcc41dc228e3b1ec9f07253d48165"
 related:
 - bridgeendpointwithswap-2df927f8-rotate-signer-before-migrating
 ---
@@ -106,7 +151,7 @@ This bridge endpoint releases and swaps tokens when 4 registry validators sign a
 
 ### Mechanism
 
-transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric): nothing can be released through the endpoint at the block.
+transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric): nothing can be released through the endpoint at the block. The path is dormant at the block: the registry refuses this endpoint's order marking, so every signed order reverts, until the owner multisig, whose signers are live, approves it.
 
 ### Checks
 
@@ -122,3 +167,5 @@ transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) ha
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the registry, its approval and the owner multisig read at the block; LOW kept (exposure rubric, step 3: nothing can be released through the endpoint at the block).
