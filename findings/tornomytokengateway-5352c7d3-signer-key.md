@@ -2,7 +2,7 @@
 id: tornomytokengateway-5352c7d3-signer-key
 format: 2
 title: "tLTC gateway mints on one stored ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints tLTC with nothing behind it; the owner can switch the key but not the scheme."
 category: quantum-exposure
@@ -108,12 +108,47 @@ checks:
   says: "the gateway owns the token, so it is the one that mints it"
   for:
   - what
+- id: "supply"
+  call: "0xf2645964c1701d62d960010fc6d036ae3c37d0ba"
+  fn: "totalSupply()(uint256)"
+  is: 0
+  says: "no tLTC is in circulation at the block"
+  for:
+  - notes
+- id: "owner-live"
+  nonce: "0x77c102a83f13d0f9824a1e3831c01756862940f8"
+  min: 36
+  says: "the owner key has sent 36 transactions"
+  for:
+  - justification
+  - action
+- id: "authority-key"
+  nonce: "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8"
+  is: 0
+  says: "the mint authority is a key that has sent no transaction"
+  for:
+  - notes
+- id: "handover"
+  source: "0x5352c7d32c79435bdfc0c58523353957466552ad"
+  file: "TornomyTokenGateway.sol"
+  lines: [1487, 1493]
+  has: "token.transferOwnership(address(_nextTokenOwner));"
+  says: "the owner can hand the token to a new gateway"
+  for:
+  - action
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint creates the gateway's token on one stored ECDSA key with no pause; the owner key is live and can hand the token to a new gateway, so the fix is a new deployment: MEDIUM fits."
+  claims: "6d495e66e54344295d83693e962f41dc0d2aaf7548795a0174f82bf912886eff"
 related:
 - tornomytokengateway-5352c7d3-rotate-signer-before-migrating
 ---
@@ -142,8 +177,9 @@ mint hashes symbol, recipient, amount, caller and nHash, rejects a spent hash, a
 - Sourcify for 0x5352c7d32c79435bdfc0c58523353957466552ad: verified, name TornomyTokenGateway
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: tLTC's supply is 0; the owner is a key with 36 transactions and the mint authority a key that has sent none. transferTokenOwnership (lines 1487-1493, onlyOwner) hands the token to a new gateway. No pause guards mint.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the supply, key and hand-over checks.
