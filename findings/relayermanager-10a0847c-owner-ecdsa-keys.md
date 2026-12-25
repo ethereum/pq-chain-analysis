@@ -174,7 +174,7 @@ checks:
   call: "0x4c8afe33affa2dfb6e7628edae3b95ff6087cb02"
   fn: "recoveryPeriod()(uint256)"
   is: "129600"
-  says: "a recovery waits 129,600 seconds, 36 hours, before anyone can finalize it"
+  says: "a recovery waits 129,600 seconds, 36 hours, before it can be finalized"
   for:
   - notes
   - evidence-2
@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Relayer enabled for a live wallet, recovery needs owner plus guardians or guardians plus 36h, no upgrade; MEDIUM per step 3."
   claims: "fc5359997103203ca53b67b761ed36bdb8b58f3b9ba0d0ee3f09b880b576e885"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after rewording one check description; relayer enabled for a live wallet, recovery period 36h; MEDIUM per step 3."
+  claims: "ae7612c58c8165ed1221e2f7e2cbd24bda494288937397710fc8a6e7095b92f3"
 related:
 - relayermanager-10a0847c-rotate-signer-before-migrating
 ---

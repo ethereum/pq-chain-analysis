@@ -74,7 +74,7 @@ checks:
   source: "0x1d4912b52f7258c559a887228ab9f65004f09333"
   file: "BridgeContract.sol"
   has: "require(checkSignature(timestamp, withdrawID, tokenID, _r, _s, _v), \"bad-signature\");"
-  says: "withdraw has no caller check and needs the hot wallet's signature"
+  says: "withdraw accepts the call from whoever sends it and needs the hot wallet's signature"
   lines: [106, 117]
   for:
   - evidence-2
@@ -90,7 +90,7 @@ checks:
   source: "0x1d4912b52f7258c559a887228ab9f65004f09333"
   file: "BridgeContract.sol"
   has: "require(checkSignature(timestamp, withdrawID, 0, _r, _s, _v), \"bad-signature\");"
-  says: "lazyWithdraw has no caller check and needs the hot wallet's signature"
+  says: "lazyWithdraw accepts the call from whoever sends it and needs the hot wallet's signature"
   lines: [119, 130]
   for:
   - evidence-2
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkSignature compares ecrecover with the constant hot wallet; it holds 966 NFTs and approves the bridge; no setter or pause"
   claims: "be06f8bc04927762c59720f725997fc6ad879fe93b7110659ed2bae92209369e"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after rewording two check descriptions; facts unchanged and all checks pass at the block; rating as before."
+  claims: "b36f2b1d72980b84e215828897938728d295783c1cb0e58efdbc8c9512238a1d"
 related:
 - bridgecontract-1d4912b5-fixed-signer
 ---
