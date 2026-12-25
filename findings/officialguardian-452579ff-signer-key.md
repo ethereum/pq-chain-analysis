@@ -2,7 +2,7 @@
 id: officialguardian-452579ff-signer-key
 format: 2
 title: "Loopring guardian contract with no manager set yet"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "It has no manager, so no signature passes; its owner can add one, whose ECDSA key would then decide."
 category: quantum-exposure
@@ -122,8 +122,8 @@ transact (lines 879-894) lets a manager call whitelisted targets directly; it ne
 - Sourcify for 0x452579ff98fe4380b75956d548d09f044dd06737: verified, name OfficialGuardian
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

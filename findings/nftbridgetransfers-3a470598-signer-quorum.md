@@ -2,7 +2,7 @@
 id: nftbridgetransfers-3a470598-signer-quorum
 format: 2
 title: "NFT bridge settings change on two of three managers' keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged manager keys redirect the bridge's vault; the managers can replace a key, not the scheme."
 category: quantum-exposure
@@ -122,8 +122,8 @@ setBankVault, setGasFee, setUnlocker, setUnlockerApproval and changeManager are 
 - Sourcify for 0x3a47059869d6b650086ca9081ae00e9aad9135a4: verified, name NFTBridgeTransfers
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
