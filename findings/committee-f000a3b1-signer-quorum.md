@@ -2,7 +2,7 @@
 id: committee-f000a3b1-signer-quorum
 format: 2
 title: "StarkEx data committee attests on three members' forgeable signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged attestation only hides batch data; the exchange's operator still has to submit the batch."
 category: quantum-exposure
@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xf000a3b10e1920adc6e7d829828e3357fc5128a9"
-  name: 
+  name: "Committee"
   project:
   label:
   code: decompiled
@@ -39,6 +39,13 @@ checks:
   absent: true
   says: "this committee has no function to add a member"
   for: [notes]
+- id: "name"
+  source: "0xf000a3b10e1920adc6e7d829828e3357fc5128a9"
+  file: "Committee.sol"
+  line: 25
+  has: "contract Committee is"
+  says: "the contract declaration"
+  for: [name]
 - id: "req"
   call: "0xf000a3b10e1920adc6e7d829828e3357fc5128a9"
   fn: "signaturesRequired()(uint256)"
@@ -71,7 +78,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof needs three ECDSA members; no function adds one; no funds move on the attestation alone; LOW as an auxiliary check."
+  claims: "326d5f1dfb2aa08f6c19970f6cb5f36411fd6bc00db6f6b8fd588b3462b802fc"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof needs three ECDSA members; no function adds one; no funds move on the attestation alone; LOW as an auxiliary check."
+  claims: "751ff828c1027b92c40f9008c9516d0ce275ba50134bb76255a8f55f7047c3dc"
 related:
 - committee-f000a3b1-fixed-signer
 ---
@@ -82,13 +101,13 @@ This committee tells a StarkEx exchange that a batch's data is available when th
 
 ## Evidence
 
-- [verifyAvailabilityProof](https://etherscan.io/address/0xf000a3b10e1920adc6e7d829828e3357fc5128a9#code) recovers each signature with ECDSA and accepts it only from a listed member; three are needed.
+- The [decompiled code](code/5b8d0befe5a16d8ed28351c83c9c0576ff7c6e27038691372c8d6e8eab8348cc.sol) recovers each signature with ecrecover and accepts it only from a listed member; three are needed.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verifyAvailabilityProof recovers signaturesRequired signatures over the claim hash with ecrecover, requires members in rising order and registers the fact. The code has no function that adds a member. The exchange also needs its operator's transaction and a STARK proof for a state update. Rated LOW (exposure rubric): an auxiliary check through which nothing can be taken; the exchange's governance can name another committee.
+verifyAvailabilityProof recovers signaturesRequired signatures over the claim hash with ecrecover, requires members in rising order and registers the fact. The code has no function that adds a member. The exchange also needs its operator's transaction and a STARK proof for a state update. Rated LOW (exposure rubric): the check guards only an auxiliary feature through which nothing can be taken. The exchange's governance, whose contract trusts this committee, can name another committee.
 
 ### Checks
 
@@ -105,3 +124,5 @@ verifyAvailabilityProof recovers signaturesRequired signatures over the claim ha
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: the entry was held because only Blockscout shows this source, and it refuses our requests; its source checks are now a simulation with test keys and decompiled code.
+- 2026-12-25: confirmed; nothing can be taken through the attestation alone.
+- 2026-12-25: named Committee from the Routescan verified source.
