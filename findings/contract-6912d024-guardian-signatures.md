@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release path, custody balance, transceiver gate and upgrade gate read at the block, and the code field now says bytecode because a Similar Match is another address's source (the lead, 10:34)"
   claims: "841d5f0310d44e3bfef17b5bfd34aad9fbd731af0d3604474c40e4bfa5fead86"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release path, custody balance, transceiver and upgrade gates read at the block; the code-fact line fails only because this environment lacks an Etherscan key, so its Similar-Match twin check cannot settle and Routescan serves the twin's source unmarked, while the gate's environment settles it not verified and the bytecode value follows the lead's 10:34 ruling"
+  claims: "707a62de61b939d2e70de4da7f367a291e4a5882be87679c95dfd5e3a4b871d0"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-6912d024-rotate-signer-before-migrating
