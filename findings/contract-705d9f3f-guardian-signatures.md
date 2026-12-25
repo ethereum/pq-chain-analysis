@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path pays an open deal's or order's deposit to the solver the message names, the core address is a code constant, and the emergencyRefund or refund path bounds the loss to open deals"
   claims: "f95100cc912cef7836a3d3f57d294208ddec1a910b7c1264809d3742af79fa9a"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source pays a locked order on a forged Wormhole message, while refund returns it to the user after the deadline with no message, and the contract is not paused at the block."
+  claims: "e050c7c0f467acdcb5e1c41aef650cf96ee4ff6c70470adb92dcf0723edc7b4d"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-705d9f3f-rotate-signer-before-migrating

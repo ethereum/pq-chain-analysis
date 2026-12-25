@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
   claims: "4bca51dd717a78c0ea3c55f2bbea21749cd817b991030f6443ee13e89d56839d"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source fixes the Wormhole core, lets the owner only pause and take fees, and pays deposits only on a verified message; a pause strands depositors and a forged quorum takes the USDT."
+  claims: "60947277e614efbc481ae6fe451241d7e2b77d19440b2dbd3dd734c2c9d44b2a"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - lockbox-963ad432-rotate-signer-before-migrating

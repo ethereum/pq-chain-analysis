@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "6642944f20cc28146d2046aa99c76d7c765f988d7495c113414a57977ccb701a"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified escrow refunds an expired order to its user with no oracle, and each new order names its own input oracle, so users can leave and new orders can avoid this oracle."
+  claims: "3cd7cb5e700333e17b2185052d439ebdae2509c217c565955bb0fec8fd5a5396"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - wormholeoracle-940a87f1-rotate-signer-before-migrating

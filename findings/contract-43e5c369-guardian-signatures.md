@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled and source-checked path pays an open order's deposit to the receiver the message names, the guardian and its setPause gate read at the block, and only the guardian's call passes"
   claims: "7b4ba18fd80130cd947b68e910e0ac13454c074a4380a7f198e8120e0da8135d"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled unlocks use the fixed Wormhole core, the guardian only pauses new orders, and refunds and rescues need a verified message, so a forged quorum takes open deposits and users cannot exit."
+  claims: "e29c5ed6150081e7f5756c2629d140c05d7845eb5e58ddb4b720dce0749485a2"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-43e5c369-rotate-signer-before-migrating

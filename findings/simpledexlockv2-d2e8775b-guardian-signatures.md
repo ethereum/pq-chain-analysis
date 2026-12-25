@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows releaseFunds paying a locked order to the solver the message names, the core address is a code constant, and the refund path after the deadline bounds the loss to open orders"
   claims: "db0e42697e5812ddedb813026b3f52e9d916435c365201d0c86f14ff997c2443"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source pays a locked order on a forged Wormhole message, while refund returns it to the user after the deadline with no message, and the contract is not paused at the block."
+  claims: "5418a949fad83b94c0c484bc8073a134688c0af86b60737674f91d836b481848"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - simpledexlockv2-d2e8775b-rotate-signer-before-migrating

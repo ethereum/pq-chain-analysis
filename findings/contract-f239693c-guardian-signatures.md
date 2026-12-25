@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "ac36e995e0d5dab77d23df47c38b626d272c232c7bde5fce39011e253c2ba5af"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy implementation's upgradeToAndCall takes a guardian-signed message from the application contract with action upgrade, so the team can replace the check; the app lives on another chain."
+  claims: "7270cd77476492e6e206f18fea715744780b146ad1fb332bc36cfca4bedb480c"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-f239693c-rotate-signer-before-migrating

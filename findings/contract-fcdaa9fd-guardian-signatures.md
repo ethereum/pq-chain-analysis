@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recipient-selection probe and the zero-address revert show a forged message names who is paid, and the pause and core-constant checks settle the consumer-side paths"
   claims: "4622d6e02474f7da5874d2f57c1cdf858076f6a9f23f5ec3733277f0bbef7b76"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled code fixes the Wormhole core, limits admins to registering senders and domains, and pays USDC only on a verified message naming the recipient, so a forged quorum takes the funds."
+  claims: "53ad18406f8b8a6130a4707143915741e137da17b4e4727f91435afe346693a2"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-fcdaa9fd-rotate-signer-before-migrating

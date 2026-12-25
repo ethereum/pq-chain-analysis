@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "e50e912b288c22cfdb9b1236073bbc708eafe97810c5b800261fe2f9076a0aa4"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled adapter passes a guardian-signed governance message from Dola's Sui contract to the pool, which lets Dola register another spender and delete this adapter."
+  claims: "28bb7d411044abcb0f68149ea35bd6ba70479cca020ddb1dbed25ce9ae6c237a"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-17e410df-rotate-signer-before-migrating

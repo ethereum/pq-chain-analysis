@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path pays an open deal's or order's deposit to the solver the message names, the core address is a code constant, and the emergencyRefund or refund path bounds the loss to open deals"
   claims: "898b9409495a2652e2106dddb2eb4d6eac9277988553abcfe3a0401097003b3b"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled receiveMessage pays on a forged Wormhole message, while the depositor can recover an open deal with emergencyRefund after the seven-day grace period without a message."
+  claims: "3d885b6edce3c78818bf260b09de32720e421b599375ee82f7a33376734d38bf"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-a3d2fea7-rotate-signer-before-migrating

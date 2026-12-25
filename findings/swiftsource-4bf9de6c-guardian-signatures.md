@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows unlockSingle paying an open order's deposit to the receiver the message names, and only the guardian's setPause call passes, so the pause stops the service but changes no check"
   claims: "66b7d8a08fd1b90cd2174c66328f5f20aa4993f0322615c59b7f7940ea713353"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source fixes the Wormhole core, pauses only new orders, and requires a verified message to unlock, refund or rescue, so a forged quorum takes open deposits and users cannot exit."
+  claims: "aeccd05fbea88a4f6e195b2705a8f35e3b7c500aaa6b6a72bee849d8939a755c"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - swiftsource-4bf9de6c-rotate-signer-before-migrating
