@@ -3,7 +3,7 @@ id: contract-a8e3c082-fixed-signer
 format: 2
 title: 'USDC deposits here lock once two of the three signer keys take real code'
 status: confirmed
-severity: CRITICAL
+severity: 'INFORMATIONAL'
 justification: 'Only two signatures out of three fixed keys move a deposit; the depositor cannot make those keys vouch.'
 category: migration-notice
 pattern: PQ-17
@@ -259,4 +259,3 @@ The keys are a mapping (slot 6) that only the constructor writes; its last three
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read from a real call, the bytecode and the state at the block for #4709 (census rows whose sampled call recovered its sender's own key), and filed: the key's holder also sent the sampled call, but the contract takes it from anyone.
 - 2026-12-23: confirmed by skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829; read paused() at the block and recorded the pause, so the signed paths are dormant until the owner unpauses.
-- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

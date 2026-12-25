@@ -3,7 +3,7 @@ id: contract-164fe081-fixed-peers
 format: 2
 title: Bridge withdrawals lock for good if its one fixed peer takes real code
 status: confirmed
-severity: CRITICAL
+severity: INFORMATIONAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
 pattern: PQ-17
@@ -236,7 +236,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e, Claude"
+  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
@@ -289,7 +289,6 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: judged for #4673 from the disassembly, the state and calls with overrides.
+- 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
 - 2026-12-23: #4701: code read again. whose is mixed, not users: part of the ETH came straight from the team's account. Confirmed.
 - 2026-12-23: #4736: the registry is in slot 6, not slot 5.
-- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

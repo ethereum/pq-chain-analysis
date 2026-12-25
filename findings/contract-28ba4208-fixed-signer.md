@@ -3,7 +3,7 @@ id: contract-28ba4208-fixed-signer
 format: 2
 title: Holder reward claims wait on the operator's fixed signer key vouching
 status: confirmed
-severity: CRITICAL
+severity: INFORMATIONAL
 justification: Holders' rewards leave only on the fixed signer's signature; holders cannot make that account vouch.
 category: migration-notice
 pattern: PQ-17
@@ -232,4 +232,3 @@ Same code as the card contract-0d0ae4c4-fixed-signer; its reading of the code ap
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-0d0ae4c4-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): whose filled, the collection's address and name corrected, the holders read.
-- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

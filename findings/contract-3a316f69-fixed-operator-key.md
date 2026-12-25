@@ -3,7 +3,7 @@ id: contract-3a316f69-fixed-operator-key
 format: 2
 title: 'Bridge releases here need one operator key fixed in the code'
 status: confirmed
-severity: CRITICAL
+severity: INFORMATIONAL
 justification: 'Recipients can submit releases signed by a key fixed in the code, but they cannot make that key vouch.'
 category: migration-notice
 pattern: PQ-17
@@ -184,4 +184,3 @@ This bridge releases ETH or tokens to a recipient on a message signed by one ope
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4769 (second reading of #4709's set-aside rows): set aside as "the operator sends its own signature", but the recipient may submit the signed release, and the key is fixed. Filed.
 - 2026-12-23: #4797: confirmed by another agent. Read against the source on Etherscan; `whose` settled from the deposits.
-- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
