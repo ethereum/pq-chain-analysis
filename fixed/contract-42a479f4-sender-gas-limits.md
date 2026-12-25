@@ -151,7 +151,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node: tx gas 78,716, used 77,824, empty access list; two cold signer recoveries add 6,200 gas under EIP-8151 (spec), far over the 892 margin; STATICCALL passes GAS"
   claims: "f7a8ae43df9e64ee041ac774f4f63e28363647c7b1d9c927e937c0374e9b3c8d"
-related: []
+related: [contract-42a479f4-dvn-signer-quorum]
 ---
 
 ## What happens
