@@ -3,7 +3,7 @@ id: contract-48eae425-fixed-signer
 format: 2
 title: Depositors' funds lock if this contract's fixed signing key takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Depositors submit the fixed key's signatures; its code cannot vouch in their transactions, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Slot 12 is only read (no SSTORE to 0x0c); withdraw checks no caller and non-owner accounts deposited, so depositors submit a fixed key's signatures they cannot make vouch: third-party."
   claims: "5d4bc543af2ca7d5bf112ffaa28d3868560b13570eb70496a39c2b03dc2b6dad"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "21cd37afeb83537be05eefc4f3f4b753bfde21d0c873531a7ea4c4f986a787e9"
 related: []
 ---
 
@@ -260,3 +266,4 @@ Unverified code, read from its disassembly. withdraw (0x11bd1621) and withdrawER
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
