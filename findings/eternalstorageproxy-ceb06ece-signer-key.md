@@ -2,7 +2,7 @@
 id: eternalstorageproxy-ceb06ece-signer-key
 format: 2
 title: "Message bridge runs calls on one validator's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key fakes any message; the proxy owner can upgrade the bridge."
 category: quantum-exposure
@@ -150,12 +150,42 @@ checks:
   has: "function upgradeTo(uint256 version, address implementation) public onlyUpgradeabilityOwner {"
   says: "the upgradeability owner can replace the implementation"
   for: [upgradeable]
+- id: "relayed-tx"
+  tx: "0x51c85cb5f9efc6be9d45c23ee52c71ea665feb485a8eb7f5dd7f6baa33163ed3"
+  to: "0xceb06ecea3f588cb60e39bd4db7869013c6f65a5"
+  ok: true
+  says: "an executeSignatures call to the bridge succeeded in block 10,945,852"
+  for: [notes]
+- id: "relayed-log"
+  logs: "0xceb06ecea3f588cb60e39bd4db7869013c6f65a5"
+  topic: "0x27333edb8bdcd40a0ae944fb121b5e2d62ea782683946654a0f5e607a908d578"
+  from: 10945852
+  to: 10945852
+  count: 1
+  says: "that block holds one RelayedMessage event of the bridge"
+  for: [notes]
+- id: "upg-owner-eoa"
+  code: "0xbf3d6f830ce263cae987193982192cd990442b53"
+  is: empty
+  says: "the proxy's owner, who also owns the validator contract, is an account without code"
+  for: [notes, justification]
+- id: "upg-owner-live"
+  nonce: "0xbf3d6f830ce263cae987193982192cd990442b53"
+  is: 560
+  says: "it has sent 560 transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures recovers with ecrecover and asks isValidator (ForeignAMB 1299, 153-154); one validator, one signature; the proxy's owner, a live account, upgrades it (do-upgrade)"
+  claims: "e947190f3eaba47bb057a33b60cff1745aa27921255c30c616c09c0e98d3a8bd"
 related:
 - eternalstorageproxy-ceb06ece-rotate-signer-before-migrating
 ---
@@ -173,7 +203,7 @@ This bridge runs a message from another chain when its one validator signs it wi
 
 ### Mechanism
 
-executeSignatures recovers each signature with ecrecover and asks the validator contract isValidator; one signature is required and one validator is listed. It then makes the message's call. The validator contract's owner changes the list; the proxy's owner the code. The last message ran in block 10,945,852. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+executeSignatures recovers each signature with ecrecover and asks the validator contract isValidator; one signature is required and one validator is listed. It then makes the message's call. The validator contract's owner changes the list; the proxy's owner the code. A signed message ran in block 10,945,852. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -189,3 +219,4 @@ executeSignatures recovers each signature with ecrecover and asks the validator 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the proxy's owner, a live account, can upgrade; MEDIUM stands. A cited message is now backed by its transaction.

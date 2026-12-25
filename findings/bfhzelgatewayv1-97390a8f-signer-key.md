@@ -2,7 +2,7 @@
 id: bfhzelgatewayv1-97390a8f-signer-key
 format: 2
 title: "Token sale sets its terms on one stored key's forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging it only gives a buyer better terms; the owner can replace the key by a direct call."
 category: quantum-exposure
@@ -39,7 +39,7 @@ checks:
   line: 478
   has: "address signer = ECDSA.recover(ECDSA.toEthSignedMessageHash(_message), _signature);"
   says: "validateSig recovers a signer with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "no-1271-legacy"
   bytecode: "0x97390a8fa25b2e69a34d50d289e7c0eb87b1c5c8"
   has: "20c13b0b"
@@ -52,14 +52,14 @@ checks:
   line: 479
   has: "return (signer == validater);"
   says: "the recovered address must be the signer it keeps in storage"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "setter"
   source: "0x97390a8fa25b2e69a34d50d289e7c0eb87b1c5c8"
   file: "BFHZELGatewayV1.sol"
   line: 354
   has: "function setValidater"
   says: "setValidater changes the signer"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "guard-condition"
   source: "0x97390a8fa25b2e69a34d50d289e7c0eb87b1c5c8"
   file: "BFHZELGatewayV1.sol"
@@ -99,7 +99,7 @@ checks:
   from: "0x335944b36b02401fb35ca3aa64cc9468e5eb3742"
   is: "0x"
   says: "the operator can store another signer"
-  for: [evidence-2, justification, action]
+  for: [evidence-2, justification, action, notes]
 - id: "set-signer-other"
   call: "0x97390a8fa25b2e69a34d50d289e7c0eb87b1c5c8"
   data: "0xc14e50ce0000000000000000000000000000000000000000000000000000000000000001"
@@ -107,12 +107,25 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [evidence-2, justification, action]
+- id: "own-eth"
+  source: "0x97390a8fa25b2e69a34d50d289e7c0eb87b1c5c8"
+  file: "BFHZELGatewayV1.sol"
+  lines: [393, 395]
+  has: "require(_referralBasisPoint + ethBackBasisPoint <= BASE, \"Invalid basis points\");"
+  says: "the signed referral share plus the ETH back cannot exceed the buyer's own payment, which must be one of the listed amounts"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyZEL is paused and checks validater's ECDSA signature over buyer and referral terms; referral plus ETH back stay within the buyer's own payment (393-395); the operator replaces the signer"
+  claims: "1679aa99fd45503ed35ac7b882a4f1f906ecc2efc37be1630b4be1552c9965ee"
 related:
 - bfhzelgatewayv1-97390a8f-rotate-signer-before-migrating
 ---
@@ -130,7 +143,7 @@ This gateway sells game tokens for ETH on terms that one stored key signs with E
 
 ### Mechanism
 
-validateSig (BFHZELGatewayV1.sol 476) recovers the signer of the terms with ECDSA and requires validater(). The buyer pays its own ETH. setValidater (354) is the operator's. Rated LOW (exposure rubric): nothing held can be taken through the check.
+validateSig (BFHZELGatewayV1.sol 476) recovers the signer of the terms with ECDSA and requires validater(). The buyer pays its own ETH, and the signed referral share and the ETH back come out of that payment, together at most all of it (393-394). setValidater (354) is the operator's. Rated LOW (exposure rubric): nothing held can be taken through the check.
 
 ### Checks
 
@@ -146,3 +159,4 @@ validateSig (BFHZELGatewayV1.sol 476) recovers the signer of the terms with ECDS
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): forged terms only change how the buyer's own payment is split; LOW stands.

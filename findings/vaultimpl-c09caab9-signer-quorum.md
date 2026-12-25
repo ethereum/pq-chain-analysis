@@ -2,7 +2,7 @@
 id: vaultimpl-c09caab9-signer-quorum
 format: 2
 title: "Bridge vault pays withdrawals on its governance's forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key replaces the vault's code; the governance can upgrade the vault."
 category: quantum-exposure
@@ -154,7 +154,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validate (602-623) counts ecrecover results that governance lists as owners; governance is one account without code, so withdraw reverts now; it upgrades the vault and can hand over the proxy admin"
+  claims: "1a4e5d03cae787f50d8f287ee7d2b5300ef507963390b2b0bea9ae68b9ff1170"
 related:
 - vaultimpl-c09caab9-rotate-signer-before-migrating
 ---

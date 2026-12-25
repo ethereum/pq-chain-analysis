@@ -2,7 +2,7 @@
 id: bittensorbridge-b65062fa-signer-key
 format: 2
 title: "Data feed takes readings on forgeable validator signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged reading moves nothing here; the owner can replace the validators by a direct call."
 category: quantum-exposure
@@ -39,7 +39,7 @@ checks:
   line: 102
   has: "address s = ECDSA.recover(digest, signatures[i]);"
   says: "submitReading recovers a signer with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "no-1271-legacy"
   bytecode: "0xb65062fa87e2597bcca85ae60134ae6a4a50a961"
   has: "20c13b0b"
@@ -52,20 +52,47 @@ checks:
   line: 145
   has: "function addValidator"
   says: "addValidator changes who may sign"
-  for: [evidence-2, what, justification]
+  for: [evidence-2, what, justification, notes]
+- id: "rules"
+  source: "0xb65062fa87e2597bcca85ae60134ae6a4a50a961"
+  file: "src/BittensorBridge.sol"
+  lines: [94, 104]
+  has: "if (!isValidator[s]) revert NotValidator(s);"
+  says: "a reading needs at least threshold signatures from listed validators in rising order"
+  for: [what, notes]
+- id: "store"
+  source: "0xb65062fa87e2597bcca85ae60134ae6a4a50a961"
+  file: "src/BittensorBridge.sol"
+  lines: [108, 114]
+  has: "reading.price = price;"
+  says: "a passing reading is only stored"
+  for: [what, justification, notes]
+- id: "threshold-setter"
+  source: "0xb65062fa87e2597bcca85ae60134ae6a4a50a961"
+  file: "src/BittensorBridge.sol"
+  line: 161
+  has: "function setThreshold(uint256 t) external onlyOwner {"
+  says: "the owner sets the threshold"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitReading needs threshold signatures of listed validators in rising order (94-104, ECDSA.recover 102) and only stores the reading (108-114); the owner sets validators and threshold"
+  claims: "7aa580872b55b74b2c8a7e1b7c961aefd23f4f62da52fb51dc93bb01fe9f2af4"
 related:
 - bittensorbridge-b65062fa-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract stores a stress and price reading that enough of its listed validators signed with ECDSA. Anyone can relay one. A quantum attacker who derives those keys can store a false reading. The contract holds nothing.
+This contract stores a stress and price reading that enough of its listed validators signed with ECDSA. Any account may relay one. A quantum attacker who derives those keys can store a false reading.
 
 ## Evidence
 
@@ -92,3 +119,4 @@ submitReading (BittensorBridge.sol 84-117) recovers each signature over an EIP-7
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): a forged reading is only stored; LOW stands. Dropped a holdings sentence no balance check backed.
