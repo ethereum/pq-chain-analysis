@@ -2,7 +2,7 @@
 id: relayermanager-10a0847c-owner-ecdsa-keys
 format: 2
 title: "Argent wallets act on owner and guardian ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged owner and guardian keys take a wallet's funds; each owner has to change its own wallet."
 category: quantum-exposure
@@ -127,12 +127,69 @@ checks:
   says: "the verified source names Argent Labs"
   for:
   - notes
+- id: "vm-slot"
+  storage: "0x10a0847c2d170008ddca7c3a688124f493630032"
+  slot: "0x1"
+  is: "0x000000000000000000000000645ba45dbe3c6942c812a46f9ee8115c89b524ec"
+  says: "this relayer asks VersionManager 0x645b…24ec which features a wallet has"
+  for:
+  - notes
+  - evidence-2
+- id: "enabled"
+  call: "0x10a0847c2d170008ddca7c3a688124f493630032"
+  fn: "isFeatureAuthorisedInVersionManager(address,address)(bool)"
+  args: ["0x9c3dfc7c18b2e462d7c5fe975dee0be7d5353fcf", "0x10a0847c2d170008ddca7c3a688124f493630032"]
+  is: true
+  says: "this relayer is an enabled feature of wallet 0x9c3d…3fcf at the block"
+  for:
+  - notes
+  - evidence-2
+- id: "wallet-owner"
+  call: "0x9c3dfc7c18b2e462d7c5fe975dee0be7d5353fcf"
+  fn: "owner()(address)"
+  is: "0xea4c23643b6483f4a8656b72ae788b6ab49c8912"
+  says: "the wallet's owner is the key that signed the relayed call"
+  for:
+  - notes
+  - evidence-2
+- id: "rm-enabled"
+  call: "0x645ba45dbe3c6942c812a46f9ee8115c89b524ec"
+  fn: "isFeatureAuthorised(address,address)(bool)"
+  args: ["0x9c3dfc7c18b2e462d7c5fe975dee0be7d5353fcf", "0x4c8afe33affa2dfb6e7628edae3b95ff6087cb02"]
+  is: true
+  says: "the recovery feature cited is enabled for that wallet"
+  for:
+  - notes
+  - evidence-2
+- id: "gm-enabled"
+  call: "0x645ba45dbe3c6942c812a46f9ee8115c89b524ec"
+  fn: "isFeatureAuthorised(address,address)(bool)"
+  args: ["0x9c3dfc7c18b2e462d7c5fe975dee0be7d5353fcf", "0x24802b055d0ac0e50e83a035210f93f5ecb4858b"]
+  is: true
+  says: "the guardian feature cited is enabled for that wallet"
+  for:
+  - notes
+  - evidence-2
+- id: "recovery-period"
+  call: "0x4c8afe33affa2dfb6e7628edae3b95ff6087cb02"
+  fn: "recoveryPeriod()(uint256)"
+  is: "129600"
+  says: "a recovery waits 129,600 seconds, 36 hours, before anyone can finalize it"
+  for:
+  - notes
+  - evidence-2
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayer enabled for a live wallet, recovery needs owner plus guardians or guardians plus 36h, no upgrade; MEDIUM per step 3."
+  claims: "fc5359997103203ca53b67b761ed36bdb8b58f3b9ba0d0ee3f09b880b576e885"
 related:
 - relayermanager-10a0847c-rotate-signer-before-migrating
 ---
@@ -150,7 +207,7 @@ Argent wallets act through this relayer when their owner, and for some actions t
 
 ### Mechanism
 
-execute (lines 1022-1075) checks that the target feature is enabled for the wallet in its VersionManager (line 1039), asks the feature how many signatures it needs and whether the owner must sign, then validateSignatures (lines 1187-1232) recovers each 65-byte signature with ecrecover (Utils.recoverSigner, line 40). When the owner is required the first signer must equal IWallet(wallet).owner() (lines 1209-1214, 601); the others must be guardians from GuardianStorage, or the owner() key of a guardian that is a contract (lines 1203, 1226, 650-676). In the wallet's RecoveryManager, transferOwnership (owner plus a majority of guardians) and executeRecovery (a majority of guardians, owner disallowed) are onlyWalletFeature, so they run only through this relayer; finalizeRecovery is open to anyone after recoveryPeriod and sets the new owner. The VersionManager's own relayed acts (addModule, upgradeWallet) also accept the owner directly (VersionManager lines 995 and 955). Rated MEDIUM (exposure rubric, step 3): each wallet's owner has to move to a new feature.
+execute (lines 1022-1075) checks that the target feature is enabled for the wallet in its VersionManager (line 1039), asks the feature how many signatures it needs and whether the owner must sign, then validateSignatures (lines 1187-1232) recovers each 65-byte signature with ecrecover (Utils.recoverSigner, line 40). When the owner is required the first signer must equal IWallet(wallet).owner() (lines 1209-1214, 601); the others must be guardians from GuardianStorage, or the owner() key of a guardian that is a contract (lines 1203, 1226, 650-676). In the wallet's RecoveryManager, transferOwnership (owner plus a majority of guardians) and executeRecovery (a majority of guardians, owner disallowed) are onlyWalletFeature, so they run only through this relayer; finalizeRecovery is open to anyone after recoveryPeriod and sets the new owner. The VersionManager's own relayed acts (addModule, upgradeWallet) also accept the owner directly (VersionManager lines 995 and 955). Rated MEDIUM (exposure rubric, step 3): each wallet's owner has to move to a new feature. At the block the path is in use: this relayer is an enabled feature of an Argent wallet, and the recovery and guardian features cited are enabled for it. Nothing upgrades the relayer; a wallet owner changes the features of its own wallet.
 
 ### Checks
 
@@ -166,3 +223,5 @@ execute (lines 1022-1075) checks that the target feature is enabled for the wall
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the version manager, an enabled wallet, its owner and its recovery features read at the block; MEDIUM kept (exposure rubric, step 3: each owner changes its own wallet).

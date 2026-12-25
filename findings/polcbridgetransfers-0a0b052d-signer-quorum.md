@@ -2,7 +2,7 @@
 id: polcbridgetransfers-0a0b052d-signer-quorum
 format: 2
 title: "POLC bridge settings change on two of three managers' keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged manager keys redirect deposits to a vault they choose; managers can only replace each other."
 category: quantum-exposure
@@ -79,12 +79,92 @@ checks:
   - what
   - justification
   - action
+- id: "m0"
+  call: "0x0a0b052d93eaa7c67f498fb3f8d9f4f56456ba51"
+  fn: "managers(uint8)(address)"
+  args: [0]
+  is: "0x00d6e1038564047244ad37080e2d695924f8515b"
+  says: "the first manager at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "m1"
+  call: "0x0a0b052d93eaa7c67f498fb3f8d9f4f56456ba51"
+  fn: "managers(uint8)(address)"
+  args: [1]
+  is: "0xea50ce6ebb1a5e4a8f90bfb35a2fb3c3f0c673ec"
+  says: "the second manager at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "m2"
+  call: "0x0a0b052d93eaa7c67f498fb3f8d9f4f56456ba51"
+  fn: "managers(uint8)(address)"
+  args: [2]
+  is: "0xb1a951141f1b3a16824241f687c3741459e33225"
+  says: "the third manager at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c0"
+  code: "0x00d6e1038564047244ad37080e2d695924f8515b"
+  is: "empty"
+  says: "the first manager has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c1"
+  code: "0xea50ce6ebb1a5e4a8f90bfb35a2fb3c3f0c673ec"
+  is: "empty"
+  says: "the second manager has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c2"
+  code: "0xb1a951141f1b3a16824241f687c3741459e33225"
+  is: "empty"
+  says: "the third manager has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0a0b052d93eaa7c67f498fb3f8d9f4f56456ba51"]
+  is: "0"
+  says: "the contract holds no ETH"
+  for:
+  - notes
+  - what
+  - justification
+- id: "polc"
+  call: "0xaa8330fb2b4d5d07abfe7a72262752a8505c6b37"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0a0b052d93eaa7c67f498fb3f8d9f4f56456ba51"]
+  is: "0"
+  says: "the contract holds no POLC"
+  for:
+  - notes
+  - what
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three manager keys read at the block, no upgrade, managers only replace each other; MEDIUM per step 3."
+  claims: "36dc99f1393021211ee1481b73962937e9d01d3f6608e822aee7664d68795b4e"
 related:
 - polcbridgetransfers-0a0b052d-rotate-signer-before-migrating
 ---
@@ -117,3 +197,5 @@ setBankVault, setFeesVault, setFee, setProfitsContract, setGasFee and changeMana
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the three managers, their accounts and what the contract holds read at the block; MEDIUM kept (exposure rubric, step 3: managers can only be other keys, so the fix is a new deployment).

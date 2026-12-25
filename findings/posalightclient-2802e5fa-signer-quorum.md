@@ -2,7 +2,7 @@
 id: posalightclient-2802e5fa-signer-quorum
 format: 2
 title: "Darwinia light client imports roots on three relayers' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged relayer keys import a fake message root; relayers can sign in new keys, not a new scheme."
 category: quantum-exposure
@@ -107,12 +107,138 @@ checks:
   says: "the verified source names Darwinia Network"
   for:
   - notes
+- id: "previmport"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "block_number()(uint256)"
+  at: 19437735
+  is: "2255560"
+  says: "one block earlier the stored Darwinia block number was 2,255,560, so the root changed at block 19,437,736"
+  for:
+  - notes
+  - what
+  - justification
+- id: "added"
+  logs: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  topic: "0xd68caa126e02d8ca92285deaa53a0d5d4f692e587b00422ce504661cc74361bc"
+  from: 17129468
+  to: 17129468
+  count: 5
+  says: "five relayers were added at deployment"
+  for:
+  - notes
+  - what
+  - justification
+- id: "nonce"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "nonce()(uint256)"
+  is: "0"
+  says: "the relayer set has never been changed: every change increments the nonce"
+  for:
+  - notes
+  - what
+  - justification
+- id: "r1"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "is_relayer(address)(bool)"
+  args: ["0x953d65e6054b7eb1629f996238c0aa9b4e2dbfe9"]
+  is: "true"
+  says: "0x953d65e6054b7eb1629f996238c0aa9b4e2dbfe9 is a relayer"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c1"
+  code: "0x953d65e6054b7eb1629f996238c0aa9b4e2dbfe9"
+  is: "empty"
+  says: "relayer 0x953d65e6054b7eb1629f996238c0aa9b4e2dbfe9 has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "r2"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "is_relayer(address)(bool)"
+  args: ["0x7c9b3d4cfc78c681b7460acde2801452aef073a9"]
+  is: "true"
+  says: "0x7c9b3d4cfc78c681b7460acde2801452aef073a9 is a relayer"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c2"
+  code: "0x7c9b3d4cfc78c681b7460acde2801452aef073a9"
+  is: "empty"
+  says: "relayer 0x7c9b3d4cfc78c681b7460acde2801452aef073a9 has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "r3"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "is_relayer(address)(bool)"
+  args: ["0x717c38fd5fdecb1b105a470f861b33a6b0f9f7b8"]
+  is: "true"
+  says: "0x717c38fd5fdecb1b105a470f861b33a6b0f9f7b8 is a relayer"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c3"
+  code: "0x717c38fd5fdecb1b105a470f861b33a6b0f9f7b8"
+  is: "empty"
+  says: "relayer 0x717c38fd5fdecb1b105a470f861b33a6b0f9f7b8 has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "r4"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "is_relayer(address)(bool)"
+  args: ["0x3e25247cff03f99a7d83b28f207112234fee73a6"]
+  is: "true"
+  says: "0x3e25247cff03f99a7d83b28f207112234fee73a6 is a relayer"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c4"
+  code: "0x3e25247cff03f99a7d83b28f207112234fee73a6"
+  is: "empty"
+  says: "relayer 0x3e25247cff03f99a7d83b28f207112234fee73a6 has no code"
+  for:
+  - notes
+  - what
+  - justification
+- id: "r5"
+  call: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  fn: "is_relayer(address)(bool)"
+  args: ["0x2eabe5c6818731e282b80de1a03f8190426e0dd9"]
+  is: "true"
+  says: "0x2eabe5c6818731e282b80de1a03f8190426e0dd9 is a relayer"
+  for:
+  - notes
+  - what
+  - justification
+- id: "c5"
+  code: "0x2eabe5c6818731e282b80de1a03f8190426e0dd9"
+  is: "empty"
+  says: "relayer 0x2eabe5c6818731e282b80de1a03f8190426e0dd9 has no code"
+  for:
+  - notes
+  - what
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five relayer keys, threshold 3, set never changed, no owner: read at the block; MEDIUM per step 3."
+  claims: "07e3c37455b9f912dbc32d1d1695718a4c66e9bfc8c7f4e52c819a562a076c5e"
 related:
 - posalightclient-2802e5fa-rotate-signer-before-migrating
 ---
@@ -146,3 +272,5 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the five relayers, their accounts, the threshold, the relayer nonce and the last import read at the block; MEDIUM kept (exposure rubric, step 3: no owner or upgrade, so readers switch to a new light client).
