@@ -114,7 +114,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifySignature recovers with ecrecover (VerifyByteSignature.sol 32) and requires NFT_OPERATOR (276-283); not paused; the owner holds the admin role and the operator role"
+  claims: "ffb02e47228fed6dd336bcd3edaecb79de400d1d025663c3b713c7b1a06c6800"
 related:
 - phoenixnfts-4b951678-rotate-signer-before-migrating
 ---
