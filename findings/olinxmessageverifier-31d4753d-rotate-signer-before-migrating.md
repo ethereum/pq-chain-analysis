@@ -309,6 +309,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (proposeValidators), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "af667ceac3b5aa00b59a9244667143cae0d203f6b04cd58322f3fb17bf43213d"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok: ecrecover-only three-of-four validator quorum, proposeValidators and activateValidators rotate the set, no admin; no other card covers it."
+  claims: "af667ceac3b5aa00b59a9244667143cae0d203f6b04cd58322f3fb17bf43213d"
 related: []
 ---
 

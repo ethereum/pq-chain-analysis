@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (updateValidatorSet), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "924a6cbbddd75cdc0cf03e57b932847dc22db0963b018264e61f15c8a8c0eff0"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and header facts re-ran ok: ecrecover-only signatures, over two thirds power quorum, updateValidatorSet and emergencyUnlock rotate keys, 684.87 USDT held; no other card covers it."
+  claims: "924a6cbbddd75cdc0cf03e57b932847dc22db0963b018264e61f15c8a8c0eff0"
 related: []
 ---
 

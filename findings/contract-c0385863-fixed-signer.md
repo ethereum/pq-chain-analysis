@@ -320,6 +320,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 34 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (0x47f5be0f), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "fef664d7806f91d39afcf3efdf1b3a9a9a43e0ab40bbc4b470c45552788e21ad"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks and header facts re-ran ok: seven council keys, threshold five, ecrecover-only verifier, twelve council operations gated by signatures, $442 held; no other card covers it."
+  claims: "fef664d7806f91d39afcf3efdf1b3a9a9a43e0ab40bbc4b470c45552788e21ad"
 related: []
 ---
 

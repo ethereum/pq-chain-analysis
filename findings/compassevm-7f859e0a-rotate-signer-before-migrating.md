@@ -298,7 +298,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: census-01a28342, Claude
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -329,6 +329,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 32 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (update_valset), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "c58aa15288751c8ada7fd20e0b36a7a669344211ece964338b4ac109274a8acd"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 32 checks and header facts re-ran ok: ecrecover-only two-of-three validator quorum of equal powers, update_valset rotates the set, no owner or upgrade; no other card covers it."
   claims: "c58aa15288751c8ada7fd20e0b36a7a669344211ece964338b4ac109274a8acd"
 related: []
 ---

@@ -180,7 +180,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: census-01a28342, Claude
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -210,6 +210,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (submitGuardianSetUpgrade), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "744b6f275d3073af10c79c64e6de026d784a983dfbe22e172290b78c492c3561"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and header facts re-ran ok: ecrecover-only six-of-eight guardian quorum, submitGuardianSetUpgrade needs the current set, no upgrade path; no other card covers it."
   claims: "744b6f275d3073af10c79c64e6de026d784a983dfbe22e172290b78c492c3561"
 related: []
 ---

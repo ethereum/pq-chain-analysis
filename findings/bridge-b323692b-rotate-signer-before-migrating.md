@@ -360,6 +360,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 36 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (voteForNewOracleSet), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "9ca6a6b52832740dd3f07037d7ac760c13d1ffb0adc66710ba968fd3f355a7dd"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 36 checks and header facts re-ran ok: ecrecover-only six-of-nine oracle vote for unlock and set changes, no owner or upgrade, 465,923 USDT held; no other card covers it."
+  claims: "9ca6a6b52832740dd3f07037d7ac760c13d1ffb0adc66710ba968fd3f355a7dd"
 related: []
 ---
 

@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 8 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (updateValset), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "8355cf64ea1730e8e2500c6c8e3e3aba8a816413f74005324eae90f75f8aee0d"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks and header facts re-ran ok: ecrecover-only validator quorum over 2,863,311,530 power, updateValset rotates the set, no owner or upgrade; no other card covers it."
+  claims: "8355cf64ea1730e8e2500c6c8e3e3aba8a816413f74005324eae90f75f8aee0d"
 related: [gravity-a4108aa1-sender-gas-limits]
 ---
 
