@@ -2,7 +2,7 @@
 id: webaverseerc721proxy-40482118-signer-key
 format: 2
 title: "Webaverse gateway mints ASSET NFTs on one stored ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints ASSET NFTs and can name the next signer; no one else can change this contract."
 category: quantum-exposure
@@ -71,12 +71,58 @@ checks:
   says: "withdraw mints a token id not deposited here through the NFT contract and transfers it to the recipient"
   for:
   - what
+- id: "deployer-minter"
+  call: "0xd534fd04cabc22bbbee4f43897e274ba82241559"
+  fn: "isAllowedMinter(address)(bool)"
+  args: ["0x08e242bb06d85073e69222af8273af419d19e4f6"]
+  is: true
+  says: "the token's deployer is also an allowed minter"
+  for:
+  - notes
+  - action
+- id: "remove-ok"
+  call: "0xd534fd04cabc22bbbee4f43897e274ba82241559"
+  data: "0xbad39b9600000000000000000000000040482118ac550e7f7e6dbf5d75924d05a1f14c06"
+  from: "0x08e242bb06d85073e69222af8273af419d19e4f6"
+  is: "0x"
+  says: "the deployer can remove this contract's right to mint"
+  for:
+  - action
+  - notes
+- id: "remove-no"
+  call: "0xd534fd04cabc22bbbee4f43897e274ba82241559"
+  data: "0xbad39b9600000000000000000000000040482118ac550e7f7e6dbf5d75924d05a1f14c06"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "sender is not a minter"
+  says: "an address that is not a minter cannot"
+  for:
+  - notes
+- id: "deployer-live"
+  nonce: "0x08e242bb06d85073e69222af8273af419d19e4f6"
+  min: 307
+  says: "the deployer key has sent 307 transactions"
+  for:
+  - notes
+  - action
+- id: "asset-supply"
+  call: "0xd534fd04cabc22bbbee4f43897e274ba82241559"
+  fn: "totalSupply()(uint256)"
+  is: 0
+  says: "no ASSET token exists at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw mints ASSET on one stored ECDSA signer; a live minter of the token can remove this contract's right, so a post-quantum fix is a new gateway it adds: MEDIUM fits."
+  claims: "0fc5603bbd663b1d72f0c49d2df45267c70a46880bb80fe2febd013be827098c"
 related:
 - webaverseerc721proxy-40482118-rotate-signer-before-migrating
 ---
@@ -94,7 +140,7 @@ This Webaverse contract mints ASSET NFTs for a withdrawal from its other chain w
 
 ### Mechanism
 
-withdraw (lines 39-57) hashes to, tokenId, timestamp and chainId under the Ethereum signed-message prefix, requires ecrecover to equal the stored signer (slot 0, 0xd752...c656, an account without code that has sent no transaction), marks the hash used, mints the token id to itself through the ASSET ERC-721 (slot 2, 0xd534...1559) when it was not deposited, and transfers it to the recipient. setSigner (lines 29-32) and setERC721Parent check msg.sender == signer, so the signer rotates by a direct call from its own account. Rated MEDIUM (exposure rubric, step 3): the token's own admin can withdraw this contract's right to mint.
+withdraw (lines 39-57) hashes to, tokenId, timestamp and chainId under the Ethereum signed-message prefix, requires ecrecover to equal the stored signer (slot 0, 0xd752...c656, an account without code that has sent no transaction), marks the hash used, mints the token id to itself through the ASSET ERC-721 (slot 2, 0xd534...1559) when it was not deposited, and transfers it to the recipient. setSigner (lines 29-32) and setERC721Parent check msg.sender == signer, so the signer rotates by a direct call from its own account. Any other allowed minter of ASSET can remove this contract's right to mint (removeAllowedMinter); its deployer 0x08e2...e4f6 is one, a key with 307 transactions. ASSET's supply is 0. Rated MEDIUM (exposure rubric, step 3): a new gateway that the token's minter adds.
 
 ### Checks
 
@@ -105,8 +151,9 @@ withdraw (lines 39-57) hashes to, tokenId, timestamp and chainId under the Ether
 - Sourcify for 0x40482118ac550e7f7e6dbf5d75924d05a1f14c06: verified, name WebaverseERC721Proxy
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: ASSET (0xd534...1559, verified on Sourcify) lets any allowed minter add or remove minters; its deployer is one and removeAllowedMinter from it succeeds, from another address reverts. ASSET's supply is 0 and the signer key has sent no transaction.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; named the minter that can withdraw this contract's right to mint.

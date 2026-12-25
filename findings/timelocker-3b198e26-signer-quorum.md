@@ -2,7 +2,7 @@
 id: timelocker-3b198e26-signer-quorum
 format: 2
 title: "TIME bridge unlocks tokens on two validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys unlock the TIME held; the owner, a 2-of-3 multisig, can replace validators only."
 category: quantum-exposure
@@ -110,12 +110,52 @@ checks:
   for:
   - justification
   - action
+- id: "held"
+  call: "0x485d17a6f1b8780392d53d64751824253011a260"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b198e26e473b8fab2085b37978e36c9de5d7f68"]
+  is: 2808773151
+  says: "the bridge holds 28.09 TIME (8 decimals), which users locked"
+  for:
+  - what
+  - whose
+- id: "v0"
+  call: "0x3b198e26e473b8fab2085b37978e36c9de5d7f68"
+  fn: "bridgeValidators(uint256)(address)"
+  args: [0]
+  is: "0x390c0a8060789b11e5f4f4800fabb4e91b68a071"
+  says: "the first validator"
+  for:
+  - notes
+- id: "v1"
+  call: "0x3b198e26e473b8fab2085b37978e36c9de5d7f68"
+  fn: "bridgeValidators(uint256)(address)"
+  args: [1]
+  is: "0xfec2c7058d023d1d2ba46f2085bcbaf784783b48"
+  says: "the second validator"
+  for:
+  - notes
+- id: "v2"
+  call: "0x3b198e26e473b8fab2085b37978e36c9de5d7f68"
+  fn: "bridgeValidators(uint256)(address)"
+  args: [2]
+  reverts: true
+  says: "there is no third validator, so both keys must sign"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock pays TIME on signatures of both listed validators with no pause; the contract cannot be upgraded and the Safe owner only edits validators, so the fix is a new deployment: MEDIUM fits."
+  claims: "972ce4f56aa273e21f0afae4a1fd24ecb156345dbc8aa46e2d512722f3499923"
 related:
 - timelocker-3b198e26-rotate-signer-before-migrating
 ---
@@ -144,8 +184,9 @@ unlock (ETHTimeLocker.sol, lines 49-56) requires that the burn id is unused, has
 - Sourcify for 0x3b198e26e473b8fab2085b37978e36c9de5d7f68: verified, name TimeLocker
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: two validators, both keys without code that have sent no transaction; the bridge holds 28.09 TIME, unpriced, so value.usd stays 0. Its TIME moved 7,419 times from block 12,611,698, the last at 25,713,856, so it is in use.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the validator and holding checks.

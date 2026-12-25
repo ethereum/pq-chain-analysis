@@ -2,7 +2,7 @@
 id: contract-4dac8619-signer-quorum
 format: 2
 title: "PulseChain bridge pool pays out DAI on two of three ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged signer keys and a relayer's pay out the pool; its operator can move the tokens out first."
 category: quantum-exposure
@@ -99,7 +99,7 @@ checks:
   fn: "balanceOf(address)(uint256)"
   args: ["0x4dac8619dfc77361a0752faaba24f5df7a82e8f2"]
   is: "1836657591323311000000000"
-  says: "it holds 1,836,657.59 TokenProxy -> 0xa1077a294dde1b09bb078844df40758a5d0f9a27 PermittableToken at the block"
+  says: "the pool holds 1,836,657.59 PulseChain-bridged DAI at the block"
   for:
   - what
   - whose
@@ -122,12 +122,55 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x4dac8619dfc77361a0752faaba24f5df7a82e8f2"
+  fn: "paused()(bool)"
+  is: false
+  says: "the pool is not paused"
+  for:
+  - what
+  - notes
+- id: "relayer-flag"
+  call: "0x4dac8619dfc77361a0752faaba24f5df7a82e8f2"
+  data: "0x541d5548000000000000000000000000d81aad0c4e1e7a38257339f1abf62b7162bba8de"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the sender of the cited release is flagged as a relayer"
+  for:
+  - what
+  - notes
+- id: "signer-key"
+  nonce: "0x0ef9ca24badc9f1d47a97485c2e77637fd2dd6a2"
+  is: 0
+  says: "the first signer is a key that has sent no transaction"
+  for:
+  - notes
+- id: "owner-live"
+  nonce: "0xd79ee932cae422adb5df10ac5590d8205de63395"
+  min: 426
+  says: "the owner key has sent 426 transactions"
+  for:
+  - justification
+  - notes
+- id: "operator-live"
+  nonce: "0x2d27241351649ba6e491bb1e220c898528ba868e"
+  min: 1538
+  says: "the operator key has sent 1,538 transactions"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayer releases pay on 2 of 3 signer ECDSA signatures, unpaused; the live operator can move the tokens out without a signature, so the fix is a move to new code: MEDIUM fits."
+  claims: "6838b7e0c85383607f29ccaa291da24ee7e8913f7d698fc41f18313a6d6c7ca9"
 related:
 - contract-4dac8619-rotate-signer-before-migrating
 ---
@@ -146,7 +189,7 @@ This pool pays out tokens bridged from PulseChain when a relayer brings ECDSA si
 
 ### Mechanism
 
-Unverified code; judged from the disassembly. updateSigner(address,bool), setSignatureThreshold and setOperator are owner-only (OZ v5 OwnableUnauthorizedAccount 0x118cdaa7 for others). Rated MEDIUM (exposure rubric, step 3): the operator can move the tokens to a new contract.
+Unverified code; judged from the disassembly and its transactions. Releases (selector 0x8e208caf) come from a relayer: the release cited was sent by 0xd81a...a8de, for which the relayer flag (0x541d5548) is true. The code calls the ecrecover precompile once, on this path, and needs 2 of the 3 stored signers, keys that have sent no transaction. The pool is not paused. updateSigner(address,bool), setSignatureThreshold and setOperator are owner-only (OZ v5 OwnableUnauthorizedAccount 0x118cdaa7 for others). The operator 0x2d27...868e, a key with 1,538 transactions, moved DAI out without a signature at block 26,438,607; the owner is a key with 426 transactions. The pool holds 1.84 million PulseChain-bridged DAI, unpriced, so value.usd stays 0. Rated MEDIUM (exposure rubric, step 3): the operator can move the tokens to a new contract.
 
 ### Checks
 
@@ -157,8 +200,8 @@ Unverified code; judged from the disassembly. updateSigner(address,bool), setSig
 - Sourcify and Etherscan for 0x4dac8619dfc77361a0752faaba24f5df7a82e8f2: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; completed the mechanism and added the pause, relayer, signer, owner and operator checks.

@@ -2,7 +2,7 @@
 id: ksbridgerouter-6470998f-signer-key
 format: 2
 title: "KyberSwap bridge router runs orders one ECDSA key signs"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged key could take over the router and stop it, but it holds no user funds between calls."
 category: quantum-exposure
@@ -77,12 +77,50 @@ checks:
   for:
   - justification
   - notes
+- id: "not-paused"
+  call: "0x6470998fc57f74682ebde0739119608c37a6cdc0"
+  fn: "paused()(bool)"
+  is: false
+  says: "the router is not paused"
+  for:
+  - what
+  - notes
+- id: "usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6470998fc57f74682ebde0739119608c37a6cdc0"]
+  is: 1
+  says: "the router holds at most dust USDC between calls"
+  for:
+  - what
+  - justification
+- id: "admin-live"
+  nonce: "0x69694c738fe96c41ecce3588fa5759d717cf9cc6"
+  min: 29
+  says: "the admin key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: "hub-call"
+  tx: "0x0bd7a45be4cbf1e447729211360dcf603cd7ed51e3a9c7f58e1de1e748ab5ebf"
+  to: "0x455c51505e90819abdc691b98aee6a11ed41d618"
+  ok: true
+  says: "a user's call to the allowance hub at block 26,701,814 moved that user's own USDC to the router"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ksExecute runs a SIGNER_ROLE-signed order as the router's own code, but only on tokens the caller brings in that call; the router holds dust and the live admin can revoke the signer: LOW fits."
+  claims: "21585f6d05145bc5ad3087ff865558c7d96920a3bd84b75bc638a9baa7eee68b"
 related:
 - ksbridgerouter-6470998f-rotate-signer-before-migrating
 ---
@@ -101,7 +139,7 @@ This router swaps and bridges tokens sent to it, and runs only orders that a key
 
 ### Mechanism
 
-_verifySignature (src/KSBridgeRouter.sol, line 164) recovers a signer on line 169 against a holder of its signing role. Neither isValidSignature selector is in the code, so that account is never asked. grantRole is in the code. Rated LOW (exposure rubric): tokens only pass through within one call, and the admin can replace the signer or the allowance hub another router.
+ksExecute (src/KSBridgeRouter.sol line 66, whenNotPaused) is called by the allowance hub. _verifySignature (lines 164-169) hashes the chain id, this router, the calling hub and the order, and requires ECDSA.recover to hold SIGNER_ROLE. The order then swaps through a router it names and delegatecalls the bridge adapter it names (line 127), so both run as this router, and refunds what is left. The hub moves tokens from the transaction's sender: in the transaction checked, the sender's own USDC reached the router. A forged signer can make the router run code of its choice, but only on what the caller brings in that call. The admin, a key with 29 transactions, can grant and revoke SIGNER_ROLE; guardians can pause. Rated LOW (exposure rubric): nothing held can be taken through the check, and one known operator can replace the signer.
 
 ### Checks
 
@@ -112,8 +150,9 @@ _verifySignature (src/KSBridgeRouter.sol, line 164) recovers a signer on line 16
 - Sourcify for 0x6470998fc57f74682ebde0739119608c37a6cdc0: verified, name KSBridgeRouter
 - value at block 26,700,000: 0.00 ETH + 3 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: not paused; the router holds 1 unit of USDC and of USDT and no WETH; its tokens moved over a thousand times up to block 26,703,455, each in and out within one call. The admin key has sent 29 transactions.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at LOW; rewrote the mechanism and added the pause, holding and admin checks.

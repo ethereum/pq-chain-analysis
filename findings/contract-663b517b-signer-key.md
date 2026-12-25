@@ -2,7 +2,7 @@
 id: contract-663b517b-signer-key
 format: 2
 title: "Wrapped TAO bridge mints on one ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key passes any mint message; its admin, the same account, can upgrade the contract."
 category: quantum-exposure
@@ -88,12 +88,57 @@ checks:
   for:
   - justification
   - action
+- id: "upgrade-ok"
+  call: "0x663b517b5ddbcf15663a4b39d3f6e4b3ec10a7d8"
+  data: "0x4f1ef2860000000000000000000000002e112e451f9d1d8a787b6a9b9e08f9415e9bdd6d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa94ddac69cdf3b7fc5ebb738e848f65927e48bb5"
+  is: "0x"
+  says: "the admin can upgrade the bridge by a direct call"
+  for:
+  - upgradeable
+  - justification
+  - action
+- id: "upgrade-no"
+  call: "0x663b517b5ddbcf15663a4b39d3f6e4b3ec10a7d8"
+  data: "0x4f1ef2860000000000000000000000002e112e451f9d1d8a787b6a9b9e08f9415e9bdd6d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xe2517d3f000000000000000000000000000000000000000000000000000000000000deada49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775"
+  says: "another address is refused for lacking the admin role"
+  for:
+  - upgradeable
+- id: "admin-live"
+  nonce: "0xa94ddac69cdf3b7fc5ebb738e848f65927e48bb5"
+  min: 42
+  says: "the admin key has sent 42 transactions"
+  for:
+  - justification
+  - action
+- id: "not-paused"
+  call: "0x663b517b5ddbcf15663a4b39d3f6e4b3ec10a7d8"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused"
+  for:
+  - what
+- id: "wtao-supply"
+  call: "0x74ea431a04460e0a9efc0723c0ede12a9a52f3c3"
+  fn: "totalSupply()(uint256)"
+  is: 0
+  says: "no Wrapped TAO of this token is outstanding at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Messages pass on one SIGNER_ROLE ECDSA signature and can mint Wrapped TAO; the live admin can upgrade by a direct call (checked), so MEDIUM fits."
+  claims: "0a5cb2c0bfc82af965b122d0f8e0f18f4bf9e68fa45e9507837f44c5a6697137"
 related:
 - contract-663b517b-rotate-signer-before-migrating
 ---
@@ -122,12 +167,9 @@ Unverified UUPS implementation behind an ERC-1967 proxy. The routine at 0x2bb4 (
 - Sourcify and Etherscan for 0x2e112e451f9d1d8a787b6a9b9e08f9415e9bdd6d: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: upgradeToAndCall succeeds from 0xa94d...8bb5, a key with 42 transactions, and reverts from another address for lacking ADMIN_ROLE, so the implementation carries the upgrade path. The bridge is not paused; the Wrapped TAO it mints has a supply of 0.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x2e112e451f9d1d8a787b6a9b9e08f9415e9bdd6d upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-25: confirmed at MEDIUM; the upgrade calls answer the open question; added the pause and supply checks.

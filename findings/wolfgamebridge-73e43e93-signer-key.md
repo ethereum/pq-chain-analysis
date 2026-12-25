@@ -2,7 +2,7 @@
 id: wolfgamebridge-73e43e93-signer-key
 format: 2
 title: "Wolf Game bridge mints Gen2 NFTs on one ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints Wolf Gen2 NFTs with none given up; the owner can upgrade the bridge."
 category: quantum-exposure
@@ -109,12 +109,52 @@ checks:
   for:
   - justification
   - action
+- id: "test-signer"
+  call: "0x73e43e93078f3a03d86891a811d81f111e17f879"
+  data: "0xdb7fd408000000000000000000000000000000000000000000000000000000003b9ac9ff00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041d19a0a2488427edfc8a2aa73f49ff825df1899d13bcc3e02b994e25b57fa0c0c53583f0170cc4137322e4f87a105d5f93d84393913977ddb6e9216d4e50530151b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override:
+    "0x73e43e93078f3a03d86891a811d81f111e17f879":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"
+  is: "0x"
+  says: "with a test key stored as signer, its signature mints a Gen2 NFT to the caller at the block"
+  for:
+  - evidence-1
+  - what
+- id: "real-signer"
+  call: "0x73e43e93078f3a03d86891a811d81f111e17f879"
+  data: "0xdb7fd408000000000000000000000000000000000000000000000000000000003b9ac9ff00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041d19a0a2488427edfc8a2aa73f49ff825df1899d13bcc3e02b994e25b57fa0c0c53583f0170cc4137322e4f87a105d5f93d84393913977ddb6e9216d4e50530151b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Invalid signature"
+  says: "the same mint is refused with the real signer stored"
+  for:
+  - evidence-1
+- id: "signer-key"
+  nonce: "0x621497209057bb725418ebf39a5d738febaa3075"
+  is: 0
+  says: "the signer is a key that has sent no transaction"
+  for:
+  - notes
+- id: "owner-live"
+  nonce: "0x31d97c2fb910232c9b458eff69a9fc1267e39765"
+  min: 300
+  says: "the owner key has sent 300 transactions, so the upgrade path is live"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint issues Gen2 NFTs on one stored ECDSA signer, live at the block per the test-key mint; the owner key is live and can upgrade, so MEDIUM (a contract upgrade) fits."
+  claims: "a0c947ec06d19348f8b8957627866826c060f6fa3df52124dadd611ab37b435c"
 related:
 - wolfgamebridge-73e43e93-rotate-signer-before-migrating
 ---
@@ -144,8 +184,9 @@ mint (WolfGameBridge.sol 60-79) refuses a used mintId (61), hashes the caller an
 - Sourcify for 0x62074e272aeff86303062ba3a7a97e51a947972e: verified, name WolfGameBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: signerAddress (slot 0) is a key that has sent no transaction; a test key written there mints at the block and the real slot refuses it. The owner, which can upgrade and replace the signer, is a key with 300 transactions. No pause guards mint.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the test-key mint and the signer and owner checks.

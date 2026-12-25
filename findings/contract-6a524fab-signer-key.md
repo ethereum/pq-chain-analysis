@@ -2,7 +2,7 @@
 id: contract-6a524fab-signer-key
 format: 2
 title: "Fork Bridge USDT moves balances on one oracle's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key moves users' balances and collateral; the owner, the same key, can only name a new oracle."
 category: quantum-exposure
@@ -107,12 +107,40 @@ checks:
   says: "the token was called successfully in the 90 days before the block"
   for:
   - notes
+- id: "owner-live"
+  nonce: "0xe47c3e290303feff8893b6cc49538c6757286450"
+  min: 387
+  says: "the owner and oracle key has sent 387 transactions"
+  for:
+  - justification
+  - notes
+- id: "supply"
+  call: "0x6a524fab7fc5ca47f12e4cbbbac8154344a91c58"
+  fn: "totalSupply()(uint256)"
+  is: 101000000
+  says: "101,000,000 units of the token are outstanding"
+  for:
+  - notes
+- id: "usdt-held"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6a524fab7fc5ca47f12e4cbbbac8154344a91c58"]
+  is: 0
+  says: "the contract holds no USDT"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge and fork operations change balances on the oracle's ECDSA signature, unpaused; the code is fixed and the owner only names a new oracle, so the fix is a new deployment: MEDIUM fits."
+  claims: "621309d88bec084efd870a61392ca0d3f68862f2a257ce521b1eb3410d15cb13"
 related:
 - contract-6a524fab-rotate-signer-before-migrating
 ---
@@ -141,8 +169,9 @@ setOracle(address) (selector 0x7adbf973; the code compares the caller with the o
 - Sourcify and Etherscan for 0x6a524fab7fc5ca47f12e4cbbbac8154344a91c58: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: the owner, who is also the oracle, is a key with 387 transactions; the token (name "Fork Bridge USDT V2") has 101,000,000 units outstanding and the contract holds no USDT or ETH.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the owner, supply and holding checks.

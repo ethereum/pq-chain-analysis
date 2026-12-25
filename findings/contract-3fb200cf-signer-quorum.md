@@ -2,7 +2,7 @@
 id: contract-3fb200cf-signer-quorum
 format: 2
 title: "Delivery receipts pass on two validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Two forged validator keys record a false delivery; the upgrader can change the code or the validators."
 category: quantum-exposure
@@ -115,12 +115,43 @@ checks:
   for:
   - justification
   - notes
+- id: "upgrade-ok"
+  call: "0x3fb200cfbd2965b72a6210783b0d66051a222cfd"
+  data: "0x4f1ef286000000000000000000000000c4d270413b7243cf5afb64b55618ca2ac956699d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x4b7ccecc46a7466fcf20bebff9e396b294afd7d6"
+  is: "0x"
+  says: "the upgrader can upgrade the contract by a direct call"
+  for:
+  - upgradeable
+  - justification
+  - action
+- id: "upgrade-no"
+  call: "0x3fb200cfbd2965b72a6210783b0d66051a222cfd"
+  data: "0x4f1ef286000000000000000000000000c4d270413b7243cf5afb64b55618ca2ac956699d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Not upgrader"
+  says: "another address cannot"
+  for:
+  - upgradeable
+- id: "upgrader-live"
+  nonce: "0x4b7ccecc46a7466fcf20bebff9e396b294afd7d6"
+  min: 21
+  says: "the upgrader key has sent 21 transactions"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Deliveries are recorded on 2 validator ECDSA signatures; nothing is held or released by the check and a live upgrader can change code or validators: LOW fits."
+  claims: "2b39561b2f5ad9a53dd29544da0e1ce2c723ecb1112290a5be179b4a6aa37760"
 related:
 - fortunefiproxy-3fb200cf-rotate-signer-before-migrating
 ---
@@ -149,12 +180,9 @@ Deliveries enter at 0x40b321de: six static arguments, then an array of 65-byte s
 - Sourcify and Etherscan for 0xc4d270413b7243cf5afb64b55618ca2ac956699d: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: upgradeToAndCall succeeds from the upgrader, a key with 21 transactions, and reverts "Not upgrader" from another address, so the implementation carries the upgrade path.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0xc4d270413b7243cf5afb64b55618ca2ac956699d upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-25: confirmed at LOW; the upgrade calls answer the open question.

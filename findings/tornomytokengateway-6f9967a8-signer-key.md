@@ -2,7 +2,7 @@
 id: tornomytokengateway-6f9967a8-signer-key
 format: 2
 title: "Tornomy gateway mints tokens on one ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints the gateway's tokens; the owner can switch the key but not the scheme."
 category: quantum-exposure
@@ -97,12 +97,54 @@ checks:
   for:
   - justification
   - notes
+- id: "token-owner"
+  call: "0xd6b5d3a1c0b3932ac93e639987c9ff643228bc6c"
+  fn: "owner()(address)"
+  is: "0x6f9967a8491920e1d365a333bc95fb8419522ee5"
+  says: "the gateway owns tADC, so it is the one that mints it"
+  for:
+  - what
+- id: "supply"
+  call: "0xd6b5d3a1c0b3932ac93e639987c9ff643228bc6c"
+  fn: "totalSupply()(uint256)"
+  is: 74980000000000000000000
+  says: "74,980 tADC are in circulation"
+  for:
+  - notes
+- id: "owner-live"
+  nonce: "0x77c102a83f13d0f9824a1e3831c01756862940f8"
+  min: 36
+  says: "the owner key has sent 36 transactions"
+  for:
+  - justification
+  - action
+- id: "authority-key"
+  nonce: "0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8"
+  is: 0
+  says: "the mint authority is a key that has sent no transaction"
+  for:
+  - notes
+- id: "handover"
+  source: "0x6f9967a8491920e1d365a333bc95fb8419522ee5"
+  file: "TornomyTokenGateway.sol"
+  lines: [1487, 1493]
+  has: "token.transferOwnership(address(_nextTokenOwner));"
+  says: "the owner can hand the token to a new gateway"
+  for:
+  - action
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint creates the gateway's token on one stored ECDSA key with no pause; the owner key is live and can hand the token to a new gateway, so the fix is a new deployment: MEDIUM fits."
+  claims: "f77b4882c639993334eb41835ddaf8d0feff83983446cd9af81213da6678786b"
 related:
 - tornomytokengateway-6f9967a8-rotate-signer-before-migrating
 ---
@@ -120,7 +162,7 @@ This gateway mints a bridged token to whoever brings a request signed by one sto
 
 ### Mechanism
 
-verifySignature (TornomyTokenGateway.sol, line 1656) recovers a signer on line 1662 and tests it on line 1663 against the signer it keeps in storage (mintAuthority() returns 0xabe4f6edd17810a0ebd10cebebe55b570f8d0fa8). Neither isValidSignature selector is in the code, so that account is never asked. updateMintAuthority (TornomyTokenGateway.sol, lines 1498-1500) writes it and is guarded by onlyOwnerOrMintAuthority (lines 1443-1446: msg.sender == mintAuthority || msg.sender == owner()). Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new gateway that the token is handed to.
+mint (lines 1549-1600) hashes symbol, recipient, amount, caller and nHash, rejects a spent hash and calls verifySignature (lines 1656-1664), which recovers the eth_sign hash with ECDSA (line 1662) and compares it with mintAuthority (line 1663), 0xabe4...0fa8. On success it mints the amount less the fee to the recipient and the fee to feeRecipient through tADC, which this gateway owns. No pause guards mint. transferTokenOwnership (lines 1487-1493, onlyOwner) hands the token to a new gateway. updateMintAuthority (TornomyTokenGateway.sol, lines 1498-1500) writes it and is guarded by onlyOwnerOrMintAuthority (lines 1443-1446: msg.sender == mintAuthority || msg.sender == owner()). Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new gateway that the token is handed to.
 
 ### Checks
 
@@ -131,8 +173,9 @@ verifySignature (TornomyTokenGateway.sol, line 1656) recovers a signer on line 1
 - Sourcify for 0x6f9967a8491920e1d365a333bc95fb8419522ee5: verified, name TornomyTokenGateway
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: the gateway owns tADC, whose supply is 74,980; the owner is a key with 36 transactions and the mint authority a key that has sent none.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; rewrote the mechanism and added the token, key and hand-over checks.
