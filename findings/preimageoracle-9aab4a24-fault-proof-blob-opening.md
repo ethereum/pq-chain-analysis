@@ -15,7 +15,7 @@ contract:
   name: "PreimageOracle"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Upgrade Aevo's fault-proof game or program so that no KZG blob opening decides a dispute before KZG can be broken.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: loader
   selector: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
@@ -39,46 +39,82 @@ checks:
   says: "the contract has the function that loads one value of a blob"
   for: [what, evidence-1]
 - id: name
-  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   line: 34
   has: "contract PreimageOracle is ISemver {"
-  says: "the verified source declares the contract PreimageOracle"
+  says: "the source verified for a contract with the same bytecode declares the contract PreimageOracle"
   for: [name]
 - id: loader-open
-  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [306, 314]
   has: "external"
-  says: "the blob loader is external with no modifier: no owner or setting turns it off"
+  says: "in the source verified for a contract with the same bytecode, the blob loader is external with no modifier: no owner or setting turns it off"
   for: [justification, action, notes]
 - id: kzg-call
-  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [346, 362]
   has: "0x0A, // point evaluation precompile address"
-  says: "the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
+  says: "in the source verified for a contract with the same bytecode, the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
   for: [what, evidence-1]
 - id: stores-y
-  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [374, 393]
   has: "mstore(add(ptr, 0x08), _y)"
-  says: "the claimed value y is what gets stored as the preimage"
+  says: "in the source verified for a contract with the same bytecode, the claimed value y is what gets stored as the preimage"
   for: [what, evidence-1]
 - id: read
-  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [134, 147]
   has: "dat_ = preimageParts[_key][_offset];"
-  says: "readPreimage returns the stored value"
+  says: "in the source verified for a contract with the same bytecode, readPreimage returns the stored value"
   for: [what]
 - id: vm-reads
-  source: "0xcafc900c55be9f2eecc978f626da305c78d6b2d4"
+  source: "0xacc005dcd857b401e4732e6f7837135a22825cfa"
   file: src/cannon/libraries/MIPS64Syscalls.sol
   line: 286
   has: "_args.oracle.readPreimage(_args.preimageKey, _args.preimageOffset)"
-  says: "the VM's on-chain step takes the preimage from its oracle"
+  says: "in the source verified for a contract with the same bytecode as the VM, its on-chain step takes the preimage from its oracle"
+  for: [what, notes]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000009aab4a24a5c3073c3b88e5f5181a647004b0a42b00000000000000000000000000000000000000000000000000000000000006b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014f30000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x9d7ee62939d67db8c053aa1359978fe2a53ecf6c4d5aa7bd49999e39af50133c"
+  says: "this oracle's code, its two immutable words (bytes 1712 and 5363) zeroed, hashes to this"
+  for: [what, evidence-1, name, notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000001e1d73536a081ef2f355d29794547a9770aeb1e000000000000000000000000000000000000000000000000000000000000006b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014f30000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x9d7ee62939d67db8c053aa1359978fe2a53ecf6c4d5aa7bd49999e39af50133c"
+  says: "the code of the contract whose source is verified hashes to the same with the same two words zeroed: the same bytecode but for its immutables"
+  for: [what, evidence-1, name, notes]
+- id: vm-same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000cafc900c55be9f2eecc978f626da305c78d6b2d400000000000000000000000000000000000000000000000000000000000000e90000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000121a0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xeaa8b8712c2aac6f6420101e4777c9d29a0363292c80616e7980e18477c5b658"
+  says: "the VM's code, its two immutable words (bytes 233 and 4634, its oracle's address) zeroed, hashes to this"
+  for: [what, notes]
+- id: vm-same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000acc005dcd857b401e4732e6f7837135a22825cfa00000000000000000000000000000000000000000000000000000000000000e90000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000121a0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xeaa8b8712c2aac6f6420101e4777c9d29a0363292c80616e7980e18477c5b658"
+  says: "the code of the VM whose source is verified hashes to the same with the same words zeroed: the same bytecode but for its immutables"
   for: [what, notes]
 - id: game-vm
   call: "0x5a255e82a2c9f389173bbc605a5045e3b6b689a9"
@@ -159,7 +195,7 @@ could store a false value.
 
 ## Evidence
 
-- Lines 306-393 of the [verified source](https://eth.blockscout.com/address/0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b?tab=contract) store the claimed value once precompile 0x0a accepts its KZG opening.
+- Lines 306-393 of the [source verified for a contract with the same bytecode](https://etherscan.io/address/0x1e1d73536a081ef2f355d29794547a9770aeb1e0#code) store the claimed value once precompile 0x0a accepts its KZG opening.
 - Aevo's newest game runs a VM that reads this contract and names a permissioned proposer ([game](https://etherscan.io/address/0x5a255e82a2c9f389173bbc605a5045e3b6b689a9#readContract)).
 - Aevo's batcher posts its batches as calldata ([a batch before the block](https://etherscan.io/tx/0x994e2999b4fc337157a04760f85b2bd5e09d743c51e8d3d30b1a0427d7903191)).
 
@@ -182,6 +218,9 @@ Aevo (chain 2999): factory 0x0c01...9cf8, portal 0x787a...e320, SystemConfig 0xf
 in #417's walk; this oracle serves one chain.
 - Batch transactions from XATU's transaction table, 90 days to the block.
 - The newest game resolved, unlike chain 2436000's: Aevo's fault-proof system is active, just reading no blob today.
+- Code: Etherscan shows this oracle's source only as a Similar Match of 0x1e1d...a0e0, and the VM's of 0xacc0...cfa; both
+pairs are byte for byte the same but for two immutable words each (the oracle's challenge period, 2 against 86,400
+seconds; the VM's oracle address), shown by a masked code hash run on both, so the source checks read the twins.
 - Rating (lead, #209, 21:04, under the 19:48 ruling on #5409): calldata today is not a fix; the loader has no off
 switch, so the fix is an upgrade: MEDIUM.
 
@@ -192,3 +231,4 @@ switch, so the fix is an upgrade: MEDIUM.
 game at the block had already resolved; rated LOW at step 1.
 - 2026-12-25: re-read for #5394: the batcher's last blob transaction to the batch inbox was at block 23,682,510, and it has sent only calldata since (XATU, to block 26,700,000), so a forged opening takes nothing today and the value stays $0; chain 2999's $13.4M is on the PQ-22 card of this contract.
 - 2026-12-25: LOW to MEDIUM at step 2 by the lead's 21:04 ruling on #209: no blobs posted is not a fix; ending the path takes an upgrade.
+- 2026-12-25: code set to bytecode for #5394: Etherscan shows the source only as a Similar Match of 0x1e1d...a0e0 (the VM's of 0xacc0...cfa); the source checks read those twins, and masked code-hash checks show each pair runs the same code.
