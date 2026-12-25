@@ -2,7 +2,7 @@
 id: eternalstorageproxy-baea00c4-signer-quorum
 format: 2
 title: "Message bridge would run calls on its validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys would fake any message; the proxy's owner can upgrade the bridge first."
 category: quantum-exposure
@@ -175,12 +175,28 @@ checks:
   has: "function upgradeTo(uint256 version, address implementation) public onlyUpgradeabilityOwner {"
   says: "only the upgradeability owner can replace the implementation"
   for: [upgradeable]
+- id: "upg-owner-eoa"
+  code: "0xda210d9896025d3123949f4162de76556f8914a2"
+  is: empty
+  says: "the upgradeability owner is an account without code"
+  for: [evidence-2, notes]
+- id: "upg-owner-live"
+  nonce: "0xda210d9896025d3123949f4162de76556f8914a2"
+  is: 37
+  says: "it has sent 37 transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: uninitialized (init-false, val-zero), so relays revert now; initialize and upgradeTo pass only from the upgradeability owner, a live account without code"
+  claims: "b38639bebff629ca81cf46131017fb1aa1e4d05ee1e12953adb35417715a4690"
 related:
 - eternalstorageproxy-baea00c4-rotate-signer-before-migrating
 ---
@@ -215,3 +231,4 @@ executeSignatures recovers each signature with ecrecover and asks the validator 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the bridge is not initialized and holds nothing; its owner, a live account, can upgrade first, so MEDIUM stands.

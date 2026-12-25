@@ -2,7 +2,7 @@
 id: contract-cfd4b4bc-signer-key
 format: 2
 title: "Ankr's POL pool can price unstaking on a forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The notary is a Safe now; if a key is named again, forging it only lowers the caller's own fee."
 category: quantum-exposure
@@ -39,7 +39,7 @@ checks:
   args: ["1", "26439000", "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf", "0xff2de98f25fc7443161f38f38b0bebf094baf59092ad3ac1f89b384adc426bb868fa85cd89aee8774ab3e2d0ee4324cc0b0a7fa24487303e946f6a57c3d1b7751c"]
   is: false
   says: "a valid signature by another account fails: the check compares against the stored key"
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: "execmatch"
   call: "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89"
   fn: "_checkUnstakeAnkrFeeSignature(uint256,uint256,address,bytes)(bool)"
@@ -47,7 +47,7 @@ checks:
   override: {"0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89": {"stateDiff": {"0x00000000000000000000000000000000000000000000000000000000000000cc": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"}}}
   is: true
   says: "with the stored key replaced by the signer's address in a simulation, the check passes: the signed path is live at the block"
-  for: [what, evidence-1, justification, action]
+  for: [what, evidence-1, justification, action, notes]
 - id: "owner"
   call: "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89"
   fn: "owner()(address)"
@@ -59,12 +59,12 @@ checks:
   slot: "0xcc"
   is: "0x000000000000000000000000a3464e1b86ee6941a600f9f69c61a47322af918f"
   says: "the stored notary is the owner Safe at the block"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, notes]
 - id: "notary-code"
   code: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
   is: "contract"
   says: "the notary is a contract, not a key"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, notes]
 - id: "name-key"
   call: "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89"
   data: "0xa394a0e60000000000000000000000000000000000000000000000000000000000000001"
@@ -111,7 +111,7 @@ checks:
   lines: [333, 339]
   has: "PolygonPool: invalid unstake fee signature"
   says: "a token-fee unstake reverts unless that check passes, then takes the fee from the staker's Ankr token balance"
-  for: [whose]
+  for: [whose, notes]
 - id: "polbal"
   call: "0x455e53cbb86018ac2b8092fdcd39d8444affc3f6"
   fn: "balanceOf(address)(uint256)"
@@ -125,12 +125,33 @@ checks:
   is: [["0x4fac1acb3b89406aa07891507ab0111cf2a54e9f", "0x9a980e22322bd938d95993a2f04e5db6e2aae746"], [6198000000000000000, 1105468750000000000]]
   says: "the two stakes still pending are 6.198 and 1.105 POL, which sum to the balance"
   for: [whose]
+- id: "upgraded"
+  logs: "0xcfd4b4bc15c8bf0fd820b0d4558c725727b3ce89"
+  topic: "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b"
+  topics: ["0x000000000000000000000000002b1e30dd6bc8a50481954639f6410fba14cda0"]
+  from: 26684844
+  to: 26684844
+  count: 1
+  says: "the pool's implementation was replaced with the current one in block 26,684,844"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: with a test key set as notary its fee quote passes (execmatch); the notary is now the owner Safe, a contract (notary-code), so the path is shut; the fee comes from the staker's own balance"
+  claims: "a4dcff6b56f8b9c2e0427cf9fb2b9b54d37c30ab2f381f08ffb306769a31a521"
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: with a test key set as notary its fee quote passes (execmatch); the notary is now the owner Safe, a contract, so the path is shut; the implementation changed in block 26,684,844 (upgraded); the fee is the staker's own"
+  claims: "7d5738b4e17fc0414d624f0dcb29bb5be6c32543bcb64b3dc682ac83b21557a6"
 related:
 - polygonpool-r8-cfd4b4bc-rotate-signer-before-migrating
 ---
@@ -164,3 +185,4 @@ _collectFee, behind the unstake functions, takes the ETH fee without a signature
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the notary is a Safe, so the signed fee path is shut, and the fee is the staker's own; LOW stands.

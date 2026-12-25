@@ -2,7 +2,7 @@
 id: stealthnameresolver-9556d898-signer-key
 format: 2
 title: "Stealth name resolver accepts answers on a listed key's forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer moves nothing here; the owner can replace the key by a direct call."
 category: quantum-exposure
@@ -39,14 +39,14 @@ checks:
   line: 50
   has: "address signer = ECDSA.recover(digest, sig);"
   says: "resolveWithProof recovers the signer of the gateway's answer with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "match"
   source: "0x9556d898d410c0c8c162aee69ed49ff53d20693e"
   file: "contracts/names/StealthNameResolver.sol"
   line: 51
   has: "if (!registry.isGatewaySigner(signer)) revert UntrustedSigner(signer);"
   says: "resolveWithProof reverts unless the registry lists the recovered address"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "serves"
   source: "0x9556d898d410c0c8c162aee69ed49ff53d20693e"
   file: "contracts/names/StealthNameResolver.sol"
@@ -73,20 +73,20 @@ checks:
   fn: "registry()(address)"
   is: "0x1b65d46f5c4fdbd7c0f7b97e76ea655199942e1d"
   says: "the resolver asks registry 0x1b65…e1d"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "setter"
   source: "0x9556d898d410c0c8c162aee69ed49ff53d20693e"
   file: "contracts/names/StealthNameRegistry.sol"
   lines: [94, 98]
   has: "function setGatewaySigner(address signer, bool allowed) external onlyOwner {"
   says: "setGatewaySigner, owner only, marks or unmarks a gateway signer"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "owner"
   call: "0x1b65d46f5c4fdbd7c0f7b97e76ea655199942e1d"
   fn: "owner()(address)"
   is: "0x6df6af852b01a346704a502e799c2b909c40e7e0"
   says: "the registry's owner is 0x6df6…e7e0"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "is-signer"
   call: "0x1b65d46f5c4fdbd7c0f7b97e76ea655199942e1d"
   fn: "isGatewaySigner(address)(bool)"
@@ -106,14 +106,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof (43-54) recovers with ECDSA, needs a registry-listed signer and an unexpired answer, and only returns data; the registry's owner sets signers"
+  claims: "b390fbf9c0bd624cb7ad4213affc79edd4bcbc9578a62fbd7cc9e6a0e5c8c7e2"
 related:
 - stealthnameresolver-9556d898-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This ENS resolver for private payment names accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's. The contract holds nothing.
+This ENS resolver for private payment names accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's.
 
 ## Evidence
 
@@ -140,3 +146,4 @@ resolve reverts with OffchainLookup; the client fetches from the gateway and cal
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): LOW stands. Dropped a holdings sentence no balance check backed.

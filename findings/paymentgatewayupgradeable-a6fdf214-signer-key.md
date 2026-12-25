@@ -2,7 +2,7 @@
 id: paymentgatewayupgradeable-a6fdf214-signer-key
 format: 2
 title: "Payment gateway checks orders with one stored key's forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging it only changes the payer's own order; the owner can upgrade the gateway."
 category: quantum-exposure
@@ -39,47 +39,47 @@ checks:
   lines: [72, 75]
   has: "external whenAuthorized(request_, signature_) whenNotPaused nonReentrant {"
   says: "pay runs only after the whenAuthorized signature check"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "transfer"
   source: "0x257f1a9b55bcbcc3862f6634899b8171b95b28c7"
   file: "contracts/PaymentGatewayUpgradeable.sol"
   lines: [86, 93]
   has: "SafeERC20.safeTransferFrom("
   says: "pay moves each listed amount from the caller to its recipient"
-  for: [what]
+  for: [what, notes]
 - id: "ecdsa"
   source: "0x257f1a9b55bcbcc3862f6634899b8171b95b28c7"
   file: "contracts/PaymentGatewayUpgradeable.sol"
   line: 176
   has: "address recoveredSigner = ECDSA.recover(digest, signature_);"
   says: "the request signature is recovered with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "match"
   source: "0x257f1a9b55bcbcc3862f6634899b8171b95b28c7"
   file: "contracts/PaymentGatewayUpgradeable.sol"
   lines: [177, 179]
   has: "if (recoveredSigner != signer()) {"
   says: "the call reverts unless the recovered address is the stored signer"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "setter"
   source: "0x257f1a9b55bcbcc3862f6634899b8171b95b28c7"
   file: "contracts/PaymentGatewayUpgradeable.sol"
   lines: [124, 127]
   has: "function setSigner(address signer_) public onlyOwner {"
   says: "the owner can replace the stored signer"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "signer"
   call: "0xa6fdf2143f5ac6539af3eac936f4cf2e6641befc"
   fn: "signer()(address)"
   is: "0x2A6bb7f9013D333Cd5c32f650A299f4779c546c5"
   says: "the stored signer at the block"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "owner"
   call: "0xa6fdf2143f5ac6539af3eac936f4cf2e6641befc"
   fn: "owner()(address)"
   is: "0x2A6bb7f9013D333Cd5c32f650A299f4779c546c5"
   says: "the gateway owner is the same account as the signer"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "unpaused"
   call: "0xa6fdf2143f5ac6539af3eac936f4cf2e6641befc"
   fn: "paused()(bool)"
@@ -91,7 +91,7 @@ checks:
   fn: "owner()(address)"
   is: "0x2A6bb7f9013D333Cd5c32f650A299f4779c546c5"
   says: "the same account owns the ProxyAdmin that can upgrade the gateway"
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: "proxy-admin"
   storage: "0xa6fdf2143f5ac6539af3eac936f4cf2e6641befc"
   slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pay checks the stored signer's ECDSA signature and moves only the caller's own tokens to the recipients; unpaused; the owner, who is also the signer, upgrades it (do-upgrade)"
+  claims: "8e592cca7447971337dcc6d908b5790adf02b0ac22d68491912589c869f0dd7e"
 related:
 - paymentgatewayupgradeable-a6fdf214-rotate-signer-before-migrating
 ---

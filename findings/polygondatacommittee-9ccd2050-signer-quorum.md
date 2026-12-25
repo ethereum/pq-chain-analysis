@@ -2,9 +2,9 @@
 id: polygondatacommittee-9ccd2050-signer-quorum
 format: 2
 title: "Astar zkEVM's data committee attests on forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forged attestation only hides batch data; the owner can replace the committee by a direct call."
+justification: "A forged attestation only vouches for batch data nobody has; the owner can upgrade the committee."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -39,39 +39,39 @@ checks:
   line: 153
   has: "address currentSigner = ECDSA.recover("
   says: "each signature is recovered with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "member"
   source: "0xf4e87685e323818e0ae35dcdfc3b65106002e456"
   file: "contracts/v2/consensus/validium/PolygonDataCommittee.sol"
   lines: [169, 179]
   has: "revert CommitteeAddressDoesNotExist();"
   says: "a recovered address not on the committee list reverts"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "setup"
   source: "0xf4e87685e323818e0ae35dcdfc3b65106002e456"
   file: "contracts/v2/consensus/validium/PolygonDataCommittee.sol"
   lines: [73, 77]
   has: ") external onlyOwner {"
   says: "setupCommittee, owner only, installs a new member list"
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: "req"
   call: "0x9ccd205052c732ac1df2cf7bf8aacc0e371ee0b0"
   fn: "requiredAmountOfSignatures()(uint256)"
   is: 3
   says: "signatures required"
-  for: [what]
+  for: [what, notes]
 - id: "amt"
   call: "0x9ccd205052c732ac1df2cf7bf8aacc0e371ee0b0"
   fn: "getAmountOfMembers()(uint256)"
   is: 5
   says: "committee size"
-  for: [what]
+  for: [what, notes]
 - id: "dap"
   call: "0x1e163594e13030244dcaf4cdfc2cd0ba3206da80"
   fn: "dataAvailabilityProtocol()(address)"
   is: "0x9ccd205052c732ac1df2cf7bf8aacc0e371ee0b0"
   says: "the Astar zkEVM validium lists this committee as its data availability protocol"
-  for: [what]
+  for: [what, notes]
 - id: "seq"
   call: "0x5132a183e9f3cb7c848b0aac5ae0c4f0491b7ab2"
   fn: "rollupIDToRollupData(uint32)((address,uint64,address,uint64,bytes32,uint64,uint64,uint64,uint64,uint64,uint64,uint8))"
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyMessage recovers 3 of 5 members with ECDSA.recover; the Astar zkEVM validium names it (dap); the admin contract's owner upgrades it (do-upgrade passes)"
+  claims: "dc7e57bde122d56f33ea1ee34669976c1b1290ed68d57d60c493471a76226968"
 related:
 - polygondatacommittee-9ccd2050-rotate-signer-before-migrating
 ---
@@ -128,7 +134,7 @@ This committee tells Astar zkEVM's rollup contract that a batch's data is availa
 
 ### Mechanism
 
-verifyMessage recovers each signature with OpenZeppelin ECDSA.recover and reverts unless the address is in the member list whose hash is stored. The rollup's trusted sequencer sends the batch, and a state change needs a proof, so a false attestation leaves users without the data to prove their balances but pays nobody. setupCommittee, the owner's, installs a new list. Rated LOW (exposure rubric): an auxiliary check through which nothing can be taken.
+verifyMessage recovers each signature with OpenZeppelin ECDSA.recover and reverts unless the address is in the member list whose hash is stored. setupCommittee, the owner's, installs a new list. Rated LOW (exposure rubric): an auxiliary check through which nothing can be taken.
 
 ### Checks
 
@@ -144,3 +150,4 @@ verifyMessage recovers each signature with OpenZeppelin ECDSA.recover and revert
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): kept to what the checks show; the owner's upgrade is backed; LOW stands.

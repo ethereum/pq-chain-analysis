@@ -2,9 +2,9 @@
 id: finalizablecommittee-8b3a6662-signer-key
 format: 2
 title: "StarkEx data committee attests on one member's forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forged attestation only hides batch data; the exchange's operator still has to submit the batch."
+justification: "A forged attestation only registers a false data-availability fact; this contract moves no funds."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -39,33 +39,33 @@ checks:
   has: "address recovered = ecrecover(claimHash, v, r, s);"
   says: "each signature is recovered with ECDSA"
   line: 77
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "member"
   source: "0x8b3a6662809195453645e37c2005d655f57ca818"
   file: "Committee.sol"
   has: "require(isMember[recovered], \"AVAILABILITY_PROVER_NOT_IN_COMMITTEE\");"
   says: "the signer must be a member"
   line: 80
-  for: [what, justification, action]
+  for: [what, justification, action, notes]
 - id: "add"
   source: "0x8b3a6662809195453645e37c2005d655f57ca818"
   file: "FinalizableCommittee.sol"
   has: "function addCommitteeMemeber(address newMember) external notFinalized onlyAdmin {"
   says: "an admin adds members until finalized"
   lines: [45, 51]
-  for: [evidence-1, justification]
+  for: [evidence-1, justification, notes]
 - id: "req"
   call: "0x8b3a6662809195453645e37c2005d655f57ca818"
   fn: "signaturesRequired()(uint256)"
   is: 1
   says: "one signature is required"
-  for: [what]
+  for: [what, notes]
 - id: "fin"
   call: "0x8b3a6662809195453645e37c2005d655f57ca818"
   fn: "isFinalized()(bool)"
   is: "false"
   says: "not finalized"
-  for: [what, justification]
+  for: [what, justification, notes]
 - id: "admin"
   call: "0x8b3a6662809195453645e37c2005d655f57ca818"
   fn: "isAdmin(address)(bool)"
@@ -78,7 +78,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof recovers 1 required signature against members the admin adds until finalize (not finalized); it only registers a fact"
+  claims: "16605f0241d9cbe5ea712de4fc2a5e76f7affba17caf9ff67a120ea8cf25f79d"
 related:
 - finalizablecommittee-8b3a6662-rotate-signer-before-migrating
 ---
@@ -95,7 +101,7 @@ This committee tells a StarkEx exchange that a batch's data is available when it
 
 ### Mechanism
 
-verifyAvailabilityProof recovers signaturesRequired signatures (1) over the claim hash with ecrecover, requires members in rising order and registers the fact. Its admin adds members until finalize is called; none can be removed. The exchange also needs its operator's transaction and a STARK proof for a state update. Rated LOW (exposure rubric): an auxiliary check through which nothing can be taken; the exchange's governance can name another committee.
+verifyAvailabilityProof recovers signaturesRequired signatures (1) over the claim hash with ecrecover, requires members in rising order and registers the fact. Its admin adds members until finalize is called; none can be removed. Rated LOW (exposure rubric): an auxiliary check through which nothing can be taken.
 
 ### Checks
 
@@ -111,3 +117,4 @@ verifyAvailabilityProof recovers signaturesRequired signatures (1) over the clai
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): kept to what the checks show, the committee only registers a fact; LOW stands.

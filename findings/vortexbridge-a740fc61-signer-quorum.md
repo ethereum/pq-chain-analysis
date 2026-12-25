@@ -2,7 +2,7 @@
 id: vortexbridge-a740fc61-signer-quorum
 format: 2
 title: "Vortex bridge releases deposits on three forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys release every deposit; the admin can replace the signers by a direct call."
 category: quantum-exposure
@@ -50,39 +50,39 @@ checks:
   fn: "threshold()(uint8)"
   is: 3
   says: "the release's threshold query answers 3"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "setsize"
   storage: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   slot: "3"
   is: 3
   says: "the storage slot that holds the stored signer set's length reads 3"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "pausednow"
   call: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   fn: "paused()(bool)"
   is: true
   says: "the bridge reports itself paused at the review block"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "pauserevert"
   call: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   data: "0x709e4de8000000000000000000000000000000000000000000000000000000000000000100f7a53e64752c2082eeb69487f902e2e34fdc615d5e8813b6000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000cdb232d7fc5d300dc7fad4eb6da77920c64de229000000000000000000000000dbfbe4c7a8425858d2642f98aa619ed4ce6faddd0000000000000000000000000000000000000000000000000000000005f5e100000000000000000000000000000000000000000000000000000000006ad640ba00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000414c6e5de7cf85a6e05203218c12d9c7e058075f59c23e7ac8c5d19e4a04effda8117a4425c5f00b8c5997f042037e59b082f50fe07af27d8b4499bb7066df7d171c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041984dbf0c1545cf4ec6c7ffe101e4d821e474b68dc127512434cab7780c44fd2a774a3c287c0a406affe8847e186acdbac24cbfde52d5420b4024e88fae29e29c1b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041ede623a5bdf14818b7c184254c97f0b7f72d38bf336a5ebd3b624da31831caa9173fd32ac63ef1b066b396a03c5e0c54d3ee8292e6d7e4eab36f08b5dc326ce81b00000000000000000000000000000000000000000000000000000000000000"
   reverts_with: "0x1309a563"
   says: "re-running the same signed release at the review block reverts with the contract's paused error"
-  for: [what]
+  for: [what, notes]
 - id: "eth0"
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
   args: ["0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"]
   is: 0
   says: "the bridge holds no ether at the review block"
-  for: [what]
+  for: [what, notes]
 - id: "tok0"
   call: "0xcdb232d7fc5d300dc7fad4eb6da77920c64de229"
   fn: "balanceOf(address)(uint256)"
   args: ["0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"]
   is: 0
   says: "the bridge holds none of the token its deposit and release flows used"
-  for: [what]
+  for: [what, notes]
 - id: "val1"
   call: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   fn: "isValidator(address)(bool)"
@@ -109,37 +109,37 @@ checks:
   fn: "admin()(address)"
   is: "0xce93d4321b8badd61908f8b884f72d612608b662"
   says: "the stored admin address that can change the signer set reads this contract"
-  for: [justification]
+  for: [justification, notes]
 - id: "loopcheck"
   bytecode: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   has: "0x6001600160a01b03811660009081526004602052604090205460ff16155b15613bd0576040516361330e9360e01b81"
   says: "the release loop reads the stored-set flag for each recovered address and reverts with 0x61330e93 when it is not set"
-  for: [what]
+  for: [what, notes]
 - id: "setadd"
   bytecode: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   has: "0x81166000818152600460209081526040808320805460ff19166001908117909155"
   says: "one function marks an address in the stored signer set (and appends it to the array at slot 3)"
-  for: [justification]
+  for: [justification, notes]
 - id: "setclear"
   bytecode: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   has: "0x6001600160a01b0381166000908152600460205260408120805460ff19169055"
   says: "the other function clears an address from the stored signer set"
-  for: [justification]
+  for: [justification, notes]
 - id: "admgate1"
   bytecode: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   has: "0x600d54600160501b90046001600160a01b0316331461204d"
   says: "the add function requires the caller to equal the admin address packed at bits 80+ of slot 13"
-  for: [justification]
+  for: [justification, notes]
 - id: "admgate2"
   bytecode: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   has: "0x600d54600160501b90046001600160a01b03163314611cfa"
   says: "the remove function requires the caller to equal the admin address packed at bits 80+ of slot 13"
-  for: [justification]
+  for: [justification, notes]
 - id: "fullgas"
   bytecode: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
   has: "0x6080810185905260019060a0016020604051602081039080840390855afa"
   says: "the signature recovery is a static call carrying all remaining gas, not a fixed 3,000"
-  for: [what]
+  for: [what, notes]
 - id: "depositlog"
   logs: "0xcdb232d7fc5d300dc7fad4eb6da77920c64de229"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -161,12 +161,51 @@ checks:
   has: "0x566f72746578427269646765"
   says: "the deployed code contains the string VortexBridge"
   for: [name]
+- id: "unpause-admin"
+  call: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
+  data: "0x3f4ba83a"
+  from: "0xce93d4321b8badd61908f8b884f72d612608b662"
+  is: "0x"
+  says: "unpause() passes when the admin sends it"
+  for: [what, notes]
+- id: "unpause-other"
+  call: "0xa740fc6150a1288a5ef23d2f1e1ca6fa4e3ebe17"
+  data: "0x3f4ba83a"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x7bfa4b9f"
+  says: "the same call from another account reverts"
+  for: [notes]
+- id: "tl-proposer"
+  call: "0xce93d4321b8badd61908f8b884f72d612608b662"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xed694252d5b9cd6314d1df92ad03f76703352ba7"]
+  is: true
+  says: "the admin is a timelock whose proposer role is held by 0xed694252"
+  for: [notes, justification]
+- id: "tl-delay"
+  call: "0xce93d4321b8badd61908f8b884f72d612608b662"
+  fn: "getMinDelay()(uint256)"
+  is: 172800
+  says: "the timelock's delay is two days"
+  for: [notes]
+- id: "proposer-safe"
+  call: "0xed694252d5b9cd6314d1df92ad03f76703352ba7"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the proposer is a Safe needing two signatures"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a real release recovered the three stored signers (val1-3); threshold 3 of 3; paused and empty; the admin timelock unpauses (unpause-admin) and its proposer is a 2-of-n Safe"
+  claims: "c8a7d8337b79bf8b4873077f28f657ac2a5e4ff70c0c6dea588202ecfa58017e"
 related:
 - vortexbridge-a740fc61-rotate-signer-before-migrating
 ---
@@ -184,7 +223,7 @@ This bridge releases a depositor's tokens when its three stored signers sign wit
 
 ### Mechanism
 
-Unverified code. The release (0x709e4de8) needs the pause flag clear, checks the deadline, chain and token, hashes its fields with EIP-712, marks the digest, recovers each 65-byte signature with ecrecover and requires a stored signer, three of three. The admin replaces the set and lifts the pause. No proxy. Rated MEDIUM (exposure rubric, step 3): a new contract; the admin controls the signers.
+Unverified code. The release (0x709e4de8) needs the pause flag clear, checks the deadline, chain and token, hashes its fields with EIP-712, marks the digest, recovers each 65-byte signature with ecrecover and requires a stored signer, three of three. The admin, a timelock with a two-day delay whose proposer is a Safe needing two signatures, replaces the set and lifts the pause. No proxy. Rated MEDIUM (exposure rubric, step 3): a new contract; the admin controls the signers.
 
 ### Checks
 
@@ -200,3 +239,4 @@ Unverified code. The release (0x709e4de8) needs the pause flag clear, checks the
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the bridge is paused and empty; three signers sign a release of any deposit; the admin is a timelock run by a Safe, so MEDIUM stands.

@@ -2,7 +2,7 @@
 id: contract-c10f8792-signer-quorum
 format: 2
 title: "Bridge pays batches on seven of ten relayers' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Seven forged keys pay out the safe; the proxy admin can upgrade the bridge."
 category: quantum-exposure
@@ -149,12 +149,28 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [justification, action, notes]
+- id: "admin-eoa"
+  code: "0x60745fca64c92c0abac5b1bed145204fbf1e9d85"
+  is: empty
+  says: "the admin is an account without code"
+  for: [evidence-3, notes]
+- id: "admin-live"
+  nonce: "0x60745fca64c92c0abac5b1bed145204fbf1e9d85"
+  is: 184
+  says: "the admin has sent 184 transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeTransfer needs a relayer sender and 7 signatures from the 10 stored relayers (short and quorum-check revert); unpaused; the admin, a live account, owns the proxy admin (do-upgrade)"
+  claims: "e0eb7859179a0636e544acd7149e57287856423452d165b11d79a8f7e82edd47"
 related:
 - contract-c10f8792-rotate-signer-before-migrating
 ---
@@ -189,3 +205,4 @@ Unverified code. executeTransfer (0x51db0518) needs an unpaused bridge, a relaye
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): seven relayers sign a batch paying any recipients from the safe; the admin, a live account, upgrades the bridge, so MEDIUM stands.

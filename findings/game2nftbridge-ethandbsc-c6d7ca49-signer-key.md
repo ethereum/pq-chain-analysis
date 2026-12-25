@@ -2,7 +2,7 @@
 id: game2nftbridge-ethandbsc-c6d7ca49-signer-key
 format: 2
 title: "Game bridge takes NFTs in on one stored key's forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging it only deposits the caller's own NFT; the admin can replace the key by a direct call."
 category: quantum-exposure
@@ -39,7 +39,7 @@ checks:
   line: 74
   has: "address signer = ECDSA.recover(ethSignedMessageHash, signature);"
   says: "dock recovers a signer with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "no-1271-legacy"
   bytecode: "0xc6d7ca49ed8f69704609312dc5fde26f3323b370"
   has: "20c13b0b"
@@ -52,20 +52,47 @@ checks:
   line: 75
   has: "require(signer == serverSigner, \"Game2NFTBridge: invalid signature\");"
   says: "the recovered address must be the signer it keeps in storage"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "setter"
   source: "0xc6d7ca49ed8f69704609312dc5fde26f3323b370"
   file: "contracts/Game2NFTBridge_ETHAndBSC.sol"
   line: 98
   has: "function setServerSigner"
   says: "setServerSigner changes the signer"
-  for: [evidence-2, what, justification]
+  for: [evidence-2, what, justification, notes]
+- id: "own-nft"
+  source: "0xc6d7ca49ed8f69704609312dc5fde26f3323b370"
+  file: "contracts/Game2NFTBridge_ETHAndBSC.sol"
+  lines: [78, 79]
+  has: "mechNFT.transferFrom(msg.sender, address(this), tokenId);"
+  says: "dock requires the caller to own the NFT and pulls it from the caller"
+  for: [what, justification, notes]
+- id: "depart-role"
+  source: "0xc6d7ca49ed8f69704609312dc5fde26f3323b370"
+  file: "contracts/Game2NFTBridge_ETHAndBSC.sol"
+  line: 106
+  has: "function depart(bool mechOrPlanet, uint256 tokenId, address to) external onlyRole(GAME_SERVER_ROLE) {"
+  says: "NFTs leave only by depart, which needs the game server role and no signature"
+  for: [what, notes]
+- id: "hash"
+  source: "0xc6d7ca49ed8f69704609312dc5fde26f3323b370"
+  file: "contracts/Game2NFTBridge_ETHAndBSC.sol"
+  lines: [65, 72]
+  has: "expirationTimestamp,"
+  says: "the signed hash covers the order id, the flag, the token, the expiry, this address and the chain id"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dock checks serverSigner's ECDSA signature (hash 65-72), requires the caller to own the NFT and pulls it (78-79); NFTs leave only by depart, which needs GAME_SERVER_ROLE (106)"
+  claims: "c0311486d515b039107195cad13c5a4a77bf4306829358772d17bcf799846925"
 related:
 - game2nftbridge-ethandbsc-c6d7ca49-rotate-signer-before-migrating
 ---
@@ -99,3 +126,4 @@ dock recovers the signer of the order id, the token, the expiry, this address an
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): a forged order only deposits the caller's own NFT; LOW stands.
