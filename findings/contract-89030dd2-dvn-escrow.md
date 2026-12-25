@@ -12,11 +12,11 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x89030dd230679d27721621b436f24ffea43ca987"
-  name: "OFTChipAdapter"
+  name:
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0x89030dd230679d27721621b436f24ffea43ca987#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x89030dd230679d27721621b436f24ffea43ca987#code
   proxy_of:
   copies: 1
   family:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Set verifiers that check post-quantum signatures for every route, and lower the limits until one exists."
-evidence_level: executed
+evidence_level: bytecode
 checks:
 - id: "token"
   call: "0x89030dd230679d27721621b436f24ffea43ca987"
@@ -107,26 +107,25 @@ checks:
   says: "the send pause is off"
   for: [what, notes]
 - id: "credit-source"
-  source: "0x89030dd230679d27721621b436f24ffea43ca987"
+  source: "0x3b7ed1cdf0fc64d95c0d0428b9cc99b6a9a5cb94"
   file: "contracts/Lynx/Chips/OFTChip/OFTChipAdapter.sol"
   lines: [178, 181]
   has: "try creditController_.informLzCreditRequest(_to, _amountLD, _srcEid) {} catch {}"
-  says: "the credit controller is only told of a receipt, inside a try/catch"
+  says: "the source verified for a contract with the same bytecode shows the credit controller is only told of a receipt"
   for: [what, notes]
 - id: "pause-source"
-  source: "0x89030dd230679d27721621b436f24ffea43ca987"
+  source: "0x3b7ed1cdf0fc64d95c0d0428b9cc99b6a9a5cb94"
   file: "contracts/Lynx/Chips/OFTChip/OFTChipAdapter.sol"
   line: 214
   has: "require(!isSendPaused, \"SEND_PAUSED\");"
-  says: "the send pause is checked in _debit only"
+  says: "the source verified for a contract with the same bytecode checks the send pause in _debit only"
   for: [what, notes]
-- id: "name"
-  source: "0x89030dd230679d27721621b436f24ffea43ca987"
-  file: "contracts/Lynx/Chips/OFTChip/OFTChipAdapter.sol"
-  line: 16
-  has: "contract OFTChipAdapter is OFTAdapter {"
-  says: "the verified source names the contract OFTChipAdapter"
-  for: [name]
+- id: "name-reverts"
+  call: "0x89030dd230679d27721621b436f24ffea43ca987"
+  fn: "name()(string)"
+  reverts: true
+  says: "name() reverts, so the adapter has no on-chain name"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -145,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 1.115958 weETH to the payee; adapter 1.115958 -> 0. The verified Routescan source names the contract OFTChipAdapter; the verifier quorum, config owner and escrow match the card."
   claims: "51f215eda7bff228285997b6ba831c30590bc21a055883b077c002321090acf3"
+- who: "skylenet:T-01a2ad6d-ec13-72af-80fc-7222585049c7, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: checks re-run at block 26,700,000; the release pays 1.115958 weETH and verifiers, owner and limits match. Code is bytecode, name empty; the source checks read the source verified for a contract with the same bytecode (0x3b7ed1cd, Similar Match)."
+  claims: "2252d9eba1ffd43a617a8799dcd997c5bcad9214780084adf920ba61bc882947"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -170,7 +175,8 @@ An OFT adapter locks the token when a user sends it and transfers it out of its 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0xf7fb4beee65ae5616b0c3aaf56f50ee5d910dcb0
-- Routescan for 0x89030dd230679d27721621b436f24ffea43ca987: verified, name OFTChipAdapter
+- Sourcify and Etherscan (a Similar Match only) for 0x89030dd230679d27721621b436f24ffea43ca987: not verified; Etherscan shows only a Similar Match of 0x3b7ed1cdf0fc64d95c0d0428b9cc99b6a9a5cb94, a lead
+- the source verified for a contract with the same bytecode is at 0x3b7ed1cdf0fc64d95c0d0428b9cc99b6a9a5cb94 (Sourcify, name OFTChipAdapter); name() reverts, so contract.name stays empty
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $1,932
 - Read at block 26,700,000 for the route with the fewest approvals, endpoint 30332. It is the only route.
 - creditController is 0 and isSendPaused is false at block 26,700,000; both guards touch sends only
@@ -180,3 +186,4 @@ An OFT adapter locks the token when a user sends it and transfers it out of its 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; one release and the switch of verifiers simulated.
 - 2026-12-25: confirmed on a second reading (#5348): the release re-simulated with balances before and after; verifiers, config owner and limits re-read at block 26,700,000. LOW kept under R1/R2.
+- 2026-12-25: code set to bytecode and contract.name emptied; the source checks read the source verified for a contract with the same bytecode (0x3b7ed1cd); re-stamped.
