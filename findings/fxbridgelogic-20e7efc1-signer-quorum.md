@@ -1,10 +1,10 @@
 ---
 id: fxbridgelogic-20e7efc1-signer-quorum
 format: 2
-title: "Function X bridge pays batches on validators' ECDSA keys"
-status: candidate
-severity: MEDIUM
-justification: "Forged validator keys release and mint tokens; an upgrade by the proxy's admin can change the scheme."
+title: "Function X bridge would pay batches on validators' ECDSA keys"
+status: confirmed
+severity: LOW
+justification: "Nothing can leave or be minted at the block; the owner can list a token, which forged validator keys could then release."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 action: "Upgrade the bridge to check post-quantum validator signatures."
 evidence_level: source
 checks:
@@ -110,19 +110,99 @@ checks:
   for:
   - justification
   - notes
+- id: "fxtoken"
+  call: "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d"
+  fn: "state_fxOriginatedToken()(address)"
+  is: "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2"
+  says: "the only other accepted token is the FX token"
+  for:
+  - notes
+  - justification
+  - what
+- id: "fxowner"
+  call: "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2"
+  fn: "owner()(address)"
+  is: "0x3f2ae98f4e1aba32b0777bfc485468d8175eb6a2"
+  says: "the FX token's owner is another address, not this bridge"
+  for:
+  - notes
+  - justification
+  - what
+- id: "mintfail"
+  call: "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2"
+  data: "0x40c10f1900000000000000000000000020e7efc18f4d03670edc2fd86b840ab2d01e030d0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d"
+  reverts: true
+  says: "the FX token refuses a mint from this bridge"
+  for:
+  - notes
+  - justification
+  - what
+- id: "mintowner"
+  call: "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2"
+  data: "0x40c10f1900000000000000000000000020e7efc18f4d03670edc2fd86b840ab2d01e030d0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3f2ae98f4e1aba32b0777bfc485468d8175eb6a2"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the same mint succeeds from the token's owner, so the refusal is about the caller"
+  for:
+  - notes
+  - justification
+  - what
+- id: "ownerlive"
+  nonce: "0xbea332584a468b462100f8bfe5b38b0573ef1e36"
+  min: 1292
+  says: "the owner has sent 1,292 transactions"
+  for:
+  - notes
+  - justification
+  - what
+- id: "notpaused"
+  call: "0x20e7efc18f4d03670edc2fd86b840ab2d01e030d"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused"
+  for:
+  - notes
+  - justification
+  - what
+- id: "asset-status"
+  source: "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419"
+  file: "contracts/FxBridgeLogic.sol"
+  lines: [255, 260]
+  has: "return _isContainToken(bridgeTokens, _tokenAddr);"
+  says: "a batch pays only FX or a listed bridge token"
+  for:
+  - justification
+  - what
+  - notes
+- id: "add-token"
+  source: "0xe3b188a37cfab3980aeebfa0115eeb7f9773c419"
+  file: "contracts/FxBridgeLogic.sol"
+  line: 79
+  has: "function addBridgeToken(address _tokenAddr) public onlyOwner returns (bool)  {"
+  says: "only the owner lists a bridge token"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkAssetStatus (FxBridgeLogic.sol 255-260) admits only FX or listed tokens; none is listed and FX refuses the bridge's mint, so nothing leaves at the block"
+  claims: "0feefc2bcfa3f0d9ef9e79336da883ca4a98743aec6b3d73ed1ae8ddb9db2465"
 related:
 - fxbridgelogic-20e7efc1-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays out batches of tokens and mints FX when validators with enough power have signed with ECDSA. A quantum attacker who derives those keys can release or mint tokens to itself and choose the next validators.
+This bridge pays out batches of tokens and mints FX when validators with enough power have signed with ECDSA. It lists no token and FX refuses its mints at the block. If the owner lists one, a quantum attacker who derives those keys can release it to itself.
 
 ## Evidence
 
@@ -133,7 +213,7 @@ This bridge pays out batches of tokens and mints FX when validators with enough 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures (lines 284-300) loops over the supplied set; for each signature with v != 0 it calls verifySig, which compares the stored validator with plain ecrecover of the eth-signed hash (line 275) and reverts on a mismatch; the signing power must exceed state_powerThreshold (line 299). The proxy admin can upgrade. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures (lines 284-300) loops over the supplied set; for each signature with v != 0 it calls verifySig, which compares the stored validator with plain ecrecover of the eth-signed hash (line 275) and reverts on a mismatch; the signing power must exceed state_powerThreshold (line 299). The proxy admin can upgrade. Rated LOW (exposure rubric, step 1): nothing can be released or minted at the block, and the owner, one known operator, decides whether a token is listed. The path is closed at the block but can reopen: submitBatch pays only FX, which it mints and the FX token refuses, or a listed bridge token, and none is listed. The owner, a key account with transactions, can list one; the bridge is not paused.
 
 ### Checks
 
@@ -149,3 +229,5 @@ The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader; re-rated MEDIUM to LOW (exposure rubric, step 1): no bridge token is listed and FX refuses the bridge's mints, so nothing can be released at the block; impact set to liveness.

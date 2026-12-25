@@ -2,7 +2,7 @@
 id: facetethscriptionbridgev6-2cdb0e0c-signer-key
 format: 2
 title: "Facet bridge releases ethscriptions on one ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key withdraws the ethscriptions users deposited; a 2-of-3 Safe can upgrade the bridge."
 category: quantum-exposure
@@ -134,12 +134,65 @@ checks:
   says: "the proxy's code lets the ERC1967Factory upgrade it"
   for:
   - upgradeable
+- id: "signer"
+  call: "0x2cdb0e0ce0ceee4c788f243698694d241df1655d"
+  fn: "getSigner()(address)"
+  is: "0x860a886fa0691e8f42bb17e4647403d194e022fa"
+  says: "the stored signer key at the block"
+  for:
+  - notes
+  - justification
+- id: "signercode"
+  code: "0x860a886fa0691e8f42bb17e4647403d194e022fa"
+  is: "empty"
+  says: "the signer's account has no code at the block"
+  for:
+  - notes
+  - justification
+- id: "owners"
+  call: "0x10d53eb2d7473860d73600e05c0e285692bcee61"
+  fn: "getOwners()(address[])"
+  is: ["0x442be0f0d9997220bc4a8d2b4ec36fc3cac5bf28", "0x6232ec92423d0bcd64ebf3996699270aa7be65da", "0xb6febe927b92122be379fc062740aae14e562cd0"]
+  says: "the admin Safe has 3 owners"
+  for:
+  - notes
+  - justification
+- id: "wenabled"
+  call: "0x2cdb0e0ce0ceee4c788f243698694d241df1655d"
+  fn: "getWithdrawalEnabled()(bool)"
+  is: "true"
+  says: "withdrawals are enabled at the block"
+  for:
+  - notes
+  - justification
+- id: "denabled"
+  call: "0x2cdb0e0ce0ceee4c788f243698694d241df1655d"
+  fn: "getDepositEnabled()(bool)"
+  is: "true"
+  says: "deposits are enabled at the block"
+  for:
+  - notes
+  - justification
+- id: "cancelblock"
+  call: "0x2cdb0e0ce0ceee4c788f243698694d241df1655d"
+  fn: "getCancelBlockNumber()(uint256)"
+  is: "26331137"
+  says: "signatures were last cancelled at block 26,331,137"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and confirmDeposit require the stored codeless signer; withdrawals and deposits enabled; a 2-of-3 Safe replaces the signer and upgrades"
+  claims: "1e9231e214767132a04ac56d385bd6b8537ce3ab213f3055b71d95f0c42dad4b"
 related:
 - facetethscriptionbridgev6-2cdb0e0c-rotate-signer-before-migrating
 ---
@@ -157,7 +210,7 @@ This bridge holds ethscriptions that users deposited, and releases them when one
 
 ### Mechanism
 
-The address is a Solady ERC1967Factory proxy of FacetEthscriptionBridgeV6. withdraw (lines 83-140) and confirmDeposit (lines 142-191) hash an EIP-712 message, recover the signer with Solady recoverCalldata and require it to equal the stored signerAddress (lines 104, 162). withdraw then emits the ethscription transfer event to the recipient and sends a Facet transaction; confirmDeposit matches the deposit hash users recorded through the fallback (line 247) and bridges them in on Facet. setSigner (lines 223-225, onlyAdmin) replaces the key; the admin is a Safe 1.5.0 with 3 owners and threshold 2, and the same Safe is the proxy's admin at the factory. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the admin Safe.
+The address is a Solady ERC1967Factory proxy of FacetEthscriptionBridgeV6. withdraw (lines 83-140) and confirmDeposit (lines 142-191) hash an EIP-712 message, recover the signer with Solady recoverCalldata and require it to equal the stored signerAddress (lines 104, 162). withdraw then emits the ethscription transfer event to the recipient and sends a Facet transaction; confirmDeposit matches the deposit hash users recorded through the fallback (line 247) and bridges them in on Facet. setSigner (lines 223-225, onlyAdmin) replaces the key; the admin is a Safe 1.5.0 with 3 owners and threshold 2, and the same Safe is the proxy's admin at the factory. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the admin Safe. The path is live at the block: withdrawals and deposits are enabled, signatures were last cancelled at block 26,331,137, and the signer key has no code.
 
 ### Checks
 
@@ -173,3 +226,5 @@ The address is a Solady ERC1967Factory proxy of FacetEthscriptionBridgeV6. withd
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer, the enable flags, the cancel block and the admin Safe read at the block; MEDIUM kept (exposure rubric, step 3: an upgrade by the admin Safe).
