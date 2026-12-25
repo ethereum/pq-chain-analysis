@@ -168,3 +168,4 @@ At the block: 1.0625 ETH, 0.06 ETH of it this exit's. The admin is 0x0ee0d3f8 (s
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed as dormant (#4338 ruling 5); the sends at 0x3f7b and 0x485a checked in the runtime code; unbacked sentences dropped (the 2018 blocks, the deployer's 1 ETH, and two selectors read as a module and an account), and the action no longer names a module.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

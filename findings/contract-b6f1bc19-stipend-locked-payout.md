@@ -142,3 +142,4 @@ At the block no round has bets and there is no investor, so nothing is owed. An 
 - 2026-12-22: #4410: the lead's ruling on #4338 (02:09 UTC) answers the open question: the dice game owes nothing now and new bets need the owner and the two accounts first; as a payout a live key can reopen, it stays a dormant notice.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-23: #4478: `copies` is 2: 0x71ca2024 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

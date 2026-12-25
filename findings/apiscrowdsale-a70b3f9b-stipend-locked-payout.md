@@ -146,3 +146,4 @@ At the block: balance 1 ETH; saleStatus shows 0.8 ETH reserved; the sale ended i
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; the owner-only refund pays the buyer by transfer, and the owner's withdrawalFunds doesn't take it out (#4338 ruling 1).
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

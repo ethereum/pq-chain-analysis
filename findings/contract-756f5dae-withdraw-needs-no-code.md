@@ -176,3 +176,4 @@ withdraw takes the number of a deposit, reads the caller's code size, checks tha
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as dormant on the lead's answer (03:52 UTC): closed for everyone today, and an owner can open it.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts; no refused account is established at 26,699,774.

@@ -235,3 +235,4 @@ The code has no withdrawal for the owner, so nothing else moves the ETH. At the 
 - 2026-12-22: #4547: filed as a candidate under PQ-40 from a scan of games whose payout runs only in an oracle's callback.
 - 2026-12-22: #4575: corrected: the coordinator has no proving key for the contract's key hash, so its one bet is still unfulfilled; stays a candidate with its question.
 - 2026-12-22: #4639: answered: the coordinator's owner is a VRF owner wrapper whose owner is a live Gnosis Safe, and a registerProvingKey call from it reaches the coordinator; the path is open, not closed for good. Confirmed.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.

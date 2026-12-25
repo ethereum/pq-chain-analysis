@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x5d9b8fa00c16bcafae47deed872e919c8f6535bf"
-  name:
+  name: LastIsMe
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x5d9b8fa00c16bcafae47deed872e919c8f6535bf#code
   proxy_of:
   copies: 2
@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket sends the jackpot (slot 0x0d) to lastPlayer with the stipend and ignores the result (code at 1907), then sets jackpot to the balance; push-plain/push-coded re-ran ok"
   claims: "9f4f9b810565856bff6918efcb63ee99bf42572c81e717818984496d10b1ca3c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "d764677096e3fd644739b5f5f1d877d358b9dff7260041166daf60561e4778ed"
 related: []
 ---
 
@@ -139,3 +145,4 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
 - 2026-12-22: #4537: impact funds-locked to funds-loss by the lead's ruling of 10:55 on #4469 (the unpaid jackpot rolls into the next round); confirmed by a second reader: every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

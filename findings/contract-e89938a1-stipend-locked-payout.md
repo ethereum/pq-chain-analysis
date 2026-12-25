@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xe89938a1cbf4205096405718e1699fa84608c4bd"
-  name:
+  name: LastIsMe
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xe89938a1cbf4205096405718e1699fa84608c4bd#code
   proxy_of:
   copies: 13
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket sends the jackpot to the stored winner by an unchecked 2,300-gas send once the 40-block round is over and rolls it on if it fails; the contract is its own owner."
   claims: "d04efe1e58b967c52b78886e93d9066e53cfc2884c0061737f050891d975ba82"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "1a82f4c2a2deaf84e7d808bdaa1af08a9c02c90f7ac01630487bb5a37d9f7bae"
 related: []
 ---
 
@@ -192,3 +198,4 @@ Dormant: nobody is owed anything until someone buys a ticket, which is open to a
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes tickets, which gets a card by the lead's ruling of that day.
 - 2026-12-23: #4874: confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend; rating and copies follow the parent card.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

@@ -2,7 +2,7 @@
 id: armoreumcustomdvn-d96a211b-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key forges approvals for three applications of the same owner, who can drop the verifier with one call."
 category: quantum-exposure
@@ -86,12 +86,32 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused"
   for: [justification, action, notes, evidence-3]
+- id: "delegate-12ed"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x12ed7508ec4c215276f0261d60ff5fa70e61aaba"]
+  is: "0x690090681bb5bdecd3fc06157dc4d9e1651efe31"
+  says: "the account that can change its settings"
+  for: [evidence-3, notes, justification]
+- id: "delegate-c4f3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xc4f3fe37f36fe3a71a9aa1ac0107d672a8b22d7f"]
+  is: "0x690090681bb5bdecd3fc06157dc4d9e1651efe31"
+  says: "the account that can change its settings"
+  for: [evidence-3, notes, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at ArmoreumCustomDVN.sol 226-227; all three applications require it alone and answer to 0x69009068, whose setConfig without it passes"
+  claims: "7fd995c945cfbf8f2a49187e17c86f9c67de3e9c90e5313f8d83111be8de0fc2"
 related: [contract-d96a211b-rotate-signer-before-migrating]
 ---
 
@@ -129,3 +149,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

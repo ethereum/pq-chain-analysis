@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xba69e7c96e9541863f009e713caf26d4ad2241a0"
-  name:
+  name: SmartRevshare
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xba69e7c96e9541863f009e713caf26d4ad2241a0#code
   proxy_of:
   copies: 1
@@ -86,6 +86,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: invest() queues the sender and pays due investors by unchecked send in the new investor's transaction; no withdraw; investor 0 0x5c119783 no code; 30.95 ETH held."
   claims: "c88b873676041744a35ccdeb86d1def26e64a4485759e77c845daaca3a49378d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "6ae871c8d128f03b7dec4695856c4a1ce89bf05dcb0abbac301443368e571073"
 related: []
 ---
 
@@ -114,3 +120,4 @@ Etherscan's verified source: the fallback (lines 65-71) needs 0.1 ETH, then inve
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

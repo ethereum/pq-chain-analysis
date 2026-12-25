@@ -384,3 +384,4 @@ withdraw and withdrawAll read the caller's code size and pay only the caller. Th
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
 - 2026-12-23: #4734: recounted from the vault's own state: 138 depositors, not 129, with every share outstanding, and 9 with code, not 8; 9 stakes the admin gave by registerStakes were missing.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 138 accounts; at 26,699,774, 9 have EIP-7702 delegations: 0x2394dea7ca33e3996d703599d4cb14505740a41d, 0x98cbda9a45955af7722f7515613159d55309f65a, 0x98ffaf291c3caf8cfd6b0fc3dfd6c8bfd9b55301, 0x8e57fe4360fab5103e2b4af9c45abe19568c5786, 0x905337deebbabcc2c57803069188e35378adf310, 0x8b4b093d823559c08f6e4fb5231b5770c582f5bd, 0x6895cf0c00e416dcb7e2e78254015118a4c8f84e, 0xa50ffabfe1514ae344d76fb2ddb646dc3ff40e4d, 0x29f7a08cae67ea66dca1f51a5266c5471f7bc96f.

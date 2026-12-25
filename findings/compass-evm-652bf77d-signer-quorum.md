@@ -3,8 +3,8 @@ id: compass-evm-652bf77d-signer-quorum
 format: 2
 title: Compass bridge releases tokens on validators' ECDSA keys
 status: confirmed
-severity: HIGH
-justification: Forged validator keys release tokens and run calls; the way out needs 12 or more of 25 validators to act.
+severity: CRITICAL
+justification: Forged validator keys release tokens and run calls; nobody can change the check, and the validators' payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -311,6 +311,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 25 validators, top 12 reach the threshold; a batch signed by 12 test validators passes and the stored set reverts unsigned; rated HIGH."
   claims: "22f8e0286976afa9cbe1d17ea875d86e8ea54113cd5f0167a5a2b91c4f963b40"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 25 validators, top 12 reach the threshold; no owner, admin or upgrade; a batch by 12 test validators passes and the stored set reverts unsigned"
+  claims: "dfb87a3b023aaacd225a4f619b4d905984e1d2b5bc20aca19f24f16c83dcdad0"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: 12 of 25 validators' ecrecover signatures pass the threshold; no owner, admin or upgrade; CRITICAL under R1/R2."
+  claims: "dfb87a3b023aaacd225a4f619b4d905984e1d2b5bc20aca19f24f16c83dcdad0"
 related:
 - compass-evm-652bf77d-rotate-signer-before-migrating
 ---
@@ -329,7 +341,7 @@ This bridge pays out tokens and runs calls when validators with two thirds of th
 
 ### Mechanism
 
-verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecover's answer with the expected validator. check_validator_signatures (110-120) walks the list, skips v = 0 entries, requires each signing validator's signature and sums powers until POWER_THRESHOLD (2,863,311,530, two thirds of 2^32). submit_logic_call (169-183) checks the deadline and message_id_used, the checkpoint and signatures, then makes the call; submit_batch (196-215) checks the deadline, last_batch_id[token] < batch_id and matching receiver and amount lengths, compares the checkpoint, checks signatures, then transfers tokens to the receivers and amounts the signed batch names, with no cap. update_valset (142-164) requires new_valset.valset_id > current, the new set's power >= threshold, the current set matching last_checkpoint and the current set's signatures over the new checkpoint, then stores the checkpoint and increments last_event_id. The signed calls do not check msg.sender. No owner, admin or upgrade; last_checkpoint is written only in __init__ and update_valset. At the block last_valset_id is 812, last_checkpoint is 0xc45d5ffda2dc40b6fe3b1f97f2b308c6d3a1b5f43446a6cd45ebab4d0a0550aa, last_event_id is 550; the set is the 25 validators of the June 2024 update, powers summing 4,294,967,283; their top 12 sum 2,964,600,346, above the threshold, so 12 must sign. A batch signed by 12 test validators holding those top 12 powers passes when last_checkpoint holds their set; an unsigned batch over the stored set reverts Insufficient Power. Users deposit tokens through send_token_to_paloma (186-193); a forger sends a batch to itself. Rated HIGH (exposure rubric, step 3): the way out needs 12 of 25 validators, many independent parties, to act; the code itself cannot change.
+verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecover's answer with the expected validator. check_validator_signatures (110-120) walks the list, skips v = 0 entries, requires each signing validator's signature and sums powers until POWER_THRESHOLD (2,863,311,530, two thirds of 2^32). submit_logic_call (169-183) checks the deadline and message_id_used, the checkpoint and signatures, then makes the call; submit_batch (196-215) checks the deadline, last_batch_id[token] < batch_id and matching receiver and amount lengths, compares the checkpoint, checks signatures, then transfers tokens to the receivers and amounts the signed batch names, with no cap. update_valset (142-164) requires new_valset.valset_id > current, the new set's power >= threshold, the current set matching last_checkpoint and the current set's signatures over the new checkpoint, then stores the checkpoint and increments last_event_id. The signed calls do not check msg.sender. No owner, admin or upgrade; last_checkpoint is written only in __init__ and update_valset. At the block last_valset_id is 812, last_checkpoint is 0xc45d5ffda2dc40b6fe3b1f97f2b308c6d3a1b5f43446a6cd45ebab4d0a0550aa, last_event_id is 550; the set is the 25 validators of the June 2024 update, powers summing 4,294,967,283; their top 12 sum 2,964,600,346, above the threshold, so 12 must sign. A batch signed by 12 test validators holding those top 12 powers passes when last_checkpoint holds their set; an unsigned batch over the stored set reverts Insufficient Power. Users deposit tokens through send_token_to_paloma (186-193); a forger sends a batch to itself. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. 12 or more of its 25 validators could sign the whole balance to a new bridge, but the forgeable signers paying out the pool isn't a fix.
 
 ### Checks
 
@@ -339,10 +351,10 @@ verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecove
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Last update: block 20,161,683, set 812, checkpoint 0xc45d..., event 550; 25 validators, powers sum 4,294,967,283
 - Ruled out: a way to pass the check without the keys; no ERC-1271.
-- A batch signed by 12 test validators holding the top 12 powers passes when last_checkpoint holds their set; an unsigned batch over the stored 25-validator set reverts Insufficient Power; the signed batch names receivers and amounts with no cap.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to HIGH (step 3, the lead's ruling on live signers on #5187): 12 of 25 validators must act to sign a batch of the whole balance to any address; the code itself cannot change.
+- 2026-12-25: re-rated HIGH to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

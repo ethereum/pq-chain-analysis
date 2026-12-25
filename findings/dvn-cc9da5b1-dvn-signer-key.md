@@ -2,7 +2,7 @@
 id: dvn-cc9da5b1-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key forges one of ten approvals the LA token needs; its owner can drop this verifier with one call."
 category: quantum-exposure
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1; LA counts it among 7 of 11 optional for Base; no other application names it; LA's 2-of-4 Safe can drop it"
+  claims: "27562c30bba521c946bd1d179f4f9d93e4c53c9ae96b79232f089e1d00923b98"
 related: []
 ---
 
@@ -147,7 +153,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exactly quorum x 65 bytes (line 82), each slice recovered with ECDSA.tryRecover (line 91), signers ascending and on the stored list. It then makes the signed call, in practice ReceiveUln302.verify. quorumChangeAdmin (line 132) is open to anyone who holds the signatures and names a new administrator, so the signer keys are enough for both. setSigner is onlySelf and takes an address, so new signers are ECDSA keys too.
 
-LayerZero's registry calls this verifier Ubisoft and marks it deprecated. LA requires LayerZero Labs, Twinstake and Google, plus seven of its optional list. MOFT (0x2ed93041, supply 0) lists the verifier too, but its required verifiers already meet the threshold.
+LayerZero's registry calls this verifier Ubisoft and marks it deprecated. LA requires LayerZero Labs, Twinstake and Google, plus seven of its optional list.
 
 Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
 
@@ -167,3 +173,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302; MOFT (0x2ed93041) does not list this verifier, so the sentence naming it is removed.

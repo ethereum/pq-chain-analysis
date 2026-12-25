@@ -200,3 +200,4 @@ At the block, 35 accounts have a stake, 195.948 LP tokens of 0xaeaf0c8f in all; 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 35 accounts; at 26,699,774, 7 have EIP-7702 delegations: 0xb94be5cdf97401560507792e92c3a29102e5457f, 0x7b9f788dcc0c87b92514cd8298255aacb8df1a6e, 0x0ca78ed9f48dfc2dbbff9e1d55227e52359776f0, 0x3d8ef995a36965f17b4461848a8fbe92789a18db, 0x779677c15162419b30ec8220236ad7151b872411, 0x5853ed4f26a3fcea565b3fbc698bb19cdf6deb85, 0xed39a2d3a17c0377160b8aeba665e227e5ee511e.
