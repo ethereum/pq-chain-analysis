@@ -142,7 +142,7 @@ related:
 
 ## What happens
 
-This pool mints USDx on Ethereum when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. One message mints up to 0.90; more is refused.
+This pool mints USDx on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. One message mints up to 0.90; the cap of its minter had no more room at the block.
 
 ## Evidence
 
@@ -166,11 +166,12 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d
 - Sourcify and Etherscan for 0x36179b3478a74bab95af394a43092c8819008d2b: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 1 source chain can release here; 0 of them set no limit.
 - Inbound limits by source chain (now, a day): 1,200, 1,200.
+- Who sets the limits: the owner. The token is minted through 0x694586b6, whose own cap had room for 0.90 USDx at the block; the room can change.
 - No verified source: the behaviour rests on the reads and simulations above.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

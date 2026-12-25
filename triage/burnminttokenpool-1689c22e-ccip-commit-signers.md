@@ -150,6 +150,12 @@ checks:
   has: ") public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0x1689c22ed5435e49071cfc208d1ac6f2a2274490"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -163,7 +169,7 @@ related:
 
 ## What happens
 
-This pool mints uniBTC on Ethereum when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. The widest of its 6 limits lets out 2 at once and 200 more a day.
+This pool mints uniBTC on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. The widest of its 6 limits lets out 2 at once and 200 more a day.
 
 ## Evidence
 
@@ -187,10 +193,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0xaee017052df6ac002647229d58b786e380b9721a
 - Sourcify for 0x1689c22ed5435e49071cfc208d1ac6f2a2274490: verified, name BurnMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 6 source chains can release here; 0 of them set no limit.
 - Inbound limits by source chain (now, a day): 2, 2 (on 4 chains); 2, 200; 2, 10.
+- Who sets the limits: the owner.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

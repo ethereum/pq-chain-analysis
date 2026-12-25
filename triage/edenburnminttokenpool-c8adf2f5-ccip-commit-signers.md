@@ -149,6 +149,12 @@ checks:
   has: ") public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0xc8adf2f51a35b0a9d8f74675b64c954ca2dcbc14"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -186,10 +192,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0xc50c13087770fbbe393ee9dc30601d98aafc8b88
 - Sourcify for 0xc8adf2f51a35b0a9d8f74675b64c954ca2dcbc14: verified, name EDENBurnMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 1 source chain can release here; 1 of them sets no limit.
 - Inbound limits by source chain (now, a day): none.
+- Who sets the limits: the owner.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.
