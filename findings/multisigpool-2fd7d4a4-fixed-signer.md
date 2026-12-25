@@ -15,7 +15,7 @@ contract:
   name: MultiSigPool
   code: verified
   code_url: https://etherscan.io/address/0x2fd7d4a45f80b1d22d1ebb7b3b2961d131eb0a22#code
-  copies: 5
+  copies: 4
   family: 4e9190c9520518435d6b4f22817f2bcc
   upgradeable: 'no'
 value:

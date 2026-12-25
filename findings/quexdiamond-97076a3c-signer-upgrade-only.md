@@ -17,7 +17,8 @@ contract:
   project: quex
   code: verified
   code_url: https://etherscan.io/address/0x97076a3c0a414e779f7bec2bd196d4fdaadfdb96#code
-  copies: 1
+  copies: 5
+  family: "0x6d83a9c223a43d22361847298918d873e571e6da24a5bd5db281cc79da426e2b"
   upgradeable: 'yes'
   admin: '0x6f373fd4c0f501f5f6828ba21b1ea88fe4596cf6'
 value:

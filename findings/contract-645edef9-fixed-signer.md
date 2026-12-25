@@ -15,7 +15,8 @@ contract:
   address: '0x645edef96beef02226e8702609921fe68d2bd09d'
   code: bytecode
   code_url: https://etherscan.io/address/0x645edef96beef02226e8702609921fe68d2bd09d#code
-  copies: 1
+  copies: 30
+  family: "0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653"
   admin: '0x250e2071c82a0a4c28f5aed802e68310f70b5d96'
 value:
   usd: 0

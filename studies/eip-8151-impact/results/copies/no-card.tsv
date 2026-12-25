@@ -4,6 +4,28 @@ family	address	why
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
 0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-16: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-16
 0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-17: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-17
+0d40925510b7f31240a9edb9fed1b3eb	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0d40925510b7f31240a9edb9fed1b3eb	0x12a1ff653de60dbd2ca4bba47bef69ff60281af4	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x152e97bd9c8d5091db049aea84ec0d8bf416ce6c	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x17ad33d49347c5695e51e9e918708a1db39c00ea	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x2e03c1a8dba9a3b1ad6bfc6667051eea3ea61382	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x2f5b281d8d0bf1cb546336306098d31d6009cbed	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x311d947af9c58ab914563523bce7b142ec002409	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x3164577d22ca40882c878bcbc4af75ee6a3a0fdf	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x41a5bad63108da3319ad970d0c6da208f9153231	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x45c67a2327b820612d28a32dd42c6cf09f1970f9	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x6171ccbda03d48ebb02962438dafe0ef16970a2c	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x8c1029e29232892460ada4b9e5392e77cf6fab55	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x8f7e510c6cd9cbf17239c4c0cf9fb8dfceecfcb2	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x93ba80c9c782c121a8db22b3e9e05a05d0c12347	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x99096d2469c91b0a3d779d1afa912a15bd330e68	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0x9ab72a3647f0bfc989b74a044e17affed2f38a92	check usdc gives FAIL: 10000000 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0xb6c7b9278973e57c6cd5991bfcc634a69c25f912	check usdc gives FAIL: 20000000 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0xca26ca1bb613e87da105c68d49379503175989e5	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0xda3858d9707c9441f5c2353421ea8dffa3100623	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0xda454189a9d5cbbf4bdabaa6cb61ac652965bc80	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0xe464eceb2a8c2c5d59bf0f911c281e2f886fbcc7	check usdc gives FAIL: 0 here, and the card's what rest on it
+0d40925510b7f31240a9edb9fed1b3eb	0xef09ebdeca3b7d2049cc48ee9a263c880076c905	check usdc gives FAIL: 0 here, and the card's what rest on it
 0x01aa73b0c0235e8d45f04139a4b4b6825ff1a92503f315d1137d06d630f1d935	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x117578264b0310837fd764212d60de881a9a869e6354a61c0e9723b6bf37c5de	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x042f85f45fabec4325ead97ea803874db363c7d5	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (16059652060179835778580750 here)
@@ -32,6 +54,7 @@ family	address	why
 0x2714d657486e17813fce7587a04d197e224e3dcf35b860667db18fe7c774af37	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2b6ce204a8a343140778348f8b876340783140b25e0c1e774cbacd523c0b554c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x304499379596311dac46299ff59638bd9f39518129ab0881279b2ddd466b3f12	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x356cde63f5a8ecab4b8549465247a602ee51cc1ff49bd27d680a3adb1825140c	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x3b556f8c1ca399fe6d2b3921a0afb139dea6e3105a1e17a1f7babcb5f5beff75	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x3c7a0dd264bef43738968379c2155fe4029bea58ec39a3d4395c1999020e24aa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x40fcbe7cbf7641c433aaee5f8c521cec8c7beb8dd791e0e3f0bf4758f478531f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -74,6 +97,7 @@ family	address	why
 0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xf6b06263290d6627a1ce61cac5b50f612e0cd962	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xfec4c8bc1abd2f6efb4b52c36cb9f57870522a9c	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0xfa89a5586cdac3b61801a85b17321d0dfba3b3346aea58833261cda6782b0f16	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+1962edbaa1555910e20f3a308bd9b75b	*	not yet asked: tools/copies.py has not asked this family's other addresses
 1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	check ntok gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
@@ -325,6 +349,7 @@ family	address	why
 3506ea2115157e22235a163e82b13159	0xd076d68cc7efb6b54a303bf3a1f01d8cf2d2a3b5	check bank gives FAIL: 0 here, and the card's what rest on it
 4379653ad3f912cf53d8c0dfc9499bed	0x2c4e730d2a181d0260fafdecff5132c74942fedb	check delay gives FAIL: 123 here, and the card's what rest on it
 4c461c57446e3e0f9cec219f328fab55	0x5b606943b36f3569e00ec4178a9f83eea8730184	check open-channel gives FAIL: 0, 0 here, and the card's what rest on it
+4e9190c9520518435d6b4f22817f2bcc	*	not yet asked: tools/copies.py has not asked this family's other addresses
 51a9b1614ae411e02e95ed2c5fc029f7	0x21e1caa59b38dfbea58f5955448f079042dbf142	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0x5cbf93322d5e9f0991e424d5942daf57e4d6bc50	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0xa44b11267e1ef458a41ddf05e20a7749b79b335b	check period gives FAIL: 100000 here, and the card's what rest on it
@@ -403,6 +428,7 @@ family	address	why
 58b8e695129ef8eab1cfe41710150735	0xf8375eb0f79211df5b8b5d6162a69767a352dfe7	check dai gives FAIL: 0 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0xf94c04c2e6153eca79275be4c80c7508da1a7ebe	check dai gives FAIL: 710496139902183771496 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0xfcda8d056c38eec31f45a75aa9a64abf08c8a78b	check dai gives FAIL: 0 here, and the card's what rest on it
+643a74e6c4169d97a08938ed6a811316	*	not yet asked: tools/copies.py has not asked this family's other addresses
 65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
@@ -444,6 +470,7 @@ family	address	why
 93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0x8350ca1577f9e62d27a54ec59328548c4c1706fc	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0xa5d894237a8af64812953b1aee9e34f70800ce94	check entries gives FAIL: 0 here, and the card's what rest on it
+98f05b387a3caac1555165638fcfa61e	*	not yet asked: tools/copies.py has not asked this family's other addresses
 a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 ac50eb69e17fe784a3a5e80da9fdd8b9	0x7d26e660c3e348e50386bcbf30475ebe4c8b2df5	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
@@ -451,15 +478,21 @@ adf52f5a089fe1fc3938c52c1bfafaeb	0xb0dfef33474de3411a8ba0595062af1189702166	chec
 adf52f5a089fe1fc3938c52c1bfafaeb	0xc32a2cf6a927d395f4a3ebd04b6ea84337521d1d	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
 adf52f5a089fe1fc3938c52c1bfafaeb	0xfdbcaf6cc7a4b7be8f862668b4c2bd6b979b5ce0	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
 b7b87df5355d43eee49107111bc0f29b	0xe0a63766b4c41a4cc74d803fbf82413c1312625a	upgradeable None, the card 'no'
+bd565c41dabf81e9da1fbe0c649f8a45	*	not yet asked: tools/copies.py has not asked this family's other addresses
 c045c1e1c369418b5e521882db9c1273	0x9e475f8b49be49daf0571a53dda0fc9bfdbcf505	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 c24b5a05c34850eed31fc7c31f4a893f	0x278decfbf2992e5e492186d97f26b9ffca29436f	its card verifyingpaymaster-278decfb-paymaster-signer is about another issue (PQ-4); no copy card of this one yet
 c24b5a05c34850eed31fc7c31f4a893f	0xb92584ff37cfc0c4e010208676d09aeccc7085b9	check tampered gives FAIL: 0x here, and the card's what, justification rest on it
 c24b5a05c34850eed31fc7c31f4a893f	0xf7a4f3af2b630fbce850f997e7dc69f8bbe57eca	check tampered gives FAIL: reverted (eth_call: {'data': '0x08c379a000000000000000 here, and the card's what, justification rest on it
 c24b5a05c34850eed31fc7c31f4a893f	0xff313783839be6717ca9bc2e8cbda05f2aaf1386	check tampered gives FAIL: 0x here, and the card's what, justification rest on it
 cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
+d1083aa323d2dd158ab763482c13500c	*	not yet asked: tools/copies.py has not asked this family's other addresses
 d286792239233b625b9abf638fb3861f	0x13a9a366d808d874e8c853fafc5851e8559e030e	code hash 0x99363902686647eba43754fa9a4e791c96893c2b48a2f3712e566b6ea2a0222e, the decompiled code is 0x4db901cbc664ba79a4585671f19e6702233ea7c4f44cdbfa406e5126e17b9c1a
 dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
 dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
+ef2d21577eb11b13fdb59c4c11cfb08f	*	not yet asked: tools/copies.py has not asked this family's other addresses
+f156689abcea35e180b070976a99163a	*	not yet asked: tools/copies.py has not asked this family's other addresses
+f156689abcea35e180b070976a99163a	0x8daaebb56a513bf51b87749a69f8a9fe8c5a34f7	check clone gives FAIL: contract, 15,941 bytes here, and the card's justification, what rest on it
+f156689abcea35e180b070976a99163a	0xc3a0ef1cc872a55d7f0115a47c22e1c759169768	check closed gives FAIL: 0 here, and the card's what rest on it
 f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
 f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	check lucky gives FAIL: 88 here, and the card's what rest on it
