@@ -1,11 +1,11 @@
 ---
 id: compassevm-bcd0f2fb-rotate-signer-before-migrating
 format: 2
-title: Compass bridge stops if validators move to real code before rotating
+title: Compass bridge stops if its largest validator moves to real code first
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if validators move to real code without rotating; only their own signatures can replace
-  the set.
+severity: CRITICAL
+justification: One validator holds 1,992,561,955 of 4,294,967,294 power; the other two cannot reach the threshold
+  without it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,7 +25,8 @@ value:
 activity: {}
 impact: funds-locked
 unfixed: third-party
-action: Rotate a validator out of the set with update_valset before that validator's account moves to real code.
+action: Rotate validator 0xcfa34068 out with update_valset before its account moves to real code; every quorum needs
+  it.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -132,6 +133,16 @@ checks:
   says: the stored validator set is number 9
   for:
   - notes
+- id: powers
+  call: '0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00'
+  data: '0x1029ae6f00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000000000000000000000000000000003b9ac9ff000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000003000000000000000000000000cfa3406843152bbb62d538cf80dfa3aa2b9b90360000000000000000000000008bcd6c5b6a76b0c4d381ba0648d4b343215a8ad80000000000000000000000001a77aaec913bef83990f14a50e885d599a1bc0e000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000076c41523000000000000000000000000000000000000000000000000000000004dd9e04a000000000000000000000000000000000000000000000000000000003b620a910000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: Insufficient Power
+  says: the stored powers are 1,992,561,955, 1,306,124,362 and 996,280,977; an unsigned call passes the checkpoint
+    and stops at the power check
+  for:
+  - justification
+  - notes
+  - what
 - id: title
   source: '0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00'
   file: Compass-EVM.vy
@@ -160,7 +171,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: census-01a28342, Claude
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -182,12 +193,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Compass-EVM bridge: releases tokens and runs calls only when validators with two thirds of the power sign with ECDSA; only their signatures replace the"
   claims: "aa47b4bbfcf9fb13d1015f8e1b3e29beba8e1407ceaa09a260bc645b62e8f469"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (update_valset), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "88cbe2a1974d621186a5a19a9ad241312eb0c8963ba70832b0f25d7628d007e7"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and header facts re-ran ok: ECDSA-only two-thirds power quorum, update_valset replaces the set, no owner; the powers check shows 0xcfa34068 in every quorum."
+  claims: "226e797366e1814827c7257581022a48e9e7ec04ff77a8e48d1cd6fff51a3207"
 related: []
 ---
 
 ## What happens
 
-This bridge releases tokens and runs calls only when validators with two thirds of the power sign with ECDSA; only their signatures replace the set. If validators with over a third move to real code first, it stops; anyone sends, so users cannot make them vouch.
+This bridge releases tokens and runs calls only when validators with two thirds of the power sign with ECDSA. Only they replace the set; 0xcfa34068 holds 1,992,561,955 of 4,294,967,294 power, so every quorum needs it. If it moves to real code first, nothing passes and users cannot make it vouch.
 
 ## Evidence
 
@@ -198,7 +221,7 @@ This bridge releases tokens and runs calls only when validators with two thirds 
 
 ### Mechanism
 
-verify_signature (lines 96-98) recovers an eth_sign digest with ecrecover and compares it with the validator at that index. check_validator_signatures (103-113) skips entries with v = 0, adds the power of each matched validator and requires POWER_THRESHOLD, 2/3 of 2^32. submit_batch (207-224) and submit_logic_call (160-172) check the supplied valset against last_checkpoint, then the signatures, then transfer tokens or make an arbitrary call. update_valset (135-155) replaces the checkpoint only when the current valset signs the new one. Neither function checks msg.sender. Tokens enter through send_token_to_paloma (187-192) from users. The contract is not upgradeable and has no owner or admin, so a validator set that lost over a third of its power to accounts with real code can sign neither a release nor a new set.
+verify_signature (lines 96-98) recovers an eth_sign digest with ecrecover and compares it with the validator at that index. check_validator_signatures (103-113) skips entries with v = 0, adds the power of each matched validator and requires POWER_THRESHOLD, 2/3 of 2^32. submit_batch (207-224) and submit_logic_call (160-172) check the supplied valset against last_checkpoint, then the signatures, then transfer tokens or make an arbitrary call. update_valset (135-155) replaces the checkpoint only when the current valset signs the new one. Neither function checks msg.sender. Tokens enter through send_token_to_paloma (187-192) from users. The contract is not upgradeable and has no owner or admin. The stored set (valset 9) is 0xcfa34068, 0x8bcd6c5b and 0x1a77aaec with powers 1,992,561,955, 1,306,124,362 and 996,280,977; the other two sum to 2,302,405,339, below the 2,863,311,530 threshold, so every quorum needs 0xcfa34068. If it moves to real code first, neither a release nor a new set can pass.
 
 ### Checks
 
@@ -209,8 +232,11 @@ verify_signature (lines 96-98) recovers an eth_sign digest with ecrecover and co
 - Ruled out: signature-rechecked: signatures are checked in the same call that uses them.
 - Ruled out: no logs from this address in blocks 26,437,000 to 26,438,999; its earlier use is not established. last_valset_id is 9 at the block.
 - Ruled out: a validator that already has code: the three validators of the set given at deployment and in the one later call (read from their calldata in XATU) are 0xcfa34068, 0x8bcd6c5b and 0x1a77aaec, and none has code at the block. Use: one call since its deployment at block 18,243,414, at block 18,243,745 (2023), a lead from XATU and not a card fact.
+- The stored set (valset 9) has powers 1,992,561,955, 1,306,124,362 and 996,280,977; the other two sum to 2,302,405,339, below the 2,863,311,530 threshold, so every quorum needs 0xcfa34068 (check powers: the checkpoint matches, and a power changed by 1 reverts Incorrect Checkpoint).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25); validator 0xcfa34068 holds 1,992,561,955 of 4,294,967,294 power, the other two 2,302,405,339, below the 2,863,311,530 threshold.
+- 2026-12-25: re-rated HIGH to CRITICAL (R4, one validator in every quorum, 2026-12-25).

@@ -3,7 +3,7 @@ id: contract-a32d571f-rotate-signer-before-migrating
 format: 2
 title: Bridge batches stop once two of its four validators' accounts take real code
 status: candidate
-severity: INFORMATIONAL
+severity: HIGH
 justification: Anyone submits the validators' signatures, so bridge users cannot make them vouch; no direct call replaces the set.
 category: migration-notice
 pattern: PQ-17
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs as stated at the block: the batch input submitted from an unrelated address returns success (anyone-submits), the 0xaaaaaaaa threshold over a 2^32 total with four equal validators (checkpoint-4x) means two validators with real code leave only half the power, the set update 0x027ecf18 is itself signed by the validators (set-update, update-entry) and has never run (set-nonce), and the replay with real code at a signing validator fails. unfixed: third-party fits: the users who wait on batches cannot make the validators vouch. INFORMATIONAL migration notice, impact funds-locked with no unsigned exit for the 23,928 USDC."
   claims: "0571aa4e699cb50fe23d5d8be386422ba9de891d7f989328cc5b44e1289c708e"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 9 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (0x027ecf18), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "6ce47fbf0af7e66e00707d1888db3ec6ce79901fd9bcd70def899b3deddc2cb1"
 related: []
 ---
 
@@ -176,3 +182,4 @@ Unverified code, read from bytecode and a decompiler. Selector 0x2ba5ab69 takes 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3437: kept with unfixed: third-party; anyone submits the batch (check anyone-submits).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (0x027ecf18).
