@@ -2,9 +2,9 @@
 id: cancorerouter-14b1fa19-rotate-signer-before-migrating
 format: 2
 title: "Fillers lose delivered funds if two attestors' accounts take real code"
-status: candidate
-severity: CRITICAL
-justification: "No update path for open intents: two attestors with real code void settle, the user refunds and the filler loses."
+status: confirmed
+severity: HIGH
+justification: "Two attestors that take real code cost a filler its delivery; only a new set named by the owner beforehand prevents it."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +31,7 @@ activity:
   last: 2026-12-14
 impact: funds-loss
 unfixed: third-party
-action: "Replace the attestor set before two keys take real code; a new set cannot settle intents signed before it was proposed."
+action: "Name a new attestor set, then wait until every intent signed under the old one has closed before its keys take real code."
 evidence_level: source
 checks:
 - id: settle-fn
@@ -184,6 +184,7 @@ checks:
   is: '0xfd181635ae042bfc2a9db042282b69d1264dde4a'
   says: the router owner is the Safe that can propose sets
   for:
+  - evidence-3
   - notes
   - action
 - id: safe-threshold
@@ -192,6 +193,7 @@ checks:
   is: 3
   says: the owner is a three-of-four Safe
   for:
+  - evidence-3
   - notes
 - id: safe-owners
   call: '0xfd181635ae042bfc2a9db042282b69d1264dde4a'
@@ -199,6 +201,7 @@ checks:
   is: ["0x02e368de587bed0341c9f97344c184b7b738a85d", "0xda25430353a49a858dee9fa6e30335be86028b1a", "0x9ffd7bd381641feeae7166dab9d25c33f1664927", "0x64314efbf0e2a72db91104a784975b9964516958"]
   says: four owners hold the Safe
   for:
+  - evidence-3
   - notes
 - id: no-upgrade
   storage: '0x14b1fa19ff8e9b966caa85ec72b8e522b611aed4'
@@ -222,12 +225,40 @@ checks:
   for:
   - what
   - justification
+- id: grace
+  source: '0x14b1fa19ff8e9b966caa85ec72b8e522b611aed4'
+  file: project/contracts/lib/AttestorSet.sol
+  line: 229
+  has: uint64 retiredAt = activeFrom + GRACE;
+  says: the old set goes on working for 28 hours after the new one starts
+  for: [action, notes]
+- id: attestor-1
+  code: '0x5ac8df64a106c57bd39b4e3b10414229cfb36f3d'
+  is: empty
+  says: attestor 1 is a plain account at the block
+  for: [what, notes]
+- id: attestor-2
+  code: '0x8b3d58542b21815d090b119afc5cd2035ebee710'
+  is: empty
+  says: attestor 2 is a plain account at the block
+  for: [what, notes]
+- id: attestor-3
+  code: '0xf3e1005fa597ddf805e0d7f56d259ba588ae5ea9'
+  is: empty
+  says: attestor 3 is a plain account at the block
+  for: [what, notes]
 sources:
-- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3"
+- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three attestors with real code stop settle, and the refund leaves the filler unpaid. The owner Safe can prevent it by naming a new set first, so HIGH. No other card has these keys."
+  claims: "be62e89b6b2dc03425eaa1d09e9ab2d611ba4838672a47eaa63d66e95081477d"
 related: []
 ---
 
@@ -259,3 +290,4 @@ openFor (419) locks the user's input; fill (538) delivers on the destination cha
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26707600; found by the #5339 PQ-15 scan of code created in blocks 26,439,000 to 26,707,600.
+- 2026-12-25: re-rated CRITICAL to HIGH on a second reading (#5375). The owner's Safe can prevent the loss with a setting: proposeAttestorSet starts a new set after 72 hours while the old one keeps settling its intents for 28 more. Its owners aren't the attestors (the owner's R4 and the lead's reading of key replacement, 2026-12-25). A set named after an intent was signed can't settle it, so it has to come first.
