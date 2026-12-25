@@ -33,27 +33,6 @@ impact: funds-loss
 action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
 evidence_level: executed
 checks:
-- id: "payout"
-  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
-  file: "contracts/pools/BurnMintTokenPoolAbstract.sol"
-  line: 17
-  has: "IBurnMintERC20(address(i_token)).mint(receiver, amount);"
-  says: "a delivered message mints the tokens to its receiver"
-  for: [what, evidence-2, justification, whose, notes]
-- id: "validate"
-  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
-  file: "contracts/pools/TokenPool.sol"
-  line: 361
-  has: "_validateReleaseOrMint(releaseOrMintIn, localAmount, requestedFinalityConfig);"
-  says: "releaseOrMint first validates the message and its caller"
-  for: [what, evidence-1, notes]
-- id: "onlyramp"
-  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
-  file: "contracts/pools/TokenPool.sol"
-  line: 480
-  has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
-  says: "only an off-ramp the router lists for that source chain may call"
-  for: [what, evidence-1, notes]
 - id: "router"
   call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
   data: "0x7437ff9f"
@@ -164,20 +143,6 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
-- id: "setrouter-src"
-  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
-  file: "contracts/pools/TokenPool.sol"
-  lines: [235, 239]
-  has: ") public virtual onlyOwner {"
-  says: "only the owner can change the router of the pool"
-  for: [evidence-3, action, justification, notes]
-- id: "setratelimit-src"
-  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
-  file: "contracts/pools/TokenPool.sol"
-  lines: [872, 875]
-  has: "_onlyOwnerOrRateLimitAdmin();"
-  says: "the owner or the rate limit admin changes the limits"
-  for: [notes]
 - id: "limitadmin"
   call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
   fn: "getDynamicConfig()(address,address,address)"
@@ -223,6 +188,28 @@ checks:
   is: "BurnWithFromMintTokenPool 2.0.0"
   says: "the contract calls itself BurnWithFromMintTokenPool 2.0.0"
   for: [name, notes]
+- id: "setlimit"
+  call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000001bab8fb6197c9e70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x69ddea332723cf5407151aaf68b9b076557fca93"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-admin"
+  call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000001bab8fb6197c9e70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8eec10616802ef639ca55c98ac856553fadefbad"
+  is: "0x"
+  says: "called by the rate limit admin, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  from: "0x0000000000000000000000000000000000000001"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000001bab8fb6197c9e70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x8e4a23d60000000000000000000000000000000000000000000000000000000000000001"
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -235,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Routescan source, 1,100,000 reUSDe mint, timelock and 3-of-5 limit Safe roles, two limits re-read."
   claims: "745b21c43fdfc6b205226ee078fe9c7ddff134637660c498c828a84aa7cbf9a0"
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 48h timelock owner with a 3-of-5 limit-admin Safe, 1,100,000 reUSDe mint from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls and value re-read; code stays bytecode (Etherscan Similar Match)."
+  claims: "f6c2f1469f74e8233fce1b6e82990ed61162d7211a1360b266503afdc08cc407"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -264,11 +257,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x69ddea332723cf5407151aaf68b9b076557fca93
-- Routescan for 0x37cad86f09741d17a4124eb0c8dca7e2272f33e1: verified, name BurnWithFromMintTokenPool
+- Sourcify and Etherscan (a Similar Match only) for 0x37cad86f09741d17a4124eb0c8dca7e2272f33e1: not verified; Etherscan shows only a Similar Match of 0xf00b3b06690bc7e2bc6a9ccae55d17b7cd818465, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): 1,100,000, 26,400,000; 110,000, 2,640,000.
 - Who sets the limits: the owner, and 0x8eec1061 (a Safe that acts on 3 of 5 signatures). That Safe also proposes, runs and cancels the owner timelock's actions.
-- The mint, validation and router checks cite the verified source at this address.
+- No verified source: the behaviour rests on the reads and simulations above.
 
 ### History
 

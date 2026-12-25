@@ -33,27 +33,6 @@ impact: funds-loss
 action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
 evidence_level: executed
 checks:
-- id: "payout"
-  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
-  line: 46
-  has: "IBurnMintERC20(address(i_token)).mint(releaseOrMintIn.receiver, localAmount);"
-  says: "a delivered message mints the tokens to its receiver"
-  for: [what, evidence-2, justification, whose, notes]
-- id: "validate"
-  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
-  line: 39
-  has: "_validateReleaseOrMint(releaseOrMintIn);"
-  says: "releaseOrMint first validates the message and its caller"
-  for: [what, evidence-1, notes]
-- id: "onlyramp"
-  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
-  line: 230
-  has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
-  says: "only an off-ramp the router lists for that source chain may call"
-  for: [what, evidence-1, notes]
 - id: "router"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
   fn: "getRouter()(address)"
@@ -163,25 +142,11 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
-- id: "setrouter-src"
-  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
-  lines: [174, 176]
-  has: ") public onlyOwner {"
-  says: "only the owner can change the router of the pool"
-  for: [evidence-3, action, justification, notes]
 - id: "limitadmin"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
   fn: "getRateLimitAdmin()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "the account that may change the limits besides the owner: none"
-  for: [notes]
-- id: "ratefn"
-  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
-  lines: [543, 548]
-  has: "if (msg.sender != s_rateLimitAdmin && msg.sender != owner()) revert Unauthorized(msg.sender);"
-  says: "only the owner or a rate limit admin changes the limits"
   for: [notes]
 - id: "version"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
@@ -223,6 +188,21 @@ checks:
   min: 1
   says: "the owner has sent transactions, so its public key is on chain"
   for: [notes]
+- id: "setlimit"
+  call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x4cbc1f68a2bae84619409322166d58f1ab58a036"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  from: "0x0000000000000000000000000000000000000001"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x8e4a23d60000000000000000000000000000000000000000000000000000000000000001"
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -235,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Routescan source, 82.5M VSN mint from the 6-of-16 ECDSA off-ramp, limits, owner and non-proxy checks re-read."
   claims: "295d095e0565fcc36c69511c0699d982f3678d02d7b54d9b8da87d90db788202"
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: owner EOA, 82,500,000 VSN mint from the 6-of-16 ECDSA off-ramp, limits, rate-limit setter call from the owner and value re-read; code stays bytecode (Etherscan Similar Match)."
+  claims: "5238f8651bd00cf3c8a0d47e00a48f8abb57021bbc14e5175068e7b4508cac5f"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -264,11 +250,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: the one 0xf4 byte in its code is in the compiler metadata; no upgrade selector and the EIP-1967 implementation slot is empty
 - owner() at block 26,700,000: 0x4cbc1f68a2bae84619409322166d58f1ab58a036
-- Routescan for 0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35: verified, name BurnMintTokenPool
+- Sourcify and Etherscan (a Similar Match only) for 0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35: not verified; Etherscan shows only a Similar Match of 0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): 82,500,000, 5,961,600 (on 3 chains).
 - Who sets the limits: the owner.
-- The mint, validation and router checks cite the verified source at this address.
+- No verified source: the behaviour rests on the reads and simulations above.
 
 ### History
 

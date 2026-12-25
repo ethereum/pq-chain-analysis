@@ -33,27 +33,6 @@ impact: funds-loss
 action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
 evidence_level: executed
 checks:
-- id: "payout"
-  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
-  file: "contracts/pools/LockReleaseTokenPool.sol"
-  line: 64
-  has: "i_lockBox.withdraw(address(i_token), remoteChainSelector, amount, receiver);"
-  says: "a delivered message pays the tokens out of the lock box to its receiver"
-  for: [what, evidence-2, justification, whose, notes]
-- id: "validate"
-  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
-  file: "contracts/pools/TokenPool.sol"
-  line: 361
-  has: "_validateReleaseOrMint(releaseOrMintIn, localAmount, requestedFinalityConfig);"
-  says: "releaseOrMint first validates the message and its caller"
-  for: [what, evidence-1, notes]
-- id: "onlyramp"
-  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
-  file: "contracts/pools/TokenPool.sol"
-  line: 480
-  has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
-  says: "only an off-ramp the router lists for that source chain may call"
-  for: [what, evidence-1, notes]
 - id: "router"
   call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
   data: "0x7437ff9f"
@@ -183,20 +162,6 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
-- id: "setrouter-src"
-  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
-  file: "contracts/pools/TokenPool.sol"
-  lines: [235, 239]
-  has: ") public virtual onlyOwner {"
-  says: "only the owner can change the router of the pool"
-  for: [evidence-3, action, justification, notes]
-- id: "setratelimit-src"
-  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
-  file: "contracts/pools/TokenPool.sol"
-  lines: [872, 875]
-  has: "_onlyOwnerOrRateLimitAdmin();"
-  says: "the owner or the rate limit admin changes the limits"
-  for: [notes]
 - id: "limitadmin"
   call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
   fn: "getDynamicConfig()(address,address,address)"
@@ -221,6 +186,28 @@ checks:
   is: "LockReleaseTokenPool 2.0.0"
   says: "the contract calls itself LockReleaseTokenPool 2.0.0"
   for: [name, notes]
+- id: "setlimit"
+  call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000075b59c77f99260790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0c6bbfd2d5666d44bf28580edeec0263692c8316"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-admin"
+  call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000075b59c77f99260790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x5a54bbae78a3f043a1a41d6f9eb39fb2a1f766c7"
+  is: "0x"
+  says: "called by the rate limit admin, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  from: "0x0000000000000000000000000000000000000001"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000075b59c77f99260790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x8e4a23d60000000000000000000000000000000000000000000000000000000000000001"
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -233,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Routescan source, lock box 25,618,666.22 strUSD, 1.5M strUSD release, Safe and limit admin re-read."
   claims: "da6e5f00eba8fe96ca2bda26737c3a6f5fdf98db59fac3fbf270dba016ed38af"
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe owner with an EOA limit admin, 1,500,000 strUSD release from the 6-of-16 ECDSA off-ramp, lock box, router and rate-limit setter calls and value re-read; code stays bytecode (Etherscan Similar Match)."
+  claims: "cb96e20975693c48988cdcfccc48c34654076121da5daa3ce0f3903c4ad39e88"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -262,11 +255,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x0c6bbfd2d5666d44bf28580edeec0263692c8316
-- Routescan for 0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9: verified, name LockReleaseTokenPool
+- Sourcify and Etherscan (a Similar Match only) for 0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9: not verified; Etherscan shows only a Similar Match of 0x7134dc364fb6b9585a1320a4d7b4215ca52ff0b1, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; the pool holds no strUSD itself and its lock box holds 25,618,666.22 strUSD, which is unpriced
 - Inbound limits by source chain (now, a day): 1,500,000, 6,000,000 (on 4 chains); 100,000, 500,000.
 - Who sets the limits: the owner, and 0x5a54bbae (a plain account).
-- The release, validation and router checks cite the verified source at this address.
+- No verified source: the behaviour rests on the reads and simulations above.
 
 ### History
 
