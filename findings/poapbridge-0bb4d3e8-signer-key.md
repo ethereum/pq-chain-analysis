@@ -2,7 +2,7 @@
 id: poapbridge-0bb4d3e8-signer-key
 format: 2
 title: "POAP bridge mints badges on one stored key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints any badge; the owner can replace the signer by a direct call."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xa7c257324b69406964622cdd981db832d6370082"
 value:
   usd: 20
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -99,12 +99,58 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [evidence-3, justification]
+- id: "signed-mint"
+  call: "0x0bb4d3e88243f4a057db77341e6916b0e449b158"
+  data: "0xaf68b30200000000000000000000000000000000000000000000000000000000000f423f0000000000000000000000000000000000000000000000000000000034fb5e38000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000f486570000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000041a2229306108e83f8d15dac5c001ec0359cd51acdd5c122b050e0f6c8be8b229c57e35b4fc023554c3cf2854eb978a4d0687fed1859421f7c13c1ab541efb1d641b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0x0bb4d3e88243f4a057db77341e6916b0e449b158": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000001": "0x000000000000000000000000d2431ca38735c2fd438e2caa23f094191d89675b"}}}
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "a mint of a new badge to 0x...beef, signed by a test key stored as validSigner, passes when another account sends it"
+  for: [what, evidence-1, justification]
+- id: "signed-mint-refused"
+  call: "0x0bb4d3e88243f4a057db77341e6916b0e449b158"
+  data: "0xaf68b30200000000000000000000000000000000000000000000000000000000000f423f0000000000000000000000000000000000000000000000000000000034fb5e38000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000f486570000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000041a2229306108e83f8d15dac5c001ec0359cd51acdd5c122b050e0f6c8be8b229c57e35b4fc023554c3cf2854eb978a4d0687fed1859421f7c13c1ab541efb1d641b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Invalid signature"
+  says: "the same mint is refused while the stored key is the real one"
+  for: [what, evidence-1]
+- id: "weth"
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0bb4d3e88243f4a057db77341e6916b0e449b158"]
+  is: 12935000000000000
+  says: "the bridge holds 0.012935 WETH"
+  for: [whose, notes]
+- id: "weth-in"
+  tx: "0x003326c65b64b3315c620d7b02c9e0b119c005c3137d09ea8de5d11e0c5f0149"
+  to: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  ok: true
+  says: "the WETH reached the bridge in this transfer from another account, in block 15,845,740"
+  for: [whose, notes]
+- id: "no-erc20-out"
+  bytecode: "0x0bb4d3e88243f4a057db77341e6916b0e449b158"
+  has: "63a9059cbb"
+  absent: true
+  says: "the runtime code pushes no transfer(address,uint256) selector, so it makes no ERC-20 transfer"
+  for: [notes]
+- id: "no-erc20-approve"
+  bytecode: "0x0bb4d3e88243f4a057db77341e6916b0e449b158"
+  has: "63095ea7b3"
+  absent: true
+  says: "nor an approve(address,uint256)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed-mint passes a badge mint signed by a test key stored as validSigner and signed-mint-refused refuses it otherwise; rotate and set-signer show the owner swaps the key"
+  claims: "95dc153aa556f6862ee7618fd7aa798fb4b12dfbb3717c56c300155a0aefe43b"
 related:
 - poapbridge-0bb4d3e8-rotate-signer-before-migrating
 ---
@@ -123,7 +169,7 @@ This bridge mints a POAP badge moved from another chain when one stored key sign
 
 ### Mechanism
 
-mintToken (PoapBridge.sol 199-223) requires an unused signature that has not expired and isValidSignature (175-185): ECDSA.recover over (eventId, tokenId, receiver, expirationTime) equal to validSigner. It then calls mintToken on the POAP contract, where the bridge is an admin. setValidSigner is the owner's; the bridge is not a proxy. Rated MEDIUM (exposure rubric, step 3): a new bridge is needed, and the owner can replace the key meanwhile.
+mintToken (PoapBridge.sol 199-223) requires an unused signature that has not expired and isValidSignature (175-185): ECDSA.recover over (eventId, tokenId, receiver, expirationTime) equal to validSigner. It then calls mintToken on the POAP contract, where the bridge is an admin. A mint signed by a test key stored as validSigner passes. The 0.0129 WETH it holds came in one transfer from another account; no function of the bridge moves it, and the signed mint does not touch it. setValidSigner is the owner's; the bridge is not a proxy. Rated MEDIUM (exposure rubric, step 3): a new bridge is needed, and the owner can replace the key meanwhile.
 
 ### Checks
 
@@ -139,3 +185,4 @@ mintToken (PoapBridge.sol 199-223) requires an unused signature that has not exp
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader with a mint signed by a test key; whose set to users (WETH sent in by another account); MEDIUM kept.

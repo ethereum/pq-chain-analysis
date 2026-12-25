@@ -2,7 +2,7 @@
 id: bridgeethethereum-2add4242-signer-key
 format: 2
 title: "Bridge pays out USDC on one stored key's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the USDC; the owner can replace the signer by a direct call."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x6278a66aefa73180416572aae73d119fd5ca9778"
 value:
   usd: 11
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -127,12 +127,40 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [evidence-3, justification, action]
+- id: "signed-forward"
+  call: "0x2add4242b7eb8aa167ee374f706b8db28258c708"
+  data: "0xb0cd8866000000000000000000000000612b7be154a64292aae070aaa86fcd66ba218071000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000a7d41b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f48657000000000000000000000000000000000000000000000000000000000000001092000000000000000000000000000000000000000000000000000000000000001cf4f5e2b815d5230ca23a4b6aa610af79f232ca5f4000e18536bae7c61d1466804740a1f3877de733972b8c7e65d10eeb3009f6cf94b6aefa81143a938e9bfa7c00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041fb28f3c99715e4373a6738aec365e84e8ee9d736b78f8dacce456255a2f14fe83cdde42a8cbb87d8a7b1ba087d120b85bd8e76c81d2b567c61a6020231b40bb31b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0x2add4242b7eb8aa167ee374f706b8db28258c708": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000009": "0x000000000000000000000000d2431ca38735c2fd438e2caa23f094191d89675b"}}}
+  is: "0x"
+  says: "a forward of all 10.998811 USDC to 0x...beef, signed by a test key stored as bridge signer and a test depositor key, passes"
+  for: [what, evidence-1, justification]
+- id: "signed-forward-refused"
+  call: "0x2add4242b7eb8aa167ee374f706b8db28258c708"
+  data: "0xb0cd8866000000000000000000000000612b7be154a64292aae070aaa86fcd66ba218071000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000a7d41b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f48657000000000000000000000000000000000000000000000000000000000000001092000000000000000000000000000000000000000000000000000000000000001cf4f5e2b815d5230ca23a4b6aa610af79f232ca5f4000e18536bae7c61d1466804740a1f3877de733972b8c7e65d10eeb3009f6cf94b6aefa81143a938e9bfa7c00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041fb28f3c99715e4373a6738aec365e84e8ee9d736b78f8dacce456255a2f14fe83cdde42a8cbb87d8a7b1ba087d120b85bd8e76c81d2b567c61a6020231b40bb31b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xdccb3d5e"
+  says: "the same forward reverts with BridgeInvalidSigner while the real bridge signer is stored"
+  for: [what, evidence-1]
+- id: "deposit-in"
+  source: "0x2add4242b7eb8aa167ee374f706b8db28258c708"
+  file: "BridgeEthEthereum.sol"
+  lines: [2135, 2137]
+  has: "token.receiveWithAuthorization("
+  says: "deposit pulls a depositor's USDC into the bridge, so the USDC held is deposits"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed-forward pays all the USDC on a test key stored as bridge signer and signed-forward-refused reverts with the real one; setsig and set-signer show the owner swaps the key"
+  claims: "7b853463aa345b9e9e47ea2fe2ef73cec95c31c3b52890f5bd23750cc3c9e5f4"
 related:
 - bridgeethethereum-2add4242-rotate-signer-before-migrating
 ---
@@ -151,7 +179,7 @@ This bridge pays out the USDC it holds when a transfer carries a signature from 
 
 ### Mechanism
 
-forward (BridgeEthEthereum.sol 2330-2367) checks the window and nonce, recovers the depositor's own signature, then _verifyForwardSignature (2314-2316) recovers the bridge signature and requires _bridgeSigner. It pays the recipient and the fees vault from the contract's USDC. An attacker signs the depositor's part with its own key. setSigner is the owner's. The contract is not a proxy. Rated MEDIUM (exposure rubric, step 3): a new contract; the owner can store a key of its own and pay the USDC over.
+forward (BridgeEthEthereum.sol 2330-2367) checks the window and nonce, recovers the depositor's own signature, then _verifyForwardSignature (2314-2316) recovers the bridge signature and requires _bridgeSigner. It pays the recipient and the fees vault from the contract's USDC. An attacker signs the depositor's part with its own key: with a test key stored as bridge signer and another as depositor, a forward pays out all the USDC. setSigner is the owner's. The contract is not a proxy. Rated MEDIUM (exposure rubric, step 3): a new contract; the owner can store a key of its own and pay the USDC over.
 
 ### Checks
 
@@ -167,3 +195,4 @@ forward (BridgeEthEthereum.sol 2330-2367) checks the window and nonce, recovers 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader with a forward signed by test keys; whose set to users (deposits); MEDIUM kept.

@@ -2,7 +2,7 @@
 id: contract-bec1ea29-signer-key
 format: 2
 title: "Bridge pays out tokens on its owner key's one forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out all it holds; the owner can upgrade the contract."
 category: quantum-exposure
@@ -123,12 +123,32 @@ checks:
   ok: true
   says: "a user deposited tokens into the bridge"
   for: [whose]
+- id: "signed-pay"
+  call: "0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9"
+  data: "0x94995fc4000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000001e7b92351797e000000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000010920000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004106fe6019fe8331c178518a91c8ebb552961f776f5142d03104dcb8b6bb56e8651a988fea8315dc9f5fc8b3c029e52c3e24fb8d3a6392fdbc9a4f664de210a8381c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9": {"stateDiff": {"0x6d26ab39c6673ebed99e117037888fde97f34fb60f1c117c6f9c3423ff1ec6f1": "0x0000000000000000000000000000000000000000000000000000000000000002"}}}
+  is: "0x"
+  says: "a withdrawERC20 of all 2.19651 LINK to 0x...beef, signed by a test key added to the signer set's index, passes when another account sends it"
+  for: [what, evidence-1, justification]
+- id: "signer-slot"
+  storage: "0xbec1ea298acc598e9b4e82b6b37f758fd5f6cfb9"
+  slot: "0x46501879b8ca8525e8c2fd519e2fbfcfa2ebea26501294aa02cbfcfb12e94354"
+  is: "0x0000000000000000000000004f29b3d3de99d889aba8d3a1a2873811ed94b8ab"
+  says: "the first entry of the signer set's array (slot 102) is the owner's account"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed-pay pays all the LINK on a test key added to the signer set and badsig refuses an outside key; signers and threshold read one key, the owner's; upgrade-owner shows the fix is an upgrade"
+  claims: "295b44355da7e8fc6eafb484beb25c3c8cd20e18846a2ac3830fa62a0bc8bdbc"
 related:
 - contract-bec1ea29-rotate-signer-before-migrating
 ---
@@ -147,7 +167,7 @@ This bridge holds deposited tokens and pays a withdrawal on one ECDSA signature 
 
 ### Mechanism
 
-The proxy runs unverified code at 0xa611c608. withdrawERC20, withdrawERC721, withdrawERC1155 and withdrawNative take a bytes[] of signatures, recover each with ECDSA, require a stored signer with no repeat and at least signaturesThreshold (1). getSigners holds only 0x4f29b3d3, which is also the owner. addSigners, removeSigners and upgradeTo are the owner's direct calls. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+The proxy runs unverified code at 0xa611c608. withdrawERC20, withdrawERC721, withdrawERC1155 and withdrawNative take a bytes[] of signatures, recover each with ECDSA, require a stored signer with no repeat and at least signaturesThreshold (1). getSigners holds only 0x4f29b3d3, which is also the owner. A withdrawal signs the eth-signed hash of the packed token, amount, receiver, source hash, nonce, chain id and wrap flag; one signed by a test key added to the set pays out the LINK. addSigners, removeSigners and upgradeTo are the owner's direct calls. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -163,3 +183,4 @@ The proxy runs unverified code at 0xa611c608. withdrawERC20, withdrawERC721, wit
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader with a withdrawal signed by a test key; MEDIUM kept.
