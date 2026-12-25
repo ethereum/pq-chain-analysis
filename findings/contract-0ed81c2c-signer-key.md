@@ -2,7 +2,7 @@
 id: contract-0ed81c2c-signer-key
 format: 2
 title: "Cross-chain router checks fills with one ECDSA signer key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signer key passes one of two checks; only the relayer's own account can send fills."
 category: quantum-exposure
@@ -97,12 +97,54 @@ checks:
   for:
   - justification
   - notes
+- id: "own-dispatch"
+  selector: "0x0ed81c2c08a07ab3ba4eaeb060e91acd39acf0da"
+  fn: "setRelayer(address)"
+  says: "the address runs its own dispatcher (setRelayer), so it is no proxy; it only delegatecalls helpers"
+  for:
+  - notes
+  - justification
+- id: "lib-call"
+  bytecode: "0x0ed81c2c08a07ab3ba4eaeb060e91acd39acf0da"
+  has: "732ebd76516c9e22ed17c61bf6c0ac0c0e8154c91b5af4"
+  says: "the signed entries delegatecall the verifier library 0x2ebd7651"
+  for:
+  - notes
+  - justification
+- id: "slot-3"
+  storage: "0x0ed81c2c08a07ab3ba4eaeb060e91acd39acf0da"
+  slot: "0x3"
+  is: "0x000000000000000000000000bccbe8af1d71d05f6ea1d9be0e957cad7b487b8f"
+  says: "slot 3, the relayer, is 0xbccb...7b8f"
+  for:
+  - notes
+  - justification
+- id: "signer-code"
+  code: "0x917edb3fc915409498662c324260b3fe552dc798"
+  is: "empty"
+  says: "the signer key has no code"
+  for:
+  - notes
+  - justification
+- id: "owner-code"
+  code: "0xbccbe8af1d71d05f6ea1d9be0e957cad7b487b8f"
+  is: "delegation"
+  says: "the owner is an account with an EIP-7702 delegation"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed entries require the relayer as caller and the slot-4 signer through tryRecover; codeless signer, delegated owner-relayer"
+  claims: "c0c46c80429f95c68baf7c370ae9ced8e5423e53af7b561433b2aa4117c06a09"
 related:
 - contract-0ed81c2c-signed-shortcut-lost
 ---
@@ -120,7 +162,7 @@ This router accepts fills only from its relayer, and only with one stored signer
 
 ### Mechanism
 
-The library hashes an Ethereum signed message, recovers it with OpenZeppelin tryRecover (ecrecover at pc 0x5fe) and requires the result to equal that argument (pc 0x258), else 0x5d3746d2. 0xdbf53ba7 requires CALLER == SLOAD(0) and writes slot 4; 0x74de32d4 reads it back. Rated LOW (exposure rubric): the signature is a second check on fills that only the relayer can send.
+The library hashes an Ethereum signed message, recovers it with OpenZeppelin tryRecover (ecrecover at pc 0x5fe) and requires the result to equal that argument (pc 0x258), else 0x5d3746d2. 0xdbf53ba7 requires CALLER == SLOAD(0) and writes slot 4; 0x74de32d4 reads it back. Rated LOW (exposure rubric): the signature is a second check on fills that only the relayer can send. The path is live at the block: the signer key has no code, and the relayer, the same account as the owner, holds an EIP-7702 delegation and keeps its key; only it sends fills.
 
 ### Checks
 
@@ -136,3 +178,5 @@ The library hashes an Ethereum signed message, recovers it with OpenZeppelin try
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer, the relayer and the owner read at the block; LOW kept (exposure rubric, step 3: the signature is a second check on fills only the relayer sends).

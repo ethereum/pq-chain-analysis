@@ -2,7 +2,7 @@
 id: cdkdatacommittee-26dbad29-signer-quorum
 format: 2
 title: "Data committee contract with no members set yet"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No member is set and no signature is needed; the owner can set members, whose ECDSA keys would then decide."
 category: quantum-exposure
@@ -77,12 +77,41 @@ checks:
   - what
   - justification
   - action
+- id: "ownerlive"
+  nonce: "0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700"
+  is: "40"
+  says: "the owner has sent 40 transactions"
+  for:
+  - notes
+  - justification
+- id: "members"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  fn: "getAmountOfMembers()(uint256)"
+  is: "0"
+  says: "the committee has no members at the block"
+  for:
+  - notes
+  - justification
+- id: "hash"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  fn: "committeeHash()(bytes32)"
+  is: "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+  says: "the committee hash is the hash of an empty address list"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures needs committee members; none is set, none required and the hash is of an empty list: dormant until the live owner sets one"
+  claims: "4989acc4ae0035c6e6637b8caf69d2ae25894ffd8d47d3d12e17e0186d0f99ce"
 related:
 - cdkdatacommittee-26dbad29-rotate-signer-before-migrating
 ---
@@ -100,7 +129,7 @@ This committee contract confirms that a network's data is available when enough 
 
 ### Mechanism
 
-The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines 1308-1354) checks that the trailing address list hashes to the stored committeeHash, then recovers each of requiredAmountOfSignatures signatures with OpenZeppelin ECDSA.recover (ecrecover, line 574) and requires each recovered address to appear, in order, in that list. setupCommittee (lines 1259-1295, onlyOwner) replaces the members, the hash and the required count. At the block the owner is 0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700, an account without code and with nonce 40; the committee has 0 members, requires 0 signatures, and committeeHash is the hash of empty bytes, so no member key is in use today. The owner can install a committee at any time, after which the notice applies. Rated LOW (exposure rubric): there is no key to forge at the block.
+The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines 1308-1354) checks that the trailing address list hashes to the stored committeeHash, then recovers each of requiredAmountOfSignatures signatures with OpenZeppelin ECDSA.recover (ecrecover, line 574) and requires each recovered address to appear, in order, in that list. setupCommittee (lines 1259-1295, onlyOwner) replaces the members, the hash and the required count. At the block the owner is 0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700, an account without code and with nonce 40; the committee has 0 members, requires 0 signatures, and committeeHash is the hash of empty bytes, so no member key is in use today. The owner can install a committee at any time. Rated LOW (exposure rubric): there is no key to forge at the block. The path is dormant at the block: with no member and no signature required there is no key to forge, until the owner, a live key account, installs a committee.
 
 ### Checks
 
@@ -116,3 +145,5 @@ The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the committee, its hash and the owner read at the block; LOW kept (exposure rubric, step 3: no key to forge at the block).

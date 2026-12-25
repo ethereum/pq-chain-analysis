@@ -2,7 +2,7 @@
 id: committee-23cab3cf-signer-quorum
 format: 2
 title: "ApeX USDC data committee accepts ECDSA attestations"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged attestations could hide state data, but the exchange that uses the committee is frozen."
 category: quantum-exposure
@@ -93,12 +93,25 @@ checks:
   says: "signatures required"
   for:
   - what
+- id: "fact"
+  call: "0x23cab3cf1aa7b929df5e9f3712aca3a6fb9494e4"
+  fn: "hasRegisteredFact()(bool)"
+  is: "true"
+  says: "whether it has registered a fact"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof needs constructor-set members; the ApeX exchange that lists it is frozen at the block"
+  claims: "c21301922cd040af966b4a65d3dcd045c54edc89e421a0de3fa2049d0a5ab3e1"
 related:
 - committee-23cab3cf-fixed-signer
 ---
@@ -117,7 +130,7 @@ This committee confirms that the ApeX USDC exchange's data is available when thr
 
 ### Mechanism
 
-verifyAvailabilityProof recovers signaturesRequired signatures over the claim hash with ecrecover and requires each recovered address to be in isMember, sorted ascending; then it registers the fact. isMember is written only in the constructor; the contract has no function to add or remove a member. Rated LOW (exposure rubric): the exchange is frozen, so a forged attestation changes nothing at the block.
+verifyAvailabilityProof recovers signaturesRequired signatures over the claim hash with ecrecover and requires each recovered address to be in isMember, sorted ascending; then it registers the fact. isMember is written only in the constructor; the contract has no function to add or remove a member. Rated LOW (exposure rubric): the exchange is frozen, so a forged attestation changes nothing at the block. The path is dormant at the block: the exchange that lists this committee is frozen, so no new state it attests is accepted.
 
 ### Checks
 
@@ -133,3 +146,5 @@ verifyAvailabilityProof recovers signaturesRequired signatures over the claim ha
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the members, the exchange and its freeze read at the block; LOW kept (exposure rubric, step 3: a forged attestation changes nothing at the block).
