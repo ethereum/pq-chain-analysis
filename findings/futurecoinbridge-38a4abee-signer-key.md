@@ -2,7 +2,7 @@
 id: futurecoinbridge-38a4abee-signer-key
 format: 2
 title: "FutureCoin bridge pays claims on one stored ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key claims the tokens held; the owner can switch the key but not the scheme."
 category: quantum-exposure
@@ -77,19 +77,41 @@ checks:
   for:
   - justification
   - notes
+- id: "not-locked"
+  call: "0x38a4abee7eb7d095df93f677805f8776709add6f"
+  fn: "lockStatus()(bool)"
+  is: false
+  says: "the bridge is not locked at the block"
+  for:
+  - notes
+- id: "ftc-held"
+  call: "0x0571c20d1d321ecb464d380a280c74120ef2c32b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x38a4abee7eb7d095df93f677805f8776709add6f"]
+  is: 0
+  says: "the bridge holds no FTC, its token, at the block"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA (294) and requires the stored signer (295); not locked; FTC balance 0; setSigner is the owner's"
+  claims: "aa105731908a58d4027656336515bbaf4ea4b2934e517a5e1af3e038662eabba"
 related:
 - futurecoinbridge-38a4abee-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays its token to a user who brings a claim signed by one stored key, checked with ECDSA. A quantum attacker who derives that key can claim every token the bridge holds.
+This bridge pays its token to a user who brings a claim signed by one stored key, checked with ECDSA. A quantum attacker who derives that key can claim every token the bridge holds; it holds no FTC at the block.
 
 ## Evidence
 
@@ -100,7 +122,7 @@ This bridge pays its token to a user who brings a claim signed by one stored key
 
 ### Mechanism
 
-claim (futurecoinbridge.sol, line 287) recovers a signer on line 294 and tests it on line 295 against the signer it keeps in storage (signer() returns 0x12b731c171c62ae93f9cfb05607d7214187d3fd4). Neither isValidSignature selector is in the code, so that account is never asked. setSigner (futurecoinbridge.sol, line 321) writes it. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+claim (futurecoinbridge.sol, line 287) recovers a signer on line 294 and tests it on line 295 against the signer it keeps in storage (signer() returns 0x12b731c171c62ae93f9cfb05607d7214187d3fd4). Neither isValidSignature selector is in the code, so that account is never asked. setSigner (futurecoinbridge.sol, line 321) writes it. claim runs while lockStatus is false, which it is at the block, so the path is live, but the bridge holds none of its token, FTC. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
 
 ### Checks
 
@@ -111,8 +133,8 @@ claim (futurecoinbridge.sol, line 287) recovers a signer on line 294 and tests i
 - Sourcify for 0x38a4abee7eb7d095df93f677805f8776709add6f: verified, name FutureCoinBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the lock flag and the empty FTC balance read.
