@@ -318,6 +318,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
   claims: "62c491ef7a080c73b036d8d7faa18bfef5614a532297f3dc328c787ab4814a72"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM by the lead's ruling: the inbox refuses blobs only on an immutable switch; SX release ran on my own fork; poster and validator keys named as guards; all checks re-read"
+  claims: "6e496fc112c497a2af508943d0eaa5e67a0192a3c7fbb312f69c22c947327851"
 related: []
 ---
 
