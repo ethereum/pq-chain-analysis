@@ -134,7 +134,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the KWG branch accepts signer0 == kresusGuardian (212), an immutable set in the constructor; lock, enable, disable and executeBequeathal need only it; a vault still authorises the module"
+  claims: "995cf3717652c1cb46990271d83595797a6c57915e518048348bf6b88fdadd76"
 related:
 - kresusmodule-67d19dcb-fixed-signer
 ---
