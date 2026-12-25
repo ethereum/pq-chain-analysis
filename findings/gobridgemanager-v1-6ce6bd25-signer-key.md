@@ -107,7 +107,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: initiateBridge checks a fee quote recovered with ECDSA against OPS_ADMIN_ROLE (265, 459-460); paused; the admin Safe can rotate the ops admin"
+  claims: "4160e4856c2866b800c4b5b3bc9b0adbfee23b8d0cc90d599a44012d4af8556c"
 related:
 - gobridgemanager-v1-6ce6bd25-rotate-signer-before-migrating
 ---
