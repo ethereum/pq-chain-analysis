@@ -3,7 +3,7 @@ id: contract-82b6c9fd-signature-rechecked
 format: 2
 title: Bridge routers go unpaid if a user's account takes real code mid-transfer
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A router that already paid the user is refused its claim; the owner can upgrade the bridge to fix it.
 category: voided-by-migration
 pattern: PQ-15
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The router's real claim passes one block before it was sent and fails with one digit changed; the owner can upgrade and take the ETH, the bridge is not paused, and the deposit returns to the user."
   claims: "e3452f78ae3c526e006e563c8192a4a270b9079907b6a43e461f1fbd496626d7"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "01286c8b2e9908249035955bddc9abea7a3482715ab81a494b2ecbdd8306c019"
 related: []
 checks:
 - id: claimed
@@ -166,6 +172,8 @@ On this bridge a router pays the user on the other chain, and gets the user's si
 
 The address is a UUPS proxy to 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4, a fork of Connext's NXTP TransactionManager. fulfill (0xbe320a11): on the sending chain the caller must be the router of the transfer, and the recovered signer of the fulfil message must be the user before the router's balance is credited. The receiving side runs first, on another chain, with the same signature, so the router has paid before it claims here. cancel (0xabe04673) returns the deposit to the user's fallback address after the expiry. The other case, where this chain is the receiving side, takes the user's own call or a relayer's.
 
+Rated HIGH (R4, the owner, 2026-12-25): the router loses its claim without the update.
+
 ### Checks
 
 - eth_getCode at block 26,660,000: 680 bytes
@@ -174,7 +182,7 @@ The address is a UUPS proxy to 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4, a for
 - Sourcify for 0x82b6c9fddafc4562ddc50470b39ad8b24cb55bc0: verified, name ERC1967Proxy
 - Sourcify and Routescan for 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4: not verified
 - value at block 26,660,000: 0.07 ETH + 0 priced tokens = $112
-- Verified sibling: transactionmanager-31efc4ae, MEDIUM because nobody can change it. Here the owner can upgrade, so LOW.
+- Verified sibling: transactionmanager-31efc4ae, MEDIUM because nobody can change it. Here the owner can upgrade, but the router loses its claim without it, so HIGH under R4.
 - The owner can take the ETH and tokens out by a direct call (check take); the router is still approved and the bridge is not paused (checks router, open).
 - Ruled out: an ERC-1271 path.
 
@@ -183,3 +191,5 @@ The address is a UUPS proxy to 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4, a for
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed as the PQ-15 of Connext's own contracts.
 - 2026-12-23: answered the open question: the implementation has upgradeTo and the owner can call it (check upgrade); the owner can take the ETH and tokens out by reset (check take); the bridge is not paused (check open).
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the router loses its claim without the update.
+

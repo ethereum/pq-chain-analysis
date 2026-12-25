@@ -402,6 +402,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Arbitrator-sent resolveDispute recovers buyer/seller ECDSA with no ERC-1271 path; direct release/cancel stay; no other card."
   claims: "3db448da13a01b06b7b1b79ffcd88830a2d028beeef74830559cb4ef787798f2"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "6c6be2830387bd64b85fa3576b8bc806afcd82b9572313c01f0634eb4caa1c57"
 related: []
 ---
 
@@ -429,7 +435,6 @@ resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbit
 - Ruled out: the party sending the ruling: resolveDispute is onlyArbitrator (lines 50, 253), and the arbitrator at the block has no code (nonce 3577).
 - Ruled out: an owner rescue: withdrawFees is capped by feesAvailableForWithdraw (lines 378-385); the owner is the same account with no code.
 - Ruled out: a second path to the split: release and cancels pay one side in full (lines 137, 184, 208); the signature-rechecked issue does not apply because the signature is checked in the call that pays, and the signer can delete the escrow by a direct release or cancel.
-- Ruled out: the relayed path (relay, lines 308-339) checks the buyer's or seller's signature for acts with direct twins (lines 271-290): the signed-shortcut notice, covered by the amended text; the createEscrow relayer (line 111) is replaceable with setRelayer (lines 403-409), a separate covered notice.
 - Ruled out: the 2,300-gas payout of a ruling (lines 267-268) is a second lock for a receiver whose code cannot take the stipend; not rated here.
 - Ruled out: the contract is dormant at the block but not closed: owner, arbitrator and relayer are one live account with no code (nonce 3577), and nothing pauses createEscrow or resolveDispute.
 
@@ -437,3 +442,5 @@ resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbit
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+
