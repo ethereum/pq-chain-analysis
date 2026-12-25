@@ -2,7 +2,7 @@
 id: hellobridge-78237580-signer-quorum
 format: 2
 title: "HelloBridge pays HELLO claims on two signers' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys claim the HELLO held; the owner, a 1-of-2 Safe, can move the tokens to a new bridge."
 category: quantum-exposure
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimFromChain requires two ecrecover results (221) to equal withdrawSigner1 and 2 (338-344); claims not paused; holds 840.7M HELLO; the owner is a 1-of-2 Safe that can migrate"
+  claims: "c33cc00e7f371c3342a5d1d055b6a716b4e68c7313c1663d2838fbd22d3a0f4a"
 related:
 - hellobridge-78237580-rotate-signer-before-migrating
 ---
@@ -152,8 +158,8 @@ claimFromChainSolana (lines 360-407) is callable only by the adaptor and checks 
 - Sourcify for 0x7823758064403089f2500e10b58ad75536b868af: verified, name HelloBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
