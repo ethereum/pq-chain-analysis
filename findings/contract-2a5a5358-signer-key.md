@@ -2,9 +2,9 @@
 id: contract-2a5a5358-signer-key
 format: 2
 title: "ERC20 bridge pays withdrawals on one fixed ECDSA key"
-status: candidate
-severity: MEDIUM
-justification: "One forged key withdraws the tokens held; nobody can change the key or the code, but it still signs."
+status: confirmed
+severity: CRITICAL
+justification: "One forged key withdraws the tokens held; nobody can change the key or the code, and its payout isn't a fix."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -69,6 +69,22 @@ checks:
   - evidence-2
   - justification
   - action
+- id: "no-owner"
+  selector: "0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d"
+  fn: "owner()"
+  absent: true
+  says: "the code has no owner function"
+  for:
+  - justification
+  - notes
+- id: "no-upgrade"
+  selector: "0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgrade function"
+  for:
+  - justification
+  - notes
 - id: "signed-tx"
   tx: "0x6f44d82f847963abb31eefc4ebed88a0d30d763330118fe750be8546c9ba44a9"
   ok: true
@@ -97,9 +113,15 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
 related:
 - erc20bridge-2a5a5358-fixed-signer
+reviews:
+- who: "siriusthemaster:reader-5272, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays on the ECDSA signature of validator 0x474085d0, written only in the constructor (ERC20Bridge.sol 17, 30); the code has no owner, setter, rescue or upgrade."
+  claims: "8cc6080fb1f454ee8b767151c5b303a36292186ee3dd9e50b9a95697c4e7ae41"
 ---
 
 ## What happens
@@ -116,7 +138,7 @@ This bridge pays a withdrawal when one validator key, set at deployment, has sig
 
 ### Mechanism
 
-deposit (ERC20Bridge.sol) pulls the token from its caller and emits an event. withdraw (line 27) hashes msg.sender, the amount and a nonce, requires recoverSigner to return validator (line 30), marks the nonce and pays msg.sender. validator is written only in the constructor (line 17). Rated MEDIUM (exposure rubric, step 3): the key still signs, so users can leave for a new deployment.
+deposit (ERC20Bridge.sol) pulls the token from its caller and emits an event. withdraw (line 27) hashes msg.sender, the amount and a nonce, requires recoverSigner to return validator (line 30), marks the nonce and pays msg.sender. validator is written only in the constructor (line 17). The runtime code has seven selectors: deposit, withdraw, validator, token, processed, getMessageHash and recoverSigner. There is no owner, admin, setter, rescue or upgrade function, and no DELEGATECALL. Rated CRITICAL (R1/R2, the owner, 2026-12-25): one forged validator key withdraws the tokens held, nobody who administers the contract can change the check or move the pool, and users cannot withdraw without the validator's signature. The validator signing withdrawals so users can leave is the forgeable signer paying out, which R2 says isn't a fix. The bridge holds 0 UnipolyCoin at the block; value does not change a rating.
 
 ### Checks
 
@@ -132,3 +154,4 @@ deposit (ERC20Bridge.sol) pulls the token from its caller and emits an event. wi
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: re-rated from MEDIUM to CRITICAL and confirmed for #5272 by siriusthemaster:reader-5272 (Grok), as the lead's note on #5272 reads it. Step 2: no function changes the validator or the code. Step 3: the validator signing so users can leave is the forgeable signer paying out, not a fix (R2).
