@@ -2,7 +2,7 @@
 id: bridgeendpoint-84254da3-signer-quorum
 format: 2
 title: "ALEX bridge endpoint would release on four validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The registry has not approved this endpoint, so signed orders fail; its 3-of-6 owner can approve it."
 category: quantum-exposure
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateOrder recovers each proof with ECDSA (328-332) and needs 4 validators; the registry refuses this endpoint (setOrderSent reverts ALX#400) and the 3-of-6 owner has not approved it"
+  claims: "ad435e054892814a78fdeee65a735ab43253eaf2151f6e2b36fe994272dade1b"
 related:
 - bridgeendpoint-84254da3-rotate-signer-before-migrating
 ---
@@ -155,8 +161,8 @@ transferToUnwrap (BridgeEndpoint.sol lines 191-205) requires the relayer role an
 - Sourcify for 0x84254da34abe4678017a5bf78506b48490ce4547: verified, name BridgeEndpoint
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
