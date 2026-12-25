@@ -3,7 +3,7 @@ id: gravity-69592e6f-rotate-signer-before-migrating
 format: 2
 title: 'Gravity bridge users'' releases stop if a key validator''s account takes code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users can submit batches; a validator with code cannot vouch there, and only validators sign a new set.
 category: migration-notice
 pattern: PQ-17
@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "bbca14cb377b8429f3349f99621e4b46892cf023b1198b03ec2685227405356d"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "137d24482f2111f57957e67ba58aa9529ce90c785d14a5bb63b4f82c0914e94b"
 related: []
 ---
 
@@ -211,3 +217,4 @@ submitBatch, submitLogicCall and updateValset check that the supplied set matche
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
