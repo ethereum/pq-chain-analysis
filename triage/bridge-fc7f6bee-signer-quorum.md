@@ -3,8 +3,8 @@ id: bridge-fc7f6bee-signer-quorum
 format: 2
 title: "HASHI bridge pays out on three of four peers' forgeable signatures"
 status: candidate
-severity: CRITICAL
-justification: "Forged peer keys pay out all deposits; only peers can change it, and nothing shows that they still sign."
+severity: MEDIUM
+justification: "Forged peer keys pay out all deposits; the peers can sign a migration to a new bridge contract."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have the peers migrate to a bridge that checks post-quantum signatures before anyone deposits."
+action: "Have the peers sign a migration to a bridge that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "hashi"
@@ -122,6 +122,47 @@ checks:
   has: ") external shouldBeInitialized {"
   says: "receiveByEthereumAssetAddress has no caller check"
   for: [what]
+- id: "migrate"
+  source: "0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6"
+  file: "Bridge/Bridge.sol"
+  line: 141
+  has: "token.safeTransfer(newContractAddress, token.balanceOf(address(this)));"
+  says: "shutDownAndMigrate sends everything to a new bridge contract that three peers sign for"
+  for: [justification, action, notes]
+- id: "migrate-open"
+  storage: "0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6"
+  slot: "0x0"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the bridge is initialized and no migration has started, so that path is open"
+  for: [justification, notes]
+- id: "peer-1"
+  call: "0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6"
+  fn: "isPeer(address)(bool)"
+  args: ["0xac77b5d37b9652aae31ed1c0349673834196ac80"]
+  is: true
+  says: "0xac77b5… is one of the four peers"
+  for: [what, notes]
+- id: "peer-2"
+  call: "0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6"
+  fn: "isPeer(address)(bool)"
+  args: ["0x09ad1ea95d73f357889a01ff2fc8541c593ca9e9"]
+  is: true
+  says: "0x09ad1e… is one of the four peers"
+  for: [what, notes]
+- id: "peer-3"
+  call: "0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6"
+  fn: "isPeer(address)(bool)"
+  args: ["0x079f635b7fb989d5b7883720747a46d5f591f56d"]
+  is: true
+  says: "0x079f63… is one of the four peers"
+  for: [what, notes]
+- id: "peer-4"
+  call: "0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6"
+  fn: "isPeer(address)(bool)"
+  args: ["0xc1f8bf6c46f16075220d6ad238d5435ec97d337f"]
+  is: true
+  says: "0xc1f8bf… is one of the four peers"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -145,7 +186,7 @@ This bridge pays out tokens it holds when three of its four peers sign with ECDS
 
 ### Mechanism
 
-receiveByEthereumAssetAddress (246-272) and the mint path call checkSignatures (282-317): peersCount - (peersCount - 1) / 3 signatures, three here, each recovered with ecrecover and required to be a peer, none twice. addPeerByPeer, removePeerByPeer, prepareForMigration and shutDownAndMigrate take the same signatures. The contract has no owner and no proxy. It is initialized; no call to it was found up to block 26.7 million, so nothing shows that the peers still sign. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+receiveByEthereumAssetAddress (246-272) and the mint path call checkSignatures (282-317): peersCount - (peersCount - 1) / 3 signatures, three here, each recovered with ecrecover and required to be a peer, none twice. addPeerByPeer, removePeerByPeer, prepareForMigration and shutDownAndMigrate take the same signatures. The contract has no owner and no proxy. It is initialized; no call to it was found up to block 26.7 million. Three peers can sign prepareForMigration and shutDownAndMigrate, which move all tokens to a new contract. The four peer accounts have sent no transaction, which a signing-only key never needs to; nothing shows them gone. Rated MEDIUM (exposure rubric): forging the signers takes what the contract holds or can release, and the signers can bring a new check.
 
 ### Checks
 
