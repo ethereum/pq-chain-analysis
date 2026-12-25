@@ -2,7 +2,7 @@
 id: beefyclient-bcbebc20-signer-quorum
 format: 2
 title: "Snowbridge's Polkadot client trusts forgeable validator signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys fake any message; no owner exists, but the live validators can pass an upgrade."
 category: quantum-exposure
@@ -46,14 +46,14 @@ checks:
   line: 313
   has: "if (ECDSA.recover(commitmentHash, proof.v, proof.r, proof.s) != proof.account) {"
   says: "each validator proof is recovered with ECDSA and must equal the account it names"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "sampled"
   source: "0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f"
   file: "src/BeefyClient.sol"
   line: 731
   has: "if (ECDSA.recover(commitmentHash, proof.v, proof.r, proof.s) != proof.account) {"
   says: "every sampled proof of a submission is checked the same way"
-  for: [evidence-1]
+  for: [evidence-1, notes]
 - id: "set"
   source: "0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f"
   file: "src/BeefyClient.sol"
@@ -67,7 +67,7 @@ checks:
   line: 644
   has: "return numValidators - (numValidators - 1) / 3;"
   says: "a bitfield must claim two thirds of the set: 334 of the 500 validators"
-  for: [what]
+  for: [what, notes]
 - id: "verified"
   source: "0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f"
   file: "src/BeefyClient.sol"
@@ -81,27 +81,27 @@ checks:
   lines: [427, 430]
   has: "nextValidatorSet.root = leaf.nextAuthoritySetRoot;"
   says: "submitFinal installs the next set from the signed commitment's leaf"
-  for: [evidence-2, what, justification]
+  for: [evidence-2, what, justification, notes]
 - id: "gateway"
   call: "0x27ca963c279c93801941e1eb8799c23f407d68e7"
   fn: "BEEFY_CLIENT()(address)"
   is: "0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f"
   says: "the Snowbridge gateway is configured with this client as its BEEFY light client"
-  for: [what, justification, evidence-3, whose]
+  for: [what, justification, evidence-3, whose, notes]
 - id: "gateway-onlyself"
   source: "0x4ad0577c76afaef8aac23c661974340bb131426f"
   file: "src/Gateway.sol"
   lines: [500, 503]
   has: "function v2_dispatchCommand(CommandV2 calldata command, bytes32 origin) external virtual onlySelf"
   says: "the gateway dispatches commands only to itself, from a message it has proven"
-  for: [what, evidence-3]
+  for: [what, evidence-3, notes]
 - id: "gateway-upgrade"
   source: "0x4ad0577c76afaef8aac23c661974340bb131426f"
   file: "src/Gateway.sol"
   line: 506
   has: "HandlersV2.upgrade(command.payload);"
   says: "the gateway's upgrade runs as a command inside a proven message"
-  for: [what]
+  for: [what, notes]
 - id: "open-final"
   source: "0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f"
   file: "src/BeefyClient.sol"
@@ -120,13 +120,26 @@ checks:
   args: ["0x81c5ab2571199e3188135178f3c2c8e2d268be1313d029b30f534fa579b69b79"]
   is: "0xd803472c47a87d7b63e888de53f03b4191b846a8"
   says: "the gateway's Asset Hub agent is 0xd803472c..."
-  for: [whose]
+  for: [whose, notes]
+- id: "agent-eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd803472c47a87d7b63e888de53f03b4191b846a8"]
+  is: 370955963232107835342
+  says: "the gateway's Asset Hub agent holds about 371 ETH at the block"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show ECDSA validator proofs against the stored set, the gateway trusting this client, and gateway upgrades by proven message; MEDIUM fits a governance fix."
+  claims: "4273bdeaf03c6436d7946fb883fd30d67b0dfba844e2b5aca4da897ccc989152"
 related:
 - beefyclient-bcbebc20-rotate-signer-before-migrating
 ---
@@ -145,7 +158,7 @@ Snowbridge pays out ETH and tokens on messages proven against this Polkadot ligh
 
 ### Mechanism
 
-submitInitial (BeefyClient.sol 279) recovers one validator's proof with ECDSA and takes a bitfield claiming 334 of 500; submitFinal and the Fiat-Shamir path check a random sample the same way and install the next set (427-430). The Snowbridge gateway names this client and pays from its agents, which hold 1,054.99 ETH at the block the notice read. The gateway upgrades itself by a proven message, so Polkadot's governance can replace the client while its validators sign. The last commitment came in block 26,702,367. Rated MEDIUM (exposure rubric, step 3): the fix is a governance message.
+submitInitial (BeefyClient.sol 279) recovers one validator's proof with ECDSA and takes a bitfield claiming 334 of 500; submitFinal and the Fiat-Shamir path check a random sample the same way and install the next set (427-430). The Snowbridge gateway names this client and pays from its agents; its Asset Hub agent holds about 371 ETH. The gateway upgrades itself by a proven message, so Polkadot's governance can replace the client while its validators sign. Commitments still arrive: one came in block 26,702,367. Rated MEDIUM (exposure rubric, step 3): the fix is a governance message.
 
 ### Checks
 
@@ -161,3 +174,4 @@ submitInitial (BeefyClient.sol 279) recovers one validator's proof with ECDSA an
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed MEDIUM: the fix is a gateway upgrade by Polkadot governance.

@@ -2,7 +2,7 @@
 id: contract-c79df9d5-owner-keys
 format: 2
 title: "Wallets act on weighted guardians' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys take an account; the account can replace them by its own call."
 category: quantum-exposure
@@ -37,17 +37,17 @@ checks:
   bytecode: "0xc79df9d5b229fef82d07bc06ff2a514f194ee022"
   has: "6020600160805f825afa"
   says: "validation calls the ecrecover precompile (PUSH1 1, GAS, STATICCALL, retSize 0x20) and credits only a guardian with weight"
-  for: [what, evidence-1, justification, action]
+  for: [what, evidence-1, justification, action, notes]
 - id: "renew-selector"
   selector: "0xc79df9d5b229fef82d07bc06ff2a514f194ee022"
   fn: "renew(address[],uint24[],uint24,uint48)"
   says: "the calling wallet replaces the whole guardian set by its own call"
-  for: [justification]
+  for: [justification, notes]
 - id: "validate-selector"
   selector: "0xc79df9d5b229fef82d07bc06ff2a514f194ee022"
   fn: "validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32)"
   says: "validateUserOp is in the deployed code, so the check runs in the account's user-operation validation"
-  for: [what]
+  for: [what, notes]
 - id: "strings"
   bytecode: "0xc79df9d5b229fef82d07bc06ff2a514f194ee022"
   has: "477561726469616e20616c726561647920656e61626c6564"
@@ -65,7 +65,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim matches a passing check: ecrecover in validation credits only stored guardians, and the account replaces its set by its own call; MEDIUM fits."
+  claims: "03a2c278fa990d11fa8ca0f3825a3be6f01aae7724bb109cb07252625c24c706"
 related:
 - contract-c79df9d5-rotate-signer-before-migrating
 ---

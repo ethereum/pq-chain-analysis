@@ -2,7 +2,7 @@
 id: weightedecdsasigner-d83c4488-owner-keys
 format: 2
 title: "Smart accounts act on weighted guardians' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys take an account; the account can replace them by its own call."
 category: quantum-exposure
@@ -39,63 +39,63 @@ checks:
   line: 213
   has: "signer = ECDSA.tryRecoverCalldata(proposalHash, sig[i * 65:(i + 1) * 65]);"
   says: "each guardian signature but the last is recovered with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "rec-last"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   line: 232
   has: "signer = ECDSA.tryRecoverCalldata(userOpHash, sig[sig.length - 65:]);"
   says: "the last signature is recovered with ECDSA over the userOpHash"
-  for: [what]
+  for: [what, notes]
 - id: "weight"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   line: 220
   has: "uint24 guardianWeight = guardian[signer][id][account].weight;"
   says: "the recovered address is looked up in the account's stored guardian list"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "lastzero"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   lines: [234, 238]
   has: "if (lastWeight == 0) { return SIG_VALIDATION_FAILED_UINT;"
   says: "a last signer with no stored weight fails validation"
-  for: [what]
+  for: [what, notes]
 - id: "threshold"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   line: 254
   has: "if (totalWeight >= threshold) {"
   says: "the summed weight must reach the stored threshold"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "mapping"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   line: 50
   has: "mapping(address guardian => mapping(bytes32 id => mapping(address kernel => GuardianStorage))) public guardian;"
   says: "guardians are stored per smart account"
-  for: [what, whose]
+  for: [what, whose, notes]
 - id: "install"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   lines: [75, 76]
   has: "guardian[_guardians[i]][id][msg.sender] = GuardianStorage({weight: _weights[i], nextGuardian: weightedStorage[id][msg.sender].firstGuardian});"
   says: "installing writes the calling account's guardian list"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "uninstall"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   line: 91
   has: "delete guardian[currentGuardian][id][msg.sender];"
   says: "uninstalling deletes the calling account's guardians"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "noreinstall"
   source: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   file: "lib/kernel-7579-plugins/src/signers/WeightedECDSASigner.sol"
   line: 61
   has: "if (_isInitialized(id, msg.sender)) revert AlreadyInitialized(msg.sender);"
   says: "a new list can be installed only after the old one is uninstalled"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "ws"
   call: "0xd83c448854838d4f50b9df1fa1afafb1f5483fee"
   fn: "weightedStorage(bytes32,address)(uint24,uint24,address)"
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkUserOpSignature recovers each guardian with ECDSA and adds stored weight to the threshold; an account changes guardians by uninstalling and reinstalling; one account needs its two guardians"
+  claims: "97da0920272ad0706ca4263c05647bfba0fe5e0fff286a06094744eee8d3a2db"
 related:
 - weightedecdsasigner-d83c4488-rotate-signer-before-migrating
 ---

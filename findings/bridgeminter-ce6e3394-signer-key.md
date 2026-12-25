@@ -2,7 +2,7 @@
 id: bridgeminter-ce6e3394-signer-key
 format: 2
 title: "Bridge minter trusts two fixed keys with forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys would mint without limit; the token's owner decides which minter counts."
 category: quantum-exposure
@@ -39,28 +39,28 @@ checks:
   lines: [51, 52]
   has: "hashToVerify,approver)); //dev: invalid signature require(checkEncoding(notarizedMessage,messageHash,hashToVerify,notary));"
   says: "the bridge needs one signature recovering to the approver and one to the notary"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "compare"
   source: "0xce6e33945a931465f3778483688ec9a6db536330"
   file: "bridge_minter.sol"
   line: 67
   has: "return signer == recoverSigner(messageHash, signedMessage);"
   says: "the recovered address is compared with the stored key"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "recover"
   source: "0xce6e33945a931465f3778483688ec9a6db536330"
   file: "bridge_minter.sol"
   line: 108
   has: "address signer = ecrecover(hash, v, r, s);"
   says: "the recovery is the precompile, given all the gas the call has"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "mint"
   source: "0xce6e33945a931465f3778483688ec9a6db536330"
   file: "bridge_minter.sol"
   line: 55
   has: "IMinter(tokenAddress).mint(sender, bridgedAmount);"
   says: "when both signatures match, it mints the bridged amount to the sender"
-  for: [what]
+  for: [what, notes]
 - id: "keys"
   source: "0xce6e33945a931465f3778483688ec9a6db536330"
   file: "bridge_minter.sol"
@@ -74,7 +74,7 @@ checks:
   lines: [23, 24]
   has: "approver = _approver; notary = _notary;"
   says: "both keys are written once, in the constructor"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "slot-notary"
   storage: "0xce6e33945a931465f3778483688ec9a6db536330"
   slot: 0
@@ -129,13 +129,13 @@ checks:
   lines: [101, 103]
   has: "function mint(address to, uint256 value) external only(issuer) {"
   says: "the token mints only for the address it records as its issuer"
-  for: [what]
+  for: [what, notes]
 - id: "token-issuer"
   storage: "0xf7e945fce8f19302aacc7e1418b0a0bdef89327b"
   slot: 2
   is: "0x000000000000000000000008e506194dcc139dcb35eb01715906b15ba1b7b63d"
   says: "the token's issuer is 0xe506, with the token's 8 decimals packed beside it"
-  for: [evidence-3, what]
+  for: [evidence-3, what, notes]
 - id: "mint-fails"
   call: "0xf7e945fce8f19302aacc7e1418b0a0bdef89327b"
   fn: "mint(address,uint256)()"
@@ -143,32 +143,32 @@ checks:
   from: "0xce6e33945a931465f3778483688ec9a6db536330"
   reverts: true
   says: "a mint called from this bridge reverts"
-  for: [evidence-3, what]
+  for: [evidence-3, what, notes]
 - id: "token-owner"
   storage: "0xf7e945fce8f19302aacc7e1418b0a0bdef89327b"
   slot: 0
   is: "0x000000000000000000000000e21ec0340f39d1a5238adf6fef6177fbad13c6d1"
   says: "the token's owner is 0xe21e at the block"
-  for: [what]
+  for: [what, notes]
 - id: "token-set-issuer"
   source: "0xf7e945fce8f19302aacc7e1418b0a0bdef89327b"
   file: "token.sol"
   lines: [87, 89]
   has: "function setIssuer(address newIssuer) external only(owner) {"
   says: "the token's owner can name a new issuer"
-  for: [what]
+  for: [what, notes]
 - id: "timelock-admin"
   call: "0xe21ec0340f39d1a5238adf6fef6177fbad13c6d1"
   fn: "admin()(address)"
   is: "0x4486f28dfB9E06AB2063B85fB740cbcB07d8C9A7"
   says: "the token's owner answers admin(), a timelock with an admin"
-  for: [what]
+  for: [what, notes]
 - id: "timelock-delay"
   call: "0xe21ec0340f39d1a5238adf6fef6177fbad13c6d1"
   fn: "delay()(uint256)"
   is: 172800
   says: "the timelock waits two days before executing a queued call"
-  for: [what]
+  for: [what, notes]
 - id: "open-submit"
   source: "0xce6e33945a931465f3778483688ec9a6db536330"
   file: "bridge_minter.sol"
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show two fixed ECDSA keys gate the mint, the token mints only for another issuer, and its timelock owner can name one; MEDIUM fits."
+  claims: "ea247c87df4fe7a6943e3f3d8fbb6ca25ad296a525ecf5e5ff305fc707c142c9"
 related:
 - bridgeminter-ce6e3394-fixed-signer
 ---
@@ -216,3 +222,4 @@ bridge() (bridge_minter.sol 43-59) requires checkEncoding for the approver and t
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed MEDIUM: the token's timelock owner names the minter.

@@ -2,7 +2,7 @@
 id: inboxvalidatormanager-c343a705-signer-quorum
 format: 2
 title: "Message inbox accepts checkpoints on four of six forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys fake any message; the owner can replace the validators by a direct call."
 category: quantum-exposure
@@ -39,7 +39,7 @@ checks:
   has: "return ECDSA.recover(ECDSA.toEthSignedMessageHash(_digest), _signature);"
   says: "the whole function that recovers a checkpoint signer ends in ECDSA.recover over the digest and the signature"
   lines: [3322, 3331]
-  for: [what, justification, action]
+  for: [what, justification, action, notes]
 - id: "quorum-fn"
   source: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
   file: "InboxValidatorManager.sol"
@@ -53,28 +53,28 @@ checks:
   has: "if (isValidator(_signer)) {"
   says: "isQuorum recovers each signer, counts the ones that are validators and compares the count with the threshold"
   lines: [3263, 3294]
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "process-q"
   source: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
   file: "InboxValidatorManager.sol"
   has: "require(isQuorum(_root, _index, _signatures), \"!quorum\");"
   says: "process requires isQuorum before it submits the message to the inbox"
   lines: [3935, 3946]
-  for: [what]
+  for: [what, notes]
 - id: "enroll-fn"
   source: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
   file: "InboxValidatorManager.sol"
   has: "function enrollValidator(address _validator) external onlyOwner {"
   says: "enrollValidator header with its owner guard"
   line: 3213
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "unenroll-fn"
   source: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
   file: "InboxValidatorManager.sol"
   has: "function unenrollValidator(address _validator) external onlyOwner {"
   says: "unenrollValidator header with its owner guard"
   line: 3222
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "enroll-guard"
   call: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
   fn: "enrollValidator(address)"
@@ -96,7 +96,7 @@ checks:
   fn: "threshold()(uint256)"
   is: 4
   says: "the threshold reads 4"
-  for: [what]
+  for: [what, notes]
 - id: "count"
   call: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
   fn: "validatorCount()(uint256)"
@@ -152,12 +152,36 @@ checks:
   says: "the contract declaration"
   line: 3902
   for: [name]
+- id: "owner"
+  call: "0xc343a7054838fe9f249d7e3ec1fa6f1d108694b8"
+  fn: "owner()(address)"
+  is: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  says: "the owner at the block is 0x12c5ab61"
+  for: [justification, notes]
+- id: "owner-threshold"
+  call: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the owner Safe needs three signatures"
+  for: [notes]
+- id: "owner-owners"
+  call: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  fn: "getOwners()(address[])"
+  is: ["0x5b73a98165778bcce72979b4ee3facdb31728b8e", "0x9d2871cbf06a0086ab0e47796754a4535bddb051", "0xef1b57c8af42898b01cb130568171e29ef6587d7", "0x483fd7284a696343fec0819ddf2cf7e06e8a06e5", "0x003ddd9eeab62013b7332ab4cc6b10077a8ca961", "0xc4b745d7c0574e28bc641608a0a36c7aea1632a2"]
+  says: "the owner Safe has six signers"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show four of six ECDSA validators pass a checkpoint and a 3-of-6 owner Safe replaces them; MEDIUM fits one team fixing it."
+  claims: "69e20251b986017a883724816ba8761d00f3c96cda6a94ea9a4098fb7ffcb34e"
 related:
 - inboxvalidatormanager-c343a705-rotate-signer-before-migrating
 ---
@@ -175,7 +199,7 @@ This contract submits messages to a cross-chain inbox when four of its six valid
 
 ### Mechanism
 
-process requires isQuorum, which recovers each signature with ECDSA, counts enrolled validators and compares the count with the threshold (4); then it hands the message to the inbox. enrollValidator and unenrollValidator are the owner's. Not a proxy. The last message was in block 16,577,209. Rated MEDIUM (exposure rubric, step 3): a new contract; the owner controls the set meanwhile.
+process requires isQuorum, which recovers each signature with ECDSA, counts enrolled validators and compares the count with the threshold (4); then it hands the message to the inbox. enrollValidator and unenrollValidator are the owner's. Not a proxy. The owner is a Safe that needs three of its six signers. Rated MEDIUM (exposure rubric, step 3): a new contract; the owner controls the set meanwhile.
 
 ### Checks
 
@@ -191,3 +215,4 @@ process requires isQuorum, which recovers each signature with ECDSA, counts enro
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed MEDIUM: one team's Safe replaces the validators.

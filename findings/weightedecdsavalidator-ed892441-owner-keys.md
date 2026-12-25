@@ -2,7 +2,7 @@
 id: weightedecdsavalidator-ed892441-owner-keys
 format: 2
 title: "Kernel accounts act on weighted guardians' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys take an account; the account can replace them by its own call."
 category: quantum-exposure
@@ -39,49 +39,49 @@ checks:
   line: 293
   has: "address signer = ECDSA.recover(hash, data[i * 65:(i + 1) * 65]);"
   says: "isValidSignatureWithSender recovers each signature with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "weight1271"
   source: "0xed89244160cfe273800b58b1b534031699dfeeee"
   file: "src/validator/WeightedECDSAValidator.sol"
   lines: [294, 296]
   has: "totalWeight += guardian[signer][msg.sender].weight;"
   says: "the recovered guardian's weight is added and compared with the threshold"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "opsig"
   source: "0xed89244160cfe273800b58b1b534031699dfeeee"
   file: "src/validator/WeightedECDSAValidator.sol"
   line: 232
   has: "signer = ECDSA.recover(ECDSA.toEthSignedMessageHash(userOpHash), sig[sig.length - 65:]);"
   says: "the last signature of a user operation is recovered with ECDSA"
-  for: [what]
+  for: [what, notes]
 - id: "opguard"
   source: "0xed89244160cfe273800b58b1b534031699dfeeee"
   file: "src/validator/WeightedECDSAValidator.sol"
   line: 242
   has: "if (passed && guardian[signer][msg.sender].weight != 0) {"
   says: "the operation passes only if that signer is an enabled guardian"
-  for: [what]
+  for: [what, notes]
 - id: "approve"
   source: "0xed89244160cfe273800b58b1b534031699dfeeee"
   file: "src/validator/WeightedECDSAValidator.sol"
   lines: [141, 142]
   has: "require(guardian[msg.sender][_kernel].weight != 0, \"Guardian not enabled\");"
   says: "a guardian can vote by its own call"
-  for: [what]
+  for: [what, notes]
 - id: "renew"
   source: "0xed89244160cfe273800b58b1b534031699dfeeee"
   file: "src/validator/WeightedECDSAValidator.sol"
   lines: [121, 139]
   has: "_addGuardians(_guardians, _weights, msg.sender);"
   says: "renew, called by the account, removes its guardians and installs a new set"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "acct"
   call: "0xed89244160cfe273800b58b1b534031699dfeeee"
   fn: "weightedStorage(address)(uint24,uint24,uint48,address)"
   args: ["0x868a664d6fb0b2ffef025a5b85287ce469eef090"]
   is: ["200", "100", "0", "0x880ca269ce5b77ef0a1ea1029a9cf55cc82b8cba"]
   says: "account 0x868a…f090 has total weight 200, threshold 100, no delay"
-  for: [evidence-3]
+  for: [evidence-3, notes]
 - id: "acctguard"
   call: "0xed89244160cfe273800b58b1b534031699dfeeee"
   fn: "guardian(address,address)(uint24,address)"
@@ -95,13 +95,19 @@ checks:
   line: 52
   has: "mapping(address kernel => WeightedECDSAValidatorStorage) public weightedStorage;"
   says: "each user's account keeps its own guardian settings"
-  for: [whose]
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignatureWithSender and validateUserOp add guardian weight only from ECDSA-recovered signatures; renew replaces an account's set; account 0x868a meets its threshold with one guardian"
+  claims: "8a5da51e3fc485c95b10556e581aa8acdb65d3bcd5edbe0b7f08340f312482ef"
 related:
 - weightedecdsavalidator-ed892441-rotate-signer-before-migrating
 ---
