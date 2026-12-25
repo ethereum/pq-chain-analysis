@@ -471,7 +471,7 @@ def set_aside_named(changed: dict[str, str], old_state: dict[str, str], rows: di
     return named
 
 
-def set_aside_why(named: dict[str, set[str]], rows: dict[str, str], changed: dict[str, str], old: dict[str, str]) -> list[str]:
+def set_aside_why(named: dict[str, set[str]], changed: dict[str, str], old: dict[str, str]) -> list[str]:
     """The refusals for the set-aside rows NAMED (set_aside_named), unless the same pull request takes each off
     not-reviewed.tsv, removes its settled line from the lane's review/state/<lane>.tsv and adds a `requeue` step to
     the lane's review/ledger/<lane>.tsv. CHANGED as for set_aside_named; OLD: path -> main's text of not-reviewed.tsv
@@ -559,7 +559,7 @@ def set_aside_check(files: list[dict], new: dict[str, str], new_ref: str, old_re
                 old[p] = git("show", f"{old_ref}:{p}")
             except subprocess.CalledProcessError:
                 pass
-    return set_aside_why(named, rows, changed, old)
+    return set_aside_why(named, changed, old)
 
 
 def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new: dict[str, str], old: dict[str, str],
@@ -1288,7 +1288,7 @@ def selftest() -> int:
     def sa_check(changed, old=sa_old, fams=sa_families, kfams=sa_keys):
         old_state = {p: old.get(p, "") for p in changed if STATE_FILE.match(p)}
         named = set_aside_named(changed, old_state, sa_rows, fams, kfams)
-        return set_aside_why(named, sa_rows, changed, old)
+        return set_aside_why(named, changed, old)
     for name, changed, old, fams, kfams, expect in [
         ("a triage entry naming a set-aside address", {"triage/x.md": sa_entry}, sa_old, sa_families, sa_keys,
          "set aside as unreviewed"),
