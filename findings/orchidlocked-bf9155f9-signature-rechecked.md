@@ -3,7 +3,7 @@ id: orchidlocked-bf9155f9-signature-rechecked
 format: 2
 title: Orchid providers' winning tickets fail if a receipt signer takes real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A signer's move voids receipts that held tickets name; each pot's funder can bind another verifier
   instead.
 category: voided-by-migration
@@ -254,6 +254,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Orchid's receipt verifier: 2 of 3 fixed keys sign a receipt that the lottery checks again at payout, after a provider accepted tickets naming it. The r"
   claims: "fe460752b38e2721297d173c08f2b4bc5137b14d94a09cd10583ad3ee8f6b91d"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "90943fe63f5e19f1bda4e7c0c95a51655696cc4f69bc40881ecdbfbf468a3465"
 related: []
 ---
 
@@ -271,7 +277,9 @@ Orchid's lottery pays a provider's winning ticket only if this verifier accepts 
 
 ### Mechanism
 
-book (verifier.sol, lines 40-65) recovers two 65-byte signatures over the target and the shared bytes and maps each address through find (lines 32-38), three constants; any other address, the empty one included, reverts. Orchid's lottery at 0xb02396f06cc894834b7934ecf8c8e5ab5c1d12f1 lets a pot's funder bind a verifier (lines 161-174). grab (lines 220-265) pays a ticket signed by the pot's signer; the ticket hash includes the receipt (lines 235-237). It ends in take (lines 184-216), which moves the tokens and then calls book on the pot's verifier with the recipient and the receipt, so a revert undoes the payment. A provider that accepted tickets against a receipt therefore depends on both receipt signers at payout; it cannot swap in a receipt from the other keys, and the signers cannot revoke a receipt without migrating. Under the amended EIP-8151 only the signer's own code can vouch, and the provider who sends grab cannot make it. The verifier has no key setter, owner or proxy. The remedy is in the lottery: a pot's funder can bind another verifier or none, once the pot's escrow is zero (a day after warn); one funder, 0x6dd46c5f9f19ab8790f6249322f58028a3185087, holds 2,943 pots at the block. That setting in the contract that trusts the verifier makes it LOW.
+book (verifier.sol, lines 40-65) recovers two 65-byte signatures over the target and the shared bytes and maps each address through find (lines 32-38), three constants; any other address, the empty one included, reverts. Orchid's lottery at 0xb02396f06cc894834b7934ecf8c8e5ab5c1d12f1 lets a pot's funder bind a verifier (lines 161-174). grab (lines 220-265) pays a ticket signed by the pot's signer; the ticket hash includes the receipt (lines 235-237). It ends in take (lines 184-216), which moves the tokens and then calls book on the pot's verifier with the recipient and the receipt, so a revert undoes the payment. A provider that accepted tickets against a receipt therefore depends on both receipt signers at payout; it cannot swap in a receipt from the other keys, and the signers cannot revoke a receipt without migrating. Under the amended EIP-8151 only the signer's own code can vouch, and the provider who sends grab cannot make it. The verifier has no key setter, owner or proxy. The remedy is in the lottery: a pot's funder can bind another verifier or none, once the pot's escrow is zero (a day after warn); one funder, 0x6dd46c5f9f19ab8790f6249322f58028a3185087, holds 2,943 pots at the block. That setting in the contract that trusts the verifier is a simple update, but the provider loses its payout without it, so HIGH under R4.
+
+Rated HIGH (R4, the owner, 2026-12-25): the provider loses its payout without the update.
 
 ### Checks
 
@@ -286,3 +294,5 @@ book (verifier.sol, lines 40-65) recovers two 65-byte signatures over the target
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the provider loses its payout without the update.
+
