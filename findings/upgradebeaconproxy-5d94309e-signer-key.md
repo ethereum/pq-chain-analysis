@@ -290,7 +290,7 @@ checks:
   says: a new root waits 1,800 seconds before it is confirmable
   for:
   - notes
-- id: remoteDomain
+- id: remotedomain
   call: '0x5d94309e5a0090b165fa4181519701637b6daeba'
   fn: remoteDomain()(uint32)
   is: 1635148152
@@ -424,7 +424,7 @@ checks:
   for:
   - notes
 - id: dai
-  call: '0x6B175474E89094C44Da98b954EedeAC495271d0F'
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
   fn: balanceOf(address)(uint256)
   args:
   - '0x5d94309e5a0090b165fa4181519701637b6daeba'
@@ -436,7 +436,7 @@ checks:
   - whose
   - notes
 - id: frax
-  call: '0x853d955aCEf822Db058eb8505911ED77F175b99e'
+  call: '0x853d955acef822db058eb8505911ed77f175b99e'
   fn: balanceOf(address)(uint256)
   args:
   - '0x5d94309e5a0090b165fa4181519701637b6daeba'
@@ -449,7 +449,7 @@ checks:
   - notes
 - id: dai-tx
   tx: '0x62414731101e352301a1a55a5a9ec1f4265ff8b62dc94df1b84a3484a392748d'
-  to: '0x6B175474E89094C44Da98b954EedeAC495271d0F'
+  to: '0x6b175474e89094c44da98b954eedeac495271d0f'
   ok: true
   says: an ordinary account sent the DAI to the replica in a plain transfer
   for:
@@ -458,7 +458,7 @@ checks:
   - notes
 - id: frax-tx
   tx: '0x1ea4f95897567082e24657cdb7ececdaba49c0439c42284c2411c033e094362e'
-  to: '0x853d955aCEf822Db058eb8505911ED77F175b99e'
+  to: '0x853d955acef822db058eb8505911ed77f175b99e'
   ok: true
   says: an ordinary account sent the FRAX to the replica in a plain transfer
   for:
@@ -466,7 +466,7 @@ checks:
   - whose
   - notes
 - id: dai-log
-  logs: '0x6B175474E89094C44Da98b954EedeAC495271d0F'
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
   topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
   topics:
   - null
@@ -480,7 +480,7 @@ checks:
   - whose
   - notes
 - id: frax-log
-  logs: '0x853d955aCEf822Db058eb8505911ED77F175b99e'
+  logs: '0x853d955acef822db058eb8505911ed77f175b99e'
   topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
   topics:
   - null
@@ -505,6 +505,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tools/verify_card.py, another model, from --prepare: all checks pass; test-key update passes with updater slot stateDiff; recovery Safe 2-of-3 can setUpdater and upgrade; MEDIUM kept"
   claims: "604f94619cad7077746160470d74c6877667f201cd2ce000bab12332eaf7891c"
+- who: "skylenet:T-01a2aa6d-0637-76e7-95f8-5a61ed7998e4, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tools/verify_card.py, another model, from --prepare: all checks pass; test-key update passes with updater slot stateDiff; recovery Safe 2-of-3 can setUpdater and upgrade; MEDIUM kept"
+  claims: "75b690548c6163697a1e2b614c6c7b05f34686797e3f5619eb6dae2d65e0b743"
 related:
 - upgradebeaconproxy-5d94309e-rotate-signer-before-migrating
 ---
