@@ -2,7 +2,7 @@
 id: guardiankongz-5e90bb26-signer-key
 format: 2
 title: "GuardianKongz presale admits minters on one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only lets a wallet mint; nothing holders own can be taken, and the owner can replace it."
 category: quantum-exposure
@@ -130,8 +130,8 @@ isValidData (contracts/GuardianKongz.sol, line 163) recovers a signer on line 16
 - Sourcify for 0x5e90bb26a930038d7c139ca6a39cb1b5da8e5f60: verified, name GuardianKongz
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

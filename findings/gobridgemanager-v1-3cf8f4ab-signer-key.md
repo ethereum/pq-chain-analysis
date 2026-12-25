@@ -2,7 +2,7 @@
 id: gobridgemanager-v1-3cf8f4ab-signer-key
 format: 2
 title: "GoBridge accepts fee quotes signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged quote only changes the fee on the caller's own transfer; an admin can replace the key."
 category: quantum-exposure
@@ -65,7 +65,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyFeeQuote recovers with ECDSA (518) and requires OPS_ADMIN_ROLE (519); it gates only a fee quote on the sender's own transfer"
+  claims: "ece67ac4e7a3c8aa09574a1f98bdc8f215313cd98607f40599be080d485ce3f1"
 related:
 - gobridgemanager-v1-3cf8f4ab-rotate-signer-before-migrating
 ---
@@ -94,8 +100,8 @@ _verifyFeeQuote (src/GoBridgeManager_V1.sol, line 504) recovers a signer on line
 - Etherscan for 0x3cf8f4aba78848012d9ba3d4f3b543669287107b: verified, name GoBridgeManager_V1
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

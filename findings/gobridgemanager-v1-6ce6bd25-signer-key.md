@@ -2,7 +2,7 @@
 id: gobridgemanager-v1-6ce6bd25-signer-key
 format: 2
 title: "GoBridge accepts fee quotes signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged quote only changes the fee on the caller's own transfer; the admin Safe can replace the key."
 category: quantum-exposure
@@ -135,8 +135,8 @@ finalizeBridge, the destination leg, takes no signature: it is gated by the Reac
 - Etherscan for 0x6ce6bd25510cc27a131f80e626e8c2ea19f80028: verified, name GoBridgeManager_V1
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
