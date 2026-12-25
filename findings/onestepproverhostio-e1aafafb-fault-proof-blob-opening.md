@@ -3,8 +3,8 @@ id: onestepproverhostio-e1aafafb-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: A sequencer setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
+severity: MEDIUM
+justification: No inbox setting refuses blob batches; ending the forged-opening path takes an upgrade by each chain's administration.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have each sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
+action: Have each chain upgrade its challenge manager's prover or inbox so that no KZG blob opening decides a dispute before KZG can be broken.
 evidence_level: executed
 checks:
 - id: kzg-call
@@ -89,12 +89,12 @@ checks:
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x000000000000000000000000b015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
   says: the inbox runs the implementation at 0xb015d78f
-  for: [action, justification]
+  for: [notes]
 - id: calldata-path
   selector: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
   fn: addSequencerL2BatchFromOrigin(uint256,bytes,uint256,address,uint256,uint256)
-  says: "that implementation takes a batch poster's batch as calldata: blobs can stop with no contract change"
-  for: [action, justification]
+  says: "that implementation also takes a batch poster's batch as calldata"
+  for: [notes]
 - id: blob-poster
   call: "0xbd0d173eeb87d57a09521c24388a12789f33ba96"
   fn: isBatchPoster(address)(bool)
@@ -316,6 +316,34 @@ checks:
   ok: true
   says: "chain 6292 posted a blob batch at block 26,580,831, before the block"
   for: [notes]
+- id: "blob-switch"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  line: 449
+  has: "if (hostChainIsArbitrum) revert DataBlobsNotSupported();"
+  says: "chain 4663's inbox refuses blob batches only when its host chain is Arbitrum"
+  for: [justification, action, notes]
+- id: "blob-switch-immutable"
+  source: "0xb015d78fb9b890e96fd3e23819b2c8d9fffa3cc5"
+  file: "src/bridge/SequencerInbox.sol"
+  line: 141
+  has: "bool internal immutable hostChainIsArbitrum = ArbitrumChecker.runningOnArbitrum();"
+  says: "that switch is fixed in the code: no setting changes it"
+  for: [justification, action, notes]
+- id: "c6292-blob-switch"
+  source: "0x2d721e1704c48c9f16353a3b346aa1efec9aa86c"
+  file: "src/bridge/SequencerInbox.sol"
+  line: 449
+  has: "if (hostChainIsArbitrum) revert DataBlobsNotSupported();"
+  says: "chain 6292's inbox refuses blob batches only on the same switch"
+  for: [justification, action, notes]
+- id: "c6292-blob-switch-immutable"
+  source: "0x2d721e1704c48c9f16353a3b346aa1efec9aa86c"
+  file: "src/bridge/SequencerInbox.sol"
+  line: 141
+  has: "bool internal immutable hostChainIsArbitrum = ArbitrumChecker.runningOnArbitrum();"
+  says: "that switch is fixed in its code too"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -363,7 +391,7 @@ What a win releases (simulated, 30M gas, Multicall3 aggregate3): with one false 
 - Value: this address holds $0. What a forged opening could release, as escrow: chain 4663's bridge ($361,946,089 in ETH) and default gateway ($589,000, mostly UNI), and chain 6292's gateway ($529); chain 6292's bridge holds only its own fee token (M3G), which has no price. Other gateways not read.
 - Of the 26 inboxes that took a batch in blocks 26,400,000 to 26,700,000 (XATU logs, walked at block 26,700,000), six reach this prover: chains 4663, 6292, 6301, 13600000, 221978 and 6623. Only 4663 and 6292 posted blobs (6292 last at block 26,580,831); the others posted calldata, so a forged opening takes nothing there.
 - The rollup confirmed an assertion in the 2,000 blocks to the block.
-- Rating: the sequencer is one known operator and the inbox already takes calldata with no contract change: a setting fixes new batches, as on the Arbitrum One and OP Stack cards. LOW, though a posted blob stays open to a forged opening until its window closes.
+- Rating (lead, #5409, 19:48): both inboxes refuse blobs only on an immutable switch; their owners' setters replace posters, keysets or limits. Fix: an upgrade, MEDIUM.
 
 ### History
 
@@ -371,3 +399,4 @@ What a win releases (simulated, 30M gas, Multicall3 aggregate3): with one false 
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
 - 2026-12-09: second reading: re-read the prover chain, the batch poster, its blob posting and that the chain is live; project left empty; LOW at step 1/2.
 - 2026-12-25: valued as escrow (was 0, held) for #5394; release, whitelist and delays read; chain 4663 is not Nova (42170). LOW kept under R1/R2. Holder cards in related: same money, not added.
+- 2026-12-25: LOW to MEDIUM by the lead's ruling on #5409 (19:48): no setting ends the blob path.

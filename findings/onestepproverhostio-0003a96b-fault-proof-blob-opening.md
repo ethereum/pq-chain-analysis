@@ -3,8 +3,8 @@ id: onestepproverhostio-0003a96b-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: A forged blob also needs a batch poster's and a validator's keys; a sequencer setting keeps batches in calldata.
+severity: MEDIUM
+justification: No inbox setting refuses blob batches, so ending the forged-opening path takes an upgrade by the chain's administration.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the sequencer posting calldata, not blobs, while the KZG setup is pre-quantum.
+action: Upgrade the challenge manager's prover or the inbox so that no KZG blob opening decides a dispute before KZG can be broken.
 evidence_level: executed
 primitive: kzg
 checks:
@@ -96,12 +96,12 @@ checks:
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x000000000000000000000000aed84b70be8117112a5aa0d93a7fbff463a03b18"
   says: the inbox runs the implementation at 0xaed84b70
-  for: [action, justification]
+  for: [notes]
 - id: calldata-path
   selector: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
   fn: addSequencerL2BatchFromOrigin(uint256,bytes,uint256,address,uint256,uint256)
-  says: "that implementation takes a batch poster's batch as calldata: blobs can stop with no contract change"
-  for: [action, justification]
+  says: "that implementation also takes a batch poster's batch as calldata"
+  for: [notes]
 - id: "sx-bridge"
   call: "0x36c6c69a6186d4475fc5c21181cd980bd6e5e11f"
   fn: "bridge()(address)"
@@ -292,6 +292,20 @@ checks:
   is: 2
   says: "both must sign"
   for: [notes]
+- id: "blob-switch"
+  source: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
+  file: "src/bridge/SequencerInbox.sol"
+  line: 458
+  has: "if (hostChainIsArbitrum) revert DataBlobsNotSupported();"
+  says: "the inbox refuses blob batches only when its host chain is Arbitrum"
+  for: [justification, action, notes]
+- id: "blob-switch-immutable"
+  source: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
+  file: "src/bridge/SequencerInbox.sol"
+  line: 126
+  has: "bool internal immutable hostChainIsArbitrum = ArbitrumChecker.runningOnArbitrum();"
+  says: "that switch is fixed in the code: no setting changes it"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -331,7 +345,7 @@ What a win releases (simulated, 30M gas, Multicall3 aggregate3): with one false 
 - Value: this address holds $0. As escrow, a won dispute releases the gateway's $14,172,339 (USDC and 0.13 WETH); the bridge holds no ETH and no USDC, and 894,573,788 SX.
 - Found from the inboxes that took a batch from block 24,500,000 (XATU traces), walked at block 26,588,000 through rollup(), challengeManager(), osp() and proverHostIo().
 - Batches: the inbox's 1,591 batches in the 120,000 blocks to the block were all calldata (data-location byte 0), and no inbox on this prover posted a blob from block 20,000,000. No honest blob is open today; a poster's key can post one.
-- Rating: the sequencer is one known operator and its inbox takes calldata with no contract change: LOW, as on the other blob-opening cards.
+- Rating (lead, #5409, 19:48): the inbox refuses blobs only on an immutable switch, and its owner's setters replace posters, keysets, sequencers or time limits: the fix is an upgrade, MEDIUM; the keys are guards.
 
 ### History
 
@@ -339,3 +353,4 @@ What a win releases (simulated, 30M gas, Multicall3 aggregate3): with one false 
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
 - 2026-12-09: second reading: added the whitelist check and the 120,000-block batch scan (no blob); justification and action corrected to "no blob exists today to forge"; LOW at the fix step.
 - 2026-12-25: #5394, lead's rule on #209: valued as escrow (was 0, held), release simulated, poster and validators named as guards; "no blob to forge" corrected. LOW kept.
+- 2026-12-25: LOW to MEDIUM by the lead's ruling on #5409 (19:48): no setting ends the blob path.
