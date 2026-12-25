@@ -2,7 +2,7 @@
 id: dvn-fc808086-dvn-signer-key
 format: 2
 title: "LayerZero verifier behind Dinari's tokenised shares rests on one key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "The key forges one of two approvals that tokenised shares need; two accounts would each have to switch."
 category: quantum-exposure
@@ -173,12 +173,80 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused"
   for: [justification, action, notes, evidence-3]
+- id: "config-c423"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000c423a0319fa35c688fc54d482659762151128aba00000000000000000000000000000000000000000000000000000000000076a2"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000fc8080867e3f91d616d800bb63acc5a5cb32290e0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a third hub, 0xc423a031, endpoint 30370: this verifier and LayerZero Labs required"
+  for: [notes, justification]
+- id: "delegate-c423"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xc423a0319fa35c688fc54d482659762151128aba"]
+  is: "0x06b09f6008780771980bfe7d4bb821f5f1aa60a3"
+  says: "the account that can change its settings"
+  for: [notes, justification]
+- id: "config-d54c"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000d54c40022500d88bbe0262fa9ffdf3d9921b24e8000000000000000000000000000000000000000000000000000000000000769f"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000fc8080867e3f91d616d800bb63acc5a5cb32290e0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a fourth hub, 0xd54c4002, endpoint 30367: this verifier and LayerZero Labs required"
+  for: [notes, justification]
+- id: "delegate-d54c"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xd54c40022500d88bbe0262fa9ffdf3d9921b24e8"]
+  is: "0x4dd64ce164b74f1f27b414385323b0ba81c5ec36"
+  says: "the account that can change its settings"
+  for: [notes, justification]
+- id: "beacon-sp"
+  storage: "0x00386cf770ba7d8aff9e650a20750f498ad83f41"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000004062d9cbf85da2913880a3a5641cf05e85774f27"
+  says: "the share token is a proxy of the beacon 0x4062d9cb"
+  for: [notes]
+- id: "beacon-impl-4062"
+  call: "0x4062d9cbf85da2913880a3a5641cf05e85774f27"
+  fn: "implementation()(address)"
+  is: "0x7f026dbf0613014b36c7b0780e0fc923d9226fa2"
+  says: "the code that beacon's share tokens run"
+  for: [notes]
+- id: "no-receive-4062"
+  selector: "0x7f026dbf0613014b36c7b0780e0fc923d9226fa2"
+  fn: "lzReceive((uint32,bytes32,uint64),bytes32,bytes,address,bytes)"
+  absent: true
+  says: "that code has no function that takes a LayerZero message"
+  for: [notes]
+- id: "beacon-abtc"
+  storage: "0x3043cb82d294b0f7f42e1b72d49b32e1777f48cb"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000001c1f692b06960c72c1956b97fd9689407bf2436c"
+  says: "another share token is a proxy of the beacon 0x1c1f692b"
+  for: [notes]
+- id: "beacon-impl-1c1f"
+  call: "0x1c1f692b06960c72c1956b97fd9689407bf2436c"
+  fn: "implementation()(address)"
+  is: "0xf50def9ba2807f6e9a7ad921c53a29131d73ab75"
+  says: "the code that beacon's share tokens run"
+  for: [notes]
+- id: "no-receive-1c1f"
+  selector: "0xf50def9ba2807f6e9a7ad921c53a29131d73ab75"
+  fn: "lzReceive((uint32,bytes32,uint64),bytes32,bytes,address,bytes)"
+  absent: true
+  says: "that code has no function that takes a LayerZero message either"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1; four hubs require it with LayerZero Labs under 0x06b09f60 and 0x4dd64ce1; share-token beacons' code lacks lzReceive"
+  claims: "db562bdd1c52ea0d0eadac4f2e18d31b1c0155e9c21177cfc82afd3547771c34"
 related: []
 ---
 
@@ -198,9 +266,9 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 DVN.execute (ADMIN_ROLE, DVN.sol line 176) checks MultiSig.verifySignatures: exactly quorum x 65 bytes (line 94), each slice recovered with ECDSA.tryRecover (line 104), signers ascending and on the stored list. It then makes the signed call, in practice ReceiveUln302.verify. quorumChangeAdmin (line 137) is open to anyone who holds the signatures and names a new administrator, so the signer keys are enough for both. setSigner is onlySelf and takes an address, so new signers are ECDSA keys too.
 
-The two verifiers must be forged together: this one (1 of 1) and LayerZero Labs (0x589dedbd, 2 of 3). The hub takes messages (asset, account, amount) from eight chains. 285 applications name this verifier; most of them are share tokens. The one read (GameStop, 0x7fb5da21) has no function that takes messages any more: the hub took over.
+The two verifiers must be forged together: this one (1 of 1) and LayerZero Labs (0x589dedbd, 2 of 3). The hub takes messages (asset, account, amount) from eight chains. 285 applications name this verifier. The share tokens among them run the code of two beacons (0x4062d9cb, 0x1c1f692b), which has no function that takes a message: the hubs mint for them. The hubs are 0xf60f689e and 0xc423a031 of 0x06b09f60, and 0x1f96d165 and 0xd54c4002 of 0x4dd64ce1. LayerZero's test counter 0xe87fb1e8 names it too.
 
-Rated MEDIUM (exposure rubric, step 3; #5229): 0x06b09f60 controls the hub and 0x4dd64ce1 a second one (0x1f96d165).
+Rated MEDIUM (exposure rubric, step 3; #5229): 0x06b09f60 and 0x4dd64ce1 each control two of the hubs.
 
 ### Checks
 
@@ -214,8 +282,10 @@ Rated MEDIUM (exposure rubric, step 3; #5229): 0x06b09f60 controls the hub and 0
 - setConfig was simulated without this verifier, from the controller and from another account.
 - value.usd is 0: tools/tokens.json has no price for the share tokens.
 - The controllers were counted from the endpoint's DelegateSet events in XATU.
+- All 285 applications re-read at the block: 280 are proxies of the two beacons; the other five are the four hubs and the counter.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302: all 285 applications re-read; the share tokens take no messages, and four hubs answer to two accounts.
