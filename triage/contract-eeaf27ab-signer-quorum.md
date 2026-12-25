@@ -149,6 +149,25 @@ checks:
   has: "60015afa"
   says: "the implementation calls the recovery precompile (address 1) with all remaining gas"
   for: [what, evidence-1, action]
+- id: "bridge-holder"
+  call: "0xeeaf27ab9c201fd299a2be4ac266707ef91a5b55"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x52ba824bfabc2bcfcdf7f0edbb486ebb05e1836c90e78047efeb949990f72e5f", "0x0d17fabaf8f220158d0a8e5958c9c5739ea95ba8"]
+  is: true
+  says: "contract 0x0d17faba holds BRIDGE_ROLE at the block"
+  for: [notes]
+- id: "release-tx"
+  tx: "0x22aacc80e4035cde2f109819e67f7bc7ae8911e0e00370af79a22ea6c9c5c855"
+  to: "0x0d17fabaf8f220158d0a8e5958c9c5739ea95ba8"
+  ok: true
+  says: "a call to 0x0d17faba in block 24,735,241 paid 1 USDT out of the pool"
+  for: [notes]
+- id: "first-in"
+  tx: "0x0201308a8665ea5856b46fde32e549a07dd800f3fc28db51aa6c941a264dee55"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "the pool's first USDT, 10 USDT in block 24,733,756, came by a plain transfer from 0xfd3ab35c"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -184,6 +203,11 @@ The proxy runs unverified code at 0xa7a35b25. withdrawByAdmin, the signed deposi
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $2
 - Ruled out: a withdrawal by anyone with two validator signatures: the caller needs ADMIN_ROLE.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### Questions
+
+- Whose are the 2 USDT? Every transfer in, from block 24,733,756, came from one account, 0xfd3ab35c, by a plain transfer, and the payouts went back to it; it holds no role on the pool.
+- What does 0x0d17faba, which holds BRIDGE_ROLE and paid USDT out, check before it calls the pool? It may be a second signed path or a key with no signature.
 
 ### History
 
