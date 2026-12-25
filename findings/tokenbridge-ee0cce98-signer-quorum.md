@@ -2,7 +2,7 @@
 id: tokenbridge-ee0cce98-signer-quorum
 format: 2
 title: "Token bridge releases tokens on forgeable Wormhole guardian signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys release the ASG users lock here; its proxy admin can upgrade it."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x2a6c19f62d7f8fa814ace7b9b1ba27b27f64c65b"
 value:
   usd: 51
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -178,12 +178,67 @@ checks:
   says: "the bridge holds 0.0326 ETH"
   for:
   - notes
+- id: dividend-owner
+  call: '0x8b1916e28beee90cf7911a50b006caed2ebf8d9a'
+  fn: owner()(address)
+  is: '0xb533687ef77459093368c43e95f8df1c2b5a1f7a'
+  says: the dividend contract belongs to the ASG token
+  for:
+  - notes
+  - whose
+- id: dividends
+  logs: '0x8b1916e28beee90cf7911a50b006caed2ebf8d9a'
+  topic: '0xee503bee2bb6a87e57bc57db795f98137327401a0e7b7ce42e37926cc1a9ca4d'
+  topics:
+  - '0x000000000000000000000000ee0cce9859a90fa6e2b7518205bef4c799b716d7'
+  from: 19659439
+  to: 20186725
+  count: 5
+  says: ASG's dividend contract paid the bridge ETH in five DividendWithdrawn events, for the ASG it held
+  for:
+  - notes
+  - whose
+- id: eth-in
+  source: '0xbcd2619ab95f49b1a660c383756a4c83359ce05d'
+  file: contracts/TokenBridge.sol
+  line: 65
+  has: receive() external payable {}
+  says: ETH enters the bridge through receive()
+  for:
+  - notes
+  - whose
+- id: upgrade
+  call: '0x2a6c19f62d7f8fa814ace7b9b1ba27b27f64c65b'
+  data: '0x99a88ec4000000000000000000000000ee0cce9859a90fa6e2b7518205bef4c799b716d7000000000000000000000000bcd2619ab95f49b1a660c383756a4c83359ce05d'
+  from: '0x84ecf06572ffcf2d445832eda18d7d43a9c88e77'
+  is: 0x
+  says: the proxy admin's owner can upgrade the proxy at the block
+  for:
+  - justification
+  - action
+  - notes
+- id: upgrade-other
+  call: '0x2a6c19f62d7f8fa814ace7b9b1ba27b27f64c65b'
+  data: '0x99a88ec4000000000000000000000000ee0cce9859a90fa6e2b7518205bef4c799b716d7000000000000000000000000bcd2619ab95f49b1a660c383756a4c83359ce05d'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: another account cannot upgrade the proxy
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aee0-fc99-72dd-98e2-380e96267349, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks hold: the release needs 13 of 19 guardian ECDSA signatures, the proxy admin's owner can upgrade, and the 0.0326 ETH is five dividend payments with no ETH-out path."
+  claims: "f2271b84e604ac1dba46261d069a2ef5c32e31cde8a7dd80ac7bd00c4403b10d"
 related:
 - tokenbridge-ee0cce98-rotate-signer-before-migrating
 ---
@@ -202,7 +257,7 @@ This bridge locks the ASG users send to another chain and pays ASG to the user a
 
 ### Mechanism
 
-The release path (receiveEncodedToken) calls parseAndVerifyVM on the core bridge, requires out.dstToken to be its token, ASG, and transfers it to out.dstUser; it checks no pause. The owner can also move any token out by a direct call. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+The release path (receiveEncodedToken) calls parseAndVerifyVM on the core bridge, requires out.dstToken to be its token, ASG, and transfers it to out.dstUser; it checks no pause. The owner can also move any token out by a direct call. The 0.0326 ETH held at the block is dividend income from ASG's RevShare contract 0x8b1916e2 in five payments; no function pays it to users, and the current implementation has no ETH-out path, so only the proxy admin's upgrade can move it. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. whose: operator.
 
 ### Checks
 
@@ -214,13 +269,10 @@ The release path (receiveEncodedToken) calls parseAndVerifyVM on the core bridge
 - value at block 26,700,000: 0.03 ETH + 0 priced tokens = $51
 - Ruled out: a setter for the Wormhole address: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
-- What it holds at the block is 0.0326 ETH (the $51), which comes in through receive() and leaves only by the owner's withdrawEmergency, not by a release. The ASG at stake is whatever users lock next.
+- What it holds at the block is 0.03258116 ETH (the $51): five DividendWithdrawn payments from ASG's RevShare contract 0x8b1916e2 (dividends, dividend-owner), entering through receive() (eth-in). No function sends ETH out; withdrawEmergency moves ERC20 tokens only (owner-withdraw), so the ETH stays unless the proxy admin upgrades. The ASG at stake is whatever users lock next.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: the card now says a release pays only ASG, of which the bridge holds none at the block; MEDIUM proposal kept (step 3: the proxy admin's upgrade; value never sets the rating); whose of the ETH is open.
-
-### Questions
-
-- Whose is the 0.0326 ETH the bridge holds? It comes in through receive() and only the owner moves it, which does not say whose it is.
+- 2026-12-25: question answered: the 0.0326 ETH is five dividend payments from ASG's RevShare contract for the ASG locked in the bridge; no function pays it to users and the current implementation has no ETH-out path, so whose is operator; MEDIUM kept (step 3: the proxy admin's upgrade).
