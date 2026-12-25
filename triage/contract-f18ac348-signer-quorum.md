@@ -146,7 +146,9 @@ This Hyperlane module decides whether messages from Binance Smart Chain and Sei 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x437d9dae 1.89 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is two. RatRated LOW (exposure rubric, step 3): every route answers to one owner, 0x8c9f5c27, who can name another module by a setter call.## Checks
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x437d9dae 1.89 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0x8c9f5c27, who can name another module by a setter call.
+
+### Checks
 
 - eth_getCode at block 26,700,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone

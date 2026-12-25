@@ -130,7 +130,9 @@ This Hyperlane module decides whether a message from Turkchain is genuine: its o
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. RatRated LOW (exposure rubric, step 3): every route answers to one owner, 0xb3a776bf, who can name another module by a setter call.## Checks
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. They hold no priced token. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0xb3a776bf, who can name another module by a setter call.
+
+### Checks
 
 - eth_getCode at block 26,700,000: 214 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone

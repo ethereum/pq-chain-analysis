@@ -157,7 +157,9 @@ This Hyperlane module decides whether a message from chain 88888888 is genuine: 
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xd0590985 11.45 USDC; 0x9d259aa1 0.0035 ETH). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is three. RatRated LOW (exposure rubric, step 3): every route answers to one owner, 0xdec7a990, who can name another module by a setter call.## Checks
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xd0590985 11.45 USDC; 0x9d259aa1 0.0035 ETH). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is three. Rated LOW (exposure rubric, step 3): every route answers to one owner, 0xdec7a990, who can name another module by a setter call.
+
+### Checks
 
 - eth_getCode at block 26,700,000: 310 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
