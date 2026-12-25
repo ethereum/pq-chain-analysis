@@ -15,8 +15,8 @@ contract:
   name: "EternalStorageProxy"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8#code
+  code: verified
+  code_url: https://routescan.io/address/0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8#code
   proxy_of: "0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8"
   copies: 1
   family:
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases RAMP on two validators' ecrecover; the validator owner swaps ECDSA keys; the upgradeability owner can upgrade; MEDIUM."
   claims: "adced5426f235d89321d97f0f61a237a9695c6a0d7fbe5abb293f181e3f22a82"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases RAMP on two validators' ecrecover; the validator owner swaps ECDSA keys; the upgradeability owner can upgrade; MEDIUM."
+  claims: "4b2e3b63eacd0c9d6574109e878f78bff5676c925956ea8b8c02b0a1544c54f0"
 related:
 - eternalstorageproxy-b1bb5202-rotate-signer-before-migrating
 ---
@@ -239,6 +245,7 @@ The address is an EternalStorageProxy; its implementation is not verified but eq
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,700,000: 0xd29c294290b9746264f0eadf5d4d3e360e918b60
 - Sourcify for 0xb1bb52029e91454941706e9020ae6f0525664d34: verified, name EternalStorageProxy
+- Routescan for 0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8: verified, name ForeignBridgeErcToErc
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: taking the RAMP with claimTokens: it refuses the bridged token.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -248,3 +255,4 @@ The address is an EternalStorageProxy; its implementation is not verified but eq
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: code: bytecode, because no site shows the source of the implementation.
 - 2026-12-25: confirmed; validator replacement keeps ECDSA, the fix is the upgrade.
+- 2026-12-25: code set to verified from the Routescan source.

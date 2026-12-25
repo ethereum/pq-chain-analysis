@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xc071da49b664fb8353d9554e09d8a2e010447a8c"
-  name:
+  name: "EternalStorageProxy"
   project:
   label:
   code: bytecode
@@ -33,6 +33,13 @@ impact: funds-loss
 action: "Upgrade the bridge to check post-quantum validator signatures."
 evidence_level: source
 checks:
+- id: "name"
+  source: "0xc071da49b664fb8353d9554e09d8a2e010447a8c"
+  file: "contracts/upgradeability/EternalStorageProxy.sol"
+  line: 13
+  has: "contract EternalStorageProxy is"
+  says: "the contract declaration"
+  for: [name]
 - id: "execsig"
   selector: "0x24e97c7b653dddf46ea09b44c433fa4197519cb5"
   fn: "executeSignatures(uint8[],bytes32[],bytes32[],bytes)"
@@ -178,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeSignatures mints on one validator's ecrecover; the validator owner swaps ECDSA keys; the upgradeability owner can upgrade; MEDIUM."
   claims: "d2db3d1a6cca67fd40441f2cbaacac2503783798ba17dd7967a6dc81d1ba8da6"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures mints on one validator's ecrecover; the validator owner swaps ECDSA keys; the upgradeability owner can upgrade; MEDIUM."
+  claims: "940a8714a023b38c5c879483befa5e9c71ff4318007b3a52f8dbd310a3cc5b07"
 related:
 - eternalstorageproxy-c071da49-rotate-signer-before-migrating
 ---
@@ -204,7 +217,7 @@ Unverified implementation. executeSignatures(uint8[],bytes32[],bytes32[],bytes) 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,700,000: 0x4b21a5b1db5943c0df2ea875668ab72aadb3d974
-- Sourcify and Etherscan for 0xc071da49b664fb8353d9554e09d8a2e010447a8c: not verified
+- Routescan for 0xc071da49b664fb8353d9554e09d8a2e010447a8c: verified, name EternalStorageProxy; its implementation 0x24e97c7b653dddf46ea09b44c433fa4197519cb5 is not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a second validator being needed: one signature is required.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -214,3 +227,4 @@ Unverified implementation. executeSignatures(uint8[],bytes32[],bytes32[],bytes) 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: the entry was held because only Blockscout shows this source, and it refuses our requests; the simulated upgrade now backs the one fact that rested on the source.
 - 2026-12-25: confirmed; validator replacement keeps ECDSA, the fix is the upgrade.
+- 2026-12-25: named EternalStorageProxy from the Routescan verified source.

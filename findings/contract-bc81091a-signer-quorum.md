@@ -12,11 +12,11 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"
-  name:
+  name: "ChronicleVAO_Centrifuge_deJAAA_Consumer_2"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd#code
+  code: verified
+  code_url: https://routescan.io/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd#code
   proxy_of:
   copies: 1
   family:
@@ -33,6 +33,13 @@ impact: funds-loss
 action: "Deploy an oracle that checks post-quantum signatures instead of adding validators here."
 evidence_level: source
 checks:
+- id: "name"
+  source: "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"
+  file: "script/instances/Consumer.sol"
+  line: 6
+  has: "contract ChronicleVAO_Centrifuge_deJAAA_Consumer_2 is"
+  says: "the contract declaration"
+  for: [name]
 - id: "pokeecdsa"
   source: "0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd"
   file: "dependencies/uscribe-1.3.0/src/UScribe.sol"
@@ -166,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pokes verify ECDSA or Schnorr over secp256k1 keys; the ward only swaps those keys and there is no proxy or upgrade; a new oracle is needed; MEDIUM."
   claims: "ac262f081cc514e5d8dfbfa34c23d91dc5a6bab9d4a68d534326c8fb03409ea9"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pokes verify ECDSA or Schnorr over secp256k1 keys; the ward only swaps those keys and there is no proxy or upgrade; a new oracle is needed; MEDIUM."
+  claims: "e4d40bd95c58ef2b96f32f73ec0932e790a8152d033cb7eaf7c88ce983ff5e75"
 related:
 - chroniclevao-centrifuge-acrdx-consumer-4-bc81091a-rotate-signer-before-migrating
 ---
@@ -176,7 +189,7 @@ This price oracle accepts an update that a quorum of stored validators signed wi
 
 ## Evidence
 
-- The [verified source](https://eth.blockscout.com/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd?tab=contract) recovers each ECDSA signer with ecrecover and requires it to be the stored validator for its id.
+- The [verified source](https://routescan.io/address/0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd#code) recovers each ECDSA signer with ecrecover and requires it to be the stored validator for its id.
 - The [ward](https://etherscan.io/address/0x74258a92611e029b748f79c50024dd851339db15) can add and drop validators, all on secp256k1; the contract has no proxy or upgrade.
 
 ## Reviewer notes
@@ -191,7 +204,7 @@ poke(uPokeData, ecdsas) calls __verifyECDSASignatures (UScribe.sol 154, 167): ea
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,700,000: no answer
-- Sourcify and Etherscan (a Similar Match only) for 0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd: not verified; Etherscan shows only a Similar Match of 0xa9bd4ae078ae1ba18835accc4dd0c751ce1f22d2, a lead
+- Routescan for 0xbc81091a00e98a7fcb969102d921e85bfb4bfcbd: verified, name ChronicleVAO_Centrifuge_deJAAA_Consumer_2; Etherscan shows only a Similar Match of 0xa9bd4ae078ae1ba18835accc4dd0c751ce1f22d2, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: forged signatures passing today: no validator is stored.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -200,3 +213,4 @@ poke(uPokeData, ecdsas) calls __verifyECDSASignatures (UScribe.sol 154, 167): ea
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; the ward's key changes keep secp256k1, so a new oracle is the fix.
+- 2026-12-25: name and code set from the Routescan verified source.

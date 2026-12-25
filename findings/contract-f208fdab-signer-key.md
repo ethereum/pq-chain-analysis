@@ -12,11 +12,11 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xf208fdab10503295e74c877a4d6b1d840deb8e4f"
-  name:
+  name: "EternalStorageProxy"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0xf208fdab10503295e74c877a4d6b1d840deb8e4f#code
+  code: verified
+  code_url: https://routescan.io/address/0xa740d5eb72f91db9adbd7250b30cfd8fac88889d#code
   proxy_of: "0xa740d5eb72f91db9adbd7250b30cfd8fac88889d"
   copies: 1
   family:
@@ -33,6 +33,13 @@ impact: funds-loss
 action: "Upgrade the bridge to check post-quantum validator signatures."
 evidence_level: source
 checks:
+- id: "name"
+  source: "0xf208fdab10503295e74c877a4d6b1d840deb8e4f"
+  file: "contracts/upgradeability/EternalStorageProxy.sol"
+  line: 13
+  has: "contract EternalStorageProxy is"
+  says: "the contract declaration"
+  for: [name]
 - id: "slot8"
   storage: "0xf208fdab10503295e74c877a4d6b1d840deb8e4f"
   slot: "0x8"
@@ -191,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases USDT on one validator's ecrecover; the owner swaps ECDSA keys or upgrades the proxy; the bridge holds 1.99 USDT; MEDIUM."
   claims: "aba4740aead999ae012f8098ca4e0d7e96689ecb8c5290381f1766af96c78dd9"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures releases USDT on one validator's ecrecover; the owner swaps ECDSA keys or upgrades the proxy; the bridge holds 1.99 USDT; MEDIUM."
+  claims: "ead0892a4e58e44d3c02959aa4694783c96b3f119abf8727c2861c4788e62bff"
 related:
 - eternalstorageproxy-f208fdab-rotate-signer-before-migrating
 ---
@@ -217,7 +230,7 @@ The address is an EternalStorageProxy; its implementation 0xa740d5eb is not veri
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,700,000: 0xd050d300ff0db28b9229dde3ce12199b9828f470
-- Sourcify and Etherscan for 0xf208fdab10503295e74c877a4d6b1d840deb8e4f: not verified
+- Routescan for 0xf208fdab10503295e74c877a4d6b1d840deb8e4f: verified, name EternalStorageProxy; its implementation 0xa740d5eb72f91db9adbd7250b30cfd8fac88889d: verified, name ForeignBridgeErcToErc
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $2
 - Ruled out: taking the USDT with claimTokens: it refuses the bridged token.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -226,3 +239,4 @@ The address is an EternalStorageProxy; its implementation 0xa740d5eb is not veri
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; validator replacement keeps ECDSA, the fix is the upgrade; corrected the Evidence link to the verified twin.
+- 2026-12-25: name and code set from the Routescan verified sources.

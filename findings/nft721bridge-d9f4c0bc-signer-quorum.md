@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xd9f4c0bc48e51bb897189bae6c0f187260a87015"
-  name: 
+  name: "NFT721Bridge"
   project:
   label:
   code: decompiled
@@ -33,6 +33,13 @@ impact: funds-loss
 action: "Upgrade the bridge to check post-quantum approver signatures."
 evidence_level: source
 checks:
+- id: "name"
+  source: "0xb1712e96ce29cb18adc24511600b57e18d389cbc"
+  file: "contracts/generic/NFT721Bridge.sol"
+  line: 14
+  has: "contract NFT721Bridge is"
+  says: "the contract declaration"
+  for: [name]
 - id: "minapprovers"
   call: "0xd9f4c0bc48e51bb897189bae6c0f187260a87015"
   fn: "minApprovers()(uint256)"
@@ -146,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimMultiNFT721Token needs six of eight approvers' ecrecover; the owner swaps ECDSA keys or upgrades; all eight approvers are EOAs; MEDIUM by the upgrade."
   claims: "8840073d92b1f25a8b8e7f514d19788d1f9b323d7586381aa3e597897c3859bf"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimMultiNFT721Token needs six of eight approvers' ecrecover; the owner swaps ECDSA keys or upgrades; all eight approvers are EOAs; MEDIUM by the upgrade."
+  claims: "fc783cb7ba2b869bc59ab4efe6b39099c3fc444bd82b26ad4749b3b112d6c607"
 related:
 - nft721bridge-d9f4c0bc-rotate-signer-before-migrating
 ---
@@ -156,7 +169,7 @@ This bridge hands out NFTs on a claim that six of its eight approvers signed wit
 
 ## Evidence
 
-- The [bridge's code](https://etherscan.io/address/0xb1712e96ce29cb18adc24511600b57e18d389cbc#code) recovers each claim signature with ecrecover, counts only stored approvers and requires six.
+- The [bridge's code](https://routescan.io/address/0xb1712e96ce29cb18adc24511600b57e18d389cbc#code) recovers each claim signature with ecrecover, counts only stored approvers and requires six.
 - The [owner](https://etherscan.io/address/0x03e73eCA5936CC4d4eB2a2a7dd0644F97e58424d) can replace approvers with setApprovers, which keeps ECDSA; it can also upgrade the bridge.
 - The [bridge](https://etherscan.io/address/0xd9f4c0bc48e51bb897189bae6c0f187260a87015) lists eight approvers; all eight are accounts with no code at the block.
 
@@ -182,3 +195,4 @@ claimMultiNFT721Token (0x0e002087) recovers each signature with ecrecover, wants
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: the entry was held because only Blockscout shows this source, and it refuses our requests; its source checks are now simulations with test keys and decompiled code.
 - 2026-12-25: confirmed; setApprovers swaps ECDSA keys, the fix is the owner's upgrade.
+- 2026-12-25: named NFT721Bridge from the Routescan verified source.

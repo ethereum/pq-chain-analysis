@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xf000a3b10e1920adc6e7d829828e3357fc5128a9"
-  name: 
+  name: "Committee"
   project:
   label:
   code: decompiled
@@ -39,6 +39,13 @@ checks:
   absent: true
   says: "this committee has no function to add a member"
   for: [notes]
+- id: "name"
+  source: "0xf000a3b10e1920adc6e7d829828e3357fc5128a9"
+  file: "Committee.sol"
+  line: 25
+  has: "contract Committee is"
+  says: "the contract declaration"
+  for: [name]
 - id: "req"
   call: "0xf000a3b10e1920adc6e7d829828e3357fc5128a9"
   fn: "signaturesRequired()(uint256)"
@@ -78,6 +85,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof needs three ECDSA members; no function adds one; no funds move on the attestation alone; LOW as an auxiliary check."
   claims: "326d5f1dfb2aa08f6c19970f6cb5f36411fd6bc00db6f6b8fd588b3462b802fc"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof needs three ECDSA members; no function adds one; no funds move on the attestation alone; LOW as an auxiliary check."
+  claims: "751ff828c1027b92c40f9008c9516d0ce275ba50134bb76255a8f55f7047c3dc"
 related:
 - committee-f000a3b1-fixed-signer
 ---
@@ -112,3 +125,4 @@ verifyAvailabilityProof recovers signaturesRequired signatures over the claim ha
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: the entry was held because only Blockscout shows this source, and it refuses our requests; its source checks are now a simulation with test keys and decompiled code.
 - 2026-12-25: confirmed; nothing can be taken through the attestation alone.
+- 2026-12-25: named Committee from the Routescan verified source.

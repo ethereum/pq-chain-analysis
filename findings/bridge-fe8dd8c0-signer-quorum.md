@@ -15,8 +15,8 @@ contract:
   name: "Bridge"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b#code
+  code: verified
+  code_url: https://routescan.io/address/0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b#code
   proxy_of: "0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb"
   copies: 1
   family:
@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Relays count by ecrecover; the proxy admin's owner can upgrade the bridge; the owner's other settings leave ECDSA in place; MEDIUM by the fix."
   claims: "3a422136c3dc4d44cb7d72b24356b75ea989f202d6dd41806bd5aa8efd2e412a"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relays count by ecrecover; the proxy admin's owner can upgrade the bridge; the owner's other settings leave ECDSA in place; MEDIUM by the fix."
+  claims: "56997ee3ab86c7d7c7ad06bb6a3e02104f4331a4a11ab21e55fe8b6ee47c52e8"
 related:
 - bridge-fe8dd8c0-rotate-signer-before-migrating
 ---
@@ -176,7 +182,7 @@ This bridge verifies Everscale events for contracts that pay on them. An event c
 
 ## Evidence
 
-- [_countRelaySignatures](https://etherscan.io/address/0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb#code) recovers each signature with ECDSA and counts only the round's relays.
+- [_countRelaySignatures](https://routescan.io/address/0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb#code) recovers each signature with ECDSA and counts only the round's relays.
 - The [proxy admin's owner](https://etherscan.io/address/0x94f83bd9b51541afc6c9bd4f969d3d14f26d191b) can upgrade the bridge.
 
 ## Reviewer notes
@@ -190,8 +196,8 @@ verifySignedEverscaleEvent decodes the event's round, _countRelaySignatures reco
 - eth_getCode at block 26,700,000: 2,739 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb
 - EIP-1967 admin slot at block 26,700,000: 0x6509d3a139f9c556d15289b9455860a7ad261944
-- Sourcify and Etherscan (a Similar Match only) for 0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b: not verified; Etherscan shows only a Similar Match of 0x944f0e0d2279febe8e806ae0a34a6126818c0a74, a lead
-- Sourcify and Etherscan (a Similar Match only) for 0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb: not verified; Etherscan shows only a Similar Match of 0x80713f5102c19eac6c5cbad512074a422ff0b7aa, a lead
+- Routescan for 0xfe8dd8c05c5a0ae3afa81deaa920a0b7378d950b: verified, name TransparentUpgradeableProxy; Etherscan shows only a Similar Match of 0x944f0e0d2279febe8e806ae0a34a6126818c0a74, a lead
+- Routescan for 0x0331a90572a9b4c2d52dd38a44071e6d33ef77fb: verified, name Bridge; Etherscan shows only a Similar Match of 0x80713f5102c19eac6c5cbad512074a422ff0b7aa, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: one signature being enough: minimumRequiredSignatures reads 3.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -200,3 +206,4 @@ verifySignedEverscaleEvent decodes the event's round, _countRelaySignatures reco
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; the owner's settings leave the ECDSA check in place, so the fix is the upgrade.
+- 2026-12-25: code set to verified from the Routescan source.
