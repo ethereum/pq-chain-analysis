@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOKENS = json.loads((ROOT / "tools" / "tokens.json").read_text())
 STABLE = {"USDT", "USDC", "DAI", "USDS", "USDe", "PYUSD", "FDUSD", "USD1", "USDtb", "crvUSD", "GHO", "FRAX", "LUSD", "TUSD", "USDP", "RLUSD", "USD0"}
 MAX_FEED_AGE = 2 * 86400
-PEGGED = {"M"}  # the only tokens a `peg` in tokens.json may price, each approved by the owner by name (M: 2026-12-25)
+PEGGED = {"M": "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"}  # symbol -> address: the only tokens a `peg` may price, each approved by the owner by name (M: 2026-12-25)
 
 
 def k256(data: bytes) -> bytes:
@@ -553,7 +553,7 @@ class Value:
 
     def price_of(self, symbol: str, spec: dict, done: dict) -> float | None:
         if "peg" in spec:  # no feed: a fixed price, refused for any token the owner has not approved by name
-            return float(spec["peg"]) if symbol in PEGGED else None
+            return float(spec["peg"]) if PEGGED.get(symbol) == spec.get("address", "").lower() else None
         if "feed" in spec:
             price = self.feed_price(spec["feed"])
             if price is None:
@@ -799,8 +799,10 @@ def selftest() -> int:
     want("ZeppelinOS implementation slot", SLOT_ZOS_IMPL, "7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3")
     want("ZeppelinOS admin slot", SLOT_ZOS_ADMIN, "10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b")
     want("selector of transfer(address,uint256)", sel("transfer(address,uint256)"), "a9059cbb")
-    want("a peg for a token the owner approved", Value("latest", 0).price_of("M", {"peg": 1}, {}), 1.0)
-    want("a peg for a token the owner did not approve", Value("latest", 0).price_of("USDX", {"peg": 1}, {}), None)
+    m = "0x866A2BF4E572CbcF37D5071A7a58503Bfb36be1b"
+    want("a peg for a token the owner approved", Value("latest", 0).price_of("M", {"address": m, "peg": 1}, {}), 1.0)
+    want("a peg for a token the owner did not approve", Value("latest", 0).price_of("USDX", {"address": m, "peg": 1}, {}), None)
+    want("a peg for an approved symbol at another address", Value("latest", 0).price_of("M", {"address": "0x" + "de" * 20, "peg": 1}, {}), None)
     for what, files, expected in HOOK_FIXTURES:
         want(what, uups_hook_locked(files)[0], expected)
     for name, address, expected in SELFTEST:
