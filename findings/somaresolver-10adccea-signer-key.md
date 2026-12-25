@@ -2,7 +2,7 @@
 id: somaresolver-10adccea-signer-key
 format: 2
 title: "ENS resolver of somatech.eth trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
 category: quantum-exposure
@@ -75,12 +75,59 @@ checks:
   for:
   - justification
   - notes
+- id: "owner-code"
+  code: "0x7fa70944eb2e093ce8199ae617d68cd910e0854b"
+  is: "delegation"
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  says: "the owner is a key-held account with an EIP-7702 delegation, not real code"
+  for:
+  - notes
+  - justification
+- id: "owner-nonce"
+  nonce: "0x7fa70944eb2e093ce8199ae617d68cd910e0854b"
+  is: "53"
+  says: "the owner has sent 53 transactions"
+  for:
+  - notes
+  - justification
+- id: "signer-set"
+  logs: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  topic: "0x47d1c22a25bb3a5d4e481b9b1e6944c2eade3181a0a20b495ed61d35b5323f24"
+  from: 25219870
+  to: 25219870
+  has: "e425b747a1174acbd38440cfd9746e785d712803"
+  says: "the deployment added 0xe425…2803 as a signer"
+  for:
+  - notes
+  - justification
+- id: "signer"
+  call: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  fn: "signers(address)(bool)"
+  args: ["0xe425b747a1174acbd38440cfd9746e785d712803"]
+  is: true
+  says: "0xe425…2803 is a signer at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-eoa"
+  code: "0xe425b747a1174acbd38440cfd9746e785d712803"
+  is: "empty"
+  says: "that signer's account has no code"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
+  claims: "43fd4586ba15368c52720026788c1927f10eb6b386530f38de37d47bd75cdaf7"
 related:
 - somaresolver-10adccea-rotate-signer-before-migrating
 ---
@@ -97,7 +144,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve (SomaResolver.sol, lines 113-131) always reverts with OffchainLookup, sending the client to the stored gateway URL (https://ccip.somatechnology.com.br/{sender}/{data}.json). The client then calls resolveWithProof (lines 141-156): it checks expiry, hashes 0x1900, this address, expires and the request and result (lines 159-174), recovers the signer with OpenZeppelin 5.6 ECDSA.recover, which calls ecrecover with all remaining gas, and reverts with InvalidSigner unless the signers mapping marks that address. addSigner and removeSigner (lines 79-88, onlyOwner) change the set; renounceOwnership is disabled (lines 71-73). The ENS registry names this address the resolver of somatech.eth, whose registration runs past the block. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve (SomaResolver.sol, lines 113-131) always reverts with OffchainLookup, sending the client to the stored gateway URL (https://ccip.somatechnology.com.br/{sender}/{data}.json). The client then calls resolveWithProof (lines 141-156): it checks expiry, hashes 0x1900, this address, expires and the request and result (lines 159-174), recovers the signer with OpenZeppelin 5.6 ECDSA.recover, which calls ecrecover with all remaining gas, and reverts with InvalidSigner unless the signers mapping marks that address. addSigner and removeSigner (lines 79-88, onlyOwner) change the set; renounceOwnership is disabled (lines 71-73). The ENS registry names this address the resolver of somatech.eth, whose registration runs past the block. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are the answer expiry and the signer set, which holds a key without code, and the owner key that edits it has sent transactions.
 
 ### Checks
 
@@ -113,3 +160,5 @@ resolve (SomaResolver.sol, lines 113-131) always reverts with OffchainLookup, se
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer set and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).

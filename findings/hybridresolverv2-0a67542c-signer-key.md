@@ -2,7 +2,7 @@
 id: hybridresolverv2-0a67542c-signer-key
 format: 2
 title: "Hybrid ENS resolver trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
 category: quantum-exposure
@@ -92,12 +92,50 @@ checks:
   says: "any other name is sent to its route's gateway URL, with resolveWithProof as the callback"
   for:
   - what
+- id: "owner-code"
+  code: "0x1d84ad46f1ec91b4bb3208f645ad2fa7abec19f8"
+  is: "empty"
+  says: "the owner is a plain key account with no code at the block"
+  for:
+  - notes
+  - justification
+- id: "route1"
+  call: "0x0a67542cbd8d71cb760d1eeb5a4b4a77ea35ff9b"
+  fn: "routes(uint256)(string,address)"
+  args: [1]
+  is: ["https://ccip-gateway.namespace.ninja/offchain-resolver/chain/1/data/{sender}/{data}.json", "0x740bdb3d297f951ad44bef7216ddd2cda339940b"]
+  says: "the default route is set, with a gateway URL and signer 0x740bdb3d297f951ad44bef7216ddd2cda339940b"
+  for:
+  - notes
+  - justification
+- id: "f-signer-code"
+  code: "0x740bdb3d297f951ad44bef7216ddd2cda339940b"
+  is: "empty"
+  says: "the default route's signer has no code at the block, so it can still sign"
+  for:
+  - notes
+  - justification
+- id: "probe"
+  call: "0x0a67542cbd8d71cb760d1eeb5a4b4a77ea35ff9b"
+  fn: "resolve(bytes,bytes)(bytes)"
+  args: ["0x1d656970383135312d7265766965772d70726f62652d30613637353432630365746800", "0x3b3b57de2b51c046ac5dca6e4564132a7c967223a16a3831963f6a0367509d05eff0cf18"]
+  reverts_with: "0x556f1830"
+  says: "resolving a name nobody owns (eip8151-review-probe-0a67542c.eth) reverts with OffchainLookup, so it is sent to the gateway"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
+  claims: "90062abf7d29153b34e952b2f228c0c0dfbcbeab42d9d172d52c16c43cd62e34"
 related:
 - hybridresolverv2-0a67542c-rotate-signer-before-migrating
 ---
@@ -115,7 +153,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve (HybridResolverV2.sol, lines 144-152) answers a name that has an owner from its own records; for any other name it reverts with OffchainLookup, giving the URL of the name's route and resolveWithProof as the callback. _findRoute (233-243) takes the route picked on the name or its nearest ancestor and falls back to route 1. resolveWithProof (155-173) refuses an expired answer, loads the signer of the route the name resolves through now, recovers the signature with ECDSA.tryRecover and reverts on a recovery error or any other address; no branch asks a signer with code. Routes are written only in _storeRoute (255-258), reached from setRoute and updateRoute, both onlyOwner. resolve and resolveWithProof are views that clients run off chain, so no transaction recovers a signature here. The owner can replace that signer with updateRoute. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve (HybridResolverV2.sol, lines 144-152) answers a name that has an owner from its own records; for any other name it reverts with OffchainLookup, giving the URL of the name's route and resolveWithProof as the callback. _findRoute (233-243) takes the route picked on the name or its nearest ancestor and falls back to route 1. resolveWithProof (155-173) refuses an expired answer, loads the signer of the route the name resolves through now, recovers the signature with ECDSA.tryRecover and reverts on a recovery error or any other address; no branch asks a signer with code. Routes are written only in _storeRoute (255-258), reached from setRoute and updateRoute, both onlyOwner. resolve and resolveWithProof are views that clients run off chain, so no transaction recovers a signature here. The owner can replace that signer with updateRoute. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: the default route has a signer without code, a name nobody owns is sent to it, and the owner that edits routes is a key without code.
 
 ### Checks
 
@@ -131,3 +169,5 @@ resolve (HybridResolverV2.sol, lines 144-152) answers a name that has an owner f
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the default route, its signer and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).
