@@ -262,7 +262,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all four routes read frozen at the block (route-*); addRoute and freezeRoute are onlyOwner (lines 37, 54) and no function unfreezes; the routed verifier ends in precompile 8"
   claims: "977a0bc866a963ee1b0d5dd45c2048c41513ded12917365bf815d697c68e1aa0"
-related: []
+related:
+- availbridgev1-054fd961-snark-proof-release
 ---
 
 ## What happens
@@ -295,3 +296,4 @@ Consumers at the block: Mantle's output oracle (a false state stored, its portal
 - 2026-12-19 filed from the #3763 scan of beacon light clients and ZK verifiers on Ethereum mainnet.
 - 2026-12-20: #3829: second reading: all four routes checked frozen; the reopening condition is the owner's addRoute for a new verifier.
 - 2026-12-25: #5394: the card missed a fifth route, 0x5a093a2f, open to 0xc3c6ddda (parithosh's reading, re-read). Moved to block 26,700,000, valued at what a forged proof releases as escrow (was 0), the forged proof simulated at the gateway, Mantle's and Derive's releases re-run. Re-rated LOW to MEDIUM at step 2 under R1/R2: the fix is several teams switching, not one owner's setting.
+- 2026-12-25: #5394: the holder card of Avail's bridge, which checks proofs through this gateway, named in related.
