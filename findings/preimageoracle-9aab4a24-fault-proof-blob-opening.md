@@ -38,6 +38,13 @@ checks:
   fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
   says: "the contract has the function that loads one value of a blob"
   for: [what, evidence-1]
+- id: name
+  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  file: src/cannon/PreimageOracle.sol
+  line: 34
+  has: "contract PreimageOracle is ISemver {"
+  says: "the verified source declares the contract PreimageOracle"
+  for: [name]
 - id: kzg-call
   source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
   file: src/cannon/PreimageOracle.sol
