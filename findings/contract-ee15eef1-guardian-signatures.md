@@ -1,8 +1,8 @@
 ---
-id: contract-d89e8408-guardian-signatures
+id: contract-ee15eef1-guardian-signatures
 format: 2
 title: "Early Mayan Swift pays out orders on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures release every open deposit; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -11,16 +11,16 @@ study:
 as_of: 2026-12-24
 block: 26700000
 contract:
-  address: "0xd89e840877019d6476fc9032c93b71e583efdf88"
+  address: "0xee15eef1019879183300e90d29eb73e4de041cb3"
   name:
   project:
   label:
   code: decompiled
-  code_url: code/84410b2795ff9f1c77df9bed690522b0ed2a502f1200de0215de791d58298c53.sol
+  code_url: code/4c821ec03b40b5e40dd9ea677a9032d42ee76ee50a2189ef30d01449f563a03d.sol
   proxy_of:
   copies: 1
   family:
-  upgradeable: "no"
+  upgradeable:
   admin:
 value:
   usd: 0
@@ -34,32 +34,51 @@ action: "Keep new orders paused and close the open ones until Wormhole's guardia
 evidence_level: source
 checks:
 - id: "core"
-  call: "0xd89e840877019d6476fc9032c93b71e583efdf88"
+  call: "0xee15eef1019879183300e90d29eb73e4de041cb3"
   fn: "wormhole()(address)"
   is: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   says: "the contract's verifier is Wormhole's core bridge"
   for: [what, evidence-1]
 - id: "calls-core"
-  bytecode: "0xd89e840877019d6476fc9032c93b71e583efdf88"
+  bytecode: "0xee15eef1019879183300e90d29eb73e4de041cb3"
   has: "0xc0fd8bde"
   says: "the code calls the core bridge's parseAndVerifyVM"
   for: [what, evidence-1, justification]
 - id: "unlocksingle-fn"
-  selector: "0xd89e840877019d6476fc9032c93b71e583efdf88"
+  selector: "0xee15eef1019879183300e90d29eb73e4de041cb3"
   fn: "unlockSingle(bytes)"
   says: "the contract unlocks one order on a message"
   for: [what, evidence-1, justification]
 - id: "unlockbatch-fn"
-  selector: "0xd89e840877019d6476fc9032c93b71e583efdf88"
+  selector: "0xee15eef1019879183300e90d29eb73e4de041cb3"
   fn: "unlockBatch(bytes)"
   says: "the contract unlocks a batch of orders on a message"
   for: [evidence-1, notes]
-- id: "real-tx"
-  tx: "0x323d40e420eaca03bddbd4d8ad07a25730448228f7db0d0c5235462f7a16ab4e"
-  to: "0xd89e840877019d6476fc9032c93b71e583efdf88"
-  ok: true
-  says: "a real batch of unlocks passed on a guardian-signed message"
-  for: [evidence-1, notes]
+- id: "guardian"
+  call: "0xee15eef1019879183300e90d29eb73e4de041cb3"
+  fn: "guardian()(address)"
+  is: "0x95d50ebee133c14e2355c7a72b254b3b6eeed6bc"
+  says: "the contract's guardian at the block"
+  for: [notes]
+- id: "pause-ok"
+  call: "0xee15eef1019879183300e90d29eb73e4de041cb3"
+  data: "0xbedb86fb0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x95d50ebee133c14e2355c7a72b254b3b6eeed6bc"
+  is: "0x"
+  says: "the contract's guardian can pause new orders with setPause(true)"
+  for: [action, notes]
+- id: "pause-no"
+  call: "0xee15eef1019879183300e90d29eb73e4de041cb3"
+  data: "0xbedb86fb0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x82b42900"
+  says: "another account's setPause reverts with the Unauthorized error"
+  for: [notes]
+- id: "guardian-live"
+  nonce: "0x95d50ebee133c14e2355c7a72b254b3b6eeed6bc"
+  min: 40
+  says: "the guardian account has sent transactions"
+  for: [notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -112,10 +131,16 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the decompiled and source-checked path pays an open order's deposit to the receiver the message names, the guardian and its setPause gate read at the block, and only the guardian's call passes"
+  claims: "cad221b96574f86137ee7407e9613253f63742e3e582f7a67d8346dad5f8a8ac"
 related:
 - wormhole-98f3c9e6-guardian-signatures
-- contract-d89e8408-rotate-signer-before-migrating
+- contract-ee15eef1-rotate-signer-before-migrating
 ---
 
 ## What happens
@@ -124,7 +149,7 @@ This early Mayan Swift contract holds users' deposits for cross-chain swaps and 
 
 ## Evidence
 
-- [unlockSingle and unlockBatch](code/84410b2795ff9f1c77df9bed690522b0ed2a502f1200de0215de791d58298c53.sol) have Wormhole's core bridge verify a message, then pay the deposits it names.
+- [unlockSingle and unlockBatch](code/4c821ec03b40b5e40dd9ea677a9032d42ee76ee50a2189ef30d01449f563a03d.sol) have Wormhole's core bridge verify a message, then pay the deposits it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
 - The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
 
@@ -132,19 +157,21 @@ This early Mayan Swift contract holds users' deposits for cross-chain swaps and 
 
 ### Mechanism
 
-Decompiled code. unlockSingle, unlockBatch and refundOrder call the core bridge's parseAndVerifyVM and pay the ETH or tokens of the orders the message names. Pausing stops new orders only. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. unlockSingle, unlockBatch and refundOrder call the core bridge's parseAndVerifyVM and pay the ETH or tokens of the orders the message names. Pausing stops new orders only. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed in the code, and the consumer's own guard is the guardian's setPause (only the guardian's call passes), which stops new orders but changes no check; no call switches it to another verifier. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 24,566 bytes
+- eth_getCode at block 26,700,000: 24,184 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,700,000: no answer
-- Sourcify and Etherscan for 0xd89e840877019d6476fc9032c93b71e583efdf88: not verified
+- Sourcify and Etherscan for 0xee15eef1019879183300e90d29eb73e4de041cb3: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the operator taking deposits by itself: no function without a message pays an order.
+- Ruled out: a balance-move simulation of the unlock: it pays an existing order's deposit, and the orders' storage is not state a check can set, so the payout proof is the decompiled and source-checked path beside the custody balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the guardian, its setPause gate and its liveness read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
