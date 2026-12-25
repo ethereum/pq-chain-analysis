@@ -4,7 +4,7 @@ format: 2
 title: SimpleDexLockV2 releases stop if Wormhole guardians take real code
 status: confirmed
 severity: HIGH
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
+justification: "If seven guardians' accounts take real code, solvers who delivered aren't paid; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: bytecode
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: decompiled refund (0x7249fbb6) repays users after the deadline and releases need the fixed Wormhole core, so funds-loss for the solver; PQ-17 with a 13-of-19 relayed quorum"
   claims: "bf5ef067a5c82002bafa4ac3e25fd629dd535692f46913c0be077d0fda4ec24f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: users are refunded without a guardian; the solver who delivered isn't paid, and only the guardians' 13-of-19 vote prevents it. Card corrected to say so. Checks re-ran."
+  claims: "ff04382acb451f72cb775aeb1c22f7a0d171bc64eae10f9267ba11c22ce0e4dd"
 related: []
 unfixed: third-party
 checks:
@@ -53,8 +59,7 @@ checks:
   line: 79
   has: function submitNewGuardianSet(bytes memory _vm) public {
   says: the Wormhole core installs a new guardian set from a governance message
-  for:
-  - notes
+  for: [justification, action, notes]
 - id: current-only
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Governance.sol
@@ -63,8 +68,7 @@ checks:
   - 199
   has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
   says: a governance message must be signed by the current guardian set
-  for:
-  - notes
+  for: [justification, action, notes]
 - id: core
   call: '0x705d9f3fc95b4b1cec0dc951b2f097839068a933'
   fn: WORMHOLE()(address)
@@ -126,11 +130,32 @@ checks:
   says: 'the runtime tracks locked orders, which the admin recovery paths leave in place'
   for:
   - notes
+- id: "calls-core"
+  bytecode: "0x705d9f3fc95b4b1cec0dc951b2f097839068a933"
+  has: "0xc0fd8bde"
+  says: "the code calls the core bridge's parseAndVerifyVM"
+  for: [what, notes]
+- id: "releasefunds-fn"
+  selector: "0x705d9f3fc95b4b1cec0dc951b2f097839068a933"
+  fn: "releaseFunds(bytes)"
+  says: "the contract releases an order on a message"
+  for: [what, justification, notes]
+- id: "real-tx"
+  tx: "0x19397d4d357af8793f98e3566bc0061f1da2369d9720dd636a7e593e2487857d"
+  to: "0x705d9f3fc95b4b1cec0dc951b2f097839068a933"
+  ok: true
+  says: "a real release passed on a guardian-signed message"
+  for: [notes]
+- id: "refund-open"
+  selector: "0x705d9f3fc95b4b1cec0dc951b2f097839068a933"
+  fn: "refund(bytes32)"
+  says: "an order can be refunded with no message"
+  for: [what, justification, notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+This escrow locks users' ETH and tokens for swap orders. Once a solver delivered on Solana, a Wormhole message releases them to it. No one can make a guardian vouch: if seven of 19 guardians' accounts take real code, no message passes: users are refunded after the deadline and the solver isn't paid.
 
 ## Evidence
 
@@ -141,6 +166,8 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 ## Reviewer notes
 
 ### Mechanism
+
+The solver loses: it has already delivered.
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
@@ -159,3 +186,4 @@ releaseFunds is open to anyone and pays the solver named in a release message th
 - 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
 - 2026-12-21: #4222 (third reader): confirmed; the solver delivers before the release is signed and the guardians can withhold it without migrating, so PQ-17 stands; impact funds-loss, for the solver, since users refund.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
