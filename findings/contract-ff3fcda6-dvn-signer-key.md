@@ -2,7 +2,7 @@
 id: contract-ff3fcda6-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key forges one of two approvals EXPAT needs; one owner can drop this verifier with one call."
 category: quantum-exposure
@@ -152,7 +152,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EXPAT and its collection take 2 of 3 optional (LayerZero Labs, Twinstake, this one), both under 0x6fe464a4, whose setConfig without it passes"
+  claims: "5e3acc3da904ef9ac93c73317554e3b7e4e526baf8b96f9080924c0be0f0fbaf"
 related: []
 ---
 
@@ -192,3 +198,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.
