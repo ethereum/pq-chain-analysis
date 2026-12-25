@@ -2,7 +2,7 @@
 id: burnwithfromminttokenpool-37cad86f-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint Re Protocol reUSDe on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -15,8 +15,8 @@ contract:
   name: "BurnWithFromMintTokenPool"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x37cad86f09741d17a4124eb0c8dca7e2272f33e1#code
+  code: verified
+  code_url: https://routescan.io/address/0x37cad86f09741d17a4124eb0c8dca7e2272f33e1#code
   proxy_of:
   copies: 1
   family:
@@ -33,6 +33,27 @@ impact: funds-loss
 action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
 evidence_level: executed
 checks:
+- id: "payout"
+  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  file: "contracts/pools/BurnMintTokenPoolAbstract.sol"
+  line: 17
+  has: "IBurnMintERC20(address(i_token)).mint(receiver, amount);"
+  says: "a delivered message mints the tokens to its receiver"
+  for: [what, evidence-2, justification, whose, notes]
+- id: "validate"
+  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  file: "contracts/pools/TokenPool.sol"
+  line: 361
+  has: "_validateReleaseOrMint(releaseOrMintIn, localAmount, requestedFinalityConfig);"
+  says: "releaseOrMint first validates the message and its caller"
+  for: [what, evidence-1, notes]
+- id: "onlyramp"
+  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  file: "contracts/pools/TokenPool.sol"
+  line: 480
+  has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
+  says: "only an off-ramp the router lists for that source chain may call"
+  for: [what, evidence-1, notes]
 - id: "router"
   call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
   data: "0x7437ff9f"
@@ -53,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -129,11 +164,37 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
+- id: "setrouter-src"
+  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  file: "contracts/pools/TokenPool.sol"
+  lines: [235, 239]
+  has: ") public virtual onlyOwner {"
+  says: "only the owner can change the router of the pool"
+  for: [evidence-3, action, justification, notes]
+- id: "setratelimit-src"
+  source: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  file: "contracts/pools/TokenPool.sol"
+  lines: [872, 875]
+  has: "_onlyOwnerOrRateLimitAdmin();"
+  says: "the owner or the rate limit admin changes the limits"
+  for: [notes]
+- id: "limitadmin"
+  call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0x8eec10616802ef639ca55c98ac856553fadefbad", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is the Safe 0x8eec1061"
+  for: [notes]
 - id: "limitkind"
   call: "0x8eec10616802ef639ca55c98ac856553fadefbad"
   fn: "getThreshold()(uint256)"
   is: 3
   says: "the limit admin is a Safe that acts on 3 signatures"
+  for: [notes]
+- id: "limit-owners"
+  call: "0x8eec10616802ef639ca55c98ac856553fadefbad"
+  fn: "getOwners()(address[])"
+  is: ["0x2a3ef2fed07d025b8b1f07d99c77471d11529db9", "0x28d8af3cf7286bdc34ae80cb90093dfa4dbb0020", "0x7dd97c12abd41c53b4f2b3df6b872753f9dabcaa", "0x1f76cc0ef4605f57478f3044e703af6b0c57a297", "0x0ae4eeaffda174f84c84c22f03a28f3aab02fbdc"]
+  says: "the limit admin Safe has five owners and acts on three signatures"
   for: [notes]
 - id: "proposer"
   call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
@@ -141,6 +202,20 @@ checks:
   args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x8eec10616802ef639ca55c98ac856553fadefbad"]
   is: true
   says: "0x8eec1061 proposes the timelock's actions"
+  for: [notes]
+- id: "executor"
+  call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x8eec10616802ef639ca55c98ac856553fadefbad"]
+  is: true
+  says: "0x8eec1061 runs the timelock's actions"
+  for: [notes]
+- id: "canceller"
+  call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x8eec10616802ef639ca55c98ac856553fadefbad"]
+  is: true
+  says: "0x8eec1061 cancels the timelock's actions"
   for: [notes]
 - id: "version"
   call: "0x37cad86f09741d17a4124eb0c8dca7e2272f33e1"
@@ -153,7 +228,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Routescan source, 1,100,000 reUSDe mint, timelock and 3-of-5 limit Safe roles, two limits re-read."
+  claims: "745b21c43fdfc6b205226ee078fe9c7ddff134637660c498c828a84aa7cbf9a0"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -165,7 +246,7 @@ This pool mints Re Protocol reUSDe on Ethereum when a CCIP off-ramp delivers a m
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x37cad86f09741d17a4124eb0c8dca7e2272f33e1#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
+- [releaseOrMint](https://routescan.io/address/0x37cad86f09741d17a4124eb0c8dca7e2272f33e1#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
 - One message mints its receiver up to 1,100,000 [reUSDe](https://etherscan.io/token/0xddc0f880ff6e4e22e4b74632fbb43ce4df6ccc5a): the call was simulated from that off-ramp.
 - The pool's [owner](https://etherscan.io/address/0x69ddea332723cf5407151aaf68b9b076557fca93), a timelock with a delay of 48 hours, can point it at another router.
 
@@ -183,11 +264,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x69ddea332723cf5407151aaf68b9b076557fca93
-- Sourcify and Etherscan (a Similar Match only) for 0x37cad86f09741d17a4124eb0c8dca7e2272f33e1: not verified; Etherscan shows only a Similar Match of 0xf00b3b06690bc7e2bc6a9ccae55d17b7cd818465, a lead
+- Routescan for 0x37cad86f09741d17a4124eb0c8dca7e2272f33e1: verified, name BurnWithFromMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): 1,100,000, 26,400,000; 110,000, 2,640,000.
 - Who sets the limits: the owner, and 0x8eec1061 (a Safe that acts on 3 of 5 signatures). That Safe also proposes, runs and cancels the owner timelock's actions.
-- No verified source: the behaviour rests on the reads and simulations above.
+- The mint, validation and router checks cite the verified source at this address.
 
 ### History
 

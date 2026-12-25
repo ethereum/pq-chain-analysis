@@ -2,7 +2,7 @@
 id: burnminttokenpool-afb1d378-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint rwaUSDi on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -53,6 +53,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -116,6 +130,12 @@ checks:
   is: 4
   says: "the owner is a Safe that acts on 4 signatures"
   for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0xf25c404c101d40d88b5dcd64b82583dbc918dd25"
+  fn: "getOwners()(address[])"
+  is: ["0x9934c979ebb79b0705f7497cd8c67165e8f6fda7", "0x8c7cc2d36d798bb196f0aa5add304fc70459f59e", "0xe9ed3bbac9884ca6f080a2dd7ef95c6c3c592f6d", "0xc57d410de0bdee7060bea55686da66b6c479d594", "0x4976b809f880a0c020f79889a0236d161116d248", "0x21790e5e1f1749fd548ce1be42009c8e40e0e259", "0x0b29e5c7a2d37237f9e05074ea58466bed4d2cc2"]
+  says: "the owner Safe has seven owners and acts on four signatures"
+  for: [evidence-3, notes]
 - id: "setrouter"
   call: "0xafb1d37876ae69df052eb6a46a648942b38e7779"
   data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
@@ -140,7 +160,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 4-of-7 Safe, unlimited rwaUSDi mint from the 6-of-16 ECDSA off-ramp, owner and value re-read."
+  claims: "1dc2d7d4f26c78c3d523d4053b832fae27becee5b982647bb1ffa5dc85578007"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -170,7 +196,7 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0xf25c404c101d40d88b5dcd64b82583dbc918dd25
-- Sourcify and Etherscan for 0xafb1d37876ae69df052eb6a46a648942b38e7779: not verified
+- Sourcify, Etherscan and Routescan for 0xafb1d37876ae69df052eb6a46a648942b38e7779: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): none.
 - Who sets the limits: the owner.

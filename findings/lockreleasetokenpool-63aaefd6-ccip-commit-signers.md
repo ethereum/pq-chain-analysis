@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-63aaefd6-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the Staked trUSD this pool locked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the tokens it locked; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -15,8 +15,8 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9#code
+  code: verified
+  code_url: https://routescan.io/address/0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9#code
   proxy_of:
   copies: 1
   family:
@@ -33,6 +33,27 @@ impact: funds-loss
 action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
 evidence_level: executed
 checks:
+- id: "payout"
+  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  file: "contracts/pools/LockReleaseTokenPool.sol"
+  line: 64
+  has: "i_lockBox.withdraw(address(i_token), remoteChainSelector, amount, receiver);"
+  says: "a delivered message pays the tokens out of the lock box to its receiver"
+  for: [what, evidence-2, justification, whose, notes]
+- id: "validate"
+  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  file: "contracts/pools/TokenPool.sol"
+  line: 361
+  has: "_validateReleaseOrMint(releaseOrMintIn, localAmount, requestedFinalityConfig);"
+  says: "releaseOrMint first validates the message and its caller"
+  for: [what, evidence-1, notes]
+- id: "onlyramp"
+  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  file: "contracts/pools/TokenPool.sol"
+  line: 480
+  has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
+  says: "only an off-ramp the router lists for that source chain may call"
+  for: [what, evidence-1, notes]
 - id: "router"
   call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
   data: "0x7437ff9f"
@@ -53,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -135,6 +170,12 @@ checks:
   is: 3
   says: "the owner is a Safe that acts on 3 signatures"
   for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0x0c6bbfd2d5666d44bf28580edeec0263692c8316"
+  fn: "getOwners()(address[])"
+  is: ["0x84e1091066fbcd48f2f2d8a2b7f1726812d167b3", "0xfafe7fe2d5b7ffc92159df1d07ca4d27a6b99693", "0xb5afef3ae424336de90ec1127ff7fec239b02b72", "0x9a450e8787dd4c0d77f630d79469bbea64eb5506", "0x53789955237a39024fc740a4344102d0d5117e53"]
+  says: "the owner Safe has five owners and acts on three signatures"
+  for: [evidence-3, notes]
 - id: "setrouter"
   call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
   data: "0xae39a257000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead"
@@ -142,10 +183,37 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
+- id: "setrouter-src"
+  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  file: "contracts/pools/TokenPool.sol"
+  lines: [235, 239]
+  has: ") public virtual onlyOwner {"
+  says: "only the owner can change the router of the pool"
+  for: [evidence-3, action, justification, notes]
+- id: "setratelimit-src"
+  source: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  file: "contracts/pools/TokenPool.sol"
+  lines: [872, 875]
+  has: "_onlyOwnerOrRateLimitAdmin();"
+  says: "the owner or the rate limit admin changes the limits"
+  for: [notes]
+- id: "limitadmin"
+  call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0x5a54bbae78a3f043a1a41d6f9eb39fb2a1f766c7", "0x0c6bbfd2d5666d44bf28580edeec0263692c8316"]
+  says: "the rate limit admin is the plain account 0x5a54bbae"
+  for: [notes]
 - id: "limitkind"
   code: "0x5a54bbae78a3f043a1a41d6f9eb39fb2a1f766c7"
   is: "empty"
   says: "the limit admin is a plain account"
+  for: [notes]
+- id: "pool-balance"
+  call: "0x280839980a7ed0d7717f64125fe241012e5f5815"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"]
+  is: 0
+  says: "the pool itself holds no strUSD; its lock box holds all of it"
   for: [notes]
 - id: "version"
   call: "0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9"
@@ -158,7 +226,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Routescan source, lock box 25,618,666.22 strUSD, 1.5M strUSD release, Safe and limit admin re-read."
+  claims: "da6e5f00eba8fe96ca2bda26737c3a6f5fdf98db59fac3fbf270dba016ed38af"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -166,11 +240,11 @@ related:
 
 ## What happens
 
-This pool holds 25,618,666 Staked trUSD that back tokens elsewhere and pays them out on a CCIP message. With six forged signer keys and one sender key of Chainlink's, an attacker invents such messages. The widest of its 5 limits lets out 1,500,000 at once and 6,000,000 more a day.
+This pool's lock box holds 25,618,666 Staked trUSD that back tokens elsewhere and pays them out on a CCIP message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages. The widest of its 5 limits lets out 1,500,000 at once and 6,000,000 more a day.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
+- [releaseOrMint](https://routescan.io/address/0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
 - The [lock box](https://etherscan.io/address/0xc1a9e4bbb58573b8971c9b3c24e17f9851268f86) holds 25,618,666 strUSD; one message sends its receiver up to 1,500,000.
 - The pool's [owner](https://etherscan.io/address/0x0c6bbfd2d5666d44bf28580edeec0263692c8316), a Safe that acts on 3 of 5 signatures, can point it at another router.
 
@@ -188,11 +262,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x0c6bbfd2d5666d44bf28580edeec0263692c8316
-- Sourcify and Etherscan (a Similar Match only) for 0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9: not verified; Etherscan shows only a Similar Match of 0x7134dc364fb6b9585a1320a4d7b4215ca52ff0b1, a lead
-- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Routescan for 0x63aaefd6e9f8a306ad6ad60f18f882ee7da866b9: verified, name LockReleaseTokenPool
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; the pool holds no strUSD itself and its lock box holds 25,618,666.22 strUSD, which is unpriced
 - Inbound limits by source chain (now, a day): 1,500,000, 6,000,000 (on 4 chains); 100,000, 500,000.
 - Who sets the limits: the owner, and 0x5a54bbae (a plain account).
-- No verified source: the behaviour rests on the reads and simulations above.
+- The release, validation and router checks cite the verified source at this address.
 
 ### History
 

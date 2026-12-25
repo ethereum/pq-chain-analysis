@@ -2,7 +2,7 @@
 id: burnminttokenpool-3daa89a5-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint Vision on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -15,12 +15,12 @@ contract:
   name: "BurnMintTokenPool"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35#code
+  code: verified
+  code_url: https://routescan.io/address/0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35#code
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin: "0x4cbc1f68a2bae84619409322166d58f1ab58a036"
 value:
   usd: 0
@@ -33,6 +33,27 @@ impact: funds-loss
 action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
 evidence_level: executed
 checks:
+- id: "payout"
+  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
+  line: 46
+  has: "IBurnMintERC20(address(i_token)).mint(releaseOrMintIn.receiver, localAmount);"
+  says: "a delivered message mints the tokens to its receiver"
+  for: [what, evidence-2, justification, whose, notes]
+- id: "validate"
+  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
+  line: 39
+  has: "_validateReleaseOrMint(releaseOrMintIn);"
+  says: "releaseOrMint first validates the message and its caller"
+  for: [what, evidence-1, notes]
+- id: "onlyramp"
+  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
+  line: 230
+  has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
+  says: "only an off-ramp the router lists for that source chain may call"
+  for: [what, evidence-1, notes]
 - id: "router"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
   fn: "getRouter()(address)"
@@ -53,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -128,11 +163,25 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
+- id: "setrouter-src"
+  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
+  lines: [174, 176]
+  has: ") public onlyOwner {"
+  says: "only the owner can change the router of the pool"
+  for: [evidence-3, action, justification, notes]
 - id: "limitadmin"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
   fn: "getRateLimitAdmin()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "the account that may change the limits besides the owner: none"
+  for: [notes]
+- id: "ratefn"
+  source: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
+  lines: [543, 548]
+  has: "if (msg.sender != s_rateLimitAdmin && msg.sender != owner()) revert Unauthorized(msg.sender);"
+  says: "only the owner or a rate limit admin changes the limits"
   for: [notes]
 - id: "version"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
@@ -140,12 +189,52 @@ checks:
   is: "BurnMintTokenPool 1.5.1"
   says: "the contract calls itself BurnMintTokenPool 1.5.1"
   for: [name, notes]
+- id: "no-upgradeto"
+  selector: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgradeTo function"
+  for: [upgradeable, notes]
+- id: "no-upgradetoandcall"
+  selector: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgradeToAndCall function"
+  for: [upgradeable, notes]
+- id: "no-upgrade"
+  selector: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  fn: "upgrade(address,address)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [upgradeable, notes]
+- id: "no-impl-slot"
+  storage: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0"
+  says: "the EIP-1967 implementation slot is empty"
+  for: [upgradeable, notes]
+- id: "f4-in-metadata"
+  bytecode: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  has: "a2646970667358221220073576bcd31531203767827cc3b7cde1aeac1e4a6a53c864c6c43828cbf4bdba64736f6c63430008180033"
+  says: "the code ends in the compiler metadata, which holds the one 0xf4 byte the scaffold read as a DELEGATECALL"
+  for: [upgradeable, notes]
+- id: "owner-nonce"
+  nonce: "0x4cbc1f68a2bae84619409322166d58f1ab58a036"
+  min: 1
+  says: "the owner has sent transactions, so its public key is on chain"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Routescan source, 82.5M VSN mint from the 6-of-16 ECDSA off-ramp, limits, owner and non-proxy checks re-read."
+  claims: "295d095e0565fcc36c69511c0699d982f3678d02d7b54d9b8da87d90db788202"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -157,7 +246,7 @@ This pool mints Vision on Ethereum when a CCIP off-ramp delivers a message. With
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
+- [releaseOrMint](https://routescan.io/address/0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
 - One message mints its receiver up to 82,500,000 [VSN](https://etherscan.io/token/0x699ccf919c1dfdfa4c374292f42cadc9899bf753): the call was simulated from that off-ramp.
 - The pool's [owner](https://etherscan.io/address/0x4cbc1f68a2bae84619409322166d58f1ab58a036), a plain account, can point it at another router.
 
@@ -173,13 +262,13 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 
 - eth_getCode at block 26,700,000: 16,465 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not a proxy: the one 0xf4 byte in its code is in the compiler metadata; no upgrade selector and the EIP-1967 implementation slot is empty
 - owner() at block 26,700,000: 0x4cbc1f68a2bae84619409322166d58f1ab58a036
-- Sourcify and Etherscan (a Similar Match only) for 0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35: not verified; Etherscan shows only a Similar Match of 0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b, a lead
+- Routescan for 0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35: verified, name BurnMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): 82,500,000, 5,961,600 (on 3 chains).
 - Who sets the limits: the owner.
-- No verified source: the behaviour rests on the reads and simulations above.
+- The mint, validation and router checks cite the verified source at this address.
 
 ### History
 

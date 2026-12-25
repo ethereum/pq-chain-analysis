@@ -2,7 +2,7 @@
 id: burnminttokenpool-1689c22e-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint uniBTC on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -74,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -143,6 +157,12 @@ checks:
   is: 3
   says: "the owner is a Safe that acts on 3 signatures"
   for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0xaee017052df6ac002647229d58b786e380b9721a"
+  fn: "getOwners()(address[])"
+  is: ["0xbed4c1c8d266e9b5841f7f0409d936e2fe58ee68", "0xdd77c787f2f89c71791d6630b926701f98f2e735", "0xb585db3d8142a9dfb864dcaacf33dff300bf15f8", "0x9582fb0bde9cb910bc14c1f45ae9a34e7e67791c", "0xed707d4458b4e7e746051034cae06c7367a09537"]
+  says: "the owner Safe has five owners and acts on three signatures"
+  for: [evidence-3, notes]
 - id: "setrouter"
   source: "0x1689c22ed5435e49071cfc208d1ac6f2a2274490"
   file: "contracts/src/v0.8/ccip/pools/TokenPool.sol"
@@ -161,7 +181,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe, 2 uniBTC mint from the 6-of-16 ECDSA off-ramp, six limits and value re-read."
+  claims: "e3ec68bdf8641caac6dca9399138030998f76e3bf2abbd8948fb5758e295157f"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
