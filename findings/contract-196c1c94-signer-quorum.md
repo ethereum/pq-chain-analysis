@@ -3,8 +3,8 @@ id: contract-196c1c94-signer-quorum
 format: 2
 title: Old bridge pays ETH on three fixed peers' forgeable ECDSA signatures
 status: confirmed
-severity: MEDIUM
-justification: Three forged peer keys take the ETH held; the three fixed peers can sign the whole balance to any address.
+severity: CRITICAL
+justification: Three forged peer keys take the ETH held; nobody can change the peers, and their own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -341,6 +341,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: three fixed peers; a Multicall3 call withdraws the whole 0.045884706654546455 ETH to a fresh payee with their slots set and reverts with the deployed peers; rated MEDIUM."
   claims: "e03297af8e47cd65abe0faf84174ba050121fbcbfb3115c4d1c6b1fcc8d5b395"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw needs the three peers' ecrecover signatures; adding is closed; no proxy; owner only adds tokens; a Multicall3 test pays the whole balance"
+  claims: "80c2d5811556fa02a21001cfdbd38847ed28e0f100295b85113e462e5d93112a"
 related:
 - contract-196c1c94-fixed-peers
 ---
@@ -359,7 +365,7 @@ This bridge from 2018 pays out ETH when its three peers sign the withdrawal with
 
 ### Mechanism
 
-Unverified. withdraw (0xeea29e3e) requires the adding-disabled flag and an unspent id, recovers each signature over (token, amount, to, id, from) and needs peersCount - (peersCount - 1) / 3 of them, three. It then pays; the token list is empty, so only ETH can leave. The caller is not checked; a registered relay can pay only the recipients on its own list, and an unregistered sender address is free, so a forger sends from a fresh account and names itself. The contract isn't a proxy and the owner can only add tokens. At the block it holds 0.0459 ETH and no priced token. Whose: mixed. 0.01 ETH was sent straight to the contract by 0x0c9fbc1d, which funded the owner and deployed other contracts with this withdraw function, so that part is the operator's; the rest came through relays as user deposits. The three peers have no code and nonce 0. A withdrawal names any amount and any payee; in a Multicall3 aggregate3 call at the block, a withdrawal of the whole 0.045884706654546455 ETH to a fresh payee, signed by three test keys with their peer slots set, leaves the contract at 0 and the payee with 0.045884706654546455 ETH; with the deployed peers the same call reverts. Rated MEDIUM (exposure rubric, step 3): the three peers are a few parties and can sign the whole balance to a new vault; the code itself cannot change.
+Unverified. withdraw (0xeea29e3e) requires the adding-disabled flag and an unspent id, recovers each signature over (token, amount, to, id, from) and needs peersCount - (peersCount - 1) / 3 of them, three. It then pays; the token list is empty, so only ETH can leave. The caller is not checked; a registered relay can pay only the recipients on its own list, and an unregistered sender address is free, so a forger sends from a fresh account and names itself. The contract isn't a proxy and the owner can only add tokens. At the block it holds 0.0459 ETH and no priced token. Whose: mixed. 0.01 ETH was sent straight to the contract by 0x0c9fbc1d, which funded the owner and deployed other contracts with this withdraw function, so that part is the operator's; the rest came through relays as user deposits. The three peers have no code and nonce 0. A withdrawal names any amount and any payee; in a Multicall3 aggregate3 call at the block, a withdrawal of the whole 0.045884706654546455 ETH to a fresh payee, signed by three test keys with their peer slots set, leaves the contract at 0 and the payee with 0.045884706654546455 ETH; with the deployed peers the same call reverts. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The three peers could sign the whole balance to a new vault, but the forgeable signers paying out the pool isn't a fix.
 
 ### Checks
 
@@ -377,3 +383,4 @@ Unverified. withdraw (0xeea29e3e) requires the adding-disabled flag and an unspe
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): one signed withdrawal pays the whole balance to any address; the three peers can move it to a new vault.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

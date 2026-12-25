@@ -3,8 +3,8 @@ id: bridge-220fa1bd-signer-key
 format: 2
 title: BOSS bridge pays claims on one fixed ECDSA key
 status: confirmed
-severity: MEDIUM
-justification: One forged federation key claims the BOSS held; that key can sign the whole balance to any address.
+severity: CRITICAL
+justification: One forged federation key claims the BOSS held; nobody can change the key, and its own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -339,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the fixed federation key can sign a claim for the whole 2,558.56 BOSS to a chosen caller; a whole-balance claim stops only at the signature; rated MEDIUM."
   claims: "9d905790e8c2309c574cbd5fb479e7a5426dc2773ebe60e47dec1ed79195a0e3"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimToken pays on ecrecover of the immutable federation key (lines 95, 245); no proxy or upgrade; owner moves ETH only; 2,558.56 BOSS held; checks re-run ok"
+  claims: "242cd65424e51ce6a3f420f5fc6a984c5bfddd99304bd4f118b4c619eb05229f"
 related:
 - bridge-220fa1bd-fixed-signer
 ---
@@ -357,7 +363,7 @@ This bridge pays BOSS tokens to the account that brings a claim signed by one fe
 
 ### Mechanism
 
-claimToken (lines 166-208) does not check msg.sender. It hashes the claim fields with msg.sender and the chain id (210-236), refuses a used signature or a claimed hash, and requires verifySignature (238-246): a raw ecrecover result equal to the immutable federationAddress (line 95, written in the constructor, line 131). Then it sends the signed amount of the token to msg.sender (203). An empty recovery is the zero address, which never equals the key (the constructor refuses zero). Nothing writes the key later and the contract is not a proxy. The owner's withdrawEther (259-264) sends ETH only. depositToken (143-164) needs no signature, so deposits still go in when claims fail. The claim pays the amount named in the signed claim fields with no cap (line 199) to msg.sender (line 203); the hash includes msg.sender (line 220), so the federation key can sign a claim for any chosen caller address. A claim for the whole 2,558.56 BOSS from a fresh account reaches only the signature check and reverts Invalid signature with a dummy signature. The bridge holds 2,558.56 BOSS at the block. The claim is sent by the user it names, so the key's code does not run there by itself; a forger sends from its own account and names itself, and users lose the BOSS held. That claim names chain id 17000 (Holesky, a testnet) as its source; whether the key's holder still signs claims is not known. Rated MEDIUM (exposure rubric, step 3): the one federation key can sign the whole balance to a new bridge; the code itself cannot change.
+claimToken (lines 166-208) does not check msg.sender. It hashes the claim fields with msg.sender and the chain id (210-236), refuses a used signature or a claimed hash, and requires verifySignature (238-246): a raw ecrecover result equal to the immutable federationAddress (line 95, written in the constructor, line 131). Then it sends the signed amount of the token to msg.sender (203). An empty recovery is the zero address, which never equals the key (the constructor refuses zero). Nothing writes the key later and the contract is not a proxy. The owner's withdrawEther (259-264) sends ETH only. depositToken (143-164) needs no signature, so deposits still go in when claims fail. The claim pays the amount named in the signed claim fields with no cap (line 199) to msg.sender (line 203); the hash includes msg.sender (line 220), so the federation key can sign a claim for any chosen caller address. A claim for the whole 2,558.56 BOSS from a fresh account reaches only the signature check and reverts Invalid signature with a dummy signature. The bridge holds 2,558.56 BOSS at the block. The claim is sent by the user it names, so the key's code does not run there by itself; a forger sends from its own account and names itself, and users lose the BOSS held. That claim names chain id 17000 (Holesky, a testnet) as its source; whether the key's holder still signs claims is not known. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The federation key could sign the whole balance to a new bridge, but the forgeable signer paying out the pool isn't a fix.
 
 ### Checks
 
@@ -375,3 +381,4 @@ claimToken (lines 166-208) does not check msg.sender. It hashes the claim fields
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): the federation key can sign a claim for the whole balance to any address; the code itself cannot change.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

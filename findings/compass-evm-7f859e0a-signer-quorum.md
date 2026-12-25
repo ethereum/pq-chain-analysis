@@ -3,8 +3,8 @@ id: compass-evm-7f859e0a-signer-quorum
 format: 2
 title: Compass bridge moves tokens on validators' forgeable ECDSA keys
 status: confirmed
-severity: MEDIUM
-justification: Forged validator keys release tokens and run calls; its three validators can sign the whole balance out to a new bridge.
+severity: CRITICAL
+justification: Forged validator keys release tokens and run calls; nobody can change the check, and the validators' payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -313,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: three validators, two reach the threshold; a signed batch passes with test validators and the stored set reverts unsigned; rated MEDIUM."
   claims: "c1ef6c085f10444520f1a6fd0306bf8269627c79689f67cb6f4080b4719c0b62"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three equal validators, two reach the threshold; no owner, admin or upgrade; a two-validator test batch passes and the stored set reverts unsigned"
+  claims: "067bc8a93cca041d285ee4ca7bd12dd1bad75de1e3bc624dd4cf1751068439ec"
 related:
 - compassevm-7f859e0a-rotate-signer-before-migrating
 ---
@@ -331,7 +337,7 @@ This bridge pays out tokens and runs calls when validators with two thirds of th
 
 ### Mechanism
 
-verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecover's answer with the expected validator. check_validator_signatures (110-120) walks the list, skips v = 0 entries, requires each signing validator's signature and sums powers until POWER_THRESHOLD (2,863,311,530, two thirds of 2^32). submit_logic_call (169-183) checks the deadline and message_id_used, the checkpoint and signatures, then makes the call; submit_batch (196-215) checks the deadline, last_batch_id[token] < batch_id and matching receiver and amount lengths, compares the checkpoint, checks signatures, then transfers tokens to the receivers and amounts the signed batch names, with no cap. update_valset (142-164) requires new_valset.valset_id > current, the new set's power >= threshold, the current set matching last_checkpoint and the current set's signatures over the new checkpoint, then stores the checkpoint and increments last_event_id. The signed calls do not check msg.sender. No owner, admin or upgrade; last_checkpoint is written only in __init__ and update_valset. At the block last_valset_id is 11, last_checkpoint is 0x0986289b533114ce7340c331bee032152c52c0cfacc6717825350c4e7051ef88, last_event_id is 1; the set is the three validators of the June 2024 update, power 1,431,655,765 each: two reach the threshold exactly, so two can rotate the third out. A batch signed by two test validators passes when last_checkpoint holds their set; an unsigned batch over the stored set reverts Insufficient Power. Users deposit tokens through send_token_to_paloma (186-193); a forger sends a batch to itself. Rated MEDIUM (exposure rubric, step 3): the three validators are a few parties and can sign the whole balance out to a new bridge; the code itself cannot change.
+verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecover's answer with the expected validator. check_validator_signatures (110-120) walks the list, skips v = 0 entries, requires each signing validator's signature and sums powers until POWER_THRESHOLD (2,863,311,530, two thirds of 2^32). submit_logic_call (169-183) checks the deadline and message_id_used, the checkpoint and signatures, then makes the call; submit_batch (196-215) checks the deadline, last_batch_id[token] < batch_id and matching receiver and amount lengths, compares the checkpoint, checks signatures, then transfers tokens to the receivers and amounts the signed batch names, with no cap. update_valset (142-164) requires new_valset.valset_id > current, the new set's power >= threshold, the current set matching last_checkpoint and the current set's signatures over the new checkpoint, then stores the checkpoint and increments last_event_id. The signed calls do not check msg.sender. No owner, admin or upgrade; last_checkpoint is written only in __init__ and update_valset. At the block last_valset_id is 11, last_checkpoint is 0x0986289b533114ce7340c331bee032152c52c0cfacc6717825350c4e7051ef88, last_event_id is 1; the set is the three validators of the June 2024 update, power 1,431,655,765 each: two reach the threshold exactly, so two can rotate the third out. A batch signed by two test validators passes when last_checkpoint holds their set; an unsigned batch over the stored set reverts Insufficient Power. Users deposit tokens through send_token_to_paloma (186-193); a forger sends a batch to itself. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. Two of its three validators could sign the whole balance to a new bridge, but the forgeable signers paying out the pool isn't a fix.
 
 ### Checks
 
@@ -341,10 +347,10 @@ verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecove
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Last update: block 20,033,223, set 11, checkpoint 0x0986..., event 1; validators 0x7e24..., 0xf5cd... and 0xa4b0..., no code, power 1,431,655,765 each
 - Ruled out: a way to pass the check without the keys; no ERC-1271.
-- A batch signed by two test validators passes when last_checkpoint holds their set; an unsigned batch over the stored set reverts Insufficient Power; the signed batch names receivers and amounts with no cap.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): two of its three validators can sign a batch of the whole balance to any address; the code itself cannot change.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

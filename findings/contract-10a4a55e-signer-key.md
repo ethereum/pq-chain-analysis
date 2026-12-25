@@ -3,8 +3,8 @@ id: contract-10a4a55e-signer-key
 format: 2
 title: Bridge pays out on its one fixed peer's ECDSA key
 status: confirmed
-severity: MEDIUM
-justification: One forged peer key takes what the bridge receives; the peer can sign any balance to any address.
+severity: CRITICAL
+justification: One forged peer key takes what the bridge receives; nobody can change the peer, and its own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -273,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: one fixed peer; a Multicall3 aggregate3Value call funds the bridge with 1 ETH and withdraws it to a fresh payee, and reverts with the deployed peer; rated MEDIUM."
   claims: "fe8241cc1a68ccaf250266679ad38c092d155468de08a7edae75dc1c4afd0059"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw counts ecrecover signers marked as peers; adding is closed and no peer is unmarked; no proxy; an aggregate3Value test pays 1 ETH out and reverts with the peer"
+  claims: "0fee837232cfc1f10e2f3bf7f4f876f36f4774187f53ecc211a0ed29d374e719"
 related:
 - contract-10a4a55e-fixed-peers
 ---
@@ -291,7 +297,7 @@ This bridge pays out ETH when its one peer signs the withdrawal with ECDSA. One 
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which answered yes for every pair tried at the block. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer; the token list is empty, so only ETH can leave. Peers are marked only by the internal add behind addPeer, which reverts once the owner calls the disable function (selector 0xd486885a); the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. In this family users deposit to their own relay contract, an operator sweeps relays into a master, and a user's relay sends withdraw with the peers' signatures; withdraw does not check msg.sender, so a forger sends from a fresh account and names itself. The peer 0x7432fc60 has no code and nonce 0; the owner in slot 0 is a plain account. A withdrawal names any amount and any payee; in a Multicall3 aggregate3Value call at the block, 1 ETH is sent to the bridge and a withdrawal of it to a fresh payee, signed by a test key with its peer slot set, leaves the contract at 0 and the payee with 1 ETH; with the deployed peer the same call reverts. Rated MEDIUM (exposure rubric, step 3): the one peer can sign any balance to a new vault; the code itself cannot change.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which answered yes for every pair tried at the block. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer; the token list is empty, so only ETH can leave. Peers are marked only by the internal add behind addPeer, which reverts once the owner calls the disable function (selector 0xd486885a); the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. In this family users deposit to their own relay contract, an operator sweeps relays into a master, and a user's relay sends withdraw with the peers' signatures; withdraw does not check msg.sender, so a forger sends from a fresh account and names itself. The peer 0x7432fc60 has no code and nonce 0; the owner in slot 0 is a plain account. A withdrawal names any amount and any payee; in a Multicall3 aggregate3Value call at the block, 1 ETH is sent to the bridge and a withdrawal of it to a fresh payee, signed by a test key with its peer slot set, leaves the contract at 0 and the payee with 1 ETH; with the deployed peer the same call reverts. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The one peer could sign the whole balance to a new vault, but the forgeable signer paying out the pool isn't a fix.
 
 ### Checks
 
@@ -302,10 +308,10 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Peer 0x7432fc60 has no code and nonce 0; quorum 1; the registry answered yes for every pair tried
 - Ruled out: a way to pass the check without the key: each signature is compared with the stored peer; no ERC-1271.
-- A Multicall3 aggregate3Value call funds the bridge with 1 ETH and a signed withdrawal pays it to a fresh payee; the contract ends at 0 and the payee holds 1 ETH; with the deployed peer it reverts; the token list is empty.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): one signed withdrawal pays any balance to any address; the one peer can move it to a new vault.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

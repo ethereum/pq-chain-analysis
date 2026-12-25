@@ -3,8 +3,8 @@ id: compass-evm-dcc2165b-signer-quorum
 format: 2
 title: Compass bridge pays out on forgeable signatures of two thirds of its power
 status: confirmed
-severity: MEDIUM
-justification: Forged keys take all it holds; its three validators can sign the tokens out to a new bridge.
+severity: CRITICAL
+justification: Forged keys take all it holds; nobody can change the check, and the validators' own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: two of the three validators reach the threshold; a signed batch moves the whole WETH balance to a fresh payee; the two smaller alone revert; rated MEDIUM."
   claims: "ea5c9730774c16f8c1d005875ec351430886c648ed4f9cc38b6cc5d0ce214d08"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: two of three validators reach the threshold; no owner, pause or proxy; a Multicall3 test moves the whole WETH balance, the smaller two alone revert"
+  claims: "5271e27e0118e237b1f9af738c4842ea3e544423e501487d5022569bd76835b7"
 related:
 - compass-evm-dcc2165b-rotate-signer-before-migrating
 ---
@@ -273,7 +279,7 @@ This bridge sends tokens and makes calls when validators with two thirds of the 
 
 ### Mechanism
 
-check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,540,654. The validators can replace each other with update_valset; no function changes the ECDSA check. Under the 00:04 ruling it is MEDIUM (step 3): the set has three validators with 50%, 33.3% and 16.7% of the power; the largest and the second reach the threshold and can sign batches of the whole balance to any address; the two smaller alone do not.
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,540,654. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody administers it, and update_valset only replaces keys of the same kind. The set has three validators with 50%, 33.3% and 16.7% of the power; the largest and the second could sign batches of the whole balance to a new bridge (the two smaller alone do not), but the forgeable signers paying out the pool isn't a fix.
 
 ### Checks
 
@@ -294,3 +300,4 @@ check_validator_signatures requires ecrecover to return the validator at each pl
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): three validators, a few parties, can sign the whole balance out to any address.
 - 2026-12-25: confirmed at MEDIUM under the 00:04 ruling: two of the three validators can sign a batch of the whole balance to any address.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.
