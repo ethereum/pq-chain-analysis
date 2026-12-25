@@ -146,7 +146,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.family` | slug or 0x hash | The study's family id, or a 0x code hash. For PQ-20: the keccak-256 of `0xef0100` + the delegate |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
-| `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
+| `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices; a token the owner pegs is valued at its peg, and the card says so |
 | `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). When both have a part at `block`, the operator's (its cut of the open pot plus what its own accounts are owed) decides: under 1% `users`, over 99% `operator`, between `mixed`; when players' vaults claim the whole balance, only the operator's own accounts count (the owner, 2026-12-23). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it may stay empty |
 | `value.basis` | `held`, `market-cap`, `escrow` | `held`: what it holds; `market-cap`: the supply of a token whose permit is affected, an upper bound; `escrow`: what a forged message could release elsewhere |
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
@@ -271,7 +271,7 @@ someone else is judged like any other contract.
 
 | Rating | Rule |
 |---|---|
-| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, or by breaking a commitment built on such a curve, **and** no fix can be counted on: the verification cannot be changed (immutable, no admin) and its users cannot all move |
+| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, or by breaking a commitment built on such a curve, **and** no fix can be counted on: nobody who administers the contract can change the verification to a scheme that cannot be forged (immutable, no admin, or an admin who can only replace or remove keys of the same kind), and its users cannot all take their funds out without the forgeable keys (the owner, 2026-12-25) |
 | HIGH | No fix without a protocol change can be counted on, and funds can be taken or stuck: pooled funds whose fix needs an owner nobody can reach or many independent parties; or users' own funds that stay forgeable after they migrate their account, in a contract that cannot change; or a dependency on KZG blobs that neither an existing path nor an upgrade can replace |
 | MEDIUM | Fixable without a protocol change, but the fix is a contract upgrade, a governance vote, a new deployment that users move to, owners migrating their accounts, or several parties acting. Also: post-quantum users are locked out of a core function with no alternative |
 | LOW | An alternative path already exists and nothing can be taken through the check; or one known operator changes a setting; or the check guards only an auxiliary feature through which nothing can be taken |
@@ -283,11 +283,24 @@ record it in History. A re-rating keeps the old rating in History with the step 
 multisig changing a setting is one known operator (LOW). A wallet is rated as one wallet: a family of wallets is
 never rated as a whole.
 
+**A fix**, in steps 2 and 3, ends the forgery and leaves the funds recoverable by their users. It is made by the
+contract's own administration: its owner, admin or governance, the owner of a contract that trusts it, or whoever its
+code names for a migration or rescue function that moves the whole pool to a new contract. Three things are not a fix
+and do not lower a rating: the forgeable signers signing an ordinary payout of the pool; a switch that only closes the
+contract and leaves funds stuck, here or on another chain; and an action by a party outside that administration, such
+as the admin of shared infrastructure on the path. The card names each as something that could be done. It counts
+from the day the party that would act says it will (step 5): the rating is then MEDIUM for one team or a few parties
+and HIGH for many independent parties. That a key is presumed live says it can sign, not that its holders will. (The
+owner, 2026-12-25.)
+
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
 Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
 a key holder to move its own account to code is the same as that holder no longer signing, which any holder can
-already do; it is a migration notice, `INFORMATIONAL`, whatever it would lock. The ratings below apply to what the
+already do; it is a migration notice, `INFORMATIONAL` whatever it would lock of that holder's own. When someone other
+than that holder would lose funds or have them locked for good, and the amended text does not cover the card (it says
+`unfixed`, or its pattern is PQ-41), the card keeps its pattern and is rated by the `CRITICAL` and `HIGH` rows below
+(the owner, 2026-12-25). The ratings below apply to what the
 change breaks with nobody acting (a gas cost), and to a signature another party already holds and acted on, which the
 contract checks later on chain, so that its signer can void it by migrating (a payment voucher, a channel balance
 proof, a DKG result, a fraud proof), or to a key revealed on chain that whoever learned it can void the same way (a
@@ -297,17 +310,19 @@ patterns", picks the pattern.
 
 | Rating | Rule |
 |---|---|
-| CRITICAL | No update path, and people who did nothing lose funds: a wrong verdict pays or punishes someone, or a party that relied on a signature loses |
-| HIGH | No update path, and funds are locked: nothing gets them out |
+| CRITICAL | No update path, and people who did nothing lose funds or have them locked for good: a wrong verdict pays or punishes someone, a party that relied on a signature loses, or nothing gets the funds out (the owner, 2026-12-25) |
+| HIGH | People who did nothing would lose funds or have them locked for good, and only an update prevents it: an upgrade or a setting by a live admin or owner, or new software the team must ship first (the owner, 2026-12-25) |
 | MEDIUM | No update path, and only the operator's own money is at stake; or the affected function dies but nothing is locked (an owner, admin, disband or rescue path still moves the money, or the contract holds none by design) |
-| LOW | A simple update fixes it (a live admin or owner upgrade, a setting, a sender's gas limit), or the same act stays open to the affected party by another path |
-| INFORMATIONAL | Breaks only if a key holder moves its own account to code. The finding says what to do first (rotate the key, upgrade, move the funds out, exit, enter); `impact` says what happens if the holder migrates unprepared |
+| LOW | A simple update fixes it (a live admin or owner upgrade, a setting, a sender's gas limit) and no funds are lost or locked for good without it, or the same act stays open to the affected party by another path (the owner, 2026-12-25) |
+| INFORMATIONAL | Breaks only if a key holder moves its own account to code, and only that holder loses by it. The finding says what to do first (rotate the key, upgrade, move the funds out, exit, enter); `impact` says what happens if the holder migrates unprepared (the owner, 2026-12-25) |
 
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
-`LOW`. The `HIGH` and `MEDIUM` rows above do not apply to it. Under the amended text this rating applies only to a
-card that says `unfixed` (a wrong verdict): an amount of 3,000 gas or more passes once the signer is warm, so a
-function that only stops is covered ("The amended text", below).
+`HIGH` when funds would be lost or locked without the update, else `LOW`. The `MEDIUM` row does not apply to it.
+Under the amended text this rating applies only to a card that says `unfixed`: a wrong verdict, or a function whose
+only sender is not the one who loses (an oracle's callback), so that nobody who loses can warm the signer. An amount
+of 3,000 gas or more passes once the signer is warm, so a function that stops for its own sender is covered ("The
+amended text", below). (The owner, 2026-12-25.)
 
 **The amended text** (ethereum/EIPs at `aa898f9d7fb96663cb153d90f97319749a0bffa0`; the study's replays and most cards
 were made against `8194528a`) changes two things, and no contract:

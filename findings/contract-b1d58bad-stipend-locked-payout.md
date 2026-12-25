@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xb1d58bad78f33892719cdeba218f8641a71a3f05"
-  name:
+  name: ResetPonzi
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb1d58bad78f33892719cdeba218f8641a71a3f05#code
   proxy_of:
   copies: 1
@@ -81,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the queue head by unchecked send; no owner or withdraw; head 0x2e100932 no code; 1 ETH held."
   claims: "e7283bc2cb8fc9922820efe8e2e3dd0bdf1b7e12008597b38b6c587a13d329f7"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "e969ff3bbd3e639751ded3c915290032cceec93ca6163b7b4e1a27150b37b4c2"
 related: []
 ---
 
@@ -110,3 +116,4 @@ Etherscan's verified source: enter() (lines 31-67), also the fallback, takes exa
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

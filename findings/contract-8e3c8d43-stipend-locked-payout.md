@@ -171,3 +171,4 @@ At the block: balance 0.4488 ETH, 110 payment contracts. The replayed payment wa
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4544: the question answered: the whole balance is for open payments, so it is users' money. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, 110 accounts are owed or hold value; no refused account is established at 26,699,774.

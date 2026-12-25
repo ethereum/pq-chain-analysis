@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the game empty yet accepting 0.1 ETH for a spot, and the owner's call pays a participant 0.004 ETH by transfer while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "8fb06cdf96c046f67b234aea4e06a43920d2274f305a3e21f89d2c0aabbd9041"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "bf34e5fc689d2e847fd2ecbbce307506a1f78854b6ae30ac65008de066cea57d"
 related: []
 ---
 
@@ -169,3 +175,4 @@ Dormant: nobody is owed anything until someone buys a spot, which is open to any
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

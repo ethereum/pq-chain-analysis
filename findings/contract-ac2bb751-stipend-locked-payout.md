@@ -166,3 +166,4 @@ Read from the bytecode: enter(), also the fallback, stores the caller as the nex
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: reworded: the Mechanism is read from the bytecode; it no longer also cites Etherscan's verified source.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 8 accounts are owed or hold value; no refused account is established at 26,699,774.

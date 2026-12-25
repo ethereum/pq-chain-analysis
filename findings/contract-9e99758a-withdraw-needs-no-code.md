@@ -187,3 +187,4 @@ The presale staked for its buyers (0xadc9772e). A staker gets out in two steps: 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as dormant on the lead's answer (03:52 UTC): closed for everyone today, and the owner can open it.
+- 2026-12-24: #5097: at 26,690,000, 29 accounts; at 26,699,774, the number refused is not established.

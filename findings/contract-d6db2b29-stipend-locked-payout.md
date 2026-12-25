@@ -271,3 +271,4 @@ At block 26,660,000 the contract holds 2.920243518 ETH. Deal 12, funded on 2019-
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH; the lead ruled that a sender that went quiet is presumed live, so the dormant backend key be does not take it out.
+- 2026-12-24: #5097: at 26,690,000, 3 accounts are owed or hold value; none has code at 26,699,774.
