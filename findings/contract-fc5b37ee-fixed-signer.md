@@ -12,10 +12,10 @@ as_of: 2026-12-21
 block: 26680000
 contract:
   address: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
-  name:
+  name: EtherDigCredits
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xfc5b37eeb3fd22aa79265cd9d48d870987beb206#code
   proxy_of:
   copies: 1
@@ -34,6 +34,14 @@ unfixed: third-party
 action: Pay out every player and empty the contract before the game signer's account takes real code; an EIP-7702 delegation is safe.
 evidence_level: bytecode
 checks:
+- id: source-name
+  source: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
+  file: "games/deep-dig/credits/EtherDigCredits.sol"
+  line: 8
+  has: "contract EtherDigCredits is ReentrancyGuard {"
+  says: the verified source declares the contract EtherDigCredits
+  for:
+  - name
 - id: sel-withdraw
   selector: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
   fn: withdraw((address,uint256,uint256,uint256,uint256,uint256),bytes)
@@ -248,7 +256,7 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,680,000. Etherscan shows verified source (EtherDigCredits); the tools read it as bytecode, because Sourcify and Routescan hold none.
+- Header facts: this address alone, at block 26,680,000. Verified source (EtherDigCredits) is on Sourcify, verified from the standard JSON input read from Etherscan's public code page.
 - The signer is pushed from the code at the compare (the bytecode check), and gameSigner() returns the same address.
 - The path is live after close: a player's withdrawal signed by a test key passes when the code names that key, and reverts with Unauthorized as deployed.
 - Ruled out: An ERC-1271 path: no 1626ba7e in the code, and withdraw makes no call to the signer.
@@ -262,3 +270,4 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 - 2026-12-22: judged for task #4548 from the bytecode, the state at the block and calls with overrides.
 - 2026-12-22: #4577 (second reader): checks re-run and the bytecode walked at the block (one CALL, the payout; one STATICCALL, the recovery; no DELEGATECALL, CREATE or SELFDESTRUCT); the full runtime added as a check; kept a candidate with the two questions above.
 - 2026-12-22: #4661: the ETH left is mixed, by the lead's reading; the source question is a note under Checks; confirmed.
+- 2026-12-25: verified source submitted to Sourcify from Etherscan's standard JSON input (exact match); header facts now name EtherDigCredits with code verified.
