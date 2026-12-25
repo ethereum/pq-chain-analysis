@@ -3,7 +3,7 @@ id: contract-196c1c94-fixed-peers
 format: 2
 title: Bridge withdrawals lock for good if one of its fixed peers takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
 pattern: PQ-17
@@ -271,7 +271,7 @@ checks:
   - evidence-2
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e"
+  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
@@ -316,14 +316,15 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - Sourcify and Routescan for 0x196c1c94f0aeadcd90d84dc07fe4a6f38fe69d24: not verified
 - value at block 26,660,000: 0.05 ETH + 0 priced tokens = $69
 - Peers at the block: 0x02179c40, 0x3d655228, 0xf0e85920; each has no code and nonce 0, so presumed live.
-- Disassembly at the block: the peers mapping (slot 1) is written at one SSTORE in the internal add; withdraw writes only slot 3 (spent hashes) and slot 4 (a per-call seen flag it sets and then clears).
+- Disassembly at the block: the peers mapping (slot 1) is written at one SSTORE in the internal add; withdraw writes only slot 3 (spent hashes) and slot 4 (a per-call flag it sets and clears).
 - The withdraw path is live: a withdrawal signed by test keys passes when the peers mapping marks them, and reverts as deployed.
 - Ruled out: an ERC-1271 path; the code has no 1626ba7e and makes no call to a signer.
-- Whose: mixed. 0.01 ETH was sent straight to the contract by 0x0c9fbc1d, which funded the owner's account and deployed other contracts with this withdraw function, so it is the operator's; the rest came through relays, as deposits that are taken back by a withdrawal (users, by the lead's reading in #4661).
+- Whose: mixed. 0.01 ETH was sent directly by 0x0c9fbc1d, which funded the owner's account and deployed other contracts with this withdraw function: the operator's; the rest came through relays as deposits a withdrawal takes back (users, by the lead's reading in #4661).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
+- 2026-12-23: judged for #4673 from the disassembly, the state and calls with overrides.
 - 2026-12-23: #4701: code read again. whose is mixed, not users: part of the ETH came straight from the team's account, and both example transactions are replaced. Confirmed.
 - 2026-12-23: #4736: the registry is in slot 6, not slot 5.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

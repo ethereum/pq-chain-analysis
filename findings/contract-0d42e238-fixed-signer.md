@@ -3,7 +3,7 @@ id: contract-0d42e238-fixed-signer
 format: 2
 title: Voucher holders cannot redeem ETH if the deployer's signing key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the deployer's account takes real code; the key is set only at deployment and voucher holders go unpaid.
 category: migration-notice
 pattern: PQ-17
@@ -208,7 +208,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
@@ -269,3 +269,4 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - 2026-12-22: checked again for #4617. The fixed key and `third-party` hold; the question is narrowed to whether the first depositor is the team.
 - 2026-12-22: #4661: the ETH left is users' deposits, by the lead's reading; confirmed.
 - 2026-12-23: reworded: 53 is the signer's nonce, which its EIP-7702 delegation raises too, not its number of transactions.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): the signer can still take the rest out itself, but nothing pays the holders of its vouchers.

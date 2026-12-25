@@ -3,7 +3,7 @@ id: contract-fc5b37ee-fixed-signer
 format: 2
 title: Players cannot withdraw game credits if the game signer key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the game signer's account takes real code; the key is fixed in the code and players lose their payouts.
 category: migration-notice
 pattern: PQ-17
@@ -210,7 +210,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
@@ -262,3 +262,4 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 - 2026-12-22: judged for task #4548 from the bytecode, the state at the block and calls with overrides.
 - 2026-12-22: #4577 (second reader): checks re-run and the bytecode walked at the block (one CALL, the payout; one STATICCALL, the recovery; no DELEGATECALL, CREATE or SELFDESTRUCT); the full runtime added as a check; kept a candidate with the two questions above.
 - 2026-12-22: #4661: the ETH left is mixed, by the lead's reading; the source question is a note under Checks; confirmed.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

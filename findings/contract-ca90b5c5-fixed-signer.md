@@ -3,7 +3,7 @@ id: contract-ca90b5c5-fixed-signer
 format: 2
 title: Players cannot take a game prize once its server key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the server key's account takes real code; the key is fixed in the code and players cannot make it vouch.
 category: migration-notice
 pattern: PQ-17
@@ -129,7 +129,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
+  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
@@ -179,3 +179,4 @@ The signed function (0x0b337e55) checks the game's flags in slot 6 (funded, not 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that a player's prize gated by the fixed server key is third-party, whose money it is aside.
 - 2026-12-23: confirmed for task #4723. The open questions are answered by runs at the block: an old session does not block a new player, and the call pays the signed amount to its sender.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others lose funds, with no update path.
