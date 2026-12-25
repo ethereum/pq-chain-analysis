@@ -3,8 +3,9 @@ id: implementation-98f3c9e6-rotate-signer-before-migrating
 format: 2
 title: Wormhole's verifier stops passing messages if seven guardians take real code
 status: confirmed
-severity: HIGH
-justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
+severity: INFORMATIONAL
+justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
+  set.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -396,12 +397,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum() gives 13 of 19, ecdsa recovers each signature to the guardian at its index (Messages.sol:93,175), sets and upgrades change only by signed governance (Governance.sol:79,197), relayers submit, no ERC-1271 branch."
   claims: "b84fe8e0f2531d296f0e3e2032f379cd76c9a43a05a332b10cb96677505373d9"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
-  claims: "88b495ef02b6416e5c43733db22b2b1d3a0d7501cae4c3ec2baee5ef64f9a949"
 related:
 - bridgeimplementation-3ee18b22-rotate-signer-before-migrating
 ---
@@ -436,4 +431,3 @@ parseAndVerifyVM and verifyVM (Messages.sol 16-66) take the set the message name
 
 - 2026-12-19: filed for the bridge-verifier discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: misdirected transfers) and named the token bridge card in related.
-- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

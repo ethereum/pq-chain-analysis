@@ -3,8 +3,9 @@ id: nftbridgeimplementation-6ffd7ede-rotate-signer-before-migrating
 format: 2
 title: Wormhole NFT bridge stops releasing NFTs if seven guardians take real code
 status: confirmed
-severity: HIGH
-justification: "If seven guardians' accounts take real code, users' NFTs lock for good; only the guardians can change the keys first."
+severity: INFORMATIONAL
+justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
+  set.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -178,12 +179,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole bridged NFTs in the verified implementation, not only the prior ref. No other finding here covers this issue (PQ-5 differs)."
   claims: "78f89e6bf702412a6a058b1385f8cbd2149b927417232df439f145aeb1ef463e"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
-  claims: "ab29365902b3c4e72d61dfcd8bbd81b74faac8e3b9deb06128cd2b29f7566f7b"
 related:
 - nftbridgeimplementation-6ffd7ede-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -220,4 +215,3 @@ completeTransfer runs _completeTransfer (NFTBridge.sol 105-106): the Wormhole co
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
-- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

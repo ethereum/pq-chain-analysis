@@ -3,8 +3,8 @@ id: contract-43e5c369-rotate-signer-before-migrating
 format: 2
 title: SwiftDest settlements stop if Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, open orders' deposits lock for good: nothing replaces the verifier."
+severity: INFORMATIONAL
+justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable: "no"
+  upgradeable:
   admin:
 value:
   usd: 6
@@ -44,12 +44,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "b59b606c9a459b6d2c2a5bc6e9882dcc2ac65b3c03c685bf22a46d6aba2cadb2"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: users and the solvers who filled their orders lose, and nothing here replaces the verifier or the code; Wormhole's guardians are an outside party. The checks were re-read at the card's block."
-  claims: "638124f9467edeeb00efc1008e50506ac80746c38e80098f88994d339f33a3de"
 related: []
 unfixed: third-party
 checks:
@@ -111,37 +105,11 @@ checks:
   for:
   - notes
   - whose
-- id: no-upgradeto
-  selector: '0x43e5c369163395b9da8ba855f8fbc2edd25cecc2'
-  fn: upgradeTo(address)
-  absent: true
-  says: the code has no upgradeTo function
-  for:
-  - upgradeable
-  - justification
-- id: no-upgradetoandcall
-  selector: '0x43e5c369163395b9da8ba855f8fbc2edd25cecc2'
-  fn: upgradeToAndCall(address,bytes)
-  absent: true
-  says: the code has no upgradeToAndCall function
-  for:
-  - upgradeable
-  - justification
-- id: "calls-core"
-  bytecode: "0x43e5c369163395b9da8ba855f8fbc2edd25cecc2"
-  has: "0xc0fd8bde"
-  says: "the code calls the core bridge's parseAndVerifyVM"
-  for: [what, notes]
-- id: "unlocksingle-fn"
-  selector: "0x43e5c369163395b9da8ba855f8fbc2edd25cecc2"
-  fn: "unlockSingle(bytes)"
-  says: "the contract unlocks one order on a message"
-  for: [what, notes]
 ---
 
 ## What happens
 
-This contract holds users' deposits for cross-chain swaps until a Wormhole message releases them. Once seven of the 19 guardians' accounts take real code, no message passes, because whoever submits it can't make a guardian vouch. The open deposits stay locked: nothing here replaces the verifier.
+This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
 
 ## Evidence
 
@@ -152,8 +120,6 @@ This contract holds users' deposits for cross-chain swaps until a Wormhole messa
 ## Reviewer notes
 
 ### Mechanism
-
-A solver fills the user's order on the other chain and is repaid from the deposit here by a guardian-signed unlock message; the deposit of an unfilled order comes back the same way.
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
@@ -167,4 +133,3 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
-- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): users and the solvers who filled their orders lose, and nothing here replaces the verifier or the code; Wormhole's guardians are an outside party.

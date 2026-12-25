@@ -3,8 +3,8 @@ id: nttmanager-1d6f4d93-rotate-signer-before-migrating
 format: 2
 title: LIT NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: HIGH
-justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
+severity: INFORMATIONAL
+justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -15,7 +15,7 @@ contract:
   name: NttManager
   project: null
   label: null
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x1d6f4d93ac7aa8574865666ab863de72129c1781#code
   proxy_of: '0x5ac8d63cefff25a5336c601655b6b72de9708b9d'
   copies: 1
@@ -44,12 +44,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the transceiver's receiveMessage is open and gates the unlock (threshold 1); setTransceiver and upgrade are onlyOwner, and the owner acts only on guardian VAAs"
   claims: "32655af08bcc3384f3b83c1c34f561e8ed399d5c5981ee4f9a033406bfc730d9"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
-  claims: "6d5db6e83c31d5e31e63617abcb88131d81c05f5ea7b01c12003552a27549133"
 related: []
 unfixed: third-party
 checks:
@@ -194,15 +188,6 @@ checks:
   - what
   - justification
   - evidence-1
-- id: declared-name
-  source: '0x5ac8d63cefff25a5336c601655b6b72de9708b9d'
-  file: src/NttManager/NttManager.sol
-  line: 38
-  has: contract NttManager is
-  says: the source Etherscan matches to this bytecode declares NttManager
-  for:
-  - name
-  - notes
 ---
 
 ## What happens
@@ -228,9 +213,7 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 - owner() at block 26,660,000: 0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf
 - transceiver source: parseAndVerifyVM at line 254; manager source: setTransceiver line 353, upgrade line 323
 - Wormhole core source: ecrecover at Messages.sol line 93; quorum(19) = 13
-- Etherscan shows the implementation's source only as a Similar Match, so `code` is bytecode.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

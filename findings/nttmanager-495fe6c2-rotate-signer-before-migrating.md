@@ -3,8 +3,8 @@ id: nttmanager-495fe6c2-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, users' tokens lock for good: the owner is a dead address."
+severity: INFORMATIONAL
+justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the dead owner cannot change the transceiver.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   copies: 1
   family: null
-  upgradeable: "no"
+  upgradeable: 'yes'
   admin: '0x000000000000000000000000000000000000dead'
 value:
   usd: 0
@@ -44,12 +44,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the transceivers' receiveMessage is open and gates the unlock (threshold 2); the owner is 0xdead with no code, so no transceiver or upgrade change is possible"
   claims: "7d7ed03a5e314cacbd1aa47f034d96890f6febef5afb2e447681bf2c8a5b4c3e"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: users lose, and nobody can upgrade: the owner is the dead address, so upgradeable is now no. The checks were re-read at the card's block."
-  claims: "5f277786286196fbf715006625f859c268f7a847f9c8f50dd4833de6ced745b2"
 related: []
 unfixed: third-party
 checks:
@@ -159,7 +153,6 @@ checks:
   - evidence-3
   - justification
   - admin
-  - upgradeable
 - id: dead-code
   code: '0x000000000000000000000000000000000000dead'
   is: empty
@@ -217,4 +210,3 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): users lose, and nobody can upgrade: the owner is the dead address, so `upgradeable` is now no.
