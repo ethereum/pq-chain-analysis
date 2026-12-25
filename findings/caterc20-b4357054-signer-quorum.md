@@ -2,7 +2,7 @@
 id: caterc20-b4357054-signer-quorum
 format: 2
 title: "PORT3 token mints on forgeable Wormhole guardian signatures"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Forged guardian keys mint PORT3 with nothing behind it; the token has no owner and no way to change its check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 951
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -100,7 +100,7 @@ checks:
   file: "CATERC20.sol"
   line: 2257
   has: "function bridgeIn(bytes memory encodedVm) external returns (bytes memory) {"
-  says: "bridgeIn has no caller check"
+  says: "bridgeIn is the external entry that takes the Wormhole message"
   for:
   - evidence-1
 - id: "mint-in"
@@ -142,12 +142,77 @@ checks:
   says: "one block earlier, the same guardian-signed message passes when an unrelated account sends it"
   for:
   - evidence-1
+- id: "usdt-now"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb4357054c3da8d46ed642383f03139ac7f090343"]
+  is: 952350000
+  says: "the contract holds 952.35 USDT at the block"
+  for: [whose, notes]
+- id: "usdt-before"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb4357054c3da8d46ed642383f03139ac7f090343"]
+  at: 18954400
+  is: 0
+  says: "it held no USDT before the first of six transfers"
+  for: [whose, notes]
+- id: "usdt-after"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb4357054c3da8d46ed642383f03139ac7f090343"]
+  at: 18958355
+  is: 952350000
+  says: "after the sixth it held what it holds now"
+  for: [whose, notes]
+- id: "usdt-1"
+  tx: "0xeb31c3b1fef9c986a60992fb5b13ceb47efaa3e2f0f14681ee82355eda4f0b9f"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "an account sent the contract 100 USDT by a direct transfer"
+  for: [whose, notes]
+- id: "usdt-2"
+  tx: "0xa57d69c036ea63610ed48ee39bff958c5c91f4d5a86669932a58316a926e651d"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "an account sent the contract 500 USDT by a direct transfer"
+  for: [whose, notes]
+- id: "usdt-3"
+  tx: "0xdb715259773ca63c47b664b759dad7b5f8d5eb732717c961449e7dcbe29e190f"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "an account sent the contract 100 USDT by a direct transfer"
+  for: [whose, notes]
+- id: "usdt-4"
+  tx: "0xc145bbd8be3fdc876619b3d745c66f387e1ea1432c82c1740ab705b36346523e"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "an account sent the contract 100 USDT by a direct transfer"
+  for: [whose, notes]
+- id: "usdt-5"
+  tx: "0x3311fa16df27b371bba4b9ea8476b198855b8daf8e2bf9f51d48db019a90839c"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "an account sent the contract 52.35 USDT by a direct transfer"
+  for: [whose, notes]
+- id: "usdt-6"
+  tx: "0xab0a5dc2f20d6183f8c1da59ac6361b4a1967a8f6930160d9790bf5d4e4cee68"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ok: true
+  says: "an account sent the contract 100 USDT by a direct transfer"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae21-638c-76a3-a0b8-560b4ccab351, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn verifies a Wormhole message through the immutable core and mints; the token has no owner, upgrade or verifier setter, and its 952.35 USDT came in six direct transfers."
+  claims: "eaf1fa623a0c789521665a1da0157e1cb2484361fd7bcc39a7219e28028880d3"
 related:
 - caterc20-b4357054-rotate-signer-before-migrating
 ---
@@ -158,7 +223,7 @@ This token mints PORT3 when a Wormhole message says the tokens were sent from an
 
 ## Evidence
 
-- [bridgeIn](https://etherscan.io/address/0xb4357054c3da8d46ed642383f03139ac7f090343#code) takes a message from any caller, asks the Wormhole core to verify it, and mints to the recipient it names.
+- [bridgeIn](https://etherscan.io/address/0xb4357054c3da8d46ed642383f03139ac7f090343#code) takes a Wormhole message, asks the Wormhole core to verify it, and mints to the recipient it names.
 - [The core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ecrecover; 13 of 19 are enough.
 - The token has no owner and no setter for the [Wormhole address](https://etherscan.io/address/0xb4357054c3da8d46ed642383f03139ac7f090343).
 
@@ -176,7 +241,7 @@ bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the regist
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0xb4357054c3da8d46ed642383f03139ac7f090343: verified, name CATERC20
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $951
-- Ruled out: a second way to mint: mint is onlyOwner, and there is no owner.
+- whose: the 952.35 USDT came in six direct transfers from six accounts, between blocks 18,954,401 and 18,958,355; the 0.0001 TUSD is dust, so the holdings are users'.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 - Who can fix it: the token has no owner, no upgrade and no setter, so nobody can change its check. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
@@ -184,7 +249,4 @@ bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the regist
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
-
-### Questions
-
-- The rating needs a second reading that a check cannot settle here.
+- 2026-12-25: confirmed for #5399 at CRITICAL by a reader other than its finder: no owner, upgrade or verifier setter; the rating holds under R1/R2.
