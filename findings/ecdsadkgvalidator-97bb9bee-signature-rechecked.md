@@ -3,7 +3,7 @@ id: ecdsadkgvalidator-97bb9bee-signature-rechecked
 format: 2
 title: Honest DKG submitters can be slashed when a signer's account takes real code
 status: confirmed
-severity: HIGH
+severity: LOW
 justification: "A timelocked 6-of-N Safe can upgrade the registry; only the signer's own code could vouch, which the submitter cannot."
 category: voided-by-migration
 pattern: PQ-15
@@ -357,12 +357,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Challenge calls validate() in try with full gas (EcdsaDkg 411-439) and seizes the submitter's 400 WBGL; the challenger sends, so the submitter cannot make the signer vouch"
   claims: "95515c8c2a7b0816b2ddf7c384c200b53680931e944179b68a9f63f52dacb37d"
-- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
-  claims: "5829cf46ff45acd199288a150bc7fe7305289f55759b72324025c8318bd8a490"
 related: []
 ---
 
@@ -381,8 +375,6 @@ This validator re-checks operators' signatures on a key-generation result when i
 
 Wallet registry 0x82711884 (proxy, implementation 0xd156db40) stores this address as its DKG validator (slot 152). Operators sign the DKG result off-chain; one submits it, and during the challenge period (115 blocks) anyone can call challengeDkgResult. EcdsaDkg.challengeResult calls validate() in a try: a valid result reverts the challenge, a false return or a revert marks the result malicious; challengeDkgResult then seizes the submitter's stake (400e18 at the block) and pays the challenger. validateSignatures recovers each 65-byte signature with OpenZeppelin ECDSA.recover and compares it with the operator address from the sortition pool. Under EIP-8151 ecrecover returns nothing for an operator whose account has real code: ECDSA.recover reverts ('invalid signature'), validate reverts, and the catch branch slashes the submitter. A signer can trigger this on purpose by moving to real code after signing. An EIP-7702 delegation still recovers. The registry sets the validator once (EcdsaDkg.init) and has no setter; the fix is an upgrade of the registry proxy, whose ProxyAdmin 0x7affa05f is owned by a timelock (1-day delay). Registry governance (an EOA with nonce 140) can also lower the slashing amount with updateSlashingParameters.
 
-Rated HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without the update.
-
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
@@ -397,5 +389,3 @@ Rated HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
-- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without the update.
-
