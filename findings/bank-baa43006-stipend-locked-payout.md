@@ -130,3 +130,4 @@ At the block: balance 0.0002 ETH. Dormant: the manager has to act.
 - 2026-12-22: #4529: reworded: decay's loop runs from slot 0 (line 85) but depositors are stored from slot 1 (line 60), so it skips the latest depositor, whose record stays.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-23: #4478: `copies` is 2: 0x6f3eb623 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.
