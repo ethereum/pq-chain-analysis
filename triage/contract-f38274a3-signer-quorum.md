@@ -73,7 +73,7 @@ checks:
   call: "0x681fed0bb621e9f4654623b0ed621ccb164e878e"
   data: "0xde523cf3"
   is: "0x00000000000000000000000076556325692034ac9a468d695bf30355e1092b96"
-  says: "the route names no module of its own, so the Mailbox default applies"
+  says: "the route names a module itself, and it is the Mailbox's default one"
   for:
   - evidence-2
   - what
@@ -177,14 +177,14 @@ This Hyperlane module decides whether messages from chain 3501 and chain 3502 ar
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xf38274a3aac5059c1c2249b7cdf00730839b7c69#code) names its one validator in its own code, so nothing can change it.
-- [The largest route](https://etherscan.io/address/0x681fed0bb621e9f4654623b0ed621ccb164e878e) holds 2,509.41 USDT and accepts messages from chain 3501 through this module, the Mailbox's default for that chain.
+- [The largest route](https://etherscan.io/address/0x681fed0bb621e9f4654623b0ed621ccb164e878e) holds 2,509.41 USDT and accepts messages from chain 3501 through this module. It names the Mailbox's default module itself.
 - [A second module](https://etherscan.io/address/0xa598765309cb7b463b287f92aa6ee89e0e6781aa) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x681fed0b 2,509.41 USDT). One of them holds a token with no price here: 2,000 MVP. No module with an older card guards these routes. The card of 0xa5987653 counts the same routes. One of them mints a token on a message, which no price here counts: WJFIN. An aggregation module wants one of two: this module or 0xa5987653, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x124f5438, controls (set on the routing module 0x58a09840 and setInterchainSecurityModule on 0x681fed0b), also for the routes that name their own module.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 by naming a module themselves. Value basis escrow: what those routes hold in ETH and priced tokens (0x681fed0b 2,509.41 USDT). One of them holds a token with no price here: 2,000 MVP. No module with an older card guards these routes. The card of 0xa5987653 counts the same routes. One of them mints a token on a message, which no price here counts: WJFIN. An aggregation module wants one of two: this module or 0xa5987653, with the same validators and the same threshold, so one validator key is enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x124f5438, controls (set on the routing module 0x58a09840 and setInterchainSecurityModule on 0x681fed0b), also for the routes that name their own module.
 
 ### Checks
 

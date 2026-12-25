@@ -108,7 +108,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify recovers with ECDSA (line 192) and requires the stored dvnSigner (193). The owner-only setDvnSigner (215) replaces it, and the signer 0xed73\u20260000 has no code."
   claims: "2d7464e9503a7cf65de704aea0dee5d1b17d1ec68d7a58efc570c428d961b4f0"
-related: []
+related: [multipoolsdvn-5db1ccc7-dvn-signer-key]
 ---
 
 ## What happens
