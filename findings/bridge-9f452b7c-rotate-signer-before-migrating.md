@@ -3,8 +3,8 @@ id: bridge-9f452b7c-rotate-signer-before-migrating
 format: 2
 title: Gala bridge users wait on the authority's account vouching
 status: confirmed
-severity: HIGH
-justification: "If the authority's account takes real code, users' tokens lock for good; only that key can sign in a new one first."
+severity: CRITICAL
+justification: "If the authority's account takes real code, users' tokens lock for good: a new key needs its own signature."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -221,3 +221,4 @@ Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) 
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: re-read for the amended EIP-8151; users submit the authority's signed messages and cannot make its account vouch.
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the authority, which governs this bridge by signature, can install a new key or upgrade in time.
+- 2026-12-25: #5326: HIGH to CRITICAL by the lead's reading of 12:25 UTC (#5325): changeAuthorities and upgrade need the one authority's own signature, so once it has migrated nothing replaces it.

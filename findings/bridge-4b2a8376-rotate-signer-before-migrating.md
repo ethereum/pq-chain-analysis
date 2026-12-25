@@ -3,8 +3,8 @@ id: bridge-4b2a8376-rotate-signer-before-migrating
 format: 2
 title: NFT bridge claims wait on its two validators vouching or changing the list
 status: confirmed
-severity: HIGH
-justification: "If a validator's account takes real code, users' NFTs lock for good; only the validators can replace the key first."
+severity: CRITICAL
+justification: "If a validator's account takes real code, users' NFTs lock for good: a new key needs both validators' signatures."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -278,3 +278,4 @@ The proxy runs Bridge (UUPS). verifySignature (lines 886-916) recovers each sign
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the validators, who govern this bridge by signature, can replace a key or upgrade in time.
+- 2026-12-25: #5326: HIGH to CRITICAL by the lead's reading of 12:25 UTC (#5325): addValidator, blackListValidator and upgrade need both validators, so once one has migrated nothing replaces it.
