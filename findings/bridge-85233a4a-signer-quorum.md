@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridge.sol 252-254 recovers with tryRecover and 410-416 counts round relays; round 4 is rotten and forceRoundRelays (267-276) lets the submitter open another; not paused"
   claims: "dd52ac99d5f70f31145b6b1d671458236edfcf4419ad61a7114861175dcf0c28"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge.sol 252-254 recovers with tryRecover and 410-416 counts round relays; round 4 is rotten and forceRoundRelays (267-276) lets the submitter open another; not paused"
+  claims: "4a688551b991ca376acd6d0d561095ec0c2f54ea5e54261a523541eca7c88f43"
 related:
 - bridge-85233a4a-rotate-signer-before-migrating
 ---
@@ -137,7 +143,7 @@ This bridge accepts an event from the other network when enough relays of a roun
 
 ### Mechanism
 
-verifySignedEverscaleEvent (lines 209-240) decodes the event's round, counts signatures with _countRelaySignatures and returns 0 only if the count reaches the round's requiredSignatures, the round is not past its TTL and the bridge is not paused. _countRelaySignatures (lines 401-421) recovers each signature with OpenZeppelin tryRecover over the eth-signed hash (recoverSignature, lines 248-259) and counts the signer if relays[round][signer] is set and it is not banned. _setRound (lines 376-399) sets requiredSignatures to two thirds of the relays plus one, at least minimumRequiredSignatures (3). New rounds come from setRoundRelays (signed by the current round's relays, lines 296-323) or from forceRoundRelays, which only roundSubmitter may call (lines 267-276). The owner can also ban a relay, which removes its signature from the count but does not replace it. At the block the bridge is not paused but round 4 is past its TTL, so no event verifies: the signed path is dormant until a new round, which the round submitter (also the owner, one account) can install alone, or round 4's relays could sign before. Rated MEDIUM (exposure rubric, step 3): a contract upgrade; the bridge's proxy has an admin.
+verifySignedEverscaleEvent (lines 209-240) decodes the event's round, counts signatures with _countRelaySignatures and returns 0 only if the count reaches the round's requiredSignatures, the round is not past its TTL and the bridge is not paused. _countRelaySignatures (lines 401-421) recovers each signature with OpenZeppelin tryRecover over the eth-signed hash (recoverSignature, lines 248-259) and counts the signer if relays[round][signer] is set and it is not banned. _setRound (lines 376-399) sets requiredSignatures to two thirds of the relays plus one, at least minimumRequiredSignatures (3). New rounds come from setRoundRelays (signed by the current round's relays, lines 296-323) or from forceRoundRelays, which only roundSubmitter may call (lines 267-276). The owner can also ban a relay, which removes its signature from the count but does not replace it. At the block the bridge is not paused but round 4 is past its TTL, so no event verifies: the signed path is dormant until a new round, which the round submitter (also the owner, one account) can install alone. Rated MEDIUM (exposure rubric, step 3): a contract upgrade; the bridge's proxy has an admin.
 
 ### Checks
 
