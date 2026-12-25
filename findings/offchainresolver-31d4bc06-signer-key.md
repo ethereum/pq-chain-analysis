@@ -2,7 +2,7 @@
 id: offchainresolver-31d4bc06-signer-key
 format: 2
 title: "exe.ai's ENS resolver trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the signer list is fixed, but each name can move to another resolver."
 category: quantum-exposure
@@ -75,12 +75,44 @@ checks:
   says: "0x80f3c988 is in the signer set at the block"
   for:
   - what
+- id: "newsigners"
+  logs: "0x31d4bc0685844232aae3507180b729620a98cb25"
+  topic: "0xab0b9cc3a46b568cb08d985497cde8ab7e18892d01f58db7dc7f0d2af859b2d7"
+  from: 24646563
+  to: 24646563
+  has: "80f3c988b995cbfeeb2ce3d551acca592d76aafe"
+  says: "the deployment's NewSigners event names 0x80f3c988 as the signer"
+  for:
+  - notes
+  - justification
+- id: "n-is-signer"
+  call: "0x31d4bc0685844232aae3507180b729620a98cb25"
+  fn: "signers(address)(bool)"
+  args: ["0x80f3c988b995cbfeeb2ce3d551acca592d76aafe"]
+  is: "true"
+  says: "0x80f3c988 is in the signer set at the block"
+  for:
+  - notes
+  - justification
+- id: "signer-code"
+  code: "0x80f3c988b995cbfeeb2ce3d551acca592d76aafe"
+  is: "empty"
+  says: "the signer is a plain account"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signers is written only in the constructor; NewSigners at deployment names 0x80f3c988, still a codeless signer at the block"
+  claims: "5dd1a429d72561dd0c0ce223299a35a491cff8ce55e418e57775137b92bc657e"
 related:
 - offchainresolver-31d4bc06-fixed-signer
 ---
@@ -97,7 +129,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing clients to the gateway URL. resolveWithProof (57-63) calls SignatureVerifier.verify, which recovers the signer with OpenZeppelin ECDSA.recover over the request and result hash (SignatureVerifier.sol 94-102) and then requires signers[signer]. The signers mapping is written only in the constructor (23-29); the contract has no setter, owner or upgrade path. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing clients to the gateway URL. resolveWithProof (57-63) calls SignatureVerifier.verify, which recovers the signer with OpenZeppelin ECDSA.recover over the request and result hash (SignatureVerifier.sol 94-102) and then requires signers[signer]. The signers mapping is written only in the constructor (23-29); the contract has no setter, owner or upgrade path. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are each answer's expiry and the signer set, whose one key, named at deployment, has no code.
 
 ### Checks
 
@@ -113,3 +145,5 @@ resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing client
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signer set read at the block; LOW kept (exposure rubric, step 3: the check guards only name lookups, and each name owner can point the name elsewhere).

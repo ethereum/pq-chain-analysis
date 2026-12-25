@@ -2,7 +2,7 @@
 id: paymentgateway-0b35d20c-signer-key
 format: 2
 title: "Payment gateway accepts orders one ECDSA key signs"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only sets the terms of the payer's own payment; the owner can replace the key."
 category: quantum-exposure
@@ -79,12 +79,47 @@ checks:
   for:
   - justification
   - notes
+- id: "signer-code"
+  code: "0x0986ad674f9d0b9af3e6895bdceeb3c7a71e4007"
+  is: "empty"
+  says: "the signer's account has no code: an ECDSA key controls it"
+  for:
+  - notes
+- id: "payer-pays"
+  source: "0x0b35d20c9b45f1312f408768bee75150b2b8a80e"
+  file: "src/PaymentGateway.sol"
+  line: 86
+  has: "IERC20(token).safeTransferFrom(msg.sender, receiver, amount);"
+  says: "pay moves the caller's own tokens to the signed receiver"
+  for:
+  - justification
+- id: "payer-pays-eth"
+  source: "0x0b35d20c9b45f1312f408768bee75150b2b8a80e"
+  file: "src/PaymentGateway.sol"
+  line: 121
+  has: "receiver.call{value: msg.value}"
+  says: "payETH forwards the ETH the caller sends to the signed receiver"
+  for:
+  - justification
+- id: "owner-live"
+  nonce: "0xef16618254340dcdbba23540dc58938b96616893"
+  min: 76
+  says: "the owner account has sent 76 transactions: a live key"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyPayment requires the stored codeless signer; pay and payETH move only the caller's own funds; live owner replaces the key"
+  claims: "b11b907b924cafe908a550cb69af5204621e74af476d3edb3bfb163274987aee"
 related:
 - paymentgateway-0b35d20c-rotate-signer-before-migrating
 ---
@@ -102,7 +137,7 @@ This gateway passes a customer's payment to a receiver when one stored key has s
 
 ### Mechanism
 
-_verifyPayment (src/PaymentGateway.sol, line 223) recovers a signer on line 250 and tests it on line 251 against the signer it keeps in storage (getSigner() returns 0x0986ad674f9d0b9af3e6895bdceeb3c7a71e4007). Neither isValidSignature selector is in the code, so that account is never asked. updateSigner (src/PaymentGateway.sol, line 167) writes it. Rated LOW (exposure rubric): the signature only sets the terms of a payment that its sender makes with its own money.
+_verifyPayment (src/PaymentGateway.sol, line 223) recovers a signer on line 250 and tests it on line 251 against the signer it keeps in storage (getSigner() returns 0x0986ad674f9d0b9af3e6895bdceeb3c7a71e4007). Neither isValidSignature selector is in the code, so that account is never asked. updateSigner (src/PaymentGateway.sol, line 167) writes it. Rated LOW (exposure rubric): the signature only sets the terms of a payment that its sender makes with its own money. The path is live at the block: its guards are the deadline, a signature used once, a non-zero receiver and, for pay, the owner's token list; there is no pause, the signer has no code and the owner key that replaces it has sent transactions. The contract holds nothing between payments.
 
 ### Checks
 
@@ -118,3 +153,5 @@ _verifyPayment (src/PaymentGateway.sol, line 223) recovers a signer on line 250 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the guards of pay and payETH and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and nothing held can be taken).
