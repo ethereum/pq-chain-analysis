@@ -2,7 +2,7 @@
 id: gateway-5e0218f6-signer-quorum
 format: 2
 title: "Bitcoin collateral gateway settles on two of three ECDSA keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Its reserve names another gateway, so a forged signature mints nothing now; the owner can switch it back."
 category: quantum-exposure
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyContributions recovers with ECDSA (529) and counts stored signers to threshold 2 (531-540); the Reserve's gateway is its owner and it refuses this contract"
+  claims: "59d03ef9481bfee5eedc9d63d882c6429a91efd1497a1813f8de0700bb044c54"
 related:
 - gateway-5e0218f6-rotate-signer-before-migrating
 ---
@@ -143,7 +149,7 @@ This gateway mints and settles records of Bitcoin collateral when two of its thr
 
 ### Mechanism
 
-mintNft, claimCollateralForRefresh and mintAndBurnNfts each call _verifyContributions (Gateway.sol, lines 514-541). It rebuilds an EIP-191 digest per contribution, recovers it with OpenZeppelin ECDSA.recover (line 529), and counts the recovered address once if it is in the stored signers array (lines 531-537), until signatureThreshold is reached. The owner, an EOA, adds signers with addSigners (lines 169-179), removes them with removeSigner (lines 181-192) and sets the threshold (lines 194-199), all onlyOwner. Rated LOW (exposure rubric): its reserve refuses this gateway at the block.
+mintNft, claimCollateralForRefresh and mintAndBurnNfts each call _verifyContributions (Gateway.sol, lines 514-541). It rebuilds an EIP-191 digest per contribution, recovers it with OpenZeppelin ECDSA.recover (line 529), and counts the recovered address once if it is in the stored signers array (lines 531-537), until signatureThreshold is reached. The owner, an EOA, adds signers with addSigners (lines 169-179), removes them with removeSigner (lines 181-192) and sets the threshold (lines 194-199), all onlyOwner. The signed path is dormant: the Reserve names its owner, one live key, as gateway and refuses this contract, and that owner can point it back. Rated LOW (exposure rubric, step 1): its reserve refuses this gateway at the block.
 
 ### Checks
 
@@ -154,8 +160,8 @@ mintNft, claimCollateralForRefresh and mintAndBurnNfts each call _verifyContribu
 - Sourcify for 0x5e0218f60e81e1e5d1626769befab4ea7d8235dd: verified, name Gateway
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the reopening condition named.
