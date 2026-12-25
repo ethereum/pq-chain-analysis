@@ -2,9 +2,9 @@
 id: bridgecommittee-8fe86a30-signer-quorum
 format: 2
 title: "Starcoin bridge committee approves on forgeable member signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "One forged key approves any message; that member still acts and can sign an upgrade."
+justification: "One forged key approves any message; the same key alone signs the upgrade that fixes it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -37,28 +37,28 @@ checks:
   bytecode: "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594"
   has: "60015afa"
   says: "the code calls the ecrecover precompile with all remaining gas, not a fixed amount"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "sig-len"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   fn: "verifySignatures(bytes[],(uint8,uint8,uint64,uint8,bytes))"
   args: [["0x11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"], [1, 10, 1, 0, "0x"]]
   reverts_with: "BridgeCommittee: Invalid signature length"
   says: "a 64-byte signature is refused before recovery: the ECDSA path takes 65 bytes"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "no-stake"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   fn: "verifySignatures(bytes[],(uint8,uint8,uint64,uint8,bytes))"
   args: [["0x41fe6232fb57f568baf865ffc56aa380331fec578b502f2bd3b4c92cee9841c90636f9b77ea23e94d91835c70a56d098cd8cf1c1f5fbed7b241c7b0c128c609d1b"], [1, 10, 1, 0, "0x"]]
   reverts_with: "BridgeCommittee: Signer has no stake"
   says: "a signature that recovers to an address with no stake is refused: the recovered address is looked up in the stake table"
-  for: [what]
+  for: [what, notes]
 - id: "stake-a"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   fn: "committeeStake(address)(uint16)"
   args: ["0x8e55eba60446023110ef67a19d960a34639c4dd6"]
   is: 5001
   says: "the first member's stake is 5,001"
-  for: [evidence-2, what, justification]
+  for: [evidence-2, what, justification, notes]
 - id: "stake-b"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   fn: "committeeStake(address)(uint16)"
@@ -127,46 +127,46 @@ checks:
   fn: "committee()(address)"
   is: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   says: "the contract records itself as the committee, so its own signatures are what it checks"
-  for: [what]
+  for: [what, notes]
 - id: "dependent-a"
   call: "0x7ecafd3840b5654d5d851be8913fa7c618fbbc70"
   fn: "committee()(address)"
   is: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   says: "a second contract records this address as its committee"
-  for: [what]
+  for: [what, notes]
 - id: "type0-two"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   data: "0xf188949c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004105638c52cde2ac6449a29c68cc58341b4338f87f933d500c153919981aaf95433a99f342f4322a6a3a7109ec5a612124a16acc411f24086981a569fc705e11fd1b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000"
   is: "0x"
   override: {"0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a": {"stateDiff": {"0xb119059081bfb287ed5b1d9f629dc49951bbc4491acd9c2d5f60c87fb00fcb4a": "0x0000000000000000000000000000000000000000000000000000000000000002"}}}
   says: "a type-0 message passes with 2 stake"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "type1-5001"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   data: "0xf188949c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004128e39da853268d749b3bcf4f87ee2a8f3d65a313cea8f03ed8d8376e5acb47cd5e5dfcfc2dbaf51fe779006801231ca109135a484dfcb553effc3b19857c69841c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000"
   is: "0x"
   override: {"0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a": {"stateDiff": {"0xb119059081bfb287ed5b1d9f629dc49951bbc4491acd9c2d5f60c87fb00fcb4a": "0x0000000000000000000000000000000000000000000000000000000000001389"}}}
   says: "a type-1 message passes at 5,001"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "type5-5001"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   data: "0xf188949c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041f24d4d06e748885ba91cc36af84918185c17dcd41ac2dbd6e43ecbad1238225f597849a698e05abcd4c1745bbeb3b92aeef51c8877bffd7341dc5463cfc581fe1c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000"
   is: "0x"
   override: {"0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a": {"stateDiff": {"0xb119059081bfb287ed5b1d9f629dc49951bbc4491acd9c2d5f60c87fb00fcb4a": "0x0000000000000000000000000000000000000000000000000000000000001389"}}}
   says: "an upgrade message (type 5) passes at 5,001"
-  for: [what]
+  for: [what, notes, justification]
 - id: "type8-5001"
   call: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
   data: "0xf188949c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000410b3186301a11f7c0cee70081b3236e759427a90e502001f1ebafcacf0149d12a60f958d0140fd959f7889a5b910242a5f7e69a8bb1e5ce2585ef3c4c36ba2c751b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000"
   is: "0x"
   override: {"0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a": {"stateDiff": {"0xb119059081bfb287ed5b1d9f629dc49951bbc4491acd9c2d5f60c87fb00fcb4a": "0x0000000000000000000000000000000000000000000000000000000000001389"}}}
   says: "a committee-update message (type 8) passes at 5,001"
-  for: [what]
+  for: [what, notes]
 - id: "recent"
   tx: "0x766bf193f78a035a6e30c8038f47552ed386eabaddd43b30bb614ad37b430278"
   ok: true
   says: "a call that used the committee succeeded in block 25,997,674"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: "name"
   bytecode: "0x03f02cc2b75b69f4719ca5aa66dc24ce08f1d594"
   has: "427269646765436f6d6d69747465653a205369676e657220686173206e6f2073"
@@ -177,14 +177,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show one member's 5,001 stake passes every message type, including upgrades, and transfers need 2; MEDIUM fits one key that also signs the fix."
+  claims: "d7df9e99bc658a226f1389261206d522e21db1e3d89e032aadf31615d6e76deb"
 related:
 - bridgecommittee-8fe86a30-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-Three bridge contracts ask this committee whether members with enough stake signed a message with ECDSA. A transfer needs two stake units; one member holds 5,001 and three hold one each. A quantum attacker who derives the large key can approve anything.
+A bridge contract asks this committee whether members with enough stake signed a message with ECDSA. A transfer needs two stake units; one member holds 5,001 and three hold one each. A quantum attacker who derives the large key can approve anything.
 
 ## Evidence
 
@@ -195,7 +201,7 @@ Three bridge contracts ask this committee whether members with enough stake sign
 
 ### Mechanism
 
-Unverified code. verifySignatures hashes the message, recovers each 65-byte signature with ecrecover, refuses a blocklisted or unknown signer and sums the stake against the type's threshold: 2 for a transfer, 5,001 for an upgrade, a committee update and more. Upgrades run only on such signatures. A committee call ran in block 25,997,674. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade that the large member signs.
+Unverified code. verifySignatures hashes the message, recovers each 65-byte signature with ecrecover, refuses a signer with no stake and sums the stake against the type's threshold: 2 for a transfer, 5,001 for an upgrade, a committee update and more. The committee names itself, and a bridge contract that names it ran a call in block 25,997,674. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade that the large member signs.
 
 ### Checks
 
@@ -211,3 +217,4 @@ Unverified code. verifySignatures hashes the message, recovers each 65-byte sign
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed MEDIUM: one member's key pays out and also signs the fix.
