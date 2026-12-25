@@ -337,18 +337,18 @@ checks:
   for:
   - notes
 - id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000008f000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
   from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the routing module 0x5777ee08 names another module there for Monad in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000008f000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
@@ -373,7 +373,14 @@ checks:
   call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
   data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f000000000000000000000000c2e074f6aec27c39fa9423e2d5752c31a7b0a75e00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
   is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Monad to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  says: "for a message from Monad to it, 0x7ff375ef passes the check on to 0x9890de74"
+  for:
+  - notes
+- id: "sw-path-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f000000000000000000000000c2e074f6aec27c39fa9423e2d5752c31a7b0a75e00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "for a message from Monad to it, 0x9890de74 passes the check on to 0x5777ee08"
   for:
   - notes
 sources:
@@ -399,7 +406,7 @@ This Hyperlane module checks messages from 14 chains: both of its validators mus
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever received or sent a message through Ethereum's Mailboxes, its module followed at the block for each chain it has a remote router for. 59 of them reach this module, 11 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe78fa49b 298,679.30 USDT; 0xe1de9910 60,340.07 USDC; and others). Don't add this value to others: other modules' cards count the same routes. The card of 0xb4017cb1 counts the same routes. An aggregation module wants one of two: this module or 0xb4017cb1, with the same validators and the same threshold, so two validator keys are enough for the largest route. 7 of the route and chain pairs also want a second committee (0x06f01127, 0x28e6c09c, 0x5a6ab9be); there three keys are needed in all. 2 routes also cap the amount with a rate limit (0x863f08a3, 0xeec6574e). 3 routes, with $305,326, also want the message delivered by one named relayer account (0x74cae0ec); there an attacker needs that account's key as well, three ECDSA keys in all. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596. For Monad the portal sets no limit, so one forged message takes all of it. Its limits for MANTRA (51,626.96 M), Plasma (131.94 M), Nexus (1.52 M) are lower. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0xe15f7d93 takes tokens from the vault 0xbeef047a (9,378.11 USDT); 0x4eb3aff1 takes tokens from the vault 0x2371e134 (1.52 WETH); 0xd5d8aedf takes tokens from the vault 0xa3931d71 (0.52 USDS). The first of these also wants a second committee, 0x06f01127, so it takes three keys in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever received or sent a message through Ethereum's Mailboxes, its module followed at the block for each chain it has a remote router for. 59 of them reach this module, 11 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe78fa49b 298,679.30 USDT; 0xe1de9910 60,340.07 USDC; and others). Don't add this value to others: other modules' cards count the same routes. The card of 0xb4017cb1 counts the same routes. An aggregation module wants one of two: this module or 0xb4017cb1, with the same validators and the same threshold, so two validator keys are enough for the largest route. 7 of the route and chain pairs also want a second committee (0x06f01127, 0x28e6c09c, 0x5a6ab9be); there three keys are needed in all. 2 routes also cap the amount with a rate limit (0x863f08a3, 0xeec6574e). 3 routes, with $305,326, also want the message delivered by one named relayer account (0x74cae0ec); there an attacker needs that account's key as well, three ECDSA keys in all. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596. For Monad the portal sets no limit, so one forged message takes all of it. Its limits for MANTRA (51,626.96 M), Plasma (131.94 M), Nexus (1.52 M) are lower. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0xe15f7d93 takes tokens from the vault 0xbeef047a (9,378.11 USDT); 0x4eb3aff1 takes tokens from the vault 0x2371e134 (1.52 WETH); 0xd5d8aedf takes tokens from the vault 0xa3931d71 (0.52 USDS). The first of these also wants a second committee, 0x06f01127, so it takes three keys in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (set on the routing module 0x5777ee08), also for the routes that name their own module.
 
 ### Checks
 

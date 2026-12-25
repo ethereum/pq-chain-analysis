@@ -140,6 +140,16 @@ checks:
   for:
   - justification
   - notes
+- id: "sw-2"
+  call: "0xf5d6c2614ec2e98328f08ea989735057f0538f3e"
+  data: "0x0e72cc0600000000000000000000000006606faf4fbdc854603127a5047285228b71c493"
+  from: "0xc04d2e2e09e0e5abebb4555aff21b998ddee4f57"
+  is: "0x"
+  says: "the owner of the route 0xf5d6c261 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -162,7 +172,7 @@ This Hyperlane module decides whether messages from six chains are genuine: its 
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0xb54a4971 125.35 USDC and 51.78 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xc04d2e2e, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0xb54a4971 125.35 USDC and 51.78 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xc04d2e2e, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on 0xf5d6c261).
 
 ### Checks
 
