@@ -373,7 +373,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both gateways' open routes lead here; with any proof accepted, Base, Mantle, Derive and Polygon each store or pay on a false result, and each refuses it with the real verifier."
+  claims: "f70baca5dfe2588af2daeee2fc3ff5d01dd0f60b2ae8c1b34451c3f4215e33ce"
 related: []
 ---
 

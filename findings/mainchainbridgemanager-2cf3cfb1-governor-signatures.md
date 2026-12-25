@@ -24,7 +24,7 @@ contract:
   admin: '0x51f6696ae42c6c40ca9f5955eca2aaab1cefb26e'
 value:
   usd: 890062
-  whose: null
+  whose: users
   basis: escrow
 activity:
   txs_90d: null
@@ -157,6 +157,13 @@ checks:
   is: 597827601300021337939
   says: "the gateway holds 597.83 ETH"
   for: [what, notes]
+- id: "gateway-users"
+  source: '0x5019d41b0737e39b51fd6da4859f3e27579e4e69'
+  file: MainchainGatewayV3.sol
+  line: 310
+  has: receipt.info.handleAssetOut(payable(receipt.mainchain.addr), tokenAddr, wrappedNativeToken);
+  says: the gateway then sends the receipt's asset to its recipient
+  for: [whose, notes]
 sources:
 - who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73
   date: 2026-12-14
@@ -169,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card establishes a PQ-5 committee: governor votes are ECDSA signatures weighted to a 1,540/2,200 threshold, and an approved proposal can execute arbitrary calls. The manager is the gateway's EIP-1967 admin and can upgrade or delegate-call the gateway, so forged governor keys can reach bridge funds. The stated fix is an upgrade by the 3-of-5 admin Safe, which is a contract upgrade by a known admin."
   claims: "0d082b75f50568951f3bc7a759f23d95e1d568c260a36b39157462976937806b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The manager is the gateway proxy's admin, and one upgrade call from it pays out the gateway's 597.83 ETH; votes are ECDSA and need 1,540 of 2,200 weight."
+  claims: "aef27a223b67666a7abe7315b17032b563fff4e842dcdbe89c5f22dd5cd8cce5"
 related:
 - mainchainbridgemanager-2cf3cfb1-rotate-signer-before-migrating
 - mainchaingatewayv3-64192819-operator-signatures

@@ -373,6 +373,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one registered signer's ECDSA signature over the game's journal, with a matching image hash, resolves game type 621 after five days; the factory owner can set a new implementation"
   claims: "6573bc597a6b25f2ecd95ea89a77b73073060a605903c51904e53a3ef507aba3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A registered stand-in key's signature alone opens the game for a false root, an accepted game pays the portal's ETH and the bridge's tokens, and an unregistered key is refused."
+  claims: "dcf490e76c2ad1fe84ac49957d388363bb5f15110b4da23f01ea61dfe1ffea20"
 related: [teeproverregistry-1af2a7e5-tee-prover-nitro-attestation]
 ---
 

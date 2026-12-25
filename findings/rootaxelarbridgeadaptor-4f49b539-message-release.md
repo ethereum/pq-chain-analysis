@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the adaptor passes only gateway-approved messages from the registered child chain and child adaptor to the root bridge, the gateway still validates with the carded ECDSA auth module, and the gateway address is immutable in the adaptor's code; no other card covers this adaptor."
   claims: "adab37fc65bac335e1a63f14ad0dcd97bfebc001783cbb35e936b372148b5ff0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the gateway approving, 30 ETH is paid at once and the rest queues for a day; without an approval the message is refused, and the bridge's own checks give its balance."
+  claims: "a66cda32c510f97cd5cf70108890c373f4a77ddabda12e5c463584896f5b6188"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 - rooterc20bridgeflowrate-ba5e35e2-message-release

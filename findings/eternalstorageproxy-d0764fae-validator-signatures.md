@@ -393,6 +393,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Omnibridge pays the tokens out of what it holds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "4ca92d2c3cd0ac5676bbedd1b1b41aaae75243a0399af1c1292e465db964a176"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With five stand-in validator keys four messages pay out the Omnibridge's USDC, USDT, DAI and WETH in one block; with the real validators the same messages are refused."
+  claims: "60298615a196102517e875adb5769aef70c7334f36fc8d7d7083724387182d62"
 related: []
 ---
 

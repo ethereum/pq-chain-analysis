@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a withdrawal from a chain lowers that chain's balance in the shared vault, which holds the chains' bridged user funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "ec1c9dc6c1bc43ee2c1f25dd69e25950ccb9b8098992cfb2ded419e9cafeea52"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five live chains name the DualVerifier that uses this leg; with a false message accepted the vault pays a chain's recorded ETH and not one wei more, and the real batches refuse it."
+  claims: "beeb5023bc7508ca087dbab6dff19696f399c699a39b8aae49045ecffa009e2f"
 related: []
 ---
 
@@ -204,7 +210,7 @@ The DualVerifier routes proof type 1 to this immutable PLONK_VERIFIER. Its verif
 
 - Header facts: this address alone, at block 26,700,000.
 - Ruled out: Contract is not upgradeable and holds no funds itself.
-- Value: proofs reach this leg through DualVerifier 0x5d5d33b1, which chain 324's diamond names; the escrow it guards ($96,733,130) is counted once, on that card, so this card keeps $0.
+- Proofs reach this leg through DualVerifier 0x5d5d33b1, which the five chains name.
 - Value: what the asset tracker records for the five chains in ETH and priced tokens (chain 2741 $5,159,323, chain 325 $3,454,090, chain 388 $831,977, chain 50104 $100,335, chain 232 $26,519). The other leg's card and the vault's (0xbed1eb54) count the same money: don't add them up.
 - ZKsync Era (chain 324) moved to verifier 0xab9048c5 before the block, so its share isn't counted here.
 - Rating, R1/R2 (the owner, 2026-12-25): MEDIUM kept. ZKsync's governance, the chains' own administration, can upgrade to a verifier that must first be built.

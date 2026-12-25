@@ -410,6 +410,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=operator holds: rescueERC20 sends any token held here to any address; only the rescuer can call it, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "cda5374443c7397f18e907b85a9cfed92d491bb9da049eeddc6e7b45a9a941a4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With two stand-in attester keys one message mints the whole 74,020,643.60 USDC allowance; with the real attesters it is refused, and only the minter's owner can name another messenger."
+  claims: "342e1a5b767237e7a29f669118860dc7f3dffef6c84f452d271c255999ee8379"
 related: []
 ---
 

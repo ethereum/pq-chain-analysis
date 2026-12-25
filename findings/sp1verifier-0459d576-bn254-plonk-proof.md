@@ -481,6 +481,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the second opinion is asked only when a reported balance drop exceeds the limit, which otherwise reverts, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "06cad2fad802eb4b6cde8e3c1a184c165dfc2423164ded210f8d7e0c1c2be47c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With any proof accepted here, Polygon's route 8 settles a false exit root and the bridge pays its ETH, USDC, USDT and WBTC; with the real verifier it is refused."
+  claims: "b9b93f0f49b017c75d3caa0043b424f8637493d2ac0d70bd2451ac84f6c8ae82"
 related: []
 ---
 

@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block; the new team checks back contract.project from the verified source or the chain, and the card is otherwise unchanged."
   claims: "6c257c7ce381a4a5900ec55e55e9ea0140468bdc3b8de0b6f8b161588043f2df"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The value holds: as the governance, one upgrade call pays out the gateway's USDC, a stranger's is refused, and the token service can move its manager's whole USDf balance."
+  claims: "3df6657b057319d83f07abbbe0cf049dcf7d86b11d8b9000c4c0c11ff25a2c55"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 ---
@@ -266,10 +272,8 @@ execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to vali
 
 ### Checks
 
-
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-
 - The gateway already has a card (axelargatewayproxymultisig-4f449524-operator-quorum, $17.3M held at its block), and the auth module has its own; this card covers the governance executor that can upgrade them. The token service's lock-and-unlock token managers are release contracts of the bridge task.
 - Rated MEDIUM by step 2 and R1/R2 (the owner, 2026-12-25; the operators' own upgrade is the contract's administration): the fix is Axelar's operators moving to post-quantum keys and a governance upgrade of the gateway to a new auth module, which the gateway holds as an immutable (several parties). This contract cannot change; the gateway can name new governance.
 

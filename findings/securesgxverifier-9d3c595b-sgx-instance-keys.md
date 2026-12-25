@@ -171,7 +171,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Taiko's live verifier names this contract as its SGX leg; with a false state the bridge pays 250 ETH and refuses 251, and the second proof and prover list are read from source."
+  claims: "1537b5605b4d955dd3ff6575c3e45c93ce2477490c45795bf952bd07913bf12d"
 related: []
 ---
 
