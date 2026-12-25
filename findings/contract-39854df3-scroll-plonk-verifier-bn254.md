@@ -595,6 +595,12 @@ reviews:
   note: 're-rated: Quantum exposure (PQ-7): Scroll''s version 7 and 8 bundles still reach this BN254 PLONK verifier;
     the Safe 0xcca54b09 can replace it or pause ScrollChain through a timelock with no delay (other proposers not
     listed): LOW (candidate). Re-rated MEDIUM to LOW. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Versions 7 and 8 still resolve to wrappers on this verifier; with a false root stored the messenger pays its 9,534.06 ETH and a gateway its USDT, and against the real roots neither pays."
+  claims: "a290185bd2a967313042087bd4637be0d4dfb1b56f45def80170d54e368e33b5"
 related: []
 ---
 
