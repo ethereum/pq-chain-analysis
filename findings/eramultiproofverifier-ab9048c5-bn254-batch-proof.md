@@ -2,7 +2,7 @@
 id: eramultiproofverifier-ab9048c5-bn254-batch-proof
 format: 2
 title: "ZKsync Era's batches rest on a forgeable proof if four Safe keys fall"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof moves nothing until four forged Safe keys switch off the second proof; ZKsync can remove this path."
 category: classical-exposure
@@ -63,7 +63,7 @@ checks:
   fn: "disabledProofSystems()((bool,bool))"
   is: [false, false]
   says: "neither proof is switched off at the block"
-  for: [what, notes]
+  for: [what, notes, evidence-1]
 - id: "one-left"
   call: "0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8"
   fn: "requiredProofSystems(uint8)(uint8)"
@@ -210,6 +210,140 @@ checks:
   is: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
   says: "ZKsync's governance contract owns that manager"
   for: [justification, action, notes]
+- id: "whir-no-staticcall"
+  bytecode: "0xf1c0b250f1a2618d26944193f53cf424176fc9a6"
+  has: "5afa"
+  absent: true
+  says: "GkrWhirVerifier's code has no GAS STATICCALL pair, the form a precompile call takes"
+  for: [notes]
+- id: "whir-one-call"
+  source: "0xf1c0b250f1a2618d26944193f53cf424176fc9a6"
+  file: "src/GkrWhirVerifier.sol"
+  line: 2754
+  has: "IVerificationRegistry(verificationRegistry).markVerified(publicInput, auxInput);"
+  says: "after its checks, GkrWhirVerifier records the proven input in its registry"
+  for: [notes]
+- id: "whir-setup-hash"
+  source: "0xf1c0b250f1a2618d26944193f53cf424176fc9a6"
+  file: "src/GkrWhirVerifier.sol"
+  line: 2706
+  has: "if iszero(eq(extcodehash(setup), runtimeHash)) { revert(0, 0) }"
+  says: "the setup it copies from a data contract must match a fixed hash"
+  for: [notes]
+- id: "only-whir-records"
+  source: "0x82dbeaaa3812a37120662ec8ad9249566e62fa4b"
+  file: "contracts/state-transition/verifiers/EraAirbenderV3Verifier.sol"
+  lines: [113, 115]
+  has: "if (msg.sender != GKR_WHIR_VERIFIER) { revert Unauthorized(msg.sender); }"
+  says: "only GkrWhirVerifier records an Airbender proof as verified"
+  for: [notes]
+- id: "not-both-off"
+  source: "0x824395c2973754f3c40c0f5184fb97a576271848"
+  file: "contracts/state-transition/chain-deps/facets/Admin.sol"
+  lines: [209, 212]
+  has: "if (supported & ~newDisabledProofSystems == 0) { revert InvalidDisabledProofSystemsMask(newDisabledProofSystems); }"
+  says: "the admin cannot switch off both proofs"
+  for: [notes]
+- id: "admin-only-owner"
+  source: "0x2cf3bd6a9056b39999f3883955e183f655345063"
+  file: "contracts/governance/ChainAdmin.sol"
+  line: 52
+  has: "function multicall(Call[] calldata _calls, bool _requireSuccess) external payable onlyOwner {"
+  says: "Era's admin contract forwards calls only for its owner, the Safe"
+  for: [notes]
+- id: "safe-no-modules"
+  call: "0x4e4943346848c4867f81dfb37c4ca9c5715a7828"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "the Safe has no module that could act without its owners' signatures"
+  for: [notes]
+- id: "safe-owner-1"
+  code: "0xee7d66b84175cc423900595d1807a0371d66de46"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "safe-owner-2"
+  code: "0x3f0009d00cc78979d00eb635490f23e8d6acc481"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "safe-owner-3"
+  code: "0xc9a814a4dfe108a4d2b0c01abb4c196ed7fb3d83"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "safe-owner-4"
+  code: "0x3068415e0f857a5eed03302a1f7e44f67468d2bc"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "safe-owner-5"
+  code: "0xfadb20191ab38362c50f52909817b74214ca79ae"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "safe-owner-6"
+  code: "0xaf0b2b58289857e9a6cf91fd30410ddcad9d9b28"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "safe-owner-7"
+  code: "0x7408a268e5e6e8f08917c5b71015f4b9044970c7"
+  is: empty
+  says: "this Safe owner is a plain key account"
+  for: [notes]
+- id: "ctm-cut"
+  source: "0xe642b64ac222503573ffbebfbd7bb7f072c99ef7"
+  file: "contracts/state-transition/ChainTypeManagerBase.sol"
+  line: 528
+  has: "function executeUpgrade(uint256 _chainId, Diamond.DiamondCutData calldata _diamondCut) external onlyOwner {"
+  says: "the manager's owner can cut a chain's contract directly, which can replace its verifier"
+  for: [notes, action, justification]
+- id: "ctm-cut-owner"
+  call: "0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c"
+  data: "0xe34a329a0000000000000000000000000000000000000000000000000000000000000144000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
+  is: "0x"
+  says: "from ZKsync's governance contract, an empty cut of Era's contract passes"
+  for: [notes, action]
+- id: "ctm-cut-other"
+  call: "0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c"
+  data: "0xe34a329a0000000000000000000000000000000000000000000000000000000000000144000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "from another account the same cut is refused"
+  for: [notes]
+- id: "old-232"
+  call: "0xc29d04a93f893700015138e3e334eb828dac3cef"
+  fn: "getVerifier()(address)"
+  is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
+  says: "chain 232 still uses the older verifier"
+  for: [notes]
+- id: "old-325"
+  call: "0xe3e310cd8ee0c808794810ab50fe4bccc5c7d89e"
+  fn: "getVerifier()(address)"
+  is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
+  says: "chain 325 still uses the older verifier"
+  for: [notes]
+- id: "old-388"
+  call: "0x7b2da4e77bae0e0d23c53c3be6650497d0576cfc"
+  fn: "getVerifier()(address)"
+  is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
+  says: "chain 388 still uses the older verifier"
+  for: [notes]
+- id: "old-2741"
+  call: "0x2edc71e9991a962c7fe172212d1aa9e50480fbb9"
+  fn: "getVerifier()(address)"
+  is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
+  says: "chain 2741 still uses the older verifier"
+  for: [notes]
+- id: "old-50104"
+  call: "0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3"
+  fn: "getVerifier()(address)"
+  is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
+  says: "chain 50104 still uses the older verifier"
+  for: [notes]
 - id: "author"
   source: "0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8"
   file: "contracts/state-transition/verifiers/EraMultiProofVerifier.sol"
@@ -222,8 +356,14 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
-related: []
+reviews:
+- who: "skylenet:T-01a2ad97-df86-7520-b915-48933525bbae, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both proofs required at the block (requiredProofSystems 3, none off); GkrWhirVerifier has no precompile call; setter only via the 4-of-7 Safe; governance cut route and payout read"
+  claims: "507b151cff1f5dcb6f6d9fff8027c99acbd266835bdc825b01c47058bd16e070"
+related: [l1nativetokenvault-bed1eb54-snark-proof-release, dualverifier-5d5d33b1-bn254-batch-proof]
 ---
 
 ## What happens
@@ -240,25 +380,23 @@ ZKsync Era needs two proofs per batch: one over the BN254 curve, one hash-based.
 
 ### Mechanism
 
-verify (EraMultiProofVerifier) asks the calling chain which proof systems it has switched off (line 67), then checks each one still required: the FFLONK proof with 0xfd04b4a6 (line 73), whose check ends in the BN254 pairing precompile, and the Airbender proof (line 82), which must already be recorded in 0x82dbeaaa. GkrWhirVerifier 0xf1c0b250 records it after checking a GKR proof with WHIR commitments, which rest on hashes. So today a forged BN254 proof alone moves nothing: the path is dormant, not closed.
+verify (EraMultiProofVerifier) asks the calling chain which proof systems it has switched off (line 67), then checks each one still required: the FFLONK proof with 0xfd04b4a6 (line 73), whose check ends in the BN254 pairing precompile, and the Airbender proof (line 82), which must already be recorded in 0x82dbeaaa. Only GkrWhirVerifier 0xf1c0b250 records it (line 113), after checking a GKR proof with WHIR commitments built on keccak, against a setup whose code hash is fixed. So today a forged BN254 proof alone moves nothing: the path is dormant, not closed.
 
-What reopens it is setProofSystemStatus on Era's contract, open to its admin 0x2cf3bd6a, whose owner is the Safe 0x4e494334 (four of seven owners, ECDSA keys). With the Airbender proof off, the FFLONK proof is enough. The attacker still needs a validator's key to submit it (Executor line 241). The false batch's messages then withdraw from the shared vault, up to what its tracker records for Era.
+Two things reopen it. setProofSystemStatus on Era's contract is open only to its admin 0x2cf3bd6a, which forwards calls only for the Safe 0x4e494334 (four of seven owners, plain key accounts, no module). It refuses to switch off both proofs, but with the Airbender proof off the FFLONK proof is enough. Second, the chain type manager's owner, ZKsync's governance contract 0xe30dca30, can cut Era's contract directly (executeUpgrade) and so replace its verifier. The attacker still needs a validator's key to submit a proof (Executor line 241). The false batch's messages then withdraw from the shared vault, up to what its tracker records for Era.
 
-Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25; the lead, #5321, 12:37 UTC): the condition that reopens the path is itself forgeable. ZKsync's governance can upgrade to a verifier without the BN254 proof, or that Safe can switch it off, and the Safe's owners can move to post-quantum accounts. The hash-based verifier already runs.
+Rated MEDIUM (R1/R2, the owner, 2026-12-25; the lead, #5321, 12:37 UTC). The fix is ZKsync's own administration: a governance upgrade to a verifier without the BN254 proof, or the Safe switching that proof off while its owners move to post-quantum accounts. The Safe's switch alone is not a fix, since the same forgeable Safe can switch it back. The hash-based verifier already runs.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 2,824 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,700,000: no answer
-- Etherscan for 0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8: verified, name EraMultiProofVerifier
-- GkrWhirVerifier's bytecode was walked opcode by opcode: its one outside call records the result, and it makes no static call, so it uses no curve precompile.
-- This contract holds nothing. Value: what the tracker records for Era in ETH and priced tokens, as escrow; the vault's own card (0xbed1eb54) counts the same money: don't add them up.
+- eth_getCode at block 26,700,000: 2,824 bytes; not a proxy (no slot, no DELEGATECALL, no upgrade selector); verified on Routescan as EraMultiProofVerifier.
+- GkrWhirVerifier (20,389 bytes) walked opcode by opcode: one CALL (markVerified, line 2754), no STATICCALL, DELEGATECALL or CALLCODE, so no curve precompile. The Airbender contract makes no outside call.
+- Both verifier legs and GkrWhirVerifier are immutable; none has a setter.
+- Value: ETH and the 25 priced tokens the tracker records for Era, as escrow; the vault's card (0xbed1eb54) counts the same money: don't add them up.
 - The payout was simulated with a stand-in for the check of a message against Era's batches; no real proof can be forged.
-- The older verifier 0x5d5d33b1 still serves chains 232, 325, 388, 2741 and 50104 at the block.
+- The older verifier 0x5d5d33b1 still serves chains 232, 325, 388, 2741 and 50104 at the block, so its card stays.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5321: Era used 0x5d5d33b1 before this verifier.
+- 2026-12-25: confirmed on #5366: GkrWhirVerifier's code, the Safe's modules and owners, the governance cut route and the value read at the block; MEDIUM kept.
