@@ -1,8 +1,8 @@
 ---
-id: staticmerklerootmultisigism-f1ba8ffa-signer-quorum
+id: staticmessageidmultisigism-b4017cb1-signer-quorum
 format: 2
 title: "Hyperlane module for 14 chains trusts two of two ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Two forged keys pass any message; its routes have 18 owners, who must each switch."
 category: quantum-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-24
 block: 26700000
 contract:
-  address: "0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7"
-  name: "StaticMerkleRootMultisigIsm"
+  address: "0xb4017cb11313da30503e9448724dc9036571dcb0"
+  name: "StaticMessageIdMultisigIsm"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7#code
+  code_url: https://etherscan.io/address/0xb4017cb11313da30503e9448724dc9036571dcb0#code
   proxy_of:
   copies: 1
   family:
@@ -34,7 +34,7 @@ action: "Point the routes to a module that checks post-quantum validator signatu
 evidence_level: bytecode
 checks:
 - id: "vt"
-  call: "0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  call: "0xb4017cb11313da30503e9448724dc9036571dcb0"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
   args: ["0x"]
   is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03"], 2]
@@ -43,27 +43,27 @@ checks:
   - evidence-1
   - what
 - id: "set-in-code"
-  bytecode: "0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  bytecode: "0xb4017cb11313da30503e9448724dc9036571dcb0"
   has: "0000000000000000000000004f977a59fdc2d9e39f6d780a84d5b4add1495a36000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03"
   says: "the validators stand in the module's own code, so nothing can change them"
   for:
   - evidence-1
   - upgradeable
 - id: "recover"
-  bytecode: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
+  bytecode: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
   has: "6020604051602081039080840390855afa"
   says: "the implementation calls ecrecover with all remaining gas"
   for:
   - evidence-1
   - what
 - id: "clone"
-  bytecode: "0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7"
-  has: "73d4dacca08737d2a910b4ad401f805f83d0c170f3"
+  bytecode: "0xb4017cb11313da30503e9448724dc9036571dcb0"
+  has: "735371942d3ed75b10d77f0f4184ddc85cc35a1420"
   says: "the code is a small proxy that pushes this one implementation address"
   for:
   - notes
 - id: "no-owner"
-  call: "0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  call: "0xb4017cb11313da30503e9448724dc9036571dcb0"
   fn: "owner()(address)"
   reverts: true
   says: "the module answers no owner call"
@@ -116,7 +116,7 @@ checks:
   call: "0x602dac35e0159e009abeb6f52958612fba9cc955"
   data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000007bf010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e78fa49be021e533cd8f6e10931b796d89cd80dd00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
   is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
-  says: "0x602dac35 wants one of its two modules, 0xf1ba8ffa among them"
+  says: "0x602dac35 wants one of its two modules, 0xb4017cb1 among them"
   for:
   - evidence-2
   - evidence-3
@@ -153,7 +153,7 @@ checks:
   for:
   - notes
 - id: "twin"
-  call: "0xb4017cb11313da30503e9448724dc9036571dcb0"
+  call: "0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7"
   data: "0x2e0ed23400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
   is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004f977a59fdc2d9e39f6d780a84d5b4add1495a36000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03"
   says: "the second module, with the same validators and a threshold of two"
@@ -219,7 +219,7 @@ checks:
   call: "0x602dac35e0159e009abeb6f52958612fba9cc955"
   data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000011203000000010000008f000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
   is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
-  says: "0x602dac35 wants one of its two modules, 0xf1ba8ffa among them"
+  says: "0x602dac35 wants one of its two modules, 0xb4017cb1 among them"
   for:
   - notes
 - id: "m-forged"
@@ -331,12 +331,12 @@ checks:
   call: "0x602dac35e0159e009abeb6f52958612fba9cc955"
   data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
   is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
-  says: "0x602dac35 wants one of its two modules, 0xf1ba8ffa among them"
+  says: "0x602dac35 wants one of its two modules, 0xb4017cb1 among them"
   for:
   - notes
 - id: "sw-1"
   call: "0xe78fa49be021e533cd8f6e10931b796d89cd80dd"
-  data: "0x0e72cc06000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  data: "0x0e72cc06000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0"
   from: "0x3ea04c1cddebf600da09e6fe0654835f27258f30"
   is: "0x"
   says: "the owner of the route 0xe78fa49b names another module for it in one call"
@@ -346,7 +346,7 @@ checks:
   - notes
 - id: "sw-other"
   call: "0xe78fa49be021e533cd8f6e10931b796d89cd80dd"
-  data: "0x0e72cc06000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  data: "0x0e72cc06000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
@@ -355,7 +355,7 @@ checks:
   - notes
 - id: "sw-2"
   call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
-  data: "0x0e72cc06000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  data: "0x0e72cc06000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0"
   from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   is: "0x"
   says: "the owner of the route 0xe1de9910 names another module for it in one call"
@@ -393,8 +393,15 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
-related: []
+reviews:
+- who: "skylenet:T-01a2aee1-1900-727d-8dbb-57d85319cd28, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: fixed 2-of-2 ECDSA validators in code; the route-owner sample (> ten controllers) and setter checks support HIGH; a made-up message releases 1,000 ezETH and 156.3M M."
+  claims: "c56efe3a443ab46295b35422f42d68cbbd24f1944b6209059d6640ad4402de15"
+related:
+- contract-b4017cb1-fixed-signer
 ---
 
 ## What happens
@@ -403,19 +410,19 @@ This Hyperlane module checks messages from 14 chains: both of its validators mus
 
 ## Evidence
 
-- [The module](https://etherscan.io/address/0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7#code) names its two validators and the threshold of two in its own code, so nothing can change them.
+- [The module](https://etherscan.io/address/0xb4017cb11313da30503e9448724dc9036571dcb0#code) names its two validators and the threshold of two in its own code, so nothing can change them.
 - [One route](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) pays from [a lockbox](https://etherscan.io/address/0xc8140da31e6bca19b287cc35531c2212763c2059) with 10,109.02 ezETH. [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Monad that this module passes.
-- [A second module](https://etherscan.io/address/0xb4017cb11313da30503e9448724dc9036571dcb0) can pass the same messages in its place, so its value is this same value, not more.
+- [A second module](https://etherscan.io/address/0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever received or sent a message through Ethereum's Mailboxes, its module followed at the block for each chain it has a remote router for. 59 of them reach this module, 11 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe78fa49b 298,679.30 USDT; 0xe1de9910 60,340.07 USDC; and others). Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0xb4017cb1, with the same validators and the same threshold, so two validator keys are enough for the largest route. 7 of the route and chain pairs also want a second committee (0x06f01127, 0x28e6c09c, 0x5a6ab9be); there three keys are needed in all. 2 routes also cap the amount with a rate limit (0x863f08a3, 0xeec6574e). 3 routes, with $305,326, also want the message delivered by one named relayer account (0x74cae0ec); there an attacker needs that account's key as well, three ECDSA keys in all. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596. For Monad the portal sets no limit, so one forged message takes all of it. value.usd counts these 156,312,609.51 M at M's $1 peg. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0xe15f7d93 takes tokens from the vault 0xbeef047a (9,378.11 USDT); 0x4eb3aff1 takes tokens from the vault 0x2371e134 (1.52 WETH); 0xd5d8aedf takes tokens from the vault 0xa3931d71 (0.52 USDS). The first of these also wants a second committee, 0x06f01127, so it takes three keys in all. Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. 18 independent owners, more than ten, would each have to act, among them 0x442f5808 (10 routes), 0x3965ac3d (7 routes), 0x3ea04c1c (5 routes), 0x66b6ff38 (4 routes). Nobody can change the module of Eco's 11 order contracts here, but once an order's deadline passes with no proof, any account can send its reward back to its maker, with no message. A forged proof before that takes the reward; about $106 was open over all of Eco's at the block. Nobody can fix 0x457b2241, which no owner can switch; it releases nothing with a price ($0).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever received or sent a message through Ethereum's Mailboxes, its module followed at the block for each chain it has a remote router for. 59 of them reach this module, 11 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe78fa49b 298,679.30 USDT; 0xe1de9910 60,340.07 USDC; and others). Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0xf1ba8ffa, with the same validators and the same threshold, so two validator keys are enough for the largest route. 7 of the route and chain pairs also want a second committee (0x06f01127, 0x28e6c09c, 0x5a6ab9be); there three keys are needed in all. 2 routes also cap the amount with a rate limit (0x863f08a3, 0xeec6574e). 3 routes, with $305,326, also want the message delivered by one named relayer account (0x74cae0ec); there an attacker needs that account's key as well, three ECDSA keys in all. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596. For Monad the portal sets no limit, so one forged message takes all of it. value.usd counts these 156,312,609.51 M at M's $1 peg. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0xe15f7d93 takes tokens from the vault 0xbeef047a (9,378.11 USDT); 0x4eb3aff1 takes tokens from the vault 0x2371e134 (1.52 WETH); 0xd5d8aedf takes tokens from the vault 0xa3931d71 (0.52 USDS). The first of these also wants a second committee, 0x06f01127, so it takes three keys in all. Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. 18 independent owners, more than ten, would each have to act, among them 0x442f5808 (10 routes), 0x3965ac3d (7 routes), 0x3ea04c1c (5 routes), 0x66b6ff38 (4 routes). Nobody can change the module of Eco's 11 order contracts here, but once an order's deadline passes with no proof, any account can send its reward back to its maker, with no message. A forged proof before that takes the reward; about $106 was open over all of Eco's at the block. Nobody can fix 0x457b2241, which no owner can switch; it releases nothing with a price ($0).
 
 ### Checks
 
-- Ruled out: a caller check; anyone can deliver a message.
+- Ruled out: a caller check: any account can deliver a message.
 
 ### History
 
