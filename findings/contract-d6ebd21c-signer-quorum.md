@@ -2,8 +2,8 @@
 id: contract-d6ebd21c-signer-quorum
 format: 2
 title: "Bridge releases custody on six of eight guardians' forgeable signatures"
-status: candidate
-severity: MEDIUM
+status: confirmed
+severity: CRITICAL
 justification: "Six forged keys release everything; the guardians can sign the funds out to a new bridge."
 category: quantum-exposure
 pattern: PQ-5
@@ -78,6 +78,25 @@ checks:
   is: "0x"
   says: "the admin can end the pause by a direct call"
   for: [notes]
+- id: "unpause-no"
+  call: "0xd6ebd21c3df90c9175ebdc8d6b377a9361604892"
+  data: "0x3f4ba83a"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x7bfa4b9f"
+  says: "another account's unpause reverts with the admin-gate error"
+  for: [notes]
+- id: "custody"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd6ebd21c3df90c9175ebdc8d6b377a9361604892"]
+  is: 10000
+  says: "the 0.01 USDT left in custody at the block, after the sample release paid its 8,991,000 USDT out"
+  for: [what, notes]
+- id: "admin-live"
+  nonce: "0xe49bd2571a549e8797be649229f62891fe300d0e"
+  min: 1
+  says: "the admin account has sent transactions"
+  for: [notes]
 - id: "sample"
   tx: "0xbb9e23602c29ecf9c8d3f1947af9d104cd2180d090a16f8d8206087ec6c853e7"
   to: "0xd6ebd21c3df90c9175ebdc8d6b377a9361604892"
@@ -111,7 +130,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the real release moved 8,991,000 USDT to the recipient its message names, the six-of-eight ecrecover comparison is in the bytecode, and only the live admin's unpause passes"
+  claims: "b1aaafcfd476ed676bdad0564e6d8704ea0203c423ea8ca4f710a6a38b10475f"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the payout or release path is checked at the block, and the rating now follows R1/R2 (the owner, 2026-12-25): the forgeable signers paying the pool out is not a fix, and the fix the card names is the contract's own administration"
+  claims: "0ad96d7da122514c157341f4d62270aaaba47909ec73572a37a8b048aa690c06"
 related:
 - contract-d6ebd21c-fixed-signer
 ---
@@ -130,7 +161,7 @@ This bridge takes tokens into custody and releases them when six of its own eigh
 
 ### Mechanism
 
-Unverified code. release(bytes) parses a message, recovers each signature with ecrecover, compares it with the guardian at its index and needs n*2/3+1 of them, six of eight, before paying out of custody. submitGuardianSetUpgrade installs a new set on the same signatures and is the only writer of the set. The admin can pause, unpause and set tokens; the bridge is paused at the block. It is not a proxy. The last release was in block 26,061,448 (26 September 2026), a day after the guardians last changed their set; none of the eight guardian accounts has sent a transaction. Rated MEDIUM (exposure rubric, step 3): a release names its token, recipient and amount, as the real one shows, so six of the eight guardians can sign custody out to a new bridge once the admin ends the pause; the code itself can't change.
+Unverified code. release(bytes) parses a message, recovers each signature with ecrecover, compares it with the guardian at its index and needs n*2/3+1 of them, six of eight, before paying out of custody. submitGuardianSetUpgrade installs a new set on the same signatures and is the only writer of the set. The admin (0xe49bd257, live) can pause, unpause and set tokens, and only the admin's unpause passes; the bridge is paused at the block. It is not a proxy and has no upgrade function, so no call changes the ECDSA check. The last release was in block 26,061,448 (26 September 2026), a day after the guardians last changed their set; none of the eight guardian accounts has sent a transaction. Rated CRITICAL (exposure rubric): six forged keys release custody, the code cannot change (no upgrade function), and by R1/R2 (the owner, 2026-12-25) neither the forgeable signers paying the pool out nor the admin’s pause, which only closes the bridge, is a fix.
 
 ### Checks
 
@@ -139,11 +170,14 @@ Unverified code. release(bytes) parses a message, recovers each signature with e
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - admin() at block 26,700,000: 0xe49bd2571a549e8797be649229f62891fe300d0e
 - Sourcify and Etherscan for 0xd6ebd21c3df90c9175ebdc8d6b377a9361604892: not verified
-- value at block 26,700,000: 0.00 ETH + 1 priced token = $0
-- Ruled out: the pause protecting later deposits: the admin can end it by a direct call.
+- value at block 26,700,000: 0.00 ETH + 1 priced token = $0 (0.01 USDT in custody, read by the custody check)
+- Ruled out: the pause protecting later deposits: the admin can end it by a direct call, and no other account's unpause passes.
+- Ruled out: a balance-move replay of the release at the block: it reverts while the pause stands, and with the pause cleared by a state diff a guard the code keeps after the pause still refuses the replayed message, so the payout proof is the real release 0xbb9e2360 (8,991,000 USDT to the recipient its message names) beside the bytecode's six-of-eight ecrecover comparison.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated CRITICAL in the first draft, MEDIUM since the lead's ruling on live signers on #5187 (step 3): six of eight guardians can sign the funds out.
+- 2026-12-25: confirmed by a second reader: the admin's unpause gate, the custody balance and the admin's liveness read at the block; CRITICAL: R1/R2 (the owner, 2026-12-25) — the forgeable signers paying the pool out and the admin’s pause are not a fix, and the code cannot change.
+- 2026-12-25: rated by R1/R2, the owner, 2026-12-25.

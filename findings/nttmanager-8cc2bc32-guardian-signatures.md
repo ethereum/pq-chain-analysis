@@ -2,7 +2,7 @@
 id: nttmanager-8cc2bc32-guardian-signatures
 format: 2
 title: "WUD bridge releases locked tokens on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged messages release locked WUD; the owner can swap the transceiver, and the guardians their keys."
 category: quantum-exposure
@@ -91,6 +91,13 @@ checks:
   has: "function setTransceiver("
   says: "the owner can add or replace a transceiver"
   for: [action, justification, notes]
+- id: "custody"
+  call: "0x5fdcd48f09fb67de3d202cd854b372aec1100ed5"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8cc2bc323d5d113ca3d199a416e59da32679c7b7"]
+  is: 167517377885354136300
+  says: "the WUD in the manager's custody at the block"
+  for: [what, notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -177,7 +184,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager paying out on the transceivers' approvals, the custody balance is read at the block, and the dead owner means no call reconfigures or upgrades the manager"
+  claims: "56dde61f65364e35d461080f0851d9f259bf613a5279a03c768f7bbb52d57c27"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the payout or release path is checked at the block, and the rating now follows R1/R2 (the owner, 2026-12-25): the forgeable signers paying the pool out is not a fix, and the fix the card names is the contract's own administration"
+  claims: "7093bdd7890d6c822601858d79ed1a03bb554bf7076a4e694a88366d57cb1ecf"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-8cc2bc32-rotate-signer-before-migrating
@@ -197,7 +216,7 @@ This manager locks WUD for other chains and pays it out when a transfer message 
 
 ### Mechanism
 
-The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then pays the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then pays the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed in the transceiver, and the manager's owner is the dead address, so no call reconfigures it or upgrades it; the manager has no pause. Rated MEDIUM (exposure rubric, step 3): the fix is the owner's setTransceiver, threshold and upgrade — the manager's own administration, which ends the forgery (R1/R2, the owner, 2026-12-25); the guardians changing their own keys is not a fix, they are not this contract's administration.
 
 ### Checks
 
@@ -208,8 +227,11 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - Sourcify for 0x9c4665075d5f1f6e72dfe9599e007c1f0ec1412f: verified, name NttManager
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the rate limit stopping a theft: queued transfers complete after a delay.
+- Ruled out: a balance-move simulation of the release: the transceiver's entry needs Wormhole's relayer contract as sender, which a wrapped call cannot be, so the payout proof is the verified source beside the custody balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the custody balance and the dead owner read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
+- 2026-12-25: rated by R1/R2, the owner, 2026-12-25: the guardians' key rotation is not a fix; the fix is the owner's transceiver, threshold and upgrade, the manager's own administration.
