@@ -2,7 +2,7 @@
 id: bridge-38fea095-signer-key
 format: 2
 title: "Bridge takes ETH deposits one stored ECDSA key has signed"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only sets the terms of the sender's own deposit; the owner can replace the key."
 category: quantum-exposure
@@ -70,12 +70,34 @@ checks:
   for:
   - justification
   - notes
+- id: "enabled"
+  call: "0x38fea0959656ff4009a8d807adaa5247dbfeb590"
+  fn: "isEnabled()(bool)"
+  is: true
+  says: "deposits are enabled at the block"
+  for:
+  - notes
+- id: "release-direct"
+  source: "0x38fea0959656ff4009a8d807adaa5247dbfeb590"
+  file: "contracts/main/Bridge.sol"
+  lines: [166, 172]
+  has: ") external onlyAuthorized {"
+  says: "release pays out ETH on a call from the authorized address, with no signature"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignature (line 221) compares an ECDSA-recovered signer with authorizedAddress and gates only initiate's deposit terms; release is onlyAuthorized; enabled at the block"
+  claims: "f071e74a9d1d7c90c4ca9c0161f93c98fbe4a86e6d2aed46a4fe68ae8957c56f"
 related:
 - bridge-38fea095-rotate-signer-before-migrating
 ---
@@ -93,7 +115,7 @@ This bridge takes a user's ETH for another chain when one stored key has signed 
 
 ### Mechanism
 
-checkSignature (contracts/main/Bridge.sol, line 195) recovers a signer on line 221 and tests it on line 221 against the signer it keeps in storage (authorizedAddress() returns 0xc9916521c0f254864bedbc30e76339da44b447af). Neither isValidSignature selector is in the code, so that account is never asked. setAuthorizedAddress (contracts/main/Authorizable.sol, line 22) writes it. Rated LOW (exposure rubric): the signature only sets the terms of the sender's own deposit; what is paid on the other chain is out of this contract's reach.
+checkSignature (contracts/main/Bridge.sol, line 195) recovers a signer on line 221 and tests it on line 221 against the signer it keeps in storage (authorizedAddress() returns 0xc9916521c0f254864bedbc30e76339da44b447af). Neither isValidSignature selector is in the code, so that account is never asked. setAuthorizedAddress (contracts/main/Authorizable.sol, line 22) writes it. initiate (lines 118-164) runs while isEnabled, which is true at the block. ETH leaves only by release (lines 166-188), a direct call from the authorized account, not a checked signature. Rated LOW (exposure rubric, step 1): the signature only sets the terms of the sender's own deposit; what is paid on the other chain is out of this contract's reach.
 
 ### Checks
 
@@ -104,8 +126,9 @@ checkSignature (contracts/main/Bridge.sol, line 195) recovers a signer on line 2
 - Etherscan for 0x38fea0959656ff4009a8d807adaa5247dbfeb590: verified, name Bridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Value: 180 wei at the block; nothing priced.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the enabled flag read and the direct release path noted.
