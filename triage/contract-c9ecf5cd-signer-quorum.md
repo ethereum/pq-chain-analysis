@@ -120,6 +120,85 @@ checks:
   - action
   - notes
 - id: "sw-1"
+  call: "0x09ac387ae044f45eeb5d615f7c64dfb40f68c29c"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x09ac387a names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x09ac387ae044f45eeb5d615f7c64dfb40f68c29c"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x31fed334120a62e2d557fee0c35e92f0b52a78d4"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x31fed334 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-3"
+  call: "0x39510fd11b2d9926f94204f35c665d2146e03d03"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x39510fd1 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-4"
+  call: "0x39ef06c9b393de3f8df096b0ecce345677eed973"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x39ef06c9 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-5"
+  call: "0x6d785ea3102d40a4e094c93c8bb2fe31e292e1b2"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x6d785ea3 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-6"
+  call: "0x80a3560476e4ff6c7be334f7d2119591d7d55230"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x80a35604 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-7"
+  call: "0x965b6c33625bc74b838dbd41630e30402bd790a2"
+  data: "0x0e72cc06000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
+  from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
+  is: "0x"
+  says: "the owner of the route 0x965b6c33 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-8"
   call: "0xa9abc828378c9decd6268e6ddf298914ecba59cb"
   data: "0xf794687a000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
   from: "0xdbb266197dd3dbc8bd6dec05f261ff07f437c4e1"
@@ -128,15 +207,6 @@ checks:
   for:
   - justification
   - action
-  - notes
-- id: "sw-other"
-  call: "0xa9abc828378c9decd6268e6ddf298914ecba59cb"
-  data: "0xf794687a000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -161,7 +231,7 @@ This Hyperlane module decides whether a message from chain 777178 is genuine: it
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x6d785ea3 84,004.22 USDT; 0x09ac387a 25,905.02 USDC; 0x39ef06c9 0.0015 XAUt). 4 of them hold a token with no price here: 5.65 USAT, 7,144,061.04 MAKA, 6,007.11 RALLY, 43,720,143.30 MAKA. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xdbb26619, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x6d785ea3 84,004.22 USDT; 0x09ac387a 25,905.02 USDC; 0x39ef06c9 0.0015 XAUt). 4 of them hold a token with no price here: 5.65 USAT, 7,144,061.04 MAKA, 6,007.11 RALLY, 43,720,143.30 MAKA. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xdbb26619, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on its 7 routes).
 
 ### Checks
 
