@@ -2,7 +2,7 @@
 id: contract-4537c4e3-signer-key
 format: 2
 title: "Value reports accept a guardian's ECDSA signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged guardian key only helps a reporter pass a large change; it needs the reporter's account as well."
 category: quantum-exposure
@@ -73,7 +73,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A report from an account without the reporter role reverts before any signature is read, and the guardian role and stored value read as claimed; a forged guardian key alone moves nothing, so LOW holds."
+  claims: "49dccf2de8ce2907bcaf6d56cb494734f328cf3e1efa070683090a15735a0717"
 related:
 - contract-4537c4e3-rotate-signer-before-migrating
 ---
@@ -106,3 +112,4 @@ slot3 reads the stored value; near-nosig and far-nosig differ in the number alon
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5264), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); LOW holds under R1/R2 (the owner, 2026-12-25).
