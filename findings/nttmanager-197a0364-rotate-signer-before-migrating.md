@@ -3,8 +3,8 @@ id: nttmanager-197a0364-rotate-signer-before-migrating
 format: 2
 title: AAVE NTT manager locks its tokens if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -15,7 +15,7 @@ contract:
   name: NttManager
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x197a0364267e48b9d46c5ff0e14d0a89c2d9fc1b#code
   proxy_of: '0x7f4821e8d71f7588b6333c7b1d169f6bcf340743'
   copies: 1
@@ -223,6 +223,15 @@ checks:
   for:
   - what
   - justification
+- id: declared-name
+  source: '0x7f4821e8d71f7588b6333c7b1d169f6bcf340743'
+  file: src/NttManager/NttManager.sol
+  line: 38
+  has: contract NttManager is
+  says: the source Etherscan matches to this bytecode declares NttManager
+  for:
+  - name
+  - notes
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -241,6 +250,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, locking mode paying held AAVE to users (650), owner the governance executor, setTransceiver/upgrade onlyOwner"
   claims: "abb4a1ba8eb23c03098b31986b795dc74df293be9e0e8026053c4865f194fb24"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
+  claims: "a54032b11bdc4588751e04e67eb82aabb5692c8c0cd9ba805eff01a0a8cec900"
 related:
 - nttmanager-197a0364-guardian-signatures
 - governance-23fea551-rotate-signer-before-migrating
@@ -273,9 +288,11 @@ The Wormhole transceiver's receiveMessage (WormholeTransceiver.sol 148) has the 
 - value at block 26,660,000: 0.00 ETH + 1 priced token = $388,707
 - The executor has no owner and no upgrade; its verifier is in its code.
 - Managers whose owner is a team's own account can swap transceivers by a function and are not filed.
+- Etherscan shows the implementation's source only as a Similar Match, so `code` is bytecode.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: AAVE locked for users' transfers to other chains).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

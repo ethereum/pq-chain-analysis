@@ -3,8 +3,8 @@ id: nttmanagernoratelimiting-12e068ae-rotate-signer-before-migrating
 format: 2
 title: PEPE NTT manager locks its tokens if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, locking mode, owner the governance executor and setTransceiver/upgrade onlyOwner settle it"
   claims: "fa31bd6711c5657d913e3374a13f8cdcb5cf14e34d839f5dfe4c5bfd5023d336"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
+  claims: "e0d1312f896959e80b6026e86398a8dcfb264d20a03618c8c63652327cfd5ec0"
 related:
 - nttmanagernoratelimiting-12e068ae-guardian-signatures
 - governance-23fea551-rotate-signer-before-migrating
@@ -271,3 +277,4 @@ The Wormhole transceiver's receiveMessage (WormholeTransceiver.sol 148) has the 
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

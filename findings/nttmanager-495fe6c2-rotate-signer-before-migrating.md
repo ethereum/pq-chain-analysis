@@ -3,8 +3,8 @@ id: nttmanager-495fe6c2-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the dead owner cannot change the transceiver.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   copies: 1
   family: null
-  upgradeable: 'yes'
+  upgradeable: "no"
   admin: '0x000000000000000000000000000000000000dead'
 value:
   usd: 0
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Move the locked tokens out before any Wormhole guardian's account takes real code; the dead owner cannot replace the transceiver.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
@@ -153,6 +153,7 @@ checks:
   - evidence-3
   - justification
   - admin
+  - upgradeable
 - id: dead-code
   code: '0x000000000000000000000000000000000000dead'
   is: empty
@@ -181,6 +182,26 @@ checks:
   - what
   - justification
   - evidence-1
+- id: replace-set
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the guardians install a new set in the Wormhole core with a signed message
+  for:
+  - justification
+  - action
+  - notes
+- id: replace-current
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 198
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: the current guardian set signs that message, with the usual 13 of 19 signatures
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -210,3 +231,4 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. The manager's own owner is the dead address.
