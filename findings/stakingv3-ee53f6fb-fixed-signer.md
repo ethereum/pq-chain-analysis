@@ -3,7 +3,7 @@ id: stakingv3-ee53f6fb-fixed-signer
 format: 2
 title: Staked NFT exits need a signer key that fails once its account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: HIGH
 justification: Works while the signer keeps only a delegation; once it takes real code, staked NFTs wait on the
   owner.
 category: migration-notice
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: signedUnstake requires an ECDSA signature recovering to the stored signer; manual unstake is off and no function replaces the signer."
   claims: "9368db3441456da9ce265bfd7cd628d601da9a775c79ba6d8bd693e7b317ec77"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; its owner can still turn on manual unstake, so HIGH, not CRITICAL, by R3/R4."
+  claims: "bbb9101d572fd7442c3cf1dc3ba8111e00b125ddeabdf2b1c2982991b5911e0f"
 related: []
 ---
 
@@ -225,3 +231,4 @@ signedUnstake (ERC721_NFTStaking_V3.sol, lines 40-63) checks the expiry, hashes 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to HIGH by R3/R4 (the owner, 2026-12-25), not CRITICAL: its owner can turn on manual unstake with setCanUnstake, so only that setting prevents the lock.

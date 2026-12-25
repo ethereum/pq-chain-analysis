@@ -3,9 +3,8 @@ id: fundraisingdiamond-faf8eb28-signer-upgrade-only
 format: 2
 title: Fundraising diamond actions stop when a validator key takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Works while the validator keys stay plain accounts; one that takes real code stops every signed action
-  until an upgrade.
+severity: HIGH
+justification: "If the validator's account takes real code, escrowed payouts stay locked unless the live owner changes the diamond."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -20,6 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xfaf8eb2857309c3a81be4e2fbac5f538911d4c51#code
   copies: 1
   admin: '0x7e4f70ee70445392e980341f5637555a698c1fbd'
+  upgradeable: "yes"
 value:
   usd: 0
   basis: held
@@ -155,6 +155,7 @@ checks:
   says: changing the facet set, the only way to wire role management, is gated to the diamond owner
   for:
   - action
+  - upgradeable
 - id: lasttx
   tx: '0x92bf95dffc48f0bd3606badaf1f0150614046ccc258538ff02e275bef2ef0f5b'
   to: '0xfaf8eb2857309c3a81be4e2fbac5f538911d4c51'
@@ -259,7 +260,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -296,6 +297,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the single validator member is set in the diamond's own access-control storage and is the address the cited July 2025 transaction's recovery returned, no wired facet answers grantRole or revokeRole, the cut is owner-gated with a live owner, users and executors submit the key's signatures, and the finished raise's escrow still holds 1,486.5 USDT beside a recorded startup payout that only the diamond's validator-signed calls can move."
   claims: "169667722cf2f7c898314b588ffd845c3531ceae739ddd3dfdb08ff18d29f0aa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: investors and the startup lose; only the live owner's facet change prevents it. The checks were re-read at the card's block."
+  claims: "499d91856c673d4076ca78bbefa5888a28f4473c63992fe7c3bc77c2b95066b9"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: investors' and the startup's funds lock; the live diamond owner can change facets to wire key rotation; checks re-ran at the block."
+  claims: "499d91856c673d4076ca78bbefa5888a28f4473c63992fe7c3bc77c2b95066b9"
 related: []
 ---
 
@@ -329,3 +342,4 @@ Each call dispatches to a wired facet (27 wired at the block). Eighteen wired fu
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): investors and the startup lose; only the live owner's facet change prevents it.

@@ -3,7 +3,7 @@ id: contract-67c408ec-fixed-signer
 format: 2
 title: 'Bid escrow bidders'' ETH locks if its fixed signing key takes code'
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Bidders submit the key''s signature; it cannot vouch in their transactions, and the key is fixed in the code.'
 category: migration-notice
 pattern: PQ-17
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
   claims: "1b6e78c61a8a18f9f74f85bd7ef6077a1c13ec916277d4c38c7103a01de94a00"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 9 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "08a66baea4d04040c4535f17b0b6cfc4915999426cc4d170691051ef8fc82b48"
 related: []
 ---
 
@@ -171,3 +177,4 @@ Unverified code (solc 0.8.7). Selectors: makeBid 0x912f6e36, upBid 0x4835df99, c
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

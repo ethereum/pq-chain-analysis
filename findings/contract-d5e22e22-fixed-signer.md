@@ -3,7 +3,7 @@ id: contract-d5e22e22-fixed-signer
 format: 2
 title: 'Vault claimants lose payouts if its voucher signer''s account takes code'
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Claimants submit the signer''s voucher; it cannot vouch there, and replacing it needs a token contract''s signature.'
 category: migration-notice
 pattern: PQ-17
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "b54857d63266aa161b138f6827a77f8d7e65b157fea5c101ebcf69d94e301d79"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "db8d79cbed56bc3964709ff39448c7b91819d24b44b83ae4ca2aa79012c7f87c"
 related: []
 ---
 
@@ -202,3 +208,4 @@ Unverified code, read from the bytecode. A shared check (0x26de) loads slot 1, r
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
