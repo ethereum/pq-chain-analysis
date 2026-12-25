@@ -3,8 +3,8 @@ id: contract-453095fc-signer-quorum
 format: 2
 title: "USDT vault pays anyone its validators' forgeable ECDSA signatures name"
 status: confirmed
-severity: CRITICAL
-justification: "Forged validator keys empty the vault; nobody can change its code, its validators or their weights."
+severity: MEDIUM
+justification: "Forged validator keys empty the vault; its fixed signer set can sign the whole balance to a new vault."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -56,6 +56,7 @@ checks:
   says: "a real withdrawal by validator signatures succeeded"
   for:
   - evidence-2
+  - notes
 - id: "owner"
   call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
   fn: "owner()(address)"
@@ -185,6 +186,12 @@ checks:
   code: "0xecba1d33b889f66ad426535f970d1e033ba5c79c"
   is: empty
   says: "the owner has no code"
+  for:
+  - notes
+- id: "owner-nonce"
+  nonce: "0xecba1d33b889f66ad426535f970d1e033ba5c79c"
+  is: "456"
+  says: "the owner has sent 456 transactions"
   for:
   - notes
 - id: "impl-slot"
@@ -388,16 +395,28 @@ checks:
   for:
   - what
   - justification
-- id: "logs-none"
-  logs: "0x453095fc585c5fda2756ed16990463038a6d8a17"
-  topic: "0x1f57a1c5b6fc2c932e07efa54e40446c010acc2e30e1d017e592b7d0f90bc8fc"
-  from: 26000000
-  to: 26700000
-  count: 0
-  says: "no WithdrawEvent in blocks 26,000,000 to 26,700,000"
+- id: "payout-agg3"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000003c0000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000453095fc585c5fda2756ed16990463038a6d8a1700000000000000000000000000000000000000000000000000000000000000000000000000000000453095fc585c5fda2756ed16990463038a6d8a170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002043dc17a525151515151515151515151515151515151515151000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000ca11bde05977b3631167028862be2a173976ca1100000000000000000000000000000000000000000000000000000022c3b75f1000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb922660000000000000000000000000000000000000000000000000000000000000001913bb716895c015541bc4d3f49ab50b149fba926602df6477298257f0da1db3f00000000000000000000000000000000000000000000000000000000000000010f5a755c4682cbee9b85a9188dca3729497cf4f1366c1f4a40baf2e83310fcd50000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000453095fc585c5fda2756ed16990463038a6d8a1700000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000022c3b75f100000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  override: {"0x453095fc585c5fda2756ed16990463038a6d8a17": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001", "0xbc40fbf4394cd00f78fae9763b0c2c71b21ea442c42fdadc5b720537240ebac1": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}
+  says: "a test key's signature pays the whole 149,312 USDT balance to Multicall3, leaving 0"
   for:
+  - what
   - justification
-  - notes
+  - action
+- id: "payout-eth"
+  call: "0x453095fc585c5fda2756ed16990463038a6d8a17"
+  data: "0x3dc17a5261616161616161616161616161616161616161610000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000004de1c9ef3aba40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266000000000000000000000000000000000000000000000000000000000000000111256a462bd74dc76a5302a156714b656c32c0f0770485f7d54f313a7dc71f870000000000000000000000000000000000000000000000000000000000000001281922eca7caea3973d4688d48fd88c1d31f00a81e5b82a74d329bdcf934b1dc0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b"
+  from: "0x1111111111111111111111111111111111111111"
+  is: ""
+  override: {"0x453095fc585c5fda2756ed16990463038a6d8a17": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000001", "0xbc40fbf4394cd00f78fae9763b0c2c71b21ea442c42fdadc5b720537240ebac1": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}
+  says: "a test key's signature pays the whole 0.35 ETH balance to a new address"
+  for:
+  - what
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -410,13 +429,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 149,312 USDT held; withdrawBySigns pays when recovered signers' weight exceeds half of 445,000,000; weights, validators and code fixed (no setters, no proxy); a test-key withdrawal pays with its weight set."
   claims: "40783b626ceb1f1619d38f3f39d4d20de31e812ed6a413372abfcdedda58e8f6"
+- who: "skylenet:T-01a2ab04-3961-7746-b3ba-b27c93d6f906, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,700,000; six fixed validators can pay out the whole balance, no upgrade or setter exists, and the related card is a different issue."
+  claims: "d93463e9498f0afb0a216cce022f49f1d44259efc3a707ec0eb7e0bad0935a2c"
 related:
 - contract-453095fc-fixed-signer
 ---
 
 ## What happens
 
-This vault holds 149,312 USDT. It pays the caller when validators with more than half of a fixed vote weight sign the withdrawal with ECDSA. A quantum attacker who derives six of their keys can sign withdrawals to itself until the vault is empty. No function changes the validators.
+This vault holds 149,312 USDT. It pays the caller when validators with more than half of a fixed vote weight sign the withdrawal with ECDSA. A quantum attacker who derives six of their keys can empty it; the validators can sign the whole balance to a new vault first.
 
 ## Evidence
 
@@ -428,20 +453,20 @@ This vault holds 149,312 USDT. It pays the caller when validators with more than
 
 ### Mechanism
 
-Unverified code. withdrawBySigns (0x3dc17a52) takes a 20-byte transaction id, token (address(0) for ETH), recipient, amount and signer, r, s, v arrays; it rejects a repeated signer, recovers each signer with ecrecover over keccak256(transaction id, token, recipient, amount), sums voteWeight of the recovered addresses and pays only when the sum exceeds totalVoteWeight / 2 (445,000,000: ten validators at 40,000,000 and one at 45,000,000; six suffice). The caller must be the recipient, the transaction id unused, the amount positive and the token not this contract. The owner can only transfer ownership; no function writes voteWeight (slot 2) or totalVoteWeight (slot 3), and there is no proxy or upgrade. The release path is live: no pause or end guard. The latest WithdrawEvent in the study's logs is at block 17,949,669 (August 2023), and there is no WithdrawEvent in blocks 26,000,000 to 26,700,000; nothing shows the validators still sign. Rated CRITICAL (exposure rubric, steps 2 and 4): the verification cannot change and users cannot move; with the validators not signing since 2023, the fix (a new vault the validators sign the funds to) cannot be counted on.
+Unverified code. withdrawBySigns (0x3dc17a52) takes a 20-byte transaction id, token (address(0) for ETH), recipient, amount and signer, r, s, v arrays; it rejects a repeated signer, recovers each signer with ecrecover over keccak256(transaction id, token, recipient, amount), sums voteWeight of the recovered addresses and pays only when the sum exceeds totalVoteWeight / 2 (445,000,000: ten validators at 40,000,000 and one at 45,000,000; six suffice). The caller must be the recipient, the transaction id unused, the amount positive and the token not this contract. The owner can only transfer ownership; no function writes voteWeight (slot 2) or totalVoteWeight (slot 3), and there is no proxy or upgrade. The release path is live: no pause or end guard. Rated MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): the code and the eleven-validator set are fixed, but six validators can sign a payout of the whole balance to any address (the caller must be the recipient), so the funds can move to a new vault; the eleven are one fixed signer set, not shown to be independent operators. A test key's signature, its weight set by stateDiff, pays the whole recorded 149,312 USDT balance through a Multicall3 aggregate3 call (0 USDT left) and the whole 0.35 ETH balance in a direct call. A withdrawal succeeded at block 17,949,669 (August 2023); the ruling presumes the keys live.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 7,454 bytes; 3 addresses run this code.
-- EIP-1967 implementation slot empty; no upgradeTo, upgradeToAndCall or setter selectors; not a proxy.
-- owner() at block 26,700,000: 0xecba1d33b889f66ad426535f970d1e033ba5c79c (no code, nonce 456); the owner can only transfer ownership.
-- Validator weights at the block: ten 40,000,000 and one 45,000,000; total 445,000,000.
-- A test key's signature, with its weight set by stateDiff, reaches the ETH transfer; below half the same call returns without paying; a caller that is not the recipient, a used transaction id and a repeated signer revert.
-- Sourcify and Etherscan for 0x453095fc585c5fda2756ed16990463038a6d8a17: not verified.
-- Value at block 26,700,000: 0.35 ETH + 6 priced tokens = $150,746; deposits users made, and the owner has no withdrawal path.
+- eth_getCode at the block: 7,454 bytes; 3 addresses run this code. EIP-1967 implementation slot empty; no upgradeTo, upgradeToAndCall or setter selectors; not a proxy.
+- owner() at the block: 0xecba1d33b889f66ad426535f970d1e033ba5c79c (no code, nonce 456); the owner can only transfer ownership.
+- Validator weights: ten 40,000,000 and one 45,000,000; total 445,000,000.
+- A test key's signature with its weight set by stateDiff reaches the ETH transfer; below half it returns without paying; a caller that is not the recipient, a used transaction id and a repeated signer revert.
+- Payout: with its weight set by stateDiff, a test key's signature pays the whole 149,312 USDT balance through a Multicall3 aggregate3 call (0 USDT left) and the whole 0.35 ETH balance in a direct call.
+- Sourcify and Etherscan: not verified. Value at the block: 0.35 ETH + 6 priced tokens = $150,746; deposits users made, and the owner has no withdrawal path.
 - Ruled out: an owner path to the funds; an upgrade; a setter for the validators or weights; ERC-1271.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4); checks added for the release path, threshold and setters.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): six validators can sign the whole balance to any address; moved to findings/ at block 26,700,000.

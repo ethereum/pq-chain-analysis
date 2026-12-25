@@ -4,7 +4,7 @@ format: 2
 title: "Loom-style gateway pays withdrawals on one validator's forgeable signature"
 status: confirmed
 severity: CRITICAL
-justification: "One forged key withdraws the tokens the gateway holds; its code cannot change."
+justification: "One forged key withdraws the tokens; its code cannot change and its signer cannot move the 72.89 BNB."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -367,15 +367,32 @@ checks:
   for:
   - justification
   - notes
-- id: "logs-none"
-  logs: "0x223ca78df868367d214b444d561b9123c018963a"
-  topic: "0x591f2d33d85291e32c4067b5a497caf3ddb5b1830eba9909e66006ec3a0051b4"
-  from: 26000000
-  to: 26700000
-  count: 0
-  says: "no TokenWithdrawn in blocks 26,000,000 to 26,700,000"
+- id: "vkey-nonce"
+  nonce: "0x8efd82f00b86702186d7ce5849de1d565ad2ec75"
+  is: "1"
+  says: "the validator key has sent one transaction"
   for:
+  - notes
+- id: "payout-agg3"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000004800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000b8c77482e45f1f44de1745f52c74426c631bdd5200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000223ca78df868367d214b444d561b9123c018963a00000000000000000000000000000000000000000000000000000000000000000000000000000000223ca78df868367d214b444d561b9123c018963a0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e42cd2e930000000000000000000000000000000000000000000000003f387fd251a6c3c000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000b8c77482e45f1f44de1745f52c74426c631bdd52000000000000000000000000000000000000000000000000000000000000004201da5f0f73d3f26978f0b941be0f8bef478fae92daf42b56a8e99e8f8b080a0f6b2835d811ed8a02b70c424c0efe017f79340d6e1534fd6c071a5a1c70f4a7f4861c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b8c77482e45f1f44de1745f52c74426c631bdd5200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000223ca78df868367d214b444d561b9123c018963a0000000000000000000000000000000000000000000000000000000000000000000000000000000057b9d10157f66d8c00a815b5e289a152dedbe7ed00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000223ca78df868367d214b444d561b9123c018963a00000000000000000000000000000000000000000000000000000000000000000000000000000000223ca78df868367d214b444d561b9123c018963a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e42cd2e93000000000000000000000000000000000000000000000000000000000000186a0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000057b9d10157f66d8c00a815b5e289a152dedbe7ed0000000000000000000000000000000000000000000000000000000000000042015c2c450ae3a206d25402cb0b92add6834345abf315132cc9366f0558f7be9764316be8fd23c26309ce9c13c8101f67b59b5f7b4cf8a0c8f9fb0bac4b197ce2b21b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000057b9d10157f66d8c00a815b5e289a152dedbe7ed00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000223ca78df868367d214b444d561b9123c018963a00000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000002a00000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000003f387fd251a6c3c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000003f387fd251a6c3c0000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000186a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  override: {"0x223ca78df868367d214b444d561b9123c018963a": {"stateDiff": {"0xc651ee22c6951bb8b5bd29e8210fb394645a94315fe10eff2cc73de1aa75c137": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}
+  says: "the BNB release reverts and 72.89 BNB stays; the test key pays out the 100,000 HQG units"
+  for:
+  - what
   - justification
+  - action
+  - notes
+- id: "hqg-bal"
+  call: "0x57b9d10157f66d8c00a815b5e289a152dedbe7ed"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x223ca78df868367d214b444d561b9123c018963a"]
+  is: "100000"
+  says: "the gateway holds 0.1 HQG"
+  for:
+  - what
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -389,13 +406,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: one stored validator; a test-key withdrawal transfers tokens with its slot set; validator changes and code are fixed (no proxy or upgrade; owner cannot withdraw); 72.89 BNB stays because its transfer returns no data."
   claims: "80c63d4f809b99f6230ad42cbe38889ee02fed33f6d10fa33b46fff1c5f20c3e"
+- who: "skylenet:T-01a2ab04-3961-7746-b3ba-b27c93d6f906, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,700,000; one fixed validator pays out the transferable token, the BNB release reverts, and no upgrade or owner withdrawal exists."
+  claims: "16973e45e641b951a4bd36d1723f15a6d78c33880e3a68c369cf0b8218c4810b"
 related:
 - contract-223ca78d-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This gateway holds tokens users deposited for another chain. It pays the caller a withdrawal that its one validator signed with ECDSA. A quantum attacker who derives that key can withdraw the tokens whose transfer returns a value; its 72.89 BNB returns none and stays.
+This gateway holds tokens users deposited for another chain. It pays the caller a withdrawal that its one validator signed with ECDSA. A quantum attacker who derives that key can withdraw the tokens whose transfer returns a value; the 72.89 BNB returns none and stays.
 
 ## Evidence
 
@@ -407,21 +430,20 @@ This gateway holds tokens users deposited for another chain. It pays the caller 
 
 ### Mechanism
 
-Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer to be in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature over the nonce-bound message; with one validator, only that validator can add another, and removeValidator requires more than one. The owner 0x620118ad is a permanent validator for checkValidator, so it can call toggleToken and toggleAllowAnyToken (deposit allowlisting), but it is not in the validators mapping: it cannot add or remove validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. The last TokenWithdrawn is at block 9,564,815 (2019), and there is no TokenWithdrawn in blocks 26,000,000 to 26,700,000; nothing shows the validator still signs. Rated CRITICAL (exposure rubric, steps 2 and 4): the verification cannot change and users cannot move; with the validator not signing since 2019, the fix (a new gateway the validator signs the tokens to) cannot be counted on.
+Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer to be in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature over the nonce-bound message; with one validator, only that validator can add another, and removeValidator requires more than one. The owner 0x620118ad passes checkValidator, so it can call toggleToken and toggleAllowAnyToken (deposit allowlisting), but is not in the validators mapping: it cannot add or remove validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. Rated CRITICAL (exposure rubric, steps 2 and 4, the lead's 00:04 ruling): the code and the one validator are fixed; the validator cannot move the 72.89 BNB (withdrawERC20 reverts when BNB's transfer returns no data), so a new gateway cannot move the priced balance. A test key's signature, its validator slot set by stateDiff, through a Multicall3 aggregate3 call pays the whole 100,000 HQG units (the only token whose transfer returns a value); the 72.89 BNB release reverts and the balance stays. A withdrawal succeeded at block 9,564,815 (2019); the validator key has nonce 1 and is presumed live.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 9,553 bytes.
-- EIP-1967 implementation slot empty; no upgradeTo or upgradeToAndCall; not a proxy.
-- numValidators() = 1; checkValidator(0x8efd82f0) = true; validators[0x8efd82f0] = 1; validators[owner] = 0; nonce() = 0.
-- owner() = 0x620118ad (no code); checkValidator(owner) = true.
+- eth_getCode at the block: 9,553 bytes; EIP-1967 implementation slot empty; no upgradeTo or upgradeToAndCall.
+- numValidators() = 1; checkValidator(0x8efd82f0) = true; validators[0x8efd82f0] = 1; validators[owner] = 0; nonce() = 0; owner() = 0x620118ad (no code); checkValidator(owner) = true.
 - addValidator and removeValidator from the owner revert "Not signed by enough validators"; withdrawERC20 from the owner reverts "Message not signed by a validator".
 - With a test key's signature and that key set as validator by stateDiff, withdrawERC20 transfers 1 unit of 0x57b9d101 to the caller; the frozen token reverts at its transfer; BNB reverts because its transfer returns no data.
-- Value at block 26,700,000: 0.00 ETH + 1 priced token = $33,739; deposits users made. One transferable token (0x57b9d101) succeeds with the test key; BNB returns no data and reverts.
-- Sourcify and Etherscan for 0x223ca78df868367d214b444d561b9123c018963a: not verified.
-- Ruled out: an owner path to the funds or to replacing the validator; an ERC-1271 path; a proxy or upgrade.
+- Payout: a Multicall3 aggregate3 call pays the whole 100,000 HQG units; the 72.89 BNB release reverts and the balance stays.
+- Value at the block: 0.00 ETH + 1 priced token = $33,739; deposits users made.
+- Sourcify and Etherscan: not verified. Ruled out: an owner path to the funds or to replacing the validator; an ERC-1271 path; a proxy or upgrade.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4); checks added for the release path, owner powers and validators.
+- 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4).
+- 2026-12-25: confirmed and moved to findings/ at block 26,700,000; CRITICAL kept (exposure rubric, steps 2 and 4, the lead's 00:04 ruling): the signer pays the 100,000 HQG units but cannot move the 72.89 BNB.
