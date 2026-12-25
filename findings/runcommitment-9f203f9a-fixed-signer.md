@@ -3,7 +3,7 @@ id: runcommitment-9f203f9a-fixed-signer
 format: 2
 title: Running stakes cannot be claimed if the attestor's account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the fixed attestor key moves to real code; athletes cannot make it vouch, and nothing
   replaces it.
 category: migration-notice
@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs athlete caller (RunCommitment.sol:167) and ecrecover==immutable attestor (186, 50, 98), no 1271/setter; user-submitted claim with fixed key is third-party per PQ-17 ruling"
   claims: "7bac0103c3f6d6e09190ea01fe82b14669d3890b95fda9e01cfaf702dbd49b52"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "31a0070b23728f7b947df38ee11a2acfb3ed3aa1982fae0a78e15bb819586c60"
 related: []
 ---
 
@@ -248,3 +254,4 @@ claim (lines 163-195) checks that the caller is the athlete (line 167), that the
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others lose funds, with no update path.

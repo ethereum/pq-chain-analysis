@@ -3,7 +3,7 @@ id: contract-5978c615-fixed-signer
 format: 2
 title: Custody vault users cannot withdraw if its fixed signer key takes code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Users send withdrawals with the signer''s signature; it cannot vouch there, and the signer is fixed.'
 category: migration-notice
 pattern: PQ-17
@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "3261600621f89690b3958404d2d41c955e1e3b95c44c5a02e8babf0997ec8d5a"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "493c29eae7f3fb5b9ba037ed7550940a17638a3cec9d60fbc1950ad5b991261f"
 related: []
 ---
 
@@ -166,3 +172,4 @@ Unverified code. The withdrawal paths recover a signature with the precompile (S
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
