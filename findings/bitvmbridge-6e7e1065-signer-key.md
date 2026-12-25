@@ -2,9 +2,9 @@
 id: bitvmbridge-6e7e1065-signer-key
 format: 2
 title: "BitVM bridge releases YBTC on one unlocker's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "A forged unlocker key plus the caller's key releases YBTC; the admin contract can upgrade the bridge."
+justification: "A forged unlocker key plus the caller's key releases the YBTC the bridge holds; a 3-signer Safe can upgrade it."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -135,19 +135,48 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x6e7e1065cfe1db716a9eac6cf4635c9f765d3d45"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
+- id: "ybtc-held"
+  call: "0xd9e3719f53b61047d5bbbe9e3fb18ea1e07b1b02"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6e7e1065cfe1db716a9eac6cf4635c9f765d3d45"]
+  is: 0
+  says: "the bridge holds no YBTC at the block"
+  for:
+  - what
+  - notes
+- id: "admin-safe"
+  call: "0x2728df4d22253004c017675bd609962cd641d797"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the admin is a Safe that needs 3 owner signatures"
+  for:
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock recovers the signer with ECDSA (line 247) and needs UnlockRole (line 248); one unlocker and one caller; not paused; YBTC balance 0 as stated"
+  claims: "81b97b1320dc6e3e4b4236086541f059b27aba2f2b8ae26c3cf3a295ee81bb0b"
 related:
 - bitvmbridge-6e7e1065-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge releases YBTC when a permitted caller brings a payout signed by the one account with the unlocker role, checked with ECDSA. A quantum attacker who derives both accounts' keys can release the bridge's YBTC.
+This bridge releases YBTC when a permitted caller brings a payout signed by the one account with the unlocker role, checked with ECDSA. A quantum attacker who derives both accounts' keys can release whatever YBTC the bridge holds; it holds none at the block.
 
 ## Evidence
 
@@ -159,7 +188,7 @@ This bridge releases YBTC when a permitted caller brings a payout signed by the 
 
 ### Mechanism
 
-BitVMBridge.unlock (contracts/BitVMBridge.sol lines 218-255) is callable only by CallerRole while unpaused. It hashes chainSelector, _txHash, chainId, to, amount and salt, recovers the signer with ECDSA.recover (line 247), requires hasRole(UnlockRole, signer) (line 248) and transfers bridgeToken to `to` (line 250). UnlockRole is an AccessControl role whose admin is DEFAULT_ADMIN_ROLE; grantRole/revokeRole (AccessControl.sol lines 122-139) let that admin replace the member. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the admin.
+BitVMBridge.unlock (contracts/BitVMBridge.sol lines 218-255) is callable only by CallerRole while unpaused. It hashes chainSelector, _txHash, chainId, to, amount and salt, recovers the signer with ECDSA.recover (line 247), requires hasRole(UnlockRole, signer) (line 248) and transfers bridgeToken to `to` (line 250). UnlockRole is an AccessControl role whose admin is DEFAULT_ADMIN_ROLE; grantRole/revokeRole (AccessControl.sol lines 122-139) let that admin replace the member. At the block the bridge is not paused, so the signed path is live, but it holds no YBTC: liquidity providers add and remove it (addLiquidity, removeLiquidity), and its last YBTC transfer was in block 25,328,716. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the admin, a Safe that needs 3 signatures.
 
 ### Checks
 
@@ -171,8 +200,9 @@ BitVMBridge.unlock (contracts/BitVMBridge.sol lines 218-255) is callable only by
 - Sourcify for 0x823b1135c18c6e5ded26a67fce3cf48e209b4b3f: verified, name BitVMBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Value: no ETH and no YBTC at the block; Xatu shows no other token it keeps besides an unsolicited one.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause and the bridge's empty YBTC balance read, and the admin Safe's threshold added.
