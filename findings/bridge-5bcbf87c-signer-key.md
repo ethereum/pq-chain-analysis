@@ -2,7 +2,7 @@
 id: bridge-5bcbf87c-signer-key
 format: 2
 title: "Bridge deposits need a permit signed with its owner's ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged permit only lets the sender deposit its own tokens; the proxy can be upgraded."
 category: quantum-exposure
@@ -83,12 +83,33 @@ checks:
   says: "withdraw type 0 is None"
   for:
   - what
+- id: "receive-direct"
+  source: "0x63bb3d6a0335ee442a41071ab18fc3fa19b8ce44"
+  file: "contracts/main/modules/bridge/Bridge.sol"
+  lines: [204, 209]
+  has: "onlyOwner"
+  says: "receiveTokens, which pays bridged tokens out, is a direct owner call with no signature"
+  for:
+  - what
+  - notes
+- id: "owner-eoa"
+  code: "0x927b29c7c3d7d56b982104596fe50b9a0ef6a736"
+  is: empty
+  says: "the owner has no code at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validate (ECDSAChecks.sol 54-67) recovers and compares with owner() (Bridge.sol 551) on deposits only; receiveTokens is onlyOwner (204-209), so the signature releases nothing"
+  claims: "daa4b18cc76f381d4a2031f944d7c860600b3cb6fb2e2ab075d14de766a2e73f"
 related:
 - bridge-5bcbf87c-rotate-signer-before-migrating
 ---
@@ -106,7 +127,7 @@ This bridge takes a user's deposit only with a permit signed by the owner's key,
 
 ### Mechanism
 
-signer: the owner is the expected signer; recover: validate recovers and compares; mapper and map1: the Mapper address and its mapInfo read for map id 1; allowed, wtcheck and wt: the lines that require these values and the enum. Rated LOW (exposure rubric): the signature only admits the sender's own deposit.
+bridgeTokens (Bridge.sol line 126) builds a hash of the sender, destination, token, gas, amount, chains, deadline and salt, and ECDSAChecks.validate (lines 54-67) requires that owner() signed it (line 551); the map read for id 1 is enabled. The owner is a plain account. What the bridge pays out leaves by receiveTokens and the withdraw functions, direct owner calls with no signature, and an upgrade is the owner's too (line 418). Rated LOW (exposure rubric, step 1): the signature only admits the sender's own deposit.
 
 ### Checks
 
@@ -118,8 +139,8 @@ signer: the owner is the expected signer; recover: validate recovers and compare
 - Etherscan for 0x63bb3d6a0335ee442a41071ab18fc3fa19b8ce44: verified, name Bridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the mechanism rewritten from the source, with the owner's direct payout path.
