@@ -2,7 +2,7 @@
 id: vault-c0f4a4cc-signer-key
 format: 2
 title: "Prize vault releases on one validator's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases every prize; the proxy admin can upgrade the vault."
 category: quantum-exposure
@@ -112,12 +112,32 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [justification, action, notes]
+- id: "owner-withdraw"
+  source: "0x3abba26278f78a96d10b5778ad8cd31e8d9542a1"
+  file: "contracts/Vault.sol"
+  lines: [109, 114]
+  has: "function withdrawERC20(address tokenAddress, uint256 amount) public onlyOwner {"
+  says: "the owner takes NFTs and ERC-20 prizes out by a direct call, with no signature"
+  for: [evidence-2, notes]
+- id: "release-any"
+  source: "0x3abba26278f78a96d10b5778ad8cd31e8d9542a1"
+  file: "contracts/Vault.sol"
+  lines: [72, 73]
+  has: "function release(address userAccount, uint64[] calldata lootBoxIds, NftPrize[] calldata nftPrizes,"
+  says: "a signed release names its own recipient and prizes"
+  for: [what]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release (72-85) pays a signed recipient once one registered validator's ecrecover matches (174-184; 1 of 1); owner withdrawals at 109-114; the admin's owner upgrades it"
+  claims: "55ead079efb54c5b56b85e8a95145961f94dd4abfd87d738ee628af26ca0cd46"
 related:
 - vault-c0f4a4cc-rotate-signer-before-migrating
 ---
@@ -151,3 +171,4 @@ release recovers each signature with ecrecover, counts registered validators and
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): a signed release pays any recipient any prizes and the owner can withdraw them directly; the upgrade is the fix, so MEDIUM stands.

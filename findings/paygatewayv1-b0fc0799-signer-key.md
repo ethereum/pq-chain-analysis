@@ -2,7 +2,7 @@
 id: paygatewayv1-b0fc0799-signer-key
 format: 2
 title: "Payment gateway pays refunds on one backend key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays refunds at will; the owner can upgrade the gateway."
 category: quantum-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund (123-127) pays any receiver any amount on backendSigner's ECDSA signature (153); the gateway is unpaused; the owner's upgrade passes and another account's reverts"
+  claims: "8e3b0c21c5809ab4cadb4d375b9fffd9eab7b098d990606a2a46b968b04cd2f5"
 related:
 - paygatewayv1-b0fc0799-rotate-signer-before-migrating
 ---
