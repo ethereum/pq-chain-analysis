@@ -2,7 +2,7 @@
 id: curatedverifier-3ebbbab6-bls-validator-format
 format: 2
 title: "New curated verifier rejects validator proofs once keys turn post-quantum"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Slashing and withdrawal reports stop at the fork; Lido's Agent can grant the role to a fixed verifier."
 category: breaks-at-activation
@@ -163,7 +163,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-run on the node and the verified source read here: eight leaves, 48-byte key, stored-key match at 126, 160, 266; role still with the old verifier, Agent grants it."
+  claims: "352b09dd6e58460838dedb6d16d8445b3c929cdab476a1f398e8c567411ecc57"
 related: []
 ---
 
@@ -198,3 +204,4 @@ The v2 curated verifier for the curated module (0xda5f930c) checks slashing, wit
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26703000.
 - 2026-12-25: judgment written for issue #5215.
+- 2026-12-25: confirmed for issue #5245; the proof path and the way to replace the contract re-read in the verified source and on chain.

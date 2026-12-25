@@ -2,9 +2,9 @@
 id: beaconstateverifier-9dc00013-bls-validator-format
 format: 2
 title: "Rocket Pool's new beacon verifier fails once keys turn post-quantum"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "Validator proofs stop at the fork; Rocket Pool resolves this verifier by name, so its upgrade can register a fixed one."
+justification: "Validator proofs stop at the fork; Rocket Pool resolves this verifier by name, so an upgrade can register a fixed one."
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 0
@@ -83,6 +83,7 @@ checks:
   is: "0xe9a114c50f26001443b91079ab5573a90d2d8469"
   says: "Rocket Pool's storage still names the old verifier"
   for:
+  - evidence-2
   - what
   - justification
   - notes
@@ -120,6 +121,7 @@ checks:
   has: "_upgradeContract(\"beaconStateVerifier\", beaconStateVerifierAddress, beaconStateVerifierAbi);"
   says: "executing the upgrade registers this verifier under the beaconStateVerifier name"
   for:
+  - evidence-2
   - justification
   - action
 - id: "guardian"
@@ -144,6 +146,13 @@ checks:
   says: "this is the v2 verifier"
   for:
   - notes
+- id: "no-upgrade"
+  selector: "0x9dc0001320dbe92f18bfe754a06cbcd4fb9f5b24"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the contract has no upgrade function"
+  for:
+  - upgradeable
 - id: "eip8530"
   ref: "https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#validator"
   says: "the pq branch's beacon-chain spec at a pinned commit, where the Validator record has a 32-byte XMSS key, vrf_root and nine fields"
@@ -155,7 +164,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-run on the node and the verified source read here: eight-field record with a 48-byte key (lines 272-280, SSZ 115); storage names the old verifier, the staged upgrade registers this one."
+  claims: "9995f827972bdd4ceacbea1eef91f2090001e6ade3734da9e57104716733815f"
 related: []
 ---
 
@@ -190,3 +205,4 @@ verifyValidator (line 105) checks a versioned proof bundle, restores the block r
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26703000.
 - 2026-12-25: judgment written for issue #5215.
+- 2026-12-25: confirmed for issue #5245 from the verified source of this contract, the manager and the upgrade; the only DELEGATECALL byte lies in the metadata after the code, so the upgradeable field now says no.

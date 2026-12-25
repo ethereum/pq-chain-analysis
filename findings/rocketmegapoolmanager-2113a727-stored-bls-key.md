@@ -2,7 +2,7 @@
 id: rocketmegapoolmanager-2113a727-stored-bls-key
 format: 2
 title: "Rocket Pool's new megapool manager compares stored BLS keys after the fork"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Stake, exit and balance reports compare stored BLS keys; Rocket Pool can register a fixed manager and verifier."
 category: breaks-at-activation
@@ -163,7 +163,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-run on the node and the verified source read here: stake, dissolve and exit proofs and the final balance must match the megapool's stored key; the staged upgrade registers it."
+  claims: "c4e074a45a5ccc2d263c1c552c3dfce9616c961dfae21c2d94db9583716c257b"
 related: []
 ---
 
@@ -198,3 +204,4 @@ stake (line 80), dissolve (line 111), notifyExit (line 147) and notifyNotExit (l
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26703000.
 - 2026-12-25: judgment written for issue #5215.
+- 2026-12-25: confirmed for issue #5245; the proof path and the way to replace the contract re-read in the verified source and on chain.
