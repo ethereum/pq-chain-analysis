@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeemWithFee has no caller check and needs a VAA from the immutable core (MayanCircle.sol:386-397); the locked-fee path rejects this recipient; pause guards sit elsewhere"
   claims: "f9f35c69f0b768702b6732278e47b0a507f02a1c00c7805f4d2057d3aec35bd2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: guardian 0x933e3922 is live (1,087 transactions) and its rescueToken call for all 22.56 USDC passes at the block, refused from others; without it relayed redemptions lock."
+  claims: "9c5e4a4fdaccad78f563778afd1778939cb66b7856d77cf0919bceb163a52f86"
 related: []
 unfixed: third-party
 checks:

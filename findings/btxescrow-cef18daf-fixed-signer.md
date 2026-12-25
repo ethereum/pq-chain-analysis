@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-ran ok; the key is fixed after deployment or its one-time setting, users submit its signatures, so PQ-17 and third-party hold."
   claims: "9ee58bfdcf2f9c97cd037c64e07e291768a2b5d9969ba2111a5190fd13977faa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: R3/R4 holds: a buyer's USDC at a deposit address moves only on the immutable funding key's signature, for finalize and refund alike; no setter or upgrade, and the admin only pauses."
+  claims: "5b3fab5c8f6c980c5cdf8aaf734fad1662d06f5f9ae39f1a2b1f6756b6b33d8e"
 related: []
 ---
 

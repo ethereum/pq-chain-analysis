@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The code is the confirmed 756b1622's, byte for byte; withdrawals need the owner's signature, nothing replaces the owner, and another depositor's ETH has no other way out."
   claims: "c0e9ade9eb310b653276377329802ffbc4c9b6f26c83573ca4dd1327957c9fda"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: R3/R4 holds: another depositor has 0.003 ETH recorded, withdraw needs the owner's signature, slot 0 is written only at deployment, and no other function pays ETH out."
+  claims: "efea7e6d47778a9c2613997360be58aafde362e36b5d09ae8e59489bee6d8477"
 related: []
 ---
 
