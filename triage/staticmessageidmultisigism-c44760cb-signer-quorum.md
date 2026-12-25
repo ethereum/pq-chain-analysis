@@ -126,23 +126,37 @@ checks:
   for:
   - evidence-3
 - id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000001e790000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
   from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the routing module 0x5777ee08 names another module there for Mitosis in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000001e790000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
+  - notes
+- id: "sw-ism"
+  call: "0x36fda966cffff8a9cdc814f546db0e6378bfef35"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "the route 0x36fda966 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010001e79001010101010101010101010101010101010101010101010101010101010101010000000100000000000000000000000036fda966cffff8a9cdc814f546db0e6378bfef35000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "for a message from Mitosis to it, 0x9890de74 passes the check on to 0x5777ee08"
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -168,7 +182,7 @@ This Hyperlane module decides whether a message from Mitosis is genuine: three o
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x4042f8e0, with the same validators and the same threshold, so three keys are enough for the route named above. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x4042f8e0, with the same validators and the same threshold, so three keys are enough for the route named above. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (set on the routing module 0x5777ee08), also for the routes that name their own module.
 
 ### Checks
 

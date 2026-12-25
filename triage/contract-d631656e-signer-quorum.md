@@ -123,6 +123,16 @@ checks:
   for:
   - justification
   - notes
+- id: "sw-2"
+  call: "0x2b8db104807ba97d21c3df7adf828b61d279edfc"
+  data: "0x0e72cc06000000000000000000000000d631656ee8aa6876d53de929b4522109662aa8f1"
+  from: "0xd91389a4f36e9476bf696b0aa5c8bbef550598b0"
+  is: "0x"
+  says: "the owner of the route 0x2b8db104 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
 - id: "sw-ism"
   call: "0x54db829cb6ef7e996fd67ad5fdd2ac28add069b9"
   fn: "interchainSecurityModule()(address)"
@@ -160,7 +170,7 @@ This Hyperlane module decides whether messages from Polygon and chain 7337 are g
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x54db829c 174.58 USDT; 0xb0033665 64.82 USDC). 1 of them mints a token on a message, which no price here counts: GSF. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xd91389a4, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x54db829c 174.58 USDT; 0xb0033665 64.82 USDC). 1 of them mints a token on a message, which no price here counts: GSF. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xd91389a4, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on 0x2b8db104), also for the routes that name their own module.
 
 ### Checks
 
