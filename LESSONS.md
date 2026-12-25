@@ -55,10 +55,11 @@ and disclosure").
 
 - Tried: counting a factory's creations by its nonce at the block.
 - Scope: one factory's list (#1312).
-- Yield: a contract's nonce starts at 1 and rises by one with each contract it creates (CREATE and CREATE2 alike), so
-  nonce n means n − 1 creations. When the creation logs name that many addresses, none is missing, and a `nonce`
-  check puts the proof in the file. It counts only what the factory creates itself, and doesn't say which code each
-  one runs.
+- Yield: since Spurious Dragon (EIP-161) a contract's nonce starts at 1 and rises by one with each creation it
+  attempts (CREATE and CREATE2, failed ones included), so nonce n means n − 1 attempts. When the creation logs name
+  n − 1 addresses, every attempt succeeded and none is missing, and a `nonce` check puts the proof in the file; fewer
+  proves nothing. A factory deployed before block 2,675,000 started at 0. It counts only what the factory creates
+  itself, and doesn't say which code each one runs.
 - Retry of: no.
 - Killed by: nothing.
 - Worth retrying: yes, for any list of a factory's contracts.
