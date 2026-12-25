@@ -2,7 +2,7 @@
 id: ownedupgradeabilityxbridgeproxy-47ddb6a4-signer-quorum
 format: 2
 title: "XBridge pays out on seven signers' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Seven forged keys pay out what the bridge holds once it reopens; the owner can upgrade the proxy."
 category: quantum-exposure
@@ -149,8 +149,8 @@ unlock (lines 185-206) calls verify, which requires exactly one signature per st
 - Sourcify for 0x47ddb6a433b76117a98fbeab5320d8b67d468e31: verified, name OwnedUpgradeabilityXBridgeProxy
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

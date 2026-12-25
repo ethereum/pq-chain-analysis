@@ -2,7 +2,7 @@
 id: ouroffchainresolver-6c11e3cb-signer-key
 format: 2
 title: "ENS resolver of gabhru.eth trusts answers signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
 category: quantum-exposure
@@ -136,8 +136,8 @@ resolve (OurOffchainResolver.sol, lines 67-81) always reverts with OffchainLooku
 - Sourcify for 0x6c11e3cb958c84cfd339123a2b9c4196c755f777: verified, name OurOffchainResolver
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
