@@ -4,7 +4,7 @@ format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
 status: confirmed
 severity: MEDIUM
-justification: A forged blob also needs a batch poster's and a validator's keys; only the owner's upgrade makes the inbox refuse blobs.
+justification: "A forged blob also needs a batch poster's key; only the owner's upgrade makes the inbox refuse blobs."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -96,12 +96,6 @@ checks:
   ok: true
   says: "its last batch, at block 23,834,285, as calldata through addSequencerL2BatchFromOrigin"
   for: [evidence-3, notes]
-- id: "c98865-whitelist"
-  call: "0x59ef2fba6ed4366cb1c3f67f232aaf824b536ab9"
-  fn: "validatorWhitelistDisabled()(bool)"
-  is: false
-  says: "the validator whitelist is on: only whitelisted validators play a dispute"
-  for: [notes]
 - id: "c98865-inbox-impl"
   storage: "0x3fd761a6efc2137f03f03da3d46933dd2e6ff0bb"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -130,26 +124,6 @@ checks:
   fn: "addSequencerL2BatchFromBlobs(uint256,uint256,address,uint256,uint256)"
   says: "the same inbox code also takes a batch as blobs"
   for: [what, justification, notes]
-- id: "c98865x-validator"
-  call: "0x59ef2fba6ed4366cb1c3f67f232aaf824b536ab9"
-  fn: "isValidator(address)(bool)"
-  args: ["0x9dfaa1770bce35eab6a163d3cde6ca1f3ff7ea66"]
-  is: true
-  says: "0x9dfaa177 is a whitelisted validator of the rollup"
-  for: [what, notes]
-- id: "c98865x-logic"
-  storage: "0x59ef2fba6ed4366cb1c3f67f232aaf824b536ab9"
-  slot: "0x2b1dbce74324248c222f0ec2d5ed7bd323cfc425b336f0253c5ccfda7265546d"
-  is: "0x000000000000000000000000973eb5a5993717a6b1c28aa6d7b1dbf97a538e54"
-  says: "validators call the rollup's user logic at 0x973eb5a5"
-  for: [notes]
-- id: "c98865x-validator-gate"
-  source: "0x973eb5a5993717a6b1c28aa6d7b1dbf97a538e54"
-  file: "src/rollup/RollupUserLogic.sol"
-  line: 26
-  has: "require(isValidator[msg.sender] || validatorWhitelistDisabled, \"NOT_VALIDATOR\");"
-  says: "only a whitelisted validator stakes, asserts or opens a dispute while the whitelist is on"
-  for: [what, notes]
 - id: "c98865x-outbox"
   call: "0x59ef2fba6ed4366cb1c3f67f232aaf824b536ab9"
   fn: "outbox()(address)"
@@ -213,12 +187,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Walk, 1,127 calldata batches, poster and validator keys, the pause and the 23.5966 ETH release re-read and re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
   claims: "5aeba81e7f9340c7e66af4f2a8c8b2cc4185c95895d3be12f8c92534e91c39b2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the poster can be removed, but the rollup is paused, so nothing settles; the release and the poster key check re-run."
+  claims: "8d0d1473bd7d2b1f2499d81573b6bfc80f4bb6efb94cbae949ba7b1b0a667829"
 related: []
 ---
 
 ## What happens
 
-This prover settles steps of Arbitrum-stack fraud proofs. It accepts a blob word once the KZG precompile accepts its proof, so the setup's secret opens it to any value. With a poster's key to add a blob and a validator's to dispute, this releases chain 98865's 23.6 ETH if its paused rollup resumes.
+This prover settles steps of Arbitrum-stack fraud proofs. It accepts a blob word once the KZG precompile accepts its proof, so the setup's secret opens it to any value. With a stolen batch poster's key to add a blob, this releases chain 98865's 23.6 ETH if its paused rollup resumes.
 
 ## Evidence
 
@@ -232,7 +212,7 @@ This prover settles steps of Arbitrum-stack fraud proofs. It accepts a blob word
 
 executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. So it matters where a disputable batch is a blob. The chain has posted only calldata, but whoever holds its batch poster's key can add a blob batch and then forge its opening. Entry 0x9f403f20 uses this prover; chain 98865: rollup 0x59ef2fba, bridge 0xd53645c6, inbox 0x3fd761a6, last batch at block 23,834,285.
 
-What a win releases (simulated): with one false send root in the outbox, one withdrawal takes all 23.5966 ETH of the bridge; without the root it is refused. Guards: only a batch poster (0x17f187d9, an account key) adds a batch; only whitelisted validators (0x9dfaa177 is one) assert or dispute; an assertion waits 40,320 blocks; the rollup has been paused, so its owner 0x37de3606 must resume it first.
+What a win releases (simulated): with one false send root in the outbox, one withdrawal takes all 23.5966 ETH of the bridge; without the root it is refused. Guards: only a batch poster (0x17f187d9, an account key) adds a batch; an assertion waits 40,320 blocks; the rollup has been paused, so its owner 0x37de3606 must resume it first.
 
 ### Checks
 
@@ -242,10 +222,11 @@ What a win releases (simulated): with one false send root in the outbox, one wit
 - value at block 26,700,000: this address holds $0. As escrow, a won dispute releases the bridge's 23.5966 ETH ($36,796 at the block). Its token gateway 0x54504f3f holds 358.7 PLUME, which is not counted.
 - Found from the challenge managers whose storage named this prover's entry, each walked at the block through osp(), proverHostIo(), resultReceiver() and the rollup's bridge; a rollup counts only when its bridge names it.
 - Each inbox's SequencerBatchDelivered logs from block 19,000,000: no blob batch, and no batch on any of them after block 23,834,285.
-- Rating: MEDIUM (the lead, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen poster key, and no owner setting refuses only blobs; the fix is an upgrade by the rollup's owner. setIsBatchPoster(poster, false) stops every batch.
+- Rating: MEDIUM (the lead, #5409 and #209, 2026-12-25): the owner's one setting, setIsBatchPoster(poster, false), would end the blob path on this stopped chain, but its rollup is paused, so withdrawals would not settle. No setting refuses only blobs; the fix is an upgrade by the rollup's owner.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 as a candidate, LOW.
-- 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster, the validator and the pause named as guards; "nothing can be taken this way today" corrected, because the poster's key can add a blob. LOW to MEDIUM: a blob path that only an upgrade closes.
+- 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster and the pause named as guards; LOW to MEDIUM: a blob path that only an upgrade closes.
+- 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, the rollup is paused. Guards corrected.
