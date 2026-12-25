@@ -3,8 +3,8 @@ id: contract-a3c30a49-signer-quorum
 format: 2
 title: "Hyperlane module for chain 14508 trusts four of seven ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Four forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+severity: LOW
+justification: "Four forged keys pass any message; one owner can point every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 1
+  usd: 11
   whose: users
   basis: "escrow"
 activity:
@@ -132,6 +132,58 @@ checks:
   says: "the second module, with the same validators and a threshold of four"
   for:
   - evidence-3
+- id: "r1-vault"
+  call: "0xfe81d1d1710212bac0b90a5291bccf1450eb52cd"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x3e911cb18a09e4bb81330c17271a13d3e9fa815e"]
+  is: "10159854"
+  says: "the route 0x3e911cb1 can withdraw 10.16 USDC from the vault 0xfe81d1d1"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-step-1"
+  call: "0x41ae9c3a746101f38f1521fc9e77260f6448cf01"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000038ac0101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000003e911cb18a09e4bb81330c17271a13d3e9fa815e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000012f174a087aca588acdc6a0786d00b0c328dc998000000000000000000000000172c88d6ed819c3b121d3d6a6795f3cb38c896ea"
+  says: "0x41ae9c3a wants two of its two modules, 0x172c88d6 among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000038ac0101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000003e911cb18a09e4bb81330c17271a13d3e9fa815e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000034c588eaf4cca882ebbc70de21ea84a7e7bc5cfd"
+  says: "for a message from chain 14508 to that route, 0x172c88d6 hands the check to 0x34c588ea"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x34c588eaf4cca882ebbc70de21ea84a7e7bc5cfd"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000038ac0101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000003e911cb18a09e4bb81330c17271a13d3e9fa815e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a3c30a4979efdb489642a0a11d1bc527e01857d8000000000000000000000000c6af1195587ae082d0b9a3e072c7e41ff32f1e20"
+  says: "0x34c588ea wants one of its two modules, 0xa3c30a49 among them"
+  for:
+  - notes
+- id: "own-1"
+  call: "0x45767896a25d8020b8f1a7191a4eef516ca885f4"
+  fn: "setDefaultIsm(address)()"
+  args: ["0xa3c30a4979efdb489642a0a11d1bc527e01857d8"]
+  from: "0xde94dd1289dbde810b46b8ea46068178d52dc68a"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-other"
+  call: "0x45767896a25d8020b8f1a7191a4eef516ca885f4"
+  fn: "setDefaultIsm(address)()"
+  args: ["0xa3c30a4979efdb489642a0a11d1bc527e01857d8"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -143,21 +195,19 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from chain 14508 is genuine: four of its seven validators must have signed it with ECDSA. One contract trusts it, and holds about $1. A quantum attacker who derives four keys can fake a message and take those tokens.
+This Hyperlane module checks messages from chain 14508: four of its seven validators must sign each with ECDSA. One contract trusts it, and about $11 stands behind it, most of it USDC in a lockbox. A quantum attacker with four keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xa3c30a4979efdb489642a0a11d1bc527e01857d8#code) names its seven validators and the threshold of four in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x3e911cb18a09e4bb81330c17271a13d3e9fa815e) holds 1 USDC and accepts messages from chain 14508 through this module, the Mailbox's default for that chain.
+- [One route](https://etherscan.io/address/0x3e911cb18a09e4bb81330c17271a13d3e9fa815e) pays from [a lockbox](https://etherscan.io/address/0xfe81d1d1710212bac0b90a5291bccf1450eb52cd) that holds 10.16 USDC, on a message from chain 14508 that this module passes.
 - [A second module](https://etherscan.io/address/0xc6af1195587ae082d0b9a3e072c7e41ff32f1e20) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens, about $1 in all. Don't add this value to others: the same routes already stand behind contract-c6af1195-signer-quorum. An aggregation module wants one of two: this module or 0xc6af1195, with the same validators and the same threshold, so four validator keys are enough for the route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
-
-### Checks
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens, about $1 in all. Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0xc6af1195, with the same validators and the same threshold, so four validator keys are enough for the route. The value also counts what routes release from elsewhere: 0x3e911cb1 takes tokens from the vault 0xfe81d1d1 (10.16 USDC). RatRated LOW (exposure rubric, step 3): every route answers to one owner, 0xde94dd12, who can name another module by a setter call.## Checks
 
 - eth_getCode at block 26,700,000: 406 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -171,3 +221,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

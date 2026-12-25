@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Celo trusts three of five ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+justification: "Three forged keys pass any message; its routes have three owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 4
+  usd: 400137
   whose: users
   basis: "escrow"
 activity:
@@ -132,6 +132,151 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d265c7dd8d76f25155f1a7687c693fdc1220d12"]
+  is: "300492782170"
+  says: "the lockbox 0x6d265c7d holds 300,492.78 USDT"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef32700000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6b80b00"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Celo takes 300,492 USDT out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef32700000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6d33c9a"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 300,494 USDT is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0797c6f55f5c9005996a55959a341018cf69a963"]
+  is: "27371715"
+  says: "the lockbox 0x0797c6f5 holds 27.37 XAUt"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a4ec00000000000000000000000053a81819dfd46730116b89dbcb096dacc4e73cea00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000019bfcc0"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Celo takes 27 XAUt out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a4ec00000000000000000000000053a81819dfd46730116b89dbcb096dacc4e73cea00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000001b0eb03"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x08c379a0"
+  says: "the same message for 28 XAUt is refused"
+  for:
+  - notes
+- id: "r3-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x935eaaab78b491cd9281f438e413767893913983"]
+  is: "2200000"
+  says: "the lockbox 0x935eaaab holds 2.20 USDT"
+  for:
+  - notes
+- id: "r3-release"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a4ec00000000000000000000000078a2d1891e7d1259695b4795e04285c478e068e600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000001e8480"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Celo takes 2 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r3-limit"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a4ec00000000000000000000000078a2d1891e7d1259695b4795e04285c478e068e600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000000030d400"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 3 USDT is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  says: "the route 0x88ac0fc4 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef3270000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000962c5e8f7117d823988177bc263e4337ea084db4000000000000000000000000b4f985142f34bc0a4ea26b2533f15d5a3df4b4c5"
+  says: "0x10eddcdd wants two of its two modules, 0x962c5e8f among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x962c5e8f7117d823988177bc263e4337ea084db4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef3270000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Celo to that route, 0x962c5e8f hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef3270000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef3270000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000002f0239b508a85dc1aa2e33ce2b77e0d4b6600cd3"
+  says: "for a message from Celo to that route, 0x5777ee08 hands the check to 0x2f0239b5"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0x2f0239b508a85dc1aa2e33ce2b77e0d4b6600cd3"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec000000000000000000000000bba1938ff861c77ea1687225b9c33554379ef3270000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ab5c9a5704f9d542caa5c972813a51f85f9931c6000000000000000000000000d92ef12e4c97194dbd4d37ced21bb367e18401af"
+  says: "0x2f0239b5 wants one of its two modules, 0xd92ef12e among them"
+  for:
+  - notes
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "owner()(address)"
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  says: "the owner of the Mailbox, who sets its default module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-2"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "owner()(address)"
+  is: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "the owner of 0x8a60e4ac, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-3"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "owner()(address)"
+  is: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  says: "the owner of 0x88ac0fc4, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -143,19 +288,19 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from Celo is genuine: three of its five validators must have signed it with ECDSA. 19 contracts trust it, and they hold about $4. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module checks messages from Celo: three of its five validators must sign each with ECDSA. 19 contracts trust it, and about $400,000 stands behind them, most of it USDT in a lockbox. A quantum attacker with three keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xd92ef12e4c97194dbd4d37ced21bb367e18401af#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0x7dac480d20f322d2ef108a59a465ccb5749371c4) holds 0.0028 ETH and accepts messages from Celo through this module, the Mailbox's default for that chain.
+- [One route](https://etherscan.io/address/0x88ac0fc430130983c0ddeb4c22574056d8340ca8) pays from [a lockbox](https://etherscan.io/address/0x6d265c7dd8d76f25155f1a7687c693fdc1220d12) that holds 300,492.78 USDT, on a message from Celo that this module passes.
 - [A second module](https://etherscan.io/address/0xab5c9a5704f9d542caa5c972813a51f85f9931c6) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 19 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xab5c9a57, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 19 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xab5c9a57, with the same validators and the same threshold, so three validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated MEDIUM (exposure rubric, step 3): the routes answer to 3 owners, who would each have to name another module (0x562dfaac, 0xa7eccdb9, 0x469f45d0).
 
 ### Checks
 

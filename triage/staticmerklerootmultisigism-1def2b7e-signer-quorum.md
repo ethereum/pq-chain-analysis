@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Eclipse trusts three of four ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+justification: "Three forged keys pass any message; its routes have two owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -154,6 +154,24 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "owner()(address)"
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  says: "the owner of the Mailbox, who sets its default module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-2"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "owner()(address)"
+  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  says: "the owner of 0xe1de9910, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -177,7 +195,7 @@ This Hyperlane module decides whether a message from Eclipse is genuine: three o
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0x647c621c 17,358.40 USDT; 0x5b4e223d 0.0010 WBTC; 0x04c26a1e 9.01 USDC). 3 of them hold a token with no price here: 43,097,496.56 ES, 4,825.70 tUSD, 265.10 tETH. Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-22a4ee3b-signer-quorum. An aggregation module wants one of two: this module or 0x22a4ee3b, with the same validators and the same threshold, so three validator keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0x647c621c 17,358.40 USDT; 0x5b4e223d 0.0010 WBTC; 0x04c26a1e 9.01 USDC). 3 of them hold a token with no price here: 43,097,496.56 ES, 4,825.70 tUSD, 265.10 tETH. Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-22a4ee3b-signer-quorum. An aggregation module wants one of two: this module or 0x22a4ee3b, with the same validators and the same threshold, so three validator keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). Rated MEDIUM (exposure rubric, step 3): the routes answer to 2 owners, who would each have to name another module (0x562dfaac, 0x3965ac3d).
 
 ### Checks
 

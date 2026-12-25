@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Optimism trusts three of five ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+justification: "Three forged keys pass any message; its routes have 13 owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 86910
+  usd: 17436788
   whose: users
   basis: "escrow"
 activity:
@@ -154,6 +154,241 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
+  is: "10109017316157729672114"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Optimism takes 1,000 ezETH out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003643aa647986040000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x0b6842aa"
+  says: "the same message for 1,001 ezETH is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d265c7dd8d76f25155f1a7687c693fdc1220d12"]
+  is: "300492782170"
+  says: "the lockbox 0x6d265c7d holds 300,492.78 USDT"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000007bd2676c85cca9fa2203eba324fb8792fbd520b800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6b80b00"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Optimism takes 300,492 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000007bd2676c85cca9fa2203eba324fb8792fbd520b800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6d33c9a"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 300,494 USDT is refused"
+  for:
+  - notes
+- id: "r3-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x935eaaab78b491cd9281f438e413767893913983"]
+  is: "2200000"
+  says: "the lockbox 0x935eaaab holds 2.20 USDT"
+  for:
+  - notes
+- id: "r3-release"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000001d833d392379929f15d03d212dbf8c17001c27e300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000001e8480"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Optimism takes 2 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r3-limit"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000001d833d392379929f15d03d212dbf8c17001c27e300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000000030d400"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 3 USDT is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  says: "the route 0xc59336d8 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004e00ed1498093c53dfb41f8343c5954e3b20a2ff00000000000000000000000099fe35ffb3548a676168d47c1ec0dbe450959eab"
+  says: "0x3883cfdb wants two of its two modules, 0x4e00ed14 among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x4e00ed1498093c53dfb41f8343c5954e3b20a2ff"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Optimism to that route, 0x4e00ed14 hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000c2b912f994798851c1221b1a6932e6c5dd681253"
+  says: "for a message from Optimism to that route, 0x5777ee08 hands the check to 0xc2b912f9"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0xc2b912f994798851c1221b1a6932e6c5dd681253"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a000000000000000000000000aceb607cdf59eb8022cc0699eef3ecf246d149e200000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000008d90ce9b24f877eb6e7b328169d6a085868425e5000000000000000000000000accb77f2a6282107dc4c074731824c542fe2f06e"
+  says: "0xc2b912f9 wants one of its two modules, 0x8d90ce9b among them"
+  for:
+  - notes
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "owner()(address)"
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  says: "the owner of the Mailbox, who sets its default module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-2"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "owner()(address)"
+  is: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "the owner of 0x8a60e4ac, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-3"
+  call: "0x0b386cae2851e954b52d10aee4ba8ccdc11463e1"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000001"
+  says: "the owner of 0x0b386cae, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-4"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "owner()(address)"
+  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  says: "the owner of 0xe1de9910, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-5"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "owner()(address)"
+  is: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  says: "the owner of 0x88ac0fc4, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-6"
+  call: "0x460c6e3db2ffc4a507d7fd4cf92e51b9ddfdf4d8"
+  fn: "owner()(address)"
+  is: "0xfbbe90dd04250b5e789ed9d1bfba2476e524a852"
+  says: "the owner of 0x460c6e3d, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-7"
+  call: "0x7e3bd5398616b270822871526446774f284ad7cc"
+  fn: "owner()(address)"
+  is: "0x9ee64345d849065296142d6c915ebe5974cf4249"
+  says: "the owner of 0x7e3bd539, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-8"
+  call: "0xaa9cacf4661c32b555da20aa398d820b9f13ef98"
+  fn: "owner()(address)"
+  is: "0xce783d1747a1abd37682bd4a00cceeb75b546e49"
+  says: "the owner of 0xaa9cacf4, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-9"
+  call: "0xdfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80"
+  fn: "owner()(address)"
+  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  says: "the owner of 0xdfa407ed, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-10"
+  call: "0x09079c23fc190a4a8b46fee1914b08eec83866d6"
+  fn: "owner()(address)"
+  is: "0x59270ea5684c11c71255019ae4bd099ed58c2e93"
+  says: "the owner of 0x09079c23, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-11"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "owner()(address)"
+  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  says: "the owner of 0xc59336d8, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-12"
+  call: "0x2c909c087e18932ba720d62419e0ecf28006cad8"
+  fn: "owner()(address)"
+  is: "0xcac40a1923b93117a8eefe76011611205ee8ae27"
+  says: "the owner of 0x2c909c08, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-13"
+  call: "0x0720747cfc571579f4d182c394dea62fc16914b6"
+  fn: "owner()(address)"
+  is: "0xaeaf0efbd23d02a8241d9c5e643222d2f730d6dd"
+  says: "the owner of 0x0720747c, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -165,19 +400,19 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from Optimism is genuine: three of its five validators must have signed it with ECDSA. 82 contracts trust it, and they hold about $86,900. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module checks messages from Optimism: three of its five validators must sign each with ECDSA. 82 contracts trust it, and about $17.4 million stands behind them, most of it ezETH in a lockbox. A quantum attacker with three keys can fake a message and take it, 1,000 at a time.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x8d90ce9b24f877eb6e7b328169d6a085868425e5#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0xe1de9910fe71cc216490ac7fcf019e13a34481d7) holds 60,340.07 USDC and accepts messages from Optimism through this module.
+- [One route](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) pays from [a lockbox](https://etherscan.io/address/0xc8140da31e6bca19b287cc35531c2212763c2059) that holds 10,109.02 ezETH, at most 1,000 at a time, on a message from Optimism that this module passes.
 - [A second module](https://etherscan.io/address/0xaccb77f2a6282107dc4c074731824c542fe2f06e) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 82 of them reach this module, 15 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xc927767c 5,573.87 USDC; 0x066abc14 5,495.39 USDC; 0x7dca0305 3.3471 ETH; 0x460c6e3d 2,049.41 USDC; 0xdbd0609c 0.2397 ETH). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 1 USDT, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-accb77f2-signer-quorum. 9 of them mint a token on a message, which no price here counts: HYPER, hMERK, hMERK, HYPER, BRETT, BRETT and others. An aggregation module wants one of two: this module or 0xaccb77f2, with the same validators and the same threshold, so three validator keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x30df62ac, 0x542251d1, 0xa514ec2c); there four keys are needed in all. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 82 of them reach this module, 15 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xc927767c 5,573.87 USDC; 0x066abc14 5,495.39 USDC; 0x7dca0305 3.3471 ETH; 0x460c6e3d 2,049.41 USDC; 0xdbd0609c 0.2397 ETH). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 1 USDT, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 9 of them mint a token on a message, which no price here counts: HYPER, hMERK, hMERK, HYPER, BRETT, BRETT and others. An aggregation module wants one of two: this module or 0xaccb77f2, with the same validators and the same threshold, so three validator keys are enough for the largest route. 3 of the route and chain pairs also want a second committee (0x30df62ac, 0x542251d1, 0xa514ec2c); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x30df62ac, so it takes three keys in all. Rated MEDIUM (exposure rubric, step 3): the routes answer to 13 owners, who would each have to name another module (0x562dfaac, 0xa7eccdb9, 0x00000000, 0x3965ac3d, 0x469f45d0, 0xfbbe90dd, 0x9ee64345, 0xce783d17, 0xa9421c6f, 0x59270ea5, 0xd1e66263, 0xcac40a19, 0xaeaf0efb).
 
 ### Checks
 

@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-e6546c0e-signer-quorum
 format: 2
 title: "Hyperlane module for Metis Andromeda trusts four of six ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Four forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+severity: LOW
+justification: "Four forged keys pass any message; one owner can point every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -132,6 +132,27 @@ checks:
   says: "the second module, with the same validators and a threshold of four"
   for:
   - evidence-3
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "setDefaultIsm(address)()"
+  args: ["0xe6546c0e91fe54a5788071f5472b85e430ebf08c"]
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "setDefaultIsm(address)()"
+  args: ["0xe6546c0e91fe54a5788071f5472b85e430ebf08c"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -155,9 +176,7 @@ This Hyperlane module decides whether a message from Metis Andromeda is genuine:
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0xb24538e3 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xb24538e3, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
-
-### Checks
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0xb24538e3 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xb24538e3, with the same validators and the same threshold, so four validator keys are enough for the largest route. RatRated LOW (exposure rubric, step 3): every route answers to one owner, 0x562dfaac, who can name another module by a setter call.## Checks
 
 - eth_getCode at block 26,700,000: 374 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -171,3 +190,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

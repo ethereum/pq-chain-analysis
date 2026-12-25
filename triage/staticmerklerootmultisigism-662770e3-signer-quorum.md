@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Tron trusts three of four ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+justification: "Three forged keys pass any message; its routes have four owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 17343
+  usd: 317467
   whose: users
   basis: "escrow"
 activity:
@@ -154,6 +154,136 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d265c7dd8d76f25155f1a7687c693fdc1220d12"]
+  is: "300492782170"
+  says: "the lockbox 0x6d265c7d holds 300,492.78 USDT"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000002b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6b80b00"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Tron takes 300,492 USDT out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000002b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6d33c9a"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 300,494 USDT is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x935eaaab78b491cd9281f438e413767893913983"]
+  is: "2200000"
+  says: "the lockbox 0x935eaaab holds 2.20 USDT"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000002b6653dc0000000000000000000000009c9c85d0ad0b8a62bdcad5ac057fdf43a70c7cbb00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000001e8480"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Tron takes 2 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000002b6653dc0000000000000000000000009c9c85d0ad0b8a62bdcad5ac057fdf43a70c7cbb00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000000030d400"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 3 USDT is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  says: "the route 0x88ac0fc4 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000012b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000962c5e8f7117d823988177bc263e4337ea084db4000000000000000000000000b4f985142f34bc0a4ea26b2533f15d5a3df4b4c5"
+  says: "0x10eddcdd wants two of its two modules, 0x962c5e8f among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x962c5e8f7117d823988177bc263e4337ea084db4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000012b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Tron to that route, 0x962c5e8f hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000012b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000012b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000e864bff963aca51004bcfafedbca309a655e006f"
+  says: "for a message from Tron to that route, 0x5777ee08 hands the check to 0xe864bff9"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0xe864bff963aca51004bcfafedbca309a655e006f"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000012b6653dc000000000000000000000000123ea3dc00a2799ff04c6d0f8dcafe56fa1ca9fe0000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000662770e39bd9023c4a8f6b999b38812ac52993e1000000000000000000000000891458e81a164d83932b9f9487211e336fdc2f8b"
+  says: "0xe864bff9 wants one of its two modules, 0x662770e3 among them"
+  for:
+  - notes
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "owner()(address)"
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  says: "the owner of the Mailbox, who sets its default module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-2"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "owner()(address)"
+  is: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "the owner of 0x8a60e4ac, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-3"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "owner()(address)"
+  is: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  says: "the owner of 0x88ac0fc4, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-4"
+  call: "0x647c621ceb36853ef6a907e397adf18568e70543"
+  fn: "owner()(address)"
+  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  says: "the owner of 0x647c621c, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -165,19 +295,19 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from Tron is genuine: three of its four validators must have signed it with ECDSA. Nine contracts trust it, and they hold about $17,300. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module checks messages from Tron: three of its four validators must sign each with ECDSA. Nine contracts trust it, and about $317,000 stands behind them, most of it USDT in a lockbox. A quantum attacker with three keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x662770e39bd9023c4a8f6b999b38812ac52993e1#code) names its four validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0x647c621ceb36853ef6a907e397adf18568e70543) holds 17,358.40 USDT and accepts messages from Tron through this module.
+- [One route](https://etherscan.io/address/0x88ac0fc430130983c0ddeb4c22574056d8340ca8) pays from [a lockbox](https://etherscan.io/address/0x6d265c7dd8d76f25155f1a7687c693fdc1220d12) that holds 300,492.78 USDT, on a message from Tron that this module passes.
 - [A second module](https://etherscan.io/address/0x891458e81a164d83932b9f9487211e336fdc2f8b) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 9 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x647c621c 17,358.40 USDT; 0x4f7635a2 3.38 USDT; 0xdb5a4254 0.0000 WBTC). One of them holds a token with no price here: 678,646.99 WILC. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-969e8a22-signer-quorum. An aggregation module wants one of two: this module or 0x891458e8, with the same validators and the same threshold, so three validator keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 9 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x647c621c 17,358.40 USDT; 0x4f7635a2 3.38 USDT; 0xdb5a4254 0.0000 WBTC). One of them holds a token with no price here: 678,646.99 WILC. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0x891458e8, with the same validators and the same threshold, so three validator keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated MEDIUM (exposure rubric, step 3): the routes answer to 4 owners, who would each have to name another module (0x562dfaac, 0xa7eccdb9, 0x469f45d0, 0x3965ac3d).
 
 ### Checks
 

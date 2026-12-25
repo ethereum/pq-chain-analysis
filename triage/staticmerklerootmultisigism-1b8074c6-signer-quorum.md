@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Subtensor trusts three of four ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+justification: "Three forged keys pass any message; its routes have three owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 44997
+  usd: 47583
   whose: users
   basis: "escrow"
 activity:
@@ -132,6 +132,91 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-vault"
+  call: "0x46e9893422b9ae9246793489433f72c548cb2455"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0xfdf0ce858765429a63119b4abf5aa05e893e34c5"]
+  is: "2585587376"
+  says: "the route 0xfdf0ce85 can withdraw 2,585.59 USDC from the vault 0x46e98934"
+  for:
+  - notes
+- id: "r2-vault"
+  call: "0x46e9893422b9ae9246793489433f72c548cb2455"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0xe33dd4059335cc811c047780340bc9c08f586420"]
+  is: "1100000"
+  says: "the route 0xe33dd405 can withdraw 1.10 USDC from the vault 0x46e98934"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0xfdf0ce858765429a63119b4abf5aa05e893e34c5"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xfef0d2d41fb70cd34c653eb64f901ed610addac3"
+  says: "the route 0xfdf0ce85 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0xfef0d2d41fb70cd34c653eb64f901ed610addac3"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000fdf0ce858765429a63119b4abf5aa05e893e34c5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b1cab59ed920c6eeb508be90498b33efe9a3ca96000000000000000000000000ee34e47e6e5cccbca3e98e8a46d251c8a6108e2b"
+  says: "0xfef0d2d4 wants one of its two modules, 0xb1cab59e among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0xb1cab59ed920c6eeb508be90498b33efe9a3ca96"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000fdf0ce858765429a63119b4abf5aa05e893e34c5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Subtensor to that route, 0xb1cab59e hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000fdf0ce858765429a63119b4abf5aa05e893e34c5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000fdf0ce858765429a63119b4abf5aa05e893e34c5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000059ba623f3f89ad94c879430bf9d9edd0c3d04cfa"
+  says: "for a message from Subtensor to that route, 0x5777ee08 hands the check to 0x59ba623f"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0x59ba623f3f89ad94c879430bf9d9edd0c3d04cfa"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000fdf0ce858765429a63119b4abf5aa05e893e34c5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000001b8074c672552fd1f9b1ac6a39561fd85ea15dbb0000000000000000000000004272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  says: "0x59ba623f wants one of its two modules, 0x1b8074c6 among them"
+  for:
+  - notes
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "owner()(address)"
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  says: "the owner of the Mailbox, who sets its default module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-2"
+  call: "0x22531b5f566975f39cb43b9ef554fff29cd630d8"
+  fn: "owner()(address)"
+  is: "0x526a9ea036fb26f9d8b88236df49c55ef9756b32"
+  says: "the owner of 0x22531b5f, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-3"
+  call: "0xfdf0ce858765429a63119b4abf5aa05e893e34c5"
+  fn: "owner()(address)"
+  is: "0xfe6de700427cc0f964aa6ce15df2bb56c7efdd60"
+  says: "the owner of 0xfdf0ce85, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -143,7 +228,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from Subtensor is genuine: three of its four validators must have signed it with ECDSA. Seven contracts trust it, and they hold about $45,000. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module decides whether a message from Subtensor is genuine: three of its four validators must have signed it with ECDSA. Seven contracts trust it, and they hold about $47,600. A quantum attacker who derives three keys can fake a message and take those tokens.
 
 ## Evidence
 
@@ -155,7 +240,7 @@ This Hyperlane module decides whether a message from Subtensor is genuine: three
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x3c43c421 45,004.66 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. 2 of them mint a token on a message, which no price here counts: TAO, sTAO. An aggregation module wants one of two: this module or 0x4272826f, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x3c43c421 45,004.66 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 2 of them mint a token on a message, which no price here counts: TAO, sTAO. An aggregation module wants one of two: this module or 0x4272826f, with the same validators and the same threshold, so three validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xfdf0ce85 takes tokens from the vault 0x46e98934 (2,585.59 USDC); 0xe33dd405 takes tokens from the vault 0x46e98934 (1.10 USDC). Rated MEDIUM (exposure rubric, step 3): the routes answer to 3 owners, who would each have to name another module (0x562dfaac, 0x526a9ea0, 0xfe6de700).
 
 ### Checks
 

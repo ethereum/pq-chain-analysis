@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-69b2fc15-signer-quorum
 format: 2
 title: "Hyperlane module for Prom trusts two of two ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can point every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -117,6 +117,38 @@ checks:
   - justification
   - action
   - notes
+- id: "own-1"
+  call: "0x424712bec7c94a0f804c50f77b641a24f33a138e"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x69b2fc1567e1a18cd68362f624b6f5a25f9a838f"]
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the route 0x424712be names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-other"
+  call: "0x424712bec7c94a0f804c50f77b641a24f33a138e"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x69b2fc1567e1a18cd68362f624b6f5a25f9a838f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "own-2"
+  call: "0xba18df45758a09647f1902a06807844ea5dd47b4"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x69b2fc1567e1a18cd68362f624b6f5a25f9a838f"]
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the route 0xba18df45 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -140,9 +172,7 @@ This Hyperlane module decides whether a message from Prom is genuine: both of it
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-288dd3e0-signer-quorum. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
-
-### Checks
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-288dd3e0-signer-quorum. No second module can pass the same messages, so the threshold that counts for the route is two. RatRated LOW (exposure rubric, step 3): every route answers to one owner, 0xa72f2eac, who can name another module by a setter call.## Checks
 
 - eth_getCode at block 26,700,000: 246 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -157,3 +187,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

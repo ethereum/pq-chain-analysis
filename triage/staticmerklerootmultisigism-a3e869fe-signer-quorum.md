@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Viction trusts two of three ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+justification: "Two forged keys pass any message; its routes have two owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -154,6 +154,24 @@ checks:
   says: "the second module, with the same validators and a threshold of two"
   for:
   - evidence-3
+- id: "own-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "owner()(address)"
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  says: "the owner of the Mailbox, who sets its default module"
+  for:
+  - justification
+  - action
+  - notes
+- id: "own-2"
+  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
+  fn: "owner()(address)"
+  is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  says: "the owner of 0x7dca0305, who sets its module"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -177,7 +195,7 @@ This Hyperlane module decides whether a message from Viction is genuine: two of 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x31dca776 1,658.46 USDC; 0x4221a16a 842.11 USDT; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: $5,224 of it already stands behind contract-eb2a48dd-hyperlane-multisig-ism-validators; $2,499 stands behind no module with an older card. The card of 0x2ad9a6b5 counts the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0x2ad9a6b5, with the same validators and the same threshold, so two validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x31dca776 1,658.46 USDC; 0x4221a16a 842.11 USDT; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: $5,224 of it already stands behind contract-eb2a48dd-hyperlane-multisig-ism-validators; $2,499 stands behind no module with an older card. The card of 0x2ad9a6b5 counts the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0x2ad9a6b5, with the same validators and the same threshold, so two validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes answer to 2 owners, who would each have to name another module (0x562dfaac, 0x3965ac3d).
 
 ### Checks
 
