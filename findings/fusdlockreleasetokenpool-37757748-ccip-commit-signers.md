@@ -2,7 +2,7 @@
 id: fusdlockreleasetokenpool-37757748-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the FinChain Dollar locked in this pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the pool's tokens; its owner can move them, once a safe pool exists."
 category: quantum-exposure
@@ -164,12 +164,88 @@ checks:
   has: "public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, notes]
+- id: "chains"
+  call: "0x377577487e8fc7f4ccd651b0225a586ba78335d2"
+  fn: "getSupportedChains()(uint64[])"
+  is: [1673871237479749969, 6433500567565415381, 8481857512324358265]
+  says: "the pool has three source chains"
+  for: [notes]
+- id: "ramp2"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["8481857512324358265", "0x408428bca0e24a25ac8baac1b70f64af257717c3"]
+  is: true
+  says: "the router also lists the newer off-ramp 0x408428bc for that chain"
+  for: [what, notes]
+- id: "pays2"
+  call: "0x377577487e8fc7f4ccd651b0225a586ba78335d2"
+  data: "0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000075b59c77f9926079000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000036c4d634fd5c60908a13e0000000000000000000000009f6714c302ffe3c3bafaf2ccb44201ff64f6371c0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000b496894fd559d7c923477246e384e7463c69060e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000e6d8ca9d5e892720000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x408428bca0e24a25ac8baac1b70f64af257717c3"
+  is: "0x000000000000000000000000000000000000000000036c4d634fd5c60908a13d"
+  says: "on the newer off-ramp's word the pool pays the same"
+  for: [notes]
+- id: "manual"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/offRamp/OffRamp.sol"
+  lines: [277, 280]
+  has: "function manuallyExecute("
+  says: "manuallyExecute is external and applies no sender restriction"
+  for: [notes]
+- id: "threshold"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/offRamp/OffRamp.sol"
+  lines: [456, 461]
+  has: "(block.timestamp - timestampCommitted) > s_dynamicConfig.permissionLessExecutionThresholdSeconds;"
+  says: "manual execution opens once the committed root is older than the threshold"
+  for: [notes]
+- id: "dyn"
+  call: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  fn: "getDynamicConfig()((address,uint32,address))"
+  is: ["0x93669cf8eabe869687544de34b453063fb23bb69", 3600, "0x0000000000000000000000000000000000000000"]
+  says: "the threshold is 3,600 seconds, one hour"
+  for: [notes]
+- id: "limit2"
+  call: "0x377577487e8fc7f4ccd651b0225a586ba78335d2"
+  data: "0xaf58d59f000000000000000000000000000000000000000000000000173ac9059db95951"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "its limit on chain 1673871237479749969 is off too"
+  for: [notes]
+- id: "limit3"
+  call: "0x377577487e8fc7f4ccd651b0225a586ba78335d2"
+  data: "0xaf58d59f000000000000000000000000000000000000000000000000594862ae1802b3d5"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "its limit on chain 6433500567565415381 is off too"
+  for: [notes]
+- id: "owner-nonce"
+  nonce: "0xc61f22aa3a6469f4f90994421f4570459217c215"
+  min: 1
+  says: "the owner has sent transactions, so its public key is on chain"
+  for: [notes]
+- id: "scale"
+  source: "0x377577487e8fc7f4ccd651b0225a586ba78335d2"
+  file: "contracts/bridge/FUSDLockReleaseTokenPool.sol"
+  lines: [57, 68]
+  has: "destAmount = (destAmount * destBonusMultiplier) / srcBonusMultiplier;"
+  says: "the pool scales the amount by the ratio of the bonus multipliers the message carries"
+  for: [notes]
+- id: "bonus"
+  call: "0x9f6714c302ffe3c3bafaf2ccb44201ff64f6371c"
+  fn: "getBonusMultiplier()(uint256)"
+  is: 1039641750058603122
+  says: "the token's current bonus multiplier is the one the simulation carried"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: three source chains with limits off, the 4,138,221 FUSD release from both off-ramps, the owner nonce and the bonus scaling re-read."
+  claims: "471ee317f80467bcc46d71f03e1872b01b0569e1d7032cc8e2ecd1dd55648088"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -189,7 +265,7 @@ This pool holds 4,138,221 FinChain Dollar sent to other chains and pays them out
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then transfers the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so all their public keys are. Execution has no caller check an hour later. The release was simulated from that off-ramp for 4,138,221 FUSD; from another account the same call reverts. The newer off-ramp 0x408428bc, whose committee signs with ECDSA too, is listed for the same chain and pays the same. The pool scales an amount by the ratio of the bonus multipliers of the two chains, which the message carries; the simulation sent the current one.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then transfers the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so all their public keys are. Execution is open to all accounts an hour later. The release was simulated from that off-ramp for 4,138,221 FUSD; from another account the same call reverts. The newer off-ramp 0x408428bc is listed for the same chain and pays the same. The pool scales an amount by the ratio of the bonus multipliers of the two chains, which the message carries; the simulation sent the current one.
 
 Rated MEDIUM: the owner can set itself as rebalancer and withdraw the whole pool to a new one, so the fix is in its administration's hands, but a pool whose off-ramps check a post-quantum signature has to be built and moved to first. Lowering the limits or removing the chains only slows or closes the pool and is no fix. The owner is one plain account that has sent transactions: forging that single key also empties the pool.
 
@@ -208,3 +284,4 @@ Rated MEDIUM: the owner can set itself as rebalancer and withdraw the whole pool
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394, from a search for holders that rely on a carded verifier.
+- 2026-12-25: confirmed for #5394: the source chains and their limits, the newer off-ramp, the off-ramp's manual-execution threshold and the owner checks re-read; checks added.

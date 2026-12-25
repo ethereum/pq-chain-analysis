@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-a1f0caf8-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the Bitget Wrapped BTC locked in this pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the pool's tokens; its owner can move them, once a safe pool exists."
 category: quantum-exposure
@@ -182,12 +182,63 @@ checks:
   is: "LockReleaseTokenPool 1.5.1"
   says: "the contract calls itself LockReleaseTokenPool 1.5.1"
   for: [name, notes]
+- id: "chains"
+  call: "0xa1f0caf824d5bbf103b33172a711e58c6cab2a04"
+  fn: "getSupportedChains()(uint64[])"
+  is: [18164309074156128038]
+  says: "the pool has one source chain"
+  for: [notes]
+- id: "ramp2"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["18164309074156128038", "0x408428bca0e24a25ac8baac1b70f64af257717c3"]
+  is: true
+  says: "the router also lists the newer off-ramp 0x408428bc for that chain"
+  for: [what, notes]
+- id: "pays2"
+  call: "0xa1f0caf824d5bbf103b33172a711e58c6cab2a04"
+  data: "0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000fc1496dd437b0726000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000001a13b86000000000000000000000000000520930f21b14cafac7a27b102487bee7138a0170000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000f50be8eade267fc8495e1bd6db55ca94e71f4e4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x408428bca0e24a25ac8baac1b70f64af257717c3"
+  is: "0x00000000000000000000000000000000000000000000000000000001a13b8600"
+  says: "on the newer off-ramp's word the pool pays the same"
+  for: [notes]
+- id: "manual"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/offRamp/OffRamp.sol"
+  lines: [277, 280]
+  has: "function manuallyExecute("
+  says: "manuallyExecute is external and applies no sender restriction"
+  for: [notes]
+- id: "threshold"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/offRamp/OffRamp.sol"
+  lines: [456, 461]
+  has: "(block.timestamp - timestampCommitted) > s_dynamicConfig.permissionLessExecutionThresholdSeconds;"
+  says: "manual execution opens once the committed root is older than the threshold"
+  for: [notes]
+- id: "dyn"
+  call: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  fn: "getDynamicConfig()((address,uint32,address))"
+  is: ["0x93669cf8eabe869687544de34b453063fb23bb69", 3600, "0x0000000000000000000000000000000000000000"]
+  says: "the threshold is 3,600 seconds, one hour"
+  for: [notes]
+- id: "owner-nonce"
+  nonce: "0xdb255fcc87bf82fae85108428633784402ebf860"
+  min: 1
+  says: "the owner has sent transactions, so its public key is on chain"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: one source chain at 70 BGBTC a day, the 70 BGBTC release from both off-ramps, owner nonce; without an Etherscan key the code fact reads verified on Routescan (CI settles a Similar Match)."
+  claims: "5fef8debb1f25f9f1e0bba2acb9fe66cf0def075837cc7bf64855ddd35258aa8"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -207,7 +258,7 @@ This pool holds 830.02 Bitget Wrapped BTC sent to another chain and pays them ou
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then transfers the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so all their public keys are. Execution has no caller check an hour later. The release was simulated from that off-ramp for 70 BGBTC; from another account the same call reverts. The newer off-ramp 0x408428bc, whose committee signs with ECDSA too, is listed for the same chain and pays the same. The bucket holds 70 and refills 70 a day, so emptying the pool takes about eleven days, in which the owner can act.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then transfers the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so all their public keys are. Execution is open to all accounts an hour later. The release was simulated from that off-ramp for 70 BGBTC; from another account the same call reverts. The newer off-ramp 0x408428bc is listed for the same chain and pays the same. The bucket holds 70 and refills 70 a day, so emptying the pool takes about eleven days, in which the owner can act.
 
 Rated MEDIUM: the owner can set itself as rebalancer and withdraw the whole pool to a new one, so the fix is in its administration's hands, but a pool whose off-ramps check a post-quantum signature has to be built and moved to first. Lowering the limits or removing the chains only slows or closes the pool and is no fix. The owner is one plain account that has sent transactions: forging that single key also empties the pool.
 
@@ -227,3 +278,4 @@ Rated MEDIUM: the owner can set itself as rebalancer and withdraw the whole pool
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394, from a search for holders that rely on a carded verifier.
+- 2026-12-25: confirmed for #5394: the source chains and their limits, the newer off-ramp, the off-ramp's manual-execution threshold and the owner checks re-read; checks added.

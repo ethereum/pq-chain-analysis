@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-bc1324f4-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the pufETH locked in this pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the pool's tokens; its owner can move them, once a safe pool exists."
 category: quantum-exposure
@@ -165,12 +165,94 @@ checks:
   has: "public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, notes]
+- id: "chains"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  fn: "getSupportedChains()(uint64[])"
+  is: [12505351618335765396, 4949039107694359620, 1294465214383781161, 17198166215261833993, 15971525489660198786, 11344663589394136015]
+  says: "the pool has six source chains"
+  for: [notes]
+- id: "ramp2"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["15971525489660198786", "0x408428bca0e24a25ac8baac1b70f64af257717c3"]
+  is: true
+  says: "the router also lists the newer off-ramp 0x408428bc for that chain"
+  for: [what, notes]
+- id: "pays2"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  data: "0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000dda641cfe44aff82000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000bdac0fa92a470dbab000000000000000000000000d9a442856c234a39a81a089c06451ebaa4306a720000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000d1e158549d79c1768170bd694dcba9c9f60ee2b800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x408428bca0e24a25ac8baac1b70f64af257717c3"
+  is: "0x00000000000000000000000000000000000000000000000bdac0fa92a470dbab"
+  says: "on the newer off-ramp's word the pool pays the same"
+  for: [notes]
+- id: "manual"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/offRamp/OffRamp.sol"
+  lines: [277, 280]
+  has: "function manuallyExecute("
+  says: "manuallyExecute is external and applies no sender restriction"
+  for: [notes]
+- id: "threshold"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/offRamp/OffRamp.sol"
+  lines: [456, 461]
+  has: "(block.timestamp - timestampCommitted) > s_dynamicConfig.permissionLessExecutionThresholdSeconds;"
+  says: "manual execution opens once the committed root is older than the threshold"
+  for: [notes]
+- id: "dyn"
+  call: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  fn: "getDynamicConfig()((address,uint32,address))"
+  is: ["0x93669cf8eabe869687544de34b453063fb23bb69", 3600, "0x0000000000000000000000000000000000000000"]
+  says: "the threshold is 3,600 seconds, one hour"
+  for: [notes]
+- id: "limit2"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  data: "0xaf58d59f000000000000000000000000000000000000000000000000ad8bef0a6a427394"
+  is: "0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed"
+  says: "its limit on chain 12505351618335765396 also lets out 500 pufETH now and refills 500 a day"
+  for: [notes]
+- id: "limit3"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  data: "0xaf58d59f00000000000000000000000000000000000000000000000044ae84d8e9a37444"
+  is: "0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed"
+  says: "its limit on chain 4949039107694359620 also lets out 500 pufETH now and refills 500 a day"
+  for: [notes]
+- id: "limit4"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  data: "0xaf58d59f00000000000000000000000000000000000000000000000011f6dd410d71f529"
+  is: "0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed"
+  says: "its limit on chain 1294465214383781161 also lets out 500 pufETH now and refills 500 a day"
+  for: [notes]
+- id: "limit5"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  data: "0xaf58d59f000000000000000000000000000000000000000000000000eeac290d90ce4b09"
+  is: "0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed"
+  says: "its limit on chain 17198166215261833993 also lets out 500 pufETH now and refills 500 a day"
+  for: [notes]
+- id: "limit6"
+  call: "0xbc1324f4fab8e63bf33e5117bb887671b378bff3"
+  data: "0xaf58d59f0000000000000000000000000000000000000000000000009d70576d8e253bcf"
+  is: "0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed"
+  says: "its limit on chain 11344663589394136015 also lets out 500 pufETH now and refills 500 a day"
+  for: [notes]
+- id: "safe-owners"
+  call: "0xc0896ab1a8cae8c2c1d27d011eb955cca955580d"
+  fn: "getOwners()(address[])"
+  is: ["0x82dc9201e609f674cad7ea010aa66f604d389909", "0x6e7646a64324722c971f6a7c5807b65fb6cb7f59", "0x1bfaec64abfddcc8c5da134880d1e71f3e03689e", "0xd70aa9d7280e6fee89b86f53c0b2a363478d5e94", "0x8f97bf67182122d2f1745216a81724143db97e43", "0x206846de1f372a9a603e672ba97a5238cc89aeaa"]
+  says: "the owner Safe has six owners and acts on three signatures"
+  for: [notes, evidence-3]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: six source chains at 500 pufETH a day, the 218.68 pufETH release from both off-ramps, the 3-of-6 Safe and its six owners re-read."
+  claims: "d009d010886d22d7125ecadea2663051801606fd24c32d3955a7db4ca35dcc8a"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -190,7 +272,7 @@ This pool holds 218.68 pufETH sent to other chains and pays them out when a CCIP
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then transfers the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so all their public keys are. Execution has no caller check an hour later. The release was simulated from that off-ramp for 218.68 pufETH; from another account the same call reverts. The newer off-ramp 0x408428bc, whose committee signs with ECDSA too, is listed for the same chain and pays the same.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then transfers the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so all their public keys are. Execution is open to all accounts an hour later. The release was simulated from that off-ramp for 218.68 pufETH; from another account the same call reverts. The newer off-ramp 0x408428bc is listed for the same chain and pays the same.
 
 Rated MEDIUM: the owner can set itself as rebalancer and withdraw the whole pool to a new one, so the fix is in its administration's hands, but a pool whose off-ramps check a post-quantum signature has to be built and moved to first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
@@ -209,3 +291,4 @@ Rated MEDIUM: the owner can set itself as rebalancer and withdraw the whole pool
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394, from a search for holders that rely on a carded verifier.
+- 2026-12-25: confirmed for #5394: the source chains and their limits, the newer off-ramp, the off-ramp's manual-execution threshold and the owner checks re-read; checks added.
