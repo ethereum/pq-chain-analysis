@@ -3,7 +3,7 @@ id: swiftsource-40ffe85a-rotate-signer-before-migrating
 format: 2
 title: Mayan Swift source unlocks stop if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
 category: migration-notice
@@ -198,7 +198,7 @@ This Mayan Swift contract pays out a locked order once the Wormhole core verifie
 
 ### Mechanism
 
-unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock message, checks the order's destination chain and emitter (353), and unlockOrder transfers the deposit to the message's receiver (247). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy; setRefundVerifier (449) changes only the refund path's verifier, which is the Wormhole core itself at the block, and setting it takes a guardian message; rescue (385-418) also needs a Wormhole message. Seven guardians with code leave 12, below 13: open orders are never unlocked.
+unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock message, checks the order's destination chain and emitter (353), and unlockOrder transfers the deposit to the message's receiver (247). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy; setRefundVerifier (449) changes only the refund path's verifier, which is the Wormhole core itself at the block, and setting it takes a guardian message; rescue (385-418) also needs a Wormhole message. Seven guardians with code leave 12, below 13: open orders are never unlocked. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -217,3 +217,4 @@ unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock m
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: users' order deposits).
 - 2026-12-19: review added that the refund path's verifier is the Wormhole core at the block, so refunds lock too.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
