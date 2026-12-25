@@ -411,7 +411,10 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open execute, the resolver to CommitteeVerifier (ecrecover, 9 of 15 for Base), the pools' fallback to the lane default and a simulated release from every pool settle every claim"
   claims: "336f4672fb478165f93c09e578cac2561e02868465b233e8dbfd17b23a50fad8"
-related: []
+related:
+- lockreleasetokenpool-a1f0caf8-ccip-commit-signers
+- fusdlockreleasetokenpool-37757748-ccip-commit-signers
+- lockreleasetokenpool-bc1324f4-ccip-commit-signers
 ---
 
 ## What happens
@@ -443,3 +446,4 @@ execute (OffRamp.sol 188-193) takes a message and verifier results from any call
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: rewritten: the card described only its ownership; the signature path, the pools it releases from and their value (from $0, `escrow`) are read at block 26,700,000.
+- 2026-12-25: #5394: the holder cards of the token pools that release on its reports, named in related.
