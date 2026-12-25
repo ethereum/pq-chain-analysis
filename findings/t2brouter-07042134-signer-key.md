@@ -2,7 +2,7 @@
 id: t2brouter-07042134-signer-key
 format: 2
 title: "Bridge router spends deposit addresses on one forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key spends tokens parked at users' deposit addresses; a new router is needed to change the check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x0e1b5ab67af1c99f8c7ebc71f41f75d4d6211e53"
 value:
   usd: 180
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -109,19 +109,62 @@ checks:
   says: "a route needs a verifier the owner registered"
   for:
   - notes
+- id: whose-src
+  source: '0x07042134d4dc295cbf3ab08a4a0eff847a528171'
+  file: src/T2BApproval.sol
+  line: 31
+  has: selfdestruct(payable(msg.sender));
+  says: a deposit address destroys itself when set up, which sends any ETH it holds to the router
+  for:
+  - notes
+  - whose
+- id: user-eth
+  tx: '0xaaa5ba04e7ebb060c65f35893e98254e896e3be5c672f8aec89aa24e025e1861'
+  to: '0x9c2e907e0148060e89a8c0479513c182ba68a902'
+  ok: true
+  says: a user sent 0.03361 ETH to such a deposit address, the largest of the 13 that make up the balance
+  for:
+  - whose
+- id: eth-held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x07042134d4dc295cbf3ab08a4a0eff847a528171'
+  is: 115259463257931833
+  says: the router holds 0.115259463257931833 ETH at the block
+  for:
+  - notes
+  - whose
+- id: rescue
+  source: '0x07042134d4dc295cbf3ab08a4a0eff847a528171'
+  file: src/T2BRouter.sol
+  lines:
+  - 213
+  - 217
+  has: function rescueFunds(
+  says: only the owner's rescueFunds moves the router's ETH
+  for:
+  - notes
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aee0-fc99-72dd-98e2-380e96267349, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks hold: bridgeERC20 needs the ECDSA signer and pulls from deposit addresses; the 0.115 ETH comes from deposit addresses that self-destruct to the router, not from a signature."
+  claims: "a79bc4ce7b88f6542cc95fc2323716d8cb594a33ad3e33cc104dc3fab6aed1d3"
 related:
 - t2brouter-07042134-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This router bridges tokens users park at deposit addresses. It does so when one stored key signs the bridge data and the fee with ECDSA. A quantum attacker who derives that key can sign off a user's whole deposit as fees, or send it through a route of its choice.
+This router bridges tokens users park at deposit addresses when one stored key signs the bridge data and the fee with ECDSA. A quantum attacker who derives that key can sign off a user's whole deposit as fees, or send it through a route of its choice; it cannot take the ETH the router holds.
 
 ## Evidence
 
@@ -133,7 +176,7 @@ This router bridges tokens users park at deposit addresses. It does so when one 
 
 ### Mechanism
 
-bridgeERC20 (T2BRouter.sol 87-166) takes fees, nonce and bridgeData from the signed message, pulls t2bRequest.amount + fees from the user's deposit address, pays the fees to feeTakerAddress and calls the Socket gateway with bridgeData. The deposit address is bound to its recipient and chain, but nothing caps the fee or the route's terms. The router isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new router that deposit addresses approve.
+bridgeERC20 (T2BRouter.sol 87-166) takes fees, nonce and bridgeData from the signed message, pulls t2bRequest.amount + fees from the user's deposit address, pays the fees to feeTakerAddress and calls the Socket gateway with bridgeData. The deposit address is bound to its recipient and chain, but nothing caps the fee or the route's terms. The router isn't a proxy. The 0.115259 ETH it holds is not moved by a signature: T2BApproval destroys itself at setup and sends its ETH to the router (T2BApproval.sol:31), and only the owner's rescueFunds moves it. Users had sent the ETH to deposit addresses, so whose is users. Rated MEDIUM (exposure rubric, step 3): a new router that deposit addresses approve.
 
 ### Checks
 
@@ -146,12 +189,10 @@ bridgeERC20 (T2BRouter.sol 87-166) takes fees, nonce and bridgeData from the sig
 - Ruled out: a caller check: bridgeERC20 does not restrict who submits.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 - Guards on bridgeERC20 at the block: the stored signer, its next nonce and a registered route verifier, which parses the bridge data; no pause exists. The path is live.
+- The router holds 0.115259463257931833 ETH at block 26,700,000 (eth-held). Deposit addresses are T2BApproval contracts that destroy themselves at setup and send their ETH to the router (whose-src); one user sent 0.03361 ETH to such an address (user-eth). rescueFunds is onlyOwner and sends to an address the owner names (rescue).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: guards checked, MEDIUM proposal kept (step 3: a new router, since deposit addresses approve only this one); whose of the 0.12 ETH is open.
-
-### Questions
-
-- Whose is the 0.12 ETH the router holds? It has no receive or payable function, so the ETH did not come with its calls, and only the owner's rescue moves it.
+- 2026-12-25: question answered: the 0.12 ETH comes from deposit addresses self-destructing to the router after users sent it ETH, so whose is users; a forged signature does not move it; MEDIUM kept (step 3: a new router).

@@ -2,7 +2,7 @@
 id: contract-7db4c64b-signer-quorum
 format: 2
 title: "Paused bridge releases on three of five validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys sign releases once it is unpaused; the code is fixed, so a new bridge is needed."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x7e66a5b2f5154835daccd7f0b9cfa278449649d5"
 value:
   usd: 58
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -127,12 +127,43 @@ checks:
   for:
   - what
   - evidence-2
+- id: "deposit"
+  tx: "0x5a01f5c519c337aae87a3acebd91e8a6db2408757460fdd15444dc626a1d49c8"
+  to: "0x7db4c64b40f162b66c645515db1a8214c23884d1"
+  ok: true
+  says: "the one deposit (0xa87f2ac9): 0.0373 ETH, the whole balance"
+  for:
+  - notes
+  - whose
+- id: "depositor-signer"
+  call: "0x7697e90dd65d865e9bb44b3a8523a8e064de8aef"
+  fn: "isOwner(address)(bool)"
+  args: ["0x3fe6ed17fda54607f06e347158317a0bee1b1202"]
+  is: true
+  says: "the depositor is an owner of the Safe 0x7697e90d"
+  for:
+  - whose
+- id: "safe-proposes"
+  call: "0x7e66a5b2f5154835daccd7f0b9cfa278449649d5"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x7697e90dd65d865e9bb44b3a8523a8e064de8aef"]
+  is: true
+  says: "that Safe proposes the calls of the timelock that owns the bridge"
+  for:
+  - notes
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aee0-fc99-72dd-98e2-380e96267349, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks hold: three of five ECDSA validators sign releases, the paused owner can unpause, and the one deposit came from an owner of the Safe that proposes for the owner timelock."
+  claims: "20798070c009b12886b5bf0bbbb3268ecf4ebe85b8206a3b80dc006aec84784a"
 related:
 - contract-7db4c64b-rotate-signer-before-migrating
 ---
@@ -151,7 +182,7 @@ This bridge releases deposits on ECDSA signatures from three of its five validat
 
 ### Mechanism
 
-Unverified. 0x03bf93a7 and 0x4685cfa1 pass an array of signatures to one check: exactly three, eth-signed hash, ECDSA.recover, a marked validator, ascending order. 0xcfed2565 installs new validators, for the owner and only while paused. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new deployment.
+Unverified. 0x03bf93a7 and 0x4685cfa1 pass an array of signatures to one check: exactly three, eth-signed hash, ECDSA.recover, a marked validator, ascending order. 0xcfed2565 installs new validators, for the owner and only while paused. The contract isn't a proxy. Its one deposit of 0.0373 ETH came from an owner of the Safe that proposes for the owner timelock, so its value is the operator's. Rated MEDIUM (exposure rubric, step 3): a new deployment.
 
 ### Checks
 
@@ -163,12 +194,10 @@ Unverified. 0x03bf93a7 and 0x4685cfa1 pass an array of signatures to one check: 
 - value at block 26,700,000: 0.04 ETH + 0 priced tokens = $58
 - Ruled out: a contract signer: no isValidSignature selector.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- The only transaction to the bridge is the 0.0373 ETH deposit 0x5a01f5c5 at block 26,113,929 (selector 0xa87f2ac9), equal to its balance; its sender 0x3fe6ed17 is an owner of Safe 0x7697e90d, which proposes for the owner timelock 0x7e66a5b2.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: the path is dormant (paused; the two-day timelock owner can unpause and replace validators); MEDIUM proposal kept (step 3: a new deployment); whose is open.
-
-### Questions
-
-- Whose is the $58 it holds: users' deposits awaiting release, or the operator's? The code is not verified and no deposit function or transaction is checked yet.
+- 2026-12-25: question answered: the one deposit of 0.0373 ETH came from an owner of the Safe that proposes for the owner timelock, so whose is operator; MEDIUM kept (step 3: a new deployment).

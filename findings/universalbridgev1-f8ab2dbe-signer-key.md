@@ -2,7 +2,7 @@
 id: universalbridgev1-f8ab2dbe-signer-key
 format: 2
 title: "Payment bridge entry accepts requests on one forgeable ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged request makes the gateway call any contract, so it takes what the gateway holds; the owner can upgrade it."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x1a472863cf21d5aa27f417df9140400324c48f22"
 value:
   usd: 171
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -208,12 +208,56 @@ checks:
   says: "the owner is one key account"
   for:
   - justification
+- id: whose-src
+  source: '0xcc004d427688bca6c03104cc6650d38580844bce'
+  file: src/UniversalBridgeV1.sol
+  line: 123
+  has: some bridges may refund need a way to get funds back to user
+  says: the source says what stays in the gateway is bridge refunds owed to users
+  for:
+  - notes
+  - whose
+- id: fees-leave
+  source: '0xcc004d427688bca6c03104cc6650d38580844bce'
+  file: src/UniversalBridgeV1.sol
+  line: 314
+  has: SafeTransferLib.safeTransferFrom(tokenAddress, msg.sender, protocolFeeRecipient, protocolFee);
+  says: the protocol fee is taken from the sender in the same call, not from the gateway's balance
+  for:
+  - notes
+  - whose
+- id: eth-held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf8ab2dbe6c43bf1a856471182290f91d621ba76d'
+  is: 108261742278198094
+  says: the gateway holds 0.108261742278198094 ETH at the block
+  for:
+  - notes
+  - whose
+- id: usdt-held
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf8ab2dbe6c43bf1a856471182290f91d621ba76d'
+  is: 50125
+  says: the gateway holds 0.050125 USDT at the block
+  for:
+  - notes
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aee0-fc99-72dd-98e2-380e96267349, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks hold: the request needs the ECDSA operator key, a test key takes the gateway's 1.80 USDC, and the source says the balance is refunds owed to users; the owner can upgrade."
+  claims: "62da13d9aa9a3b3b147f8963d5118eeed35afddcc68bc32f6095c9b9153b0f5f"
 related:
 - universalbridgev1-f8ab2dbe-rotate-signer-before-migrating
 ---
@@ -232,7 +276,7 @@ This gateway runs a user's payment or bridge transfer only on a request signed w
 
 ### Mechanism
 
-initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an EIP-712 digest, ECDSA.recover and hasAllRoles(recovered, operator). It then pulls msg.sender's tokens and, when the request carries calldata, calls the forward address with it from the gateway (line 221), so a forged request can also spend any allowance users left to the gateway. Rated MEDIUM (exposure rubric, step 3): the owner's upgrade.
+initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an EIP-712 digest, ECDSA.recover and hasAllRoles(recovered, operator). It then pulls msg.sender's tokens and, when the request carries calldata, calls the forward address with it from the gateway (line 221), so a forged request can also spend any allowance users left to the gateway. What stays in the gateway is refunds owed to users (source line 123 above withdrawTo); fees are pulled from the sender and paid in the same call (_distributeFees), so they do not stay. Rated MEDIUM (exposure rubric, step 3): the owner's upgrade. whose: users.
 
 ### Checks
 
@@ -245,6 +289,7 @@ initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an 
 - value at block 26,700,000: 0.11 ETH + 2 priced tokens = $171
 - The pull takes only msg.sender's tokens; the forwarded call is what reaches the gateway's own.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- What the gateway holds at the block: 0.108261742278198094 ETH, 1.79638 USDC and 0.050125 USDT. The verified source says the balance withdrawTo pays is for refunds back to the user (whose-src); fees leave in the same call (fees-leave).
 - Guards at the block: not paused, expiry, an unprocessed id, no restricted address. The path is live.
 - The test request: key 0xf39f…2266 (a public test key) given role 1 by stateDiff of its Solady role slot; the pull uses a stand-in token whose code returns true; the forwarded call is USDC.transfer(0xdead, 1,796,380).
 
@@ -252,7 +297,4 @@ initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: re-rated LOW to MEDIUM (exposure rubric, step 1: a forged request's forwarded call takes what the gateway holds, shown with a test key; step 3: the owner's upgrade).
-
-### Questions
-
-- Whose is what the gateway holds (0.11 ETH, 1.80 USDC, 0.05 USDT at the block)? Fees leave at once and only the owner's withdrawTo moves the rest, which does not say whose it is.
+- 2026-12-25: question answered: the verified source says the balance withdrawTo pays is for refunds back to the user, and fees leave in the same call, so whose is users; MEDIUM kept (step 3: the owner's upgrade).

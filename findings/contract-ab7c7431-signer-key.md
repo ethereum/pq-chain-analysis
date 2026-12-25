@@ -2,7 +2,7 @@
 id: contract-ab7c7431-signer-key
 format: 2
 title: "Token bridge unlocks tokens on one forgeable ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key unlocks the bridge's tokens; the owner can upgrade the contract."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xee4330acf1eb4f0f237f7c5913d9fb5d3ae9208b"
 value:
   usd: 411
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -157,19 +157,94 @@ checks:
   for:
   - justification
   - action
+- id: lock
+  tx: '0xcefb025ab9c02356265799cd724034aab467b4dc062ae8ac18580bfb73566745'
+  to: '0xab7c74316d3f832eb1d7113a22c352959e95705d'
+  ok: true
+  says: a lock (0x3b2cbe34) of 100 USDT for another chain
+  for:
+  - notes
+  - whose
+- id: locks
+  logs: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - null
+  - '0x000000000000000000000000ab7c74316d3f832eb1d7113a22c352959e95705d'
+  from: 25452957
+  to: 25452957
+  count: 1
+  says: the lock moved USDT from its sender into the bridge
+  for:
+  - whose
+- id: unlock-tx
+  tx: '0x8bd20fff104df923e883e5c9e3149c20f8bde174ee31ba44adbe53db8958d23d'
+  to: '0xab7c74316d3f832eb1d7113a22c352959e95705d'
+  ok: true
+  says: the last unlock on a signature (0xd66a8032), sent by the owner account
+  for:
+  - notes
+- id: owner-funds
+  tx: '0x3e6a05a50ac30677bfc734bf6cca5fa37acaa68d165afd83c2f584e54b1c9adb'
+  to: '0x45764a01eb8cb313dbd4f0c4d8278bef2ae8071f'
+  ok: true
+  says: the bridge owner sent 0.08 ETH to the first depositor 165 blocks before its first lock
+  for:
+  - notes
+  - whose
+- id: usdt-held
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xab7c74316d3f832eb1d7113a22c352959e95705d'
+  is: 411145000
+  says: the bridge holds 411.145 USDT at the block
+  for:
+  - notes
+  - whose
+- id: fund-2
+  tx: '0x54084a3f01de67eabd562e8411d81d328d73c391873881c4e3b8eedf64b901b4'
+  to: '0x7b3eb11268fb966e0e1ee39ba9c203ffbacbee49'
+  ok: true
+  says: 0x45764a01 sent 0.04 ETH to the second depositor
+  for:
+  - notes
+  - whose
+- id: fund-3
+  tx: '0x0cd78292877526aded49603e44600152e4830e2ca4f8c95d498b53addbf32fad'
+  to: '0x45764a01eb8cb313dbd4f0c4d8278bef2ae8071f'
+  ok: true
+  says: the third depositor sent 1e-05 ETH to 0x45764a01 on 2026-03-27
+  for:
+  - notes
+  - whose
+- id: fund-4
+  tx: '0xbdf17aec84b3399715146293daed4fea53918167476e6d68fe24aafdf6761214'
+  to: '0x45764a01eb8cb313dbd4f0c4d8278bef2ae8071f'
+  ok: true
+  says: the fourth depositor sent 0.00197 ETH to 0x45764a01 on 2026-12-19
+  for:
+  - notes
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aee0-fc99-72dd-98e2-380e96267349, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks hold: 411.145 USDT comes from four accounts' locks, the unlock needs the ECDSA signer role, and the owner's upgrade is the only change; the ETH funding link is not ownership."
+  claims: "204e7bde078b044fb8c453dd809cccaeaa936bf6a8c863dafa663bbd24b88543"
 related:
 - contract-ab7c7431-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge holds tokens and unlocks them when a key with its signer role signs with ECDSA. A quantum attacker who derives that key can sign unlocks of all the tokens to any address.
+This bridge holds users' tokens locked for another chain and unlocks them when a key with its signer role signs with ECDSA. A quantum attacker who derives that key can sign unlocks of all the tokens to any address.
 
 ## Evidence
 
@@ -181,7 +256,7 @@ This bridge holds tokens and unlocks them when a key with its signer role signs 
 
 ### Mechanism
 
-Unverified implementation 0x91f9f146. 0xd66a8032 checks the recipient's nonce, builds an EIP-712 hash, recovers the signer with ECDSA, requires hasRole(SIGNER_ROLE) and transfers the token. A withdrawer role can also move tokens without a signature. Rated MEDIUM (exposure rubric, step 3): the scheme is in the proxy's code, so the fix is an upgrade.
+Unverified implementation 0x91f9f146. 0xd66a8032 checks the recipient's nonce, builds an EIP-712 hash, recovers the signer with ECDSA, requires hasRole(SIGNER_ROLE) and transfers the token. A withdrawer role can also move tokens without a signature. All 411.145 USDT held at the block came from four accounts' locks (432.01 USDT total) minus six payouts (20.865 USDT): 0x45764a01 locked 35, 0x7b3eb112 locked 385, 0xf6b6e234 locked 7.01 and 0xacfdd116 locked 5. The bridge owner 0xee4330ac sent 0x45764a01 0.08 ETH 165 blocks before its first lock, and 0x45764a01 later sent 0x7b3eb112 0.04 ETH; both other depositors also sent ETH to 0x45764a01 (2026-03-27 and 2026-12-19). That is a funding link, not proof that these are the operator's own accounts: each is a deposit its owner can have unlocked, so whose is users. Rated MEDIUM (exposure rubric, step 3): the scheme is in the proxy's code, so the fix is an upgrade.
 
 ### Checks
 
@@ -192,13 +267,12 @@ Unverified implementation 0x91f9f146. 0xd66a8032 checks the recipient's nonce, b
 - Sourcify and Etherscan for 0x91f9f146519547804d63593ddb09bfb2d18ad652: not verified
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $411
 - Ruled out: a pause in force: paused() is false.
+- USDT flows from block 25,450,585 to 26,700,000 (Transfer logs): four accounts locked 432.01 USDT (0x45764a01 35, 0xf6b6e234 7.01, 0x7b3eb112 385, 0xacfdd116 5), six payouts took out 20.865 USDT, and 411.145 USDT stays at the block (usdt-held).
+- The funding link: the bridge owner sent 0x45764a01 0.08 ETH at block 25,451,132, 165 blocks before its first lock; 0x45764a01 sent 0x7b3eb112 0.04 ETH; 0xf6b6e234 sent 0x45764a01 ETH on 2026-03-27 and 0xacfdd116 on 2026-12-19 (owner-funds, fund-2, fund-3, fund-4). It is not proof of ownership.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: upgradeable settled (the owner's upgradeToAndCall passes at the block, another account's reverts); whose is open.
-
-### Questions
-
-- Whose are the tokens it holds: deposits users locked for another chain, or the operator's float, which its withdrawer role moves without a signature? whose stays empty until a lock transaction or the code shows it.
+- 2026-12-25: question answered: all 411.145 USDT comes from four accounts' locks, each a deposit its owner can have unlocked; the owner's ETH funding of 0x45764a01 is a funding link, not proof of ownership, so whose is users; MEDIUM kept (step 3: the owner's upgrade).
