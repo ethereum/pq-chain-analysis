@@ -93,7 +93,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyApproval recovers with ECDSA (380) and requires another stored manager (381-382) for every setting, including the unlocker's approval over held NFTs (370-376)"
+  claims: "eded9ec1eaad8a7ba8abb57b7865b5feffc4e4be9e07d8d112cb1649ce5c3f25"
 related:
 - nftbridgetransfers-3a470598-rotate-signer-before-migrating
 ---
