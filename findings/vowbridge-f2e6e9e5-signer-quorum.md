@@ -2,7 +2,7 @@
 id: vowbridge-f2e6e9e5-signer-quorum
 format: 2
 title: "Bridge pays claims on a third of its authors' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging a third of the authors' keys pays out its tokens; the owner can upgrade the bridge."
 category: quantum-exposure
@@ -130,19 +130,46 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [evidence-3, justification, action, notes]
+- id: "active"
+  storage: "0xf2e6e9e5b35a951b003bb560e66377e685a4718c"
+  slot: 210
+  is: "0x0000000000000000000000000000000000000000000000000000000000000005"
+  says: "five authors are active, so two confirmations are needed"
+  for: [what, notes]
+- id: "forge-claim"
+  call: "0xf2e6e9e5b35a951b003bb560e66377e685a4718c"
+  data: "0xa8f37db4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000000000000246139ca80000000000000000000000000000000000000000beef00001092d57dbd06a0c824b0d1fff4612d4115a6db65496e737b8b13a57c7028560a9d364d86b77f8559b9e379e60f3e15995a12d0e06c2e7536874832cfa9cb144dfb7c1caa095827233c1e2af66b7075514c0bae101620a50361fbf76ea0ae063b9306365ccaac5f53175d44a1916c05bbad5593efe43f36f557ea4a434078a5f6c572e31b000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0xf2e6e9e5b35a951b003bb560e66377e685a4718c": {"stateDiff": {"0x286c48ca2e0b44d49df57a6050e8166a553b67d49034665b439d75a17d00c20d": "0x0000000000000000000000000000000000000000000000000000000000000001", "0xfe6f829287663578a64412447ec9d14ae6f6028e8d3e6a66909c071e0d67dfb5": "0x0000000000000000000000000000000000000000000000000000000000000002"}}}
+  is: "0x"
+  says: "a claim of all its 0.00064 ETH to another address, signed by two test keys mapped to authors 1 and 2, goes through"
+  for: [what, evidence-1, justification, notes]
+- id: "forge-claim-refused"
+  call: "0xf2e6e9e5b35a951b003bb560e66377e685a4718c"
+  data: "0xa8f37db4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000000000000246139ca80000000000000000000000000000000000000000beef00001092d57dbd06a0c824b0d1fff4612d4115a6db65496e737b8b13a57c7028560a9d364d86b77f8559b9e379e60f3e15995a12d0e06c2e7536874832cfa9cb144dfb7c1caa095827233c1e2af66b7075514c0bae101620a50361fbf76ea0ae063b9306365ccaac5f53175d44a1916c05bbad5593efe43f36f557ea4a434078a5f6c572e31b000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x409c8aac"
+  says: "the same claim reverts with BadConfirmations while the test keys are not authors"
+  for: [what, evidence-1]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim has a passing check: forge-claim pays its ETH on two test keys mapped to two of the five active authors and forge-claim-refused reverts otherwise; MEDIUM by step 3 (an upgrade)."
+  claims: "6a86269994abd93d1f70ecc701f5d8b6fdc265d92ed5c77ea73c1f8ce9fcd562"
 related:
 - vowbridge-f2e6e9e5-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge holds tokens that users moved to another chain and pays them back when a third of its active authors sign with ECDSA. Anyone can submit a claim. A quantum attacker who derives those keys can sign claims of everything to any address.
+This bridge holds tokens that users moved to another chain and pays them back when a third of its active authors sign with ECDSA. Any account may submit a claim. A quantum attacker who derives those keys can sign claims of everything to any address.
 
 ## Evidence
 
@@ -171,3 +198,4 @@ claimLower (VOWBridge 286-309) calls _verifyConfirmations: each 65-byte confirma
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; two test keys set as two of the five active authors claim its ETH.
