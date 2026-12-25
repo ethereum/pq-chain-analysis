@@ -2,7 +2,7 @@
 id: nft721bridge-d9f4c0bc-signer-quorum
 format: 2
 title: "NFT bridge pays claims on six of eight approvers' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys claim every NFT; the owner can upgrade the bridge."
 category: quantum-exposure
@@ -12,7 +12,7 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xd9f4c0bc48e51bb897189bae6c0f187260a87015"
-  name: 
+  name: "NFT721Bridge"
   project:
   label:
   code: decompiled
@@ -33,6 +33,13 @@ impact: funds-loss
 action: "Upgrade the bridge to check post-quantum approver signatures."
 evidence_level: source
 checks:
+- id: "name"
+  source: "0xb1712e96ce29cb18adc24511600b57e18d389cbc"
+  file: "contracts/generic/NFT721Bridge.sol"
+  line: 14
+  has: "contract NFT721Bridge is"
+  says: "the contract declaration"
+  for: [name]
 - id: "minapprovers"
   call: "0xd9f4c0bc48e51bb897189bae6c0f187260a87015"
   fn: "minApprovers()(uint256)"
@@ -57,14 +64,54 @@ checks:
   from: "0x03e73eca5936cc4d4eb2a2a7dd0644f97e58424d"
   is: "0x"
   says: "an upgrade passes when 0x03e7…424d calls it"
-  for: [justification, action, notes]
+  for: [evidence-2, justification, action, notes]
 - id: "do-upgrade-other"
   call: "0xd9f4c0bc48e51bb897189bae6c0f187260a87015"
   data: "0x3659cfe6000000000000000000000000b1712e96ce29cb18adc24511600b57e18d389cbc"
   from: "0x000000000000000000000000000000000000dead"
   reverts: true
   says: "the same upgrade fails from another account"
-  for: [justification, action, notes]
+  for: [evidence-2, justification, action, notes]
+- id: "appr1-code"
+  code: "0x8e03b2f204a64e3ac0a627c16a2eb64962ed1cb0"
+  is: "empty"
+  says: "approver 0x8e03…1cb0 has no code"
+  for: [evidence-3, what]
+- id: "appr2-code"
+  code: "0xd5d61992b9ceeeb0b2fbeaa3f796ed515a42f029"
+  is: "empty"
+  says: "approver 0xd5d6…f029 has no code"
+  for: [evidence-3, what]
+- id: "appr3-code"
+  code: "0xb86dbf025e873f5adc87c20f95627352c7762070"
+  is: "empty"
+  says: "approver 0xb86d…2070 has no code"
+  for: [evidence-3, what]
+- id: "appr4-code"
+  code: "0x45ff52d6529a9ee855c1b2c4c0a90b1c13bb32a9"
+  is: "empty"
+  says: "approver 0x45ff…32a9 has no code"
+  for: [evidence-3, what]
+- id: "appr5-code"
+  code: "0x581e803a18d7f2b280e954050e1722ee8df81df8"
+  is: "empty"
+  says: "approver 0x581e…1df8 has no code"
+  for: [evidence-3, what]
+- id: "appr6-code"
+  code: "0x0b733c3af0d9376cfca9d6c1dc5f26e2d1778e0a"
+  is: "empty"
+  says: "approver 0x0b73…8e0a has no code"
+  for: [evidence-3, what]
+- id: "appr7-code"
+  code: "0xfcdd3d5447030ad57d613978bdaf40bc8b13cc6f"
+  is: "empty"
+  says: "approver 0xfcdd…cc6f has no code"
+  for: [evidence-3, what]
+- id: "appr8-code"
+  code: "0x4dfeccc8ea948986776429adec30540a45705015"
+  is: "empty"
+  says: "approver 0x4dfe…5015 has no code"
+  for: [evidence-3, what]
 - id: "forge"
   call: "0xd9f4c0bc48e51bb897189bae6c0f187260a87015"
   data: "0x0e0020870000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002600202020202020202020202020202020202020202020202020202020202020202000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003e000000000000000000000000000000000000000000000000000000000000004c000000000000000000000000000000000000000000000000000000000000005a0000000000000000000000000000000000000000000000000000000000000066000000000000000000000000000000000000000000000000000000000000000200101010101010101010101010101010101010101010101010101010101010101000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076d6164652d7570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000003800000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060d25c321245825d875282bc1f6892cbd2c8db3a572f99367a82114eabcf03d24ae855baf0ab1f5b8d63cf47061c7e59969617c7fbadbe3f94e7ba57e334d75b669282bc0551e989d87e9733dca42222ad9d1e178a456d7435caf417733dda13740a4f1525ed43b27d56ef6a9d2b6a1136200d7a003d745dd84a42a6c2168734d6be82a4850108f3225a14ceef88abfbe263cc57ce1a736314ae768027d7f381e12bb233305d9d5bdb0fda38253a1c9fd4b0c801872b4bb5419ea043765fa68ee00000000000000000000000000000000000000000000000000000000000000067d7dd56765eed64e9c5a392b7fe0759382d82d34b9a1067d5cfad3216df842a4489ab873101aa61f2d294dca92d76e6372f777a1df016b6e30bf280fdd26b9164136dc87bfdc86e49f9d7a45cf1b50413fcc4c7747b6e2bdfc074398688caee9767c0142bf18d3e64ad13443716d392df1b2b29aff3a8d80f2af2b7b218fdef1350693c04c37282cb71dce367ff871c2e4262f442407f5b73f4c159a22472cd7646f93f556484e0da943d329653107dd056cae31fdfd8304b54ae9afd90f8caa0000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000044e616d6500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000353594d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000017800000000000000000000000000000000000000000000000000000000000000"
@@ -99,7 +146,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimMultiNFT721Token needs six of eight approvers' ecrecover; the owner swaps ECDSA keys or upgrades; all eight approvers are EOAs; MEDIUM by the upgrade."
+  claims: "8840073d92b1f25a8b8e7f514d19788d1f9b323d7586381aa3e597897c3859bf"
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimMultiNFT721Token needs six of eight approvers' ecrecover; the owner swaps ECDSA keys or upgrades; all eight approvers are EOAs; MEDIUM by the upgrade."
+  claims: "fc783cb7ba2b869bc59ab4efe6b39099c3fc444bd82b26ad4749b3b112d6c607"
 related:
 - nft721bridge-d9f4c0bc-rotate-signer-before-migrating
 ---
@@ -110,15 +169,15 @@ This bridge hands out NFTs on a claim that six of its eight approvers signed wit
 
 ## Evidence
 
-- The [bridge's code](https://etherscan.io/address/0xb1712e96ce29cb18adc24511600b57e18d389cbc#code) recovers each claim signature with ecrecover, counts only stored approvers and requires six.
-- The [owner](https://etherscan.io/address/0x03e73eCA5936CC4d4eB2a2a7dd0644F97e58424d) can replace approvers with setApprovers.
+- The [bridge's code](https://routescan.io/address/0xb1712e96ce29cb18adc24511600b57e18d389cbc#code) recovers each claim signature with ecrecover, counts only stored approvers and requires six.
+- The [owner](https://etherscan.io/address/0x03e73eCA5936CC4d4eB2a2a7dd0644F97e58424d) can replace approvers with setApprovers, which keeps ECDSA; it can also upgrade the bridge.
 - The [bridge](https://etherscan.io/address/0xd9f4c0bc48e51bb897189bae6c0f187260a87015) lists eight approvers; all eight are accounts with no code at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claimMultiNFT721Token (0x0e002087) recovers each signature with ecrecover, wants rising addresses, counts those in approverMap and needs minApprovers (6). setApprovers is the owner's. No bridge request has been processed yet. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+claimMultiNFT721Token (0x0e002087) recovers each signature with ecrecover, wants rising addresses, counts those in approverMap and needs minApprovers (6). setApprovers is the owner's and swaps approver keys, all ECDSA; the owner can also upgrade the bridge (UUPS), which is the fix. Rated MEDIUM (exposure rubric, step 3).
 
 ### Checks
 
@@ -135,3 +194,5 @@ claimMultiNFT721Token (0x0e002087) recovers each signature with ecrecover, wants
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: the entry was held because only Blockscout shows this source, and it refuses our requests; its source checks are now simulations with test keys and decompiled code.
+- 2026-12-25: confirmed; setApprovers swaps ECDSA keys, the fix is the owner's upgrade.
+- 2026-12-25: named NFT721Bridge from the Routescan verified source.
