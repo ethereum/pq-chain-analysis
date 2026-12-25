@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a received burn message mints through the local minter to the message's recipient, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "13d32525e7d9d23852aa9057d1856501a481f204752f749aa6e166c0b0d18961"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decoded and re-run: one message to TokenMessengerV2 mints the full 698,690,021.77 USDC allowance, one unit more is refused. The minter limits only outgoing burns per message; no mint cap is left out."
+  claims: "b6f34b0516d1b79f5136c192e254879e3328474f942a7ff597e5fd397cfb3c69"
 related: []
 ---
 
