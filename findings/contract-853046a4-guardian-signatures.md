@@ -3,8 +3,8 @@ id: contract-853046a4-guardian-signatures
 format: 2
 title: "Early Mayan Swift pays out orders on forgeable Wormhole signatures"
 status: confirmed
-severity: MEDIUM
-justification: "Forged guardian signatures release every open deposit; Wormhole's guardians can still change their keys."
+severity: CRITICAL
+justification: "Forged guardian signatures release every open deposit; Mayan can pause new orders, but can't change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Keep new orders paused and close the open ones until Wormhole's guardians sign with post-quantum keys."
+action: "Pause new orders, close the open ones, and move to a contract that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "core"
@@ -104,28 +104,61 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
+- id: "no-setter"
+  selector: "0x853046a47ef8abc462887815db30836c295dbf18"
+  fn: "setWormhole(address)"
+  absent: true
+  says: "no function sets another Wormhole address"
+  for: [evidence-3, justification, notes]
+- id: "no-upgrade"
+  selector: "0x853046a47ef8abc462887815db30836c295dbf18"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the contract has no upgradeTo"
+  for: [evidence-3, justification, notes]
+- id: "no-upgrade2"
+  selector: "0x853046a47ef8abc462887815db30836c295dbf18"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the contract has no upgradeToAndCall"
+  for: [evidence-3, justification, notes]
+- id: "pause-fn"
+  selector: "0x853046a47ef8abc462887815db30836c295dbf18"
+  fn: "setPause(bool)"
+  says: "the guardian account can pause new orders"
+  for: [evidence-3, notes, justification]
+- id: "refund-message"
+  selector: "0x853046a47ef8abc462887815db30836c295dbf18"
+  fn: "refundOrder(bytes)"
+  says: "a refund takes a message too"
+  for: [notes]
+- id: "library"
+  bytecode: "0x853046a47ef8abc462887815db30836c295dbf18"
+  has: "0x733ca829b74971035fe0b733cd6297ca7a8a39e7c0"
+  says: "its one delegatecall goes to this library, whose address is in the code"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -138,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled and source-checked path pays an open order's deposit to the receiver the message names, the guardian and its setPause gate read at the block, and only the guardian's call passes"
   claims: "4c62a5170089957fa2705af6aa2155e9ba8c7acbfc44447c9651d0081a274110"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled unlocks use the fixed Wormhole core, the guardian only pauses new orders, and refunds and rescues need a verified message, so a forged quorum takes open deposits and users cannot exit."
+  claims: "7bbcac7d9b89170cc5182eb9611a50ef4707c3e1f9f408502b3615b705fb1c74"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-853046a4-rotate-signer-before-migrating
@@ -151,13 +190,13 @@ This early Mayan Swift contract holds users' deposits for cross-chain swaps and 
 
 - [unlockSingle and unlockBatch](code/db7a8eec95f2b85988b3b9f019270d3379605d1357e7c1b38a1e6f06f97cada6.sol) have Wormhole's core bridge verify a message, then pay the deposits it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- [Mayan's guardian account](code/db7a8eec95f2b85988b3b9f019270d3379605d1357e7c1b38a1e6f06f97cada6.sol) can pause new orders, but no function changes the verifier of unlocks, and the contract is not a proxy.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code. unlockSingle, unlockBatch and refundOrder call the core bridge's parseAndVerifyVM and pay the ETH or tokens of the orders the message names. Pausing stops new orders only. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed in the code, and the consumer's own guard is the guardian's setPause (only the guardian's call passes), which stops new orders but changes no check; no call switches it to another verifier. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
+Decompiled code. unlockSingle, unlockBatch and refundOrder call the core bridge's parseAndVerifyVM and pay the ETH or tokens of the orders the message names. Pausing stops new orders only. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -170,8 +209,10 @@ Decompiled code. unlockSingle, unlockBatch and refundOrder call the core bridge'
 - Ruled out: the operator taking deposits by itself: no function without a message pays an order.
 - Ruled out: a balance-move simulation of the unlock: it pays an existing order's deposit, and the orders' storage is not state a check can set, so the payout proof is the decompiled and source-checked path beside the custody balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: Mayan's guardian account can pause, but a pause stops new orders only. An open order is released or refunded only on a guardian-signed message, which is an ordinary payout, so users can't leave without the forgeable keys. Its one DELEGATECALL goes to a library whose address is in the code, so the code can't be swapped. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the guardian, its setPause gate and its liveness read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
