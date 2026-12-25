@@ -4,12 +4,12 @@ format: 2
 title: Socket USDC vault pays out on quantum-forgeable ECDSA relayer keys
 status: confirmed
 severity: MEDIUM
-justification: Forged transmitter and executor signatures release what the vault holds; the fix needs new Socket deployments.
+justification: "Forged relayer signatures would release new deposits if the owner reopens the vault; it is closed and empty now."
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-10
-block: 26600000
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: "0xdff78a949e47c1e90f3dd6dd7fe2fa72b42a75f7"
   name: "Vault"
@@ -23,14 +23,14 @@ contract:
   upgradeable: "no"
   admin: "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"
 value:
-  usd: 1980199
+  usd: 0
   whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move Socket's transmitters, executors and watchers to post-quantum signatures, then reconnect the vault's connector.
+action: "Keep the vault closed. Before reopening it, move Socket's transmitters, executors and watchers to post-quantum signatures."
 evidence_level: source
 checks:
 - id: project
@@ -234,9 +234,12 @@ checks:
   fn: getCurrentReceivingLimit(address)(uint256)
   args:
   - '0x2dba37e679358125bab2132ddf5133d7d66f7d06'
-  is: 100000000000000
-  says: the connector's current receiving limit is 100 million USDC, more than the vault holds
+  is: 0
+  says: "the receiving limit of the vault's connector is 0 at the block, so messages pay nothing"
   for:
+  - what
+  - justification
+  - action
   - notes
 - id: set-tm
   source: '0x943ac2775928318653e91d350574436a1b9b16f9'
@@ -265,6 +268,28 @@ checks:
   for:
   - action
   - notes
+- id: held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xdff78a949e47c1e90f3dd6dd7fe2fa72b42a75f7'
+  is: 51469
+  says: the vault holds 0.0515 USDC at the block
+  for:
+  - what
+  - whose
+  - notes
+- id: held-before
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xdff78a949e47c1e90f3dd6dd7fe2fa72b42a75f7'
+  is: 1980327077297
+  at: 26600000
+  says: at block 26,600,000 it held 1,980,327.08 USDC
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -277,13 +302,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveInbound (Vault.sol:67-91) pays what Socket delivers; SocketDst checks ECDSA transmitter/executor signers and FastSwitchboard.allowPacket passes after 7200s; no trip set at block"
   claims: "8a321f808f4ee40ee8afad1f6b50e1d64b7f3e1b5cb974e05f2b5501da36509c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at block 26,700,000: the owner set the connector's receiving limit to 0 and the vault is empty, so no message pays today. The owner can reopen it, and Socket still recovers its relayers with ECDSA: MEDIUM kept."
+  claims: "621d581627d8e210434988ea1277dd49f604347b848777b2630cf6d33c5639d9"
 related:
 - signatureverifier-f1abf110-dl-signature-verifier
 ---
 
 ## What happens
 
-This vault holds USDC that users bridged out through Socket and pays it out on messages Socket delivers. Socket trusts ECDSA signatures from a transmitter, an executor and, for two hours, watchers. A quantum attacker who derives a transmitter and an executor key can release what the vault holds.
+Socket messages, which its relayers sign with ECDSA, release the USDC in this vault. The 1.98 million USDC it held have been moved out, and its owner has set the payout limit to zero. If the owner reopens it, a quantum attacker who derives the relayers' keys can take new deposits.
 
 ## Evidence
 
@@ -295,19 +326,22 @@ This vault holds USDC that users bridged out through Socket and pays it out on m
 
 ### Mechanism
 
-receiveInbound runs only for a valid connector; connector 0x2dba37e6 passes on what Socket 0x943ac277 delivers. Socket stores a packet root a transmitter signed, then executes a message an executor signed if the switchboard allows the packet. FastSwitchboard 0xd5a83a40 allows it once two watchers attest or two hours pass. Transmitter, executor and watcher signatures all go through the carded SignatureVerifier. The limit hook allows 100 million USDC, more than held. Fix: Socket governance replaces the managers and the connector's owner reconnects; several parties act, so MEDIUM.
+receiveInbound runs only for a valid connector; connector 0x2dba37e6 passes on what Socket 0x943ac277 delivers. Socket stores a packet root a transmitter signed, then executes a message an executor signed if the switchboard allows the packet. FastSwitchboard 0xd5a83a40 allows it once two watchers attest or two hours pass. Transmitter, executor and watcher signatures all go through the carded SignatureVerifier.  Fix: Socket governance replaces the managers and the connector's owner reconnects; several parties act, so MEDIUM.
+
+At block 26,700,000 the vault is closed and empty: the owner set the hook's receiving limits to 0 at blocks 26,686,176 to 26,686,221, after the balance had left. The owner can raise them again with one call, so the card stays.
 
 ### Checks
 
-- eth_getCode at block 26,600,000: 13,267 bytes
+- eth_getCode at block 26,700,000: 13,267 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,600,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
+- owner() at block 26,700,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
 - Sourcify/Blockscout for 0xdff78a949e47c1e90f3dd6dd7fe2fa72b42a75f7: verified, name Vault
-- value at block 26,600,000: 0.00 ETH + 1 priced token = $1,980,199
+- value at block 26,700,000: 0.00 ETH + 1 priced token = $0
 - Whether watchers trip a path within the two hours was not read.
 - Activity not counted.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-25: #5329: re-read at block 26,700,000. The value was $1,980,199 at block 26,600,000; messages delivered through Socket moved it to Reya's Safe 0x0f575355 between blocks 26,657,023 and 26,685,962. The limit is 0 since. MEDIUM kept: reopening it needs the same fix.
