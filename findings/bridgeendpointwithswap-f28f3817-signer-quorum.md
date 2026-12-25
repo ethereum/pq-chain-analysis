@@ -2,7 +2,7 @@
 id: bridgeendpointwithswap-f28f3817-signer-quorum
 format: 2
 title: "XLink bridge endpoint pays orders on four of ten forgeable validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys pay any order once approved; the multisig decides that and can replace the validators."
 category: quantum-exposure
@@ -39,94 +39,94 @@ checks:
   lines: [441, 442]
   has: "ECDSA.recover(proofs[i].orderHash, proofs[i].signature),"
   says: "each proof's signer must equal the address ECDSA recovers from its signature"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "role"
   source: "0xf28f38176def1aee144a7120659c09d214885028"
   file: "contracts/BridgeEndpoint.sol"
   line: 437
   has: "registry.hasRole(registry.VALIDATOR_ROLE(), proofs[i].signer),"
   says: "each signer must hold the registry's validator role"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "count"
   source: "0xf28f38176def1aee144a7120659c09d214885028"
   file: "contracts/BridgeEndpoint.sol"
   line: 425
   has: "proofs.length >= registry.requiredValidators(),"
   says: "an order needs at least the registry's required number of proofs"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "registry"
   call: "0xf28f38176def1aee144a7120659c09d214885028"
   fn: "registry()(address)"
   is: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   says: "the registry this endpoint trusts"
-  for: [what]
+  for: [what, notes]
 - id: "required"
   call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   fn: "requiredValidators()(uint256)"
   is: 4
   says: "4 validator signatures are required"
-  for: [what]
+  for: [what, notes]
 - id: "nvals"
   call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   fn: "getRoleMemberCount(bytes32)(uint256)"
   args: ["0x21702c8af46127c7fa207f89d0b0a8441bb32959a0ac7df790e9ab1a25c98926"]
   is: 10
   says: "10 addresses hold the validator role"
-  for: [what]
+  for: [what, notes]
 - id: "rotate"
   source: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   file: "contracts/BridgeRegistry.sol"
   lines: [154, 164]
   has: "function revokeValidators(address[] calldata removed) external onlyOwner {"
   says: "the registry's owner grants and revokes the validator role"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "regowner"
   call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   fn: "owner()(address)"
   is: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   says: "the registry's owner is the multisig wallet"
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: "signers"
   call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   fn: "getRoleMemberCount(bytes32)(uint256)"
   args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"]
   is: 6
   says: "the multisig has 6 signers"
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: "threshold"
   call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   fn: "numConfirmationsRequired()(uint8)"
   is: 3
   says: "the multisig executes with 3 confirmations"
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: "gate"
   source: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   file: "contracts/BridgeRegistry.sol"
   lines: [54, 60]
   has: "MultisigWallet(payable(owner())).isApproved(msg.sender),"
   says: "the registry accepts order writes only from callers the multisig approves"
-  for: [what]
+  for: [what, notes]
 - id: "notapproved"
   call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   fn: "isApproved(address)(bool)"
   args: ["0xf28f38176def1aee144a7120659c09d214885028"]
   is: false
   says: "the multisig does not approve this endpoint"
-  for: [evidence-3, what, justification]
+  for: [evidence-3, what, justification, notes]
 - id: "onlyone"
   call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   fn: "getRoleMemberCount(bytes32)(uint256)"
   args: ["0x4a0c3698e72495f6d49f6ef074f2b34cac5b153c817a7cc37789cccbb873cf5d"]
   is: 1
   says: "the multisig approves one address"
-  for: [evidence-3, what]
+  for: [evidence-3, what, notes]
 - id: "other"
   call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   fn: "getRoleMember(bytes32,uint256)(address)"
   args: ["0x4a0c3698e72495f6d49f6ef074f2b34cac5b153c817a7cc37789cccbb873cf5d", 0]
   is: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
   says: "the approved address is another endpoint"
-  for: [evidence-3, what]
+  for: [evidence-3, what, notes]
 - id: "refused"
   call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   fn: "setOrderSent(bytes32,bool)()"
@@ -134,27 +134,33 @@ checks:
   from: "0xf28f38176def1aee144a7120659c09d214885028"
   reverts: true
   says: "the registry refuses an order write from this endpoint"
-  for: [evidence-3, what]
+  for: [evidence-3, what, notes]
 - id: "accepted"
   call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
   from: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
   says: "the same write from the approved endpoint goes through"
   data: "0x40e7f132abababababababababababababababababababababababababababababababab0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x"
-  for: [evidence-3, what]
+  for: [evidence-3, what, notes]
 - id: "reapprove"
   source: "0x65dfacfd08afdd1cc02caf3de411661603394090"
   file: "contracts/MultisigWallet.sol"
   lines: [96, 105]
   has: ") public override(AccessControl, IAccessControl) onlySelf {"
   says: "the multisig grants roles, including approval, by its own executed transaction"
-  for: [what, justification]
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show four of ten ECDSA validators pass an order, the endpoint is not approved, and the team's 3-of-6 multisig controls both; MEDIUM fits."
+  claims: "dd5cce5dcdfc03c299ba358deda918bf336375b430a2e2e8c3eaab79af1a3e16"
 related:
 - bridgeendpointwithswap-f28f3817-rotate-signer-before-migrating
 ---
@@ -173,7 +179,7 @@ This bridge endpoint pays or mints tokens for an order that four of ten validato
 
 ### Mechanism
 
-transferToUnwrap and transferToSwap (relayer only) call _validateOrder (BridgeEndpoint.sol 425-446). Each proof's signer must hold the registry's validator role and equal the address ECDSA recovers from the order hash; the registry asks for four. Then the endpoint writes the order to the registry and pays or mints. The registry refuses writes from an endpoint that the multisig (3 of 6) hasn't approved, so every signed path here reverts now; grantRole on the multisig opens it again. The same multisig replaces the validators. Not a proxy. Rated MEDIUM (exposure rubric, step 3): a new endpoint; the multisig keeps this one shut.
+transferToUnwrap and transferToSwap call _validateOrder (BridgeEndpoint.sol 425-446). Each proof's signer must hold the registry's validator role and equal the address ECDSA recovers from the order hash; the registry asks for four. Then the endpoint writes the order to the registry and pays or mints. The registry refuses writes from an endpoint that the multisig (3 of 6) hasn't approved, so every signed path here reverts now; grantRole on the multisig opens it again. The same multisig replaces the validators. Not a proxy. Rated MEDIUM (exposure rubric, step 3): a new endpoint; the multisig keeps this one shut.
 
 ### Checks
 
@@ -189,3 +195,4 @@ transferToUnwrap and transferToSwap (relayer only) call _validateOrder (BridgeEn
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed MEDIUM: the team's 3-of-6 multisig approves endpoints and replaces the validators.
