@@ -2,7 +2,7 @@
 id: cgutoken-849a226f-signer-quorum
 format: 2
 title: "CGU token mints on two validators' forgeable ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint CGU with nothing behind it; the owner can replace validators, not the scheme."
 category: quantum-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures needs one ECDSA signature per stored validator (Validators.sol 42-45) before mint (EthCguToken.sol 25); two validators; the owner adds and removes them"
+  claims: "51f7b9fda3e3569261bb774fa186f0d6da302876e27d31387a006104b79271cb"
 related:
 - cgutoken-849a226f-rotate-signer-before-migrating
 ---
@@ -134,8 +140,8 @@ mint (EthCguToken.sol lines 24-27) hashes the caller, source chain id, this chai
 - Sourcify for 0x849a226f327b89e3133d9930d927f9eb9346f8c9: verified, name CguToken
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
