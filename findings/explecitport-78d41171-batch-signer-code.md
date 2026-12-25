@@ -1,5 +1,5 @@
 ---
-id: explecitport-78d41171-rotate-signer-before-migrating
+id: explecitport-78d41171-batch-signer-code
 format: 2
 title: NFT marketplace fills stop if its backend signer moves to real code
 status: confirmed
