@@ -2,7 +2,7 @@
 id: staticmerklerootmultisigism-1c8a2768-signer-quorum
 format: 2
 title: "Hyperlane module for Sonic trusts four of six ECDSA validator keys"
-status: confirmed
+status: candidate
 severity: LOW
 justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
@@ -198,8 +198,14 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the route's routing module falls back to the Mailbox's default at run time (storage override), so the Mailbox owner's setDefaultIsm switches it; the relayer path is named."
-  claims: "9d1b3715eabfd1cbb3542e9314dfe174bc92762c2b159debb3c313e6a8e4cb2c"
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block; the rating stays an open question in the notes, since under R1/R2 not every route owner's fix is established."
+  claims: "213babb7e4fd6fdb4da801943cb4a425a180e95f8338ca4e3e88408e2df15e17"
+- who: "skylenet:T-01a2ac94-7484-7463-bda3-2928bd827903, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block; the rating stays an open question in the notes, since under R1/R2 not every route owner's fix is established."
+  claims: "cf8faede2bb673d57519aa5b8b685c9572adad35373c0afb1f11ec67b3d6c178"
 related: []
 ---
 
@@ -230,8 +236,12 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 - Ruled out: a caller check: any account can deliver a message.
 - Ruled out: a setter: the validators are part of the code.
 
+### Questions
+
+- Nine of its eleven routes are Eco order contracts (finder's table, #5301), whose module nobody can change; an order's maker takes the reward back after its deadline with no message, but a forged proof that arrives first pays it out. The other two routes, 0x0720747c and 0x36273ed6, each switch by their owner. Do the Eco routes count as routes users can leave (MEDIUM), or as routes nobody can fix (CRITICAL)?
+
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
-- 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
+- 2026-12-25: confirmed to candidate: its LOW rested on Hyperlane's Safe 0x562dfaac, which is outside the routes' administration (R1/R2, the owner, 2026-12-25); the rating is a question.
