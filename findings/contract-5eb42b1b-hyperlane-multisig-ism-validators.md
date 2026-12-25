@@ -466,6 +466,12 @@ reviews:
     keys reach recipients such as HyperProver; the 6-of-10 owner Safe can reroute Base and a live key can pause:
     LOW (candidate). Re-rated MEDIUM to LOW. Refuter agreed (wording notes: the validators are fixed; the Safe replaces
     the route).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run. Forged M and ezETH messages pay out; every route but a test contract defers to the Mailbox's default at the block, so one Safe can switch them: LOW holds."
+  claims: "7a5a2202f4382dc81074af347b0a73328f9dc27e18ef0c69abfbf0ca98486a91"
 related: []
 ---
 
