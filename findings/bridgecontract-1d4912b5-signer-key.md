@@ -2,7 +2,7 @@
 id: bridgecontract-1d4912b5-signer-key
 format: 2
 title: "Blockparty bridge moves NFTs on one hot wallet's fixed key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes the 966 NFTs in the hot wallet; that wallet can cancel its approval of the bridge."
 category: quantum-exposure
@@ -138,12 +138,40 @@ checks:
   for:
   - justification
   - action
+- id: "hwcode"
+  code: "0xf3f78a32b36299364aca311adf3b9eb91fddabe6"
+  is: "empty"
+  says: "the hot wallet has no code"
+  for:
+  - notes
+  - justification
+- id: "hwnonce"
+  nonce: "0xf3f78a32b36299364aca311adf3b9eb91fddabe6"
+  says: "the hot wallet has sent 1,145 transactions"
+  for:
+  - notes
+  - justification
+  min: 1145
+- id: "name"
+  call: "0x2fb704d243cfa179ffad4d87acb1d36bcf243a44"
+  fn: "name()(string)"
+  is: "Blockparty"
+  says: "the collection is named Blockparty"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignature compares ecrecover with the constant hot wallet; it holds 966 NFTs and approves the bridge; no setter or pause"
+  claims: "be06f8bc04927762c59720f725997fc6ad879fe93b7110659ed2bae92209369e"
 related:
 - bridgecontract-1d4912b5-fixed-signer
 ---
@@ -162,7 +190,7 @@ This bridge hands out Blockparty NFTs from a hot wallet to anyone with that wall
 
 ### Mechanism
 
-checkSignature (lines 33-47) hashes the version, expiry, msg.sender, request id and token id, calls ecrecover with all remaining gas, reverts on an empty answer and compares the result with the constant hotwallet (line 15). withdraw (lines 106-117) and lazyWithdraw (lines 119-130) require it, then move an NFT from the hot wallet to msg.sender (lines 96-104); lazyWithdraw first has the collection mint that NFT to the hot wallet. Neither function has a pause or an end date. The contract has no owner, setter or upgrade path, so the key cannot be replaced here. deposit and the mint functions check no signature and do not depend on the key's code. Impact is liveness: the NFTs sit in the hot wallet, not in this contract, and the hot wallet can send them itself or approve another bridge. Rated MEDIUM (exposure rubric, step 3): the hot wallet can move the NFTs or cancel its approval.
+checkSignature (lines 33-47) hashes the version, expiry, msg.sender, request id and token id, calls ecrecover with all remaining gas, reverts on an empty answer and compares the result with the constant hotwallet (line 15). withdraw (lines 106-117) and lazyWithdraw (lines 119-130) require it, then move an NFT from the hot wallet to msg.sender (lines 96-104); lazyWithdraw first has the collection mint that NFT to the hot wallet. Neither function has a pause or an end date. The contract has no owner, setter or upgrade path, so the key cannot be replaced here. deposit and the mint functions check no signature and do not depend on the key's code. The NFTs sit in the hot wallet, not in this contract; the hot wallet can send them itself or cancel its approval. Rated MEDIUM (exposure rubric, step 3): the hot wallet can move the NFTs or cancel its approval. The path is live at the block: the hot wallet, a key account with transactions, holds the NFTs and still approves this bridge.
 
 ### Checks
 
@@ -178,3 +206,5 @@ checkSignature (lines 33-47) hashes the version, expiry, msg.sender, request id 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the hot wallet, its approval and its holdings read at the block; a notes sentence that called the impact liveness corrected to match funds-loss; MEDIUM kept (exposure rubric, step 3: the hot wallet moves the NFTs or cancels its approval).
