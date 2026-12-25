@@ -2,7 +2,7 @@
 id: contract-b2547f7e-executor-signatures
 format: 2
 title: "PUMP bridge mints tokens on two of three executors' forgeable signatures"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged keys mint PUMP with nothing behind it; the bridge's admin can upgrade it to another scheme."
 category: quantum-exposure
@@ -12,11 +12,11 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xb2547f7e834be668bb64aed044b54074557a2ebe"
-  name: "TunnelContract"
+  name:
   project:
   label:
-  code: verified
-  code_url: https://etherscan.io/address/0x972e6f1b1a51a2b4b606a67eda298d479775e18b#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0xb2547f7e834be668bb64aed044b54074557a2ebe#code
   proxy_of: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
   copies: 1
   family:
@@ -191,32 +191,6 @@ checks:
   says: "the token is pumpBTC's governance token"
   for:
   - what
-- id: "no-direct"
-  source: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
-  file: "contracts/Tunnel/TunnelContract.sol"
-  line: 37
-  has: "revert(\"Method upgradeToAndCall disabled. Use upgradeTunnel.\");"
-  says: "the public upgrade function is disabled"
-  for:
-  - upgradeable
-  - notes
-- id: "via-hub"
-  source: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
-  file: "contracts/Tunnel/TunnelContract.sol"
-  lines: [30, 31]
-  has: "address newImplementation = ITunnelHub(HUB_ADDRESS).upgradeTunnel(getTunnelName(), IS_LOCK_MODE, version); UUPSUpgradeable.upgradeToAndCall(newImplementation, \"\");"
-  says: "upgradeTunnel installs the implementation the hub returns for that version"
-  for:
-  - upgradeable
-  - notes
-- id: "name"
-  source: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
-  file: "contracts/Tunnel/TunnelContract.sol"
-  line: 12
-  has: "contract TunnelContract is LockContract, MintContract, UUPSUpgradeable {"
-  says: "the verified source declares the contract TunnelContract"
-  for:
-  - name
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -241,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, members and mint lines with altered1 and altered2 show two of three executors gate the mint; name line 12 declares TunnelContract; no-direct and via-hub settle the upgrade path"
   claims: "02b686208ed69a85c9eb1791844e05bca17ec38b70c5648dd089023856d3b0fa"
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: altered1 and altered2 replays with set and threshold show two of three executors gate the mint; minter, adm and admin-key read at the block"
+  claims: "609748725a5675bc82c7d233a0b42f269e719919833850556c873fb1a2bb22eb"
 related: []
 ---
 
@@ -266,12 +246,15 @@ The proxy runs TunnelContract in mint mode. executeMint and executeBurn call _ch
 - EIP-1967 implementation slot at block 26,700,000: 0x972e6f1b1a51a2b4b606a67eda298d479775e18b
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: no answer
 - Sourcify for 0xb2547f7e834be668bb64aed044b54074557a2ebe: verified, name DelayedERC1967Proxy
-- Routescan for 0x972e6f1b1a51a2b4b606a67eda298d479775e18b: verified, name TunnelContract (Sourcify none; Etherscan only a Similar Match)
-- Upgrade path: the most derived _authorizeUpgrade (TunnelContract.sol 34) is empty and the public upgradeToAndCall reverts (37), so the only upgrade is upgradeTunnel (29-31), the admin's, to the version the hub returns.
+- Sourcify and Etherscan for 0x972e6f1b1a51a2b4b606a67eda298d479775e18b: not verified; Etherscan shows a Similar Match to 0x7bea5af5539090597c1c921be2bb85287c5e909a's TunnelContract source, a lead only
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a burn refund as a loss: cancelBurn returns a pending burn to its sender after 72 hours.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-24: checked by a second reader: executors, threshold and admin read; name and code taken from the verified source.
+- 2026-12-24: checked by a second reader: executors, threshold and admin read; the upgrade path is still open, so it stays a candidate.
+
+### Questions
+
+- Is the implementation 0x972e6f1b1a51a2b4b606a67eda298d479775e18b upgradeable other than through upgradeTunnel? Its code is not verified; the Similar Match source suggests upgradeToAndCall is disabled, but that is not this address's verified source.
