@@ -2,7 +2,7 @@
 id: stablewrapper-f70f54ce-dvn-escrow
 format: 2
 title: "streamETH can be minted without backing on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged signatures mint unbacked tokens, but the reserve needs the owner's approval; one setting switches verifiers."
 category: quantum-exposure
@@ -119,14 +119,26 @@ checks:
   call: "0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550"
   fn: "getThreshold()(uint256)"
   is: 3
-  says: "that account is a Safe that needs 3 signatures"
+  says: "the owner is a Safe that needs 3 signatures"
+  for: [notes]
+- id: "independence"
+  call: "0xf70f54cefdcd3c8f011865685ff49fb80a386a34"
+  fn: "allowIndependence()(bool)"
+  is: false
+  says: "direct deposits and withdrawals are off; only the owner can turn them on"
   for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint re-run mints a million streamETH; completeWithdrawal needs an ended epoch and only the owner ends one (StableWrapper.sol 299, 374); delegate sets verifiers"
+  claims: "a634de7888723e81b7e164b4bd7ed313d3cd8d89641ee9a855eae1f9a944efd8"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -154,9 +166,10 @@ The wrapper is a LayerZero token (OFT): lzReceive mints streamETH to the receive
 - owner() at block 26,700,000: 0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550
 - Sourcify for 0xf70f54cefdcd3c8f011865685ff49fb80a386a34: verified, name StableWrapper
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $200,969
-- At the block: epoch 233, direct withdrawals off; the last processWithdrawals calls found are from early 2026 (XATU, a lead). Other routes need more verifiers.
+- At the block: epoch 233, direct withdrawals off (allowIndependence, which only the owner turns on by setAllowIndependence); the last processWithdrawals calls found are from early 2026 (a lead, not a check). Other routes need more verifiers.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

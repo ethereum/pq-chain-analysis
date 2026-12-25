@@ -2,7 +2,7 @@
 id: cakeoft-152649ea-dvn-escrow
 format: 2
 title: "CAKE can be minted on forgeable LayerZero signatures, up to a daily limit"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures mint CAKE; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -113,18 +113,30 @@ checks:
   is: 3
   says: "that account is a Safe that needs 3 signatures"
   for: [notes]
+- id: "safe-owners"
+  call: "0x21835332cbdf1b3530fae9f6cd66feb9477dfc02"
+  data: "0xa0e67e2b"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000007000000000000000000000000c1273815a5a9f8be595170f697734e3f0b8fc07d0000000000000000000000007766f6a776c046703263a5c84a5e684abecd9a75000000000000000000000000d09971d8ed6c6a5e57581e90d593ee5b94e348d4000000000000000000000000b30df86de0e1b321451809cccebf5651dff7b90000000000000000000000000027cb14cdfa31f6be86701b429f81f0663fc99006000000000000000000000000897fa2c8a2628b657cb2b4c093cfcff86212059b00000000000000000000000008fc23075b0d07132bdea75864233062e9cc56b2"
+  says: "that Safe has 7 owners"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint and over-cap re-run: one v1 message mints 10M CAKE under a 50M daily cap; config shows 4 required DVNs; the configurator's Safe owner sets other verifiers"
+  claims: "cda7dcc71d97223cc15f7d628716b52a9fbec728ebddd434b961ebd388ebb169"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
 ## What happens
 
-CAKE on Ethereum is minted when a LayerZero message says tokens were locked on another chain. A quantum attacker who derives four verifiers' ECDSA keys can fake messages and mint up to 50 million CAKE a day from each main chain, beside the 5.3 million held here.
+CAKE on Ethereum is minted when a LayerZero message says tokens were locked on another chain. A quantum attacker who derives four verifiers' ECDSA keys can fake messages and mint up to 50 million CAKE a day from each main chain, beside the 5.3 million that exist on Ethereum.
 
 ## Evidence
 
@@ -152,3 +164,4 @@ CakeOFT is a LayerZero v1 token: lzReceive, which only the v1 endpoint may call,
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

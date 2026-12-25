@@ -2,7 +2,7 @@
 id: lzoft-420fca01-dvn-escrow
 format: 2
 title: "COQ can be minted without limit on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures mint tokens without limit; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -86,13 +86,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one delivered message mints a billion COQ with no cap in lzReceive; 2 required plus 1 of 2 DVNs; the owner EOA's setConfig passes and another account's is refused"
+  claims: "5476fdb9a798c86c84c8f1e6d3e4ae82ed6e28685981ff2b88f822b34b8980c1"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
 ## What happens
 
-COQ on Ethereum is minted when a LayerZero message says tokens were burned or locked on another chain. A quantum attacker who derives three verifiers' ECDSA keys can fake a message and mint COQ without limit, diluting the 189 million held here. Tokens sent to the contract itself stay there.
+COQ on Ethereum is minted when a LayerZero message says tokens were burned or locked on another chain. A quantum attacker who derives three verifiers' ECDSA keys can fake a message and mint COQ without limit, diluting the 189 million on Ethereum. No message moves the other tokens at its address.
 
 ## Evidence
 
@@ -120,3 +126,4 @@ LzOFT is a plain LayerZero token: lzReceive mints to the receiver the message na
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

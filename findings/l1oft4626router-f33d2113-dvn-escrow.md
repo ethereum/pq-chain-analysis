@@ -2,7 +2,7 @@
 id: l1oft4626router-f33d2113-dvn-escrow
 format: 2
 title: "sDAI router redeems its savings on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures redeem what it holds; one account can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -114,12 +114,24 @@ checks:
   is: 4
   says: "that account is a Safe that needs 4 signatures"
   for: [notes]
+- id: "safe-owners"
+  call: "0x4e56652bfd8aff364ecb9104526b5bc1fa0b18d4"
+  data: "0xa0e67e2b"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000070000000000000000000000009e565777b9fd8659d700806794939f329bae02cc000000000000000000000000d125c9222160c308edc5cf642573ca8a14d9d33c000000000000000000000000d898e921cc7c566f075235d2308a3468d8613c4500000000000000000000000074ed145adb104cf0c742b7d7df60240cd6239005000000000000000000000000e2d8761a2a87b06413e39d08c31b683cdd4df4a40000000000000000000000006c447467fed500eea91309c0b0c302aa9763412d000000000000000000000000bd898bec87eb10898676e593c2dddd680b00f9f5"
+  says: "that Safe has 7 owners"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forged mint plus WITHDRAW compose pays 129,737 DAI from the router's sDAI and fails without the mint; token config needs 3 DVNs; its Safe delegate sets others"
+  claims: "039ecb45a9d8fe1c79b5b2d7911f82b31868476d7f4d8c0306a64435d57f5570"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 
@@ -153,3 +165,4 @@ Two steps. A message to the LayerZero token 0xa2235d05 mints shares to this rout
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

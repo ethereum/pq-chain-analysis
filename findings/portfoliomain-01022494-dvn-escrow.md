@@ -2,7 +2,7 @@
 id: portfoliomain-01022494-dvn-escrow
 format: 2
 title: "Dexalot vault pays withdrawals on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures empty the vault; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -133,7 +133,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release passes for the vault's whole USDC and the receiver holds it after; one unit more is refused; 2 required plus 1 of 2 DVNs; the delegate sets others"
+  claims: "723fbaf16890271692a464a03cdaac9bbab938cd1dd812f8e5626bfc8493da40"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, dvn-e552485d-dvn-ecdsa-signers]
 ---
 
@@ -166,3 +172,4 @@ Path: vault -> bridge 0x246c8736 -> LayerZero application 0x170c15cb. LayerZero'
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; the release of each balance and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

@@ -2,7 +2,7 @@
 id: contract-82b6b970-dvn-escrow
 format: 2
 title: "USDT vault pays withdrawals on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures empty the vault; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -113,12 +113,34 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused"
   for: [notes]
+- id: "upgrade"
+  call: "0x82b6b970711c07fe98fa60c9d80f1be5b9fa32ff"
+  fn: "upgradeToAndCall(address,bytes)()"
+  args: ["0x3d53dace63c0dada0f63568ce192701acb2d098e", "0x"]
+  from: "0xedef8023ee40d2587cac244397221f255eb77038"
+  is: "0x"
+  says: "the owner can upgrade the vault"
+  for: [upgradeable, notes]
+- id: "upgrade-other"
+  call: "0x82b6b970711c07fe98fa60c9d80f1be5b9fa32ff"
+  fn: "upgradeToAndCall(address,bytes)()"
+  args: ["0x3d53dace63c0dada0f63568ce192701acb2d098e", "0x"]
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead"
+  says: "another account cannot upgrade it"
+  for: [upgradeable, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release-usdt passes for the whole balance and one unit more is refused; 1 required plus 2 of 3 DVNs; delegate EOA's setConfig passes, another account's is refused"
+  claims: "080479564d6979f90156d86651227c85e3d2689a366374b3b99ae692d511f717"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-3a4636e9-dvn-ecdsa-signers, dvn-58249a2e-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum]
 ---
 
@@ -142,7 +164,7 @@ Path: vault -> cross-chain manager 0x6d5c9f41 -> LayerZero relay 0xb83f19d9. Lay
 
 - eth_getCode at block 26,700,000: 170 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0x3d53dace63c0dada0f63568ce192701acb2d098e
-- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: 0xedef8023ee40d2587cac244397221f255eb77038
+- EIP-1967 admin slot empty; the implementation's upgradeToAndCall passes from the owner and is refused from another account; owner() at block 26,700,000: 0xedef8023ee40d2587cac244397221f255eb77038
 - Sourcify for 0x82b6b970711c07fe98fa60c9d80f1be5b9fa32ff: verified, name ERC1967Proxy
 - Sourcify and Etherscan for 0x3d53dace63c0dada0f63568ce192701acb2d098e: not verified
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $3,081,611
@@ -150,8 +172,6 @@ Path: vault -> cross-chain manager 0x6d5c9f41 -> LayerZero relay 0xb83f19d9. Lay
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x3d53dace63c0dada0f63568ce192701acb2d098e upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-25: judgment written for #5329; the release of each balance and the switch of verifiers simulated.
+- 2026-12-25: the open question settled for #5382: the owner's upgradeToAndCall passes and another account's is refused, so the vault is upgradeable.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
