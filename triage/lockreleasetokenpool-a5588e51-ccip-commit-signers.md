@@ -4,7 +4,7 @@ format: 2
 title: "Forged CCIP signatures release the Olympus this pool locked"
 status: candidate
 severity: MEDIUM
-justification: "Forged CCIP signatures release the tokens it locked; its owner can change the router, once a safe one exists."
+justification: "Forged CCIP signatures release the tokens it locked; Olympus's governance can change its router, once a safe one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -154,7 +154,53 @@ checks:
   file: "dependencies/chainlink-ccip-1.6.0/contracts/src/v0.8/ccip/pools/TokenPool.sol"
   lines: [175, 177]
   has: ") public onlyOwner {"
-  says: "the owner can point the pool at another router"
+  says: "only the owner can change the router of the pool"
+  for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0xa5588e518ce5ee0e4628c005e4edabd5e87de3ad"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
+- id: "ownerfn"
+  source: "0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e"
+  file: "src/policies/bridge/CCIPTokenPoolConfig.sol"
+  line: 334
+  has: "function setRouter(address router_) external override givenEnabled onlyAdminRole {"
+  says: "the owner contract changes the router when the admin role asks"
+  for: [evidence-3, action, justification, notes]
+- id: "adminrole"
+  call: "0x6cafd730dc199df73c16420c4fcab18e3afbfa59"
+  fn: "hasRole(address,bytes32)(bool)"
+  args: ["0x953ea3223d2dd3c1a91e9d6cca1bf7af162c9c39", "0x61646d696e000000000000000000000000000000000000000000000000000000"]
+  is: true
+  says: "0x953ea322 holds Olympus's admin role"
+  for: [evidence-3, action, justification, notes]
+- id: "viatimelock"
+  call: "0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e"
+  data: "0xc0d78655000000000000000000000000b22764f98dd05c789929716d677382df22c05cb6"
+  from: "0x953ea3223d2dd3c1a91e9d6cca1bf7af162c9c39"
+  is: "0x"
+  says: "called by that timelock, a change of router succeeds"
+  for: [evidence-3, action, justification, notes]
+- id: "ratefn"
+  source: "0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e"
+  file: "src/policies/bridge/CCIPTokenPoolConfig.sol"
+  lines: [583, 587]
+  has: ") external override givenEnabled onlyRateLimiterOrConfigOperatorOrAdmin {"
+  says: "the owner contract changes the limits for a rate limiter, its config operator or the admin role"
+  for: [notes]
+- id: "configop"
+  call: "0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e"
+  fn: "configOperator()(address)"
+  is: "0xf489f38bf8d98a5c10a030f8c16624f6764cd27a"
+  says: "the config operator is 0xf489f38b"
+  for: [notes]
+- id: "tldelay"
+  call: "0x953ea3223d2dd3c1a91e9d6cca1bf7af162c9c39"
+  fn: "delay()(uint256)"
+  is: 86400
+  says: "the timelock waits a day"
   for: [evidence-3, action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -169,13 +215,13 @@ related:
 
 ## What happens
 
-This pool holds 84,605 Olympus that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages. The widest of its 6 limits lets out 55,000 at once and 55,000 more a day.
+This pool holds 84,605 Olympus that back tokens elsewhere and pays them out when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages. The widest of its 6 limits lets out 55,000 at once and 55,000 more a day.
 
 ## Evidence
 
 - [releaseOrMint](https://etherscan.io/address/0xa5588e518ce5ee0e4628c005e4edabd5e87de3ad#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
 - The [pool](https://etherscan.io/address/0xa5588e518ce5ee0e4628c005e4edabd5e87de3ad) holds 84,605 OHM; one message sends its receiver up to 55,000.
-- The pool's [owner](https://etherscan.io/address/0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e), the contract CCIPTokenPoolConfig, can point it at another router.
+- The pool's [owner](https://etherscan.io/address/0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e#code), Olympus's config contract, lets the project's [governance timelock](https://etherscan.io/address/0x953ea3223d2dd3c1a91e9d6cca1bf7af162c9c39) point it at another router.
 
 ## Reviewer notes
 
@@ -183,7 +229,7 @@ This pool holds 84,605 Olympus that back tokens on other chains and pays them ou
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then pays the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The release was simulated from that off-ramp for 55,000 OHM; from another account the same call reverts.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
+Rated MEDIUM: Olympus's governance timelock (a one-day delay) runs the pool through the owner contract and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
 ### Checks
 
@@ -193,10 +239,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e
 - Sourcify for 0xa5588e518ce5ee0e4628c005e4edabd5e87de3ad: verified, name LockReleaseTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 6 source chains can release here; 0 of them set no limit.
 - Inbound limits by source chain (now, a day): 55,000, 55,000 (on 5 chains); 11,000, 11,000.
+- Who sets the limits: the owner. Through that contract, the admin role, its config operator 0xf489f38b or a rate limiter role changes them.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

@@ -4,7 +4,7 @@ format: 2
 title: "Forged CCIP signatures mint Frankencoin on Ethereum"
 status: candidate
 severity: MEDIUM
-justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
+justification: "Forged CCIP signatures mint the token; a proposal can bring an admin who changes its router, once a safe one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
+action: "Propose a new pool admin early: only after 21 days can it point the pool at a router that checks post-quantum signatures."
 evidence_level: executed
 checks:
 - id: "payout"
@@ -147,7 +147,67 @@ checks:
   file: "@chainlink/contracts-ccip/src/v0.8/ccip/pools/TokenPool.sol"
   lines: [172, 174]
   has: ") public onlyOwner {"
-  says: "the owner can point the pool at another router"
+  says: "only the owner can change the router of the pool"
+  for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0x9359cd75549dae00cdd8d22297bc9b13fbbe4b79"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
+- id: "propose"
+  source: "0x2527ec458c863073a303cf0a362bf78add5dfef8"
+  file: "contracts/bridge/CCIPAdmin.sol"
+  line: 190
+  has: "propose(hash, 21, helpers);"
+  says: "a new admin is proposed with a 21-day delay"
+  for: [evidence-3, action, justification, notes]
+- id: "handover"
+  source: "0x2527ec458c863073a303cf0a362bf78add5dfef8"
+  file: "contracts/bridge/CCIPAdmin.sol"
+  lines: [199, 200]
+  has: "if (address(tokenPool) != address(0)) tokenPool.transferOwnership(newAdmin);"
+  says: "after the delay the new admin gets the pool and the registry role"
+  for: [evidence-3, action, justification, notes]
+- id: "veto"
+  source: "0x2527ec458c863073a303cf0a362bf78add5dfef8"
+  file: "contracts/bridge/CCIPAdmin.sol"
+  lines: [208, 210]
+  has: "delete proposals[hash];"
+  says: "a qualified voter can delete a proposal before that"
+  for: [evidence-3, action, justification, notes]
+- id: "norouter"
+  bytecode: "0x2527ec458c863073a303cf0a362bf78add5dfef8"
+  has: "c0d78655"
+  absent: true
+  says: "the owner contract never calls setRouter"
+  for: [evidence-3, action, justification, notes]
+- id: "ratefn"
+  source: "0x2527ec458c863073a303cf0a362bf78add5dfef8"
+  file: "contracts/bridge/CCIPAdmin.sol"
+  lines: [136, 137]
+  has: "tokenPool.setChainRateLimiterConfig(chain, inbound, outbound);"
+  says: "a qualified voter changes the limits at once"
+  for: [notes]
+- id: "qualified"
+  source: "0x1ba26788dfde592fec8bcb0eaff472a42be341b2"
+  file: "contracts/Equity.sol"
+  line: 245
+  has: "if (_votes * 10000 < QUORUM * totalVotes()) revert NotQualified();"
+  says: "a qualified voter needs QUORUM / 10,000 of the votes, helpers included"
+  for: [notes]
+- id: "quorum2"
+  source: "0x1ba26788dfde592fec8bcb0eaff472a42be341b2"
+  file: "contracts/Equity.sol"
+  line: 44
+  has: "uint32 private constant QUORUM = 200;"
+  says: "QUORUM is 200, so 2%"
+  for: [notes]
+- id: "ownerpool"
+  call: "0x2527ec458c863073a303cf0a362bf78add5dfef8"
+  fn: "tokenPool()(address)"
+  is: "0x9359cd75549dae00cdd8d22297bc9b13fbbe4b79"
+  says: "the owner contract administers this pool"
   for: [evidence-3, action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -162,13 +222,13 @@ related:
 
 ## What happens
 
-This pool mints Frankencoin on Ethereum when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. The widest of its 5 limits lets out 550,000 at once and 240,000 more a day.
+This pool mints Frankencoin on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. The widest of its 5 limits lets out 550,000 at once and 240,000 more a day.
 
 ## Evidence
 
 - [releaseOrMint](https://etherscan.io/address/0x9359cd75549dae00cdd8d22297bc9b13fbbe4b79#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
 - One message mints its receiver up to 550,000 [ZCHF](https://etherscan.io/token/0xb58e61c3098d85632df34eecfb899a1ed80921cb): the call was simulated from that off-ramp.
-- The pool's [owner](https://etherscan.io/address/0x2527ec458c863073a303cf0a362bf78add5dfef8), the contract CCIPAdmin, can point it at another router.
+- The pool's [owner](https://etherscan.io/address/0x2527ec458c863073a303cf0a362bf78add5dfef8#code), CCIPAdmin, cannot change the router. A proposal nobody vetoes for 21 days hands the pool to a new admin who can.
 
 ## Reviewer notes
 
@@ -176,7 +236,7 @@ This pool mints Frankencoin on Ethereum when a CCIP off-ramp delivers a message.
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The mint was simulated from that off-ramp for 550,000 ZCHF; from another account the same call reverts.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
+Rated MEDIUM: Frankencoin's voters can hand the pool and its registry entry to a new admin who changes the router, 21 days after a proposal nobody vetoed; the owner contract itself has no such function. The fix is a governance decision, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
 ### Checks
 
@@ -186,10 +246,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0x2527ec458c863073a303cf0a362bf78add5dfef8
 - Sourcify for 0x9359cd75549dae00cdd8d22297bc9b13fbbe4b79: verified, name BurnMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 5 source chains can release here; 0 of them set no limit.
 - Inbound limits by source chain (now, a day): 550,000, 240,000 (on 2 chains); 220,000, 120,000 (on 2 chains); 400,000, 240,000.
+- Who sets the limits: the owner. The owner contract lets any qualified voter (2% of the votes, helpers included) do so at once.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

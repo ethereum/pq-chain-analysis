@@ -128,6 +128,12 @@ checks:
   is: "0x"
   says: "called by the owner, a change of router succeeds"
   for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
 - id: "version"
   call: "0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35"
   fn: "typeAndVersion()(string)"
@@ -147,7 +153,7 @@ related:
 
 ## What happens
 
-This pool mints Vision on Ethereum when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. Each of its 3 limits lets out 82,500,000 at once and 5,961,600 more a day.
+This pool mints Vision on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. Each of its 3 limits lets out 82,500,000 at once and 5,961,600 more a day.
 
 ## Evidence
 
@@ -171,11 +177,12 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0x4cbc1f68a2bae84619409322166d58f1ab58a036
 - Sourcify and Etherscan (a Similar Match only) for 0x3daa89a5ab49dba691fea66eb89ac8cf8bee2e35: not verified; Etherscan shows only a Similar Match of 0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 3 source chains can release here; 0 of them set no limit.
 - Inbound limits by source chain (now, a day): 82,500,000, 5,961,600 (on 3 chains).
+- Who sets the limits: the owner.
 - No verified source: the behaviour rests on the reads and simulations above.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

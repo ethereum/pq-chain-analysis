@@ -170,7 +170,7 @@ related:
 
 ## What happens
 
-This pool holds 5,000,000,000 Cambria that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages. The limit lets out 11,000,000 at once and 33,264,000 more a day.
+This pool holds 5,000,000,000 Cambria that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages. The limit lets out 11,000,000 at once and 33,264,000 more a day.
 
 ## Evidence
 
@@ -194,10 +194,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0x1ae605b51bb36be453de15cad9a63ebd2cf8ac82
 - Sourcify for 0x72461d3cc0a3a38f29f2aa516853fdd96b35c478: verified, name LockReleaseTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 1 source chain can release here; 0 of them set no limit.
 - Inbound limits by source chain (now, a day): 11,000,000, 33,264,000.
+- Who sets the limits: the owner.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

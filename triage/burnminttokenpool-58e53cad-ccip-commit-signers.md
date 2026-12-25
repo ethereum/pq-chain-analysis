@@ -149,6 +149,12 @@ checks:
   has: ") public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
+- id: "limitadmin"
+  call: "0x58e53cad56180743ace00349ef3e1bfe4eff5732"
+  fn: "getRateLimitAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account that may change the limits besides the owner: none"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -162,7 +168,7 @@ related:
 
 ## What happens
 
-This pool mints JANCTION on Ethereum when a CCIP off-ramp delivers a message. With nine forged keys of Chainlink's committee, a quantum attacker invents such messages and mints tokens to itself. One message mints up to 11,266,499,646; more is refused.
+This pool mints JANCTION on Ethereum when a CCIP off-ramp delivers a message. With nine forged keys of Chainlink's committee, a quantum attacker invents such messages and mints tokens to itself. One message mints up to 11,266,499,646; that fills the token's maximum supply.
 
 ## Evidence
 
@@ -186,10 +192,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - owner() at block 26,700,000: 0x65f8e5583166ff101d9a84265a1103f45c1ca0a6
 - Sourcify for 0x58e53cad56180743ace00349ef3e1bfe4eff5732: verified, name BurnMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- 1 source chain can release here; 1 of them sets no limit.
 - Inbound limits by source chain (now, a day): none.
+- Who sets the limits: the owner. The token has a maximum supply of 50,000,000,000; the mint above fills it.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.

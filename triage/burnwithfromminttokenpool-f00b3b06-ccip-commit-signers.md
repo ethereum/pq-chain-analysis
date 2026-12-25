@@ -148,8 +148,21 @@ checks:
   file: "contracts/pools/TokenPool.sol"
   lines: [235, 239]
   has: ") public virtual onlyOwner {"
-  says: "the owner can point the pool at another router"
+  says: "only the owner can change the router of the pool"
   for: [evidence-3, action, justification, notes]
+- id: "limitkind"
+  call: "0x8eec10616802ef639ca55c98ac856553fadefbad"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the limit admin is a Safe that acts on 3 signatures"
+  for: [notes]
+- id: "proposer"
+  call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x8eec10616802ef639ca55c98ac856553fadefbad"]
+  is: true
+  says: "0x8eec1061 proposes the timelock's actions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -163,7 +176,7 @@ related:
 
 ## What happens
 
-This pool mints Re Protocol Deposit Token on Ethereum when a CCIP off-ramp delivers a message. With seven forged keys of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. Each of its 13 limits lets out 1,100,000 at once and 26,400,000 more a day.
+This pool mints Re Protocol Deposit Token on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, an attacker invents such messages and mints tokens to itself. Each of its 13 limits lets out 1,100,000 at once and 26,400,000 more a day.
 
 ## Evidence
 
@@ -188,8 +201,10 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - Etherscan for 0xf00b3b06690bc7e2bc6a9ccae55d17b7cd818465: verified, name BurnWithFromMintTokenPool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): 1,100,000, 26,400,000 (on 13 chains).
+- Who sets the limits: the owner, and 0x8eec1061 (a Safe that acts on 3 of 5 signatures). That Safe also proposes, runs and cancels the owner timelock's actions.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written by script for #5394, from a read of every pool in CCIP's token registry; by hand checked.
+- 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-25: read in full by hand: who can change the router and the limits was traced on chain, and the text corrected.
