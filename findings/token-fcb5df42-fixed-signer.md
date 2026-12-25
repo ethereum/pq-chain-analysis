@@ -3,7 +3,7 @@ id: token-fcb5df42-fixed-signer
 format: 2
 title: METH claims stop and claimers lose their payment if boss takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claims need the fixed key's signature; if that key takes real code, claimers lose their payment and
   cannot vouch.
 category: migration-notice
@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed boss key recovered by ecrecover with no ERC-1271 path or setter; payment sent before the check; no other card."
   claims: "b7e8c521a01a84a29ddd373a152ad04a634369ce000d55a997bee53f734e658c"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "094a9c7c54c51e5dc49da4b05c26f8f91ef516b7dfad5e3a55388f58c347e943"
 related: []
 ---
 
@@ -320,12 +326,12 @@ Verified Token.sol (Solidity 0.4.24, 5,279 bytes, not a proxy). boss is declared
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the runtime has no isValidSignature selector; claim compares ecrecover's output with boss directly (line 80).
-- Ruled out: A way to replace boss: the source declares boss once (line 20) and assigns it nowhere else; no setBoss or setSigner selector, no owner, no upgradeTo, and the EIP-1967 slots are zero.
+- Ruled out: A way to replace boss: the source declares boss once (line 20) and assigns it nowhere else; no setBoss, setSigner, owner or upgradeTo selector, and the EIP-1967 slots are zero.
 - Ruled out: A fixed gas amount: the ecrecover call forwards all remaining gas (GAS then CALL at 0x100d-0x100e), so nothing fails with nobody migrating.
 - Ruled out: A signature another party relied on and the contract checks later: it is checked in the same call that mints; nothing earlier relies on it.
 - Ruled out: A direct path without the signature: checkclaim is view only, transfer, approve and transferFrom do not mint, and only claim writes totalSupply.
 - Ruled out: A closed or unused path: totalSupply is 470570852037200000, so claims have minted; boss has no code and nonce 54.
-- Ruled out: Coverage by the amended vouch: claimers submit boss's signature and send the transaction; nothing calls boss's account to vouch (only the 2,300-gas value transfer at line 74), so unfixed: third-party.
+- Ruled out: the amended vouch: claimers send boss's signature themselves; nothing calls boss's account to vouch (only the 2,300-gas value transfer at line 74), so unfixed: third-party.
 - Ruled out: An EIP-7702 delegation at boss keeps working: only an account with real code stops recovering.
 - Ruled out: Copies: none; this address is the deployed contract itself, not an implementation (not a proxy; EIP-1967 slots zero).
 - Ruled out: Held funds: the contract holds 0 ETH at the block and its own METH balance is 0; the loss is a claimer's payment sent to boss before the check, not funds held here.
@@ -334,4 +340,5 @@ Verified Token.sol (Solidity 0.4.24, 5,279 bytes, not a proxy). boss is declared
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

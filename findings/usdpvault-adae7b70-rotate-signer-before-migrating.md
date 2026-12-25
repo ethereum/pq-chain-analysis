@@ -3,7 +3,7 @@ id: usdpvault-adae7b70-rotate-signer-before-migrating
 format: 2
 title: USDP vault reserves wait on the operator's two signers vouching or rotating
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users' reserves leave only on both operator signatures; users cannot make the signers' accounts
   vouch.
 category: migration-notice
@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checked every claim against the node re-runs in brief.md (all source, call, tx and code checks returned ok) and against the verified source: _check2 (UsdpVault.sol 603-610) recovers both signatures with ECDSA and requires the stored signerA and signerB, with no ERC-1271 path (no isValidSignature or 1626ba7e anywhere in src); signerA/signerB are written only by the constructor and admin op 1, which itself calls _check2, so no user can rotate the keys; the only unsigned exits, reclaimPending (24h) and claim, return a depositor's own pending coin or owed fees, and the owner functions (setPeer, setDelegate, lock) move no funds. The unfixed: third-party reading holds: users lose the reserves and can neither make the operator's signer accounts vouch (only the signer's own code can write the vouch) nor use the signer setter."
   claims: "dd6e44e3f1d68ca80a3a27935014f75e22f35d7f6b8dadd0d5840d5a16ce0072"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "aa428327950c4f57f39ef0a24cb47429f505e0ff9ee713f882fb31df06be7066"
 related: []
 ---
 
@@ -233,3 +239,4 @@ release, rebalance, swapPending, refundToElysium, cancel, resume, sendConfig and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: audit by another family: evidence-2 rested on replay runs the published record does not hold; it now rests on the real call and the source, and evidence_level is source.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

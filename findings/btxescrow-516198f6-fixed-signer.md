@@ -3,7 +3,7 @@ id: btxescrow-516198f6-fixed-signer
 format: 2
 title: BTX escrow stops paying sellers if its fixed oracle keys take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Nothing breaks until an oracle or funding key takes real code; no function can replace those keys.
 category: migration-notice
 pattern: PQ-17
@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. BtxEscrow: release needs two of three oracle signatures and each deposit a funding key's signature, none replaceable; buyers and sellers submit them; funds-locked for a pending deal (only cooperativeRefund with the seller's signature). PQ-17 INFORMATIONAL with unfixed: third-party under the owner's PQ-17 ruling of 2026-12-19. Corrections by the reader: the author's open question (which oracles, any with code) is answered from the creation transaction's constructor arguments in XATU, re-checked on the node: 0x9777beee, 0x75ee63aa and 0xf8961e6f are the oracles (isOracle true) and none has code, added as checks and a note; on the refuter's objection the action is written (keep the keys plain, or redeploy with new keys and settle open deals first), so the card is confirmed."
   claims: "599df98e9f555d9d1d282cc64100c6c4223b565d071b2e2614f8cc824e35d703"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 22 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "afb864825f43d2f74068cc2343f5d3f4608171d20dfe5d5c443fcac8b75d6b58"
 related: []
 ---
 
@@ -285,3 +291,4 @@ _recoverUnprefixed (lines 565-579) calls ecrecover. _requireOracleQuorum (547-55
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

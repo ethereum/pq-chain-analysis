@@ -3,7 +3,7 @@ id: claimnao-9cc3a20d-fixed-signer
 format: 2
 title: NAO claims lock for good if the fixed ticket signer takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the signer key's account takes real code; claimers then cannot make that key vouch.
 category: migration-notice
 pattern: PQ-17
@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (ClaimNAO.sol:38-46) pays only on ecrecover == immutable signer set in ctor; no other mover; signer has no code, nonce 0; 48.17T NAO held"
   claims: "c0f3ff7ecc046119fff0dcb9944c5a0f0d4bfc0427590617f354aabaa4bda262"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "4c52b89eb0371d99f111959e40ab926840f1015b5310600a5948dab5a34535f2"
 related: []
 ---
 
@@ -228,3 +234,4 @@ claim (ClaimNAO.sol, lines 26-47) builds an EIP-712 digest of a Ticket(recipient
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

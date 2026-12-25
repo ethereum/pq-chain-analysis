@@ -3,7 +3,7 @@ id: arithmossourcemarketvaultv3-8888da0d-fixed-signer
 format: 2
 title: "Deposits in the Arithmos vault are locked if two attestors take real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Releases and refunds need two of three fixed attestors, whom depositors can't make vouch; only fees leave without them."
 category: migration-notice
 pattern: PQ-17
@@ -289,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: attestors and isAttestor written only in the constructor (lines 229-234), threshold immutable; release-signed passes from 0xdead with two listed keys, release-one reverts"
   claims: "208847830a71bea08f2e1d3a9618063809abdbbebaf0cfa826c7c63bd232e3a1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "9b5c373eb0fd56916ddad5aa6f27654b88e60c5239c54d0fa7af10e281823831"
 related: []
 ---
 
@@ -325,3 +331,4 @@ releaseReturn, refundDeposit, confirmDeposit, recordReturnCancellation and marke
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed (#5118). Justification and What happens reworded for the amended text and the fee claims; release checks with test keys added.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

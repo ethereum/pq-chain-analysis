@@ -3,7 +3,7 @@ id: treasurercontroller-d2ae60e2-fixed-signer
 format: 2
 title: Users' NFTs in the TreasurerWallet lock if the operator signer takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Withdrawals need a fixed operator signature; if that account takes real code, users cannot withdraw
   their NFTs.
 category: migration-notice
@@ -227,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Users submit the fixed operator signer's voucher and cannot make its account vouch; the constructor is the only writer of signer, and setController changes the wallet's controller, not the signer."
   claims: "d44aba21322d2463fd34276888334525548bf777185140efcc3f13e9db459b5e"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; the wallet owner can still migrate the NFTs, so HIGH, not CRITICAL, by R3/R4."
+  claims: "c2bcd6c3626418a38a5b31379c19e57198b27935a2ee66f3e10f70c5352ab28d"
 related: []
 ---
 
@@ -260,3 +266,4 @@ TreasurerController's SignatureBouncer constructor sets the public `signer` once
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to HIGH by R3/R4 (the owner, 2026-12-25), not CRITICAL: the wallet's owner can migrate the NFTs to a new wallet, so only that act prevents the lock.

@@ -3,7 +3,7 @@ id: withdrawcontract-1a545792-fixed-signer
 format: 2
 title: WithdrawContract users lose their vouchers if the fixed signer takes code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users submit the fixed signer's vouchers; a signer with real code cannot vouch, and the key has no
   setter.
 category: migration-notice
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "914ed98456277b1790569c246cd369a84de6aeaa66e5423361522ea3ca986648"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "510ae5738676a301b76a7baf4d6a1e0ecb9ee95f90e39c6b1ab334549c3d2e47"
 related: []
 ---
 
@@ -185,3 +191,4 @@ withdraw (t.sol 89-109) requires nonce == nonces[msg.sender] and transferTime + 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

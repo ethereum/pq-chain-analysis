@@ -3,7 +3,7 @@ id: airdrop-06de1844-fixed-signer
 format: 2
 title: DPC airdrop claims lock if the fixed signer moves to real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimants need a signature from a key nobody can replace; they cannot make it vouch if it takes real
   code.
 category: migration-notice
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: Airdrop pays DPC on a voucher from a signer only the constructor sets; claimants send the call and no function replaces the key or takes the toke"
   claims: "50d473c87ce84ab80cc5d59393738837a314dddf479b3859ebde69c420b09da1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "b1e467e7ebe6aceca5851e4b8f82adca841566aa599c3bb6dc744caca0087128"
 related: []
 ---
 
@@ -244,3 +250,4 @@ claim (lines 86-117) hashes the message with the Ethereum signed-message prefix,
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

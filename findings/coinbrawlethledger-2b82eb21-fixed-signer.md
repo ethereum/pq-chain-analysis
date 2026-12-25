@@ -3,7 +3,7 @@ id: coinbrawlethledger-2b82eb21-fixed-signer
 format: 2
 title: Duel settlements and co-signed withdrawals stop if the server key gets real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the server key moves to real code; then unsettled wins are lost, and players keep
   a 48-hour exit.
 category: migration-notice
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle and withdraw recover only to immutable resultSigner (lines 56, 99, 159, 244), no setter; settle is open to anyone, so winners can't make the key vouch; exit pays at 184"
   claims: "865d0d8bde37cdc92b99715b20e026627b71cc1931514724592d2f27b4ae78b8"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "3b9eda9063e2be4f4d98db7b77aba19ab954f9aaee914b7d72cd09fb9e656b52"
 related: []
 ---
 
@@ -211,3 +217,4 @@ _withdraw (lines 153-164) requires msg.sender to be the player named in the with
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others lose funds, with no update path.

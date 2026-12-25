@@ -3,7 +3,7 @@ id: auction-33314ca3-fixed-signer
 format: 2
 title: 'Auction bidders'' ETH locks if its fixed hot-wallet key takes code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Bidders submit the hot wallet''s signature; it cannot vouch in their transactions, and the key is a constant.'
 category: migration-notice
 pattern: PQ-17
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
   claims: "31c82e79263e8b50c477e3da635389f4009250733a71786ebf9ae7add6ca2195"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "26aa7f2c3dec474d535de9911b1a47f906c20135f68fa85d6f5bc0c4ae112e31"
 related: []
 ---
 
@@ -190,3 +196,4 @@ isSigned (Auction.sol, lines 36-47) hashes the prefix, bid ID, amount and msg.se
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -3,7 +3,7 @@ id: consultescrow-7057fba7-fixed-signer
 format: 2
 title: Provider's delivered work goes unpaid if the attestor takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the attestor's account takes real code; it can withhold its signature, and nothing
   replaces it.
 category: migration-notice
@@ -319,6 +319,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: release recovers with ecrecover and requires the job's stored attestor, set at open and never replaced; the attestor signs the delivered result's commitment, so it can withhold without migrating (PQ-17 notice, not PQ-15); unfixed third-party; $0 held."
   claims: "f3b14a33c602f6bb573ea0208b83308c0cbd02092a63171939c580a268497b02"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 29 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "b954b9735dc1e9d42a3c4085299a52d59b853c040598054cea6e8c1509e368a0"
 related: []
 ---
 
@@ -353,3 +359,4 @@ open (ConsultEscrow.sol 28-35) stores a job with its attestor (line 33) and refu
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

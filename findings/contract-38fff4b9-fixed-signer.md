@@ -3,7 +3,7 @@ id: contract-38fff4b9-fixed-signer
 format: 2
 title: 'USDC deposits here lock once two of the three signer keys take real code'
 status: confirmed
-severity: 'INFORMATIONAL'
+severity: CRITICAL
 justification: 'Only two signatures out of three fixed keys move a deposit; the depositor cannot make those keys vouch.'
 category: migration-notice
 pattern: PQ-17
@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The three keys are fixed in a slot-6 mapping with no setter, the sampled payout passes from an unrelated account one block before and fails with one digit changed, and the owner cannot withdraw reserved USDC."
   claims: "4f2ba1d3cf35e3c6a12e4d22d44e6dbaf9b29e355442d200aebc6d8cf73f3c8f"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "33e1b8642ae0296010a92b456858f4051e008555664a6309776b735d866c101f"
 related: []
 ---
 
@@ -229,3 +235,4 @@ The keys are a mapping (slot 6) that only the constructor writes; its last three
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read from a real call, the bytecode and the state at the block for #4709 (census rows whose sampled call recovered its sender's own key), and filed: the key's holder also sent the sampled call, but the contract takes it from anyone.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

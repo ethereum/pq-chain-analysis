@@ -3,7 +3,7 @@ id: pegnetbridgepool-0e07ddfd-fixed-signer
 format: 2
 title: PegNet bridge payouts stop if the fixed owner's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the owner's account takes real code; no function replaces the key and users cannot
   make it vouch.
 category: migration-notice
@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: PegNetBridgePool: payouts of PEG and pUSD need a signature of the deployer's key, which nothing replaces, and users submit it. PQ-17 INFORMATIONA"
   claims: "c22a180f626f561a5d89b186c2b3819947d01b9120992302e527a78c0ecaf573"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "11af1e7c568ed5790cde24bd5804d8c58a913839afe1e504e7c374473ae6ba53"
 related: []
 ---
 
@@ -257,3 +263,4 @@ State: open. The owner is an account without code; nonces are single use; there 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -3,7 +3,7 @@ id: factorybet-78517a9e-fixed-signer
 format: 2
 title: Betting pool claims stop if its fixed voucher signer moves to real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Winners send their own claims and cannot make the fixed voucher signer vouch; nothing replaces
   the signer.
 category: migration-notice
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim requires the voucher's user to be tx.origin, so winners send their own claims and cannot make the fixed code-constant signer vouch; no setter replaces it: third-party, as on #4180's fixed-signer cards."
   claims: "5c030bb1ee4bff431552f6bc18f5b8847587b6a91cfdb802fbe1893bfd1747a5"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "a50b5f707f512447923aa0d48096dfd3b72910733fc59c85477ddd9763a87deb"
 related: []
 ---
 
@@ -203,3 +209,4 @@ claim (FactoryBet.sol lines 193-210) requires the bet to be ended and not paused
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted under the amended EIP-8151: winners send their own claims and cannot make the fixed signer vouch, so the card stays with unfixed: third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

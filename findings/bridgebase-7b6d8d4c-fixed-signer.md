@@ -3,7 +3,7 @@ id: bridgebase-7b6d8d4c-fixed-signer
 format: 2
 title: Bridge users cannot withdraw if the admin's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Withdrawals need the admin's ECDSA signature, set once at deployment, and users send them; its migration
   stops them.
 category: migration-notice
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: withdrawals pay the caller on an ECDSA signature recovering to the admin key set once in the constructor, with no setter, proxy or upgrade and no ERC-1271 path; the admin is an EOA with nonce 17 and the contract holds 899,999,989.98 CELA; users send the withdrawals and cannot make the admin's account vouch; unfixed third-party."
   claims: "f5623e6843413a8cca8e9e5421d71b1af3c1fd5219078c81c699125155432551"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "80cac1b39449234bfe86079604bd1bfa1bb90dc9cb0ba0039e0cf49279e1fc9f"
 related: []
 ---
 
@@ -264,7 +270,7 @@ verifySign (lines 119-122) hashes (txId, to, amount), prefixes the EIP-191 perso
 - Ruled out: an ERC-1271 path for the admin: verifySign calls ecrecover directly (lines 119-122) and the runtime has no isValidSignature selector; the contract never calls the admin address.
 - Ruled out: a way to replace the admin: the constructor is the only assignment (line 115), the verified source has only deposit, withdraw and getTxdetails besides verifySign and the getters, and the code has no setAdmin, transferOwnership or upgradeTo selector.
 - Ruled out: a closed path at the block: admin is an EOA (code empty) with nonce 17, the contract holds 899,999,989.98 CELA, and a withdraw call with an unused txID and a bad signature reverts 'Owner sign verification failed'.
-- Ruled out: a signature another party already acted on (a rated issue): nothing shows a party relied on a voucher before the check; withdraw uses the admin's signature in the same call that pays the caller, so this is a migration notice.
+- Ruled out: a rated issue: nothing shows a party relied on a voucher before the check; withdraw checks the admin's signature in the call that pays the caller, so this is a migration notice.
 - Ruled out: another way for the tokens to leave: the verified source has no sweep or owner transfer; deposit only moves tokens in and withdraw is the only function that transfers out, gated by verifySign.
 - Ruled out: an EIP-7702 delegation as the breaking case: it still recovers as today; only an account with real code stops recovering.
 - Ruled out: the signer sending the checking call: the signature binds msg.sender as the recipient (line 135), so the admin cannot send a user's withdrawal; the user sends and loses, which keeps this third-party.
@@ -273,4 +279,5 @@ verifySign (lines 119-122) hashes (txId, to, amount), prefixes the EIP-191 perso
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

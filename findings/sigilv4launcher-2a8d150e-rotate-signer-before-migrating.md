@@ -3,7 +3,7 @@ id: sigilv4launcher-2a8d150e-rotate-signer-before-migrating
 format: 2
 title: Creators' X-routed fees lock if their coin's attestor takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimers submit the attestor's signature and lose; a launched coin's attestor is fixed and only it
   can vouch.
 category: migration-notice
@@ -344,6 +344,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimCreatorFeesTo (SigilV4Launcher.sol:409-415) requires the attestor stored at launch (line 211), which no function changes; the card states that no coin has an X handle, so the path is dormant"
   claims: "24a01842eeef0fc89b967939347d5b967ce8fcee76f4af181c255e531d24a346"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 29 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "1bc6459b1db30bb9a78e41bce69a0cc65feff8377512e7ba869907e0afbb9e98"
 related: []
 ---
 
@@ -366,7 +372,7 @@ Anyone can call launch: it deploys the coin, records the caller's chosen X handl
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for an attestor with code: no isValidSignature selector is in the runtime code (no1271, no1271b).
-- Ruled out: The old note's claim that the signer is the owner: the code compares the recovery with the coin's attestor, recorded at launch from the rune registrar; the owner and the registrar differ at the block (owner, registrar).
+- Ruled out: the owner as signer: the code compares the recovery with the coin's attestor, recorded at launch from the rune registrar; owner and registrar differ at the block (owner, registrar).
 - Ruled out: A fixed gas amount for the precompile: the recovery is Solidity's ecrecover built-in, which forwards all remaining gas (builtin).
 - Ruled out: A second contract checking the signature: the coin's Rune registration is a direct call gated by msg.sender, which code does not block (runegate).
 - Ruled out: A closed path: launch is open to any caller, so a future coin with an X handle opens the signed claim for that coin; it pays nothing at the block (launches, coin0, coin1, coin2, coin3).
@@ -376,5 +382,6 @@ Anyone can call launch: it deploys the coin, records the caller's chosen X handl
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rewritten from re-run checks.
 - 2026-12-18: #3439: kept with unfixed: third-party: claimers submit a per-coin fixed attestor's signature.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

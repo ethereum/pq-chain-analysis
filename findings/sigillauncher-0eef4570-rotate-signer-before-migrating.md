@@ -3,7 +3,7 @@ id: sigillauncher-0eef4570-rotate-signer-before-migrating
 format: 2
 title: X-routed creators' fees lock if their coin's attestor takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Creators send the attestor's signature; only its own account can vouch, and a launched coin's attestor
   is fixed.
 category: migration-notice
@@ -320,6 +320,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, attestor, rotate, direct and xguard settle it: an X-routed coin pays only on its launch-fixed attestor's signature; setRuneRegistrar affects later coins only"
   claims: "c85cfb8c30b93f799111216087206b05c1d5d72896363a8e51ee2cba48b99a15"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 29 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "0508880125c64347e53d6ceff9de27efe3531c3451a7d1a3d7f38ab655c984f5"
 related: []
 ---
 
@@ -343,7 +349,7 @@ claimCreatorFeesTo (src/SigilLauncher.sol lines 281-287) is the contract's only 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for an attestor with code: neither isValidSignature selector is in the runtime code (no1271, no1271b).
-- Ruled out: The old note's claim that the owner is the signer: the comparison is with the coin's attestor, copied at launch from runeRegistrar, a different account (recover, attestor, registrar, owner).
+- Ruled out: the owner as signer: the comparison is with the coin's attestor, copied at launch from runeRegistrar, another account (recover, attestor, registrar, owner).
 - Ruled out: A fixed gas amount: the recovery is Solidity's ecrecover built-in in OpenZeppelin's ECDSA, which forwards the gas it is given (builtin).
 - Ruled out: A direct claim for an X-routed coin: claimCreatorFees reverts when the handle is set (direct), so the signed claim is that coin's only payout.
 - Ruled out: A closed signed path: launch takes no owner modifier (launchsig) and a launch succeeded (txlaunch), so a later coin with an X handle opens the claim; no coin uses it at the block (coin0, coin1).
@@ -355,5 +361,6 @@ claimCreatorFeesTo (src/SigilLauncher.sol lines 281-287) is the contract's only 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-14: rewritten from re-run checks.
 - 2026-12-18: #3445: kept with unfixed: third-party: creators send the fixed attestor's signature; only it could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

@@ -3,7 +3,7 @@ id: ethbridge-a684bc8b-fixed-signer
 format: 2
 title: Users' bridged ZIG locks if the bridge's fixed owner key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The 49,000 ZIG held locks if the fixed owner key's account takes real code; no function can replace
   that key.
 category: migration-notice
@@ -296,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridge pays 49,000 ZIG only on an ecrecover matching the immutable bridgeOwner; users send the call and cannot make it vouch, so the ZIG locks if the key takes real code; checks pass."
   claims: "b5a7f82b7dd82a7afd1f123779cbc561dd6dd4b9c6c9925f81e86289d91d8458"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "83a6cd6f8a65c2c5a91721b50727b921dbb7d669e61135d424e80b716257916f"
 related: []
 ---
 
@@ -319,9 +325,9 @@ EthBridge.sol (verified) has two state-changing functions: convertToBsc (105-110
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: neither 0x1626ba7e nor 0x20c13b0b is in the bytecode, and _decodeSignature only calls ecrecover (170); an owner with real code is never asked.
-- Ruled out: A setter or upgrade: bridgeOwner is immutable (93), written only in the constructor (102); setBridgeOwner, setOwner, upgradeTo and upgradeToAndCall selectors are absent; not a proxy.
+- Ruled out: A setter or upgrade: bridgeOwner is immutable (93), written only in the constructor (102); no setBridgeOwner, setOwner, upgradeTo or upgradeToAndCall selector; not a proxy.
 - Ruled out: The key is not empty or a contract: getOwner() is 0x3bcd9E57ab8f5E46947811e07212a27eD00A41F6; code empty, nonce 395.
-- Ruled out: An empty recovery passing: _decodeSignature returns address(0) for a bad signature (144, 166, 168) and the require compares with the nonzero bridgeOwner (114); a junk signature reverts BadSigner.
+- Ruled out: An empty recovery passing: _decodeSignature returns address(0) for a bad one (144, 166, 168) and the require compares with the nonzero bridgeOwner (114); a junk signature reverts BadSigner.
 - Ruled out: A direct path without a signature: the source has only convertToBsc (deposits, 106) and convertFromBsc (release, 121); no owner withdrawal or sweep.
 - Ruled out: A closed path: no pause, key live (nonce 395), 49,000 ZIG held, 39 deposits, nonce 1 released. The census's last recovery is block 13,418,041, but the path is open.
 - Ruled out: A fixed gas amount or sender's gas limit: ecrecover is a plain call (170) with all remaining gas; the dossier has no replay.
@@ -332,4 +338,5 @@ EthBridge.sol (verified) has two state-changing functions: convertToBsc (105-110
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

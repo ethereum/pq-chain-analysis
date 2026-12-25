@@ -3,7 +3,7 @@ id: mintrich20nftcontract-0c0c75cc-fixed-signer
 format: 2
 title: MintRich token's reward fees lock if its fixed rewards signer takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimers submit a signature of a key fixed in the code and cannot make its account vouch; the clone is
   fixed.
 category: migration-notice
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimRewards (232-256) checks the constant REWARDS_SIGNER and the router's claimAllRewards lets any claimer send, so claimers cannot make the key vouch; third-party per the 2026-12-19 ruling"
   claims: "8cc0c2567c3f03b2e24b2f872948dc31ecb94c409f48e776ef4254158299854c"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "baa549b936cc74a9e1aaff6f3ca0ebe0d8c800489a133fe01213619004ec24dd"
 related: []
 ---
 
@@ -209,3 +215,4 @@ The address is an EIP-1167 clone of 0x8daaebb5. claimRewards (MintRich20NFTContr
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

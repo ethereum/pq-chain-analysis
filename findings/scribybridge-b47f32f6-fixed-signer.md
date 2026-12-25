@@ -3,7 +3,7 @@ id: scribybridge-b47f32f6-fixed-signer
 format: 2
 title: Bridge users get no refund once the fixed co-signer's account has real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: A refund needs one fixed key's signature; with real code there it is refused; users can't vouch for it or replace it.
 category: migration-notice
 pattern: PQ-17
@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Refund pays the requester only with the immutable co-signer's signature; the test-key run passes, the real signature fails against it, and the losing requester cannot make the key vouch or replace it."
   claims: "94174834ea769e57320b3180e9268f6b938abbfaab2fac4ac6c559f38ec5f38f"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "4970f64517bc78ef1d2579e31cc2542a042ba319aed574bccee27a763a4deea9"
 related: []
 unfixed: third-party
 checks:
@@ -230,3 +236,4 @@ bridgeToBitcoin (0xcb226efe) locks tokens and opens a Pending request. It ends i
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed: any user may send the co-signer's signature, and loses without it.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

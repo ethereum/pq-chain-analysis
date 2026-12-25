@@ -3,7 +3,7 @@ id: contract-d598977d-fixed-signer
 format: 2
 title: "Stakers' MUMUBIT tokens are locked if the signer takes real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "A staker leaves only with a signature from one fixed key, and even the team's withdrawal can't touch the stakes."
 category: migration-notice
 pattern: PQ-17
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: slot 0x13 decides the signer (key-slot) and is only loaded in the code; withdrawFunds refuses the stakes (no-rescue); the replayed withdrawal fails with one digit changed."
   claims: "90c8f10adb8a1950c81bececbed4e5d093478578724c456dc67cde1bd813216a"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "5ce68807d6532ba42742d9f4bafeeff19b2b7ca90b5c5519fc020a0a18a05893"
 related: []
 ---
 
@@ -225,3 +231,4 @@ adeccf3c(uint256,uint256,bytes,address,uint256,uint256), sent by the staker, rec
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed (#5054); the stake period dropped from What happens (no check reads it); the token's symbol checked. The signer's slot 0x13 is only loaded in the runtime code (two SLOADs), never stored.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

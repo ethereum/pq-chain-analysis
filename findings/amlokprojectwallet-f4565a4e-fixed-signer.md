@@ -3,7 +3,7 @@ id: amlokprojectwallet-f4565a4e-fixed-signer
 format: 2
 title: Project owner's USDC locks if the platform signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The owner submits a platform signature and loses; the key is fixed and only the platform's account
   can vouch.
 category: migration-notice
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawal (AmlokProjectWallet.sol:49-57) is the only exit, owner-sent, requires _signer set only in initialize; wallet unlocked with 535 USDC; owner cannot make the signer vouch"
   claims: "1ad6286b1f574f0f900e4367d6ea144850e108dfa19b3e265dc1183a3a52464c"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "7a1887cf6fd4b76d9906d67171e25bfc33bb2ad151b8f87d4a11a081c9f52818"
 related: []
 ---
 
@@ -177,3 +183,4 @@ withdrawal (lines 49-67) is onlyOwner, needs the wallet unlocked, recovers an EC
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3439: kept with unfixed: third-party: the owner submits the fixed platform signer's signature and cannot make that account vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -3,7 +3,7 @@ id: contract-9f42a800-fixed-signer
 format: 2
 title: 'Custodian''s vault users lose unlocks if two of its fixed signers take code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Anyone submits the signers'' signatures; signers with code cannot vouch there, and the set has no setter.'
 category: migration-notice
 pattern: PQ-17
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
   claims: "b25ef1e5cfc189f7c3dc59c2e80e05522d1c4fecc91ddcc43e4ca489ea99a50b"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 7 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "8ca46b67fd0ee3b9578858049d75d5000087a1fc32b3655a55ca973bbb650b0c"
 related: []
 ---
 
@@ -144,3 +150,4 @@ Disassembled runtime, no verified source. completeUnlock (selector 0x3b3d5b88) p
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

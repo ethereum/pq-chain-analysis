@@ -3,7 +3,7 @@ id: erc20bridge-2a5a5358-fixed-signer
 format: 2
 title: 'Bridge users can''t withdraw if the fixed validator takes real code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Users need the fixed validator''s signature to withdraw; they can''t make it vouch, and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw pays msg.sender only on the constructor-set validator's signature, and nothing else moves tokens out, so users lose and deposits would lock"
   claims: "1686d0480c289847d42a7c83065383168dfb0af4f96d5a4abf797ed0a32d73c2"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "fae68fda7c59e9ca3bf3c44bba04e1bed6e1e07eb48f9baf5b6f71219d82e38d"
 related: []
 ---
 
@@ -171,3 +177,4 @@ deposit (ERC20Bridge.sol) pulls the token from its caller and emits an event. wi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: users lose and cannot make the key vouch, and no direct call replaces it.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

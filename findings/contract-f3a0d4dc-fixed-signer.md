@@ -3,7 +3,7 @@ id: contract-f3a0d4dc-fixed-signer
 format: 2
 title: VES owner's deposit locks if the fixed signer key moves to real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The owner sends the fixed signer's signature; only the signer's own account can vouch, and nothing replaces the key.
 category: migration-notice
 pattern: PQ-17
@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the owner-only withdraw (VES.sol:128-151) needs the constant signer's signature (lines 27-28); notowner shows signer is not owner, so the owner loses and cannot make it vouch"
   claims: "578573abcd5d22192878dd5829c676b9fe0f3bbc92252662321a971abcc530eb"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "46e4add4a299f50fbe61710058e1dc9e9ac9d2d3668ef64da571950fe2275506"
 related: []
 ---
 
@@ -254,3 +260,4 @@ The address is an EIP-1167 clone that delegates every call to VES 0xe1f7e511. wi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: the owner sends the fixed signer's signature, and only the signer's own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

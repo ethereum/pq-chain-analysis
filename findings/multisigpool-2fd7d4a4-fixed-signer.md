@@ -3,7 +3,7 @@ id: multisigpool-2fd7d4a4-fixed-signer
 format: 2
 title: Users' pool deposits lock once two fixed signers take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users send the fixed signers' orders; only the signers' own accounts can vouch, and nothing replaces them.
 category: migration-notice
 pattern: PQ-17
@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all three withdrawals need 2 of 3 constructor-fixed signers (MultiSigPool.sol:71-76, 169-180); no owner or other exit; users who deposited lose and cannot make signers vouch"
   claims: "1213621d46e86e94d400c53310505cd9d87139e207ddc4cd87f73e49d51fec7d"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "5228245b0e787da968dabf03b3709349eddacc15e517887ea41f4676c7ad1585"
 related: []
 ---
 
@@ -239,3 +245,4 @@ withdrawETH, withdrawErc20 and factTransferErc20 each require at least two signa
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: users send orders signed by fixed signers, and only those signers' own accounts could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

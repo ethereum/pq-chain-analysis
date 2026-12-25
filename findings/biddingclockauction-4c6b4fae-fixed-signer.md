@@ -3,7 +3,7 @@ id: biddingclockauction-4c6b4fae-fixed-signer
 format: 2
 title: Pony auction deposits lock if its fixed system key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the system key takes code; bidders submit its signature, cannot make it vouch, and nothing
   replaces it.
 category: migration-notice
@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawEth/withdrawDekla (2590-2623) are sent by the bidder and need a signature of systemAddress, set only in the constructor (2560, 2694); bidders cannot make it vouch"
   claims: "687bb6170f817499d90244c5eb2992ec12f810f04f69c2ffb358ddff064d0f4e"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "2ac9d1559544a22b32b2903c2e59a701fdd83b1061c92539a7cbd98411157adf"
 related: []
 ---
 
@@ -247,3 +253,4 @@ recover (lines 216-238) applies the eth_sign prefix and calls ecrecover. signedB
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
