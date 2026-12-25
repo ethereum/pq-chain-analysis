@@ -2,7 +2,7 @@
 id: l1erc20gateway-85001cc4-fault-proof-blob-opening
 format: 2
 title: "Chain 4663's token gateway pays out if a forged blob opening wins a dispute"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One operator's setting, calldata instead of blobs, ends it; blobs already posted stay open until their windows close."
 category: classical-exposure
@@ -239,12 +239,77 @@ checks:
   is: "0xfd9b17206278c16ddaacf6ac8f05dbf97edcb31e"
   says: "messages must come from the chain's own gateway"
   for: [what, notes, evidence-1]
+- id: "validators"
+  call: "0x23a19d23e89166adedbdcb432518ab01e4272d94"
+  fn: "getValidators()(address[])"
+  is: ["0xa0a1d8cd6f867a583a39232a477ff231afd8ec4c", "0x992d8d50548fcccaf11147a9a692c496011c8aa0"]
+  says: "the whitelist holds exactly these two validators"
+  for: [what, notes]
+- id: "afk-removes"
+  source: "0xedc23dfc7d1e57ec07ea5ff7419634dbae08ed2c"
+  file: "src/rollup/RollupUserLogic.sol"
+  lines: [64, 67]
+  has: "require(_validatorIsAfk(), \"VALIDATOR_NOT_AFK\");"
+  says: "anyone may lift the validator whitelist once the validators are idle for 201,600 blocks"
+  for: [notes]
+- id: "owner"
+  call: "0x23a19d23e89166adedbdcb432518ab01e4272d94"
+  fn: "owner()(address)"
+  is: "0x552603b4bc1f5e896af2854548d6380f45f1b4bf"
+  says: "the rollup's owner is the UpgradeExecutor 0x552603b4"
+  for: [notes]
+- id: "safe-owners"
+  call: "0x7ae50886c7ea0394613aa7dcc287a5c9650784b6"
+  fn: "getOwners()(address[])"
+  is: ["0x640bf0b6b8706f35195d6491cbe347c01b967393", "0x7957e74a59af4404f64b454cdfaf08f7047021dd", "0x0fc5c64074641e677fb86bce80303a2ee64344ac", "0x54fafc2728569b9f6099613482bbc8e47b61e477", "0xb89c85be593e6a8f7e35ac481b5f75fc4036f31c", "0x29631c2da9ab1c0ca1935a463842a9484e34fa17", "0x2584fd737d35be395aa979b18602d0de65f38b2c", "0xe94acaa305ce4df3862585ad0b8ed05c8c808d6a"]
+  says: "the Safe has eight owners and acts on seven signatures"
+  for: [notes, evidence-3]
+- id: "timelock-role"
+  call: "0x552603b4bc1f5e896af2854548d6380f45f1b4bf"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xe1e825d15192457d05a251715c3e2cab0f8cf465"]
+  is: true
+  says: "a timelock also holds the executor role"
+  for: [notes]
+- id: "timelock-delay"
+  call: "0xe1e825d15192457d05a251715c3e2cab0f8cf465"
+  fn: "getMinDelay()(uint256)"
+  is: 604800
+  says: "that timelock waits seven days"
+  for: [notes]
+- id: "pause-call"
+  call: "0x552603b4bc1f5e896af2854548d6380f45f1b4bf"
+  data: "0xbca8c7b500000000000000000000000023a19d23e89166adedbdcb432518ab01e4272d94000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000048456cb5900000000000000000000000000000000000000000000000000000000"
+  from: "0x7ae50886c7ea0394613aa7dcc287a5c9650784b6"
+  is: "0x"
+  says: "the Safe can pause the rollup in one call"
+  for: [notes, evidence-3]
+- id: "finalize-guard"
+  source: "0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02"
+  file: "contracts/tokenbridge/ethereum/gateway/L1ArbitrumGateway.sol"
+  lines: [104, 110]
+  has: "public payable virtual override onlyCounterpartGateway {"
+  says: "finalizeInboundTransfer accepts only the bridge, with the chain's own gateway as the L2 sender"
+  for: [what, notes, evidence-1]
+- id: "counterpart-sender"
+  source: "0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02"
+  file: "contracts/tokenbridge/ethereum/gateway/L1ArbitrumGateway.sol"
+  line: 72
+  has: "require(l2ToL1Sender == counterpartGateway, \"ONLY_COUNTERPART_GATEWAY\");"
+  says: "the outbox must report the counterpart gateway as the L2 sender"
+  for: [what, notes, evidence-1]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the two validators, Safe, timelock and pause call re-read; the counterpart-gateway guard and the four token payouts simulated at the block."
+  claims: "4e8d43f4f3e6cadbaa8fe81688f5955da305629ac5e5caf43493cb1bc17253bd"
 related: []
 ---
 
@@ -262,7 +327,7 @@ This gateway pays out tokens on messages from chain 4663, taken from states its 
 
 ### Mechanism
 
-finalizeInboundTransfer pays a token to the recipient a message names; it accepts only messages the bridge delivers from the counterpart gateway 0xfd9b1720. The rollup 0x23a19d23 confirms a state after 45,818 blocks (about 6.4 days) and writes its withdrawals root to the outbox 0xf0ce991e, which makes the bridge 0xdf875533 pay. Only two listed validators, both plain accounts, may post a state or open a dispute, so the attacker needs one of their keys; the list lifts if they stay idle for 201,600 blocks. It posts a false state. When the other validator disputes it, the dispute narrows to one machine step, and the attacker makes that step a read of a blob word. The prover 0xe1aafafb takes the word from a KZG opening, which the setup's secret forges for any value. Anyone may submit the last proof, and the first side proven wins: its rival can't be confirmed any more. An honest validator that proves the true word first blocks the forger. The winner waits 14,400 more blocks (about 2 days). No amount is capped. Who can stop it: the owner 0x552603b4 acts for a 7-of-8 Safe at once and for a timelock after 7 days; it can pause the rollup or name another dispute contract. Rated LOW like Arbitrum One and Nova's prover card (onestepproverhostio-a07cd154): the one batch poster can post calldata with no contract change, and new batches then need no blob proof. Blobs posted earlier stay disputable until their windows close. The guard is stricter here, since on Arbitrum One anyone may post and dispute.
+finalizeInboundTransfer pays a token to the recipient a message names; it accepts only messages the bridge delivers from the counterpart gateway 0xfd9b1720. The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes its withdrawals root to the outbox 0xf0ce991e, which makes the bridge 0xdf875533 pay. Only two listed validators, both plain accounts, may post a state or open a dispute, so the attacker needs one of their keys; the list lifts if they stay idle for 201,600 blocks. It posts a false state. When the other validator disputes it, the dispute narrows to one machine step, and the attacker makes that step a read of a blob word. The prover 0xe1aafafb takes the word from a KZG opening, which the setup's secret forges for any value. Anyone may submit the last proof, and the first side proven wins: its rival can't be confirmed any more. An honest validator that proves the true word first blocks the forger. The winner waits 14,400 more blocks (2 days). No amount is capped. Who can stop it: the owner 0x552603b4 acts for a 7-of-8 Safe at once, a timelock after 7 days; it can pause the rollup or name another dispute contract. Rated LOW like Arbitrum One and Nova's prover card (onestepproverhostio-a07cd154): one known batch poster can post calldata with no contract change, and new batches then need no blob proof. Blobs posted earlier stay disputable until their windows close. 
 
 ### Checks
 
@@ -281,3 +346,4 @@ finalizeInboundTransfer pays a token to the recipient a message names; it accept
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394; the payouts were simulated at the card's block.
+- 2026-12-25: confirmed for #5394: the validator list, Safe owners, timelock delay, pause call and gateway guards re-read; checks added.

@@ -2,7 +2,7 @@
 id: optimismportal2-ad92fa18-snark-proof-release
 format: 2
 title: "Chain 4153's portal pays out its ETH on states a forged proof settles"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof settles a false state; the ETH is gone 4.5 days later. The team's Safe can switch, given a new verifier."
 category: classical-exposure
@@ -197,12 +197,97 @@ checks:
   is: false
   says: "only listed accounts may challenge"
   for: [notes]
+- id: "fallback-timeout"
+  call: "0xf90a72fc295dbef2fd27629fda4b98fd3e842d17"
+  fn: "FALLBACK_TIMEOUT()(uint256)"
+  is: 1209600
+  says: "after 14 days without a proposal anyone may post"
+  for: [what, notes]
+- id: "permissionless"
+  call: "0xf90a72fc295dbef2fd27629fda4b98fd3e842d17"
+  fn: "isProposalPermissionlessMode()(bool)"
+  is: false
+  says: "the permissionless fallback is not active at the block"
+  for: [notes]
+- id: "challenger-gate"
+  source: "0xbf60dbc272833cd25f0426983c3175c32c8e5a7a"
+  file: "src/fp/OPSuccinctFaultDisputeGame.sol"
+  line: 340
+  has: "if (!ACCESS_MANAGER.isAllowedChallenger(msg.sender)) revert BadAuth();"
+  says: "only a listed challenger may challenge"
+  for: [what, notes]
+- id: "challenger-default"
+  source: "0xf90a72fc295dbef2fd27629fda4b98fd3e842d17"
+  file: "src/fp/AccessManager.sol"
+  lines: [144, 146]
+  has: "allowed_ = challengers[address(0)] || challengers[_challenger];"
+  says: "no default challenger is allowed, so only listed accounts may challenge"
+  for: [notes]
+- id: "challenged-wins"
+  source: "0xbf60dbc272833cd25f0426983c3175c32c8e5a7a"
+  file: "src/fp/OPSuccinctFaultDisputeGame.sol"
+  lines: [441, 444]
+  has: "status = GameStatus.CHALLENGER_WINS;"
+  says: "a challenged state that is not proven goes to the challenger"
+  for: [what, notes]
+- id: "blacklist"
+  source: "0xeb69cc681e8d4a557b30dffbad85affd47a2cf2e"
+  file: "src/dispute/AnchorStateRegistry.sol"
+  lines: [148, 155]
+  has: "_assertOnlyGuardian();"
+  says: "the guardian can blacklist a dispute game"
+  for: [notes, evidence-3]
+- id: "blacklist-blocks"
+  source: "0xeb69cc681e8d4a557b30dffbad85affd47a2cf2e"
+  file: "src/dispute/AnchorStateRegistry.sol"
+  lines: [255, 258]
+  has: "if (isGameBlacklisted(_game)) {"
+  says: "a blacklisted game is not a proper game"
+  for: [notes, evidence-3]
+- id: "portal-check"
+  source: "0x1a8dbafa5011e44013a8f4e18d48629bb4a13832"
+  file: "src/L1/OptimismPortal2.sol"
+  line: 536
+  has: "if (!anchorStateRegistry.isGameClaimValid(disputeGameProxy)) {"
+  says: "the portal refuses a withdrawal whose game is not valid"
+  for: [notes, evidence-3]
+- id: "pause-guard"
+  source: "0xb08cc720f511062537ca78bdb0ae691f04f5a957"
+  file: "src/L1/SuperchainConfig.sol"
+  lines: [85, 88]
+  has: "_assertOnlyGuardian();"
+  says: "the guardian can pause the system"
+  for: [notes, evidence-3]
+- id: "superchain-guardian"
+  call: "0xb786207a1edfc724c1d507335f403f53fd9e79d6"
+  fn: "guardian()(address)"
+  is: "0x03b85faa108c10f6effec1d91954de99da32fb46"
+  says: "the pause guardian is the same 3-signature Safe"
+  for: [notes, evidence-3]
+- id: "portal-systemconfig"
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "systemConfig()(address)"
+  is: "0xd3caf2a473dbb5bc2e8fb7f328e01ab9b726a24f"
+  says: "the portal reads its guardian from that SystemConfig"
+  for: [notes]
+- id: "anchor-systemconfig"
+  call: "0x551a672d703966d83c3ec3ea0e844f43c3373c91"
+  fn: "systemConfig()(address)"
+  is: "0xd3caf2a473dbb5bc2e8fb7f328e01ab9b726a24f"
+  says: "the registry reads the guardian from the same SystemConfig"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the 14-day fallback, challenger list, challenge outcome, 4.5-day maturity and the guardian's blacklist and pause re-read; 113.80 ETH payout simulated."
+  claims: "145ae01555f0bf7492287b6c5618adb4364e3299e26967e6fe7f04ca8fdc992f"
 related: []
 ---
 
@@ -237,3 +322,4 @@ finalizeWithdrawalTransaction (OptimismPortal2) calls the withdrawal's target wi
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394; the release was simulated at the card's block.
+- 2026-12-25: confirmed for #5394: the 14-day fallback, challenger list, blacklist and pause guards re-read; checks added.
