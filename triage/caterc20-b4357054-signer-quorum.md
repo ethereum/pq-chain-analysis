@@ -3,8 +3,8 @@ id: caterc20-b4357054-signer-quorum
 format: 2
 title: "PORT3 token mints on forgeable Wormhole guardian signatures"
 status: candidate
-severity: MEDIUM
-justification: "Forged guardian keys mint PORT3 with nothing behind it; only Wormhole's own core can change the check."
+severity: CRITICAL
+justification: "Forged guardian keys mint PORT3 with nothing behind it; the token has no owner and no way to change its check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have Wormhole's core check post-quantum guardian signatures; move to a new token if it doesn't."
+action: "Move holders to a new token that checks post-quantum signatures: nobody can change this one."
 evidence_level: source
 checks:
 - id: "wormhole"
@@ -56,31 +56,25 @@ checks:
   fn: "owner()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "the token has no owner"
-  for:
-  - evidence-3
-  - justification
+  for: [evidence-3, justification, action]
 - id: "no-setter"
   selector: "0xb4357054c3da8d46ed642383f03139ac7f090343"
   fn: "setWormhole(address)"
   absent: true
   says: "there is no external Wormhole setter"
-  for:
-  - evidence-3
-  - justification
+  for: [evidence-3, justification, action]
 - id: "no-upgrade"
   selector: "0xb4357054c3da8d46ed642383f03139ac7f090343"
   fn: "upgradeTo(address)"
   absent: true
   says: "there is no upgrade function"
-  for:
-  - notes
+  for: [notes, justification, evidence-3, action]
 - id: "no-upgrade2"
   selector: "0xb4357054c3da8d46ed642383f03139ac7f090343"
   fn: "upgradeToAndCall(address,bytes)"
   absent: true
   says: "there is no upgrade-and-call function"
-  for:
-  - notes
+  for: [notes, justification, evidence-3, action]
 - id: "ecdsa"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "/contracts/Messages.sol"
@@ -172,7 +166,7 @@ This token mints PORT3 when a Wormhole message says the tokens were sent from an
 
 ### Mechanism
 
-bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the registered source contract and mints. initialize set the core once and owner() is zero, so the token can't change. The core is a proxy its guardians can upgrade, which is the one place the scheme can change. Rated MEDIUM (exposure rubric, step 3): the guardians acting together.
+bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the registered source contract and mints. initialize set the core once and owner() is zero, so the token can't change.
 
 ### Checks
 
@@ -184,10 +178,12 @@ bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the regist
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $951
 - Ruled out: a second way to mint: mint is onlyOwner, and there is no owner.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: the token has no owner, no upgrade and no setter, so nobody can change its check. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
 
 ### Questions
 
