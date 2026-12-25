@@ -515,9 +515,10 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
         if sev == "INFORMATIONAL" and cat != "migration-notice":
             p.add(w, "severity INFORMATIONAL only for the category migration-notice")
         elif cat == "migration-notice" and sev != "INFORMATIONAL" and not (
-                sev in ("HIGH", "CRITICAL") and (f.get("unfixed") or pid == "PQ-41")):
-            p.add(w, "a migration notice is INFORMATIONAL, or HIGH or CRITICAL when it says `unfixed` or is PQ-41 "
-                     "(the owner, 2026-12-25)")
+                sev in ("HIGH", "CRITICAL") and (f.get("unfixed") or pid == "PQ-41")
+                and f.get("impact") in ("funds-loss", "funds-locked")):
+            p.add(w, "a migration notice is INFORMATIONAL, or HIGH or CRITICAL when it says `unfixed` or is PQ-41 and "
+                     "someone else would lose funds or have them locked (impact funds-loss or funds-locked; the owner, 2026-12-25)")
     text2(p, w, f, "justification", 10, 120, final)
     if f.get("study") is not None and f["study"] not in studies:
         p.add(w, f"study {f.get('study')!r} is not a folder in studies/")
@@ -764,7 +765,7 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     br_id, br_addr = "bridge-5427fefa-rotate-signer-before-migrating", "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
     bridge = (EXAMPLES / f"findings/{br_id}.md").read_text(encoding="utf-8")
     moved = bridge.replace(f"id: {br_id}", "id: example-fixed").replace(br_addr, "0x" + "5" * 40)
-    unfixed_notice = bridge.replace("\nimpact: liveness\n", "\nimpact: liveness\nunfixed: third-party\n")
+    unfixed_notice = bridge.replace("\nimpact: liveness\n", "\nimpact: funds-locked\nunfixed: third-party\n")
     locked = moved.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
     assert "\nimpact: funds-locked\n" in locked and "\nrelated: []\n" in locked, "selftest is out of date: the PQ-17 example's impact or related line"
     read = locked.replace("\nrelated: []\n", "\n- who: a reader\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n"
@@ -831,8 +832,11 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL only for"),
         ("a migration notice rated CRITICAL without `unfixed`",
          {"change": (f"findings/{br_id}.md", "severity: INFORMATIONAL", "severity: CRITICAL")}, "a migration notice is INFORMATIONAL"),
-        ("a migration notice that says `unfixed`, rated CRITICAL",
+        ("a migration notice that says `unfixed`, locks funds, rated CRITICAL",
          {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
+        ("a migration notice that says `unfixed` with impact liveness, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")
+                    .replace("\nimpact: funds-locked\n", "\nimpact: liveness\n")}}, "a migration notice is INFORMATIONAL"),
         ("a migration notice that says `unfixed`, rated MEDIUM",
          {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: MEDIUM\n")}},
          "a migration notice is INFORMATIONAL"),
