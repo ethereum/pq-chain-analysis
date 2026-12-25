@@ -3,8 +3,8 @@ id: mayancircle-f18f9234-signer-quorum
 format: 2
 title: "Mayan Circle settles swaps on forgeable Wormhole guardian signatures"
 status: candidate
-severity: MEDIUM
-justification: "Forged guardian keys redirect USDC in transit; the contract is fixed, so a new one is needed."
+severity: CRITICAL
+justification: "A forged message sends USDC on its way here to anyone; nothing in the contract can change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a version that checks a post-quantum attestation before it pays."
+action: "Stop transfers through this contract, finish the open ones, and move to one that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "core"
@@ -77,7 +77,6 @@ checks:
   - what
   - evidence-2
   - justification
-  - action
 - id: "quorum"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "quorum(uint256)(uint256)"
@@ -110,6 +109,20 @@ checks:
   says: "the contract guardian moves any token out by a direct call"
   for:
   - evidence-3
+- id: "pause-fn"
+  source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  file: "src/MayanCircle.sol"
+  line: 876
+  has: "function setPause(bool _pause) public {"
+  says: "the guardian account can pause new transfers"
+  for: [action, notes]
+- id: "refund-verify"
+  source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  file: "src/MayanCircle.sol"
+  line: 546
+  has: "wormhole.parseAndVerifyVM(encodedVm);"
+  says: "a refund needs a verified message too"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -134,7 +147,7 @@ This contract handles USDC that Circle's bridge delivers. It fills and settles c
 
 ### Mechanism
 
-The message path calls parseAndVerifyVM on the immutable core, checks the emitter and pays by the message's fields. USDC passes through in one transaction, so the balance at the block is small. The core is a proxy its guardians can upgrade; this contract isn't. Rated MEDIUM (exposure rubric, step 3): a new deployment, or Wormhole's guardians acting together.
+The message path calls parseAndVerifyVM on the immutable core, checks the emitter and pays by the message's fields. USDC passes through in one transaction, so the balance at the block is small. The core is a proxy its guardians can upgrade; this contract isn't.
 
 ### Checks
 
@@ -147,11 +160,13 @@ The message path calls parseAndVerifyVM on the immutable core, checks the emitte
 - Ruled out: a setter for the Wormhole address: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 - Guards at the block: the Wormhole quorum and a registered emitter; the paused flag gates only new bridges and orders, not redeems or fee unlocks. A redirect also needs a real Circle message for this contract, so what is at stake is USDC in transit and the fees locked here. The path is live.
+- Who can fix it: nobody on the contract's own side. Mayan's guardian account can pause new transfers and move tokens the contract holds, not USDC on its way. A guardian-signed message sets the payout or the refund of a transfer on its way, so users can't leave without the forgeable keys. A new deployment protects only those who move to it. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: guards read; MEDIUM proposal kept (step 3: a new deployment, or Wormhole's guardians upgrading the core); whose is open.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25), as the other Mayan Circle entries: nothing on this contract's own side can change the check.
 
 ### Questions
 

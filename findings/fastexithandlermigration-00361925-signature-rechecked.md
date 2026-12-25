@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: challengeExit requires ecrecover == exit owner (lines 1006-1012) before paying the stake; start functions revert, queued exits are deleted, admin upgrade via 2-of-3 multisig can restart exits"
   claims: "e2bd85718989ddb257fc978f823a3b2574075cd54a14794b34e73e41a9ee31a6"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "b6fca26320f67ae39ca617ad46cadb690b6674c707b6dd306304119085425a4c"
 related: []
 ---
 
@@ -278,6 +284,8 @@ A challenge deletes a Plasma exit and takes its stake when the owner's signature
 
 The proxy runs FastExitHandlerMigration. challengeExit (lines 979-1041) validates the exiting tx and a spending Transfer tx, recovers the spend's input signer with ecrecover (1006-1011) and requires it to equal exits[utxoId].owner (1012); it then needs an open, unfinalized exit (1034-1035), pays the stake to the challenger and deletes the exit (1038-1040). Under EIP-8151 an exit owner whose account has real code recovers nothing, so the proof of its double spend fails and the exit would finalize; only that owner could vouch, and it gains from not doing so. Today the path is dormant: deposit and every start-exit function revert 'not implemented' (1108-1122). Every started exit enters its color's queue and leaves it only through finalizeExits, which marks it finalized, so an open exit sits in a queue. Colors 0-2 are the only ones registered; color 0 holds two entries whose exits are deleted, colors 1 and 2 are empty. The admin is a governance contract (propose selector; owner a 2-of-3 MultiSigWallet with live EOA owners) that can call upgradeTo (proxy line 256) and restart exits. Its source is not in the dossier.
 
+Read under R4 (the owner, 2026-12-25): stays LOW; no exit is open and new exits revert, so no funds are lost without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -291,3 +299,5 @@ The proxy runs FastExitHandlerMigration. challengeExit (lines 979-1041) validate
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R4, the owner, 2026-12-25: stays LOW; no exit is open and new exits revert, so no funds are lost without the update.
+
