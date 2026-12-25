@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 4 of 6 validators for Arbitrum; 0x8d052eeb releases SOLID and holds none; the route's owner switches it with setInterchainSecurityModule."
   claims: "07d68289b44cc0f4440c8a529b8186c6c3cc6a7e6dec70498a457bd00a109e26"
+- who: "skylenet:T-01a2acae-3170-728f-930e-ac7887de72ce, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 4 of 6 validators for Arbitrum; 0x8d052eeb releases SOLID and holds none; the route's owner switches it with setInterchainSecurityModule."
+  claims: "a3a7fac2c4a88031be617cf64ced38764e838a519dfce7e2650288295b522729"
 related: []
 ---
 
@@ -230,13 +236,13 @@ This older Hyperlane module decides whether a message is genuine: four of six va
 
 - [The module](https://etherscan.io/address/0xec48e52d960e54a179f70907bf28b105813877ee#code) recovers each signature with ECDSA and wants four of the six validators it lists for a message from Arbitrum.
 - [One route](https://etherscan.io/address/0x8d052eeb81477634450102e2463820744046bd6d) names this module and pays out its token on a message that passes; it holds none at the block.
-- [The adapter](https://etherscan.io/address/0x6abb61beb5848b476d026c4934e8a6415e2e75a8) has no owner or module setter, so nobody can switch its module; Aave's controller refuses its messages for the only chains it supports, and it holds nothing.
+- [The adapter](https://etherscan.io/address/0x6abb61beb5848b476d026c4934e8a6415e2e75a8) has no owner or module setter, so its own administration cannot switch its module; Aave's controller refuses its messages for the only chains it supports, and it holds nothing.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) checks the validator set in the metadata against a stored commitment, recovers four signatures with ecrecover and matches them to that set. The module is the default of an older Mailbox, 0x35231d4c. Two recipients rely on it. The token route 0x8d052eeb names it and accepts messages from Arbitrum. The adapter 0x6abb61be has no owner or module setter, so nobody can switch its module; Aave's cross-chain controller refuses messages from it for the only chains it supports (Polygon and Avalanche), and it holds nothing, so a forged message through it releases nothing. The module's owner 0x12c5ab61 can enroll other validators, but only ECDSA ones. The route releases its token, SOLID, on a passing message; it holds none at the block. Rated LOW (exposure rubric, step 3): the one route that matters answers to one owner, the account 0x2a6a1e65, who can name another module by a setter call.
+verify(metadata, message) checks the validator set in the metadata against a stored commitment, recovers four signatures with ecrecover and matches them to that set. The module is the default of an older Mailbox, 0x35231d4c. Two recipients rely on it. The token route 0x8d052eeb names it and accepts messages from Arbitrum. The adapter 0x6abb61be has no owner or module setter, so its own administration cannot switch its module; Aave's cross-chain controller refuses messages from it for the only chains it supports (Polygon and Avalanche), and it holds nothing, so a forged message through it releases nothing. The module's owner 0x12c5ab61 can enroll other validators, but only ECDSA ones. The route releases its token, SOLID, on a passing message; it holds none at the block. Rated LOW (exposure rubric, step 3): the one route that matters answers to one owner, the account 0x2a6a1e65, who can name another module by a setter call.
 
 ### Checks
 
@@ -257,4 +263,4 @@ verify(metadata, message) checks the validator set in the metadata against a sto
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
-- 2026-12-25: LOW stands under the owner's answer of 2026-12-25: the live token route is fixable, and the adapter nobody can fix releases nothing.
+- 2026-12-25: LOW stands under the owner's answer of 2026-12-25: the live token route is fixable, and the adapter that has no fix of its own releases nothing.
