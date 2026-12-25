@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The published code-size check blocks a transfer even if permit recovers."
   claims: "1216ca918960a7b1209fa2699a6ff870184f840f80b8fac1ca9eee6258fd3ea9"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "1216ca918960a7b1209fa2699a6ff870184f840f80b8fac1ca9eee6258fd3ea9"
 related: []
 ---
 
@@ -165,3 +171,5 @@ permit recovers the owner with ECDSA. _update then checks extcodesize for both s
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: Rechecked the transfer restriction against the amended EIP-8151.
 - 2026-12-19: Read again under the #3455 ruling: the lock is the transfer's code-size check, not a 2,300-gas transfer; kept in findings/ with unfixed: no-signature.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

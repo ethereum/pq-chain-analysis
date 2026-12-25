@@ -193,12 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature, and the session-key path recovers the owner's authorisation the same way; neither asks the owner through ERC-1271, and execute takes only the EntryPoint, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds. The upgrade's owner-caller branch is gated by the live registry, whose list holds only the current implementation, so after a migration the owner can escape only if the project registers a replacement first, as the action says."
   claims: "dc641af022ea665aa17c3e9670c9f914346b725ea4ccb3e06d9865271c21eff0"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "89327e57f7e1e5312fda19ae2c9cf06065b59f37ed68b07b90884f300113dff2"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs calls only for the EntryPoint after ECDSA recovers its stored owner; no function replaces the owner. If the owner's account takes real code, operations stop and funds lock; validateUserOp runs before the owner's code can, so no vouch can be set.
+This ERC-4337 account runs calls only for the EntryPoint after ECDSA recovers its stored owner; no function replaces the owner. If the owner's account takes real code, operations stop and the owner's funds lock; validateUserOp runs before the owner's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -225,3 +231,5 @@ EIP-1967 proxy to unverified 0xe32a...5937 (bytecode). validateUserOp (0x3a871cd
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

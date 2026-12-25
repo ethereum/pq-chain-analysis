@@ -3,8 +3,8 @@ id: contract-216a5540-signature-rechecked
 format: 2
 title: Dispute court recovers two backers' signed receipts when a buyer accuses
 status: confirmed
-severity: LOW
-justification: A buyer's accusation needs two signers recovered by ECDSA; the proxy admin 0x4841eb2b can upgrade, so LOW.
+severity: HIGH
+justification: "A buyer's accusation fails if a backer takes real code; the proxy admin can upgrade, but the buyer loses without it."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -190,7 +190,7 @@ checks:
   for:
   - what
 sources:
-- who: parithosh:01a25a43-beea
+- who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show buyer-only 0x2d60b07d recovering two signers with all gas, both nonzero and distinct; eip-amended ref backs that only the signer's code vouches"
   claims: "4d3f47b99c783fc375a3f4286b4de0fb34d450875f73c4ed978b86aa4e59b509"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "d44246c8ebff5fa49d6bb0ccd1507c08c1c4e2f1591e05683005e9870fcc60a6"
 related: []
 ---
 
@@ -226,6 +232,8 @@ The implementation 0xb97b13a5 (EIP-1967 implementation slot) holds the address 0
 
 The EIP-1967 admin slot holds 0x4841eb2b, whose nonce is at least 1. The proxy compares the caller with 0x4841eb2b, tests the selector 0x4f1ef286 (upgradeToAndCall) for it, and writes the implementation slot at pc 0x1a6.
 
+Rated HIGH (R4, the owner, 2026-12-25): the buyer loses the accusation without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,590,000.
@@ -235,3 +243,5 @@ The EIP-1967 admin slot holds 0x4841eb2b, whose nonce is at least 1. The proxy c
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written for issue #562; confirmed.
 - 2026-12-18: #3537: added the amended-text sentence; the title now says two backers, as the bytecode shows (was: seller).
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the buyer loses without the update.
+
