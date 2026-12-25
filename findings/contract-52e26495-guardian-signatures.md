@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
   claims: "3b2f39d1672c7757462f8b2c2fbdcfe0f9d877845d89dac0a0f284de33533c9d"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled receiveEncodedMsg has the fixed Wormhole core verify a message and pays USDC; admins can only register senders and domains, and the core takes 13 of 19 guardian ECDSA signatures."
+  claims: "36ed230ce77fa6868f5752e09d6fef1d3a4ec5ebed0d1d30d3d84eadac97a85c"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-52e26495-rotate-signer-before-migrating

@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "4b87996d5fb97ce48a1a8cad45eb02076a2f6d223f0ac9617b2725cd4513e7e5"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified factory fixes the Wormhole core at construction with no owner; a verified governance message adds relayers and rescueRefund pays a wallet's tokens to the address the message names."
+  claims: "736a8e31cf3c90f94a29fa06b4e0a1b1dd7b7260ec11827d97f3e7a0ef7eb0b9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - mpsfactory-28d8f451-rotate-signer-before-migrating

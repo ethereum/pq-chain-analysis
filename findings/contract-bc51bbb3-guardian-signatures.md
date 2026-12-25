@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "935381aa17a04556e0fdeadac74c66de5d33dddc1eaf7364c2942c6339d62374"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled verifyAndConsumeMessage has the fixed Wormhole core verify a message; the yield contract fixes this verifier in code, releases USDC on the message, and refuses a position owner without one."
+  claims: "d8aa67804e08cab139bea460275380b988628f65e14119908fa859f53448d6f5"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-bc51bbb3-rotate-signer-before-migrating
