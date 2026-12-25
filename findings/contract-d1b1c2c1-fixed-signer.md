@@ -3,9 +3,8 @@ id: contract-d1b1c2c1-fixed-signer
 format: 2
 title: Bid escrow payouts wait on the operator's fixed signer key vouching
 status: candidate
-severity: INFORMATIONAL
-justification: Bidders' deposits leave only on the fixed signer's signature; bidders cannot make that account
-  vouch.
+severity: CRITICAL
+justification: "If the signing key's account takes real code, bidders' ETH locks for good: nothing can replace the key."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -17,6 +16,7 @@ contract:
   code_url: https://etherscan.io/address/0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e#code
   copies: 1
   admin: '0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b'
+  upgradeable: "no"
 value:
   usd: 14
   whose: users
@@ -91,6 +91,22 @@ checks:
   says: 'the ETH sent with a bid (CALLVALUE) is added to that bid''s stored amount: the balance is bidders'' deposits'
   for:
   - whose
+- id: no-upgradeto
+  selector: '0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -120,6 +136,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok: the bytecode embeds the constant 0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b in a recovered-address comparison, the nine-selector dispatcher holds only the bid functions, the Ownable pair and the fee setter with no signer setter and no withdraw or rescue selector, owner() returns the same key, that key has no code, and the bal check re-verified the about-0.008-ETH figure stated in the what, with CALLVALUE shown added to the bids' stored amounts so the balance is bidders' deposits. The unfixed: third-party reading holds: bidders lose, the fixed signer's account (also the owner) is the only one that could vouch, and being a code constant on a non-proxy with no setter, no user can revive the check."
   claims: "470e4bf16bdf420b9a129808005c07f242a0d21258fb4b6c824aaa58ac7cdc19"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: bidders lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
+  claims: "7037f4fa98db38e3a378c7ddf5c8aca58f80753b47277deb68a97239b7ded174"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: bidders' ETH locks for good; the fixed signer is also the owner, with no setter and no upgrade."
+  claims: "7037f4fa98db38e3a378c7ddf5c8aca58f80753b47277deb68a97239b7ded174"
 related: []
 ---
 
@@ -151,3 +179,4 @@ Unverified code, read from the disassembly. At pc 0xe30 a STATICCALL (all gas) t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): bidders lose, and nothing replaces the key or the code.

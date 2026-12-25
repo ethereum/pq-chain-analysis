@@ -3,9 +3,8 @@ id: dvn-02041731-dvn-ecdsa-signers
 format: 2
 title: LayerZero DVN accepts ECDSA signer quorums a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: Signers are ECDSA keys; the operator fixes it by deploying a post-quantum DVN that OApp configs then
-  point at.
+severity: LOW
+justification: "No LayerZero application had chosen this verifier at block 26,700,000, so a forged approval reaches no funds."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -15,7 +14,7 @@ contract:
   address: '0x02041731cb8cbae90838bb8632c359fc0c2b0775'
   name: DVN
   project: layerzero
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code
   copies: 1
   upgradeable: 'no'
@@ -26,8 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Deploy a DVN that verifies post-quantum signatures or proofs, and have default and OApp configs point at
-  it.
+action: "Keep this verifier unused; an application should choose one that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: c1
@@ -86,6 +84,15 @@ checks:
   says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
   for:
   - whose
+- id: declared-name
+  source: '0x02041731cb8cbae90838bb8632c359fc0c2b0775'
+  file: contracts/uln/dvn/DVN.sol
+  line: 22
+  has: contract DVN is
+  says: the source Etherscan matches to this bytecode declares DVN
+  for:
+  - name
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -106,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "3b24d71b81c53f91353c6a81dcb82e9f52903fade771145b880d3c689deda3a2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. No application's settings name it."
+  claims: "512cf827516153ba8b8dc5a9a73f56c4bbcde8f9d5ce01ea239ca6de79f31df8"
 related: []
 ---
 
@@ -130,9 +143,12 @@ MultiSig.verifySignatures(hash, signatures) (MultiSig.sol lines 93-112) first re
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not upgradeable: no proxy.
 - Ruled out: The DVN itself holds no funds; the funds at risk sit in the OApps that require it.
+- Who relies on it: no application. No LayerZero application's settings name it at block 26,700,000, read from every UlnConfigSet event, and no default setting does.
+- Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: no application relies on it.

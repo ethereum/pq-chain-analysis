@@ -3,7 +3,7 @@ id: contract-eacdc2d8-fixed-signer
 format: 2
 title: Bid escrow payouts wait on the operator's hardcoded signer key vouching
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The holder of the escrowed USDT cannot make the hardcoded signer's account vouch once it takes
   code.
 category: migration-notice
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bytecode recovers with all gas forwarded and compares EQ against the PUSH20 constant 0x3ab9e9c7...a04f, which appears only as a comparison literal (no SSTORE writes it) while owner() returns the same address and the owner setters never reach it, and neither ERC-1271 selector is present \u2014 so no user can revive or replace the check. The refuter's whose objection is now answered by checks: the two usdt-in and two usdt-out logs (1,000-block windows over the escrow's only active period) plus my own balance reads show 2,970,297 in minus 990,099 out equals the 1,980,198 USDT held, unchanged from block 13,996,700 through 26,438,999 \u2014 the balance is bidders' unclaimed deposits, whose: users, and the losers are not the signer who would vouch, so unfixed: third-party stands."
   claims: "d1d9dad20369b7bb5b49b6a2269b35fd1043bae33292f0de12e39d85999d78eb"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "114b4e11a3865650b8fce802f1506a5af10c96be3fd7f454aa4cce55e3bb8095"
 related: []
 ---
 
@@ -201,3 +207,4 @@ Unverified code (no source, verified:false). The dispatcher lists 11 selectors; 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: reworked for the second reader's question: the USDT logs show one bidder's deposits in and a claim paid to a different address plus the signer's fee, so `whose: users` is filled and `unfixed: third-party` stands on checks.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

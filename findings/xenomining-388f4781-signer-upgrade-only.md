@@ -3,8 +3,8 @@ id: xenomining-388f4781-signer-upgrade-only
 format: 2
 title: XenoMining claims stop if its distributor's account takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: Claimants send the distributor's vouchers and cannot make it vouch; only an upgrade by a live owner replaces it.
+severity: HIGH
+justification: "If the distributor's account takes real code, claimants aren't paid unless the live admin upgrades the contract."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -208,6 +208,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (XenoMining.sol 102-118) pays only on a voucher whose ecrecover equals the stored distributor (142-144), and requires the claimant named in it to send the call (109), so the distributor's wallet would have to vouch in a transaction it does not send: unfixed third-party holds. The distributor is written only in initialize (59); replacing it takes an upgrade through the proxy admin, whose owner is an account without code, which the lead and owner ruled is not a setter (#3437). Every check re-read ok at the block; INFORMATIONAL migration notice; the card's text matches the amended EIP-8151."
   claims: "e7c765ef3de555b2cd55e976b72ce499fbd6da7dc4eb8880422d87b2acf646ab"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: claimants lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "ed354ab1cca1ad12290d7c48cce720da53d9aa5697da689bcf969523fa44c257"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: claimants' WBTC locks; the live proxy admin owner can upgrade to replace the distributor; checks re-ran at the block."
+  claims: "ed354ab1cca1ad12290d7c48cce720da53d9aa5697da689bcf969523fa44c257"
 related: []
 ---
 
@@ -248,3 +260,4 @@ claim (XenoMining.sol line 102) and startCycle (line 68) both call _isVerified, 
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3437: kept in findings/ with unfixed: third-party; claimants send, and only an upgrade replaces the key; a
   candidate until whose is shown.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): claimants lose; only the live admin's upgrade prevents it.
