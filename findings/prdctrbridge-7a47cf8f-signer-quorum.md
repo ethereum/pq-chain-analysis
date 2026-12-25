@@ -2,9 +2,9 @@
 id: prdctrbridge-7a47cf8f-signer-quorum
 format: 2
 title: "Bridge pays out on three of five authors' forgeable ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Three forged author keys release the tokens held; the owner account can upgrade the contract."
+justification: "Three forged author keys release the tokens held; the owner, a 2-of-4 Safe, can upgrade the contract."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -24,7 +24,7 @@ contract:
   admin: "0xe7bb721a15a75dbf144445c96651c95fcee3dc2b"
 value:
   usd: 10
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -109,6 +109,38 @@ checks:
   says: "claimLower pays the lower's recipient after _processLower checks the proof"
   for:
   - what
+- id: "prd-held"
+  call: "0xc84782858b7bef5d25182dbac956a6aa463aefe5"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228"]
+  is: 15011005500000000000
+  says: "the bridge holds 1,501,100,550 PRD (10 decimals) at the block"
+  for:
+  - what
+- id: "usdc-lift"
+  tx: "0xcf3b2c5be77b07919aa36d957dbca6435f4accb1f25e3b72d3f66c5c5318565d"
+  to: "0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228"
+  ok: true
+  says: "the 10 USDC it holds came in with a user's permitLift (selector 0x18b3d210)"
+  for:
+  - whose
+- id: "upgrade-most-derived"
+  source: "0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf"
+  file: "project/contracts/PRDCTRBridge.sol"
+  line: 19
+  has: "contract PRDCTRBridge is IPRDCTRBridge, Initializable, IUniswapV3Callback, Ownable2StepUpgradeable, PausableUpgradeable, ReentrancyGuardTransient, UUPSUpgradeable {"
+  says: "PRDCTRBridge is the most derived contract, so its onlyOwner _authorizeUpgrade decides"
+  for:
+  - upgradeable
+  - action
+- id: "owner-safe"
+  call: "0xe7bb721a15a75dbf144445c96651c95fcee3dc2b"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the owner is a Safe that needs 2 owner signatures"
+  for:
+  - justification
+  - action
 - id: "numactive"
   call: "0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228"
   fn: "numActiveAuthors()(uint256)"
@@ -131,7 +163,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PRDCTRBridge.sol line 884 maps ecrecover to author ids, line 889 needs 3 of 5 active; not paused; PRD and USDC balances read as stated; owner is a 2-of-4 Safe"
+  claims: "24230daadc32460ca1f758c8d844206ff0b9950f6290d186864782f2580757fe"
 related:
 - prdctrbridge-7a47cf8f-rotate-signer-before-migrating
 ---
@@ -153,19 +191,12 @@ claimLower (lines 214-221), relayerLower and revertLower go through _processLowe
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 141 bytes
-- EIP-1967 implementation slot at block 26,700,000: 0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf
-- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: 0xe7bb721a15a75dbf144445c96651c95fcee3dc2b
-- Sourcify for 0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228: verified, name UUPSProxy
-- Sourcify for 0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf: verified, name PRDCTRBridge
-- value at block 26,700,000: 0.00 ETH + 1 priced token = $10
+- Header facts: this address alone, at block 26,700,000.
+- Upgrade path: PRDCTRBridge (line 19) is the most derived contract and its _authorizeUpgrade is onlyOwner (line 775); the owner is a Safe with 2 of 4 owners.
+- Value: $10 held, 10 USDC from a user's permitLift; it also holds 1,501,100,550 PRD, its own token, unpriced (Xatu transfers list no other token). The only token exits are claimLower, relayerLower and revertLower, all signed, and deregisterRelayer, which pays only a relayer's recorded USDC balance.
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
+- 2026-12-24: confirmed by a second reader; the upgrade question settled from the source, the PRD balance and the owner Safe added.
