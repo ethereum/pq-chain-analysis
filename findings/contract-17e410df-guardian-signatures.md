@@ -4,7 +4,7 @@ format: 2
 title: "Dola pools pay withdrawals on forgeable Wormhole signatures"
 status: confirmed
 severity: MEDIUM
-justification: "Forged signatures pay out the whole pool; Wormhole's guardians can still change their keys."
+justification: "Forged signatures pay out the whole pool; Dola's own governance message can put another adapter in this one's place."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Withdraw the pool's deposits to users before a quantum computer can forge the guardians' signatures."
+action: "Register an adapter with post-quantum checks as the pool's spender, and delete this one, by a governance message."
 evidence_level: source
 checks:
 - id: "core"
@@ -96,27 +96,63 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
+  for: [notes]
+- id: "gov-register"
+  selector: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  fn: "registerSpender(bytes)"
+  says: "a governance message can add a spender to the pool"
+  for: [evidence-3, justification, notes, action]
+- id: "gov-delete"
+  selector: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  fn: "deleteSpender(bytes)"
+  says: "a governance message can delete a spender"
+  for: [evidence-3, justification, notes, action]
+- id: "pool-register"
+  selector: "0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc"
+  fn: "registerSpender(address)"
+  says: "the pool lets a spender register another one"
+  for: [evidence-3, justification, notes, action]
+- id: "spender-now"
+  call: "0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc"
+  fn: "allSpenders(uint256)(address)"
+  args: ["0"]
+  is: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  says: "this adapter is the pool's first spender"
+  for: [evidence-3, notes]
+- id: "spender-only"
+  call: "0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc"
+  fn: "allSpenders(uint256)(address)"
+  args: ["1"]
+  reverts: true
+  says: "the pool has no second spender"
+  for: [notes]
+- id: "emitter-sui"
+  call: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  fn: "registeredEmitters(uint16)(bytes32)"
+  args: ["21"]
+  is: "0xabbce6c0c2c7cd213f4c69f8a685f6dfc1848b6e3f31dd15872f4e777d5b3e86"
+  says: "the adapter takes messages from this contract on Sui (Wormhole chain 21)"
   for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -143,13 +179,13 @@ This adapter has Dola's pool pay a withdrawal when one of its relayers hands in 
 
 - [receiveWithdraw](code/1379ac53f8611b172c4ba0db7b727c4d8be71279e24fc39d28e8452176d5cc0d.sol) has Wormhole's core bridge verify a message a [relayer](https://etherscan.io/address/0x252cde02ec05bb96381fec47dcc8c58c49499681) sends, then has the [pool](https://etherscan.io/address/0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc) pay the user it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- A message from Dola's contract on Sui can [register another spender](code/1379ac53f8611b172c4ba0db7b727c4d8be71279e24fc39d28e8452176d5cc0d.sol) on the [pool](https://etherscan.io/address/0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc#code) and delete this one.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code. receiveWithdraw requires a registered relayer as sender, calls the core bridge's parseAndVerifyVM and has the pool 0xaa8b23b4 transfer the tokens. A relayer is a plain account whose public key is on chain, so its key falls to the same attacker. Relayers and spenders are themselves changed by governance messages the guardians sign, and nothing changes the core bridge's address. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification, and a forger needs the fixed relayer's key too.
+Decompiled code. receiveWithdraw requires a registered relayer as sender, calls the core bridge's parseAndVerifyVM and has the pool 0xaa8b23b4 transfer the tokens. A relayer is a plain account whose public key is on chain, so its key falls to the same attacker. Relayers and spenders are themselves changed by governance messages the guardians sign, and nothing changes the core bridge's address. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -161,8 +197,10 @@ Decompiled code. receiveWithdraw requires a registered relayer as sender, calls 
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the relayer check stopping a forger: the relayer's key is ECDSA too.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: Dola's side can. The adapter's registerSpender and deleteSpender pass a guardian-signed governance message on to the pool, so a new adapter with post-quantum checks can replace this one, which is today the pool's first and only spender. The only emitter read as registered is on Wormhole chain 21, Sui. So MEDIUM under R1/R2 (the owner, 2026-12-25).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.
+- 2026-12-25: #5330: MEDIUM kept under R1/R2 (the owner, 2026-12-25), on its team's own message, no longer on the Wormhole guardians.
