@@ -1,8 +1,8 @@
 ---
-id: simpledexlockv2-d2e8775b-guardian-signatures
+id: simpledexlockv2-4e9db761-guardian-signatures
 format: 2
 title: "Swap escrow pays locked orders out on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures release every locked order; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-24
 block: 26700000
 contract:
-  address: "0xd2e8775b76001a2999b559961baf77df1903e305"
+  address: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
   name: "SimpleDexLockV2"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xd2e8775b76001a2999b559961baf77df1903e305#code
+  code_url: https://etherscan.io/address/0x4e9db7612af9009e1cad08cade1954fe534b75d8#code
   proxy_of:
   copies: 1
   family:
@@ -34,45 +34,44 @@ action: "Pause new orders and refund the open ones until Wormhole's guardians si
 evidence_level: source
 checks:
 - id: "core"
-  call: "0xd2e8775b76001a2999b559961baf77df1903e305"
+  call: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
   fn: "WORMHOLE()(address)"
   is: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   says: "the contract's verifier is Wormhole's core bridge"
   for: [what, evidence-1]
 - id: "verify"
-  source: "0xd2e8775b76001a2999b559961baf77df1903e305"
+  source: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
   file: "src/SimpleDexLockV2.sol"
   line: 277
   has: "(IWormhole.Vm memory vm, bool valid, string memory reason) = WORMHOLE.parseAndVerifyVM("
   says: "releaseFunds has the core bridge verify the message"
   for: [what, evidence-1, justification]
 - id: "emitter"
-  source: "0xd2e8775b76001a2999b559961baf77df1903e305"
+  source: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
   file: "src/SimpleDexLockV2.sol"
   line: 284
   has: "if (vm.emitterAddress != SOLANA_AUCTION_PROGRAM) revert Unauthorized();"
   says: "the message must come from the Solana auction program"
   for: [notes]
 - id: "pay"
-  source: "0xd2e8775b76001a2999b559961baf77df1903e305"
+  source: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
   file: "src/SimpleDexLockV2.sol"
   line: 318
   has: "IERC20(token).safeTransfer(solver, solverAmount);"
   says: "the locked tokens go to the solver named in the message"
   for: [what, evidence-1, justification]
 - id: "refund"
-  source: "0xd2e8775b76001a2999b559961baf77df1903e305"
+  source: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
   file: "src/SimpleDexLockV2.sol"
   line: 332
   has: "if (block.timestamp < order.deadline) revert InvalidDeadline();"
   says: "an order can be refunded to its user after its deadline"
   for: [action, notes]
-- id: "real-tx"
-  tx: "0x9b3e8053e85248f188a699b6d5467223e8e6b334d46dc6e4f0678fac8a23d0f2"
-  to: "0xd2e8775b76001a2999b559961baf77df1903e305"
-  ok: true
-  says: "a real release passed with a guardian-signed message"
-  for: [evidence-1, notes]
+- id: "core-constant"
+  bytecode: "0x4e9db7612af9009e1cad08cade1954fe534b75d8"
+  has: "98f3c9e6e3face36baad05fe09d375ef1464288b"
+  says: "the core bridge's address is a constant in the code, so no call can switch the consumer to another verifier"
+  for: [what, notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -125,10 +124,16 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows releaseFunds paying a locked order to the solver the message names, the core address is a code constant, and the refund path after the deadline bounds the loss to open orders"
+  claims: "64e67bdd08a2c8967c4104edc7718aa7cfdc3b02829a50c89a990b78292bdab0"
 related:
 - wormhole-98f3c9e6-guardian-signatures
-- simpledexlockv2-d2e8775b-rotate-signer-before-migrating
+- simpledexlockv2-4e9db761-rotate-signer-before-migrating
 ---
 
 ## What happens
@@ -137,7 +142,7 @@ This escrow locks users' tokens for swap orders and pays them to the solver name
 
 ## Evidence
 
-- [releaseFunds](https://etherscan.io/address/0xd2e8775b76001a2999b559961baf77df1903e305#code) has Wormhole's core bridge verify a message, then pays the order's tokens to the solver the message names.
+- [releaseFunds](https://etherscan.io/address/0x4e9db7612af9009e1cad08cade1954fe534b75d8#code) has Wormhole's core bridge verify a message, then pays the order's tokens to the solver the message names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
 - The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
 
@@ -145,7 +150,7 @@ This escrow locks users' tokens for swap orders and pays them to the solver name
 
 ### Mechanism
 
-releaseFunds calls WORMHOLE.parseAndVerifyVM, requires the emitter to be the auction program on Solana and pays a locked order, less the fee, to the solver in the message. The core bridge's address is fixed at construction and no function changes it. After its deadline anyone can refund an order to its user, so only open orders are at risk. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+releaseFunds calls WORMHOLE.parseAndVerifyVM, requires the emitter to be the auction program on Solana and pays a locked order, less the fee, to the solver in the message. The core bridge's address is fixed at construction and no function changes it. After its deadline anyone can refund an order to its user, so only open orders are at risk. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The consumer has no switch away from the core address and no pause in its code; after an order's deadline anyone can refund it to its user, so a forged release only reaches the orders still open. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -153,11 +158,13 @@ releaseFunds calls WORMHOLE.parseAndVerifyVM, requires the emitter to be the auc
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - admin() at block 26,700,000: 0xdcfc2b8890e95028a018f3499d4e5b3a1a452501
-- Sourcify for 0xd2e8775b76001a2999b559961baf77df1903e305: verified, name SimpleDexLockV2
+- Sourcify for 0x4e9db7612af9009e1cad08cade1954fe534b75d8: verified, name SimpleDexLockV2
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: locked orders being out of the operator's reach only: the message alone pays them out.
+- Ruled out: a balance-move simulation of the release: the escrow holds nothing at the block, and a release pays an existing order's locked tokens, so the payout proof is the verified source beside the zero balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the core address is a code constant and the refund path reads at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
