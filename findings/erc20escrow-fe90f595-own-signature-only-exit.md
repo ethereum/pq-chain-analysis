@@ -384,6 +384,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: resolveDispute is onlyMediator and requires an ECDSA signature recovering to the buyer or seller, refund is onlySeller, and the escrow holds 1.015 DAI."
   claims: "77f2da431d4f6ef4f6cf1a7cef9ddaedbf91ae680537aaeb3128400961d8fbca"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "cda6bfd861302a26b7c9a2bb0e1422987a770c6939a87d331b29b40985130472"
 related: []
 ---
 
@@ -407,7 +413,6 @@ ERC20Escrow clone; code at 0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1. releaseFu
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a party with real code: the modifiers use ECDSA.recover only (lines 262-279) and the implementation holds no ERC-1271 selector.
-- Ruled out: The old rotate-signer issue: the recovered address is compared with the stored buyer (line 265) or buyer or seller (line 275), never the owner; init writes buyer and seller once (initialized() is true) and setOwner/setMediator (lines 420-428) change only owner and mediator.
 - Ruled out: A fixed gas amount: ECDSA.recover calls the ecrecover builtin, which forwards all remaining gas; the dossier lists no replays.
 - Ruled out: A signature re-checked after another party acted on it: both checks run in the same call that uses the signature; no stored signature is checked later.
 - Ruled out: An unused implementation or dormant escrow: this clone is initialized, funded, status PAID and not completed, holding 1.015 DAI.
@@ -419,3 +424,5 @@ ERC20Escrow clone; code at 0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1. releaseFu
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

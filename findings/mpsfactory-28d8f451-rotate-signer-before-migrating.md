@@ -3,8 +3,8 @@ id: mpsfactory-28d8f451-rotate-signer-before-migrating
 format: 2
 title: MPS wallet rescue refunds stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, deposits awaiting a refund lock; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,9 +44,31 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract verifies its messages through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "4a4b5537f8399c9f0371809fe492b7bfff43faf5d0135f6d6fed7c4928c1adec"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: another party loses, nothing but the guardians' 13-of-19 vote (rotate, current-only) prevents it, and no single key is needed (19 keys at the block). Card corrected to say who loses. Checks re-ran."
+  claims: "1a1f0e469d9f4819133ba7066c0c39cc443b28e5bb831f3deb113b4784e9f6b4"
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for: [justification, action, notes]
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for: [justification, action, notes]
 - id: core
   call: '0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88'
   fn: wormhole()(address)
@@ -114,11 +136,52 @@ checks:
   for:
   - what
   - notes
+- id: "gov-verify"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSFactory.sol"
+  line: 74
+  has: "(IWormhole.VM memory vm, bool valid, string memory reason) = IWormhole(wormhole).parseAndVerifyVM(encodedVm);"
+  says: "the factory has the core bridge verify a governance message"
+  for: [notes]
+- id: "add-relayer"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSFactory.sol"
+  line: 100
+  has: "isRelayer[relayer] = true;"
+  says: "such a message adds a relayer"
+  for: [notes]
+- id: "refund-verify"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSSmartWallet.sol"
+  line: 210
+  has: "(IWormhole.VM memory vm, bool valid, string memory reason) = IWormhole(wh).parseAndVerifyVM(encodedVm);"
+  says: "a wallet has the core bridge verify a refund message"
+  for: [what, justification, notes]
+- id: "refund-to"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSSmartWallet.sol"
+  line: 224
+  has: "address recipient = address(uint160(uint256(rescue.refundAddress)));"
+  says: "the refund goes to the address in the message"
+  for: [what, justification, notes]
+- id: "gov-actions"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSFactory.sol"
+  lines: [25, 27]
+  has: "uint8 constant ACTION_SET_PROTOCOL_VERIFIER = 2;"
+  says: "governance messages can only name a protocol verifier or add or remove a relayer"
+  for: [notes]
+- id: "no-owner"
+  selector: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  fn: "owner()"
+  absent: true
+  says: "the factory has no owner function"
+  for: [justification, notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+This factory makes deposit wallets for swaps. When a swap fails, a Wormhole message refunds the wallet's deposit. Nobody can make a guardian vouch, so once seven of the 19 guardians' accounts take real code, no message passes and a deposit that needs a refund stays locked.
 
 ## Evidence
 
@@ -130,7 +193,9 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The depositor loses. Relayers still run normal swaps, but only a message refunds a failed one, and the factory has no owner; naming a relayer takes a message too.
+
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -142,3 +207,5 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum (seven migrated guardians stop the path, one does not).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.

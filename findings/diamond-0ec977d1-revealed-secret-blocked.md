@@ -3,7 +3,7 @@ id: diamond-0ec977d1-revealed-secret-blocked
 format: 2
 title: An archaeologist's published key can be blocked, and its bond slashed
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: An archaeologist who publishes on time can lose its bond to the embalmer; the owner can replace the facet.
 category: voided-by-migration
 pattern: PQ-35
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "ba1930e603c32e8c7ae98fbb4530aeda558127851eee9303a0dcc94e964b9a4a"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "3ea33ceab220c41f8ad5b8f289d324fc75d8331fa7c6e67e7a19d6509155b2f9"
 related: []
 ---
 
@@ -179,6 +185,8 @@ first. The key is public anyway, so the sarcophagus still opens off chain; on ch
 having published, and `clean` (embalmer within its window, then the owner) slashes its locked bond and pays bond and
 digging fees to the embalmer, who is the one that gains.
 
+Rated HIGH (R4, the owner, 2026-12-25): the archaeologist loses its bond without the update.
+
 ### Checks
 
 - Block 26,588,000: `facetAddress` gives the ArchaeologistFacet for `publishPrivateKey`, the ThirdPartyFacet for
@@ -197,3 +205,5 @@ digging fees to the embalmer, who is the one that gains.
   sarcophagi still wait is not needed for the rating, which rests on the live owner's facet upgrade; the locked
   bonds show the exposure exists. The accuse question is a separate issue of the same contract (a leaked key's
   recovered signature), left for its own entry; not part of this card's check.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the archaeologist loses its bond without the update.
+
