@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x683c53084d997e6056c555f85f031f8317e26c2b"
-  name:
+  name: MicroDAO
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x683c53084d997e6056c555f85f031f8317e26c2b#code
   proxy_of:
   copies: 1
@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkExpiredfunds clears the funder's shares and pays by unchecked send; push returns 0.122 ETH, coded funder gets nothing; three funders hold no shares; 0.3003 ETH held."
   claims: "777f284fa73d0c026a2fa6f39d315dcb434e0469bc9273a47123adc6bf4430d2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "794fc485a79593359fe21f8fae208a76672dfaf7e11cd0b1be7830be75c52fa4"
 related: []
 ---
 
@@ -138,3 +144,4 @@ At the block: the three listed funders have a balance of 0, balance 0.3003 ETH, 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

@@ -76,7 +76,7 @@ KEYS2 = {"id", "format", "title", "status", "severity", "justification", "catego
          "contract", "value", "activity", "impact", "unfixed", "action", "evidence_level", "primitive", "duplicate_of", "repro",
          "checks", "sources", "reviews", "related"}
 CONTRACT2 = {"address", "name", "project", "label", "code", "code_url", "proxy_of", "copies", "family", "upgradeable", "admin"}
-CODE_HOSTS = ("etherscan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
+CODE_HOSTS = ("etherscan.io", "routescan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
 NAME = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
 LINK = re.compile(r"\[([^\]]+)\]\(((?:https?://|code/)[^)\s]+)\)")
 SHOWN_BANNED = ((re.compile(r"\bCHECKED\b|\bINFERRED\b"), "CHECKED or INFERRED"), (re.compile(r"read at block", re.I), "'read at block'"),
@@ -854,6 +854,11 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "no CHECKED or INFERRED"),
         ("What happens over 300 characters", {"change": (ed, "EtherDelta, a 2017 exchange", "EtherDelta, a 2017 exchange" + " really" * 50)},
          "at most 300"),
+        ("a code page on Routescan",
+         {"change": (ed, verified, f"code: verified\n  code_url: https://routescan.io/address/{ed_addr}#code")}, None),
+        ("a code page on an unknown site",
+         {"change": (ed, verified, f"code: verified\n  code_url: https://example.com/address/{ed_addr}#code")},
+         "code_url must be a page on"),
         ("decompiled code that is not hosted", {"change": (ed, verified, "code: decompiled\n  code_url: code/abc.sol")}, "decompiled code is linked"),
         ("decompiled code that is hosted",
          {"change": (ed, verified, "code: decompiled\n  code_url: code/abc.sol"), "extra": {"code/abc.sol": "// decompiled\n"}}, None),

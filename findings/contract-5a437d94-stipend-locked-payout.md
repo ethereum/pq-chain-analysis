@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x5a437d94843541d5cb83221a4a4b253de30b97b7"
-  name:
+  name: NotAnotherPonzi
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x5a437d94843541d5cb83221a4a4b253de30b97b7#code
   proxy_of:
   copies: 4
@@ -126,12 +126,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code as confirmed 0x7894ccf2 (size and run checks, hashes match); push runs: a later entry pays the head while plain, nothing once coded; no withdraw"
   claims: "319754529a6d9d09d29dc70b7c1390b4c9bec14cce3e74fe80237d3bfc06e35e"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only contract.name and contract.code changed to the tool's Etherscan reading; the card's claims and checks are unchanged."
+  claims: "162b0fb6688161d6d2d28fe0a3bac61656565c43fa230f6497b0a7b7c515f973"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Name capitalization restored to the Etherscan reading; only contract.name changed."
+  claims: "782f63602a0f476d7574e0cc463c8086bf0e8aeda76b19b82c8663a2ca91ae52"
 - who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to 4 to match its copies list; checks pass at block 26,660,000."
   claims: "215683df788f2b489e5d61dbf50c45c43f09d2b277f1a0165f735707c9fda532"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "8992a88c116e017e705799d12ac07dc9c8e06c6a8a99fd8dfededa8775385f52"
 related: []
 ---
 
@@ -165,3 +183,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts are owed or hold value; no refused account is established at 26,699,774.

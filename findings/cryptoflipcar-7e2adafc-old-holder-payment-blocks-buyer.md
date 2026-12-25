@@ -217,3 +217,4 @@ At the block: 0.13 ETH. The team wallet, 0x30a38029, is fixed in the code and is
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xe7eca2a94e9d59848f3c1e1ffaacd881d4c3a4f2; none has code at 26,699,774.
