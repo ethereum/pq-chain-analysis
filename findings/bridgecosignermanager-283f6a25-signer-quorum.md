@@ -2,7 +2,7 @@
 id: bridgecosignermanager-283f6a25-signer-quorum
 format: 2
 title: "STOS bridge exits need three cosigners' ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged cosigner keys mint STOS; the bridge's owner can switch it to a new cosigner contract."
 category: quantum-exposure
@@ -139,12 +139,43 @@ checks:
   for:
   - justification
   - action
+- id: "verifysel"
+  selector: "0xf3d0dc38d60c2eb5b49662448e25fe4049dc938c"
+  fn: "verify(bytes32,uint256,bytes[])"
+  says: "the bridge's implementation calls verify"
+  for:
+  - notes
+  - justification
+- id: "notpaused"
+  call: "0xa04b06ee86130c471d0c275403ad5516d7fff91e"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused"
+  for:
+  - notes
+  - justification
+- id: "setmgrgate"
+  call: "0xa04b06ee86130c471d0c275403ad5516d7fff91e"
+  fn: "setCosignerManager(address)()"
+  args: ["0x0000000000000000000000000000000000000001"]
+  from: "0x0000000000000000000000000000000000000002"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "setCosignerManager is restricted to the bridge's owner"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify counts ECDSA-recovered active cosigners, three of five for chain 2048; the bridge using it is unpaused and minted STOS on an exit"
+  claims: "a1979347eb81306ab304168345de6552f2b671a3f7186661f7664d620725a660"
 related:
 - bridgecosignermanager-283f6a25-rotate-signer-before-migrating
 ---
@@ -163,7 +194,7 @@ The STOS bridge asks this contract to approve an exit from the other chain. Thre
 
 ### Mechanism
 
-The owner (onlyOwner) adds and removes cosigners per chain (lines 26-97). Its exit(bytes,bytes[],...) calls carry three signatures; the exit at block 26,181,520 minted Stratos Token (STOS) to its sender. Chain 2048 has five cosigners, all EOAs with nonce 0, so three must sign. Rated MEDIUM (exposure rubric, step 3): the bridge's owner can set a new cosigner manager.
+The owner (onlyOwner) adds and removes cosigners per chain (lines 26-97). Its exit(bytes,bytes[],...) calls carry three signatures; the exit at block 26,181,520 minted Stratos Token (STOS) to its sender. Chain 2048 has five cosigners, all EOAs with nonce 0, so three must sign. Rated MEDIUM (exposure rubric, step 3): the bridge's owner can set a new cosigner manager. The path is live at the block: the bridge that calls verify is not paused, chain 2048 has five cosigners of which three must sign, and an exit minted STOS at block 26,181,520. The bridge's owner alone can switch the cosigner manager.
 
 ### Checks
 
@@ -179,3 +210,5 @@ The owner (onlyOwner) adds and removes cosigners per chain (lines 26-97). Its ex
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the cosigners, the bridge's pause flag and its manager setter read at the block; MEDIUM kept (exposure rubric, step 3).

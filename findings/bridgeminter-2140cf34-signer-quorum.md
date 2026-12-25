@@ -2,7 +2,7 @@
 id: bridgeminter-2140cf34-signer-quorum
 format: 2
 title: "Elevate Bridged Token mints on two stored ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint the token with nothing behind it; the owner can switch the keys but not the scheme."
 category: quantum-exposure
@@ -94,12 +94,41 @@ checks:
   says: "the token the bridge mints is Elevate Bridged Token"
   for:
   - what
+- id: "ownerlive"
+  nonce: "0xd6d30eda75dff53de5bc9f75523e1aca2050ec50"
+  min: 10
+  says: "the owner account has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "notary"
+  storage: "0x2140cf34d891d97d543360f3da67dc4087e70a47"
+  slot: "0x2"
+  is: "0x000000000000000000000000997945255484fa1abe00b9bbb287ac3d42da5703"
+  says: "the notary key is set"
+  for:
+  - notes
+  - justification
+- id: "approver"
+  storage: "0x2140cf34d891d97d543360f3da67dc4087e70a47"
+  slot: "0x3"
+  is: "0x000000000000000000000000475786fc8c728c3f154f84f3fd20641a1663cd5f"
+  says: "the approver key is set"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge needs both the approver and notary through ecrecover (bridge_minter.sol 86-87); both set, token accepts the mint; live owner replaces keys"
+  claims: "9dc19f6f2afd88beba4c85a5322336a019b7d61aa4b351fba5aabd27d2c39e76"
 related:
 - bridgeminter-2140cf34-rotate-signer-before-migrating
 ---
@@ -117,7 +146,7 @@ This bridge mints Elevate Bridged Token when two stored keys, the approver's and
 
 ### Mechanism
 
-bridge (bridge_minter.sol lines 78-94) hashes nonce, sender and amount, then calls checkEncoding twice: once with the stored approver (line 86) and once with the stored notary (line 87). checkEncoding (lines 96-104) requires the given messageHash to equal the EIP-191 prefixed hash and returns signer == recoverSigner(...), which calls ecrecover (line 130). On success it marks the nonce used and calls IMinter(tokenAddress).mint(sender, amount). Slot 4 is the token 0xb0d98244fbf8c41b0a34a0b3845c4e2a131be3a0 (Elevate Bridged Token, ELVb); an eth_call of mint from this bridge succeeds, so the token still accepts it as minter. setApprover and setNotary (lines 64-76) are onlyOwner and replace the keys. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new minter.
+bridge (bridge_minter.sol lines 78-94) hashes nonce, sender and amount, then calls checkEncoding twice: once with the stored approver (line 86) and once with the stored notary (line 87). checkEncoding (lines 96-104) requires the given messageHash to equal the EIP-191 prefixed hash and returns signer == recoverSigner(...), which calls ecrecover (line 130). On success it marks the nonce used and calls IMinter(tokenAddress).mint(sender, amount). Slot 4 is the token 0xb0d98244fbf8c41b0a34a0b3845c4e2a131be3a0 (Elevate Bridged Token, ELVb); an eth_call of mint from this bridge succeeds, so the token still accepts it as minter. setApprover and setNotary (lines 64-76) are onlyOwner and replace the keys. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new minter. The path is live at the block: bridge has no pause, both keys are set, and the token accepts a mint from this bridge; the owner, a key account with transactions, replaces either key.
 
 ### Checks
 
@@ -133,3 +162,5 @@ bridge (bridge_minter.sol lines 78-94) hashes nonce, sender and amount, then cal
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the two keys, the token's minter and the owner read at the block; MEDIUM kept (exposure rubric, step 3: a new minter).
