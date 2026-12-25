@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-06275026-signer-quorum
 format: 2
 title: "Hyperlane module for Avalanche trusts three of four ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 72225
+  usd: 172234
   whose: users
   basis: "escrow"
 activity:
@@ -154,6 +154,95 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0797c6f55f5c9005996a55959a341018cf69a963"]
+  is: "27371715"
+  says: "the lockbox 0x0797c6f5 holds 27.37 XAUt"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a86a000000000000000000000000118b30d28e5db274f2376910038f66b1c33bd00a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000019bfcc0"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Avalanche takes 27 XAUt out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000a86a000000000000000000000000118b30d28e5db274f2376910038f66b1c33bd00a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000001b0eb03"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x08c379a0"
+  says: "the same message for 28 XAUt is refused"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a86a000000000000000000000000118b30d28e5db274f2376910038f66b1c33bd00a000000010000000000000000000000009a9c33115455a929d3d821cee4a01e38241bf375000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a86a000000000000000000000000118b30d28e5db274f2376910038f66b1c33bd00a000000010000000000000000000000009a9c33115455a929d3d821cee4a01e38241bf375000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000008ee4cf34afa7191841da1ae60fd51872afbc8546"
+  says: "for a message from Avalanche to that route, 0x5777ee08 hands the check to 0x8ee4cf34"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x8ee4cf34afa7191841da1ae60fd51872afbc8546"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a86a000000000000000000000000118b30d28e5db274f2376910038f66b1c33bd00a000000010000000000000000000000009a9c33115455a929d3d821cee4a01e38241bf375000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000062750269c37cf8d71128723a14f79281b4ea12f000000000000000000000000b206d4a298abe1a27ac7e13876c6ebdc4c14bac8"
+  says: "0x8ee4cf34 wants one of its two modules, 0x06275026 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000062750269c37cf8d71128723a14f79281b4ea12f"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000062750269c37cf8d71128723a14f79281b4ea12f"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a86a000000000000000000000000252833ad2daa5bcb7c251aa8e12ce97d6bd4765e00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from Avalanche to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a86a000000000000000000000000252833ad2daa5bcb7c251aa8e12ce97d6bd4765e00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Avalanche to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -165,19 +254,19 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from Avalanche is genuine: three of its four validators must have signed it with ECDSA. 24 contracts trust it, and they hold about $72,200. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module checks messages from Avalanche: three of its four validators must sign each with ECDSA. 24 contracts trust it, and about $172,000 stands behind them, most of it XAUt in a lockbox. A quantum attacker with three keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x062750269c37cf8d71128723a14f79281b4ea12f#code) names its four validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0xe1de9910fe71cc216490ac7fcf019e13a34481d7) holds 60,340.07 USDC and accepts messages from Avalanche through this module.
+- [One route](https://etherscan.io/address/0x9a9c33115455a929d3d821cee4a01e38241bf375) pays from [a lockbox](https://etherscan.io/address/0x0797c6f55f5c9005996a55959a341018cf69a963) that holds 27.37 XAUt, on a message from Avalanche that this module passes.
 - [A second module](https://etherscan.io/address/0xb206d4a298abe1a27ac7e13876c6ebdc4c14bac8) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 24 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xfc2944e9 2,363.02 USDC; 0x460c6e3d 2,049.41 USDC; 0x78ac7fec 93.82 USDC; 0x7e5db36f 83.09 USDC; 0x04c26a1e 9.01 USDC). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xb206d4a2, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 24 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xfc2944e9 2,363.02 USDC; 0x460c6e3d 2,049.41 USDC; 0x78ac7fec 93.82 USDC; 0x7e5db36f 83.09 USDC; 0x04c26a1e 9.01 USDC). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xb206d4a2, with the same validators and the same threshold, so three validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -193,3 +282,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

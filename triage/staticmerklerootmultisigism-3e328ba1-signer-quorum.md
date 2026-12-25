@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-3e328ba1-signer-quorum
 format: 2
 title: "Hyperlane module for Metal L2 trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
+severity: LOW
+justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 4
+  usd: 300128
   whose: users
   basis: "escrow"
 activity:
@@ -132,6 +132,140 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "r1-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d265c7dd8d76f25155f1a7687c693fdc1220d12"]
+  is: "300492782170"
+  says: "the lockbox 0x6d265c7d holds 300,492.78 USDT"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000003b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6b80b00"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Metal L2 takes 300,492 USDT out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000003b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000045f6d33c9a"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 300,494 USDT is refused"
+  for:
+  - notes
+- id: "r2-lockbox"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x935eaaab78b491cd9281f438e413767893913983"]
+  is: "2200000"
+  says: "the lockbox 0x935eaaab holds 2.20 USDT"
+  for:
+  - notes
+- id: "r2-release"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000003b9ad0d6000000000000000000000000978a80bc3e97aad6f71acf9013a015690e77010a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000001e8480"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Metal L2 takes 2 USDT out of that lockbox"
+  for:
+  - notes
+- id: "r2-limit"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000003b9ad0d6000000000000000000000000978a80bc3e97aad6f71acf9013a015690e77010a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000000030d400"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1425ea42"
+  says: "the same message for 3 USDT is refused"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  says: "the route 0x88ac0fc4 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x10eddcdde26c705b3d79b60286836485b8df9d8c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f00000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000962c5e8f7117d823988177bc263e4337ea084db4000000000000000000000000b4f985142f34bc0a4ea26b2533f15d5a3df4b4c5"
+  says: "0x10eddcdd wants two of its two modules, 0x962c5e8f among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x962c5e8f7117d823988177bc263e4337ea084db4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f00000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Metal L2 to that route, 0x962c5e8f hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f00000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f00000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000ef9f689baa3cbec63f4d0e737c2bac5356da369"
+  says: "for a message from Metal L2 to that route, 0x5777ee08 hands the check to 0x0ef9f689"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0x0ef9f689baa3cbec63f4d0e737c2bac5356da369"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d60000000000000000000000004fc916e83f59706ba1ccdd607be8cb64753fe4f00000000100000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000003e328ba1eb9b64e906e24e192869231a244212e20000000000000000000000008e698bc3b03190cd41f29ddb96a576bd6555ac00"
+  says: "0x0ef9f689 wants one of its two modules, 0x3e328ba1 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000003e328ba1eb9b64e906e24e192869231a244212e2"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000003e328ba1eb9b64e906e24e192869231a244212e2"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  says: "the route 0x8a60e4ac names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d6000000000000000000000000978a80bc3e97aad6f71acf9013a015690e77010a000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
+  says: "for a message from Metal L2 to it, 0xa4854a28 passes the check on to 0xa8c33f47"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000013b9ad0d6000000000000000000000000978a80bc3e97aad6f71acf9013a015690e77010a000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Metal L2 to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -143,19 +277,19 @@ related: []
 
 ## What happens
 
-This Hyperlane module decides whether a message from Metal L2 is genuine: three of its five validators must have signed it with ECDSA. Four contracts trust it, and they hold about $4. A quantum attacker who derives three keys can fake a message and take those tokens.
+This Hyperlane module checks messages from Metal L2: three of its five validators must sign each with ECDSA. Four contracts trust it, and about $300,000 stands behind them, most of it USDT in a lockbox. A quantum attacker with three keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x3e328ba1eb9b64e906e24e192869231a244212e2#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0x7dac480d20f322d2ef108a59a465ccb5749371c4) holds 0.0028 ETH and accepts messages from Metal L2 through this module, the Mailbox's default for that chain.
+- [One route](https://etherscan.io/address/0x88ac0fc430130983c0ddeb4c22574056d8340ca8) pays from [a lockbox](https://etherscan.io/address/0x6d265c7dd8d76f25155f1a7687c693fdc1220d12) that holds 300,492.78 USDT, on a message from Metal L2 that this module passes.
 - [A second module](https://etherscan.io/address/0x8e698bc3b03190cd41f29ddb96a576bd6555ac00) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0x8e698bc3 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0x8e698bc3, with the same validators and the same threshold, so three validator keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. The card of 0x8e698bc3 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0x8e698bc3, with the same validators and the same threshold, so three validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -171,3 +305,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

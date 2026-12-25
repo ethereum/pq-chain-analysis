@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-69b2fc15-signer-quorum
 format: 2
 title: "Hyperlane module for Prom trusts two of two ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -117,6 +117,39 @@ checks:
   - justification
   - action
   - notes
+- id: "sw-1"
+  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000000e300000000000000000000000069b2fc1567e1a18cd68362f624b6f5a25f9a838f"
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the routing module 0xcb0407ec names another module there for Prom in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000000e300000000000000000000000069b2fc1567e1a18cd68362f624b6f5a25f9a838f"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x424712bec7c94a0f804c50f77b641a24f33a138e"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
+  says: "the route 0x424712be names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000000e3000000000000000000000000d9c95e2ad330e11d7dfa58f18504049f625e955e00000001000000000000000000000000424712bec7c94a0f804c50f77b641a24f33a138e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000cb0407ec7004e9017ead0975d2358c7acb862a0800000000000000000000000099e055700c437d2127b7b0dd9fb96119a7cd021a"
+  says: "for a message from Prom to it, 0xe6896bbb passes the check on to 0xcb0407ec"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -140,7 +173,7 @@ This Hyperlane module decides whether a message from Prom is genuine: both of it
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-288dd3e0-signer-quorum. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). Don't add this value to others: the same routes already stand behind staticmessageidmultisigism-288dd3e0-signer-quorum. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xa72f2eac, controls (set on the routing module 0xcb0407ec), also for the routes that name their own module.
 
 ### Checks
 
@@ -157,3 +190,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

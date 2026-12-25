@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-fd2fa988-signer-quorum
 format: 2
 title: "Hyperlane module for chain 61803 trusts one ECDSA validator key"
 status: candidate
-severity: MEDIUM
-justification: "One forged key passes any message; each route's owner can name another module."
+severity: LOW
+justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -102,6 +102,25 @@ checks:
   - justification
   - action
   - notes
+- id: "sw-1"
+  call: "0xf8aaed754cc3d55b8fe2d87aaf9768ef20f9b099"
+  data: "0x0e72cc06000000000000000000000000fd2fa988d7a364fdc1b9b8f9a0c45583ab905168"
+  from: "0xb2b4bc9d02970a55eff64c2d84c622c87967c19d"
+  is: "0x"
+  says: "the owner of the route 0xf8aaed75 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xf8aaed754cc3d55b8fe2d87aaf9768ef20f9b099"
+  data: "0x0e72cc06000000000000000000000000fd2fa988d7a364fdc1b9b8f9a0c45583ab905168"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -125,7 +144,7 @@ This Hyperlane module decides whether a message from chain 61803 is genuine: its
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xf8aaed75 242.71 USDC). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. 1 route also caps the amount with a rate limit (0xf8aaed75). Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0xf8aaed75 242.71 USDC). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. 1 route also caps the amount with a rate limit (0xf8aaed75). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xb2b4bc9d, controls (setInterchainSecurityModule on 0xf8aaed75).
 
 ### Checks
 
@@ -142,3 +161,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

@@ -104,7 +104,7 @@ checks:
   logs: "0x328949aef38c8643b73d10038142058844f60f0b"
   topic: "0xab0b9cc3a46b568cb08d985497cde8ab7e18892d01f58db7dc7f0d2af859b2d7"
   from: 24202542
-  to: 24204541
+  to: 24203541
   count: 1
   has: "dd8b52a7c3653994b6ae00d38f14ec2b6f8bebfb"
   says: "NewSigners after deployment lists the gateway key"
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires a listed ECDSA signer; setSigners (squad.sol 205-209) only adds keys, no remove selector; codeless key, live owner"
   claims: "3cf4f11a70352ce98d0a6bf705da16c3eb4979372fed7fb62c3f5244f9872b53"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after narrowing one log range to 1,000 blocks; the NewSigners event at 24,202,700 lists the gateway key; all checks pass; rating as before."
+  claims: "7c222e1d634e5853693d6bbfab84f8b76c40709dcbfc5ce7e91e9ba37053fee6"
 related:
 - offchainresolver-328949ae-rotate-signer-before-migrating
 ---
