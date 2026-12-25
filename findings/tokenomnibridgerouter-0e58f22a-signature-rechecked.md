@@ -1,10 +1,10 @@
 ---
 id: tokenomnibridgerouter-0e58f22a-signature-rechecked
 format: 2
-title: Stranded bridge deliveries lock if a validator's account takes real code
-status: candidate
-severity: HIGH
-justification: "A validator with real code makes recover revert; stranded tokens stay until the validator set changes."
+title: Stranded bridge deliveries stop when a signing validator takes real code
+status: confirmed
+severity: MEDIUM
+justification: "A stranded delivery's signatures stop working, but the owner can move the tokens and other validators can sign again."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 3
   last: 2026-12-06
-impact: funds-locked
-action: "Have the bridge's validator owner replace any validator that takes real code, or use claimTokens to release stranded tokens."
+impact: liveness
+action: "Have five validators without real code sign the stranded message again, or release its tokens with claimTokens."
 evidence_level: source
 checks:
 - id: recover-fn
@@ -89,7 +89,7 @@ checks:
   - 921
   - 922
   has: address recovered = ecrecover(hash, v, r, s); if (recovered == address(0)) revert InvalidSignature();
-  says: a validator whose account has real code recovers to zero and reverts
+  says: a signature by a validator whose account has real code recovers to zero and reverts
   for:
   - what
   - evidence-2
@@ -218,24 +218,49 @@ checks:
   for:
   - what
   - justification
+- id: first-five
+  source: '0x0e58f22a9fd1c7260d0add6eea809f49bf6fc75c'
+  file: contracts/helpers/TokenOmnibridgeBase.sol
+  line: 911
+  has: 'for (uint256 i = 0; i < requiredSignatures; i++) {'
+  says: recover reads only as many signatures as the bridge requires, from the bytes its caller passes
+  for: [what, evidence-2, justification, action, notes]
+- id: caller-bytes
+  source: '0x0e58f22a9fd1c7260d0add6eea809f49bf6fc75c'
+  file: contracts/helpers/TokenOmnibridgeBase.sol
+  line: 442
+  has: 'function recover(bytes calldata message, bytes calldata signatures) external'
+  says: anyone may call recover and chooses which signatures to pass
+  for: [what, action, justification, notes]
+- id: router-owner-eoa
+  code: '0xaf2ce0189f46f5663715b0b9ed2a10ea924ab9b0'
+  is: empty
+  says: the router's owner is a plain account
+  for: [justification, notes]
 sources:
-- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3"
+- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover re-checks five validator signatures after the relay; the caller may pass fresh ones from the other validators and the owner can release the tokens, so MEDIUM."
+  claims: "87ff8e51f2775243b1395d5cfc906755d02ae2cee059af7d2ce6b4d5b112bd7f"
 related: []
 ---
 
 ## What happens
 
-The router finishes a stranded bridge delivery by replaying the signed message and re-checking the validators' signatures. If a validator's account has real code, ecrecover returns nothing and recover reverts; the recipient's tokens stay until the validator set changes or the owner rescues them.
+The router pays a bridge delivery that got stuck by checking the validators' signatures on it a second time. If one of the five that signed has moved to real code since, those signatures fail. The recipient waits until enough other validators sign again or the router's owner moves the tokens.
 
 ## Evidence
 
 - [TokenOmnibridgeBase](https://etherscan.io/address/0x0e58f22a9fd1c7260d0add6eea809f49bf6fc75c#code) recover re-checks the validator signatures with ecrecover before paying a stranded delivery; a zero recovery reverts.
-- The bridge's validator contract [0x2fa878Ab](https://etherscan.io/address/0x2fa878Ab3F87CC1C9737Fc071108F904c0B0C95d#code) requires five of eight validators; its owner can add or remove one.
-- The router owner can call [claimTokens](https://etherscan.io/address/0x0e58f22a9fd1c7260d0add6eea809f49bf6fc75c#code) to move any token out; the router holds no priced tokens at the block.
+- The bridge's validator contract [0x2fa878Ab](https://etherscan.io/address/0x2fa878Ab3F87CC1C9737Fc071108F904c0B0C95d#code) wants five of its eight validators to sign, so the other three can stand in for up to three that migrated.
+- The router owner can call [claimTokens](https://etherscan.io/address/0x0e58f22a9fd1c7260d0add6eea809f49bf6fc75c#code) to move any token out to an address it picks; the router holds no priced tokens at the block.
 
 ## Reviewer notes
 
@@ -249,9 +274,10 @@ recover (TokenOmnibridgeBase.sol 442) parses the message, requires the bridge to
 - Bridge 0xe20E337D bridgeContract() = 0xd0764FAe; its validatorContract() = 0x2fa878Ab; requiredSignatures 5, validatorCount 8, owner 0x3eA02E (EOA nonce 2), implementation 0x95B30398, upgradeabilityOwner 0xDf5d16 (EOA nonce 0).
 - Ruled out: ERC-1271: _verifySignatures calls ecrecover only (921-923).
 - Ruled out: fixed gas: the ecrecover call forwards Solidity's remaining gas, so the amended price does not break it.
-- Ruled out: locked for good: the owner's claimTokens moves the router's whole token balance, and the validator owner can add and remove validators (8 > 5).
+- Rated MEDIUM, not HIGH: the function stops for a message, but a rescue path still moves the money. Four of the eight validators would have to take real code before no fresh set of five signatures exists. Ruled out: locked for good: the owner's claimTokens moves the router's whole token balance, and the validator owner can add and remove validators (8 > 5).
 - Activity: 3 calls in the 90 days to the block, last 2026-12-06 (fct_address_call_daily).
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26707600; found by the #5339 PQ-15 scan of code created in blocks 26,439,000 to 26,707,600.
+- 2026-12-25: re-rated HIGH to MEDIUM on confirmation (#5375): one migrated validator doesn't stop recover for good, because its caller may pass five fresh signatures by the others, and the owner can release the tokens; impact set from funds-locked to liveness.
