@@ -2,7 +2,7 @@
 id: bridgeassist-8351de57-signer-key
 format: 2
 title: "CREO bridge pays out on one relayer's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the CREO held; a manager account can move the tokens out first."
 category: quantum-exposure
@@ -152,12 +152,25 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x8351de5788022a96047f34918a97a9f871ed6e8b"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fulfill compares the ECDSA-recovered address with relayers[i] (209-210), one relayer and threshold 1; not paused; holds 397.6M CREO; managers can replace relayers or withdraw"
+  claims: "8fc0062d67038575afbd8d2bf7aaf8f26b5ed112d370272c34024f897577bff0"
 related:
 - bridgeassist-8351de57-rotate-signer-before-migrating
 ---
@@ -176,7 +189,7 @@ This bridge pays CREO to users who moved it from another chain, on the signature
 
 ### Mechanism
 
-Rated MEDIUM (exposure rubric, step 3): a new deployment that the managers move the tokens to.
+fulfill recovers each relayer signature with ECDSA (line 491), requires it to be the stored relayer at that index (lines 209-210) and needs the threshold (line 218); one relayer and a threshold of one are set, and the bridge is not paused, so the path is live. Two managers can replace the relayers (lines 279-294) or withdraw any token (lines 357-358), but a new relayer is ECDSA again. Rated MEDIUM (exposure rubric, step 3): a new deployment that the managers move the tokens to.
 
 ### Checks
 
@@ -187,8 +200,8 @@ Rated MEDIUM (exposure rubric, step 3): a new deployment that the managers move 
 - Sourcify for 0x8351de5788022a96047f34918a97a9f871ed6e8b: verified, name BridgeAssist
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause read and the mechanism written out.
