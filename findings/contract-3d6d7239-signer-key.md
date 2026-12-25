@@ -2,7 +2,7 @@
 id: contract-3d6d7239-signer-key
 format: 2
 title: "BridgeIT pays out ETH on its guardian's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out any ETH held; the guardian can only name a new key, not change the scheme."
 category: quantum-exposure
@@ -95,12 +95,24 @@ checks:
   for:
   - justification
   - action
+- id: "guardian-key"
+  nonce: "0x104b3e078b97b1e7e469005a7c0d398f2e57f8dd"
+  is: 0
+  says: "the guardian and relayer key has sent no transaction"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The withdrawal pays ETH on the guardian's ECDSA signature; the code is fixed and the guardian can only name another key, so the fix is a new deployment: MEDIUM fits; it holds nothing."
+  claims: "830738cf98b0a7ca1d73c91052fc9b93da7beca59e1dd05730c2bbb2d0f89df6"
 related:
 - contract-3d6d7239-rotate-signer-before-migrating
 ---
@@ -118,7 +130,7 @@ This bridge pays out ETH when its relayer sends a withdrawal that the guardian k
 
 ### Mechanism
 
-Unverified code; read from a decompilation and the bytecode. guardian and relayer are the same EOA (slots 0 and 1), which has never sent a transaction (nonce 0). Rated MEDIUM (exposure rubric, step 3): the guardian can sign out what the contract holds, and the fix is only a new deployment that users move to.
+Unverified code; read from a decompilation and the bytecode. The signed withdrawal (selector 0x5fcd6e64: uint256, address, uint256, bytes) is sent by the relayer and recovers the signature with the ecrecover precompile, reverting 'BridgeIT: invalid signature' unless it is the guardian. guardian and relayer are the same key (slots 0 and 1), which has sent no transaction; setGuardian accepts only the guardian. The bridge holds no ETH, has emitted no log and no token has moved through it. Rated MEDIUM (exposure rubric, step 3): the guardian can sign out what the contract holds, and the fix is only a new deployment that users move to.
 
 ### Checks
 
@@ -129,8 +141,8 @@ Unverified code; read from a decompilation and the bytecode. guardian and relaye
 - Sourcify and Etherscan for 0x3d6d72393f1aa42aeb816b6ca43fe821e584f32b: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; described the withdrawal path and added the guardian key check.
