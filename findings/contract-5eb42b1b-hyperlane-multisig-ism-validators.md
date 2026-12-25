@@ -13,13 +13,15 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5'
+  name: StaticMerkleRootMultisigIsm
   project: hyperlane
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5#code
   copies: 1
 value:
-  usd: 0
-  basis: held
+  usd: 21934692
+  whose: users
+  basis: escrow
 activity:
   txs_90d: 12
 impact: funds-loss
@@ -283,6 +285,157 @@ checks:
   says: the signed digest covers a checkpoint root that a merkle proof ties to the message
   for:
   - notes
+- id: "m-held"
+  call: "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"]
+  is: "160947745220452"
+  says: "M0's HubPortal holds 160,947,745.22 M"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "m-adapter"
+  call: "0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"
+  fn: "supportedBridgeAdapter(uint32,address)(bool)"
+  args: [8453, "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"]
+  is: true
+  says: "the portal accepts messages from Base through its Hyperlane adapter 0xfcc1d596"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "m-default"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the adapter names no module, so the Mailbox's default applies"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "m-forged"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000002105000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001005c1a6b4f000000000000000000009261912e6764000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Base has the portal pay all of it to an address it names"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "m-over"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000002105000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001005c1a6b4f00000000000000000000926191c6fde4000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0xdb42144d"
+  says: "the same message for 10 M more is refused, so the M paid is the portal's own"
+  for:
+  - notes
+- id: "ezeth-lockbox"
+  call: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
+  is: "10615657819830088946009"
+  says: "the lockbox 0xc8140da3 holds 10,615.66 ezETH"
+  for:
+  - what
+  - notes
+- id: "ezeth-release"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000021050000000000000000000000002552516453368e42705d791f674b312b8b87cd9e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Base takes 1,000 ezETH out of that lockbox"
+  for:
+  - what
+  - notes
+- id: "ezeth-limit"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000021050000000000000000000000002552516453368e42705d791f674b312b8b87cd9e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003643aa647986040000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x0b6842aa"
+  says: "the same message for 1,001 ezETH is refused"
+  for:
+  - notes
+- id: "ezeth-second"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105000000000000000000000000151b328ca752c67c9a4c6e0ca329be0c00b12a2400000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000001bbd535438a5f17f960c599f5645680c0ed4dc46"
+  says: "the second check of the ezETH route sends Base messages to 0x1bbd5354"
+  for:
+  - notes
+- id: "ezeth-second-one"
+  call: "0x1bbd535438a5f17f960c599f5645680c0ed4dc46"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105000000000000000000000000151b328ca752c67c9a4c6e0ca329be0c00b12a2400000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000005667ee8fd27d136ca8b9825c833781a10eaa3161000000000000000000000000ec369d8e39f7049107e50e96fdb5769348047242"
+  says: "0x1bbd5354 wants one of its two modules, 0xec369d8e among them"
+  for:
+  - notes
+- id: "ezeth-second-set"
+  call: "0xec369d8e39f7049107e50e96fdb5769348047242"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x25ba4ee5268cbfb8d69bac531aa10368778702bd", "0xe957310e17730f29862e896709cce62d24e4b773"], 1]
+  says: "that second committee needs one signature"
+  for:
+  - notes
+- id: "own-holds"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x67899664446ccfadf75e0d3f5668be262acd1069"]
+  is: "243895473662"
+  says: "the route 0x67899664 holds 243,895.47 USDC"
+  for:
+  - notes
+- id: "own-ism"
+  call: "0x67899664446ccfadf75e0d3f5668be262acd1069"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa076bf16992ef5e54a52b4002e3a1b5353a5f14f"
+  says: "that route names its own module"
+  for:
+  - notes
+- id: "own-path-1"
+  call: "0xa076bf16992ef5e54a52b4002e3a1b5353a5f14f"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105000000000000000000000000151b328ca752c67c9a4c6e0ca329be0c00b12a240000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000003ede2f2e4ba434242eb1865f52d279da43cbfd02000000000000000000000000435e9f0e54af1e0c37a6075233059f7625f2cfc900000000000000000000000052d10c47e9e4a20e4561271a8440e32c44c00f45"
+  says: "for a message from Base to it, 0xa076bf16 passes the check on to 0x3ede2f2e"
+  for:
+  - notes
+- id: "own-path-2"
+  call: "0x3ede2f2e4ba434242eb1865f52d279da43cbfd02"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105000000000000000000000000151b328ca752c67c9a4c6e0ca329be0c00b12a240000000100000000000000000000000067899664446ccfadf75e0d3f5668be262acd1069000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000b05bbc4793d8db2b87115bb7e6304f0216a8c6eb"
+  says: "for a message from Base to it, 0x3ede2f2e passes the check on to 0xb05bbc47, the Mailbox's default module"
+  for:
+  - notes
+- id: "own-x"
+  source: "0x36fda966cffff8a9cdc814f546db0e6378bfef35"
+  file: "TestRecipient.sol"
+  lines: [7657, 7659]
+  has: "lastData = _data;"
+  says: "the one route that skips the default is a test contract: a message only sets its last sender and data"
+  for:
+  - notes
+- id: "switch"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000003516a79e417e4a4b128f8f63cf0445cb9764fb98"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the Mailbox's owner names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "switch-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a0000000000000000000000003516a79e417e4a4b128f8f63cf0445cb9764fb98"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -318,30 +471,28 @@ related: []
 
 ## What happens
 
-This clone passes a message from Base when 3 of its 5 fixed validators sign it with ECDSA; the default ISM then needs only it or its twin. Three forged keys deliver fake Base messages to default-ISM apps such as HyperProver, which records intent claimants.
+This clone passes a message from Base when 3 of its 5 fixed validators sign it with ECDSA. Three forged keys can fake one and take the 160.9 million M in M0's portal. Other routes from Base stand for about $21.9 million more, most of it ezETH in a lockbox.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) recovers threshold ECDSA signatures and matches them to the clone's fixed validators in order.
 - A [Base message to HyperProver](https://etherscan.io/tx/0x60d023cc97c83223847aae6f0d42d72350b4c0f6ce1ca8eedc3e5504d1aa5ec3) was delivered through the default ISM.
+- [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 160,947,745.22 M and pays it out on a message from Base that this module passes.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The 342-byte clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm); its validators and threshold (3 of 5) are appended to its code and cannot change, and it has no owner. Gates before the signature check: Mailbox.process is open to anyone and checks only version, destination 1 and that the message id is new. recipientIsm returns the app's ISM or the default 0xb05bbc47, a static 2-of-2 aggregation of the routing ISM 0xb9343ec5 and the PausableIsm 0xcb6e681c (not paused). The routing ISM sends Base (8453) to 0x53718f08, a 1-of-2 aggregation of 0x5eb42b1b (merkle-root) and 0xeb2a48dd (message-id), the same five validators. AbstractMultisigIsm.verify recovers threshold signatures over the checkpoint digest and requires them in validator order. A forger who holds three validator keys signs a checkpoint for any message, sender included, so a whitelisted-sender check in the app (HyperProver) does not stop it; the Mailbox then calls handle on the recipient. Fix paths: the Mailbox owner, a 6-of-10 Safe 1.3.0, owns the routing ISM (set, onlyOwner) and can replace the default ISM (setDefaultIsm). The PausableIsm's owner 0x60cc386c, a plain key account, can pause every default-ISM delivery. Both operators sign with ECDSA keys, so a forger of those keys could reopen a path they closed.
+The 342-byte clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm); its validators and threshold (3 of 5) are appended to its code and cannot change, and it has no owner. Mailbox.process is open to anyone. recipientIsm returns the app's ISM or the default 0xb05bbc47, a static 2-of-2 aggregation of the routing ISM 0xb9343ec5 and the PausableIsm 0xcb6e681c (not paused). The routing ISM sends Base (8453) to 0x53718f08, a 1-of-2 aggregation of 0x5eb42b1b (merkle-root) and 0xeb2a48dd (message-id), the same five validators. AbstractMultisigIsm.verify recovers threshold signatures over the checkpoint digest and requires them in validator order. The forger writes the sender too, so an app's check of the sender doesn't help. Fix paths: the Mailbox owner, a 6-of-10 Safe 1.3.0, owns the routing ISM (set, onlyOwner) and can replace the default ISM (setDefaultIsm). The PausableIsm's owner 0x60cc386c, a plain key account, can pause every default-ISM delivery. Both sign with ECDSA keys too. At the block 142 contracts take Base messages that this clone passes, 36 of them through a module of their own. All but one of those modules hand the check on to the Mailbox's default, so the Safe's setDefaultIsm switches them too; the exception, 0x36fda966, is a test contract that only stores the last message. Value basis escrow: ETH and priced tokens the routes hold, and three lockboxes (10,615.66 ezETH, at most 1,000 at a time, a limit that refills; 356,637.18 USDT; 28.51 XAUt). The ezETH route also wants one signature of a second committee, 0xec369d8e; one of the five validators here sits on it too. M0's HubPortal (0xd925c84b) sets no limit for Base; M has no price in the repository's token list, so value.usd leaves it out. The twin guards the same routes: don't add the two.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Funds in the clone: it holds none. The money at stake sits in default-ISM apps that accept Base messages; HyperProver is one, checked; their holdings were not measured, so whose stays empty.
-- Ruled out: An in-place fix: the clone has no owner and its validators are code; the fix is a reroute, which one Safe can do. Its twin 0xeb2a48dd carries the same set and is its own card.
-
-### Questions
-
-- Does any recipient name this clone (or an ISM tree containing it) as its own interchainSecurityModule, outside the Mailbox default ISM? That app's owner, not the Safe, would then have to reroute. Needs a scan of recipients' ISMs.
+- Ruled out: Funds in the clone: it holds none. The value counts what routes from Base hold or release.
+- Ruled out: An in-place fix: the clone has no owner and its validators are code; the fix is a reroute, which one Safe can do. The twin 0xeb2a48dd carries the same set and is its own card.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: counted what routes from Base release, M0's M among it, and answered the open question: 36 of 142 routes name their own module, and all but a test contract defer to the Mailbox's default, so LOW stands.
