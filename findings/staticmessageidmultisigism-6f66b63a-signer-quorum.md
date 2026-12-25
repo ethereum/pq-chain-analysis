@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-6f66b63a-signer-quorum
 format: 2
 title: "Hyperlane module for 0G trusts four of six ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; its routes have four owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 300124
+  usd: 300133
   whose: users
   basis: "escrow"
 activity:
@@ -115,8 +115,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x20f47986f1bb870e61f0a206a1055bca93451a5c"
@@ -286,53 +284,12 @@ checks:
   says: "0x409f28aa wants one of its two modules, 0x6f66b63a among them"
   for:
   - notes
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-ism"
-  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  says: "the route 0x8a60e4ac names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000411500000000000000000000000021b5a2fa1f53e94cf4871201aed30c6ad5e405f2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
-  says: "for a message from 0G to it, 0xa4854a28 passes the check on to 0xa8c33f47"
-  for:
-  - notes
-- id: "sw-path-2"
-  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000411500000000000000000000000021b5a2fa1f53e94cf4871201aed30c6ad5e405f2000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from 0G to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
-  for:
-  - notes
 - id: safe-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   fn: getThreshold()(uint256)
   is: '6'
   says: the owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe-version
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -407,8 +364,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-5777ee08-other
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
@@ -417,6 +372,44 @@ checks:
   reverts: true
   says: another account cannot change it
   for:
+  - notes
+- id: "sw-1"
+  call: "0x36f586a30502ae3afb555b8aa4dcc05d233c2ece"
+  data: "0x8dd148020000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0x23ca665c8a73292fc7ac2cc4493d2ce883bba468"
+  is: "0x"
+  says: "the owner of the portal behind 0x51dce104 can give it another bridge contract"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x36f586a30502ae3afb555b8aa4dcc05d233c2ece"
+  data: "0x8dd148020000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x0e72cc060000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  is: "0x"
+  says: "the owner of the route 0x88ac0fc4 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000026000000000000000000000000036f586a30502ae3afb555b8aa4dcc05d233c2ece0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca80000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a43560000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004491d14854000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048670b46380fe1645f0e3e821a25162db2589d1900000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000023ca665c8a73292fc7ac2cc4493d2ce883bba468000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000469f45d05f8c3b3ce40d1640ffe66b795b1d2d22000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a7eccdb9be08178f896c26b7bbd8c3d4e844d9ba0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001"
+  says: "who controls one route of each owner: 4 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -447,7 +440,7 @@ This Hyperlane module checks messages from 0G: four of its six validators must s
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 2 through a module of their own. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x20f47986, with the same validators and the same threshold, so four keys are enough for the route named above. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits 0G to what was bridged there, 9.31 M. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 2 through a module of their own. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x20f47986, with the same validators and the same threshold, so four keys are enough for the route named above. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits 0G to what was bridged there, 9.31 M. value.usd counts these 9.31 M at M's $1 peg. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Four independent owners would each have to act: 0x23ca665c, 0x469f45d0, 0xa7eccdb9, M0's admin Safe 0x48670b46. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -465,3 +458,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration. Value 300,124 to 300,133: M counted at its $1 peg.

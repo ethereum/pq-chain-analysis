@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-062e4f7e-signer-quorum
 format: 2
 title: "Hyperlane module for Fluent trusts three of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys pass any message; the route's own owner has to upgrade it to use another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,8 +23,8 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 0
-  whose:
+  usd: 748647
+  whose: users
   basis: "escrow"
 activity:
   txs_90d:
@@ -115,8 +115,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x08d3c8c05e16e0f88b02d043768fd80056e654d2"
@@ -135,6 +133,7 @@ checks:
   - what
   - evidence-2
   - notes
+  - whose
 - id: "m-adapter"
   call: "0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"
   fn: "supportedBridgeAdapter(uint32,address)(bool)"
@@ -198,32 +197,12 @@ checks:
   says: "the same message for 10 M more is refused, the portal's limit for Fluent"
   for:
   - notes
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000062e4f7e9fd43cd6c2e6cf544c3d7c8bf40e0717"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000062e4f7e9fd43cd6c2e6cf544c3d7c8bf40e0717"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
 - id: safe-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   fn: getThreshold()(uint256)
   is: '6'
   says: the owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe-version
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -284,8 +263,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-5777ee08-other
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
@@ -294,6 +271,25 @@ checks:
   reverts: true
   says: another account cannot change it
   for:
+  - notes
+- id: "sw-1"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x4f1ef28600000000000000000000000023b7fd5ad5e4fdce30796e887086bcc749da421a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x48670b46380fe1645f0e3e821a25162db2589d19"
+  is: "0x"
+  says: "the admin of the route 0xfcc1d596 can upgrade it"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x4f1ef28600000000000000000000000023b7fd5ad5e4fdce30796e887086bcc749da421a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -324,7 +320,7 @@ This Hyperlane module checks messages from Fluent: all three of its validators m
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x08d3c8c0, with the same validators and the same threshold, so three keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. M has no price in the repository's token list, so value.usd leaves it out. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. The route itself holds no token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x08d3c8c0, with the same validators and the same threshold, so three keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. value.usd counts these 748,647.19 M at M's $1 peg. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): the route takes the Mailbox's default module and has no setting for another, so its owner, M0's admin Safe 0x48670b46, has to upgrade it. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -342,3 +338,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration. Value 0 to 748,647: M counted at its $1 peg.

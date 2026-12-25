@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-ce0f3b22-signer-quorum
 format: 2
 title: "Hyperlane module for Paradex trusts two of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Two forged keys pass any message; its routes have two owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -124,8 +124,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0xd3471cfef0b0ddaeef99eba7bd28defb1bef5fda"
@@ -134,32 +132,12 @@ checks:
   says: "the second module, with the same validators and a threshold of two"
   for:
   - evidence-3
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000ce0f3b2266b000b2f88a1917245bc91030c51049"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000ce0f3b2266b000b2f88a1917245bc91030c51049"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
 - id: safe-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   fn: getThreshold()(uint256)
   is: '6'
   says: the owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe-version
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -220,8 +198,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-5777ee08-other
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
@@ -230,6 +206,44 @@ checks:
   reverts: true
   says: another account cannot change it
   for:
+  - notes
+- id: "sw-1"
+  call: "0x6912088890254e69970baedb03284fb3d8fbcda0"
+  data: "0x0e72cc06000000000000000000000000ce0f3b2266b000b2f88a1917245bc91030c51049"
+  from: "0xff57a3bb6465501c993acf8f3b29125a862661c0"
+  is: "0x"
+  says: "the owner of the route 0x69120888 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x6912088890254e69970baedb03284fb3d8fbcda0"
+  data: "0x0e72cc06000000000000000000000000ce0f3b2266b000b2f88a1917245bc91030c51049"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x489386485fe9c79a3624ba5e46ae2852e7985b6e"
+  data: "0x0e72cc06000000000000000000000000ce0f3b2266b000b2f88a1917245bc91030c51049"
+  from: "0xcdc981ee32c3306f116e196c009152b6d0cea09a"
+  is: "0x"
+  says: "the owner of the route 0x48938648 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000006912088890254e69970baedb03284fb3d8fbcda00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000489386485fe9c79a3624ba5e46ae2852e7985b6e0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ff57a3bb6465501c993acf8f3b29125a862661c0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000cdc981ee32c3306f116e196c009152b6d0cea09a"
+  says: "who controls one route of each owner: 2 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -260,7 +274,7 @@ This Hyperlane module decides whether a message from Paradex is genuine: two of 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x69120888 63,900.76 USDC). 1 of them holds a token with no price here: 253,222.05 DIME. An aggregation module wants one of two: this module or 0xd3471cfe, with the same validators and the same threshold, so two keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x69120888 63,900.76 USDC). 1 of them holds a token with no price here: 253,222.05 DIME. An aggregation module wants one of two: this module or 0xd3471cfe, with the same validators and the same threshold, so two keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Two independent owners would each have to act: 0xff57a3bb (3 routes), 0xcdc981ee. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -278,3 +292,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

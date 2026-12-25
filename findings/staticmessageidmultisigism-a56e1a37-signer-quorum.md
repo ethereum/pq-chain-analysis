@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-a56e1a37-signer-quorum
 format: 2
 title: "Hyperlane module for Robinhood Chain trusts three of four ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys pass any message; its routes have two owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -125,8 +125,6 @@ checks:
   is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   says: "the owner of the route, a Safe that needs three signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x80406aac6283b86e441007d58a472ebbf813a8a3"
@@ -135,39 +133,6 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-ism"
-  call: "0xff52c5736ad036d2a29712b0f5c12b75d7b241cf"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xbba8ce5ae24d173135955890817c384dcb9ed5e0"
-  says: "the route 0xff52c573 names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xbba8ce5ae24d173135955890817c384dcb9ed5e0"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100001237010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000ff52c5736ad036d2a29712b0f5c12b75d7b241cf000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Robinhood Chain to it, 0xbba8ce5a passes the check on to 0x9890de74, the Mailbox's default module"
-  for:
-  - notes
 - id: clone
   bytecode: "0xa56e1a374bfe91885c53702d2f51ddba95f0ec5a"
   has: "735371942d3ed75b10d77f0f4184ddc85cc35a1420"
@@ -188,8 +153,6 @@ checks:
   is: 0x
   says: the owner can point the route at another module
   for:
-  - justification
-  - action
   - notes
 - id: setter-other
   call: '0x7dca030594c6695fc24b874917d0beaa38715639'
@@ -205,7 +168,6 @@ checks:
   is: '3'
   says: the owner of the route is a Safe that needs three signatures
   for:
-  - justification
   - notes
 - id: safe-version
   call: '0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6'
@@ -235,8 +197,6 @@ checks:
   is: 0x
   says: the same owner can point the second route at another module
   for:
-  - justification
-  - action
   - notes
 - id: route-07c747-setter-other
   call: '0x07c747b0d99abe8132f771cf6d2365d19ed1ffba'
@@ -259,7 +219,6 @@ checks:
   is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   says: the Mailbox owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe2-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -267,7 +226,6 @@ checks:
   is: '6'
   says: the Mailbox owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe2-version
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -282,7 +240,6 @@ checks:
   is: '0xc9227e195cfa9a474108f37053d3015e3039d68c'
   says: the PulseFactory route is owned by one account
   for:
-  - justification
   - notes
 - id: pulse-ism
   call: '0xff52c5736ad036d2a29712b0f5c12b75d7b241cf'
@@ -399,8 +356,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-bd578c90-other
   call: '0xbd578c902625406cd301a4cd2ad1e51df7a04b11'
@@ -424,8 +379,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-5777ee08-other
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
@@ -434,6 +387,44 @@ checks:
   reverts: true
   says: another account cannot change it
   for:
+  - notes
+- id: "sw-1"
+  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
+  data: "0x0e72cc06000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
+  from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  is: "0x"
+  says: "the owner of the route 0x7dca0305 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
+  data: "0x0e72cc06000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0xb76eaa8b8779f377248d1e9ca78550b156f5f7fb"
+  data: "0x0e72cc06000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
+  from: "0x442f580802ada1b1e83dcaf103682c59daee904e"
+  is: "0x"
+  says: "the owner of the route 0xb76eaa8b names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000007dca030594c6695fc24b874917d0beaa387156390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000b76eaa8b8779f377248d1e9ca78550b156f5f7fb0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003965ac3d295641e452e0ea896a086a9cd7c6c5b6000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000442f580802ada1b1e83dcaf103682c59daee904e"
+  says: "who controls one route of each owner: 2 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -464,7 +455,7 @@ This Hyperlane module decides whether a message from Robinhood Chain is genuine:
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x07c747b0 0.0380 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 1 of them mints a token on a message, which no price here counts: iKAS. An aggregation module wants one of two: this module or 0x80406aac, with the same validators and the same threshold, so three keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x07c747b0 0.0380 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 1 of them mints a token on a message, which no price here counts: iKAS. An aggregation module wants one of two: this module or 0x80406aac, with the same validators and the same threshold, so three keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Two independent owners would each have to act: 0x3965ac3d (2 routes), 0x442f5808. Nobody can fix 0x432d6de4, 0xff52c573, which no owner can switch; they release nothing with a price ($0). Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -482,3 +473,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

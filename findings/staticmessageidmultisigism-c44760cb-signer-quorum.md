@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-c44760cb-signer-quorum
 format: 2
 title: "Hyperlane module for Mitosis trusts three of five ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys pass any message; its routes have three owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -115,8 +115,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x4042f8e0701e81bbbf749cb8cc3b7db90b31e777"
@@ -131,7 +129,6 @@ checks:
   is: '6'
   says: the owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe-version
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -163,8 +160,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-5777ee08-other
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
@@ -175,37 +170,52 @@ checks:
   for:
   - notes
 - id: "sw-1"
-  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
-  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000001e790000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  call: "0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a"
+  data: "0x0e72cc06000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  from: "0x1248163214d9a0d6f02932a245370d3fd9613a82"
   is: "0x"
-  says: "the owner of the routing module 0x5777ee08 names another module there for Mitosis in one call"
+  says: "the owner of the route 0x12481632 names another module for it in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
-  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000001e790000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  call: "0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a"
+  data: "0x0e72cc06000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
   - notes
-- id: "sw-ism"
+- id: "sw-2"
   call: "0x36fda966cffff8a9cdc814f546db0e6378bfef35"
-  fn: "interchainSecurityModule()(address)"
-  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "the route 0x36fda966 names its own module"
+  data: "0x0e72cc06000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  from: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  is: "0x"
+  says: "the owner of the route 0x36fda966 names another module for it in one call"
   for:
+  - justification
+  - action
   - notes
-- id: "sw-path-1"
-  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010001e79001010101010101010101010101010101010101010101010101010101010101010000000100000000000000000000000036fda966cffff8a9cdc814f546db0e6378bfef35000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
-  says: "for a message from Mitosis to it, 0x9890de74 passes the check on to 0x5777ee08"
+- id: "sw-3"
+  call: "0xaff06a0cdcd30965160709f8e56e9b0eb54b177a"
+  data: "0x0e72cc06000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  from: "0x2ee05a650b3c13020d7425c77e5b129f0248e2be"
+  is: "0x"
+  says: "the owner of the route 0xaff06a0c names another module for it in one call"
   for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000012481632d68d6cab9de4fb03b65a5fe2cf51e87a0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000036fda966cffff8a9cdc814f546db0e6378bfef350000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000aff06a0cdcd30965160709f8e56e9b0eb54b177a0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000001248163214d9a0d6f02932a245370d3fd9613a82000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a7eccdb9be08178f896c26b7bbd8c3d4e844d9ba0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000002ee05a650b3c13020d7425c77e5b129f0248e2be"
+  says: "who controls one route of each owner: 3 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -242,7 +252,7 @@ This Hyperlane module decides whether a message from Mitosis is genuine: three o
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x4042f8e0, with the same validators and the same threshold, so three keys are enough for the route named above. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (set on the routing module 0x5777ee08), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x4042f8e0, with the same validators and the same threshold, so three keys are enough for the route named above. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Three independent owners would each have to act: 0x12481632, 0xa7eccdb9, 0x2ee05a65. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -260,3 +270,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

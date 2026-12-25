@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Arbitrum trusts three of five ECDSA validator keys"
 status: confirmed
 severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have two owners, who would each have to name another module."
+justification: "Three forged keys pass any message; its routes have three owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -124,8 +124,6 @@ checks:
   is: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
   says: "the owner of the route, a contract"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0x406f0bd6e5bc9e66990a610f1bc21d4ace2ac0ee"
@@ -134,59 +132,6 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
-- id: "sw-1"
-  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
-  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
-  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
-  is: "0x"
-  says: "the owner of the routing module 0xcb0407ec names another module there for Arbitrum in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xcb0407ec7004e9017ead0975d2358c7acb862a08"
-  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-2"
-  call: "0xda27a1aa43333b1446d2d200ca31ce6b7ca442fe"
-  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the routing module 0xda27a1aa names another module there for Arbitrum in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-3"
-  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
-  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the routing module 0xff641195 names another module there for Arbitrum in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-ism"
-  call: "0x424712bec7c94a0f804c50f77b641a24f33a138e"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
-  says: "the route 0x424712be names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xe6896bbb4a70bfca240cf24e3ae9c56c4fc835fe"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4b1000000000000000000000000736f1150203e88e6aba183f216a4a51b6ca1215600000001000000000000000000000000424712bec7c94a0f804c50f77b641a24f33a138e000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000cb0407ec7004e9017ead0975d2358c7acb862a0800000000000000000000000099e055700c437d2127b7b0dd9fb96119a7cd021a"
-  says: "for a message from Arbitrum to it, 0xe6896bbb passes the check on to 0xcb0407ec"
-  for:
-  - notes
 - id: setter-owner
   call: '0xba18df45758a09647f1902a06807844ea5dd47b4'
   data: '0x0e72cc06000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff'
@@ -194,8 +139,6 @@ checks:
   is: 0x
   says: the owner can point the route at another module
   for:
-  - justification
-  - action
   - notes
 - id: setter-other
   call: '0xba18df45758a09647f1902a06807844ea5dd47b4'
@@ -298,8 +241,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-cb0407ec-other
   call: '0xcb0407ec7004e9017ead0975d2358c7acb862a08'
@@ -308,6 +249,54 @@ checks:
   reverts: true
   says: another account cannot change it
   for:
+  - notes
+- id: "sw-1"
+  call: "0xba18df45758a09647f1902a06807844ea5dd47b4"
+  data: "0x0e72cc06000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the route 0xba18df45 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xba18df45758a09647f1902a06807844ea5dd47b4"
+  data: "0x0e72cc06000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0x0e72cc06000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
+  from: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  is: "0x"
+  says: "the owner of the route 0x6e34d5f4 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-3"
+  call: "0xe0d19eb19dbefe967a41ff7b650434b1c85011fc"
+  data: "0x0e72cc06000000000000000000000000024963f240efd2dc17260e987142dc10ec5d40ff"
+  from: "0xaced1b5e8b5ffe49b74e93b2c5ff1504558b7fd9"
+  is: "0x"
+  says: "the owner of the route 0xe0d19eb1 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000ba18df45758a09647f1902a06807844ea5dd47b40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000006e34d5f4e90ac603e4d832282a4696219e7424800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000e0d19eb19dbefe967a41ff7b650434b1c85011fc0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a72f2eac9e63fa5789dd46871dcce70459e63a9c000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000dbf7e43f1dbde40a67d80658ed4d53b809b5d43b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000aced1b5e8b5ffe49b74e93b2c5ff1504558b7fd9"
+  says: "who controls one route of each owner: 3 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -338,7 +327,7 @@ This Hyperlane module decides whether a message from Arbitrum is genuine: three 
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). An aggregation module wants one of two: this module or 0x406f0bd6, with the same validators and the same threshold, so three keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0x562dfaac (set on the routing modules 0xda27a1aa and 0xff641195), 0xa72f2eac (set on the routing module 0xcb0407ec).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 4 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xba18df45 90,147.59 USDT; 0x424712be 661.41 USDC). An aggregation module wants one of two: this module or 0x406f0bd6, with the same validators and the same threshold, so three keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Three independent owners would each have to act: 0xa72f2eac (2 routes), 0xdbf7e43f, 0xaced1b5e.
 
 ### Checks
 
@@ -355,3 +344,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM kept (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
