@@ -2,7 +2,7 @@
 id: contract-6912d024-guardian-signatures
 format: 2
 title: "INX bridge releases locked tokens on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged messages release locked INX; the owner can swap the transceiver, and the guardians their keys."
 category: quantum-exposure
@@ -12,10 +12,10 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x6912d024e2b88136c5a586e77b092199963b6083"
-  name:
+  name: nttmanager
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x6912d024e2b88136c5a586e77b092199963b6083#code
   proxy_of: "0x13b822a48602eecb4d45470553a49dccad301c46"
   copies: 1
@@ -91,6 +91,27 @@ checks:
   has: "function setTransceiver("
   says: "the owner can add or replace a transceiver"
   for: [action, justification, notes]
+- id: "custody"
+  call: "0xdef1b2d939edc0e4d35806c59b3166f790175afe"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6912d024e2b88136c5a586e77b092199963b6083"]
+  is: 106410881810088230000000000
+  says: "the INX in the manager's custody at the block"
+  for: [what, notes]
+- id: "transceiver-set-ok"
+  call: "0x6912d024e2b88136c5a586e77b092199963b6083"
+  data: "0x203e4a9b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
+  is: "0x"
+  says: "the owner's setTransceiver call passes, so a post-quantum transceiver can be added"
+  for: [justification, action]
+- id: "transceiver-set-no"
+  call: "0x6912d024e2b88136c5a586e77b092199963b6083"
+  data: "0x203e4a9b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x118cdaa7"
+  says: "another account's setTransceiver reverts with OwnableUnauthorizedAccount"
+  for: [justification]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -177,7 +198,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager paying out its custody on the transceivers' approvals, the custody balance is read at the block, and only the owner's setTransceiver and upgrade calls pass"
+  claims: "ba04ae212cafc4a31f30a400050d5f83b5605e8cbb69c6d29134536914f1ac51"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-6912d024-rotate-signer-before-migrating
@@ -197,7 +224,7 @@ This manager locks INX for other chains and pays it out when a transfer message 
 
 ### Mechanism
 
-The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then pays the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then pays the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed in the transceiver, and the consumer's way to add a check beside it is the owner's setTransceiver (only the owner's call passes), which can add a post-quantum transceiver and raise the threshold; the manager has no pause. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation plus the owner's transceiver change, several parties acting; no consumer-side change removes the existing check. By the ruling on live signers: the signers here are Wormhole's guardians, whose governance can change both the keys and, through it, the core's verification, so the pool does not depend on them moving it.
 
 ### Checks
 
@@ -208,8 +235,10 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - Routescan for 0x13b822a48602eecb4d45470553a49dccad301c46: verified, name NttManager
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the rate limit stopping a theft: queued transfers complete after a delay.
+- Ruled out: a balance-move simulation of the release: the transceiver's entry needs Wormhole's relayer contract as sender, which a wrapped call cannot be, so the payout proof is the verified source beside the custody balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the custody balance, the owner's transceiver and upgrade gates read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's transceiver change).
