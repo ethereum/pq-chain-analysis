@@ -128,6 +128,14 @@ checks:
   for:
   - what
   - notes
+- id: name
+  source: '0x2a5a53582b2e70f3157120eb6ec556dd3fe50c8d'
+  file: 'ERC20Bridge.sol'
+  line: 7
+  has: 'contract ERC20Bridge {'
+  says: 'the verified source names the contract ERC20Bridge'
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -154,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 11 checks and header facts re-ran ok, no other card covers this issue; the validator is set only in the constructor and no other function moves tokens: CRITICAL by R3/R4."
   claims: "fae68fda7c59e9ca3bf3c44bba04e1bed6e1e07eb48f9baf5b6f71219d82e38d"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok; the name ERC20Bridge is backed by the verified contract line: CRITICAL by R3/R4."
+  claims: "24cc8ef10db939419de69508771aab54b857e20f78df586c8a58ab5b22c471b0"
 related: []
 ---
 

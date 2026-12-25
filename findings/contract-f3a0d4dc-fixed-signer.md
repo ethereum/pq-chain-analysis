@@ -12,8 +12,10 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xf3a0d4dc57dfbffbd2bd74d32bbc94fefd127b46'
-  code: bytecode
+  name: VES
+  code: verified
   code_url: https://etherscan.io/address/0xf3a0d4dc57dfbffbd2bd74d32bbc94fefd127b46#code
+  proxy_of: '0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362'
   copies: 1
   upgradeable: 'no'
   admin: '0x8f643acb27486c51012af4ffe39f87acbacc27be'
@@ -35,7 +37,16 @@ checks:
   for:
   - evidence-1
   - justification
+  - proxy_of
   - upgradeable
+- id: name
+  source: '0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362'
+  file: contracts/VES.sol
+  line: 15
+  has: 'contract VES is Initializable, OwnableUpgradeable {'
+  says: the verified source of the implementation names the contract VES
+  for:
+  - name
 - id: const
   source: '0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362'
   file: contracts/VES.sol
@@ -233,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 17 checks and header facts re-ran ok, no other card covers this issue; the owner loses the VES and only the fixed signer's account could vouch: CRITICAL by R3/R4."
   claims: "46e4add4a299f50fbe61710058e1dc9e9ac9d2d3668ef64da571950fe2275506"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 18 checks and header facts re-ran ok; the name VES and proxy_of 0xe1f7e511 are backed by the clone and source checks, and the code is verified at the implementation: CRITICAL by R3/R4."
+  claims: "66b7ebc3a8fef2af69328ee089b03d91be06f27dac171b23db71e6aca8fe2c27"
 related: []
 ---
 
