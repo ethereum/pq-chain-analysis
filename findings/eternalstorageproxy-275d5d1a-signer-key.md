@@ -2,7 +2,7 @@
 id: eternalstorageproxy-275d5d1a-signer-key
 format: 2
 title: "Wrapped ETHO bridge mints on one validator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints Wrapped ETHO with nothing behind it; an owner account can upgrade the bridge."
 category: quantum-exposure
@@ -124,12 +124,81 @@ checks:
   for:
   - justification
   - notes
+- id: "req"
+  call: "0xd18ce6804c407d3239ca3a80c193157d220297e0"
+  fn: "requiredSignatures()(uint256)"
+  is: "1"
+  says: "one signature is required"
+  for:
+  - notes
+  - justification
+- id: "ownereoa"
+  code: "0xe7a7a22bae7d5d031822b66b9876cb9a2c198a45"
+  is: "empty"
+  says: "the validator and owner account has no code at the block"
+  for:
+  - notes
+  - justification
+- id: "supply"
+  call: "0x4b4fd1bec2facceb445ec7bf31b52b792d41f01f"
+  fn: "totalSupply()(uint256)"
+  is: "0"
+  says: "no Wrapped ETHO is outstanding at the block"
+  for:
+  - notes
+  - justification
+- id: "daily"
+  call: "0x275d5d1a8f887b63e7c6f6a5ca5f0b0af4826a62"
+  fn: "executionDailyLimit()(uint256)"
+  is: "30000000000000000000000000"
+  says: "the daily execution limit is above zero"
+  for:
+  - notes
+  - justification
+- id: "pertx"
+  call: "0x275d5d1a8f887b63e7c6f6a5ca5f0b0af4826a62"
+  fn: "executionMaxPerTx()(uint256)"
+  is: "1500000000000000000000000"
+  says: "the per-transaction execution limit is above zero"
+  for:
+  - notes
+  - justification
+- id: "inited"
+  call: "0x275d5d1a8f887b63e7c6f6a5ca5f0b0af4826a62"
+  fn: "isInitialized()(bool)"
+  is: true
+  says: "the bridge is initialized"
+  for:
+  - notes
+  - justification
+- id: "minting-open"
+  call: "0x4b4fd1bec2facceb445ec7bf31b52b792d41f01f"
+  fn: "mintingFinished()(bool)"
+  is: false
+  says: "the Wrapped ETHO token still allows minting"
+  for:
+  - notes
+  - justification
+- id: "token-owner"
+  call: "0x4b4fd1bec2facceb445ec7bf31b52b792d41f01f"
+  fn: "owner()(address)"
+  is: "0x275d5d1a8f887b63e7c6f6a5ca5f0b0af4826a62"
+  says: "the bridge owns the token, so it can mint"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures needs the one codeless validator; initialized, limits above zero, token still mints for the bridge"
+  claims: "2ba4c081f15fc0b1f5adf4e9281f29050b56df33be08bfdc0a7ae8ac7ac1c0df"
 related:
 - eternalstorageproxy-275d5d1a-rotate-signer-before-migrating
 ---
@@ -147,7 +216,7 @@ This bridge mints Wrapped ETHO on Ethereum when its only validator has signed a 
 
 ### Mechanism
 
-executeSignatures (line 862) calls Message.hasEnoughValidSignatures (lines 241-274): it reads requiredSignatures from the validator contract 0xd18ce680, recovers each signature with ecrecover (line 269) and requires isValidator(recovered) (line 270). On success it marks the message relayed and onExecuteMessage mints the token 0x4b4fd1be (line 1305), whose owner and bridgeContract are this address. The owner adds a validator with addRewardableValidator (line 359) and removes one with removeValidator (line 366, which needs more validators than required signatures, so add first). These are direct calls, so the owner can still rotate after migrating, but relaying stops until then. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+executeSignatures (line 862) calls Message.hasEnoughValidSignatures (lines 241-274): it reads requiredSignatures from the validator contract 0xd18ce680, recovers each signature with ecrecover (line 269) and requires isValidator(recovered) (line 270). On success it marks the message relayed and onExecuteMessage mints the token 0x4b4fd1be (line 1305), whose owner and bridgeContract are this address. The owner adds a validator with addRewardableValidator (line 359) and removes one with removeValidator (line 366, which needs more validators than required signatures, so add first). These are direct calls, so the owner can still rotate after migrating, but relaying stops until then. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: the bridge is initialized, its execution limits are above zero, one validator without code signs alone, and the token still mints for the bridge.
 
 ### Checks
 
@@ -163,3 +232,5 @@ executeSignatures (line 862) calls Message.hasEnoughValidSignatures (lines 241-2
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the validator, the execution limits and the token read at the block; MEDIUM kept (exposure rubric, step 3: a contract upgrade).

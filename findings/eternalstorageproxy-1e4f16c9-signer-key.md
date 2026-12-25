@@ -2,7 +2,7 @@
 id: eternalstorageproxy-1e4f16c9-signer-key
 format: 2
 title: "VLX bridge mints on one validator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints VLX with nothing behind it; an owner account can upgrade the bridge."
 category: quantum-exposure
@@ -124,12 +124,103 @@ checks:
   for:
   - justification
   - notes
+- id: "upgowner-code"
+  code: "0x69f6f089b054cfce42f88f4982fb20348a2150f4"
+  is: "empty"
+  says: "the upgradeability owner is an account without code"
+  for:
+  - notes
+  - justification
+- id: "vcontract"
+  call: "0x1e4f16c92026b96d5bb42045993657d8b39253e9"
+  fn: "validatorContract()(address)"
+  is: "0xa6a7cae8fe19daa4af8f06f5c9b13db432c73e7e"
+  says: "the validator contract this bridge asks"
+  for:
+  - notes
+  - justification
+- id: "vreq"
+  call: "0xa6a7cae8fe19daa4af8f06f5c9b13db432c73e7e"
+  fn: "requiredSignatures()(uint256)"
+  is: "1"
+  says: "one signature is required"
+  for:
+  - notes
+  - justification
+- id: "vone"
+  call: "0xa6a7cae8fe19daa4af8f06f5c9b13db432c73e7e"
+  fn: "isValidator(address)(bool)"
+  args: ["0x56a9fbca8e9be07bdaa23aa31ae8c7cdd2dc2408"]
+  is: "true"
+  says: "0x56a9fbca is the listed validator"
+  for:
+  - notes
+  - justification
+- id: "vcode"
+  code: "0x56a9fbca8e9be07bdaa23aa31ae8c7cdd2dc2408"
+  is: "empty"
+  says: "the validator's account has no code at the block, so its signatures recover today"
+  for:
+  - notes
+  - justification
+- id: "token"
+  call: "0x8c543aed163909142695f2d2acd0d55791a9edb9"
+  fn: "symbol()(string)"
+  is: "VLX"
+  says: "the bridged token is VLX"
+  for:
+  - notes
+  - justification
+- id: "tokenbridge"
+  call: "0x8c543aed163909142695f2d2acd0d55791a9edb9"
+  fn: "bridgeContract()(address)"
+  is: "0x1e4f16c92026b96d5bb42045993657d8b39253e9"
+  says: "the token names this address as its bridge"
+  for:
+  - notes
+  - justification
+- id: "vowner-live"
+  nonce: "0x2c1686fbba3041c0c91b037a0c2445a57c559ec0"
+  min: 23
+  says: "the owner has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "use"
+  call: "0x1e4f16c92026b96d5bb42045993657d8b39253e9"
+  fn: "totalExecutedPerDay(uint256)(uint256)"
+  args: ["20765"]
+  is: "39421000000000000000000"
+  says: "39,421 VLX were minted through executeSignatures on day 20,765"
+  for:
+  - notes
+  - justification
+- id: "daily-limit"
+  call: "0x1e4f16c92026b96d5bb42045993657d8b39253e9"
+  fn: "executionDailyLimit()(uint256)"
+  is: "20000000000000000000000001"
+  says: "the daily execution limit is above zero"
+  for:
+  - notes
+- id: "per-tx-limit"
+  call: "0x1e4f16c92026b96d5bb42045993657d8b39253e9"
+  fn: "executionMaxPerTx()(uint256)"
+  is: "20000000000000000000000000"
+  says: "the per-transaction execution limit is above zero"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures needs the one codeless validator; limits above zero; VLX token names it its bridge and 39,421 VLX minted on day 20,765"
+  claims: "54e7fe2f66de014c45861431eae60989d911563a4883789d735f0cd6c75d861e"
 related:
 - eternalstorageproxy-1e4f16c9-rotate-signer-before-migrating
 ---
@@ -147,7 +238,7 @@ This bridge mints VLX on Ethereum when its only validator has signed a transfer 
 
 ### Mechanism
 
-executeSignatures (line 946) calls Message.hasEnoughValidSignatures (lines 230-263): it reads requiredSignatures (1) from the validator contract 0xa6a7cae8, recovers each signature with ecrecover (line 258), requires isValidator (line 259) and no repeat. It then mints the bridged VLX token 0x8c543aed to the recipient (line 1477); the token's bridgeContract and owner are this proxy. The bridge is in use: 39,421 VLX were executed on day 20,765, ten days before the block's day. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+executeSignatures (line 946) calls Message.hasEnoughValidSignatures (lines 230-263): it reads requiredSignatures (1) from the validator contract 0xa6a7cae8, recovers each signature with ecrecover (line 258), requires isValidator (line 259) and no repeat. It then mints the bridged VLX token 0x8c543aed to the recipient (line 1477); the token's bridgeContract and owner are this proxy. The bridge is in use: 39,421 VLX were executed on day 20,765, ten days before the block's day. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: executeSignatures has no pause, the execution limits are above zero, one validator without code signs alone, and 39,421 VLX were minted through it on day 20,765.
 
 ### Checks
 
@@ -163,3 +254,5 @@ executeSignatures (line 946) calls Message.hasEnoughValidSignatures (lines 230-2
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the validator, the execution limits, the token and its use read at the block; MEDIUM kept (exposure rubric, step 3: a contract upgrade).

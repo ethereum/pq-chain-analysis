@@ -2,7 +2,7 @@
 id: eternalstorageproxy-33d136c1-signer-quorum
 format: 2
 title: "Message bridge runs calls on two validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged validator keys run a fake message; a Safe can upgrade the proxy or replace validators."
 category: quantum-exposure
@@ -124,12 +124,63 @@ checks:
   for:
   - justification
   - notes
+- id: "impl"
+  call: "0x33d136c1501709ee020d7a8ca56d44dacb15e227"
+  fn: "implementation()(address)"
+  is: "0x8a336a0ACf05700185004C7F42101Fc18c365D57"
+  says: "the proxy delegates to the ForeignAMB implementation"
+  for:
+  - notes
+  - justification
+- id: "val-contract"
+  call: "0x33d136c1501709ee020d7a8ca56d44dacb15e227"
+  fn: "validatorContract()(address)"
+  is: "0xEfeEdba3047ED72eB3ccBe4D097bb319FFeDD78a"
+  says: "the bridge's validator contract"
+  for:
+  - notes
+  - justification
+- id: "deleg"
+  code: "0xdc0046b52e2e38aee2271b6171ebb65ccd337518"
+  is: "delegation"
+  says: "one validator holds an EIP-7702 delegation, which still recovers"
+  for:
+  - notes
+  - justification
+- id: "val-count"
+  call: "0xefeedba3047ed72eb3ccbe4d097bb319ffedd78a"
+  fn: "validatorCount()(uint256)"
+  is: "6"
+  says: "six validators are listed"
+  for:
+  - notes
+- id: "inited"
+  call: "0x33d136c1501709ee020d7a8ca56d44dacb15e227"
+  fn: "isInitialized()(bool)"
+  is: true
+  says: "the bridge is initialized"
+  for:
+  - notes
+- id: "safe-nonce"
+  call: "0xde4808f959d642754dac6c18ef2f082940080373"
+  fn: "nonce()(uint256)"
+  is: "6"
+  says: "the owner Safe has executed six transactions"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ForeignAMB executeSignatures needs two of six validators through ecrecover; initialized; the owner Safe upgrades and rotates"
+  claims: "ba18162743d86711bc22e49d6435642d2d2372d0666d25beeb99007114c3f288"
 related:
 - eternalstorageproxy-33d136c1-rotate-signer-before-migrating
 ---
@@ -147,7 +198,7 @@ This bridge runs a message from another chain when two of its listed validators 
 
 ### Mechanism
 
-The address is an EternalStorageProxy whose implementation() is ForeignAMB 0x8a33...5d57 (kept in its own storage slot, not the EIP-1967 slot). addValidator and removeValidator (lines 356-364) are onlyOwner (line 52); its owner is a Safe 1.3.0 0xde48...0373 with threshold 2. removeValidator needs validatorCount > requiredSignatures (6 > 2). The proxy's own upgradeability owner is the same Safe. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the Safe that owns the proxy.
+The address is an EternalStorageProxy whose implementation() is ForeignAMB 0x8a33...5d57 (kept in its own storage slot, not the EIP-1967 slot). addValidator and removeValidator (lines 356-364) are onlyOwner (line 52); its owner is a Safe 1.3.0 0xde48...0373 with threshold 2. removeValidator needs validatorCount > requiredSignatures (6 > 2). The proxy's own upgradeability owner is the same Safe. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the Safe that owns the proxy. The path is live at the block: the bridge is initialized, six validators are listed and two must sign; the owner Safe has executed transactions.
 
 ### Checks
 
@@ -163,3 +214,5 @@ The address is an EternalStorageProxy whose implementation() is ForeignAMB 0x8a3
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the validator set, the bridge and the owner Safe read at the block; MEDIUM kept (exposure rubric, step 3: an upgrade by the Safe).
