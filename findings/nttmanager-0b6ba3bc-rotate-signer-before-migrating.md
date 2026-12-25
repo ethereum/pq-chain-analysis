@@ -33,7 +33,7 @@ impact: funds-locked
 action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract verifies its messages through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "72a9d5ab614891821986e4d62140e3c73f05904de20e697fd560000d7c40605d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH, on the reading that signers replacing their own keys count: 13 of 19 guardians install a new set with no single key needed (replace-set, replace-current); the owner is dead (owner-code). Checks re-ran."
+  claims: "551a76279d07ec30448de8ad297d11f0ee5b3d0f2831eca553315416290c4fa8"
 related: []
 unfixed: third-party
 checks:

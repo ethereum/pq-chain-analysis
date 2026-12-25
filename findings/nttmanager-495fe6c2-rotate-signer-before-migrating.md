@@ -33,7 +33,7 @@ impact: funds-locked
 action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the transceivers' receiveMessage is open and gates the unlock (threshold 2); the owner is 0xdead with no code, so no transceiver or upgrade change is possible"
   claims: "7d7ed03a5e314cacbd1aa47f034d96890f6febef5afb2e447681bf2c8a5b4c3e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH, on the reading that signers replacing their own keys count: 13 of 19 guardians install a new set with no single key needed (replace-set, replace-current); the owner is dead (dead-code). Checks re-ran."
+  claims: "b7c278247d15c778353dc24312c23180ccace2498f900b98923328942860ea3c"
 related: []
 unfixed: third-party
 checks:
