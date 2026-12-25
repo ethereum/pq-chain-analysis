@@ -24,7 +24,7 @@ contract:
   admin: "0xfaf28f1b60f70048d4744db7358f0773ad2d9022"
 value:
   usd: 5
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -147,6 +147,7 @@ checks:
   is: true
   says: "a Safe holds the admin role"
   for:
+  - what
   - admin
   - action
   - notes
@@ -157,6 +158,22 @@ checks:
   says: "the bridge never asks a signer through ERC-1271"
   for:
   - justification
+  - notes
+- id: "safe-owners"
+  call: "0xfaf28f1b60f70048d4744db7358f0773ad2d9022"
+  fn: "getOwners()(address[])"
+  is: ["0x361cd1cae3799f9c5e4be29fce1100086d0a160e"]
+  says: "that Safe has one owner"
+  for:
+  - what
+  - notes
+- id: "safe-thr"
+  call: "0xfaf28f1b60f70048d4744db7358f0773ad2d9022"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "and needs one signature"
+  for:
+  - what
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -169,7 +186,7 @@ related: []
 
 ## What happens
 
-This bridge pays out v$, v£ and v€ tokens that arrive from another chain. A payout is approved when three of its relayers sign it with ECDSA. A quantum attacker who derives the three relayers' keys can approve payouts of the bridge's reserve to any address.
+This bridge pays out v$, v£ and v€ tokens that arrive from another chain. A payout is approved when three of its relayers sign it with ECDSA. A quantum attacker who derives the three relayers' keys, or the one key behind its admin, can approve payouts of the bridge's reserve to any address.
 
 ## Evidence
 
@@ -181,7 +198,7 @@ This bridge pays out v$, v£ and v€ tokens that arrive from another chain. A p
 
 ### Mechanism
 
-bridge(...) (0xc9bbd1fe) is sent by a relayer with a list of signatures; it recovers each with ecrecover, checks RELAYER_ROLE, refuses repeats and needs at least three. It records the transfer, and withdraw(...) (0x8bfa52c4) then pays the tokens. Three accounts hold the role. The sender's own relayer key is an ordinary account key, derived the same way. A Safe with one owner holds the admin role; it can name other relayers, who still sign with ECDSA. The contract is not a proxy. Rated MEDIUM (exposure rubric, step 3): a new deployment. The tokens have no price in the study's list.
+bridge(...) (0xc9bbd1fe) is sent by a relayer with a list of signatures; it recovers each with ecrecover, checks RELAYER_ROLE, refuses repeats and needs at least three. It records the transfer, and withdraw(...) (0x8bfa52c4) then pays the tokens. Three accounts hold the role. The sender's own relayer key is an ordinary account key, derived the same way. A Safe with one owner and a threshold of one holds the admin role, so one key can name other relayers, who still sign with ECDSA. The contract is not a proxy. Rated MEDIUM (exposure rubric, step 3): a new deployment. The tokens have no price in the study's list.
 
 ### Checks
 
@@ -191,20 +208,13 @@ bridge(...) (0xc9bbd1fe) is sent by a relayer with a list of signatures; it reco
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify and Etherscan for 0xe1f5bc69ba6d19f72cde67348d2a1b0532ff27bf: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $5
-
-### Questions
-
-- Whose is the token reserve? It came from the issuer's side in large transfers (117.8 million v$ from one account), which points to the operator; `whose` says so without a check.
-
-### Questions
-
-- Whose is the token reserve? It came from the issuer's side in large transfers (117.8 million v$ from one account), which points to the operator, but no check settles it.
 - Ruled out: a contract signer: no isValidSignature selector.
-
-### Questions
-
-- Whose is the token reserve? It came from the issuer's side in large transfers (117.8 million v$ from one account), which points to the operator, but no check settles it.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: relayers, threshold and the admin Safe (one owner, one signature) read; whose reserve it is stays open.
+
+### Questions
+
+- Whose is the token reserve? It came from the issuer's side in large transfers (117.8 million v$ from one account), which points to the operator, but no check settles it.
