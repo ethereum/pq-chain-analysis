@@ -3,8 +3,8 @@ id: swiftsource-df1ded35-rotate-signer-before-migrating
 format: 2
 title: SwiftSource refunds stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, open deposits lock, unless Mayan first sets another refund verifier."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: Deploy a successor before any Wormhole guardian account takes real code; the owner cannot change the verifier.
+action: "Mayan: set a refund verifier that needs no guardian, or close the open orders, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,9 +44,31 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract verifies its messages through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "af213fb0756bda62d3fefe01419f2dadbd6f071aba26c4861ea8a3805dc78ed4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: open deposits lock unless Mayan sets a working refund verifier while the guardians still sign (refund-setter, refund-setter-message). Card corrected. Checks re-ran."
+  claims: "49549592db221e43e7138dab04ad1434fd865fff9052f64738c5967a0dc50f2d"
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for: [notes]
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for: [notes]
 - id: core
   call: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
   fn: wormhole()(address)
@@ -114,11 +136,57 @@ checks:
   for:
   - what
   - notes
+- id: pay
+  source: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
+  file: 'SwiftSource.sol'
+  line: 245
+  has: 'IERC20(tokenIn).safeTransfer(receiver, deNormalizeAmount(netAmount, decimals));'
+  says: "an unlock pays the receiver named in the message"
+  for: [what, notes]
+- id: unlock
+  source: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
+  file: 'SwiftSource.sol'
+  line: 338
+  has: 'wormhole.parseAndVerifyVM(encodedVm);'
+  says: "an unlock always asks the Wormhole core"
+  for: [what, justification, notes]
+- id: refund-other
+  source: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
+  file: 'SwiftSource.sol'
+  line: 257
+  has: '(vm, valid,reason) = refundVerifier.parseAndVerifyVM(encodedVm);'
+  says: "a fast refund asks the refund verifier, not the Wormhole core"
+  for: [what, justification, action, notes]
+- id: refund-now
+  call: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
+  fn: 'refundVerifier()(address)'
+  is: '0xbebdb6c8ddc678ffa9f8748f85c815c556dd8ac6'
+  says: "the refund verifier set today is an address without code"
+  for: [what, justification, notes]
+- id: refund-empty
+  code: '0xbebdb6c8ddc678ffa9f8748f85c815c556dd8ac6'
+  is: 'empty'
+  says: "that address has no code, so fast refunds fail today"
+  for: [what, notes]
+- id: refund-setter
+  source: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
+  file: 'SwiftSource.sol'
+  line: 417
+  has: 'function setRefundVerifier(bytes memory encodedVm) public {'
+  says: "Mayan's guardian account can replace the refund verifier"
+  for: [what, justification, action, notes]
+- id: refund-setter-message
+  source: '0xdf1ded3553eb4cb46771c4d4a4bbf95e46018f9f'
+  file: 'SwiftSource.sol'
+  line: 421
+  has: 'IWormhole(wormhole).parseAndVerifyVM(encodedVm);'
+  says: "it needs a guardian-signed message for that, so only before seven guardians migrate"
+  for: [what, justification, action, notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
+This contract holds users' deposits for cross-chain swaps until a Wormhole message releases them. Once seven of the 19 guardians' accounts take real code, no message passes, because whoever submits it can't make a guardian vouch. Open deposits lock, unless Mayan has set a refund verifier that works.
 
 ## Evidence
 
@@ -130,7 +198,9 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+Users with open orders lose. Mayan's guardian account can replace the verifier of fast refunds with setRefundVerifier, by a message the guardians still have to sign. The verifier of unlocks is fixed.
+
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -142,3 +212,5 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum (seven migrated guardians stop the path, one does not).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): The card now says who loses. HIGH stands without the guardians' own vote: Mayan's own setRefundVerifier returns open deposits, if made in time.

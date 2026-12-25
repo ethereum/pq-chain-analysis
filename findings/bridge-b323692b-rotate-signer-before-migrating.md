@@ -3,7 +3,7 @@ id: bridge-b323692b-rotate-signer-before-migrating
 format: 2
 title: 'Bridge to TON: users'' unlocks stop if four oracles'' accounts take code'
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Users submit six oracle signatures; oracles with code cannot vouch there, and the oracle vote needs them too.
 category: migration-notice
 pattern: PQ-17
@@ -354,6 +354,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "c316563822132bec816253304c8792e3a9adcc56d62872db3d0e58bded26e7e7"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 36 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (voteForNewOracleSet), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "9ca6a6b52832740dd3f07037d7ac760c13d1ffb0adc66710ba968fd3f355a7dd"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 36 checks and header facts re-ran ok: ecrecover-only six-of-nine oracle vote for unlock and set changes, no owner or upgrade, 465,923 USDT held; no other card covers it."
+  claims: "9ca6a6b52832740dd3f07037d7ac760c13d1ffb0adc66710ba968fd3f355a7dd"
 related: []
 ---
 
@@ -388,3 +400,4 @@ unlock (Bridge.sol 101-110) hashes the swap data with the bridge address and cha
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (voteForNewOracleSet).
