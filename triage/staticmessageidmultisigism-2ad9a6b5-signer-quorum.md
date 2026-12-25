@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-2ad9a6b5-signer-quorum
 format: 2
 title: "Hyperlane module for Viction trusts two of three ECDSA validator keys"
 status: candidate
-severity: LOW
-justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Two forged keys pass any message; its routes have three owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -144,8 +144,6 @@ checks:
   is: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   says: "the owner of the route, a Safe that needs three signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0xa3e869fe55072dade41ce9b1527dd9d3686078f9"
@@ -155,44 +153,52 @@ checks:
   for:
   - evidence-3
 - id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000002ad9a6b53ec5b4cffec346c34aa2e63e39db6e5e"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
+  data: "0x0e72cc060000000000000000000000002ad9a6b53ec5b4cffec346c34aa2e63e39db6e5e"
+  from: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the route 0x7dca0305 names another module for it in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000002ad9a6b53ec5b4cffec346c34aa2e63e39db6e5e"
+  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
+  data: "0x0e72cc060000000000000000000000002ad9a6b53ec5b4cffec346c34aa2e63e39db6e5e"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
   for:
   - justification
   - notes
-- id: "sw-ism"
-  call: "0x7dca030594c6695fc24b874917d0beaa38715639"
-  fn: "interchainSecurityModule()(address)"
-  is: "0x4426dcb597f11fd958db6f03097f631a78ae5fc4"
-  says: "the route 0x7dca0305 names its own module"
+- id: "sw-2"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc060000000000000000000000002ad9a6b53ec5b4cffec346c34aa2e63e39db6e5e"
+  from: "0xe584b655a6d3d818998670f73c9c0702b66498e2"
+  is: "0x"
+  says: "the owner of the route 0x7dac480d names another module for it in one call"
   for:
+  - justification
+  - action
   - notes
-- id: "sw-path-1"
-  call: "0x4426dcb597f11fd958db6f03097f631a78ae5fc4"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000058000000000000000000000000182e8d7c5f1b06201b102123fc7df0eaeb445a7b000000010000000000000000000000007dca030594c6695fc24b874917d0beaa38715639000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ddd1e8ae84f84183ff3a660b2c40698760344fa000000000000000000000000bd578c902625406cd301a4cd2ad1e51df7a04b11"
-  says: "for a message from Viction to it, 0x4426dcb5 passes the check on to 0xbd578c90"
+- id: "sw-3"
+  call: "0xfd5cb210313f186fa40ebc1b3c0571443a917573"
+  data: "0x0e72cc060000000000000000000000002ad9a6b53ec5b4cffec346c34aa2e63e39db6e5e"
+  from: "0x8fe3a2a5ae6baa201c26fc7830eb713f33d6b313"
+  is: "0x"
+  says: "the owner of the route 0xfd5cb210 names another module for it in one call"
   for:
+  - justification
+  - action
   - notes
-- id: "sw-path-2"
-  call: "0xbd578c902625406cd301a4cd2ad1e51df7a04b11"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000058000000000000000000000000182e8d7c5f1b06201b102123fc7df0eaeb445a7b000000010000000000000000000000007dca030594c6695fc24b874917d0beaa38715639000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Viction to it, 0xbd578c90 passes the check on to 0x9890de74, the Mailbox's default module"
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000007dca030594c6695fc24b874917d0beaa387156390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000007dac480d20f322d2ef108a59a465ccb5749371c40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000fd5cb210313f186fa40ebc1b3c0571443a9175730000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003965ac3d295641e452e0ea896a086a9cd7c6c5b6000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e584b655a6d3d818998670f73c9c0702b66498e20000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000008fe3a2a5ae6baa201c26fc7830eb713f33d6b313"
+  says: "who controls one route of each owner: 3 reads, no two owners the same"
   for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -217,7 +223,7 @@ This Hyperlane module decides whether a message from Viction is genuine: two of 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x31dca776 1,658.46 USDC; 0x4221a16a 842.11 USDT; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: $5,224 of it already stands behind contract-eb2a48dd-hyperlane-multisig-ism-validators; $2,499 stands behind no module with an older card. The card of 0xa3e869fe counts the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xa3e869fe, with the same validators and the same threshold, so two validator keys are enough for the largest route. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 6 of them reach this module, 1 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x31dca776 1,658.46 USDC; 0x4221a16a 842.11 USDT; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: $5,224 of it already stands behind contract-eb2a48dd-hyperlane-multisig-ism-validators; $2,499 stands behind no module with an older card. The card of 0xa3e869fe counts the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xa3e869fe, with the same validators and the same threshold, so two validator keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Three independent owners would each have to act: 0x3965ac3d (3 routes), 0xe584b655 (2 routes), 0x8fe3a2a5.
 
 ### Checks
 
@@ -234,3 +240,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
