@@ -8,8 +8,8 @@ justification: "Six forged signer keys and one transmitter key release pooled to
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: "0x700b6adccfaa4c66638b1ad36bdefe2038794e02"
   name: "CommitStore"
@@ -23,15 +23,15 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 151583112
+  whose: users
+  basis: escrow
 activity:
-  txs_90d:
+  txs_90d: 0
   last:
 impact: funds-loss
 action: "Move commit verification to a post-quantum scheme, or lower the inbound limits of the pools this lane releases from."
-evidence_level: source
+evidence_level: executed
 checks:
 - id: ecrecover
   source: '0x700b6adccfaa4c66638b1ad36bdefe2038794e02'
@@ -232,89 +232,12 @@ checks:
   says: the owner is a timelock with a three-hour minimum delay
   for:
   - notes
-- id: pool1-balance
-  call: '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x06179f7c1be40863405f374e7f5f8806c728660a'
-  is: '129974152252189363715141294'
-  says: the GHO pool holds about 129,974,152 GHO
-  for:
-  - what
-  - evidence-3
-- id: pool1-registry
-  call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  fn: getPool(address)(address)
-  args:
-  - '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
-  is: '0x06179f7c1be40863405f374e7f5f8806c728660a'
-  says: the token admin registry the off-ramp uses names that pool for GHO
-  for:
-  - what
-  - evidence-3
-- id: pool1-limit
-  call: '0x06179f7c1be40863405f374e7f5f8806c728660a'
-  fn: getCurrentInboundRateLimiterState(uint64)((uint128,uint32,bool,uint128,uint128))
-  args:
-  - '3461204551265785888'
-  is:
-  - 5000000000000000000000000
-  - 1796787563
-  - true
-  - 5000000000000000000000000
-  - 1000000000000000000000
-  says: its inbound limit for this chain is on, with tokens now available
-  for:
-  - evidence-3
-  - notes
-- id: pool1-chain
-  call: '0x06179f7c1be40863405f374e7f5f8806c728660a'
-  fn: isSupportedChain(uint64)(bool)
-  args:
-  - '3461204551265785888'
-  is: true
-  says: that pool supports this source chain, so it releases on a message from this lane
-  for:
-  - what
-  - evidence-3
-- id: pool2-balance
-  call: '0xa1290d69c65a6fe4df752f95823fae25cb99e5a7'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
-  is: '12085104881037789794714'
-  says: the rsETH pool holds about 12,085 rsETH
-  for:
-  - notes
-- id: pool2-registry
-  call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  fn: getPool(address)(address)
-  args:
-  - '0xa1290d69c65a6fe4df752f95823fae25cb99e5a7'
-  is: '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
-  says: the token admin registry the off-ramp uses names that pool for rsETH
-  for:
-  - notes
-- id: pool2-limit
-  call: '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
-  fn: getCurrentInboundRateLimiterState(uint64)((uint128,uint32,bool,uint128,uint128))
-  args:
-  - '3461204551265785888'
-  is:
-  - 300000000000000000000
-  - 1796787563
-  - true
-  - 300000000000000000000
-  - 3472222222222222
-  says: its inbound limit for this chain is on, with tokens now available
-  for:
-  - notes
 - id: offramp-limit
   call: '0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2'
   fn: currentRateLimiterState()((uint128,uint32,bool,uint128,uint128))
   is:
   - 0
-  - 1796787563
+  - 1798112471
   - false
   - 0
   - 0
@@ -328,6 +251,87 @@ checks:
   says: the risk network is RMN 2.1.0
   for:
   - notes
+- id: "held-0617"
+  call: "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x06179f7c1be40863405f374e7f5f8806c728660a"]
+  is: 128634223768899948476489631
+  says: "the GHO pool holds 128,634,224 GHO"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "registry-0617"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f"]
+  is: "0x06179f7c1be40863405f374e7f5f8806c728660a"
+  says: "the token registry names that pool for GHO"
+  for: [notes]
+- id: "limit-0617"
+  call: "0x06179f7c1be40863405f374e7f5f8806c728660a"
+  data: "0xaf58d59f0000000000000000000000000000000000000000000000003008ab337d299820"
+  is: "0x0000000000000000000000000000000000000000000422ca8b0a00a425000000000000000000000000000000000000000000000000000000000000006b2d04d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000422ca8b0a00a42500000000000000000000000000000000000000000000000000003635c9adc5dea00000"
+  says: "its limit for that chain lets out 5,000,000 GHO now and refills 86,400,000 a day"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "release-0617"
+  call: "0x06179f7c1be40863405f374e7f5f8806c728660a"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003008ab337d299820000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000422ca8b0a00a42500000000000000000000000000000040d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000de6539018b095353a40753dc54c91c68c9487d4e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"
+  is: "0x0000000000000000000000000000000000000000000422ca8b0a00a425000000"
+  says: "on the off-ramp's word the pool pays 5,000,000 GHO to an account it names"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "held-55e5"
+  call: "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25"]
+  is: 12080366357037789794714
+  says: "the rsETH pool holds 12,080 rsETH"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "registry-55e5"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xa1290d69c65a6fe4df752f95823fae25cb99e5a7"]
+  is: "0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25"
+  says: "the token registry names that pool for rsETH"
+  for: [notes]
+- id: "limit-55e5"
+  call: "0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25"
+  data: "0xaf58d59f0000000000000000000000000000000000000000000000003008ab337d299820"
+  is: "0x00000000000000000000000000000000000000000000001043561a8829300000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001043561a8829300000000000000000000000000000000000000000000000000000000c55f7bc23038e"
+  says: "its limit for that chain lets out 300 rsETH now and refills 300 a day"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "release-55e5"
+  call: "0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003008ab337d299820000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000001043561a8829300000000000000000000000000000a1290d69c65a6fe4df752f95823fae25cb99e5a70000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000fc90feec60939765ac40839515537fe2306f2f800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"
+  is: "0x00000000000000000000000000000000000000000000001043561a8829300000"
+  says: "on the off-ramp's word the pool pays 300 rsETH to an account it names"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "held-1b74"
+  call: "0x514910771af9ca656af840dff83e8264ecf986ca"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1b7492c3bd23a4adb448710e4275ff14a5288932"]
+  is: 317696891154022012738809
+  says: "the LINK pool holds 317,697 LINK"
+  for: [what, notes, whose]
+- id: "registry-1b74"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0x514910771af9ca656af840dff83e8264ecf986ca"]
+  is: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  says: "the token registry names that pool for LINK"
+  for: [notes]
+- id: "limit-1b74"
+  call: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  data: "0xaf58d59f0000000000000000000000000000000000000000000000003008ab337d299820"
+  is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000ba58e545582d4800000000000000000000000000000000000000000000000000000d3e2d51b4eaa0800"
+  says: "its limit for that chain lets out 55,000 LINK now and refills 1,319,155 a day"
+  for: [notes]
+- id: "release-1b74"
+  call: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003008ab337d299820000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000ba58e545582d4800000000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000582ad348891b451c76b6ed3dfa57e5fe2c199ce200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"
+  is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000"
+  says: "on the off-ramp's word the pool pays 55,000 LINK to an account it names"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -340,6 +344,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover (OCR2Base 228-260), RMN 2.1.0 isBlessed pure true, off-ramp manual exec after 3,600 s and a pool supporting the chain settle every claim"
   claims: "a57a5384d6d3689103074e9d36edd801de978d1ae7062d248b475581de8905cf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
+  claims: "08486b1a6a2168c59540608902f775f34ec1e2a0b75cab8acc36426d700a9335"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 - commitstore-700b6adc-rotate-signer-before-migrating
@@ -348,13 +358,13 @@ related:
 
 ## What happens
 
-This CommitStore takes CCIP message roots from chain 3461204551265785888. It accepts a report when 6 of 16 signers sign with ECDSA and a transmitter sends it; its risk network blesses every root. Forged keys commit invented messages anyone executes an hour later, paying out GHO from its pool.
+This CommitStore takes message roots for CCIP's Ink lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $152 million pay out on them.
 
 ## Evidence
 
 - The [commit store](https://etherscan.io/address/0x700b6adccfaa4c66638b1ad36bdefe2038794e02#code) recovers each report signature with ecrecover and needs f+1 of them: 6 of its 16 signers.
 - Its [risk network](https://etherscan.io/address/0x0b047953451a207743fb62541b21199b95190602#code) answers every blessing query with true, so no second check applies.
-- The [GHO pool](https://etherscan.io/address/0x06179f7c1be40863405f374e7f5f8806c728660a) holds about 129,974,152 GHO, and up to 5,000,000 GHO may leave on this chain now.
+- The [GHO pool](https://etherscan.io/address/0x06179f7c1be40863405f374e7f5f8806c728660a) pays a forged message from Ink: it holds 128.6 million GHO, with a limit of 5.0 million at once and 86.4 million a day.
 
 ## Reviewer notes
 
@@ -364,12 +374,14 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,590,000.
-- Signers and transmitters read from storage slots 6 and 7 (arrays of 16) at the block; the signer sets of all 65 commit stores were compared and are equal.
-- Pools on this chain other than the first: rsETH 0x55e5a21b.
-- Rated MEDIUM like contract commitstore-e4167750: the fix needs new verification code, not a setting.
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools this lane reaches hold, $151,583,112, by basis `escrow`.
+- What each pool holds and pays on this lane: GHO 128,634,224, 5,000,000 now and 86,400,000 a day; rsETH 12,080, 300 now and 300 a day; LINK 317,697, 55,000 now and 1,319,155 a day. Each release was simulated from the off-ramp.
+- The same money is on the holders' own cards (06179f7c, 55e5a21b, 1b7492c3) and on those of the other lanes: it must not be added up.
+- Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
+- Rated MEDIUM: the fix needs new verification code, not a setting.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
+- 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
