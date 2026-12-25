@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: 0xd37c5755 is owner-only and pays a stored participant by transfer; the owner's run pays 0.008 ETH, the same with code at the participant fails, and from another account it fails; owner withdraw is not an obligation; balance and totalBalance are 1.0943 ETH. The only change is the header copies 1 -> 2 with family 0x12d08bd6 and the matching Reviewer-notes line and History entry."
   claims: "366868416392173c379f897167b01e8cf9e9327df263c6b78d1e02be45a4e752"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "355c73b1700d5c54bbd9523f6c45b435d9fe96ce5b73a961cab24ca5e5bb1340"
 related: []
 ---
 

@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show Bank empty yet accepting a 0.1 ETH deposit, and the manager's decay pays a stored depositor 0.1 ETH by send while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "c8f7b7d4a90cca3ca1a29d65955fce2b9a028b80d33a0268a14a7202dc30f251"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "91eaa43b279a54f04e8751876ad74cb051ce2701faaaa31476ae5d52d12948f6"
 related: []
 ---
 

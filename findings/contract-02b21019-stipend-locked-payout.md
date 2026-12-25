@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the push pays the head 42.06 ETH with its current code and pays nothing once its code writes storage; payoutIdx 8 and 0.0211 ETH at the block."
   claims: "c6ffe767a87a8b3df65e386ad7d8da31674c0a9f411ccf155e1bd9016ccad951"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "1620ed57ab6ec72de67049d08894c852fb8bd783868a96dc707c90670825651a"
 related: []
 ---
 

@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the queue empty yet accepting a 1 ETH entry, and three later entries pay the head 2.7 ETH by send while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "a98179e3a0ad3cefeb911da238b4c5b856a2a266b9685d1b5dec314ea043598e"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "4d06f00ba3520cb285ba750717ea245a1c674da0d604607b2279167173077206"
 related: []
 ---
 
