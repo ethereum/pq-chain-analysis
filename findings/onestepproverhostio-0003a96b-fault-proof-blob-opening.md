@@ -149,7 +149,5 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-- 2026-12-09: second reading: confirmed the source and chain-of-calls checks; added a validatorWhitelistDisabled
-check (false); scanned 120,000 blocks of the inbox's batch log and found no blob batch, so corrected the
-justification and action from "posted blobs stay disputable" to "no blob exists today to forge". Rated LOW at the
-fix step (one known operator, the sequencer, already supports a calldata-only path with no contract change).
+- 2026-12-09: second reading: added the whitelist check and the 120,000-block batch scan (no blob); justification and action corrected to "no blob exists today to forge"; LOW at the fix step.
+- 2026-12-25: #5394: no inbox on this prover posted a blob from block 20,000,000 (parithosh's log read), so the value stays $0.

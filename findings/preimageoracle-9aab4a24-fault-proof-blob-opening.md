@@ -170,3 +170,4 @@ blob-opening cards.
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
 - 2026-12-09: second reading: re-read the game/VM/oracle chain, the recent batches (all type 2) and that the newest
 game at the block had already resolved; rated LOW at step 1.
+- 2026-12-25: re-read for #5394: the batcher's last blob transaction to the batch inbox was at block 23,682,510, and it has sent only calldata since (XATU, to block 26,700,000), so a forged opening takes nothing today and the value stays $0; chain 2999's $13.4M is on the PQ-22 card of this contract.
