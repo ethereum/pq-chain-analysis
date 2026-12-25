@@ -3,8 +3,8 @@ id: peggy-c735478e-signer-quorum
 format: 2
 title: "Halted bridge pays batches on its validators' forgeable signatures"
 status: candidate
-severity: CRITICAL
-justification: "Forged keys pay out all tokens; validators can replace keys, but nothing can change the ECDSA check."
+severity: MEDIUM
+justification: "Forged keys pay out all tokens after a restart; the guardian can move them all by a direct call first."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Keep the bridge halted, and pay out its tokens through one that checks post-quantum signatures."
+action: "Have the guardian move the tokens with panicHalt to a contract that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -182,6 +182,20 @@ checks:
   is: 0
   says: "the third, 16.5%, has sent none"
   for: [notes]
+- id: "sweep"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 377
+  has: "token.safeTransfer(_safeAddress, token.balanceOf(address(this)));"
+  says: "panicHalt sends the whole balance of the listed tokens to an address the guardian names"
+  for: [justification, action, notes]
+- id: "sweep-fn"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  line: 369
+  has: "function panicHalt(address[] memory _tokenContracts, address _safeAddress) public {"
+  says: "the function takes the tokens and that address from the guardian alone"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -206,7 +220,7 @@ This bridge pays out the tokens it holds when validators with enough power sign 
 
 ### Mechanism
 
-submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. The guardian only halts and restarts. No proxy. The last batch was in block 13,720,102 (1 December 2021), from a set of 11 validators. Six of them, with 54.6% of the power, have sent transactions from their accounts; two thirds must sign. The validators can replace each other; no function changes the ECDSA check, and the guardian only halts and restarts. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. No proxy. The last batch was in block 13,720,102 (1 December 2021), from a set of 11 validators. Six of them, with 54.6% of the power, have sent transactions from their accounts; two thirds must sign. The validators can replace each other; no function changes the ECDSA check. The guardian halts and restarts, and panicHalt (369-379) lets it send every listed token to any address. Rated MEDIUM (exposure rubric, step 3): the guardian, one operator, can move everything to a new contract with panicHalt; the code itself can't change.
 
 ### Checks
 
@@ -216,9 +230,10 @@ submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, 
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0xc735478ef7562ecc37662fc7c5e521eb835f9dab: verified, name Peggy
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: the guardian replacing validators: it only halts and restarts.
+- Ruled out: the guardian replacing validators: it can halt, restart and sweep, not change the set.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rated CRITICAL in the first draft, MEDIUM since the lead's ruling on live signers on #5187 (step 3): the guardian, one operator, can move every token.

@@ -4,7 +4,7 @@ format: 2
 title: "KUMO mints on one of its validators' forgeable signatures"
 status: candidate
 severity: CRITICAL
-justification: "One forged key mints the reserve; validators can replace keys, but nothing can change the ECDSA check."
+justification: "One forged key mints the reserve; validators can only swap keys, and no signer can move the holders."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -129,7 +129,7 @@ This token mints KUMO to a miner whose points a registered validator signed with
 
 ### Mechanism
 
-withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715 (10 September 2025), signed by the genesis validator 0x362ddcc1, whose account has sent 2 transactions. The validators can add and remove keys; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715 (10 September 2025), signed by the genesis validator 0x362ddcc1, whose account has sent 2 transactions. The validators can add and remove keys; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): the code and the check are fixed, a validator's signature only mints to a miner, and nothing lets the signers move holders to a new token.
 
 ### Checks
 
@@ -145,3 +145,4 @@ withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the sig
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: kept CRITICAL under the lead's ruling on live signers on #5187: the signers can't move the holders.

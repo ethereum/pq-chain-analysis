@@ -4,7 +4,7 @@ format: 2
 title: "Darwinia light client takes roots on three forgeable relayer signatures"
 status: candidate
 severity: CRITICAL
-justification: "Three forged keys fake any message; relayers can replace keys, but nothing can change the ECDSA check."
+justification: "Three forged keys fake any message; relayers can only swap keys, and sign no payout that moves funds."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -198,7 +198,7 @@ This light client stores a Darwinia message root when three of its five relayers
 
 ### Mechanism
 
-import_message_commitment (529-544) checks the nonce and _check_relayer_signatures (459-465): threshold (3) signatures, each recovered with ECDSA, a listed relayer, rising order. add_relayer, remove_relayer, swap_relayer and change_threshold take the same signatures; nothing else writes the set. No owner, no proxy. The last root was imported in block 17,092,951. Darwinia's message contract 0x1632822223f7 reads this client's root to prove the messages it delivers; it last did so in block 17,092,978. The relayers can replace each other; no function changes the ECDSA check, and the message lane 0x169f28bf fixes its verifier at construction. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+import_message_commitment (529-544) checks the nonce and _check_relayer_signatures (459-465): threshold (3) signatures, each recovered with ECDSA, a listed relayer, rising order. add_relayer, remove_relayer, swap_relayer and change_threshold take the same signatures; nothing else writes the set. No owner, no proxy. The last root was imported in block 17,092,951. Darwinia's message contract 0x1632822223f7 reads this client's root to prove the messages it delivers; it last did so in block 17,092,978. The relayers can replace each other; no function changes the ECDSA check, and the message lane 0x169f28bf fixes its verifier at construction. Rated CRITICAL (exposure rubric): the code, the check and the lane's verifier are fixed, and the relayers sign message roots only, so they have no payout with which to move what depends on this client.
 
 ### Checks
 
@@ -214,3 +214,4 @@ import_message_commitment (529-544) checks the nonce and _check_relayer_signatur
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: kept CRITICAL under the lead's ruling on live signers on #5187: the code and check are fixed, and the relayers sign no payouts.

@@ -163,3 +163,4 @@ verifyMessage recovers each signature with ECDSA and compares it with the stored
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rated CRITICAL in the first draft, MEDIUM since its authority key was read (step 3): it can sign an upgrade and is in use.

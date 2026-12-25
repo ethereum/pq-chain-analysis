@@ -3,8 +3,8 @@ id: bridge-e8b0d501-signer-quorum
 format: 2
 title: "TON bridge pays out on two of three oracles' forgeable signatures"
 status: candidate
-severity: CRITICAL
-justification: "Two forged keys unlock all tokens; the oracles can replace keys, but nothing can change the ECDSA check."
+severity: MEDIUM
+justification: "Two forged keys unlock all tokens; the oracles can sign the tokens out to a new bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -162,6 +162,13 @@ checks:
   is: 0
   says: "oracle 0x8c824b… has sent 0 transactions from its account"
   for: [notes]
+- id: "pay-any"
+  source: "0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65"
+  file: "contracts/Bridge.sol"
+  line: 177
+  has: "IERC20(data.token).safeTransfer(data.receiver, data.amount);"
+  says: "the signed message sets the token, the receiver and the amount, with no cap"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -186,7 +193,7 @@ This bridge holds tokens users locked for TON and unlocks them when two of its t
 
 ### Mechanism
 
-unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137): (2n + 2) / 3 signatures, two of three, each signer in oracleSet and in rising order, checked by ecrecover (SignatureChecker.sol 36). voteForNewOracleSet (250-259) replaces the set on the same quorum. The owner sets fees only. No proxy. The last unlock was in block 21,102,969. The oracles can replace each other; no function changes the ECDSA check. One oracle account has sent transactions. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137): (2n + 2) / 3 signatures, two of three, each signer in oracleSet and in rising order, checked by ecrecover (SignatureChecker.sol 36). voteForNewOracleSet (250-259) replaces the set on the same quorum. The owner sets fees only. No proxy. The last unlock was in block 21,102,969. The oracles can replace each other; no function changes the ECDSA check. One oracle account has sent transactions. Rated MEDIUM (exposure rubric, step 3): two of the three oracles can sign unlocks of the whole balance to any address, so the funds can move to a new bridge; the code itself can't change.
 
 ### Checks
 
@@ -202,3 +209,4 @@ unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137): (2n +
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): two of three oracles, a few parties, can sign the whole balance out to any address.

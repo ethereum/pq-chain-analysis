@@ -202,3 +202,4 @@ receiveByEthereumAssetAddress (246-272) and the mint path call checkSignatures (
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): three of four peers, whose keys are presumed live, can sign a migration to a new contract.

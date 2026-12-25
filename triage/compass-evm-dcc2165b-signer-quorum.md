@@ -3,8 +3,8 @@ id: compass-evm-dcc2165b-signer-quorum
 format: 2
 title: "Compass bridge pays out on forgeable signatures of two thirds of its power"
 status: candidate
-severity: CRITICAL
-justification: "Forged keys take all it holds; validators can replace keys, but nothing can change the ECDSA check."
+severity: MEDIUM
+justification: "Forged keys take all it holds; its three validators can sign the tokens out to a new bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -141,6 +141,13 @@ checks:
   is: 9
   says: "validator 0x1a77aa… has sent 9 transactions from its account"
   for: [notes]
+- id: "pay-any"
+  source: "0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b"
+  file: "Compass-EVM.vy"
+  line: 211
+  has: "assert ERC20(token).transfer(args.receiver[i], args.amount[i], default_return_value=True), \"Tr fail\""
+  says: "the signed batch sets the receivers and the amounts, with no cap"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -165,7 +172,7 @@ This bridge sends the tokens it holds, and makes calls, when validators with two
 
 ### Mechanism
 
-check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,540,654. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,540,654. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated MEDIUM (exposure rubric, step 3): the set has three validators, who can sign batches of the whole balance to any address, so the funds can move to a new bridge; the code itself can't change.
 
 ### Checks
 
@@ -181,3 +188,4 @@ check_validator_signatures requires ecrecover to return the validator at each pl
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): three validators, a few parties, can sign the whole balance out to any address.
