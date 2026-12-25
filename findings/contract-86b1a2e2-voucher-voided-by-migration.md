@@ -373,7 +373,7 @@ checks:
   for:
   - what
 sources:
-- who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
+- who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0, DeepSeek"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -402,6 +402,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: stubbed settle, close, refund and expiry calls show the payee relies on the payer's voucher until expiry; all-gas recovery, no ERC-1271; only the payer could vouch"
   claims: "09ca6d9d19034b109b33d4f415ec3b9fab2b1f825eaed750cc4d4221e117f809"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: until expiry the payee's only claim is the payer's voucher (settle-pays, refund-early), which a migrated payer voids; only an upgrade the admin's live key can announce prevents it. Every check re-ran at the block."
+  claims: "70b276de9296c940033a274ca5e0d486b5a1120e34ccdc9fc7b4775f1d81a128"
 related: [contract-67586010-voucher-voided-by-migration]
 ---
 
