@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-24f47422-signer-quorum
 format: 2
 title: "Hyperlane module for chain 88188 trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Three forged keys pass any message; the Safe that holds the route's governance role can name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -111,6 +111,131 @@ checks:
   - justification
   - action
   - notes
+- id: setter-owner
+  call: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  data: '0x2e779beb00000000000000000000000024f474222fa2324797a6e6208dc1bf89ef659078'
+  from: '0x881e543f2737f42807fa25e9cd99b6d01214359c'
+  is: 0x
+  says: the Safe that holds the governance role can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  data: '0x2e779beb00000000000000000000000024f474222fa2324797a6e6208dc1bf89ef659078'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: safe-threshold
+  call: '0x881e543f2737f42807fa25e9cd99b6d01214359c'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the role holder is a Safe that needs two signatures
+  for:
+  - justification
+  - notes
+- id: safe-version
+  call: '0x881e543f2737f42807fa25e9cd99b6d01214359c'
+  fn: VERSION()(string)
+  is: 1.5.0
+  says: the role holder is a Safe 1.5.0
+  for:
+  - notes
+- id: guard-paused
+  call: '0xc87e6253201e540ed9bc6cd3d06a9a9984bfe852'
+  fn: isPaused()(bool)
+  is: true
+  says: the route's emergency guard is paused at the block
+  for:
+  - notes
+- id: guard-role
+  call: '0xc87e6253201e540ed9bc6cd3d06a9a9984bfe852'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041', '0x881e543f2737f42807fa25e9cd99b6d01214359c']
+  is: true
+  says: the same Safe holds the guard's role and can unpause the route
+  for:
+  - notes
+- id: route-handle
+  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  file: src/bridge/AtosCollateral.sol
+  lines:
+  - 260
+  - 264
+  has: function handle(uint32 origin, bytes32 sender, bytes calldata message)
+  says: the route takes a message through its handle function, only when not paused
+  for:
+  - what
+  - evidence-2
+- id: route-router
+  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  file: src/bridge/AtosCollateral.sol
+  line: 266
+  has: if (msg.sender != address(mailbox)) revert NotMailbox(msg.sender);
+  says: the route accepts a message only from its Mailbox
+  for:
+  - what
+  - evidence-2
+- id: route-sender
+  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  file: src/bridge/AtosCollateral.sol
+  line: 268
+  has: if (sender != atoshiAssetApp) revert WrongSender(sender, atoshiAssetApp);
+  says: the route accepts a message only from its enrolled Atoshi sender
+  for:
+  - what
+- id: route-collateral
+  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  file: src/bridge/AtosCollateral.sol
+  line: 288
+  has: if (amount > lockedAmount) revert InsufficientCollateral(amount, lockedAmount);
+  says: the route releases only up to the collateral it recorded as locked
+  for:
+  - what
+- id: route-pay
+  source: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  file: src/bridge/AtosCollateral.sol
+  line: 291
+  has: IERC20(wrappedToken).safeTransfer(recipient, amount);
+  says: a delivered message pays the recipient from the route's balance
+  for:
+  - what
+  - evidence-2
+- id: mailbox-process
+  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
+  file: Mailbox.sol
+  line: 13150
+  has: ism.verify(_metadata, _message),
+  says: the Mailbox delivers a message only after the recipient's module verifies it
+  for:
+  - what
+  - evidence-2
+- id: holds-route-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xb562c02e69011b35da88afadfb7daaf44b552cb9']
+  is: '0'
+  says: the route holds no ETH
+  for:
+  - what
+- id: holds-atos
+  call: '0x4d0528598f916fd1d8dc80e5f54a8feedcfd4b18'
+  fn: balanceOf(address)(uint256)
+  args: ['0xb562c02e69011b35da88afadfb7daaf44b552cb9']
+  is: '0'
+  says: the route holds no ATOS
+  for:
+  - what
+- id: no-rate-limit
+  call: '0xb562c02e69011b35da88afadfb7daaf44b552cb9'
+  data: '0xab99095d0000000000000000000000000000000000000000000000000000000000000001'
+  reverts: true
+  says: the route has no rate-limit function, so no daily limit applies
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -128,20 +253,20 @@ This Hyperlane module decides whether a message from chain 88188 is genuine: thr
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x24f474222fa2324797a6e6208dc1bf89ef659078#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0xb562c02e69011b35da88afadfb7daaf44b552cb9) accepts messages from chain 88188 through this module.
+- [One route](https://etherscan.io/address/0xb562c02e69011b35da88afadfb7daaf44b552cb9) names this module as the verifier for messages from chain 88188; it is paused at the block.
 - [A delivered message](https://etherscan.io/tx/0x5fe590f826fbcc89a60a0c0d7613d8e7eb390a5f067f4adc1ff9e78a18329694) passes its check at the block; with one digit of a signature changed, it is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. The route 0xb562c02e is paused at the block by its emergency guard 0xc87e6253, and its handle takes a message only from the Mailbox and its enrolled Atoshi sender; it releases ATOS only up to its recorded locked amount and holds none. The route sets no daily limit. The route can be switched to another module with one setter call by the Safe 0x881e543f2737f42807fa25e9cd99b6d01214359c, which holds its GOVERNANCE_ROLE.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 342 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0x24f474222fa2324797a6e6208dc1bf89ef659078: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -152,3 +277,8 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

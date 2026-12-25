@@ -3,7 +3,7 @@ id: staticmessageidmultisigism-a9008ae3-signer-quorum
 format: 2
 title: "Hyperlane module for Dymension trusts six of nine ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Six forged keys pass any message; each route's owner can name another module."
 category: quantum-exposure
 pattern: PQ-5
@@ -115,11 +115,82 @@ checks:
   call: "0x4e19c3e50a9549970f5b7fdab76c9be71c878641"
   fn: "owner()(address)"
   is: "0x97e4720ce86428fc2609ea0b36a69f5fb68a6712"
-  says: "the owner of the route, a Safe that needs two signatures"
+  says: "the owner of the route"
   for:
   - justification
   - action
   - notes
+- id: setter-owner
+  call: '0x4e19c3e50a9549970f5b7fdab76c9be71c878641'
+  data: '0x0e72cc06000000000000000000000000a9008ae328b3e60f4b01db6f90543798e5bbc6e1'
+  from: '0x97e4720ce86428fc2609ea0b36a69f5fb68a6712'
+  is: 0x
+  says: the owner can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x4e19c3e50a9549970f5b7fdab76c9be71c878641'
+  data: '0x0e72cc06000000000000000000000000a9008ae328b3e60f4b01db6f90543798e5bbc6e1'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: safe-threshold
+  call: '0x97e4720ce86428fc2609ea0b36a69f5fb68a6712'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the owner is a Safe that needs two signatures
+  for:
+  - justification
+  - notes
+- id: safe-version
+  call: '0x97e4720ce86428fc2609ea0b36a69f5fb68a6712'
+  fn: VERSION()(string)
+  is: 1.4.1
+  says: the owner is a Safe 1.4.1
+  for:
+  - notes
+- id: route-handle
+  source: '0x2927c15ed97e9462532904a8ef38d86c5e255af8'
+  file: contracts/client/Router.sol
+  has: ) external payable virtual override onlyMailbox {
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+  lines:
+  - 96
+  - 109
+- id: route-router
+  source: '0x2927c15ed97e9462532904a8ef38d86c5e255af8'
+  file: contracts/client/Router.sol
+  line: 102
+  has: require(_router == _sender, "Enrolled router does not match sender");
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+- id: route-pay
+  source: '0x2927c15ed97e9462532904a8ef38d86c5e255af8'
+  file: contracts/token/HypNative.sol
+  has: Address.sendValue(payable(_recipient), _amount);
+  says: a delivered message sends the native token to the recipient
+  for:
+  - what
+  - evidence-2
+  line: 107
+- id: mailbox-process
+  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
+  file: Mailbox.sol
+  line: 13150
+  has: ism.verify(_metadata, _message),
+  says: the Mailbox delivers a message only after the recipient's module verifies it
+  for:
+  - what
+  - evidence-2
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -144,13 +215,13 @@ This Hyperlane module decides whether a message from Dymension is genuine: six o
 
 ### Mechanism
 
-verify(metadata, message) recovers six signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4e19c3e5 0.0085 ETH). 2 of them mint a token on a message, which no price here counts: DYM, KAS. No second module can pass the same messages, so the threshold that counts for the route is six. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers six signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4e19c3e5 0.0085 ETH). 2 of them mint a token on a message, which no price here counts: DYM, KAS. No second module can pass the same messages, so the threshold that counts for the route is six. The route can be switched to another module with one setter call by the route's owner 0x97e4720ce86428fc2609ea0b36a69f5fb68a6712.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 470 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0xa9008ae328b3e60f4b01db6f90543798e5bbc6e1: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -161,3 +232,8 @@ verify(metadata, message) recovers six signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

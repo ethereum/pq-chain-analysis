@@ -3,7 +3,7 @@ id: contract-7b24d80f-signer-quorum
 format: 2
 title: "Hyperlane module for chain 1943 trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Three forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
 category: quantum-exposure
 pattern: PQ-5
@@ -67,7 +67,7 @@ checks:
   call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
   data: "0xde523cf3"
   is: "0x0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
-  says: "the route names no module of its own, so the Mailbox default applies"
+  says: "the route names this module itself"
   for:
   - evidence-2
   - what
@@ -97,6 +97,94 @@ checks:
   - justification
   - action
   - notes
+- id: setter-owner
+  call: '0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a'
+  data: '0xf794687a0000000000000000000000007b24d80f1a610e2549d196263166915230206575'
+  from: '0x88999248a629a7db08e6f68991e0a4757402841b'
+  is: 0x
+  says: the Mailbox owner can change its default module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a'
+  data: '0xf794687a0000000000000000000000007b24d80f1a610e2549d196263166915230206575'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: owner-code
+  code: '0x88999248a629a7db08e6f68991e0a4757402841b'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - notes
+- id: owner-sent
+  nonce: '0x88999248a629a7db08e6f68991e0a4757402841b'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: route-handle
+  source: '0x7dc9f8317488956bc5a5e3d1d1cae71cd4f71324'
+  file: lib/hyperlane-monorepo/solidity/contracts/client/Router.sol
+  has: ) external payable virtual override onlyMailbox {
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+  lines:
+  - 97
+  - 110
+- id: route-router
+  source: '0x7dc9f8317488956bc5a5e3d1d1cae71cd4f71324'
+  file: lib/hyperlane-monorepo/solidity/contracts/client/Router.sol
+  line: 103
+  has: require(_router == _sender, "Enrolled router does not match sender");
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+- id: route-pay
+  source: '0x7dc9f8317488956bc5a5e3d1d1cae71cd4f71324'
+  file: contracts/VitreusHypCollateral.sol
+  has: abi.encodeCall(IERC20.transfer, (_recipient, _amount))
+  says: a delivered message transfers the token to the recipient
+  for:
+  - what
+  - evidence-2
+  lines:
+  - 201
+  - 205
+- id: mailbox-process
+  source: '0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a'
+  file: lib/hyperlane-monorepo/solidity/contracts/Mailbox.sol
+  line: 236
+  has: ism.verify(_metadata, _message),
+  says: the Mailbox delivers a message only after the recipient's module verifies it
+  for:
+  - what
+  - evidence-2
+- id: route-setter-owner
+  call: '0x20e2ae0fd98e6506284da95398909c4025c75746'
+  data: '0x0e72cc060000000000000000000000007b24d80f1a610e2549d196263166915230206575'
+  from: '0x88999248a629a7db08e6f68991e0a4757402841b'
+  is: 0x
+  says: the route owner can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: route-setter-other
+  call: '0x20e2ae0fd98e6506284da95398909c4025c75746'
+  data: '0x0e72cc060000000000000000000000007b24d80f1a610e2549d196263166915230206575'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -114,19 +202,19 @@ This Hyperlane module decides whether a message from chain 1943 is genuine: thre
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x7b24d80f1a610e2549d196263166915230206575#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x20e2ae0fd98e6506284da95398909c4025c75746) holds 6,331,642.03 wVTRS and accepts messages from chain 1943 through this module, the Mailbox's default for that chain.
+- [One route](https://etherscan.io/address/0x20e2ae0fd98e6506284da95398909c4025c75746) holds 6,331,642.03 wVTRS and accepts messages from chain 1943 through this module, which it names itself.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. 1 of them holds a token with no price here: 6,331,642.03 wVTRS. No second module can pass the same messages, so the threshold that counts for the route is three. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. 1 of them holds a token with no price here: 6,331,642.03 wVTRS. No second module can pass the same messages, so the threshold that counts for the route is three. The route can be switched to another module with one setter call by the Mailbox owner 0x88999248a629a7db08e6f68991e0a4757402841b.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 342 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify and Etherscan for 0x7b24d80f1a610e2549d196263166915230206575: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -137,3 +225,8 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

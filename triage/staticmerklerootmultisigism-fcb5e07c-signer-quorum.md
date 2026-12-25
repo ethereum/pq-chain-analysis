@@ -3,7 +3,7 @@ id: staticmerklerootmultisigism-fcb5e07c-signer-quorum
 format: 2
 title: "Hyperlane module for six chains trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Two forged keys pass any message; each route's owner can name another module."
 category: quantum-exposure
 pattern: PQ-5
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 8
+  usd: 1076
   whose: users
   basis: "escrow"
 activity:
@@ -130,10 +130,145 @@ checks:
   call: "0x8918b0186136130fe8e02bfb221f23cbbbcdde07"
   fn: "owner()(address)"
   is: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
-  says: "the owner of the route, a Safe that needs three signatures"
+  says: "the owner of the route"
   for:
   - justification
   - action
+  - notes
+- id: setter-owner
+  call: '0x8918b0186136130fe8e02bfb221f23cbbbcdde07'
+  data: '0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda'
+  from: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  is: 0x
+  says: the owner can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x8918b0186136130fe8e02bfb221f23cbbbcdde07'
+  data: '0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: safe-threshold
+  call: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  fn: getThreshold()(uint256)
+  is: '3'
+  says: the owner is a Safe that needs three signatures
+  for:
+  - justification
+  - notes
+- id: safe-version
+  call: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  fn: VERSION()(string)
+  is: 1.4.1
+  says: the owner is a Safe 1.4.1
+  for:
+  - notes
+- id: route-handle
+  source: '0x9c5a42cba06d818945df8d798c98f41ea1d88bda'
+  file: contracts/client/Router.sol
+  has: ) external payable virtual override onlyMailbox {
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+  lines:
+  - 96
+  - 109
+- id: route-router
+  source: '0x9c5a42cba06d818945df8d798c98f41ea1d88bda'
+  file: contracts/client/Router.sol
+  line: 102
+  has: require(_router == _sender, "Enrolled router does not match sender");
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+- id: route-pay
+  source: '0x9c5a42cba06d818945df8d798c98f41ea1d88bda'
+  file: contracts/token/HypERC20Collateral.sol
+  has: wrappedToken.safeTransfer(_recipient, _amount);
+  says: a delivered message pays the recipient from the route's balance
+  for:
+  - what
+  - evidence-2
+  line: 100
+- id: mailbox-process
+  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
+  file: Mailbox.sol
+  line: 13150
+  has: ism.verify(_metadata, _message),
+  says: the Mailbox delivers a message only after the recipient's module verifies it
+  for:
+  - what
+  - evidence-2
+- id: usdt-vault-route
+  call: '0x7a1e026306164e22e0746d0097b92afcfcc45ba6'
+  fn: vault()(address)
+  is: '0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe'
+  says: the route holds shares of the USDT vault 0x04da4b99
+  for:
+  - notes
+- id: usdt-vault-asset
+  call: '0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe'
+  fn: asset()(address)
+  is: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  says: the vault's asset is USDT
+  for:
+  - notes
+- id: usdt-vault-shares
+  call: '0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7a1e026306164e22e0746d0097b92afcfcc45ba6'
+  is: '601025776'
+  says: the route's USDT vault share balance
+  for:
+  - notes
+- id: usdt-vault-value
+  call: '0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe'
+  fn: convertToAssets(uint256)(uint256)
+  args:
+  - '601025776'
+  is: '621404631'
+  says: the route's USDT vault shares are worth 621.40 USDT
+  for:
+  - notes
+- id: weth-vault-route
+  call: '0xaccd04ac22bddc7e262d507d6f2ffca540dadd42'
+  fn: vault()(address)
+  is: '0xb1ea329f0b79d0b213957569594ca2a9de637215'
+  says: the route holds shares of the WETH vault 0xb1ea329f
+  for:
+  - notes
+- id: weth-vault-asset
+  call: '0xb1ea329f0b79d0b213957569594ca2a9de637215'
+  fn: asset()(address)
+  is: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  says: the vault's asset is WETH
+  for:
+  - notes
+- id: weth-vault-shares
+  call: '0xb1ea329f0b79d0b213957569594ca2a9de637215'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaccd04ac22bddc7e262d507d6f2ffca540dadd42'
+  is: '281978488992073691'
+  says: the route's WETH vault share balance
+  for:
+  - notes
+- id: weth-vault-value
+  call: '0xb1ea329f0b79d0b213957569594ca2a9de637215'
+  fn: convertToAssets(uint256)(uint256)
+  args:
+  - '281978488992073691'
+  is: '287002763560055257'
+  says: the route's WETH vault shares are worth 0.2870 WETH
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -147,7 +282,7 @@ related:
 
 ## What happens
 
-This Hyperlane module decides whether messages from six chains are genuine: two of its three validators must have signed each with ECDSA. Five contracts trust it, and they hold about $8. A quantum attacker who derives two keys can fake a message and take those tokens.
+This Hyperlane module decides whether messages from six chains are genuine: two of its three validators must have signed each with ECDSA. Five contracts trust it, and they hold about $1,076. A quantum attacker who derives two keys can fake a message and take those tokens.
 
 ## Evidence
 
@@ -159,13 +294,13 @@ This Hyperlane module decides whether messages from six chains are genuine: two 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x8918b018 4.84 USDC; 0x7a1e0263 3 USDT). 1 of them mints a token on a message, which no price here counts: CENT. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x8918b018 4.84 USDC; 0x7a1e0263 3 USDT). 1 of them mints a token on a message, which no price here counts: CENT. No second module can pass the same messages, so the threshold that counts for the route is two. The route 0x7a1e0263 holds USDT vault shares worth 621.40 USDT, and the route 0xaccd04ac holds WETH vault shares worth 0.2870 WETH. The route can be switched to another module with one setter call by the route's owner 0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0xfcb5e07cb29ea6840ef01852113bfba6b556bbda: verified, name StaticMerkleRootMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -176,3 +311,8 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

@@ -3,7 +3,7 @@ id: staticmessageidmultisigism-bac19c37-signer-quorum
 format: 2
 title: "Hyperlane module for Osmosis trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Three forged keys pass any message; each route's owner can name another module."
 category: quantum-exposure
 pattern: PQ-5
@@ -111,6 +111,74 @@ checks:
   - justification
   - action
   - notes
+- id: setter-owner
+  call: '0xe7935104c9670015b21c6300e5b95d2f75474cda'
+  data: '0x0e72cc06000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d'
+  from: '0x24a9267ce9e0a8f4467b584fdda12baf1df772b5'
+  is: 0x
+  says: the owner can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0xe7935104c9670015b21c6300e5b95d2f75474cda'
+  data: '0x0e72cc06000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: owner-code
+  code: '0x24a9267ce9e0a8f4467b584fdda12baf1df772b5'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - notes
+- id: owner-sent
+  nonce: '0x24a9267ce9e0a8f4467b584fdda12baf1df772b5'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: route-handle
+  source: '0x5afdab84d684a057d359498e40f38f433390e711'
+  file: src/FastTransferGateway.sol
+  has: function handle(uint32 _origin, bytes32 _sender, bytes calldata _message) external payable onlyMailbox {
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+  lines:
+  - 377
+  - 390
+- id: route-router
+  source: '0x5afdab84d684a057d359498e40f38f433390e711'
+  file: src/FastTransferGateway.sol
+  line: 381
+  has: 'require(_sender == remoteContract, "FastTransferGateway: invalid sender");'
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+- id: route-pay
+  source: '0x5afdab84d684a057d359498e40f38f433390e711'
+  file: src/FastTransferGateway.sol
+  has: SafeERC20.safeTransfer(IERC20(token), repaymentAddress, amountToRepay);
+  says: a delivered settlement message pays the repayment address from the gateway's balance
+  for:
+  - what
+  - evidence-2
+  line: 430
+- id: mailbox-process
+  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
+  file: Mailbox.sol
+  line: 13150
+  has: ism.verify(_metadata, _message),
+  says: the Mailbox delivers a message only after the recipient's module verifies it
+  for:
+  - what
+  - evidence-2
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -135,13 +203,13 @@ This Hyperlane module decides whether a message from Osmosis is genuine: three o
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. The route can be switched to another module with one setter call by the route's owner 0x24a9267ce9e0a8f4467b584fdda12baf1df772b5.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 342 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0xbac19c3718192b47db574adaaf0a02ec82c0b95d: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -152,3 +220,8 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

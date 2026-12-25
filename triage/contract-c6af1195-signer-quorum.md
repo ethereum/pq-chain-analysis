@@ -3,7 +3,7 @@ id: contract-c6af1195-signer-quorum
 format: 2
 title: "Hyperlane module for chain 14508 trusts four of seven ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Four forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
 category: quantum-exposure
 pattern: PQ-5
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 1
+  usd: 11
   whose: users
   basis: "escrow"
 activity:
@@ -114,7 +114,7 @@ checks:
   call: "0x45767896a25d8020b8f1a7191a4eef516ca885f4"
   fn: "owner()(address)"
   is: "0xde94dd1289dbde810b46b8ea46068178d52dc68a"
-  says: "the owner of the Mailbox, who sets its default module, a contract"
+  says: "the owner of the Mailbox, who sets its default module, a MultiSignatureWallet"
   for:
   - justification
   - action
@@ -126,6 +126,112 @@ checks:
   says: "the second module, with the same validators and a threshold of four"
   for:
   - evidence-3
+- id: setter-owner
+  call: '0x45767896a25d8020b8f1a7191a4eef516ca885f4'
+  data: '0xf794687a000000000000000000000000c6af1195587ae082d0b9a3e072c7e41ff32f1e20'
+  from: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  is: 0x
+  says: the Mailbox owner can change its default module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x45767896a25d8020b8f1a7191a4eef516ca885f4'
+  data: '0xf794687a000000000000000000000000c6af1195587ae082d0b9a3e072c7e41ff32f1e20'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: wallet-owners
+  call: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  fn: getOwners()(address[])
+  is:
+  - '0x4962a685ce08804281ada0cdaf2306e9423ad6d4'
+  - '0x6238818c8bb8dd3fb5d9f961f686fbd81de7938f'
+  - '0xc61ddb3ca3960f875d487bed39cc17c71e0df960'
+  - '0xcbc304a0eb13c570ed6b482477bde8e40837418a'
+  - '0xc96daf36133c3c2492f21aa2a92c287815a1aa9e'
+  - '0xef7f6e45b9e786196fda901bedae705191957d1b'
+  - '0x34cbbdaadd84ee9de39c009f32dddd556c4bae37'
+  - '0xdae98eeb1709b899e8cab4b118e71e1d8a95ed25'
+  says: the wallet has eight owners
+  for:
+  - notes
+- id: wallet-threshold
+  call: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  fn: numConfirmationsRequired()(uint256)
+  is: '5'
+  says: the wallet needs five of its eight owners
+  for:
+  - justification
+  - notes
+- id: wallet-exec
+  source: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  file: contracts/MultiSignatureWallet.sol
+  line: 284
+  has: if (transaction.numConfirmations < numConfirmationsRequired)
+  says: the wallet executes only after five owners confirm
+  for:
+  - notes
+- id: usdc-vault-route
+  call: '0x3e911cb18a09e4bb81330c17271a13d3e9fa815e'
+  fn: vault()(address)
+  is: '0xfe81d1d1710212bac0b90a5291bccf1450eb52cd'
+  says: the route holds shares of the USDC vault 0xfe81d1d1
+  for:
+  - notes
+- id: usdc-vault-asset
+  call: '0xfe81d1d1710212bac0b90a5291bccf1450eb52cd'
+  fn: asset()(address)
+  is: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: the vault's asset is USDC
+  for:
+  - notes
+- id: usdc-vault-shares
+  call: '0xfe81d1d1710212bac0b90a5291bccf1450eb52cd'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3e911cb18a09e4bb81330c17271a13d3e9fa815e'
+  is: '1418189050017890819'
+  says: the route's USDC vault share balance
+  for:
+  - notes
+- id: usdc-vault-value
+  call: '0xfe81d1d1710212bac0b90a5291bccf1450eb52cd'
+  fn: convertToAssets(uint256)(uint256)
+  args:
+  - '1418189050017890819'
+  is: '10159854'
+  says: the route's USDC vault shares are worth 10.16 USDC
+  for:
+  - notes
+- id: owner-172c88d6
+  call: '0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea'
+  fn: owner()(address)
+  is: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  says: the routing module 0x172c88d6 on the route's path is owned by 0xde94dd12
+  for:
+  - notes
+- id: setter-172c88d6-owner
+  call: '0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea'
+  data: '0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000038ac000000000000000000000000a3c30a4979efdb489642a0a11d1bc527e01857d8'
+  from: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  is: 0x
+  says: the routing module's owner can switch the route to another module with one call
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-172c88d6-other
+  call: '0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea'
+  data: '0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000038ac000000000000000000000000a3c30a4979efdb489642a0a11d1bc527e01857d8'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -138,7 +244,7 @@ related:
 
 ## What happens
 
-This Hyperlane module decides whether a message from chain 14508 is genuine: four of its seven validators must have signed it with ECDSA. One contract trusts it, and holds about $1. A quantum attacker who derives four keys can fake a message and take those tokens.
+This Hyperlane module decides whether a message from chain 14508 is genuine: four of its seven validators must have signed it with ECDSA. One contract trusts it, and holds about $11. A quantum attacker who derives four keys can fake a message and take those tokens.
 
 ## Evidence
 
@@ -150,13 +256,13 @@ This Hyperlane module decides whether a message from chain 14508 is genuine: fou
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens (). 1 of them holds a token with no price here: 1 USDC. An aggregation module wants one of two: this module or 0xa3c30a49, with the same validators and the same threshold, so four keys are enough for the route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x3e911cb1 1 USDC). An aggregation module wants one of two: this module or 0xa3c30a49, with the same validators and the same threshold, so four keys are enough for the route. The route 0x3e911cb1 holds USDC vault shares worth 10.16 USDC. The route can be switched to another module with one setter call by the Mailbox owner 0xde94dd1289dbde810b46b8ea46068178d52dc68a (also owner of the routing module 0x172c88d6ed819c3b121d3d6a6795f3cb38c896ea).
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 406 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify and Etherscan for 0xc6af1195587ae082d0b9a3e072c7e41ff32f1e20: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -167,3 +273,8 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

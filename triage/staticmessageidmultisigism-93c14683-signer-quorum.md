@@ -3,7 +3,7 @@ id: staticmessageidmultisigism-93c14683-signer-quorum
 format: 2
 title: "Hyperlane module for Solana trusts three of five ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Three forged keys pass any message; each route's owner can name another module."
 category: quantum-exposure
 pattern: PQ-5
@@ -126,6 +126,99 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: setter-owner
+  call: '0x261a172eb72d8d32837d123e8acc4d2e44117195'
+  data: '0x0e72cc0600000000000000000000000093c1468366e5901c0fb8fc6b52a75a5484d3c448'
+  from: '0xbd7d967514272c6f8f712e68814cb9a96b1c7bf9'
+  is: 0x
+  says: the owner can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x261a172eb72d8d32837d123e8acc4d2e44117195'
+  data: '0x0e72cc0600000000000000000000000093c1468366e5901c0fb8fc6b52a75a5484d3c448'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: owner-code
+  code: '0xbd7d967514272c6f8f712e68814cb9a96b1c7bf9'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - notes
+- id: owner-sent
+  nonce: '0xbd7d967514272c6f8f712e68814cb9a96b1c7bf9'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: route-handle
+  source: '0xcc340d5448521a8fa67dd02fa031734a88823b15'
+  file: contracts/client/Router.sol
+  has: ) external payable virtual override onlyMailbox {
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+  lines:
+  - 96
+  - 109
+- id: route-router
+  source: '0xcc340d5448521a8fa67dd02fa031734a88823b15'
+  file: contracts/client/Router.sol
+  line: 102
+  has: require(_router == _sender, "Enrolled router does not match sender");
+  says: the route accepts a message only from its Mailbox and the enrolled sender
+  for:
+  - what
+  - evidence-2
+- id: route-pay
+  source: '0xcc340d5448521a8fa67dd02fa031734a88823b15'
+  file: contracts/token/HypERC20Collateral.sol
+  has: wrappedToken.safeTransfer(_recipient, _amount);
+  says: a delivered message pays the recipient from the route's balance
+  for:
+  - what
+  - evidence-2
+  line: 100
+- id: mailbox-process
+  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
+  file: Mailbox.sol
+  line: 13150
+  has: ism.verify(_metadata, _message),
+  says: the Mailbox delivers a message only after the recipient's module verifies it
+  for:
+  - what
+  - evidence-2
+- id: owner-2ea65396
+  call: '0x2ea653968633b1c91d35f62821fc019158b214dc'
+  fn: owner()(address)
+  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  says: the routing module 0x2ea65396 on the route's path is owned by 0x562dfaac
+  for:
+  - notes
+- id: setter-2ea65396-owner
+  call: '0x2ea653968633b1c91d35f62821fc019158b214dc'
+  data: '0x4c0a2ffc00000000000000000000000000000000000000000000000000000000536f6c4d000000000000000000000000f7537f8eacfb0f90e403ef526a0f4c4daeaf1762'
+  from: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  is: 0x
+  says: the routing module's owner can switch the route to another module with one call
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-2ea65396-other
+  call: '0x2ea653968633b1c91d35f62821fc019158b214dc'
+  data: '0x4c0a2ffc00000000000000000000000000000000000000000000000000000000536f6c4d000000000000000000000000f7537f8eacfb0f90e403ef526a0f4c4daeaf1762'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -150,13 +243,13 @@ This Hyperlane module decides whether a message from Solana is genuine: three of
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. 1 of them holds a token with no price here: 3,160,606,435.76 SOLX. An aggregation module wants one of two: this module or 0xf7537f8e, with the same validators and the same threshold, so three keys are enough for the route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. 1 of them holds a token with no price here: 3,160,606,435.76 SOLX. An aggregation module wants one of two: this module or 0xf7537f8e, with the same validators and the same threshold, so three keys are enough for the route. The route can be switched to another module with one setter call by the route's owner 0xbd7d967514272c6f8f712e68814cb9a96b1c7bf9 or by 0x562dfaac27a84be6c96273f5c9594da1681c0da7, owner of the routing module 0x2ea653968633b1c91d35f62821fc019158b214dc.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 342 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0x93c1468366e5901c0fb8fc6b52a75a5484d3c448: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -167,3 +260,8 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

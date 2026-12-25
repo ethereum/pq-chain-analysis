@@ -3,7 +3,7 @@ id: contract-dc5172fc-signer-quorum
 format: 2
 title: "Hyperlane module for chain 70860602 trusts three of four ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Three forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
 category: quantum-exposure
 pattern: PQ-5
@@ -110,6 +110,36 @@ checks:
   - justification
   - action
   - notes
+- id: setter-owner
+  call: '0x1aea57049cc962b0b1ad5efdca2c99a62be3ee71'
+  data: '0xf794687a000000000000000000000000dc5172fc42bf687863a23a475d8f856529f23222'
+  from: '0xd01f5a8761f388797429c8c4957d9559ffde8b96'
+  is: 0x
+  says: the Mailbox owner can change its default module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x1aea57049cc962b0b1ad5efdca2c99a62be3ee71'
+  data: '0xf794687a000000000000000000000000dc5172fc42bf687863a23a475d8f856529f23222'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: owner-code
+  code: '0xd01f5a8761f388797429c8c4957d9559ffde8b96'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - notes
+- id: owner-sent
+  nonce: '0xd01f5a8761f388797429c8c4957d9559ffde8b96'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -134,13 +164,13 @@ This Hyperlane module decides whether a message from chain 70860602 is genuine: 
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is three. The route can be switched to another module with one setter call by the Mailbox owner 0xd01f5a8761f388797429c8c4957d9559ffde8b96.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 310 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify and Etherscan for 0xdc5172fc42bf687863a23a475d8f856529f23222: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -151,3 +181,8 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.

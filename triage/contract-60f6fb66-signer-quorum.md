@@ -3,7 +3,7 @@ id: contract-60f6fb66-signer-quorum
 format: 2
 title: "Hyperlane module for chain 1397769044 trusts two of three ECDSA validator keys"
 status: candidate
-severity: MEDIUM
+severity: LOW
 justification: "Two forged keys pass any message; the Mailbox's owner can change the default module, and a route can name its own."
 category: quantum-exposure
 pattern: PQ-5
@@ -60,7 +60,7 @@ checks:
   call: "0x3878db7177f351ef73454cabf6cc2d9f45365cfc"
   data: "0xde523cf3"
   is: "0x00000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32"
-  says: "the route names no module of its own, so the Mailbox default applies"
+  says: "the route names this module itself"
   for:
   - evidence-2
   - what
@@ -76,10 +76,61 @@ checks:
   call: "0x0a7520ae3e228a43ae389da617a78c1af3e5c343"
   fn: "owner()(address)"
   is: "0x48404063ce801f30357347dbbc6f8ec8eb7ebf72"
-  says: "the owner of the Mailbox, who sets its default module, a Safe that needs two signatures"
+  says: "the owner of the Mailbox, who sets its default module"
   for:
   - justification
   - action
+  - notes
+- id: setter-owner
+  call: '0x0a7520ae3e228a43ae389da617a78c1af3e5c343'
+  data: '0xf794687a00000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32'
+  from: '0x48404063ce801f30357347dbbc6f8ec8eb7ebf72'
+  is: 0x
+  says: the Mailbox owner can change its default module
+  for:
+  - justification
+  - action
+  - notes
+- id: setter-other
+  call: '0x0a7520ae3e228a43ae389da617a78c1af3e5c343'
+  data: '0xf794687a00000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
+  - notes
+- id: safe-threshold
+  call: '0x48404063ce801f30357347dbbc6f8ec8eb7ebf72'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the owner is a Safe that needs two signatures
+  for:
+  - justification
+  - notes
+- id: safe-version
+  call: '0x48404063ce801f30357347dbbc6f8ec8eb7ebf72'
+  fn: VERSION()(string)
+  is: 1.4.1
+  says: the owner is a Safe 1.4.1
+  for:
+  - notes
+- id: route-setter-owner
+  call: '0x3878db7177f351ef73454cabf6cc2d9f45365cfc'
+  data: '0x0e72cc0600000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32'
+  from: '0x48404063ce801f30357347dbbc6f8ec8eb7ebf72'
+  is: 0x
+  says: the route owner can point the route at another module
+  for:
+  - justification
+  - action
+  - notes
+- id: route-setter-other
+  call: '0x3878db7177f351ef73454cabf6cc2d9f45365cfc'
+  data: '0x0e72cc0600000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: another account cannot change it
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -98,19 +149,19 @@ This Hyperlane module decides whether a message from chain 1397769044 is genuine
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32#code) names its three validators and the threshold of two in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x3878db7177f351ef73454cabf6cc2d9f45365cfc) accepts messages from chain 1397769044 through this module, the Mailbox's default for that chain.
+- [One route](https://etherscan.io/address/0x3878db7177f351ef73454cabf6cc2d9f45365cfc) accepts messages from chain 1397769044 through this module, which it names itself.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is two. The route can be switched to another module with one setter call by the Mailbox owner 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- meta-proxy: the runtime pushes the implementation address in its code and delegatecalls it; the validators and threshold stand in its own code, so it is not upgradeable
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify and Etherscan for 0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
@@ -121,3 +172,8 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rating left open: the owner count is being finalized.
+
+### Questions
+
+- Rating open: the fewest owners who can switch all routes is being counted; the final list is pending.
