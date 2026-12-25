@@ -2,7 +2,7 @@
 id: peggy-c735478e-signer-quorum
 format: 2
 title: "Halted bridge pays batches on its validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys pay out all tokens after a restart; the guardian can move them all by a direct call first."
 category: quantum-exposure
@@ -196,12 +196,35 @@ checks:
   has: "function panicHalt(address[] memory _tokenContracts, address _safeAddress) public {"
   says: "the function takes the tokens and that address from the guardian alone"
   for: [justification, action, notes]
+- id: "batch-args"
+  source: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  file: "Peggy.sol"
+  lines: [233, 234]
+  has: "address[] memory _destinations,"
+  says: "a signed batch names its own amounts and destinations, so it can pay any address any amount"
+  for: [what, notes]
+- id: "guardian-eoa"
+  code: "0x70ad4814d105bfacc2426deb15b89626e9af53dd"
+  is: empty
+  says: "the guardian is an account without code"
+  for: [notes, action]
+- id: "guardian-live"
+  nonce: "0x70ad4814d105bfacc2426deb15b89626e9af53dd"
+  is: 52
+  says: "the guardian has sent 52 transactions"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkValidatorSignatures (66, 129) gates submitBatch, which pays any destinations (233, 304); halted is true; panicHalt (369-377) lets the guardian, a live account, sweep every token"
+  claims: "2206646df219fbcd9e62658b4802eea084ca1b0f5d49ca337bce7969deebdbfe"
 related:
 - peggy-c735478e-rotate-signer-before-migrating
 ---
@@ -220,7 +243,7 @@ This bridge pays out the tokens it holds when validators with enough power sign 
 
 ### Mechanism
 
-submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. No proxy. The last batch was in block 13,720,102 (1 December 2021), from a set of 11 validators. Six of them, with 54.6% of the power, have sent transactions from their accounts; two thirds must sign. The validators can replace each other; no function changes the ECDSA check. The guardian halts and restarts, and panicHalt (369-379) lets it send every listed token to any address. Rated MEDIUM (exposure rubric, step 3): the guardian, one operator, can move everything to a new contract with panicHalt; the code itself can't change.
+submitBatch (223-314) and updateValset (140-217) read no msg.sender, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. No proxy. The last batch was in block 13,720,102 (1 December 2021), from a set of 11 validators. Six of them, with 54.6% of the power, have sent transactions from their accounts; two thirds must sign. The validators can replace each other; no function changes the ECDSA check. The guardian halts and restarts, and panicHalt (369-379) lets it send every listed token to any address. Rated MEDIUM (exposure rubric, step 3, and the lead's ruling on live signers): a signed batch pays any destinations any amounts, but only after a restart; the guardian, an account without code that has sent 52 transactions, can sweep every token to a new contract with panicHalt; the code itself can't change.
 
 ### Checks
 
@@ -237,3 +260,4 @@ submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated CRITICAL in the first draft, MEDIUM since the lead's ruling on live signers on #5187 (step 3): the guardian, one operator, can move every token.
+- 2026-12-25: read again for #5237 (skylenet): the ruling's question answered: a batch pays any address any amount once restarted, and the live guardian can sweep everything first; MEDIUM stands.

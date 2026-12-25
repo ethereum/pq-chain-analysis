@@ -2,7 +2,7 @@
 id: contract-bb24c87d-signer-quorum
 format: 2
 title: "COGI bridge pays out on two validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys pay out what it holds; the proxy's admin can upgrade the bridge."
 category: quantum-exposure
@@ -215,7 +215,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: with both validator slots set to test keys a release passes (sim-two) and one key or a duplicate is refused; releases are open; the admin key owns the proxy admin (do-upgrade)"
+  claims: "d2edfd135cf85da8f4f77230e9f33671ffa005a401eeee5897213fa7712a3231"
 related:
 - contract-bb24c87d-rotate-signer-before-migrating
 ---

@@ -2,7 +2,7 @@
 id: atomicmintcontract-cbabb568-signer-quorum
 format: 2
 title: "Mint bridge trusts two of three executors' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint without limit; the proxy admin can upgrade the bridge."
 category: quantum-exposure
@@ -99,14 +99,14 @@ checks:
   fn: "getSupportedTokens()(address[],uint8[],uint8[])"
   is: [[], [], []]
   says: "no token is registered at the block"
-  for: [what]
+  for: [what, notes]
 - id: "tokenreq"
   source: "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773"
   file: "contracts/ReqHelpers.sol"
   line: 168
   has: "require(tokenAddr != address(0), \"Invalid tokenIndex\");"
   says: "a request for an unregistered token reverts"
-  for: [what]
+  for: [what, notes]
 - id: "addtoken"
   source: "0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773"
   file: "contracts/mint/AtomicMintContract.sol"
@@ -140,14 +140,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint (68-84) mints after _checkMultiSignatures (265-300) finds two of the three listed executors; no token is registered yet, as the notes say; the admin's upgrade passes"
+  claims: "0807d348fd6ac7dd9e6775f2d05cc5e842398246e7262675bf5c081027852b67"
 related:
 - atomicmintcontract-cbabb568-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge mints tokens for a deposit on another chain when two of its three executors sign with ECDSA. Anyone sends the call. A quantum attacker who derives two keys can mint any registered token without limit.
+This bridge mints tokens for a deposit on another chain when two of its three executors sign with ECDSA. Any account may send the call. A quantum attacker who derives two keys can mint any registered token without limit.
 
 ## Evidence
 
@@ -158,7 +164,7 @@ This bridge mints tokens for a deposit on another chain when two of its three ex
 
 ### Mechanism
 
-executeMint and executeBurn (AtomicMintContract.sol 68-146) call _checkMultiSignatures (Permissions.sol 245-300): distinct listed executors, at least the threshold (2), and ecrecover equal to each. updateExecutors installs a new set on the current one's signatures, after a delay. The admin registers tokens and can upgrade. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+executeMint and executeBurn (AtomicMintContract.sol 68-146) call _checkMultiSignatures (Permissions.sol 245-300): distinct listed executors, at least the threshold (2), and ecrecover equal to each. updateExecutors installs a new set on the current one's signatures, after a delay. The admin registers tokens and can upgrade. No token is registered at the block, so executeMint reverts until the admin adds one. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -174,3 +180,4 @@ executeMint and executeBurn (AtomicMintContract.sol 68-146) call _checkMultiSign
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the mint path is dormant until the admin registers a token, which the notes now say; the admin's upgrade is the fix, so MEDIUM stands.

@@ -2,7 +2,7 @@
 id: bridgeeth-9bf2c764-signer-key
 format: 2
 title: "ETH-EKTA bridge pays withdrawals on one key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out all deposits; the proxy's admin can upgrade the bridge."
 category: quantum-exposure
@@ -87,12 +87,31 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [justification, action, notes]
+- id: "unpaused"
+  call: "0x9bf2c76400ecbb22666e43ea2df1449d9690ee2c"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block, so the signed withdrawals can run"
+  for: [what, notes]
+- id: "withdraw-guard"
+  source: "0xb7519025a58d7046a8a0e38d99d525be0b657666"
+  file: "/home/gowthamparamasivam/BlockchainX/Eth_Besu/contracts/BridgeEth.sol"
+  line: 182
+  has: "uint256 amount, uint256 nonce, bytes calldata signature) external nonReentrant whenNotPaused returns(bool) {"
+  says: "withdraw takes the user and the amount as arguments and checks only the pause before its signature"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verify (356-360) gates both withdrawals, which name user and amount; the bridge is unpaused; the 3-of-4 Safe upgrades it (do-upgrade passes, do-upgrade-other reverts)"
+  claims: "873555aa6d23792bd83457ae27ad7f6c6a84cf13c31308dc8995a9c0a95e5c91"
 related:
 - bridgeeth-9bf2c764-rotate-signer-before-migrating
 ---
@@ -110,7 +129,7 @@ This bridge pays withdrawals of ETH and tokens when one stored key signs them wi
 
 ### Mechanism
 
-withdraw (182) and withdrawNativeToToken (236) require _verify (356-360): an eth-signed hash recovered with OpenZeppelin ECDSA must return the stored admin. updateAdminAddress (262-266) needs the default admin role, held by a 3-of-4 Safe. The last withdrawal was in 2023. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+withdraw (182) and withdrawNativeToToken (236) require _verify (356-360): an eth-signed hash recovered with OpenZeppelin ECDSA must return the stored admin. updateAdminAddress (262-266) needs the default admin role, held by a 3-of-4 Safe. Both withdrawals also need the bridge unpaused, which it is at the block; a withdrawal names its user and amount, with no cap. The last withdrawal was in 2023. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -127,3 +146,4 @@ withdraw (182) and withdrawNativeToToken (236) require _verify (356-360): an eth
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the signed path is open (not paused) and pays any user any amount; the Safe's upgrade is the fix, so MEDIUM stands.

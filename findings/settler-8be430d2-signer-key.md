@@ -2,7 +2,7 @@
 id: settler-8be430d2-signer-key
 format: 2
 title: "Mimic's settler runs swaps on two forgeable operator signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged operator keys settle users' intents on bad terms; the owner can upgrade the settler."
 category: quantum-exposure
@@ -87,20 +87,6 @@ checks:
   is: "0x6002825babc837776a08799404fa55f15dceda6b"
   says: "this settler uses controller 0x6002825b"
   for: [evidence-2, what]
-- id: "rot-v"
-  source: "0x6002825babc837776a08799404fa55f15dceda6b"
-  file: "contracts/Controller.sol"
-  lines: [100, 103]
-  has: "function setAllowedValidators(address[] memory validators, bool[] memory alloweds) external override onlyOwner {"
-  says: "the controller's owner adds and removes validators"
-  for: [evidence-2, what]
-- id: "rot-p"
-  source: "0x6002825babc837776a08799404fa55f15dceda6b"
-  file: "contracts/Controller.sol"
-  lines: [90, 93]
-  has: "function setAllowedProposalSigners(address[] memory signers, bool[] memory alloweds) external override onlyOwner {"
-  says: "the controller's owner adds and removes proposal signers"
-  for: [evidence-2, what]
 - id: "ctrl-owner"
   call: "0x6002825babc837776a08799404fa55f15dceda6b"
   fn: "owner()(address)"
@@ -147,12 +133,46 @@ checks:
   has: "IERC20(token).safeTransferFrom(from, to, amount);"
   says: "tokens are pulled from the user's account at execution"
   for: [whose]
+- id: "rot-v"
+  call: "0x6002825babc837776a08799404fa55f15dceda6b"
+  data: "0x84aaa224000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3a0ce8115b4913f42c4928d6bc3f554e9a81468b"
+  is: "0x"
+  says: "setAllowedValidators([0x...beef], [true]) passes when the controller's owner sends it"
+  for: [evidence-2]
+- id: "rot-v-other"
+  call: "0x6002825babc837776a08799404fa55f15dceda6b"
+  data: "0x84aaa224000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead"
+  says: "the same call from another account reverts as not the owner"
+  for: [evidence-2]
+- id: "rot-p"
+  call: "0x6002825babc837776a08799404fa55f15dceda6b"
+  data: "0x090de7df000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3a0ce8115b4913f42c4928d6bc3f554e9a81468b"
+  is: "0x"
+  says: "setAllowedProposalSigners([0x...beef], [true]) passes when the controller's owner sends it"
+  for: [evidence-2]
+- id: "rot-p-other"
+  call: "0x6002825babc837776a08799404fa55f15dceda6b"
+  data: "0x090de7df000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead"
+  says: "the same call from another account reverts as not the owner"
+  for: [evidence-2]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute needs validations (469-475) and a proposal signature (478-480) recovered with ECDSA against the controller's lists, which its owner sets; the admin's owner upgrades the settler"
+  claims: "9e8c33f5280eea1e5513be6b20e107ce1f2d4f4d570b34679fabeeea97c91d4b"
 related:
 - settler-8be430d2-rotate-signer-before-migrating
 ---
@@ -186,3 +206,4 @@ execute (onlySolver) calls _validateIntent, which recovers each validation (469)
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): the controller's setters are backed by calls from its owner, since their source is only on one explorer; each swap is bounded by the user's own intent and the upgrade is the fix, so MEDIUM stands.
