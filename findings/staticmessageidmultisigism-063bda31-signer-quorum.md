@@ -2,7 +2,7 @@
 id: staticmessageidmultisigism-063bda31-signer-quorum
 format: 2
 title: "Hyperlane module for Unichain trusts one of two ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys of two committees pass a message; its routes have two owners, who must each switch."
 category: quantum-exposure
@@ -119,9 +119,10 @@ checks:
   fn: "balanceOf(address)(uint256)"
   args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
   is: "10109017316157729672114"
-  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH, the escrow behind bridged ezETH"
   for:
   - what
+  - whose
   - evidence-2
   - notes
 - id: "r1-release"
@@ -329,12 +330,149 @@ checks:
   for:
   - what
   - notes
+- id: "own-0220b1ea"
+  call: "0x0220b1ea1b56ece8e2b62c8965659f0a621e9ebd"
+  fn: "owner()(address)"
+  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  says: "the route 0x0220b1ea is owned by 0xd1e66263"
+  for:
+  - justification
+  - notes
+- id: "own-30eb43ab"
+  call: "0x30eb43ab6d2f47cf580bb5434dc72858adc85cd3"
+  fn: "owner()(address)"
+  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  says: "the routing module 0x30eb43ab is owned by 0xd1e66263"
+  for:
+  - justification
+  - notes
+- id: "own-99fe35ff"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  fn: "owner()(address)"
+  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  says: "the routing module 0x99fe35ff is owned by 0xd1e66263"
+  for:
+  - justification
+  - notes
+- id: "own-9c48903a"
+  call: "0x9c48903a8b95d7a208dc45a1905da271108dd56a"
+  fn: "owner()(address)"
+  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  says: "the route 0x9c48903a is owned by 0xa9421c6f"
+  for:
+  - justification
+  - notes
+- id: "own-9d3cc774"
+  call: "0x9d3cc77406f10a7eec7dbde4099ba082c6947855"
+  fn: "owner()(address)"
+  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  says: "the routing module 0x9d3cc774 is owned by 0xa9421c6f"
+  for:
+  - justification
+  - notes
+- id: "own-c0d005bf"
+  call: "0xc0d005bf99d73daf5a093417ef4446abd939ef15"
+  fn: "owner()(address)"
+  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  says: "the routing module 0xc0d005bf is owned by 0xa9421c6f"
+  for:
+  - justification
+  - notes
+- id: "own-d090a082"
+  call: "0xd090a082a0f6859acbaec1c6e7bb0b4d5a2dec23"
+  fn: "owner()(address)"
+  is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  says: "the route 0xd090a082 is owned by 0xa9421c6f"
+  for:
+  - justification
+  - notes
+- id: "sw-other-2"
+  call: "0xd090a082a0f6859acbaec1c6e7bb0b4d5a2dec23"
+  data: "0x0e72cc06000000000000000000000000063bda317a4fdd5074960c78289989db2c82bf80"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot change the route"
+  for:
+  - justification
+  - notes
+- id: "sw-other-routing"
+  call: "0x99fe35ffb3548a676168d47c1ec0dbe450959eab"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000082000000000000000000000000063bda317a4fdd5074960c78289989db2c82bf80"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot change the routing module"
+  for:
+  - justification
+  - notes
+- id: "sw-other-3"
+  call: "0x9d3cc77406f10a7eec7dbde4099ba082c6947855"
+  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000082000000000000000000000000063bda317a4fdd5074960c78289989db2c82bf80"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot change the routing module"
+  for:
+  - justification
+  - notes
+- id: "safe-threshold-1"
+  call: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  fn: "getThreshold()(uint256)"
+  is: "3"
+  says: "the owner 0xd1e66263 is a Safe that needs three signatures"
+  for:
+  - justification
+  - notes
+- id: "safe-version-1"
+  call: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  fn: "VERSION()(string)"
+  is: "1.3.0"
+  says: "the owner 0xd1e66263 is a Safe 1.3.0"
+  for:
+  - notes
+- id: "safe-threshold-2"
+  call: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  fn: "getThreshold()(uint256)"
+  is: "1"
+  says: "the owner 0xa9421c6f is a Safe that needs one signature"
+  for:
+  - justification
+  - notes
+- id: "safe-version-2"
+  call: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
+  fn: "VERSION()(string)"
+  is: "1.4.1"
+  says: "the owner 0xa9421c6f is a Safe 1.4.1"
+  for:
+  - notes
+- id: "ezeth-route-lockbox"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "lockbox()(address)"
+  is: "0xc8140da31e6bca19b287cc35531c2212763c2059"
+  says: "the route releases through the ezETH lockbox 0xc8140da3"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "ezeth-route-token"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "wrappedToken()(address)"
+  is: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  says: "the route's token is ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac40-6135-7515-84f4-48fdffca736b, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: At block 26,700,000 every check holds: both committees must accept, the route pays ezETH from lockbox 0xc8140da3, and two owners must each switch; MEDIUM by the fix."
+  claims: "055eb0cb22170cf2092f2b35410cabdb34a3fb164bfd258c8edb3bc892c5514a"
 related: []
 ---
 
@@ -368,3 +506,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; two owners must each switch, so MEDIUM by the fix (step 3).
