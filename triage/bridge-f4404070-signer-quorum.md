@@ -2,7 +2,7 @@
 id: bridge-f4404070-signer-quorum
 format: 2
 title: "MultiVault's bridge accepts events on nine of 13 forgeable relay keys"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged relay keys fake any withdrawal; the owner's Safe can upgrade the bridge."
 category: quantum-exposure
@@ -157,13 +157,7 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the release or redeem path is source-checked, the consumer-side gates (pause, withdraw, upgrade or the roles) read at the block with the owner's calls passing, and the rating case under the ruling on live signers is stated"
-  claims: "eb30df074ba26e96f2f2f244c53f7e559395b116b436bb1a715a74d63e21494f"
+reviews: []
 related:
 - bridge-f4404070-rotate-signer-before-migrating
 ---
@@ -181,7 +175,7 @@ The MultiVault pays on Everscale events that this bridge verifies: nine of a rou
 
 ### Mechanism
 
-verifySignedEverscaleEvent (Bridge.sol 203-234) finds the event's round, _countRelaySignatures (391-411) recovers each with ecrecover and counts a relay of that round, and it needs the round's requiredSignatures, a round that hasn't expired and an unpaused bridge. Round 241 has expired, so signatures count again once the round submitter, a 2-of-3 Safe, forces new relays (257-266). The same Safe owns the proxy admin. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade. By the ruling on live signers: the round's relays can sign a payout of the whole pool to any address once the Safe starts a new round, and the Safe is one team, so MEDIUM and not HIGH.
+verifySignedEverscaleEvent (Bridge.sol 203-234) finds the event's round, _countRelaySignatures (391-411) recovers each with ecrecover and counts a relay of that round, and it needs the round's requiredSignatures, a round that hasn't expired and an unpaused bridge. Round 241 has expired, so signatures count again once the round submitter, a 2-of-3 Safe, forces new relays (257-266). The same Safe owns the proxy admin. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -197,4 +191,3 @@ verifySignedEverscaleEvent (Bridge.sol 203-234) finds the event's round, _countR
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: confirmed by a second reader: the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3: the fix is an upgrade by the Safe).

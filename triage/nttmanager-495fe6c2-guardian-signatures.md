@@ -2,7 +2,7 @@
 id: nttmanager-495fe6c2-guardian-signatures
 format: 2
 title: "WUD bridge releases locked tokens on forgeable Wormhole signatures"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged messages release locked WUD; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -96,13 +96,6 @@ checks:
   is: "0x4f4495243837681061c4743b74b3eedf548d56a5"
   says: "the second transceiver asks Axelar's gateway"
   for: [what, notes]
-- id: "custody"
-  call: "0x5fdcd48f09fb67de3d202cd854b372aec1100ed5"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099"]
-  is: 10000000000000
-  says: "the WUD in the manager's custody at the block"
-  for: [what, notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -175,13 +168,7 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager paying out on the transceivers' approvals, the custody balance is read at the block, and the dead owner means no call reconfigures or upgrades the manager"
-  claims: "a2b2af70d0bb1b7d79d6f3656754eaf7208793df6fb3f1db318e68671d402ea7"
+reviews: []
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-495fe6c2-rotate-signer-before-migrating
@@ -201,7 +188,7 @@ This manager locks WUD for other chains and pays it out when a transfer message 
 
 ### Mechanism
 
-The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then pays the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The second transceiver asks Axelar's gateway, whose validators approve calls with ECDSA signatures too, so a quantum attacker can satisfy both. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed in the transceiver, and the manager's owner is the dead address, so no call reconfigures it or upgrades it; the manager has no pause. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting (13 of 19 sign both the key set and, through the core's governance, the verification), so the pool does not depend on the signers moving it; the consumer cannot change anything.
+The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then pays the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The second transceiver asks Axelar's gateway, whose validators approve calls with ECDSA signatures too, so a quantum attacker can satisfy both. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
 
 ### Checks
 
@@ -212,10 +199,8 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - Sourcify for 0xe043af0b17893676f1fa1cb2e039695303c1876d: verified, name NttManager
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the rate limit stopping a theft: queued transfers complete after a delay.
-- Ruled out: a balance-move simulation of the release: the transceiver's entry needs Wormhole's relayer contract as sender, which a wrapped call cannot be, so the payout proof is the verified source beside the custody balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: confirmed by a second reader: the custody balance and the dead owner read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
