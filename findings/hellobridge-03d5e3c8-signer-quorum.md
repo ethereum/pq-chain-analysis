@@ -2,7 +2,7 @@
 id: hellobridge-03d5e3c8-signer-quorum
 format: 2
 title: "HELLO bridge copy pays claims on two signers' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys claim the tokens held; the owner can replace the signers but not the scheme."
 category: quantum-exposure
@@ -106,12 +106,80 @@ checks:
   for:
   - justification
   - notes
+- id: "s1code"
+  code: "0x2b68b27f36b1c44ec6c878a83c8a3f919c1d07e0"
+  is: "empty"
+  says: "the first signer has no code"
+  for:
+  - notes
+  - justification
+- id: "s2code"
+  code: "0xc52dd6a52400763af5673633c4887c9d643aa6a5"
+  is: "empty"
+  says: "the second signer has no code"
+  for:
+  - notes
+  - justification
+- id: "ownercode"
+  code: "0xc2285a8c0408d47e3b5e611ca3db078d51af3259"
+  is: "contract"
+  says: "the owner has code"
+  for:
+  - notes
+  - justification
+- id: "src-both"
+  source: "0x03d5e3c80ad9cfbf9db8bbd906d2dac7c1230a9f"
+  file: "contracts/HelloBridge.sol"
+  lines: [337, 350]
+  has: "HELLO_TOKEN.transfer(msg.sender, netAmount);"
+  says: "a claim passes only with both stored signers, then pays HELLO to the caller"
+  for:
+  - what
+- id: "hello-held"
+  call: "0x411099c0b413f4feddb10edf6a8be63bd321311c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x03d5e3c80ad9cfbf9db8bbd906d2dac7c1230a9f"]
+  is: "392447160000000000000000"
+  says: "the bridge holds 392,447.16 HELLO"
+  for:
+  - what
+  - notes
+- id: "migrate"
+  source: "0x03d5e3c80ad9cfbf9db8bbd906d2dac7c1230a9f"
+  file: "contracts/HelloBridge.sol"
+  line: 436
+  has: "function migrateBridge(address bridgeAddress) external onlyOwner {"
+  says: "the owner can also move the HELLO to another bridge, with no signature"
+  for:
+  - notes
+- id: "owner-threshold"
+  call: "0xc2285a8c0408d47e3b5e611ca3db078d51af3259"
+  fn: "getThreshold()(uint256)"
+  is: "2"
+  says: "the owner is a Safe that needs two signatures"
+  for:
+  - notes
+  - justification
+- id: "owner-nonce"
+  call: "0xc2285a8c0408d47e3b5e611ca3db078d51af3259"
+  fn: "nonce()(uint256)"
+  is: "212"
+  says: "the owner Safe has executed 212 transactions"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimFromChain needs both stored codeless signers (HelloBridge.sol 337); unpaused, holds 392,447 HELLO; a 2-of Safe owner replaces signers"
+  claims: "a09fc93cf01c3acc80499d4c2358f9c5792a4cb112be2ef4d6d9ec5eb5d57a69"
 related:
 - hellobridge-03d5e3c8-rotate-signer-before-migrating
 ---
@@ -128,7 +196,7 @@ This bridge pays a claim when two stored keys have signed it with ECDSA. A quant
 
 ### Mechanism
 
-claimFromChain recovers each of two signatures with ecrecover (check rec) and compares the results with withdrawSigner1 and withdrawSigner2 (claim1, claim2). The setters are owner-only (set1, set2). Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+claimFromChain recovers each of two signatures with ecrecover (check rec) and compares the results with withdrawSigner1 and withdrawSigner2 (claim1, claim2). The setters are owner-only (set1, set2). Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to. The path is live at the block: claims are not paused, both signers are keys without code, and the bridge holds 392,447.16 HELLO. The owner, a Safe that needs two signatures, replaces the signers and can move the HELLO out with migrateBridge.
 
 ### Checks
 
@@ -144,3 +212,5 @@ claimFromChain recovers each of two signatures with ecrecover (check rec) and co
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the pause flag, the signers, the HELLO held and the owner Safe read at the block; MEDIUM kept (exposure rubric, step 3: a new deployment).
