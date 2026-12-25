@@ -328,6 +328,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
   claims: "80e6b0c026d2027146b264f57f074403e6d40838e87569241004096eeb6c246d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Own reads match: 252,018.25 ETH and $589,000 in gateway 85001cc4, $529 for chain 6292, only those two inboxes post blobs; my fork run of the dispute ends in a full release of 4663's bridge."
+  claims: "d073eb17d4f6d416097130e3c37381b9b8c2c8cbf7e62d828e7b2d5cfad38239"
 related:
 - bridge-df875533-fault-proof-blob-opening
 - l1erc20gateway-85001cc4-fault-proof-blob-opening
