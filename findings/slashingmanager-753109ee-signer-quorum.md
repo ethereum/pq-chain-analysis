@@ -40,7 +40,7 @@ checks:
   says: "each vote is recovered with ECDSA"
   line: 184
   for:
-  - evidence-1
+  - evidence-2
   - what
 - id: "member"
   source: "0x753109ee36dc65cc178875adda30c6433e5beee4"
@@ -49,7 +49,7 @@ checks:
   says: "the voter must be an active member"
   line: 133
   for:
-  - evidence-1
+  - evidence-2
 - id: "thr"
   source: "0x753109ee36dc65cc178875adda30c6433e5beee4"
   file: "project/contracts/lib/SlashingEvidenceLib.sol"
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes, but no policy is enabled, so the path is closed until governance sets one; that governance owns the bonding registry and can replace the manager: MEDIUM fits."
   claims: "fcfe19288e85d7c38c4840f3ad85971f6fc509cfabb6a9691c96944798dea282"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes, but no policy is enabled, so the path is closed until governance sets one; that governance owns the bonding registry and can replace the manager: MEDIUM fits. Evidence references corrected."
+  claims: "86f3e52e3710de211c7f1cd8fa018c23ced137976e02c89e0fb4eeb9db4ad75f"
 related:
 - slashingmanager-753109ee-rotate-signer-before-migrating
 ---
