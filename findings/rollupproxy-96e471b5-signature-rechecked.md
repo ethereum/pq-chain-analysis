@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A challenge replays users' signed transactions and recovers each signer (recover, handler); a signer with real code makes the replay and so the challenge revert (challenge-revert), letting a fraudulent solution finalize (finalize). The live manager can upgrade the implementation (manager, upgrade, manager-path), a simple update: LOW voided-by-migration. Every check re-ran ok at block 26,672,000."
   claims: "3eab9b59217ce0bd9c57ab9f7b062f95b968261505380c72be8499b4a8928f0d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: a migrated user makes the challenge revert, so a false block stands or funds lock; only the manager's upgrade prevents it, and its caller's key is presumed live (manager-path). Every check re-ran."
+  claims: "17bb8d137acde897539768181ffe9980f19aef049bc7564bf121f6970b0ab2ef"
 related: []
 ---
 

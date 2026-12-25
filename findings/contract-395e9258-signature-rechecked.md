@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mints need three stored signers' signatures recovered by ecrecover (signers, required, ecrecover-call, invalid-sig); a migrated signer stops pending mints. The owner Safe can call setSigners and upgradeTo while an outsider cannot (set-signers-owner, upgrade-owner, safe-threshold): a simple update, LOW. Every check re-ran ok."
   claims: "7cd7037b8f570cfddd2c43836a5aaa3d3f17bcb9b474075a4fa250af21b8c0e7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: a pending mint needs all three stored signers, so one migration voids it unless the live 2-of-3 Safe replaces signers or upgrades (set-signers-owner, upgrade-owner). Every check re-ran at the block."
+  claims: "6de7bae981a9674b744d46b8652e07bf4bbbcaf0425b66f71d84fcd5e72b65d6"
 related: []
 ---
 
