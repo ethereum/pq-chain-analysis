@@ -1,8 +1,8 @@
 ---
 id: arbitrableproxy-99489d7b-stipend-locked-payout
 format: 2
-title: "Kleros dispute resolver pays rewards by a send that anyone can trigger"
-status: candidate
+title: "Kleros dispute resolver pays rewards by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -92,24 +92,30 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFeesAndRewards (ArbitrableProxy.sol:180-195) is public for any contributor, clears the claim, then sends unchecked; no other function sends ETH"
+  claims: "cb3c7caa6c05941686a4e48f09df6f7ed341070de28439642152c68f852d1a81"
 related: []
 ---
 
 ## What happens
 
-People pay appeal fees here to back a side of a Kleros dispute, and get rewards or refunds back by send, in a call anyone can make. The claim is cleared first, so if the backer's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
+People pay appeal fees here to back a side of a Kleros dispute, and get rewards or refunds back by send, in a call someone else can make. The claim is cleared first, so if the backer's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
 
 ## Evidence
 
 - [withdrawFeesAndRewards](https://etherscan.io/address/0x99489d7bb33539f3d1a401741e56e8f02b9ae0cf#code) is public for any contributor: it clears the contribution, then sends the amount without checking the result.
-- [A dispute](https://etherscan.io/tx/0xe9440e758dc7b382d3d37ae1cc2cfef703d0d6c82b171ab0a9f7496dd484e6fb) was opened here in block 26,607,372, so anyone can still pay appeal fees in. It holds nothing now.
+- [A dispute](https://etherscan.io/tx/0xe9440e758dc7b382d3d37ae1cc2cfef703d0d6c82b171ab0a9f7496dd484e6fb) was opened here in block 26,607,372, so appeal fees can still be paid in. It holds no ETH now.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdrawFeesAndRewards (lines 180-199) needs only a ruled dispute. It computes the contributor's amount, clears round.contributions (194) and pays with _contributor.send(amount) (195), ignoring the result; withdrawFeesAndRewardsForAllRounds (162-171) loops over it. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. fundAppeal (106) is where users pay in. No function sends ETH elsewhere. Two disputes were opened here, in 2023 and in block 26,607,372; no appeal was funded yet, so no user has been paid.
+withdrawFeesAndRewards (lines 180-199) needs only a ruled dispute. It computes the contributor's amount, clears round.contributions (194) and pays with _contributor.send(amount) (195), ignoring the result; withdrawFeesAndRewardsForAllRounds (162-171) loops over it. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. fundAppeal (106) is where users pay in. No function sends ETH elsewhere. A dispute was opened here in block 26,607,372, and the contract holds no ETH at the block.
 
 ### Checks
 
@@ -125,3 +131,4 @@ withdrawFeesAndRewards (lines 180-199) needs only a ruled dispute. It computes t
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40, with the Kleros list contracts.
+- 2026-12-25: confirmed (#5440): the withdrawal and appeal lines re-read in the verified source; the push is open to callers other than the backer, the claim is cleared before an unchecked send, and no other function sends ETH. INFORMATIONAL under R3: only the backer who takes code loses.

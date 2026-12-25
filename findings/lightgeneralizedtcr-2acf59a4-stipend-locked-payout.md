@@ -1,8 +1,8 @@
 ---
 id: lightgeneralizedtcr-2acf59a4-stipend-locked-payout
 format: 2
-title: "Kleros light list refunds deposits by a send that anyone can trigger"
-status: candidate
+title: "Kleros light list refunds deposits by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's deposit is cleared and the ETH stays."
 category: migration-notice
@@ -96,6 +96,12 @@ checks:
   at: 25641075
   says: "the same with code at that account that needs more than 2,300 gas: the call succeeds and nothing arrives"
   for: [what, evidence-1, justification, action]
+- id: refund-tx
+  tx: "0x0f9c074fe85d9e34777094607caf57ca927e0536536cd01e791fe394558893be"
+  to: "0x2acf59a420ca888f46d46974f62570f8a38cd4da"
+  ok: true
+  says: "the request was executed in block 25,641,076 by an account other than the requester"
+  for: [evidence-1]
 - id: arbitrator
   call: "0x2acf59a420ca888f46d46974f62570f8a38cd4da"
   fn: "arbitrator()(address)"
@@ -114,24 +120,30 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push checks at block 25,641,075: 0.005932 ETH plain, nothing coded; requester.send(sumDeposit) unchecked (832); governor and relayer functions move no ETH"
+  claims: "34ca844f2fcd9fac3192a80e11d9cfc7d994f483ab5fdca0f72fb75cbbc9a9e1"
 related: []
 ---
 
 ## What happens
 
-This Kleros light Curate list takes a deposit with each request to add or remove an entry, and returns it with send in a call anyone can make. It clears the deposit first, so if the requester's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
+This Kleros light list takes a deposit with each request to add or remove an entry, and returns it with send in a call someone else can make. It clears the deposit first, so if the requester's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
 
 ## Evidence
 
-- [executeRequest](https://etherscan.io/address/0x2ce3f8c16da2bcb45ad0ccbbd82151b0c04eccc8#code) is open to anyone; in block 25,641,076 an account other than the requester sent it, and the requester got 0.0059 ETH.
+- [executeRequest](https://etherscan.io/address/0x2ce3f8c16da2bcb45ad0ccbbd82151b0c04eccc8#code) is open to all callers; in block 25,641,076 [an account other than the requester](https://etherscan.io/tx/0x0f9c074fe85d9e34777094607caf57ca927e0536536cd01e791fe394558893be) sent it, and the requester got 0.0059 ETH.
 - [withdrawFeesAndRewards](https://etherscan.io/address/0x2ce3f8c16da2bcb45ad0ccbbd82151b0c04eccc8#code) pays appeal fees back for any beneficiary: it clears the contributions, then sends without checking the result.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone of 0x2ce3f8c1, with no admin of the code. executeRequest (line 804) closes an unchallenged request, sets item.sumDeposit to 0 and pays it with request.requester.send (832), ignoring the result. rule (from line 845) pays the winner, or both sides, the same way in the arbitrator's call (889-898). withdrawFeesAndRewards (760-798) is external for any beneficiary: it clears the contributions (791-792) and sends the reward (795). A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. No function sends ETH elsewhere. The list holds nothing at the block and still accepts requests, so the next deposit is at stake.
+A 45-byte clone of 0x2ce3f8c1, with no admin of the code. executeRequest (line 804) closes an unchallenged request, sets item.sumDeposit to 0 and pays it with request.requester.send (832), ignoring the result. rule (from line 845) pays the winner, or both sides, the same way in the arbitrator's call (889-898). withdrawFeesAndRewards (760-798) is external for any beneficiary: it clears the contributions (791-792) and sends the reward (795). A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. No function sends ETH elsewhere. The list holds no ETH at the block and still accepts requests, so the next deposit is at stake.
 
 ### Checks
 
@@ -144,9 +156,9 @@ A 45-byte clone of 0x2ce3f8c1, with no admin of the code. executeRequest (line 8
 - value at block 26,709,000: 0.00 ETH + 0 priced tokens = $0
 - Executed as read-only calls at the block before a real refund, from a stand-in for the sender: the refund arrives while the requester has no code, and does not once it has code that writes storage.
 - Ruled out: a rescue by the governor: its functions set deposits, periods, the arbitrator and addresses of related lists.
-- 22 clones of this code exist, two of them created in block 26,592,3xx (0x9a343606, 0xfc405435); none holds ETH at the block, and the others have no entry yet.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40: its code was cloned again after block 26,438,999. This clone is the last one that paid a refund.
+- 2026-12-25: confirmed (#5440): the refund in block 25,641,076 re-run with storage-writing code at the requester: 0.005932 ETH arrives without code, nothing with it while the call succeeds. The governor cannot move ETH. INFORMATIONAL under R3: only the requester who takes code loses.

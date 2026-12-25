@@ -1,8 +1,8 @@
 ---
 id: binaryarbitrableproxy-135c5735-stipend-locked-payout
 format: 2
-title: "Kleros dispute proxy pays appeal rewards by a send that anyone can trigger"
-status: candidate
+title: "Kleros dispute proxy pays appeal rewards by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -108,13 +108,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push checks at block 10,920,283: 11.744 ETH arrives plain, nothing coded; withdrawFeesAndRewards clears contributions (330-331) and sends unchecked (352); marks paid (365)"
+  claims: "adbb2b5732a4b237d4474b483fc5aaf510cd8ef03e152d67dec49de1ed34ed65"
 related: []
 ---
 
 ## What happens
 
-People pay appeal fees into this contract to back a side of a Kleros dispute, and get rewards or refunds back by send, in a call anyone can make. The claim is cleared first, so if the backer's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
+People pay appeal fees here to back a side of a Kleros dispute, and get rewards or refunds back by send, in a call someone else can make. The claim is cleared first, so if the backer's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
 
 ## Evidence
 
@@ -125,7 +131,7 @@ People pay appeal fees into this contract to back a side of a Kleros dispute, an
 
 ### Mechanism
 
-withdrawFeesAndRewards (lines 319-353) needs only a ruled dispute. It computes the contributor's share, clears round.contributions (330-331, 342-343 or 349) and pays with _contributor.send(reward) (352), ignoring the result. withdrawFeesAndRewardsForAllRounds (359-365) does it for every round and then marks the user as paid. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call it first, but so can anyone else. No function sends ETH elsewhere.
+withdrawFeesAndRewards (lines 319-353) needs only a ruled dispute. It computes the contributor's share, clears round.contributions (330-331, 342-343 or 349) and pays with _contributor.send(reward) (352), ignoring the result. withdrawFeesAndRewardsForAllRounds (359-365) does it for every round and then marks the user as paid. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call it first, but so can another caller. No function sends ETH elsewhere.
 
 ### Checks
 
@@ -138,9 +144,9 @@ withdrawFeesAndRewards (lines 319-353) needs only a ruled dispute. It computes t
 - Executed as read-only calls at block 10,920,283, before a real payout, from a stand-in for the sender: 11.744 ETH arrives while the user has no code, and nothing once it has code that writes storage.
 - The past payouts read were sent by the payees themselves.
 - Not read: whether the 0.56 ETH is still claimable.
-- Same code at 0x68cd3fc8, which has never been called.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40, with the Kleros list contracts.
+- 2026-12-25: confirmed (#5440): the payout before block 10,920,284 re-run with storage-writing code at the user: 11.744 ETH arrives without code, nothing with it while the call succeeds, and the user is then marked as paid. No other function sends ETH. INFORMATIONAL under R3: only the backer who takes code loses.

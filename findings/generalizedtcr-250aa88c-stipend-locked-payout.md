@@ -1,8 +1,8 @@
 ---
 id: generalizedtcr-250aa88c-stipend-locked-payout
 format: 2
-title: "Kleros Curate list refunds deposits by a send that anyone can trigger"
-status: candidate
+title: "Kleros Curate list refunds deposits by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -83,6 +83,12 @@ checks:
   at: 10335591
   says: "the same with code at that account that needs more than 2,300 gas: the call succeeds and nothing arrives"
   for: [what, evidence-1, justification, action]
+- id: refund-tx
+  tx: "0x263ffdcd9911125b2b2c0718d98d9cfd2ba4f22f7299d402a3998ecb87294bad"
+  to: "0x250aa88c8f54f5e70b94214380342f0d53e42f6c"
+  ok: true
+  says: "the request was executed in block 10,335,592 by an account other than the requester"
+  for: [evidence-1]
 - id: arbitrator
   call: "0x250aa88c8f54f5e70b94214380342f0d53e42f6c"
   fn: "arbitrator()(address)"
@@ -101,17 +107,23 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push checks at block 10,335,591: 0.05 ETH to a plain requester, nothing to a coded one; the 10,335,592 tx was sent by another account; governor sets only parameters"
+  claims: "f51d457909c9e282a057eebd4e9c6e7be36499ffece28143543bf8d755b1fb6f"
 related: []
 ---
 
 ## What happens
 
-This Kleros Curate list holds the deposits of people who ask to add or remove an entry, and pays them back with send in a call anyone can make. It clears the claim first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
+This Kleros Curate list holds the deposits of people who ask to add or remove an entry, and pays them back with send in a call someone else can make. It clears the claim first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
 
 ## Evidence
 
-- [executeRequest](https://etherscan.io/address/0x250aa88c8f54f5e70b94214380342f0d53e42f6c#code) is open to anyone; in block 10,335,592 an account other than the requester sent it, and the requester got 0.05 ETH.
+- [executeRequest](https://etherscan.io/address/0x250aa88c8f54f5e70b94214380342f0d53e42f6c#code) is open to all callers; in block 10,335,592 [an account other than the requester](https://etherscan.io/tx/0x263ffdcd9911125b2b2c0718d98d9cfd2ba4f22f7299d402a3998ecb87294bad) sent it, and the requester got 0.05 ETH.
 - [withdrawFeesAndRewards](https://etherscan.io/address/0x250aa88c8f54f5e70b94214380342f0d53e42f6c#code) is public for any beneficiary: it clears the contributions, then sends the reward without checking the result.
 
 ## Reviewer notes
@@ -130,10 +142,10 @@ executeRequest (line 634) resolves an unchallenged request and calls withdrawFee
 - value at block 26,709,000: 0.05 ETH + 0 priced tokens = $79
 - Executed as read-only calls at the block before a real refund, from a stand-in for the sender: the refund arrives while the requester has no code, and does not once it has code that writes storage.
 - Ruled out: a rescue by the governor: its functions set deposits, periods, the arbitrator and the governor.
-- Many lists of the same factory run this code; the others hold no ETH at the block and have no entry yet.
 - Not read: whether the 0.05 ETH is still claimable.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40: Kleros list contracts, first met through a clone created after block 26,438,999. It holds the most ETH of the lists with this code.
+- 2026-12-25: confirmed (#5440): the refund in block 10,335,592 re-run with storage-writing code at the requester: 0.05 ETH arrives without code, nothing with it while the call succeeds. The governor cannot move ETH. INFORMATIONAL under R3: only the user who takes code loses.

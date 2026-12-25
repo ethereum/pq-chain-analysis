@@ -1,8 +1,8 @@
 ---
 id: arbitrabletokenlist-ebcf3bca-stipend-locked-payout
 format: 2
-title: "Kleros's token list refunds deposits by a send that anyone can trigger"
-status: candidate
+title: "Kleros's token list refunds deposits by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -83,6 +83,12 @@ checks:
   at: 18733373
   says: "the same with code at that account that needs more than 2,300 gas: the call succeeds and nothing arrives"
   for: [what, evidence-1, justification, action]
+- id: refund-tx
+  tx: "0xd1b8cf1836974f38860bd483a5f3b165a7e6825fee834b97c9b5cd68e6da5070"
+  to: "0x82458d1c812d7c930bb3229c9e159cbabd9aa8cb"
+  ok: true
+  says: "a third party's bot sent the refund in block 18,733,374"
+  for: [evidence-1, notes]
 - id: arbitrator
   call: "0xebcf3bca271b26ae4b162ba560e243055af0e679"
   fn: "arbitrator()(address)"
@@ -101,24 +107,30 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded at block 18,733,373: 0.1595 ETH to a plain requester, nothing to a storage-writing one while executeRequest succeeds; governor sets only parameters"
+  claims: "2097d4c4915ce5b83764be797a3289798d361b513af5af4537c414a38b8a4715"
 related: []
 ---
 
 ## What happens
 
-Kleros's token list holds the deposits of people who ask to add or remove a token, and pays them back with send in a call anyone can make. It clears the claim first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here and the user can't claim it again.
+Kleros's token list holds the deposits of people who ask to add or remove a token, and pays them back with send in a call someone else can make. It clears the claim first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here and the user can't claim it again.
 
 ## Evidence
 
-- [executeRequest](https://etherscan.io/address/0xebcf3bca271b26ae4b162ba560e243055af0e679#code) is open to anyone; the last refund, in block 18,733,374, was sent by a third party's bot and paid the requester 0.1595 ETH.
+- [executeRequest](https://etherscan.io/address/0xebcf3bca271b26ae4b162ba560e243055af0e679#code) is open to all callers; [a refund](https://etherscan.io/tx/0xd1b8cf1836974f38860bd483a5f3b165a7e6825fee834b97c9b5cd68e6da5070) in block 18,733,374 was sent by a third party's bot and paid the requester 0.1595 ETH.
 - [withdrawFeesAndRewards](https://etherscan.io/address/0xebcf3bca271b26ae4b162ba560e243055af0e679#code) is public for any beneficiary: it clears the contributions, then sends the reward without checking the result.
 
 ## Reviewer notes
 
 ### Mechanism
 
-executeRequest (line 1591) resolves an unchallenged request and calls withdrawFeesAndRewards for its requester. withdrawFeesAndRewards (1520-1551) is public for any beneficiary: it computes the reward from round.contributions, clears them (1538-1539, or 1546 for a ruling) and pays with _beneficiary.send(reward) (1550), ignoring the result. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. The user can call it too, but anyone may call first: most refunds were sent by a third party's bot through 0x82458d1c. The governor's functions change parameters only; no function sends ETH elsewhere. New requests are still accepted.
+executeRequest (line 1591) resolves an unchallenged request and calls withdrawFeesAndRewards for its requester. withdrawFeesAndRewards (1520-1551) is public for any beneficiary: it computes the reward from round.contributions, clears them (1538-1539, or 1546 for a ruling) and pays with _beneficiary.send(reward) (1550), ignoring the result. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. The user can call it too, but another caller may come first: the refund in block 18,733,374 was sent by a third party's bot through 0x82458d1c. The governor's functions change parameters only; no function sends ETH elsewhere. New requests are still accepted.
 
 ### Checks
 
@@ -131,9 +143,9 @@ executeRequest (line 1591) resolves an unchallenged request and calls withdrawFe
 - Executed as read-only calls at the block before a real refund, from a stand-in for the sender: the refund arrives while the requester has no code, and does not once it has code that writes storage.
 - Ruled out: a rescue by the governor: its functions set deposits, periods, the arbitrator and the governor.
 - Not read: how much of the 1.93 ETH is still claimable. #4209 left this contract out because no request was open and the user can withdraw itself; Proof of Humanity, with the same code path, was filed later, so this follows it.
-- Same code at 0x52d942f5, which has never been called.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40: Kleros list contracts, first met through a clone created after block 26,438,999.
+- 2026-12-25: confirmed (#5440): the refund in block 18,733,374 re-run before and after, with storage-writing code at the requester: 0.1595 ETH arrives, then nothing while the call succeeds. The governor cannot move ETH. INFORMATIONAL under R3: only the user who takes code loses.
