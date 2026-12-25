@@ -2,9 +2,9 @@
 id: contract-151c89a5-signer-quorum
 format: 2
 title: "Bridge pays withdrawals on three of five guardians' ECDSA keys"
-status: candidate
-severity: MEDIUM
-justification: "Three forged guardian keys withdraw what the bridge holds once it is unpaused; there is no upgrade."
+status: confirmed
+severity: LOW
+justification: "The bridge is paused, so no withdrawal passes; the admin could unpause it, and three guardian keys would then decide."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 action: "Keep the bridge paused and move to one that checks post-quantum guardian signatures."
 evidence_level: bytecode
 checks:
@@ -79,12 +79,51 @@ checks:
   for:
   - justification
   - action
+- id: "withdraw-tx"
+  tx: "0xf53b0cb9caf4043729b16fce861ff4070e9f95f9c77cd57f765b4e6e93927b0e"
+  to: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  ok: true
+  says: "a withdrawal carrying three guardian signatures succeeded on 2026-11-08"
+  for:
+  - notes
+  - justification
+- id: "admin-live"
+  nonce: "0x5a95b0c7186fa515579358c6f3a4bfc894740552"
+  min: 29
+  says: "the admin key has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "unpause-admin"
+  call: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  fn: "unpause()()"
+  from: "0x5a95b0c7186fa515579358c6f3a4bfc894740552"
+  is: ""
+  says: "an unpause call from the admin succeeds at the block"
+  for:
+  - notes
+  - justification
+- id: "eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x151c89a5584a91d1b8369596dd4d671e2d53f833"]
+  is: "0"
+  says: "the bridge holds no ETH at the block"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: withdrawal requires unpaused, paused at the block, admin key can unpause; 3-of-5 guardians. LOW per step 1."
+  claims: "5be61af64c198e74e640efc4782c2500d795569bb0eb615f6897f56684812b04"
 related:
 - contract-151c89a5-rotate-signer-before-migrating
 ---
@@ -101,7 +140,7 @@ This bridge pays withdrawals that three of its five guardians have signed with E
 
 ### Mechanism
 
-Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. At the block the bridge is paused and holds no ETH; a three-guardian withdrawal went through on 2026-11-08, and the admin, a live key account, can unpause it. Rated LOW (exposure rubric, step 1): while it is paused nothing can be taken, and only the admin can unpause it.
 
 ### Checks
 
@@ -117,3 +156,5 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the guardian set, the pause flag, the admin and the ETH held read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): the bridge is paused, so nothing can be taken at the block; impact set to liveness.

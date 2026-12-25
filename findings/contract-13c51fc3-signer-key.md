@@ -2,7 +2,7 @@
 id: contract-13c51fc3-signer-key
 format: 2
 title: "Chain Gates bridge pays out on one system signer's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged signer key plus the relayer's pays out transfers; the admin can replace keys, not the scheme."
 category: quantum-exposure
@@ -101,12 +101,149 @@ checks:
   for:
   - justification
   - action
+- id: "signer"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  fn: "_SystemSigner()(address)"
+  is: "0x7402B39D66A5f09989994465f40990fe04946D3f"
+  says: "the stored system signer is 0x7402b39d..."
+  for:
+  - notes
+  - justification
+  - what
+- id: "signer-eoa"
+  code: "0x7402b39d66a5f09989994465f40990fe04946d3f"
+  is: "empty"
+  says: "the system signer's account has no code"
+  for:
+  - notes
+  - justification
+  - what
+- id: "validator"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  fn: "_validator()(address)"
+  is: "0xE5E97CADE89d3B328D8d34822F2b6baB479ffb09"
+  says: "the stored validator is 0xe5e97cad..."
+  for:
+  - notes
+  - justification
+  - what
+- id: "validator-eoa"
+  code: "0xe5e97cade89d3b328d8d34822f2b6bab479ffb09"
+  is: "empty"
+  says: "the validator's account has no code"
+  for:
+  - notes
+  - justification
+  - what
+- id: "unpaused"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  fn: "paused()(bool)"
+  is: "false"
+  says: "the bridge is not paused"
+  for:
+  - notes
+  - justification
+  - what
+- id: "admin-eoa"
+  code: "0xfc7642852701456d19f2db721cc94ce90da71f86"
+  is: "empty"
+  says: "the admin is an account without code"
+  for:
+  - notes
+  - justification
+  - what
+- id: "admin-live"
+  nonce: "0xfc7642852701456d19f2db721cc94ce90da71f86"
+  says: "the admin has sent 23 transactions, so its key is live"
+  for:
+  - notes
+  - justification
+  - what
+  min: 23
+- id: "sim-setval"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  data: "0x1327d3d80000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xfc7642852701456d19f2db721cc94ce90da71f86"
+  is: "0x"
+  says: "setValidator called by the admin succeeds at the block"
+  for:
+  - notes
+  - justification
+  - what
+- id: "sim-pause"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  data: "0x80ae1c28"
+  from: "0xfc7642852701456d19f2db721cc94ce90da71f86"
+  is: "0x"
+  says: "adminPauseTransfers called by the admin succeeds at the block"
+  for:
+  - notes
+  - justification
+  - what
+- id: "sim-setsys-paused"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  data: "0x14f223870000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xfc7642852701456d19f2db721cc94ce90da71f86"
+  override:
+    "0x13c51fc3fc9710cea11cd85cd362e353161f6a67":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x"
+  says: "with the paused flag set, setSystemSigner called by the admin succeeds"
+  for:
+  - notes
+  - justification
+  - what
+- id: "executed"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  data: "0xe3a791e300000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000000143"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "proposal nonce 323 from domain 56 is marked executed"
+  for:
+  - notes
+  - justification
+  - what
+- id: "handler"
+  call: "0x13c51fc3fc9710cea11cd85cd362e353161f6a67"
+  fn: "_resourceIDToHandlerAddress(bytes32)(address)"
+  args: ["0x0000000000000000000000fd4f2caf941b6d737382dce420b368de3fc7f2d401"]
+  is: "0xA25900D23AA98094f83d3bf550681273FBc3A143"
+  says: "resource 0x...fd4f2caf...01 is handled by 0xa25900d2..."
+  for:
+  - notes
+  - justification
+  - what
+- id: "handler-bal"
+  call: "0xfd4f2caf941b6d737382dce420b368de3fc7f2d4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa25900d23aa98094f83d3bf550681273fbc3a143"]
+  is: "7926795900381125173041299"
+  says: "that handler holds 7926795900381125173041299 raw units of the token 0xfd4f2caf..."
+  for:
+  - notes
+  - justification
+  - what
+- id: "token-sym"
+  call: "0xfd4f2caf941b6d737382dce420b368de3fc7f2d4"
+  fn: "symbol()(string)"
+  is: "PATEX"
+  says: "the token 0xfd4f2caf... is PATEX"
+  for:
+  - notes
+  - justification
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: signer and validator keys, not paused, proposals executed, PATEX in handler, admin key swaps keys only; MEDIUM per step 3."
+  claims: "33e18b6c5bfc2d4f0eb5f1c586cff70481cc0290dd70fc952b82bdf09bf4bac5"
 related:
 - contract-13c51fc3-rotate-signer-before-migrating
 ---
@@ -124,7 +261,7 @@ This Chain Gates bridge carries out transfers from other chains when its relayer
 
 ### Mechanism
 
-Unverified code, read from the bytecode. setValidator writes slot 4 for a holder of the default admin role. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+Unverified code, read from the bytecode. setValidator writes slot 4 for a holder of the default admin role. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to. At the block the bridge is not paused and has executed proposals; its handler holds PATEX. The system signer and the validator are key accounts without code. The admin, a live key account, replaces the validator at once and the system signer after a pause, and can only set other keys.
 
 ### Checks
 
@@ -140,3 +277,5 @@ Unverified code, read from the bytecode. setValidator writes slot 4 for a holder
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the stored keys, the pause flag, executed proposals, the handler balance and the admin read at the block; MEDIUM kept (exposure rubric, step 3: keys can only be other keys, so the fix is a new deployment).
