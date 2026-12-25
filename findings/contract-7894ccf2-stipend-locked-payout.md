@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x7894ccf2997c8c89a80b86faa012d09d53ed48b9"
-  name:
+  name: thesimplegame
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x7894ccf2997c8c89a80b86faa012d09d53ed48b9#code
   proxy_of:
   copies: 4
@@ -93,6 +93,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
   claims: "5a6e207167a5f132267d377508b78eb8d4c7c3466525b49db4a9233664bd2539"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "459edd3574fc9ddf1882b085379a1c540b9ad7b12170dd7e86efd9fe14bee174"
 related: []
 ---
 
@@ -124,3 +130,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: copies 1 -> 3, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
+- 2026-12-24: #5097: at 26,690,000, 12 accounts are owed or hold value; at 26,699,774, 1 has an EIP-7702 delegation: 0xa6e2e910515e6cf485462eeb6e454df33c60cb0e.

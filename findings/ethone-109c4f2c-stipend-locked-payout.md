@@ -146,3 +146,4 @@ The fallback (lines 20-51) stores each depositor of at least 1 ETH as the next t
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-23: #4338: `copies` is 2: 0xd6977ef9 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

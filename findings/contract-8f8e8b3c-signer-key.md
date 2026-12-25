@@ -3,8 +3,8 @@ id: contract-8f8e8b3c-signer-key
 format: 2
 title: Loom-style gateway pays tokens out on one validator's forgeable signature
 status: confirmed
-severity: MEDIUM
-justification: One forged validator key withdraws the LOOM held; the validator can sign the whole balance to any address.
+severity: CRITICAL
+justification: One forged validator key withdraws the LOOM held; nobody can change the check, and its own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -394,6 +394,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: one validator; a withdrawal of the whole 378 LOOM to a fresh caller passes with its slot set and reverts without it; rated MEDIUM."
   claims: "4a274feaaece5765a17466ddb97d747160943a21eda6f8aa19689cbd47398fa3"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawERC20 needs the one validator's signature; owner functions move no tokens; a test withdrawal of the whole 378 LOOM passes and reverts without the slot"
+  claims: "405f80b02ec808ec0513635bf0aa87698ffd6095092618fb600aafddad9d9ccc"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: one fixed validator's ecrecover signature pays the 378 LOOM; validator changes need its signature, no upgrade; CRITICAL under R1/R2."
+  claims: "405f80b02ec808ec0513635bf0aa87698ffd6095092618fb600aafddad9d9ccc"
 related:
 - contract-8f8e8b3c-rotate-signer-before-migrating
 ---
@@ -412,7 +424,7 @@ This gateway holds tokens users deposited for another chain. It pays a withdrawa
 
 ### Mechanism
 
-Unverified code. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v), recovers it with the precompile, and requires the recovered address in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It transfers the token to the caller, increments the caller's nonce and reverts when the token returns fewer than 32 bytes. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. The caller is not checked; removeValidator keeps at least one validator. The owner functions toggleToken, toggleAllowAnyToken, transferOwnership and renounceOwnership; checkValidator ORs the owner only for the token toggles, not withdrawals or validator changes; none moves tokens. At the block there is one validator, 0x8efd...ec75, no code, nonce 1; the change nonce is 0; the validator can sign addValidator and then removeValidator. The gateway holds 378.24 LOOM and 0.1 BNB; BNB's transfer returns no data and withdrawERC20 reverts when the token returns fewer than 32 bytes, so the BNB cannot leave. The LOOM came from users' deposits (block 6,985,309), so whose is users. A test at the block with a test key's validator slot set withdraws the whole 378,238,784,441,298,126,377 LOOM to a fresh caller and reverts without the slot. Rated MEDIUM (exposure rubric, step 3): the one validator can sign the whole balance to a new gateway; the code itself cannot change.
+Unverified code. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v), recovers it with the precompile, and requires the recovered address in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It transfers the token to the caller, increments the caller's nonce and reverts when the token returns fewer than 32 bytes. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. The caller is not checked; removeValidator keeps at least one validator. The owner functions toggleToken, toggleAllowAnyToken, transferOwnership and renounceOwnership; checkValidator ORs the owner only for the token toggles, not withdrawals or validator changes; none moves tokens. At the block there is one validator, 0x8efd...ec75, no code, nonce 1; the change nonce is 0; the validator can sign addValidator and then removeValidator. The gateway holds 378.24 LOOM and 0.1 BNB; BNB's transfer returns no data and withdrawERC20 reverts when the token returns fewer than 32 bytes, so the BNB cannot leave. The LOOM came from users' deposits (block 6,985,309), so whose is users. A test at the block with a test key's validator slot set withdraws the whole 378,238,784,441,298,126,377 LOOM to a fresh caller and reverts without the slot. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The one validator could sign the whole LOOM to a new gateway, but the forgeable signer paying out the pool isn't a fix.
 
 ### Checks
 
@@ -422,12 +434,11 @@ Unverified code. withdrawERC20(amount, sig, token) hashes the caller, the caller
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $46; 378.24 LOOM and 0.1 BNB held
 - validator 0x8efd82f0 has no code and nonce 1; change nonce 0; one validator
 - Whose: users; a user's deposit moved 3 LOOM in block 6,985,309
-- Ruled out: an owner path that replaces the validator or moves tokens; owner functions are the token toggles and ownership transfer.
-- Ruled out: an ERC-1271 path; the selectors 0x1626ba7e and 0x20c13b0b are absent.
-- A withdrawal of the whole 378 LOOM to a fresh caller passes when a test key's validator slot is set; the same call reverts without the slot.
+- Ruled out: an owner path that replaces the validator or moves tokens (its functions are the token toggles and ownership transfer); an ERC-1271 path (0x1626ba7e and 0x20c13b0b absent).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): the validator can sign the whole LOOM balance to any address; the code itself cannot change.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

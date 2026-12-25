@@ -4,12 +4,12 @@ format: 2
 title: Socket USDe vault pays out on quantum-forgeable ECDSA relayer keys
 status: confirmed
 severity: MEDIUM
-justification: Forged transmitter and executor signatures release what the vault holds; the fix needs new Socket deployments.
+justification: "Forged relayer signatures would release new deposits if the owner reopens the vault; it is closed and empty now."
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-16
-block: 26641000
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: "0xaa2f2b6cd33eaabb795c6db60aaec599c8450f35"
   name: "Vault"
@@ -23,14 +23,14 @@ contract:
   upgradeable: "no"
   admin: "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"
 value:
-  usd: 458
+  usd: 0
   whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move Socket's transmitters, executors and watchers to post-quantum signatures, then reconnect the vault's connector.
+action: "Keep the vault closed. Before reopening it, move Socket's transmitters, executors and watchers to post-quantum signatures."
 evidence_level: source
 checks:
 - id: project
@@ -85,16 +85,6 @@ checks:
   fn: token()(address)
   is: '0x4c9edd5852cd905f086c759e8383e09bff1e68b3'
   says: the vault holds USDe
-  for:
-  - what
-  - whose
-- id: held
-  call: '0x4c9edd5852cd905f086c759e8383e09bff1e68b3'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0xaa2f2b6cd33eaabb795c6db60aaec599c8450f35'
-  is: 458424000000000000000
-  says: the vault holds 458.42 USDe
   for:
   - what
   - whose
@@ -324,9 +314,12 @@ checks:
   fn: getCurrentReceivingLimit(address)(uint256)
   args:
   - '0x1ae19b11b71b1e232c43fe65cb1d31e139ac7a63'
-  is: 100000000000000000000000000
-  says: the connector's current receiving limit is 100 million USDe, more than the vault holds
+  is: 0
+  says: "the receiving limit of the vault's connector is 0 at the block, so messages pay nothing"
   for:
+  - what
+  - justification
+  - action
   - notes
 - id: pools
   call: '0xb6170138b6460538cf4daa97f06a16d6bb2ad38f'
@@ -376,10 +369,11 @@ checks:
   logs: '0x943ac2775928318653e91d350574436a1b9b16f9'
   topic: '0x4b8e305abfc214d75df6e3d0b37dc1b2e6e93726d472df847f312d190dcf8704'
   from: 26631001
+  to: 26641000
   topics:
   - '0x000000000000000000000000fbc5ea2525bb827979e4c33b237cd47bcb8f81c5'
   has: '0x4ef9663e'
-  says: the transmitter proposed packets from chain 1324967486 in the 10,000 blocks to the block
+  says: the transmitter proposed packets from chain 1324967486 in the 10,000 blocks to block 26,641,000
   for:
   - what
   - notes
@@ -388,6 +382,28 @@ checks:
   is: empty
   says: the vault's owner is a key, not a contract
   for:
+  - notes
+- id: held
+  call: '0x4c9edd5852cd905f086c759e8383e09bff1e68b3'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaa2f2b6cd33eaabb795c6db60aaec599c8450f35'
+  is: 0
+  says: the vault holds no USDe at the block
+  for:
+  - what
+  - whose
+  - notes
+- id: held-before
+  call: '0x4c9edd5852cd905f086c759e8383e09bff1e68b3'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xaa2f2b6cd33eaabb795c6db60aaec599c8450f35'
+  is: 458424000000000000000
+  at: 26641000
+  says: at block 26,641,000 it held 458.42 USDe
+  for:
+  - what
   - notes
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
@@ -401,6 +417,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveInbound pays what Socket delivers via a valid connector; transmitter and executor are ECDSA keys recovered by the SignatureVerifier; packets pass after the 7200 s timeout"
   claims: "6db86a6e74d9d78a1f78b857a591a77bf303d83a01e2384ed63eb368d93ce429"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at block 26,700,000: the owner set the connector's receiving limit to 0 and the vault is empty, so no message pays today. The owner can reopen it, and Socket still recovers its relayers with ECDSA: MEDIUM kept."
+  claims: "13c6c8a43cbda41a6b88479ebf159d638fbd823d1fc1d392855b8bd9569a508e"
 related:
 - vault-5f3b301b-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
@@ -408,7 +430,7 @@ related:
 
 ## What happens
 
-This vault holds 458.42 USDe that users bridged out through Socket for Reya and pays it out on messages Socket delivers. The path is live. A quantum attacker who derives Socket's transmitter and executor keys releases what it holds; after two hours with no watcher, unless a watcher trips the packet.
+Socket messages, which its relayers sign with ECDSA, release the USDe in this vault. The 458.42 USDe it held have been moved out, and its owner has set the payout limit to zero. If the owner reopens it, a quantum attacker who derives the relayers' keys can take new deposits.
 
 ## Evidence
 
@@ -420,16 +442,18 @@ This vault holds 458.42 USDe that users bridged out through Socket for Reya and 
 
 ### Mechanism
 
-receiveInbound runs only for a valid connector; connector 0x1ae19b11 passes on what Socket 0x943ac277 delivers from chain 1324967486 (Reya). Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: two watchers attest, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code; any one watcher can still trip a forged proposal within the two hours. Guards read at the block: connector valid, path and switchboard not tripped, the limit hook allows far more than held and keeps no pool; the transmitter proposed packets from this chain in the 10,000 blocks to the block. The owner 0xb0bbff63, a single key, turns connectors on and off. Fix: Socket governance replaces the managers and the owner reconnects; several parties act, so MEDIUM.
+receiveInbound runs only for a valid connector; connector 0x1ae19b11 passes on what Socket 0x943ac277 delivers from chain 1324967486 (Reya). Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: two watchers attest, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code; any one watcher can still trip a forged proposal within the two hours. Guards read at the block: connector valid, path and switchboard not tripped, the limit hook keeps no pool; the transmitter proposed packets from this chain in the 10,000 blocks to block 26,641,000. The owner 0xb0bbff63, a single key, turns connectors on and off. Fix: Socket governance replaces the managers and the owner reconnects; several parties act, so MEDIUM.
+
+At block 26,700,000 the vault is closed and empty: the owner set the hook's receiving limits to 0 at blocks 26,686,176 to 26,686,221, after the balance had left. The owner can raise them again with one call, so the card stays.
 
 ### Checks
 
-- eth_getCode at block 26,641,000: 13,282 bytes
+- eth_getCode at block 26,700,000: 13,282 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,641,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
+- owner() at block 26,700,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
 - Sourcify/Blockscout/Routescan for 0xaa2f2b6cd33eaabb795c6db60aaec599c8450f35: verified, name Vault
-- value at block 26,641,000: 0.00 ETH + 1 priced token = $458
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Role holders read with hasRole at the block, as on the sibling sUSDe vault card; not a full list of holders.
 
 ### History
@@ -437,3 +461,4 @@ receiveInbound runs only for a valid connector; connector 0x1ae19b11 passes on w
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056, following the carded Reya vaults of the same code; every check re-run on this vault at the block; proposed MEDIUM.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands, as for the confirmed Reya vaults of the same code.
+- 2026-12-25: #5329: re-read at block 26,700,000. The value was $458 at block 26,641,000; messages delivered through Socket moved it to Reya's Safe 0x0f575355 between blocks 26,657,023 and 26,685,962. The limit is 0 since. MEDIUM kept: reopening it needs the same fix.

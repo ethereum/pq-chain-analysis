@@ -361,3 +361,4 @@ At the block, 7 accounts have a stake in 2 pools; 1 of them has code, an EIP-770
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, rescue paths and the proxy's owner added. The share amounts were stated at 18 decimals; the shares have 8, as BCY does, and are corrected. The count of 1 staker with code stands.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 7 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x8cda054c36562f4a0a3a77a7fb20b9d333d245b0.
