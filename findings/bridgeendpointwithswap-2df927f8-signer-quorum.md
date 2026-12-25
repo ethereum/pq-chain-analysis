@@ -1,0 +1,171 @@
+---
+id: bridgeendpointwithswap-2df927f8-signer-quorum
+format: 2
+title: "ALEX swap endpoint would release on four validators' ECDSA keys"
+status: confirmed
+severity: LOW
+justification: "The registry has not approved this endpoint, so signed orders fail; its owner multisig can approve it."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  name: "BridgeEndpointWithSwap"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: "Keep this endpoint unapproved, and check post-quantum signatures in the one that replaces it."
+evidence_level: source
+checks:
+- id: "ecdsa"
+  source: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [440, 444]
+  has: "ECDSA.recover(proofs[i].orderHash, proofs[i].signature)"
+  says: "each proof's signer must equal the ECDSA-recovered address"
+  for:
+  - evidence-1
+  - what
+- id: "role"
+  source: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [436, 439]
+  has: "registry.hasRole(registry.VALIDATOR_ROLE(), proofs[i].signer)"
+  says: "each signer must hold the registry's validator role"
+  for:
+  - evidence-1
+  - what
+- id: "required"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "requiredValidators()(uint256)"
+  is: "4"
+  says: "the registry requires 4 validator proofs per order"
+  for:
+  - what
+- id: "notapproved"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "isApproved(address)(bool)"
+  args: ["0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"]
+  is: "false"
+  says: "the owner multisig does not approve this endpoint"
+  for:
+  - what
+  - justification
+  - action
+- id: "regowner"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "owner()(address)"
+  is: "0x65dFacfD08AfDD1CC02Caf3DE411661603394090"
+  says: "the registry owner is the team multisig 0x65df…4090"
+  for:
+  - justification
+  - action
+- id: "owner-now"
+  call: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  fn: "owner()(address)"
+  is: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  says: "the owner at the block, a contract"
+  for:
+  - justification
+  - notes
+- id: "registry"
+  call: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  fn: "registry()(address)"
+  is: "0x13b72A19e221275D3d18ed4D9235F8F859626673"
+  says: "this endpoint uses the registry 0x13b7…6673"
+  for:
+  - notes
+  - justification
+- id: "revert"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "setOrderValidatedBy(bytes32,address,bool)()"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000001", "0x2AdeE869D14C6B0a4a6e847Df4a8C384aD746Df4", true]
+  from: "0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
+  reverts_with: "ALX#400"
+  says: "the registry refuses this endpoint's order marking with NOT_AUTHORIZED"
+  for:
+  - notes
+  - justification
+- id: "sel-grant"
+  selector: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "grantValidators(address[])"
+  says: "the deployed registry has grantValidators"
+  for:
+  - notes
+  - justification
+- id: "sel-revoke"
+  selector: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "revokeValidators(address[])"
+  says: "the deployed registry has revokeValidators"
+  for:
+  - notes
+  - justification
+- id: "msig-live"
+  nonce: "0xf289bbc3207322bb5531b041540ad2119c01adc2"
+  min: 183
+  says: "a signer of the owner multisig has sent transactions"
+  for:
+  - notes
+  - justification
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateOrder needs 4 registry validators; the registry refuses this unapproved endpoint, so orders revert until the owner multisig approves it"
+  claims: "926f56f5e342036ca23cf85a1ee515ef9f8fcc41dc228e3b1ec9f07253d48165"
+related:
+- bridgeendpointwithswap-2df927f8-rotate-signer-before-migrating
+---
+
+## What happens
+
+This bridge endpoint releases and swaps tokens when 4 registry validators sign an order with ECDSA. The registry's owner has not approved it, so a forged order takes nothing today. Once approved, four derived keys could release tokens.
+
+## Evidence
+
+- [_validateOrder](https://etherscan.io/address/0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4#code) requires each signer to hold the registry's validator role and to equal the ECDSA-recovered address.
+
+## Reviewer notes
+
+### Mechanism
+
+transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric): nothing can be released through the endpoint at the block. The path is dormant at the block: the registry refuses this endpoint's order marking, so every signed order reverts, until the owner multisig, whose signers are live, approves it.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 18,901 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,700,000: 0x65dfacfd08afdd1cc02caf3de411661603394090
+- Sourcify for 0x2df927f8b46d74142fa3ddbd0626c1dcc93d4ee4: verified, name BridgeEndpointWithSwap
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the registry, its approval and the owner multisig read at the block; LOW kept (exposure rubric, step 3: nothing can be released through the endpoint at the block).

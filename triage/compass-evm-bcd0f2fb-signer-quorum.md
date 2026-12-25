@@ -1,0 +1,184 @@
+---
+id: compass-evm-bcd0f2fb-signer-quorum
+format: 2
+title: "Compass bridge pays out on forgeable signatures of two thirds of its power"
+status: candidate
+severity: MEDIUM
+justification: "Forged keys take all it holds; its three validators can sign the tokens out to a new bridge."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  name: "CompassEVM"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Have the validators send what it holds to a bridge that checks post-quantum signatures."
+evidence_level: source
+checks:
+- id: "ecdsa"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  line: 98
+  has: "return signer == ecrecover(message_digest, sig.v, sig.r, sig.s)"
+  says: "the signer is recovered with ecrecover and compared with the expected address"
+  for: [evidence-1, what, justification, action]
+- id: "match"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  line: 108
+  has: "assert self.verify_signature(consensus.valset.validators[i], hash, sig), \"Invalid Signature\""
+  says: "each signature must come from the validator at its index"
+  for: [evidence-1, what, justification, action]
+- id: "threshold"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  lines: [110, 113]
+  has: "assert cumulative_power >= POWER_THRESHOLD, \"Insufficient Power\""
+  says: "the matched validators must hold POWER_THRESHOLD, two thirds of the power"
+  for: [evidence-1, what]
+- id: "batch"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  lines: [218, 223]
+  has: "self._safe_transfer(token, args.receiver[i], args.amount[i])"
+  says: "submit_batch sends tokens out after the validator signatures pass"
+  for: [what, whose]
+- id: "logic"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  lines: [169, 171]
+  has: "raw_call(args.logic_contract_address, args.payload)"
+  says: "submit_logic_call makes an arbitrary call after the validator signatures pass"
+  for: [what]
+- id: "rotate"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  lines: [148, 153]
+  has: "self.check_validator_signatures(consensus, new_checkpoint)"
+  says: "update_valset installs a new set only when the current validators sign it"
+  for: [evidence-2, what]
+- id: "anyone"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  line: 130
+  has: "# Anyone can call this function"
+  says: "the code states that anyone may send update_valset; the signed functions check no caller"
+  for: [what]
+- id: "deposit"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  line: 189
+  has: "self._safe_transfer_from(token, msg.sender, self, amount)"
+  says: "users deposit tokens into the contract to bridge them"
+  for: [what, whose]
+- id: "cp"
+  call: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  fn: "last_checkpoint()(bytes32)"
+  is: "0x876460f2029e1f534d49bd440fffb1f0f5cc91eb933f367267974bddd279ea49"
+  says: "a validator set checkpoint is stored at the block"
+  for: [evidence-2]
+- id: "last"
+  tx: "0xfbe142aacd4dc1448cb1d6fa06ddacb9b528918b07339b1e6784d5c746c104ef"
+  ok: true
+  says: "the last call that needed the signatures, in block 18,243,745"
+  for: [evidence-3, justification, action]
+- id: "title"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  line: 3
+  has: "@title Compass-EVM"
+  says: "the verified source titles the contract Compass-EVM; the identifier drops the hyphen"
+  for: [name]
+- id: "no-proxy"
+  storage: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the implementation slot is empty: this code is not behind a proxy"
+  for: [justification, notes]
+- id: "no-upgrade"
+  selector: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgrade function, so the ECDSA check stays"
+  for: [justification, notes]
+- id: "signer-1"
+  nonce: "0x8bcd6c5b6a76b0c4d381ba0648d4b343215a8ad8"
+  is: 9
+  says: "validator 0x8bcd6c… has sent 9 transactions from its account"
+  for: [notes]
+- id: "signer-2"
+  nonce: "0xcfa3406843152bbb62d538cf80dfa3aa2b9b9036"
+  is: 12
+  says: "validator 0xcfa340… has sent 12 transactions from its account"
+  for: [notes]
+- id: "signer-3"
+  nonce: "0x1a77aaec913bef83990f14a50e885d599a1bc0e0"
+  is: 9
+  says: "validator 0x1a77aa… has sent 9 transactions from its account"
+  for: [notes]
+- id: "pay-any"
+  source: "0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00"
+  file: "Compass-EVM.vy"
+  line: 223
+  has: "self._safe_transfer(token, args.receiver[i], args.amount[i])"
+  says: "the signed batch sets the receivers and the amounts, with no cap"
+  for: [justification, action, notes]
+sources:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- compassevm-bcd0f2fb-rotate-signer-before-migrating
+---
+
+## What happens
+
+This bridge sends the tokens it holds, and makes calls, when validators with two thirds of the power sign with ECDSA. Anyone sends the call. A quantum attacker who derives those keys can take everything, and install a validator set of its own.
+
+## Evidence
+
+- The [verified source](https://sourcify.dev/#/lookup/0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00) compares each recovered signer with the validator list and needs two thirds of the power.
+- In the [verified source](https://sourcify.dev/#/lookup/0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00), update_valset installs a new set only with the current validators' signatures.
+- The [last signed call](https://etherscan.io/tx/0xfbe142aacd4dc1448cb1d6fa06ddacb9b528918b07339b1e6784d5c746c104ef) was in September 2023.
+
+## Reviewer notes
+
+### Mechanism
+
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 18,243,745. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated MEDIUM (exposure rubric, step 3): the set has three validators, who can sign batches of the whole balance to any address, so the funds can move to a new bridge; the code itself can't change.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 6,776 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,700,000: no answer
+- Sourcify for 0xbcd0f2fbbf08d2b91bc515216970cb4304a64e00: verified, name Compass-EVM
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a caller check: none of the three functions reads the sender.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: rated CRITICAL in the first draft, MEDIUM since the lead's ruling on live signers on #5187 (step 3): three validators can sign the whole balance out.

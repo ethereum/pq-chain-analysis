@@ -4,7 +4,7 @@ format: 2
 title: "Deposit wallet pays withdrawals on its service's forgeable ECDSA signatures"
 status: candidate
 severity: MEDIUM
-justification: "Forged service keys pay any withdrawal; a 3-signature Safe can upgrade the contract."
+justification: "Forged service keys pay any withdrawal; who may upgrade the contract is not established."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Upgrade the contract to check post-quantum service signatures on withdrawals."
+action: "Move withdrawals to a contract that checks post-quantum service signatures."
 evidence_level: executed
 checks:
 - id: "real"
@@ -123,13 +123,6 @@ checks:
   for:
   - justification
   - action
-- id: "safe"
-  call: "0xf011ebd6b592b63d041bd479cda0b3ca84ed541a"
-  fn: "getThreshold()(uint256)"
-  is: 3
-  says: "that Safe needs three signatures"
-  for:
-  - justification
 - id: "up"
   selector: "0x0fb8f4e073a52600d7c000f929e151f347a3de0f"
   fn: "upgradeToAndCall(address,bytes)"
@@ -145,6 +138,38 @@ checks:
   for:
   - whose
   - what
+- id: "up-owner"
+  call: "0x8bbbea19471957247553c86c583a889068f78dfd"
+  data: "0x4f1ef2860000000000000000000000000fb8f4e073a52600d7c000f929e151f347a3de0f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xf011ebd6b592b63d041bd479cda0b3ca84ed541a"
+  reverts_with: "role error"
+  says: "the owner Safe's own upgrade call is refused: the upgrade needs a role it lacks"
+  for:
+  - justification
+  - notes
+- id: "up-factory"
+  call: "0x8bbbea19471957247553c86c583a889068f78dfd"
+  data: "0x4f1ef2860000000000000000000000000fb8f4e073a52600d7c000f929e151f347a3de0f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xe7fa367a6dd82b8ce61ef53fed95f8dbdf3f2fde"
+  reverts_with: "role error"
+  says: "the contract's factory is refused the same way"
+  for:
+  - notes
+- id: "uups"
+  call: "0x0fb8f4e073a52600d7c000f929e151f347a3de0f"
+  fn: "proxiableUUID()(bytes32)"
+  is: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  says: "the implementation upgrades its proxy itself (UUPS)"
+  for:
+  - notes
+  - upgradeable
+- id: "safe"
+  call: "0xf011ebd6b592b63d041bd479cda0b3ca84ed541a"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the owner is a Safe that needs three signatures"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -168,7 +193,7 @@ This contract holds USDT, USDC and ETH users deposit with a cross-chain service,
 
 ### Mechanism
 
-withdraw (0x50fbe2d9) takes the order, a list of two transaction signatures and a server signature. The two must come from stored signers and not repeat ('sig used'); the third must come from the server key and binds the sender ('server sig singer invalid' for any other account). Then it pays the token. The code is unverified; the path was shown by calls. The two signers were stored in block 23,396,345; the owner can replace them, still ECDSA. The UUPS proxy's owner is a 3-of-6 Safe. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+withdraw (0x50fbe2d9) takes the order, a list of two transaction signatures and a server signature. The two must come from stored signers and not repeat ('sig used'); the third must come from the server key and binds the sender ('server sig singer invalid' for any other account). Then it pays the token. The code is unverified; the path was shown by calls. The UUPS implementation has upgradeToAndCall, but a call from the owner Safe or from the factory is refused with 'role error', and who holds that role is not read. The reporter's MEDIUM assumes an upgrade path; step 4 of the exposure rubric would rate it as if nobody can change the check.
 
 ### Checks
 
@@ -184,7 +209,8 @@ withdraw (0x50fbe2d9) takes the order, a list of two transaction signatures and 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: the owner Safe cannot upgrade it ('role error'); the upgrade authority is an open question, so it stays a candidate.
 
 ### Questions
 
-- Is the implementation 0x0fb8f4e073a52600d7c000f929e151f347a3de0f upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- Who holds the role that upgradeToAndCall requires? Neither the owner Safe 0xf011ebd6 nor the factory 0xe7fa367a has it. Until that is read the rating rests on an assumption.

@@ -3,8 +3,8 @@ id: compass-evm-dcc2165b-signer-quorum
 format: 2
 title: "Compass bridge pays out on forgeable signatures of two thirds of its power"
 status: candidate
-severity: CRITICAL
-justification: "Forged keys take what it holds; only validators can change it, and none has signed here since 2024."
+severity: MEDIUM
+justification: "Forged keys take all it holds; its three validators can sign the tokens out to a new bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -114,6 +114,40 @@ checks:
   has: "@title Compass-EVM"
   says: "the source is titled Compass-EVM; written Compass_EVM here because a name is an identifier"
   for: [name]
+- id: "no-proxy"
+  storage: "0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the implementation slot is empty: this code is not behind a proxy"
+  for: [justification, notes]
+- id: "no-upgrade"
+  selector: "0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgrade function, so the ECDSA check stays"
+  for: [justification, notes]
+- id: "signer-1"
+  nonce: "0x8bcd6c5b6a76b0c4d381ba0648d4b343215a8ad8"
+  is: 9
+  says: "validator 0x8bcd6c… has sent 9 transactions from its account"
+  for: [notes]
+- id: "signer-2"
+  nonce: "0xcfa3406843152bbb62d538cf80dfa3aa2b9b9036"
+  is: 12
+  says: "validator 0xcfa340… has sent 12 transactions from its account"
+  for: [notes]
+- id: "signer-3"
+  nonce: "0x1a77aaec913bef83990f14a50e885d599a1bc0e0"
+  is: 9
+  says: "validator 0x1a77aa… has sent 9 transactions from its account"
+  for: [notes]
+- id: "pay-any"
+  source: "0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b"
+  file: "Compass-EVM.vy"
+  line: 211
+  has: "assert ERC20(token).transfer(args.receiver[i], args.amount[i], default_return_value=True), \"Tr fail\""
+  says: "the signed batch sets the receivers and the amounts, with no cap"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -138,7 +172,7 @@ This bridge sends the tokens it holds, and makes calls, when validators with two
 
 ### Mechanism
 
-check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,540,654. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and no fix can be counted on.
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,540,654. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated MEDIUM (exposure rubric, step 3): the set has three validators, who can sign batches of the whole balance to any address, so the funds can move to a new bridge; the code itself can't change.
 
 ### Checks
 
@@ -154,3 +188,4 @@ check_validator_signatures requires ecrecover to return the validator at each pl
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): three validators, a few parties, can sign the whole balance out to any address.
