@@ -79,12 +79,6 @@ checks:
   is: "0x7dcb571b6897d22dc4f6e75bec660b632688617b"
   says: the sequencer inbox 0x3410a45f belongs to that rollup
   for: [evidence-2, evidence-3]
-- id: whitelist
-  call: "0x7dcb571b6897d22dc4f6e75bec660b632688617b"
-  fn: validatorWhitelistDisabled()(bool)
-  is: false
-  says: "the rollup's validator whitelist is not disabled: only whitelisted validators can play a dispute"
-  for: [notes]
 - id: batch
   tx: "0xa7ae0f1a3a87e543e6c2f46411e95077241054d01f9887a4ae5df5e06fffd6a1"
   to: "0x3410a45fcd0adbf859e6d89d6e9b74b337d95f8d"
@@ -164,7 +158,7 @@ This prover settles steps of Arbitrum-stack fraud proofs. It accepts a 32-byte b
 
 ### Mechanism
 
-executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x3410a45f, rollup 0x7dcb571b, challenge manager 0x2121b26b, entry 0x95b1e647. Its chain posts calldata: no blob batch from block 25,000,000. Guards: a forger who needs a new blob needs a batch poster's key (SequencerInbox line 415); the validators are whitelisted, so one of their keys too. No setting refuses only blobs: the owner's setters (lines 733-790) cover time limits, posters, keysets, sequencers and the poster manager; the switch for blobs, hostChainIsArbitrum (line 126), is immutable; setIsBatchPoster(poster, false) stops calldata too.
+executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x3410a45f, rollup 0x7dcb571b, challenge manager 0x2121b26b, entry 0x95b1e647. Its chain posts calldata: no blob batch from block 25,000,000. Guards: a forger who needs a new blob needs a batch poster's key (SequencerInbox line 415). No setting refuses only blobs: the owner's setters (lines 733-790) cover time limits, posters, keysets, sequencers and the poster manager; the switch for blobs, hostChainIsArbitrum (line 126), is immutable; setIsBatchPoster(poster, false) stops calldata too.
 
 ### Checks
 
@@ -175,7 +169,7 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - Sourcify/Blockscout for 0x593ae406d00799dce219577eff73fc1f50ad3841: verified, name OneStepProverHostIo
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Second reading: validatorWhitelistDisabled() on the rollup reads false. The inbox's SequencerBatchDelivered logs back 50,000 blocks: every batch calldata.
+- Second reading: the inbox's SequencerBatchDelivered logs back 50,000 blocks: every batch calldata.
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
 - Not read: which organization runs this chain (not in verified source or the chain itself); it does not bear on
 the mechanism, the batch-location fact, or the rating.
