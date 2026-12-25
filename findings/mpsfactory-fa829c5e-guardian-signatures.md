@@ -2,7 +2,7 @@
 id: mpsfactory-fa829c5e-guardian-signatures
 format: 2
 title: "Mayan deposit wallets obey forgeable Wormhole guardian signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures empty every deposit wallet; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "70db2a66b958e11c73d04c5d6c65992877aa7aa10bc98929780bfe51d37ab0be"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - mpsfactory-fa829c5e-rotate-signer-before-migrating
@@ -139,7 +145,7 @@ This factory makes deposit wallets, and a Wormhole message can name the relayers
 
 ### Mechanism
 
-executeGovernance on the factory adds a relayer on a verified message from the refund emitter, whoever sends it. rescueRefund on a wallet needs a relayer as sender and a message from the same emitter, and pays any token and amount to the refund address in the message. Both messages can be forged. The core bridge's address and the emitter are set at construction, the factory has no owner, and the wallets are clones of a fixed implementation. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+executeGovernance on the factory adds a relayer on a verified message from the refund emitter, whoever sends it. rescueRefund on a wallet needs a relayer as sender and a message from the same emitter, and pays any token and amount to the refund address in the message. Both messages can be forged. The core bridge's address and the emitter are set at construction, the factory has no owner, and the wallets are clones of a fixed implementation. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -155,3 +161,4 @@ executeGovernance on the factory adds a relayer on a verified message from the r
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.

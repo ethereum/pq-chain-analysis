@@ -2,7 +2,7 @@
 id: wormholebridgeadapter-eaae496b-guardian-signatures
 format: 2
 title: "M bridge adapter will pass forged Wormhole messages to the portal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Once connected, forged signatures release locked M; the admin can upgrade it, the guardians change keys."
 category: quantum-exposure
@@ -154,7 +154,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "da34047cf558d9abaa0900a46096c89df2a41fcca5ca81fa1f9dd1ed2407e992"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - wormholebridgeadapter-eaae496b-rotate-signer-before-migrating
@@ -174,7 +180,7 @@ This adapter hands Wormhole messages to the portal that keeps M locked for other
 
 ### Mechanism
 
-executeVAAv1 calls the core bridge's parseAndVerifyVM, checks the peer and calls receiveMessage on the portal 0xd925c84b, which accepts supported adapters only and pays M for a token transfer. No peer is set here and the portal supports no adapter at this address yet; the operator role sets both (setSenderPeer here, setSupportedBridgeAdapter on the portal). The portal held 156.3 million M at the block, behind other adapters. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+executeVAAv1 calls the core bridge's parseAndVerifyVM, checks the peer and calls receiveMessage on the portal 0xd925c84b, which accepts supported adapters only and pays M for a token transfer. No peer is set here and the portal supports no adapter at this address yet; the operator role sets both (setSenderPeer here, setSupportedBridgeAdapter on the portal). The portal held 156.3 million M at the block, behind other adapters. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; the portal does not accept the adapter's messages yet, so the path is dormant at the block.
 
 ### Checks
 
@@ -191,3 +197,4 @@ executeVAAv1 calls the core bridge's parseAndVerifyVM, checks the peer and calls
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.

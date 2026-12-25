@@ -2,7 +2,7 @@
 id: coogenesis-b0cdfdca-guardian-signatures
 format: 2
 title: "Coo Genesis NFTs mint free on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged transfers win free NFTs; nothing already held can be taken, and the admin controls the draw."
 category: quantum-exposure
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "9d7253f0babb5285d0161680bdbe5ab856c351278726b580ba0821f6986b5971"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - coogenesis-b0cdfdca-rotate-signer-before-migrating
@@ -139,7 +145,7 @@ This NFT contract gives a free NFT for a Wormhole transfer whose hash wins its d
 
 ### Mechanism
 
-mint calls isMintingEligible, which has the core bridge verify the message, requires its timestamp inside the sale window, a completed transfer in Wormhole's token or NFT bridge, and a hash that matches the draw. A forger writes the timestamp and completes its own transfer in the bridge. The public cap of this collection is used up at the block; updatePublicMax, the admin's setter, can raise it. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+mint calls isMintingEligible, which has the core bridge verify the message, requires its timestamp inside the sale window, a completed transfer in Wormhole's token or NFT bridge, and a hash that matches the draw. A forger writes the timestamp and completes its own transfer in the bridge. The public cap of this collection is used up at the block; updatePublicMax, the admin's setter, can raise it. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated LOW (exposure rubric): only the NFTs left for the public mint, so nothing of a holder's can be taken.
 
 ### Checks
 
@@ -155,3 +161,4 @@ mint calls isMintingEligible, which has the core bridge verify the message, requ
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.

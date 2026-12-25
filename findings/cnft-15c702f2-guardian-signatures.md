@@ -1,8 +1,8 @@
 ---
-id: cnft-041b821c-guardian-signatures
+id: cnft-15c702f2-guardian-signatures
 format: 2
 title: "Test NFTs mint free on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged transfers win free NFTs; nothing already held can be taken, and the admin controls the draw."
 category: quantum-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-24
 block: 26700000
 contract:
-  address: "0x041b821c9304faf93f326f1dc411934cc4773c39"
+  address: "0x15c702f2c01c109b3261effb0a6a48de0f3ceae5"
   name: "CNFT"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x041b821c9304faf93f326f1dc411934cc4773c39#code
+  code_url: https://etherscan.io/address/0x15c702f2c01c109b3261effb0a6a48de0f3ceae5#code
   proxy_of:
   copies: 1
   family:
@@ -34,37 +34,37 @@ action: "Close the public mint for good, for example by setting its time window 
 evidence_level: source
 checks:
 - id: "verify"
-  source: "0x041b821c9304faf93f326f1dc411934cc4773c39"
+  source: "0x15c702f2c01c109b3261effb0a6a48de0f3ceae5"
   file: "CNFT.sol"
-  line: 2370
+  line: 2353
   has: "(IWormhole.VM memory parsedVm, bool valid, string memory reason) = wormhole.parseAndVerifyVM(encodedVm);"
   says: "the mint has the core bridge verify the message"
   for: [what, evidence-1, justification]
 - id: "mint"
-  source: "0x041b821c9304faf93f326f1dc411934cc4773c39"
+  source: "0x15c702f2c01c109b3261effb0a6a48de0f3ceae5"
   file: "CNFT.sol"
-  line: 2415
-  has: "_safeMint(msg.sender, current);"
+  line: 2400
+  has: "_safeMint(to, current);"
   says: "the NFT goes to the transfer's recipient"
   for: [what, evidence-1, justification]
 - id: "window"
-  source: "0x041b821c9304faf93f326f1dc411934cc4773c39"
+  source: "0x15c702f2c01c109b3261effb0a6a48de0f3ceae5"
   file: "CNFT.sol"
-  line: 2375
+  line: 2358
   has: "bool currentTimeIsValid = parsedVm.timestamp >= startTime && parsedVm.timestamp < endTime;"
   says: "the message's own timestamp decides whether the sale is open"
   for: [what, notes]
 - id: "real-tx"
-  tx: "0xc1efdefbd93d8e874cda0c40d217cc008858afa0c86aefe62702c0d00388f2a1"
-  to: "0x041b821c9304faf93f326f1dc411934cc4773c39"
+  tx: "0xefc7f747531ce55c2451401cff75e02c7086a5e9c3bbe5212386a4ff24108b2c"
+  to: "0x15c702f2c01c109b3261effb0a6a48de0f3ceae5"
   ok: true
   says: "a real mint on a guardian-signed transfer"
   for: [evidence-1, notes]
 - id: "time-setter"
-  source: "0x041b821c9304faf93f326f1dc411934cc4773c39"
+  source: "0x15c702f2c01c109b3261effb0a6a48de0f3ceae5"
   file: "CNFT.sol"
-  line: 2443
-  has: "function setStartAndEndTime(uint256 _start, uint256 _end) external onlyRole(DEFAULT_ADMIN_ROLE) {"
+  line: 2439
+  has: "function updateStartAndEndTime(uint256 _start, uint256 _end) external onlyRole(DEFAULT_ADMIN_ROLE) {"
   says: "the admin sets the sale window"
   for: [action, notes]
 - id: "core-impl"
@@ -119,10 +119,16 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "9f7d24870591b384df313b5eff3a2bc6bee72d8378f2512e2b7d4f9e43bf496b"
 related:
 - wormhole-98f3c9e6-guardian-signatures
-- cnft-041b821c-rotate-signer-before-migrating
+- cnft-15c702f2-rotate-signer-before-migrating
 ---
 
 ## What happens
@@ -131,7 +137,7 @@ This NFT contract gives a free NFT for a Wormhole transfer whose hash wins its d
 
 ## Evidence
 
-- [isMintingEligible](https://etherscan.io/address/0x041b821c9304faf93f326f1dc411934cc4773c39#code) has Wormhole's core bridge verify the transfer, then mint gives the NFT to the transfer's recipient.
+- [isMintingEligible](https://etherscan.io/address/0x15c702f2c01c109b3261effb0a6a48de0f3ceae5#code) has Wormhole's core bridge verify the transfer, then mint gives the NFT to the transfer's recipient.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
 - The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
 
@@ -139,15 +145,15 @@ This NFT contract gives a free NFT for a Wormhole transfer whose hash wins its d
 
 ### Mechanism
 
-mint calls isMintingEligible, which has the core bridge verify the message, requires its timestamp inside the sale window, the caller as its recipient, and a hash that matches the draw. A forger writes the timestamp and the recipient itself. Five of at most 30 NFTs exist at the block. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+mint calls isMintingEligible, which has the core bridge verify the message, requires its timestamp inside the sale window, a completed transfer in Wormhole's token or NFT bridge, and a hash that matches the draw. A forger writes the timestamp and completes its own transfer in the bridge. Five of at most 30 NFTs exist at the block. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated LOW (exposure rubric): only the NFTs left for the public mint, so nothing of a holder's can be taken.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 12,842 bytes
+- eth_getCode at block 26,700,000: 11,597 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,700,000: no answer
-- Sourcify for 0x041b821c9304faf93f326f1dc411934cc4773c39: verified, name CNFT
+- Sourcify for 0x15c702f2c01c109b3261effb0a6a48de0f3ceae5: verified, name CNFT
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: NFTs already minted being taken: a mint only adds one.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -155,3 +161,4 @@ mint calls isMintingEligible, which has the core bridge verify the message, requ
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.

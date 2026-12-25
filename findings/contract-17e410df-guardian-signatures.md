@@ -2,7 +2,7 @@
 id: contract-17e410df-guardian-signatures
 format: 2
 title: "Dola pools pay withdrawals on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signatures pay out the whole pool; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "e50e912b288c22cfdb9b1236073bbc708eafe97810c5b800261fe2f9076a0aa4"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-17e410df-rotate-signer-before-migrating
@@ -143,7 +149,7 @@ This adapter has Dola's pool pay a withdrawal when one of its relayers hands in 
 
 ### Mechanism
 
-Decompiled code. receiveWithdraw requires a registered relayer as sender, calls the core bridge's parseAndVerifyVM and has the pool 0xaa8b23b4 transfer the tokens. A relayer is a plain account whose public key is on chain, so its key falls to the same attacker. Relayers and spenders are themselves changed by governance messages the guardians sign, and nothing changes the core bridge's address. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. receiveWithdraw requires a registered relayer as sender, calls the core bridge's parseAndVerifyVM and has the pool 0xaa8b23b4 transfer the tokens. A relayer is a plain account whose public key is on chain, so its key falls to the same attacker. Relayers and spenders are themselves changed by governance messages the guardians sign, and nothing changes the core bridge's address. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification, and a forger needs the fixed relayer's key too.
 
 ### Checks
 
@@ -159,3 +165,4 @@ Decompiled code. receiveWithdraw requires a registered relayer as sender, calls 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.
