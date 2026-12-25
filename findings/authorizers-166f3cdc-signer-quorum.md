@@ -2,7 +2,7 @@
 id: authorizers-166f3cdc-signer-quorum
 format: 2
 title: "0Chain bridge approves mints on two of three ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys approve a false transfer; the owner can replace authorizers, not the scheme."
 category: quantum-exposure
@@ -104,12 +104,48 @@ checks:
   says: "the verified source names 0chain burns as what the authorizers sign for"
   for:
   - notes
+- id: "owner-eoa"
+  nonce: "0x8e25cfd9bd6c0ca67a5522cd920b3c66d39d6e97"
+  min: 32
+  says: "the owner account has sent 32 transactions, a live key"
+  for:
+  - notes
+  - justification
+- id: "bridge-calls"
+  bytecode: "0x535647c874f23b53602299d7b9847380dceeebea"
+  has: "e304688f"
+  says: "the bridge code holds the selector of authorize(bytes32,bytes[])"
+  for:
+  - notes
+  - justification
+- id: "token-name"
+  call: "0x3768001330d9969956329590166515f2d3b5e21c"
+  fn: "name()(string)"
+  is: "0Chain Token"
+  says: "the bridge's token names itself 0Chain Token"
+  for:
+  - notes
+  - justification
+- id: "bridge-holds"
+  call: "0x3768001330d9969956329590166515f2d3b5e21c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x535647c874f23b53602299d7b9847380dceeebea"]
+  is: "10000000000"
+  says: "the bridge that trusts it holds 10,000,000,000 base units of the 0Chain token"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: authorize needs two of three registered authorizers through ECDSA (Authorizers.sol 52-54); the 0Chain bridge stores it and holds tokens; live owner"
+  claims: "8e7bf2d5b88059978601ff063fb75278dbad93ca797e19e8b3fab06e47d45dc0"
 related:
 - authorizers-166f3cdc-rotate-signer-before-migrating
 ---
@@ -127,7 +163,7 @@ A 0Chain token bridge asks this contract whether enough authorizers have signed 
 
 ### Mechanism
 
-authorize (Authorizers.sol, lines 41-62) is a view: it requires at least minThreshold() signatures, (2n-1)/3+1 of n authorizers (line 35), recovers each with OpenZeppelin ECDSA over the eth-signed hash (line 52), requires the recovered address to be a registered authorizer (line 54) and refuses duplicates. addAuthorizers and removeAuthorizers (lines 97-131) are onlyOwner; the owner 0x8e25cfd9bd6c0ca67a5522cd920b3c66d39d6e97 is an EOA with 32 transactions. Rated MEDIUM (exposure rubric, step 3): a new authorizers contract or a new bridge.
+authorize (Authorizers.sol, lines 41-62) is a view: it requires at least minThreshold() signatures, (2n-1)/3+1 of n authorizers (line 35), recovers each with OpenZeppelin ECDSA over the eth-signed hash (line 52), requires the recovered address to be a registered authorizer (line 54) and refuses duplicates. addAuthorizers and removeAuthorizers (lines 97-131) are onlyOwner; the owner 0x8e25cfd9bd6c0ca67a5522cd920b3c66d39d6e97 is an EOA with 32 transactions. Rated MEDIUM (exposure rubric, step 3): a new authorizers contract or a new bridge. The check is live at the block: authorize is a view with no pause, three authorizers are registered and two must sign, and the bridge that stores this contract holds 0Chain tokens and calls authorize.
 
 ### Checks
 
@@ -143,3 +179,5 @@ authorize (Authorizers.sol, lines 41-62) is a view: it requires at least minThre
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the authorizer set, the owner and the bridge that trusts it read at the block; MEDIUM kept (exposure rubric, step 3: a new authorizers contract or bridge).
