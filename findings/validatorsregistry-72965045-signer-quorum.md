@@ -2,7 +2,7 @@
 id: validatorsregistry-72965045-signer-quorum
 format: 2
 title: "Validator registry checks Sonic bridge updates with ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys pass a fake bridge state; the update manager's admin can upgrade or switch verifiers."
 category: quantum-exposure
@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin: "0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4"
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 2756658
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -117,7 +117,7 @@ checks:
   fn: "balanceOf(address)(uint256)"
   args: ["0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"]
   is: 11216080698
-  says: "0xa1e2481a holds 11,216.08 FiatTokenProxy -> 0x43506849d7c04f9138d1a2050bbf3a0c054402dd FiatTokenV2_2 at the block"
+  says: "the bridge deposit holds 11,216.08 USDC at the block"
   for:
   - evidence-3
 - id: "quorum"
@@ -167,12 +167,42 @@ checks:
   says: "the last relayed update, with six validator signatures, succeeded"
   for:
   - notes
+- id: "td-usdt"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"]
+  is: 694391057043
+  says: "the bridge deposit holds 694,391.06 USDT at the block"
+  for:
+  - evidence-3
+- id: "td-deposit"
+  source: "0xade2ef0101278fe11490f2ee2aad7915a094ade9"
+  file: "contracts/TokenDeposit.sol"
+  lines: [71, 78]
+  has: "IERC20(token).safeTransferFrom(msg.sender, address(this), amount);"
+  says: "the tokens it holds are users' deposits, to be claimed on the other chain"
+  for:
+  - whose
+  - evidence-3
+- id: "eth-usd"
+  call: "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"
+  fn: "latestAnswer()(int256)"
+  is: 155935806288
+  says: "the ETH / USD feed gives 1,559.36 at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyUpdate accepts state updates on ECDSA validator weight above quorum; claimFor pays against that state from a deposit holding about $2.76M of users' tokens; a 3-of-4 Safe can upgrade the update manager or switch verifiers: MEDIUM fits."
+  claims: "88af2c77cf26a52d042c71464ab50ef6eba5e43e5dc10f690cf9fa6a09893f77"
 related:
 - validatorsregistry-72965045-rotate-signer-before-migrating
 ---
@@ -202,8 +232,9 @@ verifyUpdate (lines 74-99) recovers each signature with ECDSA, requires a stored
 - Sourcify for 0x72965045a6691e5a74299d1e878f303264d4d910: verified, name ValidatorsRegistry
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Value: escrow, $2,756,658: what the bridge deposit 0xa1e2...ec20 holds at block 26,700,000 at the tools/tokens.json prices (ETH at $1,559.36): 1,301.04 WETH, 694,391 USDT, 17,609 crvUSD, 11,216 USDC, 1,181 UNI and small amounts. This registry holds nothing itself.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; value now what a forged update could release from the bridge deposit (escrow basis).
