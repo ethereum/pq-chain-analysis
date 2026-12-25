@@ -2,7 +2,7 @@
 id: fbv01-208139d6-signer-key
 format: 2
 title: "CCTP bridge accepts fee quotes signed with one ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged quote only changes the fee on the sender's own transfer; the admin can replace the key."
 category: quantum-exposure
@@ -98,7 +98,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The operator's signature only prices the sender's own transfer and releases nothing; the bridge is paused and the admin can replace the key; LOW holds."
+  claims: "680bc7e466e8ab2dc884ded3fc5c4dce81b4a236c11e10ede04e1404e7921221"
 related:
 - fbv01-208139d6-rotate-signer-before-migrating
 ---
@@ -132,3 +138,4 @@ bridge (ParseCctpBridge.sol, line 348) and bridgeWithAuth (line 511) hash the qu
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).
