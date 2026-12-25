@@ -1,10 +1,10 @@
 ---
 id: sp1verifiergateway-3b604117-plonk-gateway-frozen-routes
 format: 2
-title: SP1 PLONK gateway passes forged BN254 proofs to Mantle, Derive and Celo
+title: SP1 PLONK gateway passes forged BN254 proofs to Mantle, Derive, Celo, chain 4153
 status: confirmed
 severity: MEDIUM
-justification: "Its open route takes forged BN254 proofs for three pools; each pool's own team must switch once a new verifier exists."
+justification: "Its open route takes forged BN254 proofs for four pools; each pool's own team must switch once a new verifier exists."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -23,14 +23,14 @@ contract:
   upgradeable: "no"
   admin: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
 value:
-  usd: 404297206
+  usd: 404474664
   whose: users
   basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Add a post-quantum route once one exists, so that Mantle, Derive and Celo can move their proofs off route 0x5a093a2f.
+action: Add a post-quantum route once one exists, so that Mantle, Derive, Celo and chain 4153 can move their proofs off route 0x5a093a2f.
 evidence_level: executed
 checks:
 - id: route-lookup
@@ -250,6 +250,62 @@ checks:
   is: "0x"
   says: "Celo's Safe sets the game contract for this type in one call"
   for: [justification, action, notes]
+- id: "c4153-factory"
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "disputeGameFactory()(address)"
+  is: "0x6a4139810986cf13408330e14c4ac9daf0511aa3"
+  says: "chain 4153's portal settles withdrawals on games from the factory 0x6a413981"
+  for: [what, notes]
+- id: "c4153-respected"
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "respectedGameType()(uint32)"
+  is: 42
+  says: "the portal accepts games of type 42"
+  for: [what, notes]
+- id: "c4153-game"
+  call: "0x6a4139810986cf13408330e14c4ac9daf0511aa3"
+  fn: "gameImpls(uint32)(address)"
+  args: [42]
+  is: "0xbf60dbc272833cd25f0426983c3175c32c8e5a7a"
+  says: "the factory builds type-42 games from 0xbf60dbc2"
+  for: [what, notes]
+- id: "c4153-gateway"
+  call: "0xbf60dbc272833cd25f0426983c3175c32c8e5a7a"
+  fn: "sp1Verifier()(address)"
+  is: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  says: "that game checks its proofs through this gateway"
+  for: [what, evidence-2, notes, justification, action]
+- id: "c4153-config"
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "systemConfig()(address)"
+  is: "0xd3caf2a473dbb5bc2e8fb7f328e01ab9b726a24f"
+  says: "the portal's system config is 0xd3caf2a4"
+  for: [notes]
+- id: "c4153-chain"
+  call: "0xd3caf2a473dbb5bc2e8fb7f328e01ab9b726a24f"
+  fn: "l2ChainId()(uint256)"
+  is: 4153
+  says: "that config is chain 4153's"
+  for: [what, notes]
+- id: "c4153-holdings"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000ad92fa18eb74e46db844240623124bf46589db4c00000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000062b50d107c248afbe"
+  says: "chain 4153's portal holds 113.80 ETH"
+  for: [notes]
+- id: "base-gateway"
+  call: "0xb88d95bdf6972508942d184866890c1834219b75"
+  fn: "SP1_VERIFIER()(address)"
+  is: "0xdc32e228636273285befa5f001dbb5142517c106"
+  says: "Base's ZK verifier asks an SP1 gateway of its own, 0xdc32e228"
+  for: [notes]
+- id: "base-route"
+  call: "0xdc32e228636273285befa5f001dbb5142517c106"
+  fn: "routes(bytes4)(address,bool)"
+  args: ["0x5a093a2f"]
+  is: ["0xc3c6dddac8829b233dc6536ec024775a57b0af2a", false]
+  says: "that gateway's route 0x5a093a2f leads to the same verifier 0xc3c6ddda"
+  for: [notes]
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-19
@@ -264,32 +320,33 @@ reviews:
   claims: "977a0bc866a963ee1b0d5dd45c2048c41513ded12917365bf815d697c68e1aa0"
 related:
 - availbridgev1-054fd961-snark-proof-release
+- optimismportal2-ad92fa18-snark-proof-release
 ---
 
 ## What happens
 
-Succinct's SP1 PLONK gateway sends each SP1 proof to the verifier its first four bytes name. Four routes are frozen, but route 0x5a093a2f is open to a BN254 verifier. Mantle, Derive and Celo check proofs through it, so a forged proof there releases their pools; Taiko and Avail also use it.
+Succinct's SP1 PLONK gateway sends each SP1 proof to the verifier its first four bytes name. Four routes are frozen, but route 0x5a093a2f is open to a BN254 verifier. Mantle, Derive, Celo and chain 4153 check proofs through it, so a forged proof releases their pools; Taiko and Avail also use it.
 
 ## Evidence
 
 - `routes(0x5a093a2f)` names the BN254 Plonk verifier [0xc3c6ddda](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code) and is not frozen on the [gateway](https://etherscan.io/address/0x3b6041173b80e77f038f3f2c0f9744f04837185e#code).
-- [Mantle's oracle](https://etherscan.io/address/0x31d543e7be1da6efdc2206ef7822879045b9f481#readContract) and Derive's and Celo's contracts name this gateway; [Avail's bridge](https://etherscan.io/tx/0x76bbdfd107524e12571f942ce28a9bbb1f23e4c4ae912d85c6a747b216814d6c) used it at block 26,699,509.
+- [Mantle's oracle](https://etherscan.io/address/0x31d543e7be1da6efdc2206ef7822879045b9f481#readContract) and Derive's, Celo's and chain 4153's contracts name this gateway; [Avail's bridge](https://etherscan.io/tx/0x76bbdfd107524e12571f942ce28a9bbb1f23e4c4ae912d85c6a747b216814d6c) used it at block 26,699,509.
 - With any proof accepted, Mantle's [portal](https://etherscan.io/address/0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb) pays its 137,520.35 ETH 12 hours later.
 
 ## Reviewer notes
 
 ### Mechanism
 
-`verifyProof` reads the proof's first four bytes, looks up `routes[selector]`, reverts if the route is missing or frozen, and forwards to the routed verifier. Route 0x5a093a2f goes to 0xc3c6ddda, whose Plonk check ends in the BN254 pairing precompile, so whoever breaks BN254 forges proofs through it. With that verifier replaced by one that accepts anything, a proof on that route passes and one on a frozen route is refused. The owner, a 2-of-n Safe, can add or freeze routes; a frozen route never reopens. Freezing route 0x5a093a2f only stops every consumer's proofs, which strands their pools and is no fix (R2).
+`verifyProof` reads the proof's first four bytes, looks up `routes[selector]`, reverts if the route is missing or frozen, and forwards to the routed verifier. Route 0x5a093a2f goes to 0xc3c6ddda, whose Plonk check ends in the BN254 pairing precompile, so whoever breaks BN254 forges proofs through it. With that verifier stubbed to accept anything, that route passes a proof and a frozen route refuses it. The owner, a 2-of-n Safe, can add or freeze routes; a frozen route never reopens. Freezing route 0x5a093a2f only stops every consumer's proofs, which strands their pools and is no fix (R2).
 
-Consumers at the block: Mantle's output oracle (a false state stored, its portal paid 12 hours later, simulated), Derive's batch contract (payouts of $2 million at once, about $1 million an hour more, simulated), Celo's game contract (seven days), Taiko's SP1Verifier (one of two proofs) and Avail's SP1Vector header bridge. Each owner can name another verifier: Mantle's `updateVerifier`, Derive's `setVerifier`, Celo's Safe setting the game contract.
+Consumers at the block: Mantle's output oracle (its portal paid 12 hours later, simulated), Derive's batch contract ($2 million at once, then $1 million an hour, simulated), Celo's game contract (seven days), chain 4153's game contract (4.5 days), Taiko's SP1Verifier (one of two proofs) and Avail's SP1Vector header bridge. Each owner can name another verifier: Mantle's `updateVerifier`, Derive's `setVerifier`, Celo's and chain 4153's Safes setting the game contract. Base reaches 0xc3c6ddda through its own gateway 0xdc32e228: not counted.
 
 ### Checks
 
-- Header facts re-read at block 26,700,000: 1,975 bytes; not a proxy; owner 0xcafef00d; verified as SP1VerifierGateway; holds $0.
-- Value, as escrow, at block 26,700,000: Mantle's portal and bridge $302,452,712 (their cards, optimismportal-c54cb229 and l1standardbridge-95fc37a2), Derive's vault $100,319,209, Celo's bridge $1,525,285. The SP1 verifier's card (sp1verifier-c3c6ddda) counts the same money: don't add them up. Mantle's MNT, Celo's CELO and Avail's AVAIL have no price and aren't counted; Taiko needs a second proof and isn't counted.
-- Callers of the gateway in blocks 26,400,000 to 26,700,000 (XATU traces): 0x31d543e7, 0xd330145c, 0x73a0db39 and 0x02993cdc, every proof on route 0x5a093a2f. Route 0x5a093a2f was open at the old block 26,660,000 too.
-- Rating, R1/R2 (the owner, 2026-12-25): MEDIUM. The fix is each pool's own administration naming a post-quantum verifier once one is built, three teams acting; the gateway's owner can only add routes or freeze them.
+- Header facts at block 26,700,000: 1,975 bytes; not a proxy; owner 0xcafef00d; verified as SP1VerifierGateway; holds $0.
+- Value, as escrow, at block 26,700,000: Mantle's portal and bridge $302,452,712 (their cards, optimismportal-c54cb229 and l1standardbridge-95fc37a2), Derive's vault $100,319,209, Celo's bridge $1,525,285, chain 4153's portal $177,458 (113.80 ETH). The SP1 verifier's card (sp1verifier-c3c6ddda) counts the same money. Mantle's MNT, Celo's CELO and Avail's AVAIL have no price; Taiko needs a second proof: none counted.
+- Callers of the gateway in blocks 26,400,000 to 26,700,000 (XATU traces): 0x31d543e7, 0xd330145c, 0x73a0db39 and 0x02993cdc, all on route 0x5a093a2f, open at block 26,660,000 too.
+- Rating, R1/R2 (the owner, 2026-12-25): MEDIUM. The fix is each pool's own administration naming a post-quantum verifier once one is built, four teams acting; the gateway's owner can only add routes or freeze them.
 
 ### History
 
@@ -297,3 +354,4 @@ Consumers at the block: Mantle's output oracle (a false state stored, its portal
 - 2026-12-20: #3829: second reading: all four routes checked frozen; the reopening condition is the owner's addRoute for a new verifier.
 - 2026-12-25: #5394: the card missed a fifth route, 0x5a093a2f, open to 0xc3c6ddda (parithosh's reading, re-read). Moved to block 26,700,000, valued at what a forged proof releases as escrow (was 0), the forged proof simulated at the gateway, Mantle's and Derive's releases re-run. Re-rated LOW to MEDIUM at step 2 under R1/R2: the fix is several teams switching, not one owner's setting.
 - 2026-12-25: #5394: the holder card of Avail's bridge, which checks proofs through this gateway, named in related.
+- 2026-12-25: #5418: chain 4153's portal added, four pools, $404,474,664 (was $404,297,206; parithosh, 21:29); Base named, not counted.
