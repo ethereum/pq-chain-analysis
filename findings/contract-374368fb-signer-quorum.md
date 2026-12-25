@@ -2,7 +2,7 @@
 id: contract-374368fb-signer-quorum
 format: 2
 title: "FBTC bridge tunnel releases WFBTC on three executors' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged executor keys release the locked WFBTC; the proxy can be upgraded."
 category: quantum-exposure
@@ -12,10 +12,10 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
-  name:
+  name: "TunnelContract"
   project:
   label:
-  code: "bytecode"
+  code: verified
   code_url: "https://etherscan.io/address/0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a#code"
   proxy_of: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
   copies: 1
@@ -91,12 +91,58 @@ checks:
   says: "WFBTC locked in the tunnel at the pinned block: 5000 base units (0.00005 WFBTC)"
   for:
   - notes
+- id: "upgrade-tunnel"
+  source: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  lines: [29, 31]
+  has: "function upgradeTunnel(uint64 version) public onlyProxy onlyAdmin {"
+  says: "the admin upgrades the tunnel to a version the hub registered"
+  for:
+  - justification
+  - notes
+  - name
+- id: "tunnel-admin"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "getAdmin()(address)"
+  is: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  says: "the tunnel's admin at the block"
+  for:
+  - justification
+  - notes
+- id: "admin-key"
+  code: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  is: "empty"
+  says: "the admin is a key account without code"
+  for:
+  - notes
+- id: "no-next-set"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "exeActiveSinceForIndex(uint256)(uint256)"
+  args: ["1"]
+  reverts: true
+  says: "no second executor set is waiting to take effect"
+  for:
+  - notes
+- id: "proposer0"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: ["0"]
+  is: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  says: "one proposer is listed"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock needs three of four executors through ecrecover; no later set, one proposer; admin upgrades through the hub"
+  claims: "9975b8b14548b21b32ce5aeb6e82e8ef86fa4be4038916b52ad3752e96de50ce"
 related:
 - tunnelcontract-374368fb-rotate-signer-before-migrating
 ---
@@ -114,15 +160,14 @@ This tunnel holds locked WFBTC and releases it when three of its four executors 
 
 ### Mechanism
 
-updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. Rated MEDIUM (exposure rubric, step 3): a contract upgrade. The path is live at the block: the tunnel has no pause, the first executor set is in force with no later set waiting, and the one listed proposer can propose. The admin, a key account without code, can upgrade the tunnel to a version the hub registered.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 897 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: no answer
-- Sourcify and Etherscan (a Similar Match only) for 0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8: not verified; Etherscan shows only a Similar Match of 0x0d9fa5e27b7c182db5414c38fb2eb02e2be2b43e, a lead
-- Sourcify and Etherscan (a Similar Match only) for 0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a: not verified; Etherscan shows only a Similar Match of 0x7bea5af5539090597c1c921be2bb85287c5e909a, a lead
+- Routescan: the proxy and the implementation verified, the implementation as TunnelContract
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -130,6 +175,7 @@ updateExecutors (182-216) installs a new set only when the current threshold sig
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader: its source is now verified, so the name and code fields follow it; the executor sets, the proposer and the admin read at the block; MEDIUM kept (exposure rubric, step 3: a contract upgrade).
 
 ### Questions
 
