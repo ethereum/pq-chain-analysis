@@ -2,7 +2,7 @@
 id: eternalstorageproxy-ebfb3532-signer-key
 format: 2
 title: "Bridge mints wrapped ETC on one validator's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints without limit; the proxy owner can upgrade the bridge."
 category: quantum-exposure
@@ -220,21 +220,41 @@ checks:
   from: "0x131c608ee32e18430edb439296d1d40819b509e9"
   is: "0x"
   says: "an upgrade passes when 0x131c…09e9 calls it"
-  for: [justification, action, notes]
+  for: [evidence-3, justification, action, notes]
 - id: "do-upgrade-other"
   call: "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0"
   data: "0x3ad06d1600000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
   from: "0x000000000000000000000000000000000000dead"
   reverts: true
   says: "the same upgrade fails from another account"
-  for: [justification, action, notes]
+  for: [evidence-3, justification, action, notes]
 - id: "upgrade-src"
   source: "0xebfb3532ede8d9b1528fe8762d9ba6978112e4d0"
   file: "EternalStorageProxy.sol"
   line: 252
   has: "function upgradeTo(uint256 version, address implementation) public onlyProxyOwner {"
   says: "the proxy source makes upgradeTo callable only by its proxy owner"
-  for: [upgradeable]
+  for: [upgradeable, evidence-3, justification]
+- id: "wetc-cap"
+  selector: "0xae2dc7508767a8ee157d97d81261ceb8a7fcf62a"
+  fn: "cap()"
+  absent: true
+  says: "the token has no cap function"
+  for: [what, justification]
+- id: "wetc-mint-src"
+  source: "0xae2dc7508767a8ee157d97d81261ceb8a7fcf62a"
+  file: "PAZZIb.sol"
+  lines: [412, 426]
+  has: "totalSupply_ = totalSupply_.add(_amount);"
+  says: "mint adds to the supply with no cap check"
+  for: [what, justification]
+- id: "wetc-finish-src"
+  source: "0xae2dc7508767a8ee157d97d81261ceb8a7fcf62a"
+  file: "PAZZIb.sol"
+  lines: [584, 586]
+  has: "function finishMinting() public returns (bool) {"
+  says: "finishing minting reverts, so minting cannot be closed"
+  for: [what, justification]
 - id: "owner-eoa"
   code: "0x131c608ee32e18430edb439296d1d40819b509e9"
   is: "empty"
@@ -250,7 +270,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acae-3a79-762a-89dd-e53a1a6b38d8, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSignatures mints WETC on one validator's ecrecover; the token has no cap; the owner swaps ECDSA keys or upgrades; MEDIUM by the upgrade."
+  claims: "ec723e61f49b2e23a41f9fbe613eaa9ed9f6d59699d68a3929cd932c006861b9"
 related:
 - eternalstorageproxy-ebfb3532-rotate-signer-before-migrating
 ---
@@ -263,12 +289,13 @@ This bridge mints wrapped ETC when its one listed validator signs a message with
 
 - The [bridge](https://etherscan.io/address/0x98233b9a48ee2caa87d1f7755e728e704ba0805c#code) recovers message signatures with ecrecover and checks each signer with its validator contract.
 - The [validator contract](https://etherscan.io/address/0x6faa16bfc8a0014fd04ec04cc0c57390bbe63dd1) holds one validator, the owner's own account.
+- The [owner](https://etherscan.io/address/0x131c608ee32e18430edb439296d1d40819b509e9) can upgrade the bridge; the token's mint has no cap.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified implementation. executeSignatures (0x232a2c1d) decodes the signatures and a 104-byte message, recovers each with ecrecover and asks the validator contract isValidator; one is required and one is listed, the owner's account. It checks its limits and an unused transaction, then mints. The proxy's owner is the same account. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+Unverified implementation. executeSignatures (0x232a2c1d) decodes the signatures and a 104-byte message, recovers each with ecrecover and asks the validator contract isValidator; one is required and one is listed, the owner's account. It checks its limits and an unused transaction, then mints; the token's mint has no cap and cannot be finished. The owner's account is the validator, the validator contract's owner and the proxy's upgradeability owner: replacing the validator keeps ECDSA, while an upgrade is the fix. Rated MEDIUM (exposure rubric, step 3).
 
 ### Checks
 
@@ -285,3 +312,4 @@ Unverified implementation. executeSignatures (0x232a2c1d) decodes the signatures
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: code: bytecode, because no site shows the source of the implementation; the checks on the validator contract's source gave way to the simulated calls.
+- 2026-12-25: confirmed; validator replacement keeps ECDSA, the fix is the upgrade.

@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x48670b46380fe1645f0e3e821a25162db2589d19"
 value:
-  usd: 0
+  usd: 178361967
   whose: users
   basis: escrow
 activity:
@@ -347,6 +347,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeVAAv1 trusts parseAndVerifyVM (adapter 136), Messages.sol 93 ecrecover with 13/19 quorum; portal live (receivePaused false, adapter supported) and HubPortal 353 transfers held M"
   claims: "f81de3599b941df4c872473ebcbdb6b0cf56ee5f6c7b50a9802e43ffb0c58be5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the value changed: the hub portal this adapter can release from holds 178,361,967 M at the block (balance check), counted at M's $1 peg; the rest of the card is as before."
+  claims: "2901d38f81ad49c8c55d4df78d35c26457935c6bf4de2eab2c301932b848a0e7"
 related: []
 ---
 
@@ -370,11 +376,11 @@ executeVAAv1 (adapter 134-157) calls the core bridge's parseAndVerifyVM (136), r
 
 - Six source chains are configured (Wormhole ids 1, 23, 30, 48, 63, 67 map to M^0 ids 1399811149, 42161, 8453, 143, 2288, 16661), each with this adapter supported on the portal. Solana, Arbitrum, Base and Monad are connected spokes with no cap, so one forged message can release up to the portal's whole balance of 178,361,967 M; ids 2288 and 16661 are isolated spokes capped by their bridged principal. Base is in the checks; the others read the same way.
 - Upgrade and switch: the adapter and the portal are UUPS (BridgeAdapter.sol 105, Portal.sol 358), and the default admin role of both is held by Safe 0x48670b46 (threshold 3; the deployer's roles were revoked). The portal's operator, Safe 0xcfb72f13 (threshold 3), can drop or add an adapter per chain (309). The coreBridge address is immutable in the adapter. A pauser can pause receiving. The fix needs a post-quantum bridge to switch to, which does not exist yet: MEDIUM, like the NTT manager card.
-- Value: M is not in tools/tokens.json, so value.usd stays 0; the basis is escrow, the M the hub portal holds (balance check). The adapter itself holds 0.000000003 ETH. The portal's orderBook 0xe39b012a, reached by fill and cancel reports, holds about 26.3 USDC and 2 wM at the block; its release logic was not read.
-- 141 bytes of code; implementation 0x7f97e8d2 (WormholeBridgeAdapter); portal implementation 0xf1c63a35 (HubPortal).
+- Value: the 178,361,967 M the hub portal holds (balance check), counted at M's $1 peg, as escrow. Cards of other verifiers in front of that portal count the same M: don't add them up. The adapter itself holds 0.000000003 ETH. The portal's orderBook 0xe39b012a, reached by fill and cancel reports, holds about 26.3 USDC and 2 wM at the block; its release logic was not read.
 - Ruled out: another verifier; the only signature check is at 136.
 
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-12: checked independently for #2178: read every guard from executeVAAv1 to the M transfer, the configured chains and caps, the admin and operator Safes and the guardian set; corrected the per-spoke cap note (four of six spokes are uncapped), set admin, rewrote action and justification to the multisig's switch; MEDIUM kept.
+- 2026-12-25: value 0 to 178,361,967: M counted at its $1 peg (the owner, 2026-12-25).
