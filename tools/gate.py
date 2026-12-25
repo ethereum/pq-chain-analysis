@@ -1266,6 +1266,7 @@ def selftest() -> int:
     sa_addr = "0x" + "ab" * 20
     sa_key = f"signed-shortcut-lost|{sa_addr}"
     sa_family = "f0" * 16
+    other_family = "e1" * 16  # a family with no set-aside row: the family rule cannot mask the address rule
     sa_list = f"address\tissue\tset_aside\n{sa_addr}\tsigned-shortcut-lost\t2026-12-10\n"
     sa_state = ("key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n"
                 f"{sa_key}\t4\t1\tsettled\treader-10\tunreviewed\t2026-12-10T00:00:00Z\tSet aside unreviewed.\n")
@@ -1304,10 +1305,18 @@ def selftest() -> int:
          "set aside as unreviewed"),
         ("a new copies list of a set-aside row's family", {f"results/copies/{sa_family}.txt": "0x" + "cd" * 20 + "\n"},
          sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside address only in an added copies list", {f"results/copies/{other_family}.txt": sa_addr + "\n"},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
         ("a set-aside row requeued in only one of the three files", {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone},
          sa_old, sa_families, sa_keys, "set aside as unreviewed"),
         ("a set-aside row requeued in only two of the three files",
          {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone, "review/state/reader-10.tsv": sa_state_gone},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside row still on the list with its state and ledger steps done",
+         {"triage/x.md": sa_entry, "review/state/reader-10.tsv": sa_state_gone, "review/ledger/reader-10.tsv": sa_requeue},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside row's settled line still in its lane with the list and ledger steps done",
+         {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone, "review/ledger/reader-10.tsv": sa_requeue},
          sa_old, sa_families, sa_keys, "set aside as unreviewed"),
         ("a row of a set-aside row's family settled as a card", {"review/state/reader-10.tsv": sa_other_card},
          sa_old, sa_families, sa_keys, "set aside as unreviewed"),
