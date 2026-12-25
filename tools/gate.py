@@ -235,8 +235,22 @@ def typed_family(who: object) -> str:
     return ""
 
 
-def source_families(text: str) -> set[str]:
-    """Every family the `sources` of TEXT name, from the whole line and any family typed after its last comma."""
+SESSIONS = ROOT / "review" / "families.tsv"  # agent ID, family, who vouches for it, date: one row per finder session
+
+
+@functools.cache
+def sessions(path: Path = SESSIONS) -> dict[str, str]:
+    """Agent ID -> family, read as a `who` line types it, from the sessions table at PATH (a header, then tab-separated
+    rows)."""
+    lines = path.read_text(encoding="utf-8").splitlines()[1:] if path.exists() else []
+    rows = [r for r in (line.split("\t") for line in lines) if len(r) > 1 and r[0].strip()]
+    return {r[0].strip(): f for r in rows if (f := typed_family(f"{r[0].strip()}, {r[1].strip()}"))}
+
+
+def source_families(text: str, table: dict[str, str] | None = None) -> set[str]:
+    """Every family the `sources` of TEXT name, from the whole line and any family typed after its last comma; an
+    entry that names none takes its agent ID's (the first word of `who`) from the sessions TABLE."""
+    table = sessions() if table is None else table
     out = set()
     for e in split(text)[0].get("sources") or []:
         if not isinstance(e, dict):
@@ -246,9 +260,10 @@ def source_families(text: str) -> set[str]:
         m = re.match(r"^\S+:", who)
         if m:
             who = who[m.end():]
-        out |= families_named(who)
-        if f := typed_family(e.get("who")):
-            out.add(f)
+        named = families_named(who) | ({f} if (f := typed_family(e.get("who"))) else set())
+        if not named and (f := table.get(re.split(r"[\s,]", str(e.get("who") or "").strip(), maxsplit=1)[0])):
+            named = {f}
+        out |= named
     return out
 
 
@@ -479,7 +494,8 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     if unread:
         why.append("a card set to `confirmed` or `reproduced` at HIGH or CRITICAL needs a `reviews` entry from another model "
                    "family than every family its `sources` name (SWARM.md, \"Acceptance rules\"); a card with no recorded family "
-                   "counts as unknown: record the finder's family in a `sources` entry's `who`, and the reader's family in a "
+                   "counts as unknown: record the finder's family in a `sources` entry's `who` (or its session's row in "
+                   "`review/families.tsv`), and the reader's family in a "
                    "`reviews` entry's `who` as `verify_card.py --stamp \"agent ID, model family\"` writes it: " + ", ".join(unread[:10]))
     return why
 
@@ -1042,6 +1058,24 @@ def selftest() -> int:
         ("a confirmed HIGH card re-rated MEDIUM with only its sources' family in reviews", [f("modified", "findings/a.md")],
          {"findings/a.md": medium_claude}, {"findings/a.md": same_family}, None),
     ]
+    # a source that names only its session takes the family of the sessions table; a typed family wins over it
+    session_src = example.replace("  who: hand classification (Claude Opus agents reading verified source and bytecode)\n",
+                                  "  who: someone:T-1 (a scan)\n")
+    assert session_src != example, "selftest is out of date: the example card's source who line"
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n", encoding="utf-8")
+        table = sessions(Path(d) / "families.tsv")
+    for name, got, want in [
+        ("the sessions table read", table, {"someone:T-1": "zhipu"}),
+        ("a source with no family and a row", source_families(session_src, table), {"zhipu"}),
+        ("a source with a typed family and a row", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-1, Claude"), table),
+         {"anthropic"}),
+        ("a source with no family and no row", source_families(session_src, {}), set()),
+    ]:
+        if got != want:
+            wrong.append(f"{name}: {got}, not {want}")
+    cases.append(("a HIGH card confirmed from a session in neither its sources nor the sessions table", [f("added", "findings/a.md")],
+                  {"findings/a.md": stamped(session_src, "someone, DeepSeek", ok_, "test")}, {}, "counts as unknown"))
     for fam in ("Kimi", "MiniMax", "Meta", "Mistral", "Nemotron"):
         cases.append((f"a HIGH card confirmed with a review from {fam}", [f("added", "findings/a.md")],
                       {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, None))
