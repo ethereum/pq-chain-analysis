@@ -2,7 +2,7 @@
 id: swapdistributegateway-33ca5366-signer-key
 format: 2
 title: "Swap gateway pulls users' tokens on one listed ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged signer key plus the executor's spends users' approvals; a role holder can only replace signers."
 category: quantum-exposure
@@ -72,12 +72,76 @@ checks:
   - evidence-3
   - what
   - notes
+- id: "no-1271"
+  bytecode: "0x33ca5366bbb08f4602861d84eb65376b41da134f"
+  has: "1626ba7e"
+  absent: true
+  says: "the code holds no ERC-1271 isValidSignature selector"
+  for:
+  - notes
+- id: "no-1271-legacy"
+  bytecode: "0x33ca5366bbb08f4602861d84eb65376b41da134f"
+  has: "20c13b0b"
+  absent: true
+  says: "the code holds no legacy isValidSignature selector"
+  for:
+  - notes
+- id: "not-paused"
+  call: "0x33ca5366bbb08f4602861d84eb65376b41da134f"
+  fn: "paused()(bool)"
+  is: false
+  says: "the gateway is not paused at the block"
+  for:
+  - notes
+- id: "pause-guard"
+  source: "0x33ca5366bbb08f4602861d84eb65376b41da134f"
+  file: "src/SwapDistributeGateway.sol"
+  lines: [299, 301]
+  has: "onlyRole(EXECUTOR_ROLE)"
+  says: "distribute runs only while unpaused and only for an executor"
+  for:
+  - notes
+  - what
+- id: "signers"
+  call: "0x33ca5366bbb08f4602861d84eb65376b41da134f"
+  fn: "getSigners()(address[])"
+  is: ["0x880cca12f0c5bdc5abcfce497e20950f9ea99cc5", "0x077b212a2b4ee6c9f4a1e5feefafc10ea4acf8e3"]
+  says: "two signers are listed"
+  for:
+  - notes
+  - what
+- id: "threshold"
+  call: "0x33ca5366bbb08f4602861d84eb65376b41da134f"
+  fn: "signerThreshold()(uint256)"
+  is: "1"
+  says: "one signature is enough"
+  for:
+  - notes
+  - what
+- id: "signer-1-code"
+  code: "0x880cca12f0c5bdc5abcfce497e20950f9ea99cc5"
+  is: "empty"
+  says: "the first signer is a key account"
+  for:
+  - notes
+- id: "signer-2-code"
+  code: "0x077b212a2b4ee6c9f4a1e5feefafc10ea4acf8e3"
+  is: "empty"
+  says: "the second signer is a key account"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source: not paused, executor plus one of two signer keys, threshold 1, no upgrade; MEDIUM per step 3; a wrong line number in the notes fixed."
+  claims: "3790fcec09879471a0cc56e403eb8a61bc41c7825179108ac59ca22f7f2480ec"
 related:
 - swapdistributegateway-33ca5366-rotate-signer-before-migrating
 ---
@@ -96,7 +160,7 @@ This gateway swaps the tokens a user approved to it and pays the result to that 
 
 ### Mechanism
 
-_validateSignatures (src/SwapDistributeGateway.sol, line 417) recovers a signer on line 428 and tests it on line 428 against an address in the signer set it keeps. Neither isValidSignature selector is in the code, so that account is never asked. updateSigners (src/SwapDistributeGateway.sol, line 228) writes it. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+_validateSignatures (src/SwapDistributeGateway.sol, line 417) recovers a signer on line 428 and tests it on line 434 against an address in the signer set it keeps. Neither isValidSignature selector is in the code, so that account is never asked. updateSigners (src/SwapDistributeGateway.sol, line 228) writes it. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to. At the block distribute is not paused; it needs an executor as sender and one signature from either of two listed signers, both key accounts without code.
 
 ### Checks
 
@@ -112,3 +176,5 @@ _validateSignatures (src/SwapDistributeGateway.sol, line 417) recovers a signer 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the pause flag, the signer list, the threshold and the signer accounts read at the block; MEDIUM kept (exposure rubric, step 3: signers can only be other keys, so the fix is a new deployment).

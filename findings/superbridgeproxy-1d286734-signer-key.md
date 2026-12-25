@@ -2,7 +2,7 @@
 id: superbridgeproxy-1d286734-signer-key
 format: 2
 title: "Superbridge router runs any call one fixed ECDSA key signs"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key spends what users approved to the router; the proxy admin's owner can upgrade it."
 category: quantum-exposure
@@ -115,12 +115,68 @@ checks:
   for:
   - justification
   - notes
+- id: "constbytes"
+  bytecode: "0xcec34a3781b54f253c59b04235f50425f8a968ec"
+  has: "73d410910e6cdec5975fa8d46e575af3c3ebb0ca3d"
+  says: "the implementation's runtime code pushes the signer as a constant"
+  for:
+  - notes
+  - evidence-1
+  - justification
+- id: "badsig"
+  call: "0x1d28673414bda19015a34762d968593d3130e102"
+  data: "0x8ff0018f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004179be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179800000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "invalid signature"
+  says: "through the proxy, callEth with a signature of another key reverts on the signer check"
+  for:
+  - notes
+  - evidence-1
+  - justification
+- id: "ownercode"
+  code: "0xd3cedfc7b4cd9b5aa63aafcd0287c85fbfc188ab"
+  is: "delegation"
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  says: "the owner is an account with an EIP-7702 delegation, not real code"
+  for:
+  - notes
+  - evidence-1
+  - justification
+- id: "ownerlive"
+  nonce: "0xd3cedfc7b4cd9b5aa63aafcd0287c85fbfc188ab"
+  says: "the owner account sends transactions"
+  for:
+  - notes
+  - evidence-1
+  - justification
+  min: 228
+- id: "signercode"
+  code: "0xd410910e6cdec5975fa8d46e575af3c3ebb0ca3d"
+  is: "empty"
+  says: "the signer account has no code at the block"
+  for:
+  - notes
+  - evidence-1
+  - justification
+- id: "signernonce"
+  nonce: "0xd410910e6cdec5975fa8d46e575af3c3ebb0ca3d"
+  says: "the signer account has never sent a transaction; it signs off chain"
+  for:
+  - notes
+  - evidence-1
+  - justification
+  min: 0
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source: constant signer key, another key refused at the block; ProxyAdmin owner is a live key and can upgrade; MEDIUM per step 3."
+  claims: "edd886456bb10f3e4eeb1d1e862fd749487846cbc4db0c7f487a9bfa944709c3"
 related:
 - superbridgeproxy-1d286734-signer-upgrade-only
 ---
@@ -138,7 +194,7 @@ This router sends users' tokens on to bridges. It runs any call that one key, wr
 
 ### Mechanism
 
-The address is an OpenZeppelin TransparentUpgradeableProxy whose EIP-1967 implementation slot points at SuperbridgeProxy 0xcec3…68ec (initialized: owner() answers 0xd3ce…88ab). callErc20 (line 1762) and callEth (line 1795) call _validateSignature, which requires ECDSA.recover(toEthSignedMessageHash(keccak256(payload))) to equal 0xD410…0ca3d, a literal in the code (line 1816, PUSH20 in the runtime code). The same account owns the router and takes out any ETH or tokens with withdrawEther and withdrawToken by direct calls. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the proxy admin's owner.
+The address is an OpenZeppelin TransparentUpgradeableProxy whose EIP-1967 implementation slot points at SuperbridgeProxy 0xcec3…68ec (initialized: owner() answers 0xd3ce…88ab). callErc20 (line 1762) and callEth (line 1795) call _validateSignature, which requires ECDSA.recover(toEthSignedMessageHash(keccak256(payload))) to equal 0xD410…0ca3d, a literal in the code (line 1816, PUSH20 in the runtime code). The same account owns the router and takes out any ETH or tokens with withdrawEther and withdrawToken by direct calls. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the proxy admin's owner. At the block callEth refuses a signature of another key at the signer check, so the path runs; the signer is a key account without code that signs off chain, and the owner, who also owns the ProxyAdmin, is a live key account with an EIP-7702 delegation.
 
 ### Checks
 
@@ -154,3 +210,5 @@ The address is an OpenZeppelin TransparentUpgradeableProxy whose EIP-1967 implem
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the constant signer, a refused signature of another key, the implementation, the ProxyAdmin and its owner read at the block; MEDIUM kept (exposure rubric, step 3: an upgrade by the ProxyAdmin's owner).
