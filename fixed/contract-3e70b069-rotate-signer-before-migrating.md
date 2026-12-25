@@ -212,7 +212,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode: stored signer check skipped only for executor/admins (stated); owner setSigner; executed replays; live"
   claims: "27cc13c17ea65ecb59eb702ada5e551cea1c4373e16a213f1d3336ed6caf8e16"
-related: []
+related: [contract-3e70b069-dvn-signer-key]
 ---
 
 ## What happens
