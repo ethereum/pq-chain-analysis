@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: parseAndVerifyVAA (src/BridgeCore.sol 125-127) needs two thirds of the five stored guardians; owner alone rotates; no message published since deployment"
   claims: "241cc4d05e817dc14a3101e370950e7b40a97d0f67237d4ccc956de43d85594a"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: parseAndVerifyVAA (src/BridgeCore.sol 125-127) needs two thirds of the five stored guardians; owner alone rotates; no message published since deployment"
+  claims: "156d158c2393ef463868af89e7abacd5b8929e0d5265f0abb3e83874a8833d27"
 related:
 - bridgecore-00000000-rotate-signer-before-migrating
 ---
@@ -143,7 +149,7 @@ This contract publishes messages and accepts those that enough of its five guard
 
 ### Mechanism
 
-A Wormhole-style core: publishMessage (0xce29e0af) emits LogMessagePublished for any sender; a VM-parsing view (0x600b9aa6) hashes the body and recovers each signature with a staticcall to the precompile (all gas forwarded), comparing it with the set the message names, which must not be past its expiry. updateGuardianSet (0x66800950) is owner-only (Ownable, error 0x118cdaa7) and installs a new set, giving the old one a one-day grace period. owner() is an EOA. Rated MEDIUM (exposure rubric, step 3): the contracts that trust it have to switch to a new one. At the block the first set of five guardians is in force with no expiry, so the check is live; the owner is a key account that has sent transactions. No message has been published through it since deployment.
+A Wormhole-style core: publishMessage (0xce29e0af) emits LogMessagePublished for its caller; a VM-parsing view (0x600b9aa6) hashes the body and recovers each signature with a staticcall to the precompile (all gas forwarded), comparing it with the set the message names, which must not be past its expiry. updateGuardianSet (0x66800950) is owner-only (Ownable, error 0x118cdaa7) and installs a new set, giving the old one a one-day grace period. owner() is an EOA. Rated MEDIUM (exposure rubric, step 3): the contracts that trust it have to switch to a new one. At the block the first set of five guardians is in force with no expiry, so the check is live; the owner is a key account that has sent transactions. No message has been published through it since deployment.
 
 ### Checks
 

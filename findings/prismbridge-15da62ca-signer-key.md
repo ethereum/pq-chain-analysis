@@ -55,7 +55,7 @@ checks:
   storage: "0x15da62caae17bc3b526483897a14196c43377c72"
   slot: "0x1"
   is: "0x0000000000000000000000005a5f094437df669a2ec79a99589bb0e7aa9c26bb"
-  says: "the stored validator is 0x5a5f...26bb, not unset"
+  says: "the stored validator is 0x5a5f...26bb, not empty"
   for:
   - evidence-1
 - id: "closed"
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the validator check compares ecrecover with the stored validator; the bridge is closed and Elves refuses its credits; the admin EOA could reopen both"
   claims: "ce7288ae791a46a3fae4b530381eaf47585ec90559e562389b92b65a62d99c64"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the validator check compares ecrecover with the stored validator; the bridge is closed and Elves refuses its credits; the admin EOA could reopen both"
+  claims: "ef5e6ae2842490c58f8e32d0f453cf3851d4b2625301e668a1ce90c609795a23"
 related:
 - prismbridge-15da62ca-rotate-signer-before-migrating
 ---
