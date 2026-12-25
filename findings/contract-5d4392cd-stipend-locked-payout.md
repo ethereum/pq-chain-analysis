@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wording corrected; checks re-ran and passed: the pool is empty yet accepts a 0.05 ETH share, the payout pays a plain payee 0.1053 ETH while a coded one gets nothing, and the code hash matches the confirmed card's."
   claims: "3cb53d5f723b52581b70b687eb1f3d9e3a3c77420c320f9f4011f4d9f9c88eb3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "dd9e8c281188548d42444cb505c65259a7c40f864646495084c291bd537c91b9"
 related: []
 ---
 

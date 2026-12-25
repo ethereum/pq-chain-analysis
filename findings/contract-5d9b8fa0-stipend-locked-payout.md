@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket sends the jackpot (slot 0x0d) to lastPlayer with the stipend and ignores the result (code at 1907), then sets jackpot to the balance; push-plain/push-coded re-ran ok"
   claims: "9f4f9b810565856bff6918efcb63ee99bf42572c81e717818984496d10b1ca3c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "d764677096e3fd644739b5f5f1d877d358b9dff7260041166daf60561e4778ed"
 related: []
 ---
 

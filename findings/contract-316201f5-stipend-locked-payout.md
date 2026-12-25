@@ -95,6 +95,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays earlier investors by unchecked send in the later entrant's transaction, lowering the pot either way; checks pass at block 26,660,000."
   claims: "a2d42fc98a1af3ff2c75f43133596331c001687d06ba5456bc3ca245868fdb49"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "b20b80542280186da401c3caed3b178f8a46bc7b046d066e6c8d8412370616ff"
 related: []
 ---
 

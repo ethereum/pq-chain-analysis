@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw; head 0x0a5dbab7 takes a 2,300-gas send today; 2.0031 ETH held."
   claims: "fea9c994fb2af6bd229e942a192c0020e9201bae8c743a5a3c7cba462b7ee5c5"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "55f90ba10013127f5869453a25bdd7c581a67a3ddb4c54695418c931359d2a81"
 related: []
 ---
 

@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Name capitalization restored to the Etherscan reading; only contract.name changed."
   claims: "aa442ff25620a0d9b37209648373b222b7c35e006f7e10c09fbfce437ef2a9ab"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "ba9095d9a5a185fa56fc08ca05c76135097fa14ebcd7881ecc92cb0a99aaeaf9"
 related: []
 ---
 

@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xd76e0e16 have the parent's code hash at block 26,660,000 (other-copies); the draw and 5 ETH stipend send still pass."
   claims: "e449b6910492c82994f4aa05d11c457a3f101855d98af5f48cf2ef2478677584"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "d3e9689906652175b2057d4ef409a147e5580a9847b94a739f2fc448c95a9954"
 related: []
 ---
 

@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: enter() queues and pays the head by unchecked send; participant 4 has an EIP-7702 delegation and receives 1.8 ETH on a third party's entry, while with code that needs more than 2,300 gas the call still succeeds and nothing reaches it; balance 3.9 ETH, pool 0.1 ETH, fees 1.81 ETH. The only change is the header copies 1 -> 2 with family 0xbfe1b9a6 and the matching Reviewer-notes line and History entry."
   claims: "8f0435d3871ad95fbab716b0f33d863c70c121b3fd7638793a3c77fb0aaad86b"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "084dd5ec455ee3f6f814d3635d3b62766fbd4c0132c28b26493dec3601621ceb"
 related:
 - contract-fd2487cc-stipend-locked-payout
 ---

@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the game empty yet accepting 0.1 ETH for a spot, and the owner's call pays a participant 0.004 ETH by transfer while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "7a7bfce4bbc92efab8e2595ab279dbfb59b6215c674dad518a6fedf09ec4baf1"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "3bbe7e07f28893ab6d64fecffce655c9d65394711ca954fece1ac22478f5e9b1"
 related: []
 ---
 

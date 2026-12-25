@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() takes 0.01 ETH entries up to 100 ETH, pays the head 1.8 times its deposit by an unchecked 2,300-gas send once the pool passes it, and a coded payee misses it."
   claims: "882acd8563b46376ddc9144709381ebac784e040bdfe2d07a46c3c30098b97fc"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "da6e9f2797ff2021c5cc399cbbc3402a1d36260318b45626d52c59d4aabd04f5"
 related: []
 ---
 

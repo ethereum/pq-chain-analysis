@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Doubler enter() takes 1 ETH entries and pays the head 1.8 ETH by an unchecked 2,300-gas send that a coded payee misses; the first entry goes to fees and the owner only takes fees or changes owner."
   claims: "dc3420c1a119dc526bd8e790ee0f86439a003809c0c8906bab003de609c0cd7d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "8e411175190f2765fe779d6335f3fee62fdd0c31b8945cbf2a0b6c72f66b5366"
 related: []
 ---
 

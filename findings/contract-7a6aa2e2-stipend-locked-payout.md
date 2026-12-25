@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the last round ended and the manager's draw reopening it, and before the last real refund the manager's call pays a bidder 0.004 ETH while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "faf2c93100a24bf0ff11f3a7f7d5fbc839e89aba442cc6eb79573b4d751d69ea"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "28c939921bebc455dbe706a22c3f9f7e853add476ba3f5e4c8a1771b64b57a9b"
 related: []
 ---
 

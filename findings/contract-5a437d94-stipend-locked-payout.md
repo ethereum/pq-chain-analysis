@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to 4 to match its copies list; checks pass at block 26,660,000."
   claims: "215683df788f2b489e5d61dbf50c45c43f09d2b277f1a0165f735707c9fda532"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "8992a88c116e017e705799d12ac07dc9c8e06c6a8a99fd8dfededa8775385f52"
 related: []
 ---
 

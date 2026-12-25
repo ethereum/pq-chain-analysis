@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wording corrected; checks re-ran and passed: the pool is full and empty, yet 1 ETH sent in is paid out to its stored contributor while a coded one gets nothing; the code hash matches the confirmed card's."
   claims: "d7256bad073954dbfad87413b6b9a03e9f8f70782345546ef2584369f940a2cb"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "af4f90e098a56fe5526a45163c110978d6d20457ee34c4de918864a29e143e1d"
 related: []
 ---
 

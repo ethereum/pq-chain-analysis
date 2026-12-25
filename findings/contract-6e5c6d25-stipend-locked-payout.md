@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: 0xd37c5755 is the owner's processing function that pays a stored participant by transfer; the owner's run pays 0.008 ETH, the same with code at the participant fails; withdraw(address) is present; the owner slot reads 0xb3b10ac7; balance 0.368 ETH. The only change is the header copies 1 -> 6 with family 0x8e638c4e and the matching Reviewer-notes line and History entry."
   claims: "502006510df50568db0f535a050e129194ba27f89efee4d1f17306db60f26e4e"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "65436198e4478cbae37bc8c67d1565fa9c52abc77488505c11598435d68cee72"
 related: []
 ---
 

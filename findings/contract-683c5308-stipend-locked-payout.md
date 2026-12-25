@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkExpiredfunds clears the funder's shares and pays by unchecked send; push returns 0.122 ETH, coded funder gets nothing; three funders hold no shares; 0.3003 ETH held."
   claims: "777f284fa73d0c026a2fa6f39d315dcb434e0469bc9273a47123adc6bf4430d2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "794fc485a79593359fe21f8fae208a76672dfaf7e11cd0b1be7830be75c52fa4"
 related: []
 ---
 
