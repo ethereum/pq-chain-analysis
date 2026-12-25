@@ -120,6 +120,13 @@ checks:
   has: "require(!isSendPaused, \"SEND_PAUSED\");"
   says: "the send pause is checked in _debit only"
   for: [what, notes]
+- id: "name"
+  source: "0x89030dd230679d27721621b436f24ffea43ca987"
+  file: "contracts/Lynx/Chips/OFTChip/OFTChipAdapter.sol"
+  line: 16
+  has: "contract OFTChipAdapter is OFTAdapter {"
+  says: "the verified source names the contract OFTChipAdapter"
+  for: [name]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -132,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 1.115958 weETH to the payee; adapter 1.115958 -> 0. The verifier quorum, config owner and escrow match the card."
   claims: "b6a1c1c08e15668500bab290e653f1e327538f0cc2e7ceccb93264cf376ea861"
+- who: "skylenet:T-01a2ad6d-ec13-72af-80fc-7222585049c7, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 1.115958 weETH to the payee; adapter 1.115958 -> 0. The verified Routescan source names the contract OFTChipAdapter; the verifier quorum, config owner and escrow match the card."
+  claims: "51f215eda7bff228285997b6ba831c30590bc21a055883b077c002321090acf3"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
