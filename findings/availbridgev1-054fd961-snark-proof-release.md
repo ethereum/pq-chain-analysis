@@ -2,7 +2,7 @@
 id: availbridgev1-054fd961-snark-proof-release
 format: 2
 title: "A forged proof lets a quantum attacker mint unlimited AVAIL on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A false proof mints unlimited AVAIL; the bridge can switch light client, but a post-quantum one must be built."
 category: classical-exposure
@@ -175,12 +175,46 @@ checks:
   is: 86400
   says: "the timelock waits at least one day"
   for: [evidence-3, notes]
+- id: "relayer-gate"
+  source: "0xc6217f1549cab6f22ac4ac56d42e6c248731a33d"
+  file: "src/SP1Vector.sol"
+  lines: [110, 113]
+  has: "if (checkRelayer && !approvedRelayers[msg.sender]) {"
+  says: "only an approved relayer may submit a proof"
+  for: [what, notes]
+- id: "pause-bridge"
+  source: "0x737539737b44493f65c17eafe165197b6410d254"
+  file: "src/AvailBridgeV1.sol"
+  lines: [112, 116]
+  has: "function setPaused(bool status) external onlyRole(PAUSER_ROLE) {"
+  says: "the bridge's pauser can stop all transfers"
+  for: [notes]
+- id: "freeze"
+  source: "0xc6217f1549cab6f22ac4ac56d42e6c248731a33d"
+  file: "src/SP1Vector.sol"
+  lines: [145, 147]
+  has: "function updateFreeze(bool _freeze) external onlyGuardian {"
+  says: "the light client's guardian can freeze it"
+  for: [notes]
+- id: "receive-message"
+  source: "0x737539737b44493f65c17eafe165197b6410d254"
+  file: "src/AvailBridgeV1.sol"
+  line: 203
+  has: "IMessageReceiver(dest).onAvailMessage(message.from, message.data);"
+  says: "receiveMessage passes any data to a receiver contract on the same proof"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae58-076c-724a-bb52-f7110422ce93, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the relayer gate, pause and freeze guards, the 1e12 AVAIL forged mint and the timelock switch re-read at the block."
+  claims: "00c8ce90e66e3492b69bc98288f96e87a70b0ff3134db4c588b3c3f5ab78bfe4"
 related:
 - sp1vector-02993cdc-proof-signatures
 - sp1verifier-c3c6ddda-sp1-verifier
@@ -221,3 +255,4 @@ Rated MEDIUM (R1, the owner, 2026-12-25): the bridge's own admin, a timelock, ca
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394, from a search for holders that rely on a carded verifier.
+- 2026-12-25: confirmed for #5394: the relayer gate, pause, freeze and receiveMessage guards re-read; checks added.
