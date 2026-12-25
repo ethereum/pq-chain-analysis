@@ -323,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Corrector's own reading: settings, balances and one full-balance message re-run for each of five applications at the block; three controllers' setConfig drops it, others are refused. An outside reader follows."
   claims: "992c92650b31ce0693a08e5346f8a02255b9664fecabec3f3a398877f3192c10"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
+  claims: "42763a04f12fd552bbf3470a4f002be5ce76473be3d4bbfcf33d8cb2978ca994"
 related: []
 ---
 

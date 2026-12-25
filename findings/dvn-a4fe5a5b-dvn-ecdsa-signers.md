@@ -323,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $672,918,952, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "91e90c9f39c1bc60d105d1f65dc094bc5b2c4e1f23e89e8268a262ea099453bc"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
+  claims: "513627718d4d1f426389c620285de7687b19ae1c3f355c3b985cc4c13701e565"
 related: []
 ---
 
