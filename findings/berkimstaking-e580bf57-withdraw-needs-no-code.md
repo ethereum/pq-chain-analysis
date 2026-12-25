@@ -270,3 +270,4 @@ This is a proxy; it runs the code at 0x9a8fbc11. unstakeTokens reads the caller'
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4766: filed as a PQ-26 candidate: found by listing the proxies that delegate-call the 291 implementations left out on #4710.
+- 2026-12-24: #5097: at 26,690,000, 31 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0xf6464cd26e22edc5d7ccd39d7856bc614bb60c98.

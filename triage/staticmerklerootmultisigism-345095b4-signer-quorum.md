@@ -103,7 +103,7 @@ checks:
   call: "0xdfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80"
   fn: "owner()(address)"
   is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
-  says: "the owner of the route, a Safe that needs one signatures"
+  says: "the owner of the route, a Safe that needs one signature"
   for:
   - justification
   - action
@@ -164,6 +164,20 @@ checks:
   says: "Renzo's old route 0xdff621f9 may mint nothing"
   for:
   - notes
+- id: "old-owner"
+  call: "0x0b386cae2851e954b52d10aee4ba8ccdc11463e1"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000001"
+  says: "the owner of Renzo's old route 0x0b386cae is address 1"
+  for:
+  - notes
+- id: "limit-owner"
+  call: "0x2416092f143378750bb29b79ed961ab195cceea5"
+  fn: "owner()(address)"
+  is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  says: "Renzo's Safe 0xd1e66263 owns the token whose mint limits hold the old routes at 0"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -187,7 +201,7 @@ This Hyperlane module decides whether a message from Binance Smart Chain is genu
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. An aggregation module wants one of two: this module or 0x8c7e10e6, with the same validators and the same threshold, so one validator key is enough for the route named above. 3 of the route and chain pairs also want a second committee (0x7dc64c96); there five keys are needed in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xa9421c6f, controls (set on the routing module 0xc0d005bf), also for the routes that name their own module. Renzo's old routes 0x0b386cae and 0xdff621f9 aren't counted: the owner is address 1, so nobody can switch them, but the mint limit is 0 and nothing is released.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. An aggregation module wants one of two: this module or 0x8c7e10e6, with the same validators and the same threshold, so one validator key passes this module's part of the check. 3 of the route and chain pairs also want a second committee (0x7dc64c96); there five keys are needed in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xa9421c6f, controls (set on the routing module 0xc0d005bf), also for the routes that name their own module. Renzo's old routes 0x0b386cae and 0xdff621f9 aren't counted: the owner is address 1, so nobody can switch them, but the mint limit is 0 and nothing is released.
 
 ### Checks
 
@@ -199,6 +213,10 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a caller check: any account can deliver a message.
 - Ruled out: a setter: the validators are part of the code.
+
+### Questions
+
+- The module also serves Renzo's two old routes 0x0b386cae and 0xdff621f9. Their owner is address 1, so nobody can switch their module, and only the token's mint limit of 0, which Renzo's Safe 0xd1e66263 sets, keeps a forged message from minting. The rating counts only the live routes. Does a route that nobody can switch, held closed by another party's setting, change it? This is the owner's open question on the 12 modules that serve only those routes (#5187, 08:12).
 
 ### History
 

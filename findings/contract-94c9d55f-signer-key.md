@@ -2,7 +2,7 @@
 id: contract-94c9d55f-signer-key
 format: 2
 title: "Whitechain bridge accepts deposits on one relayer's forgeable signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The signature guards only deposits; forging it takes nothing the bridge holds, and an upgrade can change it."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 70076
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deposit check recovers the relayer by ECDSA and requires its role; payouts check the relayer as sender, and the default admin can upgrade (eth_call), so LOW holds: nothing can be taken through this check."
+  claims: "a8c77d4bc5833235271ddf898eaddf9296ed6c68cb1910405f5f71c04ad2f046"
 related:
 - bridge-94c9d55f-rotate-signer-before-migrating
 ---
@@ -144,3 +150,4 @@ bridgeTokens (Bridge.sol 173-245) calls _validateECDSA (622-659). receiveTokens,
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5268) on the archive node and Etherscan; value.whose set to users: the bridge holds deposits locked for Whitechain, which receiveTokens releases to their recipients.

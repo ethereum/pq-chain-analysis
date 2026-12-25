@@ -2,7 +2,7 @@
 id: nativebridge-cebfc5df-signer-key
 format: 2
 title: "Swap bridge refunds locked orders on two forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys refund orders already filled; the code is fixed, so a new bridge is needed."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
 value:
   usd: 21938
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -147,12 +147,32 @@ checks:
   says: "a market maker signer is set"
   for:
   - what
+- id: "no-upgrade-to"
+  selector: "0xcebfc5dfbd5ce21694fe2acefa63ad6f828831d2"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the bridge has no upgradeTo function"
+  for:
+  - justification
+- id: "no-upgrade-to-and-call"
+  selector: "0xcebfc5dfbd5ce21694fe2acefa63ad6f828831d2"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor an upgradeToAndCall function"
+  for:
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both refund signatures are recovered with ECDSA against owner-set lists before an order is paid back; the bridge is paused under a Safe needing three signatures and has no upgrade selector; MEDIUM: a new bridge is the fix."
+  claims: "cf514b17a3e7edbf6cef131bca5287e7f17d82e0c65dd00f2465046bd67eace5"
 related:
 - nativebridge-cebfc5df-rotate-signer-before-migrating
 ---
@@ -187,3 +207,4 @@ refund, refundFor and the external refunds run _verifyMMSignature (marketMakerSi
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5268) on the archive node and Etherscan. value.whose corrected from operator to mixed: the tokens are committed orders' deposits, the users' until a market maker fills and claims them (initiate, _claim), refunded to them otherwise (_refund). Two selector checks back the fixed code. MEDIUM holds under R1/R2 (the owner, 2026-12-25): pausing strands the orders, so the fix is a new bridge.

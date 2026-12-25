@@ -2,7 +2,7 @@
 id: staticmerklerootmultisigism-1c8a2768-signer-quorum
 format: 2
 title: "Hyperlane module for Sonic trusts four of six ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
@@ -169,12 +169,37 @@ checks:
   says: "for a message from Sonic to it, 0xde437144 passes the check on to 0x9890de74, the Mailbox's default module"
   for:
   - notes
+- id: "fallback"
+  call: "0xde43714400a92f6d9895f6aee5fa24b6de7b9a05"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000000920101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b600000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  override:
+    "0xc005dc82818d67af737725bd4bf75435d065d239":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000067": "0x000000000000000000000000000000000000000000000000000000000000d00d"
+  is: "0x000000000000000000000000000000000000000000000000000000000000d00d"
+  says: "with the Mailbox's default replaced, 0xde437144 hands the check to the new one: it follows the Mailbox's setting"
+  for:
+  - justification
+  - notes
+- id: "relayer"
+  call: "0xb1a9acc818d937a01eefaf9568bb8c71b9f6a007"
+  fn: "trustedRelayer()(address)"
+  is: "0xaeaf0efbd23d02a8241d9c5e643222d2f730d6dd"
+  says: "the route's other module trusts one named relayer account"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7484-7463-bda3-2928bd827903, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the route's routing module falls back to the Mailbox's default at run time (storage override), so the Mailbox owner's setDefaultIsm switches it; the relayer path is named."
+  claims: "9d1b3715eabfd1cbb3542e9314dfe174bc92762c2b159debb3c313e6a8e4cb2c"
 related: []
 ---
 
@@ -209,3 +234,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).

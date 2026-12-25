@@ -340,8 +340,4 @@ At the block, withdrawAll(1) succeeds for 355 of the 639 callers: 352 are owed n
 - No other function pays a player's balance: bet and pot take ETH, the admin payout pays only the admin, and the rest are setters or views.
 
 ### History
-
-- 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
-- 2026-12-23: checked at block 26,660,000: all 639 callers and 5,610 player ids read, amounts recomputed from the view and record, open question resolved.
-- 2026-12-23: #4773: code read at the head (26,691,755): an EIP-7702 delegation.
+- 2026-12-24: #5097: at 26,690,000, 261 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x0ab08b8446d8119bb8920957b12620567e3bfa87.

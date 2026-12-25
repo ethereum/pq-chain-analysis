@@ -253,3 +253,4 @@ At the block, 1 account has 1,197.36 vault shares; none has code. The vault hold
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-24: #5097: at 26,690,000, 1 account; none has code at 26,699,774.

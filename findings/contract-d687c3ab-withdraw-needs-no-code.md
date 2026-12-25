@@ -241,3 +241,4 @@ withdraw and withdrawAll read the caller's code size and pay only the caller. Th
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 39 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0x42bbfa8437ce2903a1d0dfc2941fbbe03214076f, 0x190f352848e520a3d86ba7ff2dd2c966ad5cdf87, 0xb6aa99c580a5203a6c0d7fa40b88d09cb5d65911.
