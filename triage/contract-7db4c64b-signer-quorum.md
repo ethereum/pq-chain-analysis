@@ -167,3 +167,8 @@ Unverified. 0x03bf93a7 and 0x4685cfa1 pass an array of signatures to one check: 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: the path is dormant (paused; the two-day timelock owner can unpause and replace validators); MEDIUM proposal kept (step 3: a new deployment); whose is open.
+
+### Questions
+
+- Whose is the $58 it holds: users' deposits awaiting release, or the operator's? The code is not verified and no deposit function or transaction is checked yet.

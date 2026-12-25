@@ -3,8 +3,8 @@ id: universalbridgev1-f8ab2dbe-signer-key
 format: 2
 title: "Payment bridge entry accepts requests on one forgeable ECDSA key"
 status: candidate
-severity: LOW
-justification: "A forged request only spends its sender's own money; the owner can upgrade the bridge."
+severity: MEDIUM
+justification: "A forged request makes the gateway call any contract, so it takes what the gateway holds; the owner can upgrade it."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Upgrade the gateway to check requests with a post-quantum signature."
 evidence_level: source
 checks:
@@ -143,6 +143,71 @@ checks:
   for:
   - justification
   - action
+- id: "forward"
+  source: "0xcc004d427688bca6c03104cc6650d38580844bce"
+  file: "src/UniversalBridgeV1.sol"
+  lines: [218, 221]
+  has: "_call(req.forwardAddress, sendValue, req.callData);"
+  says: "a request with calldata makes the gateway call the forward address with it"
+  for:
+  - what
+  - justification
+  - notes
+- id: "usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf8ab2dbe6c43bf1a856471182290f91d621ba76d"]
+  is: 1796380
+  says: "the gateway holds 1.80 USDC"
+  for:
+  - evidence-3
+- id: "test-key-no-role"
+  call: "0xf8ab2dbe6c43bf1a856471182290f91d621ba76d"
+  data: "0xe569cce8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000001b691c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004123d528f695c76dac9f93885b53938968debb11b4fa21b6a8c933d3c4c9656b5f643ec3b79f7bd2ab7a28873f5257cc297aa3e3c66fc81f2ff2ef7a4d127b7bc61b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000000aa"
+  override:
+    "0x000000000000000000000000000000000000beef":
+      code: "0x600160005260206000f3"
+  reverts_with: "0x1573f645"
+  says: "a request signed by a test key without the operator role is refused (UniversalBridgeVerificationFailed)"
+  for:
+  - evidence-3
+- id: "test-key-takes"
+  call: "0xf8ab2dbe6c43bf1a856471182290f91d621ba76d"
+  data: "0xe569cce8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000001b691c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004123d528f695c76dac9f93885b53938968debb11b4fa21b6a8c933d3c4c9656b5f643ec3b79f7bd2ab7a28873f5257cc297aa3e3c66fc81f2ff2ef7a4d127b7bc61b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000000aa"
+  override:
+    "0x000000000000000000000000000000000000beef":
+      code: "0x600160005260206000f3"
+    "0xf8ab2dbe6c43bf1a856471182290f91d621ba76d":
+      stateDiff:
+        "0x2dbcebcf49fd63a7a3ad6fe6ce211f5714cb3223da5850f0d147b80de0434c37": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x"
+  says: "with the test key given the operator role, its request forwards a transfer of all the gateway's 1.80 USDC"
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: "test-key-more"
+  call: "0xf8ab2dbe6c43bf1a856471182290f91d621ba76d"
+  data: "0xe569cce8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000001b691d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041bef9a9b923dde92300dd3b8ad8a3222634006d60e332ec993a1f725a9931612b7cbab6f57da016c7f24f6255996f78d13ecbbc0f02470d3870f23f7a2d812b101c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000000aa"
+  override:
+    "0x000000000000000000000000000000000000beef":
+      code: "0x600160005260206000f3"
+    "0xf8ab2dbe6c43bf1a856471182290f91d621ba76d":
+      stateDiff:
+        "0x2dbcebcf49fd63a7a3ad6fe6ce211f5714cb3223da5850f0d147b80de0434c37": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts_with: "ERC20: transfer amount exceeds balance"
+  says: "the same request for one unit more is refused, so the USDC moved is the gateway's own"
+  for:
+  - evidence-3
+- id: "owner-key"
+  code: "0x1a472863cf21d5aa27f417df9140400324c48f22"
+  is: empty
+  says: "the owner is one key account"
+  for:
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -155,18 +220,19 @@ related:
 
 ## What happens
 
-This gateway runs a user's payment or bridge transfer only with a request signed with ECDSA by a key that holds its operator role. A quantum attacker who derives that key can approve requests of its own. Each request spends only the tokens of the account that sends it.
+This gateway runs a user's payment or bridge transfer only on a request signed with ECDSA by a key with its operator role. A quantum attacker who derives that key can sign requests of its own. The call a request forwards runs as the gateway, so a forged one can move the tokens the gateway holds.
 
 ## Evidence
 
 - [initiateTransaction](https://etherscan.io/address/0xcc004d427688bca6c03104cc6650d38580844bce#code) recovers the request's signer with ECDSA and requires the operator role.
 - The [owner](https://etherscan.io/address/0x1a472863cf21d5aa27f417df9140400324c48f22) can give the role to another key, which still signs with ECDSA.
+- With a test key given the role, a request's forwarded call moves all 1.80 USDC [the gateway](https://etherscan.io/address/0xf8ab2dbe6c43bf1a856471182290f91d621ba76d) holds; one unit more is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an EIP-712 digest, ECDSA.recover and hasAllRoles(recovered, operator). It then moves msg.sender's tokens and calls the forward address in the request. A forged request can skip the fees. Rated LOW (exposure rubric): nothing others own can be taken through the check.
+initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an EIP-712 digest, ECDSA.recover and hasAllRoles(recovered, operator). It then pulls msg.sender's tokens and, when the request carries calldata, calls the forward address with it from the gateway (line 221), so a forged request can also spend any allowance users left to the gateway. Rated MEDIUM (exposure rubric, step 3): the owner's upgrade.
 
 ### Checks
 
@@ -177,9 +243,16 @@ initiateTransaction calls _verifyTransactionReq: expiry, the processed flag, an 
 - Sourcify for 0xf8ab2dbe6c43bf1a856471182290f91d621ba76d: verified, name UniversalGatewayProxy
 - Sourcify for 0xcc004d427688bca6c03104cc6650d38580844bce: verified, name UniversalBridgeV1
 - value at block 26,700,000: 0.11 ETH + 2 priced tokens = $171
-- Ruled out: a pull from another account: the tokens come from msg.sender.
+- The pull takes only msg.sender's tokens; the forwarded call is what reaches the gateway's own.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards at the block: not paused, expiry, an unprocessed id, no restricted address. The path is live.
+- The test request: key 0xf39f…2266 (a public test key) given role 1 by stateDiff of its Solady role slot; the pull uses a stand-in token whose code returns true; the forwarded call is USDC.transfer(0xdead, 1,796,380).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: re-rated LOW to MEDIUM (exposure rubric, step 1: a forged request's forwarded call takes what the gateway holds, shown with a test key; step 3: the owner's upgrade).
+
+### Questions
+
+- Whose is what the gateway holds (0.11 ETH, 1.80 USDC, 0.05 USDT at the block)? Fees leave at once and only the owner's withdrawTo moves the rest, which does not say whose it is.
