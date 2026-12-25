@@ -2,7 +2,7 @@
 id: contract-dcdd08bf-guardian-signatures
 format: 2
 title: "Moonbeam bridge pays users out on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures empty the landing contract; its owner can withdraw first or upgrade this bridge."
 category: quantum-exposure
@@ -140,7 +140,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "63078f5641075d9f2b2c2952d45665642e9a4a6980526d3145923d8113c1162d"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-dcdd08bf-rotate-signer-before-migrating
@@ -160,7 +166,7 @@ This bridge has its landing contract pay a recipient when a Wormhole message fro
 
 ### Mechanism
 
-Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, checks the authorized emitter and calls the landing contract 0xa84b3622, which unwraps WETH and pays the ETH out. In block 25,293,754 a real message did this. The same owner upgrades this bridge and withdraws from the landing contract. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, checks the authorized emitter and calls the landing contract 0xa84b3622, which unwraps WETH and pays the ETH out. In block 25,293,754 a real message did this. The same owner upgrades this bridge and withdraws from the landing contract. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address has no setter, so no call switches the consumer to another verifier. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -176,3 +182,4 @@ Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, checks
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).

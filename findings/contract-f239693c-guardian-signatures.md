@@ -2,7 +2,7 @@
 id: contract-f239693c-guardian-signatures
 format: 2
 title: "Bridge rebalancer pays ETH out on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures pay out what it holds at the time; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -130,7 +130,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "ac36e995e0d5dab77d23df47c38b626d272c232c7bde5fce39011e253c2ba5af"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-f239693c-rotate-signer-before-migrating
@@ -150,7 +156,7 @@ This rebalancer unwraps WETH it holds and pays it out when a Wormhole message fr
 
 ### Mechanism
 
-Decompiled code. receiveEncodedMsg calls the core bridge's parseAndVerifyVM, unwraps WETH from its balance and sends the ETH on; in the transaction cited it sent 1.119 ETH. The core bridge's address has no setter. The code has a UUPS upgrade entry meant for its application contract; no working caller was found by simulation, so the rating does not rest on it. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. receiveEncodedMsg calls the core bridge's parseAndVerifyVM, unwraps WETH from its balance and sends the ETH on; in the transaction cited it sent 1.119 ETH. The core bridge's address has no setter. The code has a UUPS upgrade entry meant for its application contract; no working caller was found by simulation, so the rating does not rest on it. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address has no setter, so no call switches the consumer to another verifier. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -166,3 +172,4 @@ Decompiled code. receiveEncodedMsg calls the core bridge's parseAndVerifyVM, unw
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).

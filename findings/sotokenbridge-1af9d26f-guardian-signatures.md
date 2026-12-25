@@ -2,7 +2,7 @@
 id: sotokenbridge-1af9d26f-guardian-signatures
 format: 2
 title: "Solana token bridge mints on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures mint any amount; the owner can pause the bridge and drop its tokens."
 category: quantum-exposure
@@ -131,7 +131,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "091b33d0ac956e08a263b95f1d9602c1366d81c9ddf3e92c9c89adcd1e14140f"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - sotokenbridge-1af9d26f-rotate-signer-before-migrating
@@ -151,7 +157,7 @@ This bridge mints its tokens here when a Wormhole message says they left Solana.
 
 ### Mechanism
 
-bridgeIn calls wormhole.parseAndVerifyVM, requires the Solana emitter and calls bridgeMint with the amount in the message. The core bridge's address is fixed at construction. The owner pauses, sets the emitter and sets which token an ID stands for. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+bridgeIn calls wormhole.parseAndVerifyVM, requires the Solana emitter and calls bridgeMint with the amount in the message. The core bridge's address is fixed at construction. The owner pauses, sets the emitter and sets which token an ID stands for. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The core bridge's address is fixed at construction, so no call switches the consumer to another verifier. The owner's pause stops the bridge but changes no check. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -167,3 +173,4 @@ bridgeIn calls wormhole.parseAndVerifyVM, requires the Solana emitter and calls 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).

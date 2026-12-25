@@ -2,7 +2,7 @@
 id: wormholeoracle-940a87f1-guardian-signatures
 format: 2
 title: "LI.FI intent escrow pays solvers on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures release open deposits; Wormhole's guardians can still change their keys."
 category: quantum-exposure
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
+  claims: "6642944f20cc28146d2046aa99c76d7c765f988d7495c113414a57977ccb701a"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - wormholeoracle-940a87f1-rotate-signer-before-migrating
@@ -139,7 +145,7 @@ This oracle tells LI.FI's intent escrow that an order was filled on another chai
 
 ### Mechanism
 
-receiveMessage calls parseAndVerifyVM of the contract's own WormholeVerifier, which reads the guardian set from the core bridge, recovers each signature with ecrecover (144) and stores the payload hashes. The escrow's finalise calls efficientRequireProven on the oracle an order names and then sends the deposit to the solver. The owner only maps chain IDs. An order names its oracle when it is opened, so new orders can choose another. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+receiveMessage calls parseAndVerifyVM of the contract's own WormholeVerifier, which reads the guardian set from the core bridge, recovers each signature with ecrecover (144) and stores the payload hashes. The escrow's finalise calls efficientRequireProven on the oracle an order names and then sends the deposit to the solver. The owner only maps chain IDs. An order names its oracle when it is opened, so new orders can choose another. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The owner only maps chain IDs, so no call switches the consumer to another verifier. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
 
 ### Checks
 
@@ -155,3 +161,4 @@ receiveMessage calls parseAndVerifyVM of the contract's own WormholeVerifier, wh
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).
