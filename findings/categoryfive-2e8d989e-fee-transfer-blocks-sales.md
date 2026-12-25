@@ -3,8 +3,8 @@ id: categoryfive-2e8d989e-fee-transfer-blocks-sales
 format: 2
 title: "Stakers can't withdraw from the ETH pool if the treasury takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Users lose their way out when the operator's wallet takes code; no function names another."
+severity: CRITICAL
+justification: "Users lose their way out when the operator's wallet takes code; no setter or upgrade can change it."
 category: migration-notice
 pattern: PQ-41
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: 'no'
   admin: "0x5d2eba498031ec93a7b7e3b05d16a3c454210469"
 value:
   usd: 3004
@@ -143,6 +143,42 @@ checks:
   - evidence-3
   - whose
   - notes
+- id: impl-slot
+  storage: '0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - upgradeable
+- id: admin-slot
+  storage: '0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 admin slot is empty
+  for:
+  - upgradeable
+- id: beacon-slot
+  storage: '0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 beacon slot is empty
+  for:
+  - upgradeable
+- id: no-upgrade
+  selector: '0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall selector
+  for:
+  - upgradeable
+- id: no-upgrade2
+  selector: '0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo selector
+  for:
+  - upgradeable
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -155,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw on the ETH pool sends 4% to treasury by transfer (line 370); a stake's withdrawal succeeds with treasury plain and reverts with code; no setter changes treasury"
   claims: "484756a73b0cd6e72f5223909780709f7269198d167d270c4f4bef1680a4e775"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "d453743947a9cb167df0232b4d2b0236876264629c0bc6cc4e1cf80c01462016"
 related: []
 ---
 
@@ -176,6 +218,8 @@ withdraw for the ETH pool (pool 1) removes the stake's share of the Uniswap pool
 
 At the block: 1.98 ETH; fee wallet 0x1b5ed7c13eb64819f7b0c7b2d810daba93dfc2e0, without code. The ETH is mostly the stakers' earned fees (1.675 ETH summed over the 114 stakers). The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): users lose their way out and no setter or upgrade exists.
+
 ### Checks
 
 - eth_getCode at block 26,690,000: 22,480 bytes
@@ -193,3 +237,5 @@ At the block: 1.98 ETH; fee wallet 0x1b5ed7c13eb64819f7b0c7b2d810daba93dfc2e0, w
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3, the owner, 2026-12-25): users lose their way out when the operator's wallet takes code, and no update path exists.
+

@@ -184,6 +184,25 @@ checks:
   for:
   - justification
   - notes
+- id: "sw-route"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0x0e72cc06000000000000000000000000d40819044ccc8e70b1631bfd7e587c966c7cb49d"
+  from: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  is: "0x"
+  says: "the route's own owner names another module on the route in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-route-other"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0x0e72cc06000000000000000000000000d40819044ccc8e70b1631bfd7e587c966c7cb49d"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -196,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold; the two routes answer to Hyperlane's Safe and to a 24-hour timelock that Safe cannot propose through, so two owners must act: MEDIUM by the setter rule."
   claims: "bc50213d30e85c940324bbf29aae1b1cc1ea429afdaf9ec99c3ed5af30c0262e"
+- who: "skylenet:T-01a2ac94-7484-7463-bda3-2928bd827903, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the two routes answer to their own owners, a Safe and a 24-hour timelock, each switching by setter; Hyperlane's Safe isn't counted (R1/R2): MEDIUM."
+  claims: "23557faf6407cac11f0e3518dd01c69a7ce1cd3cf10f8e8d0d889af3d341ad2e"
 related: []
 ---
 
@@ -213,7 +238,7 @@ This Hyperlane module decides whether a message from Binance Smart Chain is genu
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. One of them holds a token with no price here: 13.05 PROM. An aggregation module wants one of two: this module or 0x122aeee6, with the same validators and the same threshold, so four validator keys are enough for the route named above. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0x562dfaac (set on the routing module 0xff641195), 0xa72f2eac (setInterchainSecurityModule on 0x25c147bd).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. One of them holds a token with no price here: 13.05 PROM. An aggregation module wants one of two: this module or 0x122aeee6, with the same validators and the same threshold, so four validator keys are enough for the route named above. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0xdbf7e43f (setInterchainSecurityModule on 0x6e34d5f4) and 0xa72f2eac (setInterchainSecurityModule on 0x25c147bd). Hyperlane's Safe 0x562dfaac can switch a shared module on one path, but it is outside the routes' administration (R1/R2, the owner, 2026-12-25).
 
 ### Checks
 
@@ -230,3 +255,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
+- 2026-12-25: the rating rests on the routes' own owners, not on Hyperlane's Safe 0x562dfaac, which is outside the route's administration (R1/R2, the owner, 2026-12-25).
