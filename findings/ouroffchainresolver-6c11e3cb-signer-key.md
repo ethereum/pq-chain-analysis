@@ -107,7 +107,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof recovers with ECDSA (SignatureVerifier.sol 41) and needs a marked signer (92-94); ENS names it gabhru.eth's resolver; setSigner is the owner's"
+  claims: "7944f7caaf1f7a3c4a8bc38d8564f12053184a0f02451681cb36999c2289f138"
 related:
 - ouroffchainresolver-6c11e3cb-rotate-signer-before-migrating
 ---
