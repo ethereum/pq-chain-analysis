@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only the validators, who govern this bridge by signature, can replace a key or upgrade in time. The checks were re-read at the card's block."
   claims: "1cf18efbd1a7bb011be786c9fc9e738d35057a0b4363a656d98e4d7e59c95186"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: both validators must sign claims, key changes and upgrades; once one migrates nothing replaces it and users' NFTs lock."
+  claims: "fc98edd2d5696cf797ff736fbb4cf0ea90f2e3b95b2398ee45e3adab359d9a7e"
 related: []
 ---
 

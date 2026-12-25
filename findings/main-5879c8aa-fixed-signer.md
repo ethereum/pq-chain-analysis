@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: holders other than the key's own account lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
   claims: "a941e33305b979633bd8613fe631b2de387180759aceff5012c16cb80c6180bd"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: other holders' shares lock for good; the backend key is fixed in code and no upgrade exists."
+  claims: "a941e33305b979633bd8613fe631b2de387180759aceff5012c16cb80c6180bd"
 related: []
 ---
 

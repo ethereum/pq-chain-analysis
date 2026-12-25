@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: stakers lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
   claims: "c2a365b937da8d0b4baea262e8628a4016eadf1ae6c9a7218d421c368110587b"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: stakers' 11.9M MCTP locks for good; the signer in slot 18 is fixed and no upgrade exists; checks re-ran at the block."
+  claims: "c2a365b937da8d0b4baea262e8628a4016eadf1ae6c9a7218d421c368110587b"
 related: []
 ---
 

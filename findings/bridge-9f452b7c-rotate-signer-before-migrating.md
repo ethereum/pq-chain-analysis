@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only the authority, which governs this bridge by signature, can install a new key or upgrade in time. The checks were re-read at the card's block."
   claims: "4f9401550c1380bc514e77b10460d222655d74a29bf9658cb0b87405ba8053de"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: one authority signs releases, rotations and upgrades; once it migrates nothing replaces it and users' tokens lock."
+  claims: "eeea9038407ddeb5bebc858356fab7be383d2932b4699028b3b749ea24368b63"
 related: []
 ---
 

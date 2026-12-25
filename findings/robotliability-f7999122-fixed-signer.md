@@ -369,6 +369,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee loses, not the promisor, and nothing replaces the promisor or the code. The checks were re-read at the card's block."
   claims: "23cf88eb3bb2b6fd6dd1f3f1de13ce9b09df93458fb87797cb88307d509f4499"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee's cost locks for good; the promisor in slot 9 is fixed and no upgrade exists; checks re-ran at the block."
+  claims: "23cf88eb3bb2b6fd6dd1f3f1de13ce9b09df93458fb87797cb88307d509f4499"
 related: []
 ---
 

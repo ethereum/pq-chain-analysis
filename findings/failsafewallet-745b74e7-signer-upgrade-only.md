@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the user loses; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
   claims: "4ac07286108e8e19d05920edef3b80df581b768a69664c31679df6c68b7c3391"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the user's USDC locks; the live beacon owner can upgrade to replace the key list; checks re-ran at the block."
+  claims: "4ac07286108e8e19d05920edef3b80df581b768a69664c31679df6c68b7c3391"
 related: []
 ---
 

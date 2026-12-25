@@ -288,6 +288,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee loses, not the promisor, and nothing replaces the promisor or the code. The checks were re-read at the card's block."
   claims: "35164568760d760d7659e59f73874eda660fe42be5c8621677c4abd83442bd17"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee's WETH locks for good; the promisor is fixed and no upgrade exists."
+  claims: "35164568760d760d7659e59f73874eda660fe42be5c8621677c4abd83442bd17"
 related: []
 ---
 

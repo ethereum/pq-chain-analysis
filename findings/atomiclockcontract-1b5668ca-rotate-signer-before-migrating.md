@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
   claims: "a1c0081cbdf623787a0d8879468d08194973b64611c541cbfe72b6b6377ff529"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' tokens lock; the live admin can upgrade and the one executor can rotate the set before migrating; checks re-ran at the block."
+  claims: "a1c0081cbdf623787a0d8879468d08194973b64611c541cbfe72b6b6377ff529"
 related: []
 ---
 

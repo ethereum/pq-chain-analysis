@@ -302,6 +302,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: stakers lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
   claims: "0a391ec5daa419cc9ee7db9b6577aecb0fc6cbe073750564d4b8fe9387cb606a"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: stakers' 15,350 tokens lock; the live ProxyAdmin owner can upgrade to replace the signer; checks re-ran at the block."
+  claims: "0a391ec5daa419cc9ee7db9b6577aecb0fc6cbe073750564d4b8fe9387cb606a"
 related: []
 ---
 

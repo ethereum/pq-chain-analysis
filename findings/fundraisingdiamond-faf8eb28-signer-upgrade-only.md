@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: investors and the startup lose; only the live owner's facet change prevents it. The checks were re-read at the card's block."
   claims: "499d91856c673d4076ca78bbefa5888a28f4473c63992fe7c3bc77c2b95066b9"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: investors' and the startup's funds lock; the live diamond owner can change facets to wire key rotation; checks re-ran at the block."
+  claims: "499d91856c673d4076ca78bbefa5888a28f4473c63992fe7c3bc77c2b95066b9"
 related: []
 ---
 

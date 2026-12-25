@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: bidders lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
   claims: "7037f4fa98db38e3a378c7ddf5c8aca58f80753b47277deb68a97239b7ded174"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: bidders' ETH locks for good; the fixed signer is also the owner, with no setter and no upgrade."
+  claims: "7037f4fa98db38e3a378c7ddf5c8aca58f80753b47277deb68a97239b7ded174"
 related: []
 ---
 

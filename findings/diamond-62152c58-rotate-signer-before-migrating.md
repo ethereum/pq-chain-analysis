@@ -564,6 +564,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
   claims: "c1511c731463e17a50988a74c10b6a0c6a616bf34693d45105dfab1f9e030bf1"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' payouts lock; the live owner can upgrade with diamondCut to replace the authority check."
+  claims: "c1511c731463e17a50988a74c10b6a0c6a616bf34693d45105dfab1f9e030bf1"
 related: []
 ---
 

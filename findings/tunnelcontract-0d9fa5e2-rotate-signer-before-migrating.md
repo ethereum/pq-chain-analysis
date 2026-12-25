@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
   claims: "4c1b04af77a69ee8403406ad692f50b5f0dc0ed720ae6adc7c55355448d93f28"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' USDC and USDT lock; 3 of 4 executors can install a new set before migrating; checks re-ran at the block."
+  claims: "4c1b04af77a69ee8403406ad692f50b5f0dc0ed720ae6adc7c55355448d93f28"
 related: []
 ---
 

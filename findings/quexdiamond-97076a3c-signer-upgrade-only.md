@@ -444,6 +444,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users with a pending request lose; only the live owner's upgrade prevents it. The checks were re-read at the card's block."
   claims: "e75fdfc47d72ec82073c3053c73309aa14e692f17b8a566f9a6ab67eb7565250"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: reserved fees lock; the live owner can upgrade the diamond to add a signer setter; checks re-ran at the block."
+  claims: "e75fdfc47d72ec82073c3053c73309aa14e692f17b8a566f9a6ab67eb7565250"
 related: []
 ---
 

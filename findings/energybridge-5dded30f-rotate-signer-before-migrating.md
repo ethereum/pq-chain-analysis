@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
   claims: "079dd0f061d4fb4895b7cbb6f14f1a0badbb99b6771f6da5611d9c49a0adcb4c"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' EWT locks; the live owner Safe can upgrade and 9 of 13 authors can rotate keys; checks re-ran at the block."
+  claims: "079dd0f061d4fb4895b7cbb6f14f1a0badbb99b6771f6da5611d9c49a0adcb4c"
 related: []
 ---
 
