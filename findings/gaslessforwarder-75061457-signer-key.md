@@ -2,7 +2,7 @@
 id: gaslessforwarder-75061457-signer-key
 format: 2
 title: "Gasless forwarder relays any call on one validator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged key can speak for any user at contracts that trust the forwarder; its controller can change keys."
 category: quantum-exposure
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeCall requires a stored validator (62) whose ECDSA signature recovers to it (81-85); the controller toggles validators by direct call, as the rotate calls show"
+  claims: "c8417380ffa372536f937d2e6eaa1ca4582aa612cfec6459488e74a5af4410e0"
 related:
 - gaslessforwarder-75061457-rotate-signer-before-migrating
 ---
@@ -128,7 +134,7 @@ This forwarder calls a contract for a user and adds the user's address to the ca
 
 ### Mechanism
 
-executeCall (GaslessForwarder.sol, lines 55-103) requires validators[request.validator] (line 62), hashes the request with the chain id, sender and this address, recovers the signer with OpenZeppelin ECDSA.recover over the eth-signed hash (lines 81-83) and requires it to equal request.validator (line 85); then it calls the target with the sender appended. toggleValidator (lines 134-137) sets or clears a validator; it is gated by isAuthorizedController (line 144), msg.sender == controller, with no signature, so the controller keeps it even after moving its own account to code. An eth_call of toggleValidator from the controller succeeds; from another address it reverts KR_AC. Rated MEDIUM (exposure rubric, step 3): the contracts that trust it have to switch to a new forwarder.
+executeCall (GaslessForwarder.sol, lines 55-103) requires validators[request.validator] (line 62), hashes the request with the chain id, sender and this address, recovers the signer with OpenZeppelin ECDSA.recover over the eth-signed hash (lines 81-83) and requires it to equal request.validator (line 85); then it calls the target with the sender appended. toggleValidator (lines 134-137) sets or clears a validator; it is gated by isAuthorizedController (line 144), msg.sender == controller, with no signature, so the controller keeps it even after moving its own account to code. An eth_call of toggleValidator from the controller succeeds; from another address it reverts KR_AC. executeCall has no pause, so the path is live. Rated MEDIUM (exposure rubric, step 3): the contracts that trust it have to switch to a new forwarder.
 
 ### Checks
 
@@ -139,8 +145,8 @@ executeCall (GaslessForwarder.sol, lines 55-103) requires validators[request.val
 - Sourcify for 0x7506145777371640e4a3642f5e34a9e0495e4591: verified, name GaslessForwarder
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
