@@ -2,7 +2,7 @@
 id: eternalstorageproxy-695d84e2-signer-quorum
 format: 2
 title: "Token bridge releases deposits on two validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged validator keys release the tokens held; an owner account can upgrade the proxy."
 category: quantum-exposure
@@ -91,19 +91,48 @@ checks:
   for:
   - justification
   - notes
+- id: "wbtc-held"
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2"]
+  is: 0
+  says: "the bridge holds no WBTC at the block"
+  for:
+  - what
+  - notes
+- id: "token"
+  call: "0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2"
+  fn: "erc20token()(address)"
+  is: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  says: "the bridged token is WBTC"
+  for:
+  - what
+  - notes
+- id: "owner-eoa"
+  code: "0x2096b96e51c839182df8ca0a5c88033390de1fb9"
+  is: empty
+  says: "the proxy owner has no code at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: hasEnoughValidSignatures recovers with ecrecover (153) and requires validators (154) to requiredSignatures 2; WBTC is the token, balance 0; proxyOwner is one account"
+  claims: "4dff3bc046f74b9983e3a95c4651174e8291ad275f31a5751e7c41e22436cbba"
 related:
 - eternalstorageproxy-695d84e2-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays tokens to a user when two validators have signed the transfer from the other chain with ECDSA. A quantum attacker who derives two keys can release the tokens the bridge holds.
+This bridge pays tokens to a user when two validators have signed the transfer from the other chain with ECDSA. A quantum attacker who derives two keys can release the WBTC the bridge holds; it holds none at the block.
 
 ## Evidence
 
@@ -114,7 +143,7 @@ This bridge pays tokens to a user when two validators have signed the transfer f
 
 ### Mechanism
 
-executeSignatures (ForeignBridgeErcToErcV2.sol line 468) calls Message.hasEnoughValidSignatures (lines 140-160), which requires at least requiredSignatures signatures, recovers each with ecrecover (line 153) and requires isValidator(recoveredAddress) (line 154) with no duplicates. The validator contract is read through validatorContract(), which is set at this proxy and requires two signatures at this block. Rated MEDIUM (exposure rubric, step 3): a contract upgrade; the proxy has an upgrade owner.
+executeSignatures (ForeignBridgeErcToErcV2.sol line 468) calls Message.hasEnoughValidSignatures (lines 140-160), which requires at least requiredSignatures signatures, recovers each with ecrecover (line 153) and requires isValidator(recoveredAddress) (line 154) with no duplicates. The validator contract is read through validatorContract(), which is set at this proxy and requires two signatures at this block. The bridged token is WBTC, and the bridge holds none at the block. The proxy owner is one plain account. Rated MEDIUM (exposure rubric, step 3): a contract upgrade; the proxy has an upgrade owner.
 
 ### Checks
 
@@ -125,8 +154,8 @@ executeSignatures (ForeignBridgeErcToErcV2.sol line 468) calls Message.hasEnough
 - Sourcify for 0x695d84e20613f30dcd2ce5c9428c9ed37a0137d2: verified, name EternalStorageProxy
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the bridged token and its empty balance read.
