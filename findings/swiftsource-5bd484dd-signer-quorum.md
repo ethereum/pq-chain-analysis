@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock paths verify through the immutable Wormhole core (13 of 19 ecrecover'd guardians) and pay CREATED orders to the named receiver; pause gates only new orders"
   claims: "97a2a5fd4aa63398159e4040ba71f42c09ae6cccc6b5d2e64973a353e8923a18"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source fixes the Wormhole core, pauses only new orders, and requires a verified message to unlock, refund or rescue, so a forged quorum takes open deposits and users cannot exit."
+  claims: "9dbaec4d543fe7198adc72bc505db245da447bd2d7823986733dff24aef6198f"
 related:
 - swiftsource-5bd484dd-rotate-signer-before-migrating
 ---
