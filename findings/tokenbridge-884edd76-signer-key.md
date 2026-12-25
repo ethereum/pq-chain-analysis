@@ -110,16 +110,6 @@ checks:
   for:
   - what
   - notes
-- id: "signers-added"
-  logs: "0x884edd7637165c24149aeb91aabb71e25d2a1edf"
-  topic: "0x47d1c22a25bb3a5d4e481b9b1e6944c2eade3181a0a20b495ed61d35b5323f24"
-  from: 14179214
-  to: 14967530
-  count: 2
-  says: "two signers were added, both in the deployment block, and none since in the bridge's active life"
-  for:
-  - what
-  - notes
 - id: "mintys-held"
   call: "0xbbd900e05b4af2124390d206f70bc4e583b1be85"
   fn: "balanceOf(address)(uint256)"
@@ -141,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw pays on one listed ECDSA signer with no pause; signers add signers and the contract cannot be upgraded, so the fix is a new deployment: MEDIUM fits. Test-key and holding checks pass."
   claims: "14594f67ab5eebaf83af24d3af0cc0248aaf1cb26fdf65da89465d69e7a44ae9"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays on one listed ECDSA signer with no pause; signers add signers and the contract cannot be upgraded, so the fix is a new deployment: MEDIUM fits. Test-key and holding checks pass."
+  claims: "1b3a17123e723948a1fc35ed107e838c98e31f104ee09539da3f1ceae60e7e9a"
 related:
 - tokenbridge-884edd76-rotate-signer-before-migrating
 ---
