@@ -2,7 +2,7 @@
 id: contract-fcdaa9fd-guardian-signatures
 format: 2
 title: "Early Mayan Circle bridge pays USDC to whom forged Wormhole messages name"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged message sends USDC on its way here to anyone; the guardians can still change their keys."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Stop transfers through this contract, and finish the open ones, until Wormhole's guardians hold post-quantum keys."
+action: "Pause redeems with the guardian's setPause until Wormhole's guardians hold post-quantum keys, and finish the open transfers."
 evidence_level: source
 checks:
 - id: "core"
@@ -112,12 +112,42 @@ checks:
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
   for: [evidence-3, notes]
+- id: "core-constant"
+  bytecode: "0xfcdaa9fdda483747baf0d0c08796d7a51f2787d5"
+  has: "98f3c9e6e3face36baad05fe09d375ef1464288b"
+  says: "the core bridge's address is a constant in the code, so no call can switch the consumer to another verifier"
+  for: [what, notes]
+- id: "pause-ok"
+  call: "0xfcdaa9fdda483747baf0d0c08796d7a51f2787d5"
+  data: "0xbedb86fb0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x95d50ebee133c14e2355c7a72b254b3b6eeed6bc"
+  is: "0x"
+  says: "the contract's guardian can pause redeems with setPause(true)"
+  for: [action, notes]
+- id: "pause-no"
+  call: "0xfcdaa9fdda483747baf0d0c08796d7a51f2787d5"
+  data: "0xbedb86fb0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x82b42900"
+  says: "another account's setPause reverts with the Unauthorized error"
+  for: [notes]
+- id: "guardian-live"
+  nonce: "0x95d50ebee133c14e2355c7a72b254b3b6eeed6bc"
+  min: 40
+  says: "the guardian account has sent transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recipient-selection probe and the zero-address revert show a forged message names who is paid, and the pause and core-constant checks settle the consumer-side paths"
+  claims: "4622d6e02474f7da5874d2f57c1cdf858076f6a9f23f5ec3733277f0bbef7b76"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-fcdaa9fd-rotate-signer-before-migrating
@@ -137,7 +167,7 @@ This Mayan bridge contract receives users' USDC from other chains, and a Wormhol
 
 ### Mechanism
 
-Decompiled code. redeemWithFee takes Circle's message, Circle's attestation and a Wormhole message. It has the core bridge verify the last, matches the transfer's nonce and domain, receives the USDC from Circle and pays it to the recipient the Wormhole message names. Circle's attestation is public, so only the guardians' signatures protect the recipient. unlockFee and unlockFeeRefined also pay locked fees on such a message. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. redeemWithFee takes Circle's message, Circle's attestation and a Wormhole message. It has the core bridge verify the last, matches the transfer's nonce and domain, receives the USDC from Circle and pays it to the recipient the Wormhole message names. Circle's attestation is public, so only the guardians' signatures protect the recipient. unlockFee and unlockFeeRefined also pay locked fees on such a message. The core bridge's address is a constant in the code, so the consumer cannot switch to another verifier, and the contract is not a proxy. The contract's own guardian (0x95d50ebe) can pause redeems with one setPause call, which stops the service but changes no check. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; no consumer-side change removes the check.
 
 ### Checks
 
@@ -148,9 +178,11 @@ Decompiled code. redeemWithFee takes Circle's message, Circle's attestation and 
 - Sourcify and Etherscan for 0xfcdaa9fdda483747baf0d0c08796d7a51f2787d5: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: Circle's attestation stopping a forger: it covers the transfer to this contract, not the final recipient.
+- Ruled out: a balance-move simulation of the payout: the crafted message's amount is zero, and the nonce and domain bind the rest of the message, so the transfer the zero-address probe shows cannot be replayed with a balance change; the recipient-selection proof stands.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated LOW in the first draft, MEDIUM since a simulation showed that a forged message names who gets the arriving USDC.
+- 2026-12-25: confirmed by a second reader: the core address is a code constant, the guardian's setPause and its caller gate read at the block, and the guardian account is live; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
