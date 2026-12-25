@@ -15,7 +15,7 @@ contract:
   name: "StaticMerkleRootMultisigIsm"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x7dda09b73c55ccac9bdcf262c597d380ab5687f8#code
   proxy_of:
   copies: 1
@@ -492,8 +492,8 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok: validators and threshold sit in code, the Fraxtal route's mint limit is 0, its owner is address 1, and the last message was delivered"
-  claims: "dc242b4b4002c97a81e521c9989f08edc24b5758b4b412b1a7d82d7bceb629e8"
+  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok: Etherscan resolves the module to verified source, validators and threshold sit in code, the Fraxtal route's mint limit is 0, and its owner is address 1"
+  claims: "b9048fc9f653d46f65efedee08fe74a7b33b0b2eb9402ec60a050f41b0729852"
 related: []
 ---
 
@@ -516,7 +516,7 @@ verify(metadata, message) recovers one signature per threshold step with ecrecov
 ### Checks
 
 - eth_getCode at block 26,700,000: 246 bytes; a minimal proxy that delegatecalls 0xd4dacca0 fixed in its code; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone.
-- Sourcify for 0xd4dacca0: verified, name StaticMerkleRootMultisigIsm; the module's address is not verified.
+- Sourcify for 0xd4dacca0: verified, name StaticMerkleRootMultisigIsm; Etherscan resolves the proxy to that verified source.
 - value at block 26,700,000: $0. Validators and threshold are in the module's code; verify recovers one signature per threshold step with ecrecover.
 - Route 0x0b386cae and its admin 0x47761419 are owned by address 1; test-account switch and upgrade calls revert "Ownable: caller is not the owner", and pass with the owner slot set to it by stateDiff.
 - Token 0x2416092f: owner() = Safe 0xd1e66263 (threshold 3); setLimits passes from the Safe, reverts from a test account, and passes with the owner slot set to it by stateDiff; a Multicall3 aggregate3 call reads 0, sets 1,000 ezETH and reads 1,000 ezETH back.

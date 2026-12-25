@@ -15,7 +15,7 @@ contract:
   name: "StaticMessageIdMultisigIsm"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa514ec2c526de99fbb83c9c93e2c29907cdb5fac#code
   proxy_of:
   copies: 1
@@ -653,8 +653,8 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok: validators and threshold sit in code, both routes' mint limit is 0, owners are address 1, and the Mailbox marks the last messages delivered"
-  claims: "43c98173b49d52269391b05a05829db1d408167a0d1383a5590689a7bf6c69a7"
+  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok: Etherscan resolves the module to verified source, validators and threshold sit in code, both routes' mint limit is 0, owners are address 1"
+  claims: "c5c3ed2726812ded1b3465e55462488e5199e8c3ab9ae0658a9bf2400725d67b"
 related: []
 ---
 
@@ -677,7 +677,7 @@ verify(metadata, message) recovers one signature per threshold step with ecrecov
 ### Checks
 
 - eth_getCode at block 26,700,000: 246 bytes; a minimal proxy that delegatecalls 0x5371942d fixed in its code; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone.
-- Sourcify for 0x5371942d: verified, name StaticMessageIdMultisigIsm; the module's address is not verified.
+- Sourcify for 0x5371942d: verified, name StaticMessageIdMultisigIsm; Etherscan resolves the proxy to that verified source.
 - value at block 26,700,000: $0. Validators and threshold are in the module's code; verify recovers one signature per threshold step with ecrecover.
 - Routes 0x0b386cae and 0xdff621f9 and their admins 0x47761419 and 0x319f5a1d are owned by address 1; test-account switch and upgrade calls revert "Ownable: caller is not the owner", and pass with the owner slot set to it by stateDiff.
 - Token 0x2416092f: owner() = Safe 0xd1e66263 (threshold 3); setLimits passes from the Safe, reverts from a test account, and passes with the owner slot set to it by stateDiff; a Multicall3 aggregate3 call reads 0, sets 1,000 ezETH and reads 1,000 ezETH back.

@@ -15,7 +15,7 @@ contract:
   name: "StaticMerkleRootMultisigIsm"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xce3bf6be5ab91295c583ce2ff1c5890058f1af09#code
   proxy_of:
   copies: 1
@@ -653,8 +653,8 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok: validators and threshold sit in code, both routes' mint limit is 0, owners are address 1, and the Linea second committee's 4-of-6 plus one key gives five"
-  claims: "71e8cca99aa566d88e01b76abbe8e973907b7dbbf09da7223d24e0c4392293cb"
+  note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok: Etherscan resolves the module to verified source, validators and threshold sit in code, both routes' mint limit is 0, and the Linea committee needs 4 of 6"
+  claims: "2922142ef5042ff6ef65d7d57602a783a2a5fa58857c769427997e220c022145"
 related: []
 ---
 
@@ -677,7 +677,7 @@ verify(metadata, message) recovers one signature per threshold step with ecrecov
 ### Checks
 
 - eth_getCode at block 26,700,000: 246 bytes; a minimal proxy that delegatecalls 0xd4dacca0 fixed in its code; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone.
-- Sourcify for 0xd4dacca0: verified, name StaticMerkleRootMultisigIsm; the module's address is not verified.
+- Sourcify for 0xd4dacca0: verified, name StaticMerkleRootMultisigIsm; Etherscan resolves the proxy to that verified source.
 - value at block 26,700,000: $0. Validators and threshold are in the module's code; verify recovers one signature per threshold step with ecrecover.
 - Routes 0x0b386cae and 0xdff621f9 and their admins 0x47761419 and 0x319f5a1d are owned by address 1; test-account switch and upgrade calls revert "Ownable: caller is not the owner", and pass with the owner slot set to it by stateDiff.
 - Token 0x2416092f: owner() = Safe 0xd1e66263 (threshold 3); setLimits passes from the Safe, reverts from a test account, and passes with the owner slot set to it by stateDiff; a Multicall3 aggregate3 call reads 0, sets 1,000 ezETH and reads 1,000 ezETH back.
