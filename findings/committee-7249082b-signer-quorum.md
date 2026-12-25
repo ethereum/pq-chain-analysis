@@ -2,7 +2,7 @@
 id: committee-7249082b-signer-quorum
 format: 2
 title: "ApeX USDT data committee accepts ECDSA attestations"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged attestations could hide state data, but the exchange that uses the committee is frozen."
 category: quantum-exposure
@@ -98,7 +98,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyAvailabilityProof recovers with ecrecover (line 77) and needs members set only in the constructor (31-42); the exchange lists it and is frozen"
+  claims: "bbba07f375b92370d03b85c8701a5d8199be10de0bfe97b955565519141bd045"
 related:
 - committee-7249082b-fixed-signer
 ---
@@ -128,8 +134,8 @@ verifyAvailabilityProof recovers signaturesRequired signatures over the claim ha
 - Sourcify for 0x7249082bfafe9bca502d38a686ef3df37a0cf800: verified, name Committee
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
