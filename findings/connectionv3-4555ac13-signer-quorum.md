@@ -2,7 +2,7 @@
 id: connectionv3-4555ac13-signer-quorum
 format: 2
 title: "Cross-chain messages pass on two validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged validator keys and an executor's fake any message; a 3-of-4 Safe can upgrade the contract."
 category: quantum-exposure
@@ -97,12 +97,43 @@ checks:
   for:
   - justification
   - action
+- id: "not-hub"
+  call: "0x4555ac13d7338d9e671584c1d118c06b2a3c88ed"
+  fn: "chainId()(uint256)"
+  is: 2
+  says: "this deployment's chainId is 2, not the hub's 146, so the global validator set applies"
+  for:
+  - notes
+- id: "executor-gate"
+  source: "0x5aa84590ffe6fe0f6b60eb03407d574951845b74"
+  file: "contracts/connectionv3/ConnectionV3.sol"
+  line: 159
+  has: "require(executors[tx.origin], \"unauthorized executor\");"
+  says: "verifyMessage runs only when the transaction comes from a listed executor"
+  for:
+  - what
+  - notes
+- id: "upgrade"
+  source: "0x5aa84590ffe6fe0f6b60eb03407d574951845b74"
+  file: "contracts/connectionv3/ConnectionV3.sol"
+  line: 64
+  has: "function _authorizeUpgrade(address) internal override onlyOwner {}"
+  says: "the owner can upgrade the contract"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyMessage recovers with ecrecover (Utils.sol 25) and counts stored validators to threshold 2 (181-198), from a listed executor (159); global set applies at chainId 2; owner is a 3-of-4 Safe"
+  claims: "a041c25051653280d60d4f18b641918897609ad33a1a390c3c45326834984db1"
 related:
 - connectionv3-4555ac13-rotate-signer-before-migrating
 ---
@@ -120,7 +151,7 @@ This contract accepts a message from another chain when both of its validators h
 
 ### Mechanism
 
-The address is an EIP-1967 proxy of ConnectionV3. verifyMessage (ConnectionV3.sol lines 152-199) requires tx.origin to be an executor, marks the receipt, picks the validator set with _getValidatorConfig (per-chain sets only on chain id 146; this deployment has chainId 2, so the global set of 2 validators with threshold 2 is used), recovers each 65-byte signature with ecrecover (Utils.sol line 25), and counts distinct recovered addresses that are in the set; fewer than the threshold reverts. updateValidators (lines 81-104, onlyOwner) replaces the global set from public keys; setValidatorThreshold (line 222) changes the threshold. The owner is a Safe 1.4.1 with threshold 2 of 3 owners. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+verifyMessage (ConnectionV3.sol lines 152-199) requires that the transaction comes from a listed executor (line 159), marks the message processed, then recovers each signature with ecrecover (Utils.sol line 25) and counts distinct signers in the validator set (lines 181-189) until the threshold (lines 195-198). Per-chain sets apply only on the hub chain (146); this deployment's chainId is 2, so the global set applies: two validators, threshold 2. Nothing pauses it. The owner, a 3-of-4 Safe, replaces validators (lines 81-104) and upgrades (line 64). Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the owner Safe.
 
 ### Checks
 
@@ -132,8 +163,8 @@ The address is an EIP-1967 proxy of ConnectionV3. verifyMessage (ConnectionV3.so
 - Etherscan for 0x5aa84590ffe6fe0f6b60eb03407d574951845b74: verified, name ConnectionV3
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the mechanism written from the source, with the executor gate and the global validator set.
