@@ -3,8 +3,8 @@ id: robotliability-f7999122-fixed-signer
 format: 2
 title: 'Robonomics liability: promisor must sign its result before taking real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the promisor's account takes real code; finalize then reverts and the cost stays locked.
+severity: CRITICAL
+justification: "If the promisor's account takes real code, the promisee's money locks for good: nothing replaces the promisor."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -18,6 +18,7 @@ contract:
   code_url: https://etherscan.io/address/0xf79991225b57c3113a841647ac8a05c4a3662750#code
   proxy_of: '0x3da3987500da899a06796950f248c124c0f5cb6b'
   copies: 1
+  upgradeable: "no"
 value:
   usd: 0
   whose: users
@@ -59,6 +60,7 @@ checks:
   says: the library address is set once in the constructor
   for:
   - justification
+  - upgradeable
 - id: fin-sel
   selector: '0x3da3987500da899a06796950f248c124c0f5cb6b'
   fn: finalize(bytes,bytes,bool)
@@ -361,6 +363,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: finalize recovers the result signer with ecrecover and requires the stored promisor (slot 9), gated to a factory-registered lighthouse, and the promisor has no code."
   claims: "886c0bf405bc3e987831b76e1061581c2a50e02d41047756cb349b552a97a778"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee loses, not the promisor, and nothing replaces the promisor or the code. The checks were re-read at the card's block."
+  claims: "23cf88eb3bb2b6fd6dd1f3f1de13ce9b09df93458fb87797cb88307d509f4499"
 related: []
 ---
 
@@ -382,7 +390,6 @@ RobotLiability is a light contract: its fallback reads the library address in sl
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 for the promisor: finalize compares only the ecrecover result with slot 9; the library has no isValidSignature call.
 - Ruled out: a fixed gas amount on the recovery: the precompile call forwards all remaining gas (GAS CALL at 0x1266), so nothing breaks at activation.
 - Ruled out: signature-rechecked: the result signature is made for finalize itself, not one another party holds and has acted on; the promisor can already withhold it without migrating.
@@ -390,9 +397,9 @@ RobotLiability is a light contract: its fallback reads the library address in sl
 - Ruled out: a wrong-verdict path: ecrecover returning nothing fails the comparison with the nonzero promisor and reverts; the cost is paid to nobody.
 - Ruled out: a closed path: the liability is unfinalized, the factory has recorded 853,998 gas for it, createLighthouse registers a Lighthouse, and a Lighthouse function calls a liability with given calldata, so finalize can run once the promisor signs.
 - Ruled out: the validator branch: validator is zero at the block, so finalize requires a caller registered as a lighthouse in the factory.
-- Ruled out: other liabilities that delegate to the same library: each has its own state and is not described here.
+- Ruled out: other liabilities of the same library: each has its own state.
 
 ### History
 
-- 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25).

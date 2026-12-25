@@ -3,9 +3,8 @@ id: truthbridge-50c02710-rotate-signer-before-migrating
 format: 2
 title: TruthBridge authors must be replaced before their accounts take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if an author moves to real code; the authors can first add a replacement and remove the
-  old author.
+severity: HIGH
+justification: "If the signers' accounts take real code, users' money stays locked unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -454,6 +453,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimLower is open (open-submit), only addAuthor with authors' confirmations or the Safe owner's upgrade replaces authors; usdc, claim-pay and lift-src back whose and funds-locked"
   claims: "ffc44bcb2b36832b6794c83ee0039e6800711bd4202f51a686f3621e372db8e1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "863db814eb07ab71d680b3e2063518f0ab62d2d4ed8ec5d288eaaa1dc3426b26"
 related: []
 ---
 
@@ -487,3 +492,4 @@ claimLower (anyone) and relayerLower (registered relayers) take a proof: token, 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; the live admin's upgrade, or a new signer set signed in time, prevents it.

@@ -3,9 +3,8 @@ id: foxgames-v3-25be7157-signer-upgrade-only
 format: 2
 title: FoxGames stakers' tokens lock if the game's signer takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Stakers send the signer's claims and cannot make it vouch; only an upgrade by a live owner replaces the
-  key.
+severity: HIGH
+justification: "If the signer's account takes real code, stakers' tokens stay locked unless the live admin upgrades the game."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -297,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimRewardsAndUnstake signs over msg.sender and only the recorded staker unstakes (claim-gate, stakers), so stakers send and cannot make the signer vouch; no function writes the signer (decl, no-setter, no-setter-2) and only the ProxyAdmin, owned by a live key, can upgrade (admin-slot, pa-owner, owner-nonce), which the owner ruled is not a setter: unfixed third-party naming the upgrade path. Every check re-ran ok."
   claims: "2ea803236fdf066a592e2825379a9f399483d907cbeb4b333e58dc2f46ff8598"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: stakers lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "0a391ec5daa419cc9ee7db9b6577aecb0fc6cbe073750564d4b8fe9387cb606a"
 related: []
 ---
 
@@ -320,7 +325,6 @@ claimRewardsAndUnstake (FoxGames_v3.sol line 435) requires tx.origin == msg.send
 
 - Amended EIP-8151: stakers send their own claims (claim-gate, stakers) and cannot make the signer vouch
   (unfixed: third-party); only a proxy upgrade replaces the key, not a setter (owner, 2026-12-19).
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for a signer with code: the implementation holds neither isValidSignature selector (0x1626ba7e, 0x20c13b0b), and both recover functions compare only with signVerifier.
 - Ruled out: an unset or contract signer: slot 205 holds 0xe05dec2128847b0b994d083f4abb26d1f849f671, which has no code and nonce 0 at the block; a key that never sent a transaction is presumed live.
 - Ruled out: another exit for staked tokens: every function of the verified source was read; the only transfers out are the three safeTransferFrom calls inside the claim helpers, and there is no sweep or owner withdrawal.
@@ -332,3 +336,4 @@ claimRewardsAndUnstake (FoxGames_v3.sol line 435) requires tx.origin == msg.send
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3445: kept with unfixed: third-party; stakers submit the claims and only an upgrade replaces the key.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): stakers lose; only the live admin's upgrade prevents it.

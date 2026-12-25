@@ -3,9 +3,8 @@ id: mailbox-964677f3-rotate-signer-before-migrating
 format: 2
 title: Lombard's mailbox stops delivering if four notary validators take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit validator signatures; validators with code cannot vouch; only their proof or an upgrade
-  rotates.
+severity: HIGH
+justification: "If four validators' accounts take real code, users' transfers stay stuck unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -231,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: proof (Mailbox.sol 497), skip and threshold (Consortium.sol 227-240), valset 9 of 12, and cons-admin owned by a one-day timelock settle the corrected text"
   claims: "490aca3155487cfdb191d9b2814b33134e9bf01dcc1a3c4ae6ac795fab9d2433"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users waiting for a transfer lose; the live owner's upgrade, or a new validator set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "c2881a24a52f53ae438487586059bef6313fef39d51fc9695bd14112c04dd27f"
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---
@@ -266,3 +271,4 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users waiting for a transfer lose; the live owner's upgrade, or a new validator set signed in time, prevents it.

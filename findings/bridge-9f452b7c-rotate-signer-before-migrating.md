@@ -3,8 +3,8 @@ id: bridge-9f452b7c-rotate-signer-before-migrating
 format: 2
 title: Gala bridge users wait on the authority's account vouching
 status: confirmed
-severity: INFORMATIONAL
-justification: Users' releases need the authority's signature; users cannot make the authority's account vouch.
+severity: HIGH
+justification: "If the authority's account takes real code, users' tokens lock for good; only that key can sign in a new one first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -18,6 +18,7 @@ contract:
   code_url: https://etherscan.io/address/0xc664692f38d2528710edbb74f65db6599bc7dee6#code
   proxy_of: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
   copies: 1
+  upgradeable: "yes"
 value:
   usd: 2024119
   whose: users
@@ -139,6 +140,15 @@ checks:
   says: the contract holds this WETH at the block, the funds it pays out to its users
   for:
   - whose
+- id: upgrade-gov
+  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  file: Governance.sol
+  line: 37
+  has: function upgrade(Structs.VSM calldata message) external {
+  says: a message signed by the current authorities upgrades the code
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Users submit the authority-signed bridgeIn message and changeAuthorities needs the current authority's signature, so users cannot make the key vouch; the WETH is users' and all checks re-ran at the block."
   claims: "68e6504ef53e6fd5c15abebb2d76ccb5c8aeb08d8acb87f89ac0a7e49c79eb9a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only the authority, which governs this bridge by signature, can install a new key or upgrade in time. The checks were re-read at the card's block."
+  claims: "4f9401550c1380bc514e77b10460d222655d74a29bf9658cb0b87405ba8053de"
 related: []
 ---
 
@@ -204,3 +220,4 @@ Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: re-read for the amended EIP-8151; users submit the authority's signed messages and cannot make its account vouch.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the authority, which governs this bridge by signature, can install a new key or upgrade in time.

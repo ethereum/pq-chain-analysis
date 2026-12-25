@@ -3,8 +3,8 @@ id: reviewerdistributor-b7d2580d-fixed-signer
 format: 2
 title: "Reviewers are not paid if the fixed TEE signer's account takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
+severity: CRITICAL
+justification: "If the TEE signer's account takes real code, the reviewers' tokens lock for good: nothing replaces the signer."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -333,7 +333,6 @@ The constructor (51-75) sets immutable collection, owner, N and the windows and 
 
 ### Checks
 
-- Header facts: block 26,438,999; verified source ReviewerDistributor; 6,307 bytes; proxy slots empty; no upgrade selector; owner() = 0x6b46fee7daa0611c20fd454850178b59320b99fa; collection() = 0xf168670e314b148e14fde84793f43a80f264c1b8; N = 5; registrationEnd 1802386800, payoutStart 1810418400, payoutEnd 1810677600; slotIndex 0; distributed false; payoutTokenId 0; isFullyFunded false; value 0.
 - Signer and owner: teeSigner() is the zero address at the block; the owner has no code and nonce 9.
 - Held: collection.balanceOf(this, 1) = 0 and collection.balanceOf(this, 2) = 0 at the block.
 - Ruled out: ERC-1271; ECDSA.tryRecover calls ecrecover only.
@@ -346,3 +345,5 @@ The constructor (51-75) sets immutable collection, owner, N and the windows and 
 
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
 - 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17: no party relies on a payout signature before the call that checks it.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): reviewers lose, and nothing replaces the signer once it is set.
+- 2026-12-25: #5326: read and agreed; its confirmation at CRITICAL waits for a reader of another model family.

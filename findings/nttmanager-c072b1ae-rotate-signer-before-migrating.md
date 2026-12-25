@@ -3,8 +3,8 @@ id: nttmanager-c072b1ae-rotate-signer-before-migrating
 format: 2
 title: W NTT manager stops minting if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the transceiver's receiveMessage is open and gates the mint (threshold 1); setTransceiver and upgrade are onlyOwner, and the owner acts only on guardian VAAs"
   claims: "8e3a2b689c3ae2fff74c041c06d49162354304a369e45fe483c1107b99185979"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
+  claims: "893c92f3f70be707641cab09f242d0198d8c7405eb63d80fd09a3f664ea1e6c6"
 related: []
 unfixed: third-party
 checks:
@@ -206,3 +212,4 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

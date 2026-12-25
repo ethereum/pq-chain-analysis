@@ -3,8 +3,8 @@ id: robotliability-0dcf0e16-fixed-signer
 format: 2
 title: 'Robonomics liability: the promisee loses if the promisor takes real code'
 status: confirmed
-severity: INFORMATIONAL
-justification: Only the promisor's own code could vouch, and the lighthouse sends finalize; nothing replaces the promisor.
+severity: CRITICAL
+justification: "If the promisor's account takes real code, the promisee's money locks for good: nothing replaces the promisor."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 0
@@ -144,6 +144,7 @@ checks:
   - evidence-1
   - notes
   - proxy_of
+  - upgradeable
 - id: promisor
   call: '0x0dcf0e168803cfa4709f6670d84a626f377fb3c0'
   fn: promisor()(address)
@@ -258,6 +259,22 @@ checks:
   reverts: true
   says: "and it is refused when any other account sends it"
   for: [evidence-2, justification]
+- id: no-upgradeto
+  selector: '0x0dcf0e168803cfa4709f6670d84a626f377fb3c0'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x0dcf0e168803cfa4709f6670d84a626f377fb3c0'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -270,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Promisor read; not finalized. With a test promisor both results finalize from the lighthouse, not from another account or with the real promisor stored; nothing rewrites the promisor."
   claims: "1540b0ae7a35e0a3c391260d338e10c30479dba54e5bf7514421bafd0ba4951c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee loses, not the promisor, and nothing replaces the promisor or the code. The checks were re-read at the card's block."
+  claims: "6b08cd14b60c703fe4f939a634fe2557c27494f93adc059c7a1cd5f2bca6c0a7"
 related:
 - robotliability-367b3f1a-fixed-signer
 ---
@@ -305,3 +328,4 @@ RobotLiability light contract, verified, the same code as the card robotliabilit
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of robotliability-367b3f1a-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5108), who ran finalize with a test promisor from the lighthouse and from another account at the block.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): the promisee loses, not the promisor, and nothing replaces the promisor or the code.

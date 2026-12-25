@@ -3,9 +3,8 @@ id: atomiclockcontract-3111653d-rotate-signer-before-migrating
 format: 2
 title: Bridge lock executors must be replaced before moving their accounts to real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if an executor moves its account to real code; the executors can replace their own set
-  first.
+severity: HIGH
+justification: "If the signers' accounts take real code, users' money stays locked unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -199,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeUnlock is open (AtomicLockContract.sol:135), updateExecutors needs the set's own signatures (Permissions.sol:192), upgrade is onlyAdmin (:26); executed locks leave only via executeUnlock"
   claims: "1b339e754c3dfbd817957c52aca835278ee70a180df423205688cb4fe8c1bb62"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "6e2fe58099b2510fb1cd153c47dca3837ece5784551fb7ca275994f0bb31c6f0"
 related: []
 ---
 
@@ -227,3 +232,4 @@ executeLock (lines 73-82) and executeUnlock (lines 135-144) of AtomicLockContrac
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; the live admin's upgrade, or a new signer set signed in time, prevents it.

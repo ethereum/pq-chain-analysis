@@ -3,8 +3,8 @@ id: contract-346d03be-fixed-signer
 format: 2
 title: 'MUMUNodeStake stakers'' MCTP locks if its fixed signer key takes code'
 status: candidate
-severity: INFORMATIONAL
-justification: 'Stakers submit the signer''s signature; it cannot vouch in their transactions, and no function replaces the key.'
+severity: CRITICAL
+justification: "If the signing key's account takes real code, stakers' MCTP locks for good: nothing can replace the key."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -15,6 +15,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x346d03bef8de1a2503ae42877514fe8eecb58272#code
   copies: 1
+  upgradeable: "no"
 value:
   usd: 0
   whose: users
@@ -157,6 +158,22 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-upgradeto
+  selector: '0x346d03bef8de1a2503ae42877514fe8eecb58272'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x346d03bef8de1a2503ae42877514fe8eecb58272'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -193,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
   claims: "135b52eaa0881ef05549a675dbc121127938c882b47a29f9d6142fd7e2888d4a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: stakers lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
+  claims: "c2a365b937da8d0b4baea262e8628a4016eadf1ae6c9a7218d421c368110587b"
 related: []
 ---
 
@@ -226,3 +249,4 @@ Unverified code, read from the bytecode and a decompiler. Selector 0x2ad57a10 (s
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): stakers lose, and nothing replaces the key or the code.

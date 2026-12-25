@@ -3,9 +3,8 @@ id: robotliability-367b3f1a-fixed-signer
 format: 2
 title: 'Robonomics liability: the promisee loses if the promisor takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: The promisee's WETH locks if the promisor takes real code; the lighthouse sends finalize and cannot
-  make it vouch.
+severity: CRITICAL
+justification: "If the promisor's account takes real code, the promisee's money locks for good: nothing replaces the promisor."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,6 +19,7 @@ contract:
   proxy_of: '0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2'
   copies: 135
   family: 9e04da3166ca3afd031b75e71bee60e8
+  upgradeable: "no"
 value:
   usd: 541
   whose: users
@@ -40,6 +40,7 @@ checks:
   - evidence-1
   - notes
   - proxy_of
+  - upgradeable
 - id: fwd
   source: '0x367b3f1a56970628fe9318c721506bb6ca3475ea'
   file: RobotLiability.sol
@@ -233,6 +234,22 @@ checks:
   for:
   - justification
   - what
+- id: no-upgradeto
+  selector: '0x367b3f1a56970628fe9318c721506bb6ca3475ea'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x367b3f1a56970628fe9318c721506bb6ca3475ea'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -265,6 +282,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The lighthouse sends finalize and the promisee's WETH locks when the promisor's code does not vouch; the promisor neither sends nor loses, and no function replaces it after creation."
   claims: "a3a07e83522c01622c2bcffeb5aaa858c91a65f47d1f33886cd7b6843712a1fa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the promisee loses, not the promisor, and nothing replaces the promisor or the code. The checks were re-read at the card's block."
+  claims: "35164568760d760d7659e59f73874eda660fe42be5c8621677c4abd83442bd17"
 related: []
 ---
 
@@ -302,3 +325,4 @@ RobotLiability is a light contract: its fallback delegatecalls the library in sl
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
 - 2026-12-22: sorted for the amended EIP-8151 (#4385): unfixed third-party.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): the promisee loses, not the promisor, and nothing replaces the promisor or the code.

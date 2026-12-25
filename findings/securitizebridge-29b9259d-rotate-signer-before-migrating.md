@@ -3,8 +3,8 @@ id: securitizebridge-29b9259d-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge stops issuing HLSCOPE if 7 Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live admin upgrades it."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The bridge issues tokens only on 13 of 19 guardians' ECDSA signatures, which relayers send; seven guardians with code stop it; only the owner's upgrade, run here, replaces the verifier"
   claims: "65e8721be0e5594cddc9921deaafac25f02bd1161156b56e96ce787842b9b558"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users whose transfer is on its way lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "f4f7e79f2d02cbcebe3396ddc785cbad42d37688ed345f490ba4727199a3bc09"
 related:
 - securitizebridge-e9d419d6-rotate-signer-before-migrating
 ---
@@ -237,3 +243,4 @@ Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of securitizebridge-e9d419d6-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): the upgrade run from the owner and from another account, which answers the open question.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users whose transfer is on its way lose; only the live admin's upgrade prevents it.

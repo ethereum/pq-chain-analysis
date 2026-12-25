@@ -3,9 +3,8 @@ id: circleintegrationimplementation-aada05bd-rotate-signer-before-migrating
 format: 2
 title: Wormhole's USDC integration stops redeeming if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Recipients submit guardian signatures; guardians with code cannot vouch there, and only guardians change
-  the set.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -212,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim still holds at block 26,660,000: the redemption, verification, upgrade and quorum checks all re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole's own package in the verified implementation, not only the prior ref. No other finding at this address covers the same issue (PQ-5 is a different pattern)."
   claims: "590c6998a3c361343c7fa8100ae49c3da570b33b24aa4a85533682b97ddb19e1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
+  claims: "e0c187ef2d448ff729a52d3a6f22ed70d0b54061a30fe467695363007a24d491"
 related:
 - circleintegrationimplementation-aada05bd-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -250,3 +255,4 @@ redeemTokensWithPayload (CircleIntegration.sol 158-190) requires the caller to b
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: justification corrected in review: the mint recipient submits the redemption, not a relayer; the guardians still cannot vouch there.
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

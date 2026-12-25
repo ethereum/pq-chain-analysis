@@ -3,9 +3,8 @@ id: contract-089e0a3f-wallets-fixed-signers
 format: 2
 title: User's wallet locks if its fixed enclave co-signer key takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Spends carry the enclave's co-signature; its code cannot vouch in a client's transaction, and nothing replaces
-  it.
+severity: CRITICAL
+justification: "If the enclave key's account takes real code, the client's funds lock for good: nothing replaces the key."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -21,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 9648
@@ -115,6 +114,7 @@ checks:
   for:
   - evidence-1
   - what
+  - upgradeable
 - id: reinit
   call: '0x089e0a3fd512b2dfda934d065382f08f942e3708'
   data: '0xc8c149c300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001'
@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Enclave key read; initializer closed; client-only and delay paths off. With test keys a spend signed by both passes and one without the enclave is refused. Holds 2.656 PAXG and 128 USDT."
   claims: "987354670389dee1ceefdc36ea3c2823d96fb05bd2bd9ec0fc4446194a125733"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: the client loses, not the enclave's operator, and nothing replaces the key or the code. The checks were re-read at the card's block."
+  claims: "0ba3249d08fd1d8e37588079055aa73ba34ced6a9376ce792af1fb8a7e6f0200"
 related:
 - contract-d056f1d4-wallets-fixed-signers
 ---
@@ -278,3 +284,4 @@ The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, the code of
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-d056f1d4-wallets-fixed-signers, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5108), who read the shared code, the wallet's keys and closed paths, and ran a spend with test keys at the block.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): the client loses, not the enclave's operator, and nothing replaces the key or the code.

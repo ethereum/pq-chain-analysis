@@ -3,8 +3,8 @@ id: reviewerdistributor-d58db8d9-fixed-signer
 format: 2
 title: "Reviewers are not paid if the fixed TEE signer's account takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
+severity: CRITICAL
+justification: "If the TEE signer's account takes real code, the reviewers' tokens lock for good: nothing replaces the signer."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -351,3 +351,4 @@ The constructor (51-75) sets immutable collection, owner, N and the windows and 
 
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
 - 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17: no party relies on a payout signature before the call that checks it.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): reviewers lose, and nothing replaces the signer once it is set.

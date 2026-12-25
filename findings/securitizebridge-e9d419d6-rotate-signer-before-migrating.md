@@ -3,8 +3,8 @@ id: securitizebridge-e9d419d6-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge stops issuing BUIDL if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live admin upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (SecuritizeBridge.sol 330), core-set only in initialize (189), onlyOwner _authorizeUpgrade (BaseContract.sol 38) with upgradeToAndCall present, and owner read settle it"
   claims: "1409a8524af6cee27bf7eec4b800f6e6e2353a5b210a0ad0bc93634b73124014"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users whose transfer is on its way lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "dd2e852bad76e17fe075f58df1e4c8f302fd3fc87e0f51c9e424cd65f1f6e568"
 related:
 - securitizebridge-e9d419d6-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -238,3 +244,4 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users whose transfer is on its way lose; only the live admin's upgrade prevents it.

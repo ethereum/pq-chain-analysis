@@ -3,9 +3,8 @@ id: contract-645edef9-fixed-signer
 format: 2
 title: KARATE claims need one fixed signer that must stay an EOA
 status: candidate
-severity: INFORMATIONAL
-justification: Claims need the fixed signer's signature; if it takes real code, claims revert and the treasury's
-  KARATE is locked.
+severity: CRITICAL
+justification: "If the signing key's account takes real code, claimants' KARATE locks for good: nothing can replace the key."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -17,6 +16,7 @@ contract:
   code_url: https://etherscan.io/address/0x645edef96beef02226e8702609921fe68d2bd09d#code
   copies: 1
   admin: '0x250e2071c82a0a4c28f5aed802e68310f70b5d96'
+  upgradeable: "no"
 value:
   usd: 0
   basis: held
@@ -236,6 +236,22 @@ checks:
   for:
   - action
   - justification
+- id: no-upgradeto
+  selector: '0x645edef96beef02226e8702609921fe68d2bd09d'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x645edef96beef02226e8702609921fe68d2bd09d'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -273,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs the fixed signer in slot 7 (no code, no setter) and the claimant's own signature; the claimant sends the transaction and cannot make the signer vouch (third-party), and the treasury's 72.17M KARATE is locked once claims revert."
   claims: "eedf1ced16d860e5d2c428d223cf811da1a9d90afeee1a88895d254aae6e2b60"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: claimants lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
+  claims: "3f2f8b8cb20f46a3d1415e1bb0a6c6f256a9e7d8615bd5ead2c57a83c4b7a8a8"
 related: []
 ---
 
@@ -294,7 +316,6 @@ Runtime code has 18 selectors. claim (0x53b5ef2a) requires the initialized array
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: No ERC-1271 branch: the only recovery helper applies the signed-message prefix and calls ecrecover (precompile 1); an account with real code recovers nothing and no code asks the account itself.
 - Ruled out: No alternative signer: slot 7 length is 1 and its element is 0x34925864a818a1dc895b9268129a77b76e0e4e95; the complete selector set has no setter for slot 7. 0x5fd2c9f4 (hub-only, only while slot 10 is empty) writes the array at slot 10; 0xf1bfb135 (hub-only) writes slot 6 and moves tokens to the hub. Neither replaces slot 7.
 - Ruled out: Path is live: slot 10 length is 16, slot 12 is zero, claim with empty arrays reaches the signature check and reverts SMDNE, and the treasury balance and allowance to this contract are both 72,173,607.9375 KARATE.
@@ -304,5 +325,5 @@ Runtime code has 18 selectors. claim (0x53b5ef2a) requires the initialized array
 
 ### History
 
-- 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25).

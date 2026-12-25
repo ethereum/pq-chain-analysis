@@ -3,9 +3,8 @@ id: saitoken-44155c15-fixed-signer
 format: 2
 title: Airdrop claimants lose their claims if the fixed claim signer takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Claimants send the fixed signer's signature; only its own account can vouch, and nothing can replace
-  the key.
+severity: CRITICAL
+justification: "If the signing key's account takes real code, the unclaimed SAI locks for good: nothing can replace the key."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -17,6 +16,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x44155c15a12dc786739d2485cc0a27fc33dede44#code
   copies: 1
+  upgradeable: "no"
 value:
   usd: 0
   basis: held
@@ -136,6 +136,22 @@ checks:
   says: a claim call to this contract succeeded
   for:
   - evidence-2
+- id: no-upgradeto
+  selector: '0x44155c15a12dc786739d2485cc0a27fc33dede44'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x44155c15a12dc786739d2485cc0a27fc33dede44'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -166,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (SaiToken.sol:45-54) needs ecrecover to equal cSigner (line 14, slot 4), which nothing writes; owner is zero (check owner): claimants lose and cannot make it vouch"
   claims: "253a8b1fe52e8d639d984a9727702627ccc7e0023d0a511fa684782bf1eb96ff"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: claimants lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
+  claims: "11e519d92c58c3f35db1b0a2252fb2bbfe7129b3891015a76cbba1bb06cdcc34"
 related: []
 ---
 
@@ -198,3 +220,4 @@ claim(amount, v, r, s) (SaiToken.sol, lines 45-54) hashes msg.sender and the amo
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: claimants send the fixed signer's signature, and only that key's own account could vouch.
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): claimants lose, and nothing replaces the key or the code.

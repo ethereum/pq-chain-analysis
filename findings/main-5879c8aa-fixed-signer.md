@@ -3,8 +3,8 @@ id: main-5879c8aa-fixed-signer
 format: 2
 title: Index fund sales need its fixed backend key, which also holds nearly every share
 status: confirmed
-severity: INFORMATIONAL
-justification: 'If the key''s account takes real code, users cannot buy or sell; they cannot make it vouch, and nothing replaces it.'
+severity: CRITICAL
+justification: "If the signing key's account takes real code, other holders' share locks for good: nothing can replace the key."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -16,6 +16,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x5879c8aa0cd837b9b39183cc77390c115e6c2899#code
   copies: 1
+  upgradeable: "no"
 value:
   usd: 20
   whose: operator
@@ -154,6 +155,22 @@ checks:
   for:
   - what
   - whose
+- id: no-upgradeto
+  selector: '0x5879c8aa0cd837b9b39183cc77390c115e6c2899'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x5879c8aa0cd837b9b39183cc77390c115e6c2899'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -202,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: users send the key's signature and lose the buy or sale; BACKEND_ADDRESS is a constant; they cannot make the key vouch"
   claims: "2465cd26ae831e86f68ff83b36bdf36636ed8afcc67dd5a1774b18c0f173016f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: holders other than the key's own account lose, and nothing replaces the key or the code. The checks were re-read at the card's block."
+  claims: "a941e33305b979633bd8613fe631b2de387180759aceff5012c16cb80c6180bd"
 related: []
 ---
 
@@ -236,3 +259,4 @@ buy, sell, sellRemovedToken and reinvestFundEther each run a modifier that calls
 - 2026-12-21: sorted to fixed/: the backend key holds nearly the whole TIFDAO supply and sends its own sales,
   so its account can vouch in that transaction.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): holders other than the key's own account lose, and nothing replaces the key or the code.

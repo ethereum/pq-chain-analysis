@@ -3,8 +3,8 @@ id: securitizebridge-56cf2ea9-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge releases stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade can change the Wormhole core.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live admin upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeVAAv1 has no caller check (SecuritizeBridge.sol:391) and is live, paused() false; wormholeCore is set only in initialize; the owner's upgrade is named"
   claims: "514c04e943d97a182459432c4d0763509ffd66be227c60a600b82c90161398ac"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users whose transfer is on its way lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "53754dbc562c71c344dca1d0b4d2518418341ac684da6df7147612519df6f835"
 related: []
 unfixed: third-party
 checks:
@@ -166,3 +172,4 @@ processVAA calls wormholeCore.parseAndVerifyVM and checks the emitter before rel
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users whose transfer is on its way lose; only the live admin's upgrade prevents it.

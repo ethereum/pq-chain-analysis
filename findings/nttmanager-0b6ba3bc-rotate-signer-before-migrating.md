@@ -3,8 +3,8 @@ id: nttmanager-0b6ba3bc-rotate-signer-before-migrating
 format: 2
 title: NTT manager transfers stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner address cannot act.
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, users' tokens lock for good: the owner is a dead address."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of: "0x15cb5cce95f3f2d8115ea09175500c6f71041e5f"
   copies: 1
   family:
-  upgradeable: "yes"
+  upgradeable: "no"
   admin: "0x000000000000000000000000000000000000dead"
 value:
   usd: 0
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract verifies its messages through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "72a9d5ab614891821986e4d62140e3c73f05904de20e697fd560000d7c40605d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: users lose, and nobody can upgrade: the owner is the dead address, so upgradeable is now no. The checks were re-read at the card's block."
+  claims: "91cf9897d312a000feb1a8112b658ec8c4b2c8eeb55d453060395cc7c7f35029"
 related: []
 unfixed: third-party
 checks:
@@ -135,6 +141,7 @@ checks:
   - justification
   - evidence-3
   - admin
+  - upgradeable
 - id: owner-code
   code: '0x000000000000000000000000000000000000dead'
   is: 'empty'
@@ -186,7 +193,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The manager owner address cannot act.
+This token manager pays out users' tokens when a Wormhole message arrives. Whoever submits it can't make a guardian vouch, so once seven of the 19 guardians' accounts take real code, no message passes and the tokens stay locked. Its owner is a dead address, so nobody can change that.
 
 ## Evidence
 
@@ -214,3 +221,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum (seven migrated guardians stop the path, one does not).
+- 2026-12-25: #5326: INFORMATIONAL to CRITICAL under R3/R4 (the owner, 2026-12-25): users lose, and nobody can upgrade: the owner is the dead address, so `upgradeable` is now no.

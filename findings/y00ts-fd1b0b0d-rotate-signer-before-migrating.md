@@ -3,8 +3,8 @@ id: y00ts-fd1b0b0d-rotate-signer-before-migrating
 format: 2
 title: y00ts NFT minting stops if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the Wormhole address is immutable here.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, NFTs on their way here are stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveAndMint has no caller check and verifies through the immutable core (y00tsV3.sol:141-142, 47); only the owner's upgrade changes it, as the card says"
   claims: "958e69bb3ff39aff8ae2c87303e59b95bc3a1234bffc143e69b5142a14fb2c26"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: holders whose NFT is on its way lose it; only the live owner's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "60666dcbfdeaebc2de209795dbbc8e3894c7c03c8748b90eb6d3239e37a895d5"
 related: []
 unfixed: third-party
 checks:
@@ -151,3 +157,4 @@ _verifyMintMessage calls _wormhole.parseAndVerifyVM, checks the emitter chain an
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): holders whose NFT is on its way lose it; only the live owner's upgrade prevents it.

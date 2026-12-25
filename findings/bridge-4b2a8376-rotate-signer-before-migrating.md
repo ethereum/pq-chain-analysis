@@ -3,9 +3,8 @@ id: bridge-4b2a8376-rotate-signer-before-migrating
 format: 2
 title: NFT bridge claims wait on its two validators vouching or changing the list
 status: confirmed
-severity: INFORMATIONAL
-justification: Users' NFTs leave only on both validators' signatures; users cannot make the validators' accounts
-  vouch.
+severity: HIGH
+justification: "If a validator's account takes real code, users' NFTs lock for good; only the validators can replace the key first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -240,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checked every claim against the node re-runs in brief.md (all source, call, storage and bytecode checks ok) and against the implementation source: verifySignature recovers with ECDSA and requires validatorsCount*2/3+1, which is both of the two validators at the block, and it gates every exit \u2014 claimNFT721 (line 438), claimNFT1155 (602), addValidator (248), blackListValidator (269) and _authorizeUpgrade (227) \u2014 with no onlyOwner function in Bridge.sol and the only unsigned transfers being private deposit helpers; the three bridge-owned storage contracts hold users' NFTs (ownerOf 26076 re-run) whose unlockToken reverts for anyone but the bridge and which has no transferOwnership selector, so an unprepared migration locks them. The unfixed: third-party reading holds: users lose NFTs they cannot unlock and can neither make a validator vouch nor call the validator setters, which need the validators' own signatures."
   claims: "492b6ce91353eb3b84dd020ed7d3a75d4b9bcf8ed9ea6c1a0713a2196cc89575"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only the validators, who govern this bridge by signature, can replace a key or upgrade in time. The checks were re-read at the card's block."
+  claims: "1cf18efbd1a7bb011be786c9fc9e738d35057a0b4363a656d98e4d7e59c95186"
 related: []
 ---
 
@@ -272,3 +277,4 @@ The proxy runs Bridge (UUPS). verifySignature (lines 886-916) recovers each sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the validators, who govern this bridge by signature, can replace a key or upgrade in time.

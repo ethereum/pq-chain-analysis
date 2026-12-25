@@ -16,6 +16,7 @@ contract:
   code_url: https://etherscan.io/address/0x0fa3e084b13f4385d1159a8d80f0b08666800c24#code
   copies: 30
   family: ef27b39d5b67943a389128d954190b6e
+  upgradeable: "no"
 value:
   usd: 0
   basis: held
@@ -33,6 +34,7 @@ checks:
   for:
   - evidence-1
   - justification
+  - upgradeable
 - id: signer-arg
   bytecode: '0x0fa3e084b13f4385d1159a8d80f0b08666800c24'
   has: 000000000000000000000000af6cbce603028456d73357b358f4c04942d45f03
@@ -187,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: the signer is fixed in the clone's code and only its ECDSA signature releases stranded funds. Its holder is unknown, so unfixed third-party with the question open."
   claims: "105956e8728457084320d922d838fad2896cac30512589387547fe5c3f738d7c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL kept: the clone's recovery key and code are fixed, but nothing on chain shows that whoever is owed the funds isn't the key's own holder (R3/R4)."
+  claims: "3fa348bea988b7c605ec85ce8cb26dc9377ddc5f8bb9fec7952cee4de10525ac"
 related: []
 ---
 
@@ -207,7 +215,6 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 30 addresses run this code.
 - Ruled out: an ERC-1271 path for a signer with code: neither 1626ba7e nor its shifted form 0b135d3f is in the logic's bytecode.
 - Ruled out: a direct-call path for the same rescue: the only unsigned function deposits tokens into the rollup; it does not pay a chosen recipient and does not move ETH, so this is not a signed shortcut beside a direct call.
 - Ruled out: a fixed gas amount: the recovery staticcall forwards GAS, not a constant.
@@ -225,3 +232,4 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).
+- 2026-12-25: #5326: INFORMATIONAL kept under R3/R4 (the owner, 2026-12-25): no check shows that whoever is owed the funds isn't the holder of the recovery key.

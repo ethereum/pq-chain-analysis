@@ -3,8 +3,8 @@ id: contract-f239693c-rotate-signer-before-migrating
 format: 2
 title: CCTP rebalancer stops if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch; only the application can upgrade the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, USDC on its way here is stuck unless the application upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the receive path 0x496d76ff has no caller check and verifies through the stored core; no setter selector; the tool reads the application as admin"
   claims: "da3a73c68bee282977eac15ceaf7ae0a182217be45df9f77d3fa2acc54600b6d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the protocol's USDC on its way is stuck; only the application's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "15099c63a4b35e091b7b74d0003e50c28ef6d73e5d503d5b4eb15a5fd463a16a"
 related: []
 unfixed: third-party
 checks:
@@ -158,3 +164,4 @@ The decompiled receive path calls the address stored as the Wormhole core with p
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: corrected on task #3951: the example transaction is before the block, not at it.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): the protocol's USDC on its way is stuck; only the application's upgrade prevents it.

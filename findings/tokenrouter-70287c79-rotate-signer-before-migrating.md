@@ -3,8 +3,8 @@ id: tokenrouter-70287c79-rotate-signer-before-migrating
 format: 2
 title: Wormhole Liquidity Layer fills stop if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Redeemers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live admin upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the fill, verify and upgrade checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check: the router's verified State contract inherits Wormhole's own CCTP token messenger. No other finding here covers this issue."
   claims: "d2c174ead9ff044fa0e3609b142bf64f362814c2a066d4ddda5fb39f62fc5602"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users whose transfer is on its way lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "60a717423b8792c6c4b72d8ff9b9c154a10cdfa9df2212d479bfd1b73fb499dd"
 related:
 - tokenrouter-70287c79-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -248,3 +254,4 @@ redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wor
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users whose transfer is on its way lose; only the live admin's upgrade prevents it.

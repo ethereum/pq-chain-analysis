@@ -18,6 +18,7 @@ contract:
   code_url: https://etherscan.io/address/0x1133f1fdc51cc4e61bdcfdc20813fdb6f09bd3f8#code
   copies: 9
   family: 182d3381f786a906fd6f555dde44cb85
+  upgradeable: "no"
 value:
   usd: 0
   basis: held
@@ -171,6 +172,12 @@ checks:
   says: the amended EIP-8151 lets an account with real code vouch, but only its own code can
   for:
   - notes
+- id: clone-code
+  bytecode: '0x1133f1fdc51cc4e61bdcfdc20813fdb6f09bd3f8'
+  has: 363d3d373d3d3d363d73129efe21db94d9b7004a542081b76edb9d5786425af4
+  says: the address is a clone whose logic address is fixed in its code
+  for:
+  - upgradeable
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -215,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: refunds need the clone's fixed recovery key and no function replaces it. No check shows who holds that key, so it is a candidate, unfixed third-party, with the question open."
   claims: "cb1d1f66f0ea943c7686b0f58d75b7096dad71d69ec8c554f2b0269ba7cdd636"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL kept: the clone's recovery key and code are fixed, but nothing on chain shows that whoever is owed the funds isn't the key's own holder (R3/R4)."
+  claims: "d333473586b9fd29af28d0f1065d76417569d0aee8c3ead769203c47632abb45"
 related: []
 ---
 
@@ -252,3 +265,4 @@ The address is a clone (OpenZeppelin clone with immutable args) of RegistrationS
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).
+- 2026-12-25: #5326: INFORMATIONAL kept under R3/R4 (the owner, 2026-12-25): no check shows that whoever is owed the funds isn't the holder of the recovery key.
