@@ -2,7 +2,7 @@
 id: contract-3ba17675-signer-quorum
 format: 2
 title: "Token route accepts messages on four of six ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged validator keys fake a message that releases tokens; the owner can replace the validators."
 category: quantum-exposure
@@ -84,12 +84,43 @@ checks:
   for:
   - justification
   - action
+- id: "no-pending"
+  call: "0x3ba17675f0d319c89d70722f6eb07790df0b254b"
+  fn: "pendingOwner()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no ownership transfer is pending"
+  for:
+  - notes
+- id: "owner-safe"
+  call: "0x4d78a2182a7cd3a370d73e6651ef4b32c2dd8bdb"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the owner Safe needs 4 confirmations"
+  for:
+  - justification
+  - action
+  - notes
+- id: "route-weth"
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x950f1880d15724349c6d783e7bcdbf6164840558"]
+  is: 0
+  says: "the token route holds no WETH at the block"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify accepts 4 of 6 validator ECDSA signatures for the WETH route; the owner Safe can replace validators and the route can switch modules, so MEDIUM fits; the route holds nothing at the block."
+  claims: "119ab8bca5c823813ef570717d702bf2bf0e21e6381a4b5df5f446e4d5c72dc8"
 related:
 - contract-3ba17675-rotate-signer-before-migrating
 ---
@@ -106,7 +137,7 @@ A cross-chain token route asks this contract whether a message is genuine. It sa
 
 ### Mechanism
 
-verify recovers each signature with one STATICCALL to the precompile that forwards all gas, and reverts with '!threshold' unless the recovered addresses match the stored validators in order. At the block it stores 6 validators and a threshold of 4. The recipient 0x950f1880… names this address as its security module, so the Mailbox 0xc005dc82… calls verify on every process() for that recipient (22 transactions in 90 days). A pending owner 0x4d78a218… (a Safe 1.5.0 proxy) has not accepted yet. With 6 validators and a threshold of 4, one validator migrating leaves the set able to sign; three would stop deliveries until the owner replaces them. Rated MEDIUM (exposure rubric, step 3): the route can be pointed to a new verifier.
+verify recovers each signature with one STATICCALL to the precompile that forwards all gas, and reverts with '!threshold' unless the recovered addresses match the stored validators in order. At the block it stores 6 validators and a threshold of 4. The recipient 0x950f1880… names this address as its security module, so the Mailbox 0xc005dc82… calls verify on every process() for that recipient (its last WETH transfer was at block 26,691,741). The owner is 0x4d78a218…, a Safe needing 4 of its 6 owners; no transfer of ownership is pending. With 6 validators and a threshold of 4, one validator migrating leaves the set able to sign; three would stop deliveries until the owner replaces them. Rated MEDIUM (exposure rubric, step 3): the route can be pointed to a new verifier.
 
 ### Checks
 
@@ -118,8 +149,9 @@ verify recovers each signature with one STATICCALL to the precompile that forwar
 - Sourcify and Etherscan for 0xf1ad3c0e65ac66ac2a73db35b4f9e8e99df6e46a: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass without the keys: four listed validators' signatures are required.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: pendingOwner is zero and the owner Safe has threshold 4 of 6 owners; the route 0x950f...0558 (wrappedToken WETH) holds no WETH and no ETH, and its WETH moved 10 times up to block 26,691,741.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; corrected the owner (accepted, not pending) and added the route holding check.
