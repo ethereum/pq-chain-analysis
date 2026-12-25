@@ -33,7 +33,7 @@ impact: liveness
 action: "Keep this messenger out of use; the bridge's owner has already set another one."
 evidence_level: bytecode
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported

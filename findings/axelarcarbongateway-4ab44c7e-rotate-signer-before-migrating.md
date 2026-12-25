@@ -34,7 +34,7 @@ unfixed: third-party
 action: Have the admin Safe upgrade the gateway to release what is still locked, before any Axelar operator account takes real code.
 evidence_level: source
 sources:
-- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported

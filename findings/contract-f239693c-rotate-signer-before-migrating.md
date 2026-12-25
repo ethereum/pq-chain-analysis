@@ -4,7 +4,7 @@ format: 2
 title: CCTP rebalancer stops if Wormhole guardians take real code
 status: confirmed
 severity: HIGH
-justification: "If seven guardians' accounts take real code, USDC on its way here is stuck unless the application upgrades it."
+justification: "If seven guardians' accounts take real code, USDC on its way here is stuck, unless its application upgrades it before."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Keep guardian accounts on ECDSA keys; only an upgrade by the application can change the verifier.
+action: "Have the application upgrade the verifier before seven guardians' accounts take real code: the upgrade needs their signatures too."
 evidence_level: bytecode
 sources:
-- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -48,8 +48,14 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the protocol's USDC on its way is stuck; only the application's upgrade prevents it. The checks were re-read at the card's block."
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the protocol's USDC on its way is stuck; only the application's upgrade, made before seven guardians migrate, prevents it. The checks were re-read at the card's block."
   claims: "15099c63a4b35e091b7b74d0003e50c28ef6d73e5d503d5b4eb15a5fd463a16a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH: corrected on reading: the upgrade needs a guardian-signed message from the application too (upgrade-action, app-elsewhere), so only before seven migrate. It is still an update by its own team. Checks re-ran."
+  claims: "cb7ee57fec5d03f071721c3b32915309e7437a6c023568ca03ff191716215316"
 related: []
 unfixed: third-party
 checks:
@@ -135,11 +141,26 @@ checks:
   - what
   - justification
   - evidence-1
+- id: upgrade-action
+  bytecode: '0x056445da2c701b1cc014d3cf8dc1ee16eee2cde5'
+  has: '0x616374696f6e54797065206973206e6f742075706772616465'
+  says: 'upgradeToAndCall reads a verified message and checks its action: "actionType is not upgrade"'
+  for: [what, justification, action, notes]
+- id: upgrade-emitter
+  bytecode: '0x056445da2c701b1cc014d3cf8dc1ee16eee2cde5'
+  has: '0x496e76616c696420456d6974746572204164647265737321'
+  says: 'and refuses a message from another sender than the application: "Invalid Emitter Address!"'
+  for: [what, justification, action, notes]
+- id: app-elsewhere
+  code: '0xf552fcb753250825f377ccbe31ad4d03f94fd485'
+  is: empty
+  says: the application is not on Ethereum, so it can only act here by a message
+  for: [what, justification, notes]
 ---
 
 ## What happens
 
-This rebalancer processes CCTP rebalance messages only after the Wormhole core verifies them. Relayers submit guardian signatures, so a guardian with real code cannot vouch and processing stops. Only an upgrade by its application can change the verifier.
+This rebalancer processes CCTP rebalance messages only after the Wormhole core verifies them. Relayers submit guardian signatures, so a guardian with real code cannot vouch and processing stops. Only its application can upgrade it, by a message the guardians sign, so before they migrate.
 
 ## Evidence
 
@@ -151,7 +172,7 @@ This rebalancer processes CCTP rebalance messages only after the Wormhole core v
 
 ### Mechanism
 
-The decompiled receive path calls the address stored as the Wormhole core with parseAndVerifyVM, checks the emitter and marks the message processed before rebalancing CCTP USDC. The core address is in storage and has no setter in the implementation. upgradeToAndCall is the only way to change the logic, and the application returned by getApplicationContract controls it. Under EIP-8151 a guardian with real code stops counting, so processing reverts until an upgrade.
+The decompiled receive path calls the address stored as the Wormhole core with parseAndVerifyVM, checks the emitter and marks the message processed before rebalancing CCTP USDC. The core address is in storage and has no setter in the implementation. upgradeToAndCall is the only way to change the logic. It takes a Wormhole message from the application returned by getApplicationContract, which is on another chain, so it needs 13 guardian signatures too. Under EIP-8151 a guardian with real code stops counting, so once seven have migrated, neither processing nor the upgrade can pass.
 
 ### Checks
 
@@ -164,4 +185,4 @@ The decompiled receive path calls the address stored as the Wormhole core with p
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: corrected on task #3951: the example transaction is before the block, not at it.
-- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): the protocol's USDC on its way is stuck; only the application's upgrade prevents it.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): the protocol's USDC on its way is stuck; only the application's upgrade, made before seven guardians migrate, prevents it.

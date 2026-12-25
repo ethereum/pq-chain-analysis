@@ -33,7 +33,7 @@ impact: funds-loss
 action: Have Axelar's operators rotate their keys with a signed operatorship transfer before any operator account takes real code.
 evidence_level: source
 sources:
-- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c"
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
