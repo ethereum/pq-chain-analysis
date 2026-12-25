@@ -3,8 +3,8 @@ id: mayanswift-c38e4e6a-guardian-signatures
 format: 2
 title: MayanSwift releases locked swap orders on forgeable Wormhole guardian keys
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian signatures unlock every open order to any recipient; the fix needs Wormhole's guardians to move.
+severity: CRITICAL
+justification: "Forged guardian signatures release every open deposit; Mayan can pause new orders, but can't change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move Wormhole's guardians to post-quantum signatures and upgrade the core bridge, which MayanSwift trusts for good.
+action: "Pause new orders, close the open ones, and move to a contract that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: core
@@ -140,7 +140,6 @@ checks:
   is: 5764724133928903243
   says: MayanSwift holds about 5.76 ETH locked in orders
   for:
-  - evidence-3
   - whose
 - id: gset-keys
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
@@ -172,6 +171,27 @@ checks:
   for:
   - what
   - evidence-2
+- id: "fixed-core"
+  source: "0xc38e4e6a15593f908255214653d3d947ca1c2338"
+  file: "MayanSwift.sol"
+  line: 28
+  has: "IWormhole public immutable wormhole;"
+  says: "the core bridge address is fixed at construction"
+  for: [evidence-3, justification, notes]
+- id: "pause-orders"
+  source: "0xc38e4e6a15593f908255214653d3d947ca1c2338"
+  file: "MayanSwift.sol"
+  line: 214
+  has: "if (paused) {"
+  says: "a pause is checked when an order is created"
+  for: [evidence-3, notes, justification]
+- id: "refund-message"
+  source: "0xc38e4e6a15593f908255214653d3d947ca1c2338"
+  file: "MayanSwift.sol"
+  line: 575
+  has: "wormhole.parseAndVerifyVM(encodedVm);"
+  says: "a refund needs a verified message too"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -202,13 +222,13 @@ MayanSwift holds what users lock in cross-chain swap orders and releases an orde
 
 - [MayanSwift](https://etherscan.io/address/0xc38e4e6a15593f908255214653d3d947ca1c2338#code) unlocks an open order to the recipient of a message the Wormhole core bridge verifies, and its core bridge address is fixed in the code.
 - The [core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ecrecover and needs 13 of 19.
-- It holds about 5.76 [ETH](https://etherscan.io/address/0xc38e4e6a15593f908255214653d3d947ca1c2338) and tokens locked in open orders.
+- [Mayan's guardian account](https://etherscan.io/address/0xc38e4e6a15593f908255214653d3d947ca1c2338#code) can pause new orders, but no function changes the verifier of unlocks, and the contract is not a proxy.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unlockSingle and unlockBatch call wormhole.parseAndVerifyVM, require the emitter chain to be the order's destination and the emitter to be the Solana emitter or this contract's address on that chain, then unlockOrder: for an order still CREATED it marks it UNLOCKED and pays order.amountIn of tokenIn to the recipient in the message, by payViaCall for ETH or safeTransfer for a token. A forger with 13 guardian keys signs an unlock as that emitter for any open order. The contract is not a proxy and wormhole is immutable; its guardian 0x95d50ebe can only pause, set the fee manager, set the consistency level and hand over the role; unlockSingle carries no pause check, so a pause does not stop unlocks. The core bridge is upgraded by guardian messages (see its card), which is the fix.
+unlockSingle and unlockBatch call wormhole.parseAndVerifyVM, require the emitter chain to be the order's destination and the emitter to be the Solana emitter or this contract's address on that chain, then unlockOrder: for an order still CREATED it marks it UNLOCKED and pays order.amountIn of tokenIn to the recipient in the message, by payViaCall for ETH or safeTransfer for a token. A forger with 13 guardian keys signs an unlock as that emitter for any open order. The contract is not a proxy and wormhole is immutable; its guardian 0x95d50ebe can only pause, set the fee manager, set the consistency level and hand over the role; unlockSingle carries no pause check, so a pause does not stop unlocks.
 
 ### Checks
 
@@ -219,10 +239,12 @@ unlockSingle and unlockBatch call wormhole.parseAndVerifyVM, require the emitter
 - Sourcify/Blockscout for 0xc38e4e6a15593f908255214653d3d947ca1c2338: verified, name MayanSwift
 - value at block 26,600,000: 5.76 ETH + 5 priced tokens = $36,365
 - Found as an emitter of Wormhole messages in six 1,000-block windows of the core bridge's logs between blocks 26,149,001 and 26,600,000. The Mayan contracts beside it (SwiftDest 0xd78d199f, MayanCircle 0x875d6d37) were not read.
-- The verifier itself is carded (wormhole-98f3c9e6); rated MEDIUM like Wormhole's token bridge entry.
+- The verifier itself is carded (wormhole-98f3c9e6).
+- Who can fix it: Mayan's guardian account can pause, but a pause stops new orders only. An open order is released or refunded only on a guardian-signed message, which is an ordinary payout, so users can't leave without the forgeable keys. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: checked for #1403 against verified source; added the reads of the guards, the guardian set and the names noted in Checks.
 - 2026-12-10: checked for #1403 against verified source; added the guardian set read.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
