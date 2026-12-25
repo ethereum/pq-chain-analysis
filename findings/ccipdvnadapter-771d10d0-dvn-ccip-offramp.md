@@ -4,7 +4,7 @@ format: 2
 title: 'LayerZero CCIP DVN adapter verifies packets CCIP committees approve with ECDSA'
 status: confirmed
 severity: MEDIUM
-justification: 'Forged CCIP committee signatures verify fake packets. MEDIUM: the adapter admin or CCIP can switch, no protocol change'
+justification: "Forged signatures help fake messages to 11 applications; their ten owners would each have to switch verifiers."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Verify packets through a post-quantum DVN, or point this adapter at a CCIP route whose verifiers are post-quantum.'
+action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
 checks:
 - id: router-gate
@@ -125,6 +125,51 @@ checks:
 - {"id": "adapter-admin", "call": "0x771d10d0c86e26ea8d3b778ad4d31b30533b9cbf", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x9f403140bc0574d7d36ea472b82daa1bbd4ef327"], "is": true, "says": "the deployer 0x9f403140 holds ADMIN_ROLE", "for": ["justification", "notes"]}
 - {"id": "receive-lib-avax", "call": "0x1a44076050125825900e736c501f859c50fe728c", "fn": "getReceiveLibrary(address,uint32)(address,bool)", "args": ["0x7217711a84b12d95c5bab6ab981d266456fbef56", 30106], "is": ["0xc02ab410f0734efa3f14628780e6e695156024c2", false], "says": "the receive library for that OApp and eid is ReceiveUln302 0xc02ab410", "for": ["what", "notes"]}
 - {"id": "uln-avax", "call": "0xc02ab410f0734efa3f14628780e6e695156024c2", "data": "0x43ea4fa90000000000000000000000007217711a84b12d95c5bab6ab981d266456fbef56000000000000000000000000000000000000000000000000000000000000759a", "is": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000771d10d0c86e26ea8d3b778ad4d31b30533b9cbf000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000", "says": "ReceiveUln302 getUlnConfig for 0x7217711a and eid 30106 requires this adapter with 0x589dedbd and 0xd56e4eab", "for": ["what", "notes"]}
+- id: "uses-1"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000fc5114e5758b7eab493faf51cbdcda09403a0ee20000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000771d10d0c86e26ea8d3b778ad4d31b30533b9cbf000000000000000000000000dc97f0d29a801cc2fd8f152cd93e96daca750e8e0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0xfc5114e5 requires this verifier for messages from endpoint 30102"
+  for: [justification, action, notes]
+- id: "owner-1"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xfc5114e5758b7eab493faf51cbdcda09403a0ee2"]
+  is: "0x7ed0222fef0c668e389d8e38c68aa73ef4ee6b3d"
+  at: 26700000
+  says: "0x7ed0222f can change the verifiers of 0xfc5114e5"
+  for: [justification, action, notes]
+- id: "uses-2"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000a347d34aa2c94784ab355b7c3c3304469cd565240000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000005000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000771d10d0c86e26ea8d3b778ad4d31b30533b9cbf000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000c9ca319f6da263910fd9b037ec3d817a814ef3d80000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0xa347d34a requires this verifier for messages from endpoint 30102"
+  for: [justification, action, notes]
+- id: "owner-2"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xa347d34aa2c94784ab355b7c3c3304469cd56524"]
+  is: "0x59ebb7143dddd7b045de7b0bd0f99446143f1624"
+  at: 26700000
+  says: "0x59ebb714 can change the verifiers of 0xa347d34a"
+  for: [justification, action, notes]
+- id: "uses-3"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000007217711a84b12d95c5bab6ab981d266456fbef56000000000000000000000000000000000000000000000000000000000000759a"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000771d10d0c86e26ea8d3b778ad4d31b30533b9cbf000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x7217711a requires this verifier for messages from endpoint 30106"
+  for: [justification, action, notes]
+- id: "owner-3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x7217711a84b12d95c5bab6ab981d266456fbef56"]
+  is: "0x5ab3dc65a9c5a3c478912da08b5f89a2f3f98dc6"
+  at: 26700000
+  says: "0x5ab3dc65 can change the verifiers of 0x7217711a"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -137,6 +182,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ccipReceive accepts only the router (CCIPDVNAdapter.sol:96) and calls ReceiveUln302.verify (DVNAdapterBase.sol:86); the OffRamps registered for its routes check signers with ecrecover"
   claims: "af19696afabe510ed552dc44b5dc8d823b1663f1ca24c46fdf1ddb821b037e3c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their ten owners would each have to switch verifiers."
+  claims: "d40153d103e28d4dc5bbd58adf43f90e3b2a7084fc401c5b118d21cb92773d6f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their ten owners would each have to switch verifiers."
+  claims: "c84e80f384d57e17ba881e2c9519248c810dae45a18b12a654ddb63cb9073e59"
 related:
 - offramp-408428bc-ocr-don-ecdsa-signers
 ---
@@ -154,7 +211,7 @@ This LayerZero DVN takes its verdict from Chainlink CCIP: a message the CCIP rou
 
 ### Mechanism
 
-ccipReceive (CCIPDVNAdapter.sol lines 95-101) requires msg.sender == router (0x80226fc0, the CCIP Router), checks the source chain's peer, and calls _decodeAndVerify (DVNAdapterBase.sol lines 83-87), which calls ReceiveUln302.verify with the packet header and payload hash. So whatever the router delivers counts as this DVN's verification. In tx 0xa25d37ed (block 26,585,963) the OffRamp 0x408428bc asked CommitteeVerifier 0x7bce1a32 (verifyMessage) before routing the message through the Router to this adapter, which called ReceiveUln 0xc02ab410. The verifier's SignatureQuorumValidator recovers each committee signature with ecrecover (line 88). An admin can repoint the router (setRouter, line 55), and CCIP's owners can change verifiers, so the fix needs no protocol change: MEDIUM, like the OffRamp card.
+ccipReceive (CCIPDVNAdapter.sol lines 95-101) requires msg.sender == router (0x80226fc0, the CCIP Router), checks the source chain's peer, and calls _decodeAndVerify (DVNAdapterBase.sol lines 83-87), which calls ReceiveUln302.verify with the packet header and payload hash. So whatever the router delivers counts as this DVN's verification. In tx 0xa25d37ed (block 26,585,963) the OffRamp 0x408428bc asked CommitteeVerifier 0x7bce1a32 (verifyMessage) before routing the message through the Router to this adapter, which called ReceiveUln 0xc02ab410. The verifier's SignatureQuorumValidator recovers each committee signature with ecrecover (line 88). An admin can repoint the router (setRouter, line 55).
 
 ### Checks
 
@@ -165,14 +222,15 @@ ccipReceive (CCIPDVNAdapter.sol lines 95-101) requires msg.sender == router (0x8
 - Sourcify/Blockscout for 0x771d10d0c86e26ea8d3b778ad4d31b30533b9cbf: verified, name CCIPDVNAdapter
 - value at block 26,588,000: 0.25 ETH + 0 priced tokens = $354
 - Found from the receive configs of the OFT adapters filed for issue #402: required by 0x7217711a (eid 30106); one of four optional DVNs, two needed, for 0xb3e01f50 (eid 30102) and one of three, two needed, for 0xb1f0cc7a (eid 30102).
-- Call path of tx 0xa25d37ed read from XATU traces: OffRamp 0x408428bc -> CommitteeVerifier 0x7bce1a32 (0x89e364c7) -> Router 0x80226fc0 (0x3cf97983) -> this adapter (0x85572ffb) -> ReceiveUln 0xc02ab410 (0x0223536e).
 - The $354 held is fee ETH for the operator; the funds at risk sit in the OApps that use this DVN.
 
-- Second reading: the Router also lists EVM2EVMOffRamp 1.2.0 and 1.5.0 for both peer chains; each executes roots from a CommitStore whose OCR report signers are recovered with ecrecover, so every delivery path rests on ECDSA committees. Adding or removing OffRamps is the Router owner's (0x44835bbb). ADMIN_ROLE is held by the deployer 0x9f403140, an account without code; the team stays not established. 0x7217711a (eid 30106) requires this adapter.
+- Second reading: the Router also lists EVM2EVMOffRamp 1.2.0 and 1.5.0 for both peer chains; each executes roots from a CommitStore whose OCR report signers are recovered with ecrecover, so every delivery path rests on ECDSA committees. Adding or removing OffRamps is the Router owner's (0x44835bbb). ADMIN_ROLE is held by the deployer 0x9f403140, an account without code; the team stays not established.
+- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 11 applications with ten owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0x7ed0222f, 0x59ebb714, 0x5ab3dc65. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #403; proposed MEDIUM.
 - 2026-12-09: corrected which adapters require this DVN and which list it as optional.
-- 2026-12-09: second reading: ccipReceive router gate and peer check, the verify call, every OffRamp the Router registers for both peer chains (OffRamp 2.0.0 with CommitteeVerifier ECDSA quorums, EVM2EVMOffRamp 1.2/1.5 with OCR2 ECDSA CommitStores), the admin and the config of 0x7217711a; rated MEDIUM at step 3 (CCIP must deploy post-quantum verification or OApps move to another DVN).
+- 2026-12-09: second reading; rated MEDIUM at step 3.
+- 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
