@@ -2,7 +2,7 @@
 id: contract-485ec3c1-owner-ecdsa-keys
 format: 2
 title: "Recovery wallet hands itself over on its guardian's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged guardian key names a new owner after a wait; the guardian is fixed, so the owner must move the funds."
 category: quantum-exposure
@@ -108,12 +108,39 @@ checks:
   for:
   - justification
   - notes
+- id: "eth-held"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"]
+  is: 0
+  says: "the wallet holds no ETH at the block"
+  for:
+  - what
+- id: "owner-key"
+  nonce: "0x36e4f782aa079727dfe560e3df0366dca7db1fe0"
+  min: 2
+  says: "the owner is a key that has sent transactions"
+  for:
+  - justification
+  - notes
+- id: "guardian-key"
+  nonce: "0xc1d124d3a036c953b40ba8ffe250271f434af3a5"
+  min: 2
+  says: "the guardian is a key that has sent transactions"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: completeRecovery sets a new owner on the fixed guardian's ECDSA signature after a 2-second delay; no call replaces the guardian, so the owner must move to a new wallet: MEDIUM fits."
+  claims: "f1468aaabf975913810f57176c6e2fabd85959103011e44dece321705af1fdb1"
 related:
 - contract-485ec3c1-rotate-signer-before-migrating
 ---
@@ -142,8 +169,9 @@ startRecovery(newOwner) is a direct call that must come from a guardian; it reco
 - Sourcify and Etherscan for 0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: the wallet holds no ETH and no token has moved through it (Xatu transfers); the owner and the guardian are keys without code that have each sent 2 transactions.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; added the holding and key checks.
