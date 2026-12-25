@@ -2,9 +2,9 @@
 id: keystoneforwarder-2b37502c-ocr-don-ecdsa-signers
 format: 2
 title: "Chainlink heartbeat forwarder accepts reports a quantum attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forged signer quorum only fakes a heartbeat time today; its owner can point the receiver elsewhere."
+justification: "A forged signer quorum only fakes a heartbeat time today; the receiver's owner can point it elsewhere."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: "0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a"
   name: "KeystoneForwarder"
-  project:
+  project: chainlink
   label:
   code: verified
   code_url: https://etherscan.io/address/0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a#code
@@ -91,16 +91,6 @@ checks:
   for:
   - action
   - notes
-- id: "cfg-log"
-  logs: "0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a"
-  topic: "0x4120bd3b23957dd423555817d55654d4481b438aa15485c21b4180c784f1a455"
-  from: 24874205
-  to: 24874205
-  count: 1
-  says: "the config of the DON in use: f = 1 and four signers"
-  for:
-  - what
-  - evidence-1
 - id: "receiver"
   call: "0x03c4749d5f386f66f58d35ed5a2cd362cade2cad"
   fn: "owner()(address)"
@@ -133,12 +123,123 @@ checks:
   says: "the report was delivered"
   for:
   - evidence-2
+- id: project
+  ref: https://github.com/smartcontractkit/chainlink/blob/16f1529856a575c8d2091a16033a8d0371408d96/contracts/src/v0.8/keystone/KeystoneForwarder.sol
+  says: Chainlink's own repository holds this forwarder's source, identical to the verified code
+  for:
+  - project
+- id: owner
+  call: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  fn: owner()(address)
+  is: '0xb0fe2bb97ffb265264a4d753c87b64cd76961c19'
+  says: the forwarder's owner, which sets the signers, is 0xb0fe2bb9...
+  for:
+  - what
+  - admin
+  - action
+  - notes
+- id: owner-impl
+  source: '0xb0fe2bb97ffb265264a4d753c87b64cd76961c19'
+  file: src/RBACTimelock.sol
+  line: 62
+  has: contract RBACTimelock is AccessControlEnumerable, IERC721Receiver, IERC1155Receiver {
+  says: the owner is a verified RBACTimelock contract
+  for:
+  - what
+  - notes
+- id: cfg-log
+  logs: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  topic: '0x4120bd3b23957dd423555817d55654d4481b438aa15485c21b4180c784f1a455'
+  from: 24874205
+  to: 24874205
+  count: 1
+  has: 00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000400000000000000000000000034420da52ccce9386d86d7bff5a7a0e02887cee0
+  says: 'the config of the DON in use: f = 1 and four signers'
+  for:
+  - what
+  - evidence-1
+- id: recv-window
+  logs: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  topic: '0x3617b009e9785c42daebadb6d3fb553243a4bf586d07ea72d65d80013ce116b5'
+  from: 26690001
+  to: 26700000
+  count: 268
+  says: 268 reports were delivered in the last 10,000 blocks before the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: recv-one
+  logs: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  topic: '0x3617b009e9785c42daebadb6d3fb553243a4bf586d07ea72d65d80013ce116b5'
+  topics:
+  - '0x00000000000000000000000003c4749d5f386f66f58d35ed5a2cd362cade2cad'
+  from: 26690001
+  to: 26700000
+  count: 268
+  says: all 268 reports in those blocks went to receiver 0x03c4749d
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: recv-switch
+  logs: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  topic: '0x3617b009e9785c42daebadb6d3fb553243a4bf586d07ea72d65d80013ce116b5'
+  topics:
+  - '0x00000000000000000000000003c4749d5f386f66f58d35ed5a2cd362cade2cad'
+  from: 25295574
+  to: 25305573
+  count: 266
+  says: in the 10,000 blocks after the last old-receiver delivery, all 266 went to 0x03c4749d
+  for:
+  - what
+  - notes
+- id: recv-old1
+  logs: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  topic: '0x3617b009e9785c42daebadb6d3fb553243a4bf586d07ea72d65d80013ce116b5'
+  topics:
+  - '0x00000000000000000000000056e22863493351ad162c750a7d9fa476dbd7102b'
+  from: 25295573
+  to: 25295573
+  count: 1
+  says: the earlier receiver 0x56e22863 received its last report at block 25,295,573
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: recv-old2
+  logs: '0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a'
+  topic: '0x3617b009e9785c42daebadb6d3fb553243a4bf586d07ea72d65d80013ce116b5'
+  topics:
+  - '0x000000000000000000000000218283ecc3c7325671abe2f89b337108f47b14df'
+  from: 25094280
+  to: 25094280
+  count: 1
+  says: the earlier receiver 0x218283ec received its last report at block 25,094,280
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: recv-code
+  code: '0x03c4749d5f386f66f58d35ed5a2cd362cade2cad'
+  is: contract
+  bytes: 2275
+  says: the receiver is an unverified 2,275-byte contract
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aaf6-b209-717f-9520-3611a9c56a1c, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: report recovers two of four stored ECDSA signers; logs show 0x03c4749d is the only receiver since block 25,295,574, storing only a timestamp; the owner RBACTimelock sets the signers"
+  claims: "962d43821c744f83ba0864be0bb7996d7b9012d726efe6f76d836c410e829df2"
 related: []
 ---
 
@@ -150,27 +251,27 @@ This forwarder passes a report to a receiver once two of four Chainlink nodes si
 
 - [report](https://etherscan.io/address/0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a#code) recovers each signature with ecrecover and needs two from the stored signers; with one changed, a real report is refused.
 - [A report](https://etherscan.io/tx/0xc778add781135ec6ccd7d0a553146b692058de5e890180c44b57d48c325b0c12) reached the [receiver](https://etherscan.io/address/0x03c4749d5f386f66f58d35ed5a2cd362cade2cad), which only records its timestamps.
+- In the last 10,000 blocks, 268 of 268 reports went to [that receiver](https://etherscan.io/address/0x03c4749d5f386f66f58d35ed5a2cd362cade2cad); two earlier receivers stopped at blocks 25,295,573 and 25,094,280.
 
 ## Reviewer notes
 
 ### Mechanism
 
-report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatures (f is 1, four signers), recovers each with ecrecover and calls onReport on the receiver the sender named. The one receiver in use, 0x03c4749d, holds one value, the last report's time, and moves no token or ETH. Rated LOW (exposure rubric): the check guards an auxiliary feature through which nothing can be taken. A receiver with funds behind it would make it MEDIUM, as for the other KeystoneForwarders. setConfig is the owner's, an RBACTimelock, and only replaces ECDSA signers.
+report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatures (f is 1, four signers), recovers each with ecrecover and calls onReport on the receiver the sender named. The forwarder delivered to three receivers in all: 0x03c4749d today and since block 25,295,574, and earlier 0x56e22863 and 0x218283ec, whose last deliveries are at blocks 25,295,573 and 25,094,280. The 10,000 blocks after the last of them and the 10,000 blocks before the block each name only 0x03c4749d (266 of 266 and 268 of 268). That receiver is an unverified 2,275-byte contract whose code has no token transfer; it stores one timestamp (slot 3). Rated LOW (exposure rubric): the check guards an auxiliary feature through which nothing can be taken. A receiver with funds behind it would make it MEDIUM, as for the other KeystoneForwarders. setConfig is the owner's, an RBACTimelock, and only replaces ECDSA signers; the contract is not upgradeable.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 8,591 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,700,000: 0xb0fe2bb97ffb265264a4d753c87b64cd76961c19
-- Sourcify for 0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a: verified, name KeystoneForwarder
+- owner() at block 26,700,000: 0xb0fe2bb97ffb265264a4d753c87b64cd76961c19, a verified RBACTimelock
+- Sourcify for 0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a: verified, name KeystoneForwarder; the same source is in Chainlink's repository at commit 16f15298
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- The receiver 0x03c4749d: 2,275 bytes, no verified source, ETH 0, storage slot 3 = last report time, no transfer selector.
+- Deliveries: 268 logs in blocks 26,690,001-26,700,000, all to 0x03c4749d; 266 logs in 25,295,574-25,305,573, all to 0x03c4749d; one each to 0x56e22863 at 25,295,573 and 0x218283ec at 25,094,280.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: checked by a second reader: signers, f and the receiver's code read; that no other receiver is in use rests on delivery records no check here re-reads, so it stays a candidate.
-
-### Questions
-
-- Is 0x03c4749d the only receiver this forwarder delivers to? The reporter's delivery records (blocks 24,874,226 to 26,701,956) say so, and two earlier receivers, 0x56e22863 and 0x218283ec, stopped at blocks 25,295,573 and 25,094,280; a `logs` check of the forwarder's delivery event over a narrow range would settle the LOW rating.
+- 2026-12-25: confirmed: delivery logs show 0x03c4749d is the only receiver since block 25,295,574; two earlier receivers last received at blocks 25,295,573 and 25,094,280; the receiver stores one timestamp and has no token transfer.
