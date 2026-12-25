@@ -214,7 +214,7 @@ checks:
   - evidence-3
 sources:
 - study: ecrecover-caller-census
-  who: "census-01a28342, Claude"
+  who: census-01a28342
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
