@@ -2,7 +2,7 @@
 id: ksbridgerouter-430afbc0-signer-key
 format: 2
 title: "KyberSwap bridge router runs orders one ECDSA key signs"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged key could take over the router and stop it, but it holds no user funds between calls."
 category: quantum-exposure
@@ -82,7 +82,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The router recovers the order signer with ECDSA against its signing role (line 154), runs the named adapter, and keeps no user funds between calls (the hub holds approvals); LOW holds."
+  claims: "be79ae0e302e55592d7977e2f55c7662c5b313f6ec33939f15307f35ba9608b1"
 related:
 - ksbridgerouter-430afbc0-rotate-signer-before-migrating
 ---
@@ -117,3 +123,4 @@ _verifySignature (src/KSBridgeRouter.sol, line 149) recovers a signer on line 15
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5264), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); LOW holds under R1/R2 (the owner, 2026-12-25).

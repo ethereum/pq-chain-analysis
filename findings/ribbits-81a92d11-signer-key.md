@@ -2,7 +2,7 @@
 id: ribbits-81a92d11-signer-key
 format: 2
 title: "Ribbits NFTs mint on one fixed ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only mints this collection's NFTs; nothing its holders own can be taken."
 category: quantum-exposure
@@ -99,7 +99,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: spinWheel mints only on the fixed notary's ecrecover signature (StarLoop.sol 25-26), the notary slot is unchanged and 500 of 6,969 are minted; a forgery mints NFTs and takes nothing, so LOW."
+  claims: "28b0a38dfe75ddec7fee0859d57bde38866ea05825d27aedfcd0a0a272fb0ffa"
 related:
 - ribbits-81a92d11-fixed-signer
 ---
@@ -132,3 +138,4 @@ No function of Ribbits, StarLoop, Ownable or ERC721A writes notary, and the cont
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5264), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); LOW holds under R1/R2 (the owner, 2026-12-25).
