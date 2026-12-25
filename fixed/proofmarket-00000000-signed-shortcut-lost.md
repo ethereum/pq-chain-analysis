@@ -402,6 +402,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The prover sends the call and is paid the TAC, so by the sender ruling it can call the payer's wallet first: covered."
   claims: "9101a56306ee68a6f4b1e1d5f15b4940b844226faff2148ef384dcf7da88f7e4"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover-direct and recover-tank-payer show the prover sends the claims and is paid the TAC, so it loses when a payer's signature fails: covered"
+  claims: "9101a56306ee68a6f4b1e1d5f15b4940b844226faff2148ef384dcf7da88f7e4"
 related: []
 ---
 

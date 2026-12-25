@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The invoker sends the call and is the other side of it, so by the sender ruling it can call the signer's wallet first: covered."
   claims: "43a83cadb22a396f0203780e1269bbbf9a85af17e0e273c26b09526be9f1c769"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only-invoker and pull show the stored invoker takes the signer's tokens as the other side of the swap, so it loses it when the signature fails: covered"
+  claims: "43a83cadb22a396f0203780e1269bbbf9a85af17e0e273c26b09526be9f1c769"
 related: []
 ---
 

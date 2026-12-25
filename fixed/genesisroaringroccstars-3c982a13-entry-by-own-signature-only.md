@@ -336,6 +336,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The other owner sends the call and loses the breeding if the renter's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "915ec7bb8ecb56b1db0a654114defe290b683f1a86dc36553335bc4b8bb47fb5"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and ownercheck show the breeding owner sends and loses the breeding when the renter's signature fails, so it calls that wallet first: covered"
+  claims: "915ec7bb8ecb56b1db0a654114defe290b683f1a86dc36553335bc4b8bb47fb5"
 related: []
 ---
 

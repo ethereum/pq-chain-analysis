@@ -347,6 +347,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The creator sends the call and loses the commission if the requester's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "9e2456e5ab4544d9ef47c9102e6e693cf018adebb1dad38031125aa9ad6aba32"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: creator-caller shows the creator sends the registration and loses its commission when the requester's signature fails, so it calls that wallet first: covered"
+  claims: "9e2456e5ab4544d9ef47c9102e6e693cf018adebb1dad38031125aa9ad6aba32"
 related: []
 ---
 

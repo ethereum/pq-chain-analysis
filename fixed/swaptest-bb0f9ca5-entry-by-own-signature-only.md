@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The sender sends the call and is paid for the swap, so by the sender ruling it can call the signer's wallet first: covered."
   claims: "5ccc23d878bc8e7967610f6a126ead449cedaa53642c00f285e075d286c44c6e"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: p2p and universal show the sender takes the other side of the swap and is paid for it, so it loses by a failed signature: covered"
+  claims: "5ccc23d878bc8e7967610f6a126ead449cedaa53642c00f285e075d286c44c6e"
 related: []
 ---
 

@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The fixed solver key signs for operations that others send, like a paymaster's verifier, so it is not the sender and has no turn to vouch: no-vouch stays."
   claims: "c245c21b862490bfaaf759c1562b15c666068df232ad0083346aae0cfc854b62"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: authorized-solver and dispatcher show the fixed solver signs for operations other accounts send, so its wallet cannot vouch in their validation: no-vouch holds"
+  claims: "c245c21b862490bfaaf759c1562b15c666068df232ad0083346aae0cfc854b62"
 related: []
 ---
 

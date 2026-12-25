@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The borrower sends the call and loses the loan if the lender's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "e7fb33d47440b1a8fdb6cfbb577ea3a3ed4c022541a5fe45f427722a3ac41b60"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: borrower shows only the borrower sends create_loan and loses the loan when the lender's offer signature fails, so it calls that wallet first: covered"
+  claims: "e7fb33d47440b1a8fdb6cfbb577ea3a3ed4c022541a5fe45f427722a3ac41b60"
 related: []
 ---
 

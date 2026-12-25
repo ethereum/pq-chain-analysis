@@ -354,6 +354,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The provider sends the call and earns its fees, so by the sender ruling it can call the depositor's wallet first: covered."
   claims: "1f034da53d16c68c129c1800f0bab1e6088b6f8737d736692b3c9c44d437ae86"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: process-gate shows only an authorised provider sends processRollup and a failed signature reverts its whole rollup and fees: covered"
+  claims: "1f034da53d16c68c129c1800f0bab1e6088b6f8737d736692b3c9c44d437ae86"
 related: []
 ---
 

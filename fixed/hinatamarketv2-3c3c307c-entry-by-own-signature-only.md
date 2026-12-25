@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The other trader sends the call and loses the trade if the signer's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "1a1fd41b25ec6d0a4e22d4c7b48aa054224e80fd649edc25b46bc30f7e43f28c"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: listing-sig, nft-move and pay show the other trader sends and loses the trade when the signer's signature fails, so it calls that wallet first: covered"
+  claims: "1a1fd41b25ec6d0a4e22d4c7b48aa054224e80fd649edc25b46bc30f7e43f28c"
 related: []
 ---
 

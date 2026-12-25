@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The arbitrator sends the call and chooses the outcome, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "3ec674be8cd97a1db7c03ee77f5c63184d74c454b479a8e5a43019f6f05af037"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: arbitrator shows the ruling call requires the stored arbitrator as its sender, who chooses the outcome: a set party, no-vouch holds"
+  claims: "3ec674be8cd97a1db7c03ee77f5c63184d74c454b479a8e5a43019f6f05af037"
 related: []
 ---
 

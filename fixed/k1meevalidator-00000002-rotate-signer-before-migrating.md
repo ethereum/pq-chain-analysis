@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner signs its own operation and can send handleOps itself on EntryPoint v0.7, so its wallet vouches first: covered."
   claims: "561f0946232e07d713e975c887a11216673ba3d78c342a6d4d961cf717843039"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rotate and entrypoint show the owner can bundle its own operation on EntryPoint v0.7, so its wallet runs first and vouches: covered"
+  claims: "561f0946232e07d713e975c887a11216673ba3d78c342a6d4d961cf717843039"
 related: []
 ---
 

@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The operator sends the call and its side is paid the tokens, so by the sender ruling it can call the user's wallet first: covered."
   claims: "53b8d78fb8068dc0034310a77e897621f371bed43d6c0bf090e16ecf6ceeb236"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: exec shows only the operator sends and pays shows the user's tokens go to the receiver set at deployment, so the sender's side is paid: covered"
+  claims: "53b8d78fb8068dc0034310a77e897621f371bed43d6c0bf090e16ecf6ceeb236"
 related: []
 ---
 

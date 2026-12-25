@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The seller sends the call and loses the sale if the bidder's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "2a377faab8f9cf0e72643d217be80b5f695a6840a0fd65424abc62dae8d315c7"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: neq and pull show the seller sends acceptBid and loses the sale when the bidder's signature fails, so it calls that wallet first: covered"
+  claims: "2a377faab8f9cf0e72643d217be80b5f695a6840a0fd65424abc62dae8d315c7"
 related: []
 ---
 

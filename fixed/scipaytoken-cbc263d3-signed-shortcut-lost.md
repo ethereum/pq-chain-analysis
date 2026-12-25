@@ -351,6 +351,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The relayer sends the call and is paid tokens for its gas, so by the sender ruling it can call the holder's wallet first: covered."
   claims: "406fd6e78f75d5eb38c09153b23dbdee41fad32418f2d40d0e386dc270b78305"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fee shows the caller is paid from the signer's balance for relaying the signed call, so the sender is paid and loses by a failure: covered"
+  claims: "406fd6e78f75d5eb38c09153b23dbdee41fad32418f2d40d0e386dc270b78305"
 related: []
 ---
 

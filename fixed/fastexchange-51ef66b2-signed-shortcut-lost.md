@@ -349,6 +349,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The operator sends the call and its developers share a 2% fee, so by the sender ruling it can call the trader's wallet first: covered."
   claims: "6d5b53b7ad7bbdf177c7b6dab52936e4282c9887acd9d64a9d5f2f172d272a36"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: open, close and trigger are onlyOperator, and fee-to shows half of the 2% settlement fee is kept for the developers, so the sender's side earns: covered"
+  claims: "6d5b53b7ad7bbdf177c7b6dab52936e4282c9887acd9d64a9d5f2f172d272a36"
 related: []
 ---
 

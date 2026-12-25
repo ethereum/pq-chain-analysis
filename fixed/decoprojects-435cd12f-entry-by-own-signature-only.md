@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The client sends the call and loses the project if the maker's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "b53f28394175304313c88731e5ebb1b6fcfadcfe816e33ff2b2225a1386e0764"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: client shows only the named client sends startProject and loses the project when the maker's signature fails, so it calls that wallet first: covered"
+  claims: "b53f28394175304313c88731e5ebb1b6fcfadcfe816e33ff2b2225a1386e0764"
 related: []
 ---
 

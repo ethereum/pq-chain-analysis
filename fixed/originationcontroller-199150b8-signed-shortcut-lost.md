@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The counterparty sends the call and loses the loan if the signer's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "5e4de3958df8bf6af6bc760ba3bf3dd2e5466d5be23fe65d74ade5e8fbc42a5e"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sender and neq show the counterparty sends initializeLoan and loses the loan when the other's signature fails, so it calls that wallet first: covered"
+  claims: "5e4de3958df8bf6af6bc760ba3bf3dd2e5466d5be23fe65d74ade5e8fbc42a5e"
 related: []
 ---
 

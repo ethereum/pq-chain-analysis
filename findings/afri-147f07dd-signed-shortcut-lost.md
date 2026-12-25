@@ -309,6 +309,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin sends the call and earns nothing: the gas charge stays in the token contract, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "37af87925f892d8085e6bb794d88e2b427f010552ccab7757fd302c0543f2fa3"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only-admin, meta-transfer and pays show the admin sends and the gas charge stays in the token contract, so it earns nothing: a set party, no-vouch holds"
+  claims: "37af87925f892d8085e6bb794d88e2b427f010552ccab7757fd302c0543f2fa3"
 related: []
 ---
 

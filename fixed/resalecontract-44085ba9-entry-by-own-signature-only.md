@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The buyer sends the call and loses the item if the seller's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "cc6c4ca7371fb51f7c5c6fe194fa4ec66e8ed4f27572a0de14a2ed67fba5bd22"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sender shows the caller receives the NFT from the seller, so a buyer sends and loses the item when the seller's signature fails: covered"
+  claims: "cc6c4ca7371fb51f7c5c6fe194fa4ec66e8ed4f27572a0de14a2ed67fba5bd22"
 related: []
 ---
 

@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The relayer sends the call and its operator is paid 2.25%, so by the sender ruling it can call the user's wallet first: covered."
   claims: "443d189ed85c9c31a515de52e62801ce2148819a1cff13023b1436c743e480d3"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relayer, pays and fee-to show an authorized relayer sends and the platform's fee account is paid 2.25% on the call, so the sender's side earns: covered"
+  claims: "443d189ed85c9c31a515de52e62801ce2148819a1cff13023b1436c743e480d3"
 related: []
 ---
 

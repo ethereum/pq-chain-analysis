@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The buyer sends the call and loses the purchase if the seller's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "8adcd6f8f2fb597a200e0c47d66377be7f0324bea5a9c88f269f0063503a1fb0"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyer shows the caller of buyWithFinancing is the buyer, who loses the purchase when the seller's offer signature fails: covered"
+  claims: "8adcd6f8f2fb597a200e0c47d66377be7f0324bea5a9c88f269f0063503a1fb0"
 related: []
 ---
 

@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An executor sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "8fdba0662f0df6a65299f078adf4206468837af4f367a5664b3d74d33c82cbac"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: reg and del show only an executor sends the signed calls and the executor is paid nothing by them: no-vouch holds"
+  claims: "8fdba0662f0df6a65299f078adf4206468837af4f367a5664b3d74d33c82cbac"
 related: []
 ---
 

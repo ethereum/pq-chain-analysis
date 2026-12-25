@@ -397,6 +397,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. Only the mediator sends resolveDispute and it chooses the outcome, so by the owner's ruling it stays a set party even though it is paid a fee: no-vouch stays."
   claims: "0ae4f0638d3530995c4fbeb11a3567f8f6279687b9a14a0ecece16b0050b01c4"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolve-only-med and resolve-med show the mediator chooses the outcome on a party's signature, so no party can count on its vouch: an arbitrator, no-vouch holds"
+  claims: "0ae4f0638d3530995c4fbeb11a3567f8f6279687b9a14a0ecece16b0050b01c4"
 related: []
 ---
 

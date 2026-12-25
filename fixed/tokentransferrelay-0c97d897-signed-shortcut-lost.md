@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The forwarder sends the call and is paid a fee in ETH, so by the sender ruling it can call the owner's wallet first: covered."
   claims: "8b4b4b45a6de54aac3f6c156f4a9c0ba06ba74960d08d644dc190b584b855bc2"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: role and pays-eth show only a forwarder sends and the fee goes to it in ETH, so the sender is paid for the relayed call: covered"
+  claims: "8b4b4b45a6de54aac3f6c156f4a9c0ba06ba74960d08d644dc190b584b855bc2"
 related: []
 ---
 

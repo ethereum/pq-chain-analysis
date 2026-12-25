@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The relayer sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "517e62e1e4e7361e95614ef9a6f208fd9928d2f250cd0fd56bc306ad69320ca6"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relayer-gate and relayer-addr show only the relayer sends disburse and it is paid nothing, so the employer cannot vouch: no-vouch holds"
+  claims: "517e62e1e4e7361e95614ef9a6f208fd9928d2f250cd0fd56bc306ad69320ca6"
 related: []
 ---
 

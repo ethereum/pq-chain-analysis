@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The other owner sends the call and loses the breeding if the renter's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "b36320d5f8c531fe03e3999def3e194e2bd1fddee1598c68f360a93715b5215a"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: listing and onlycubs show the breeding owner sends through Cubs and loses the breeding when the renter's signature fails: covered"
+  claims: "b36320d5f8c531fe03e3999def3e194e2bd1fddee1598c68f360a93715b5215a"
 related: []
 ---
 

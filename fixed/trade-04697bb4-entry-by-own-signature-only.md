@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The other trader sends the call and loses the trade if the signer's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "1485da037959bc5b1d15d82c083b0b7deda68947b78f455b06733d8d4937a78f"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyer-caller and seller-caller show the counterparty sends each fill and loses the trade when the other's signature fails: covered"
+  claims: "1485da037959bc5b1d15d82c083b0b7deda68947b78f455b06733d8d4937a78f"
 related: []
 ---
 

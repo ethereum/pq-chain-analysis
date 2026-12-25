@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The ring miner sends the call and is paid the ring's fees, so by the sender ruling it can call the owner's wallet first: covered."
   claims: "0963da4ef2482dc96105b7c490c7a4d5b533dcb654f2750bb65f1dee0e9dc974"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit-ring is public and pays shows the ring's fees go to the miner, so the sender is paid and loses the ring on a failed signature: covered"
+  claims: "0963da4ef2482dc96105b7c490c7a4d5b533dcb654f2750bb65f1dee0e9dc974"
 related: []
 ---
 
