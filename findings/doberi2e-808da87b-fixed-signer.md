@@ -3,7 +3,7 @@ id: doberi2e-808da87b-fixed-signer
 format: 2
 title: Dober invite rewards lock if the fixed signer's account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claims fail once the fixed signer's account has real code; claimants cannot make it vouch.
 category: migration-notice
 pattern: PQ-17
@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: immutable cSigner set in the constructor, ECDSA-only recover, withdraw is the only payout, balances as read."
   claims: "35ebbb89fd5c707d9fbbce28a964196f01793de14f035af2d47b4d76216659b1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "1af109e885e7cfdec186bf7d66d9f82ad6e03d48a8046cdc71a0afd5887acf80"
 related: []
 ---
 
@@ -203,3 +209,4 @@ withdraw(etherAmount, tokenAmount, signature) builds an EIP-712 digest of the ca
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
