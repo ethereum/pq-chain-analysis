@@ -108,6 +108,13 @@ checks:
   says: "0xf7a9f600 holds 475,431.73 POLCToken at the block"
   for:
   - what
+- id: "not-paused"
+  storage: "0x40db2fd7d8501667029466ec93149cc45dc7a0fb"
+  slot: "0x9"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the paused flag is false at the block"
+  for:
+  - notes
 - id: "mgr"
   call: "0x40db2fd7d8501667029466ec93149cc45dc7a0fb"
   fn: "managers(address)(bool)"
@@ -146,7 +153,7 @@ This bridge pays a POLC withdrawal when one stored key has signed it with ECDSA.
 
 ### Mechanism
 
-withdraw requires a match (155), then calls the logger (which accepts this contract as caller) and, since txMode is 1 (slot 8), transfers POLC from the vault 0xf7a9...2d76 to the user and fee wallets. setSigner (183-186, onlyManagers) replaces the signer; the platform wallet 0x00d6...515b is a manager, an EOA with nonce 607, and a simulated setSigner from it succeeds. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+withdraw refuses while paused, which it is not at the block, and requires a match (155), then calls the logger (which accepts this contract as caller) and, since txMode is 1 (slot 8), transfers POLC from the vault 0xf7a9...2d76 to the user and fee wallets. setSigner (183-186, onlyManagers) replaces the signer; the platform wallet 0x00d6...515b is a manager, an EOA with nonce 607, and a simulated setSigner from it succeeds. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
 
 ### Checks
 

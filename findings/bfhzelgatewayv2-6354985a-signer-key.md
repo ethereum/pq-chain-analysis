@@ -122,13 +122,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buy (line 428) checks the validator's ECDSA signature over buyer, referrer and share; the referral is a slice of msg.value (line 519) and the contract holds 0 ETH"
   claims: "6f2a820979bc1edd77d8938b494cd0cef36e74840f9f202a8cde3b8e00875254"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy (line 428) checks the validator's ECDSA signature over buyer, referrer and share; the referral is a slice of msg.value (line 519) and the contract holds 0 ETH"
+  claims: "731d95860056c8f64ef38722c0b275a65b0cabbec1d86379bba471aa8536b7f0"
 related:
 - bfhzelgatewayv2-6354985a-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract sells ZEL for ETH. Each purchase carries a referrer and a referral share that one stored validator key signs with ECDSA, and the share is paid out of the buyer's own payment. A quantum attacker who derives the key can buy with any share to a second address of its own, cutting what the seller keeps.
+This contract sells ZEL for ETH. One stored key signs each purchase's referrer and referral share with ECDSA, and the share is paid from the buyer's own payment. A quantum attacker who derives the key can buy with any share to a second address of its own, cutting what the seller keeps.
 
 ## Evidence
 
