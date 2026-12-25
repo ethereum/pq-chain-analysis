@@ -223,7 +223,4 @@ At the block, 196 accounts have 53.2656 WETH on deposit; 16 of them have code, b
 - Every account that emitted TokensDeposited was read at the block (getCdpTotalDeposited, getCdpTotalDebt): 196 have a deposit, and their deposits sum to totalDeposited, 53.2656 WETH. Withdrawing half of each deposit was run for all of them with the caller's code cleared, and 192 succeed.
 
 ### History
-
-- 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the coded depositors are EIP-7702 delegations; 0x07c6adbb adopted one since the block.
+- 2026-12-24: #5097: at 26,690,000, 196 accounts; at 26,699,774, 17 have EIP-7702 delegations: 0xd7ac4581ef4e2bb6cc3734da183b981bfd0ee2a2, 0x305a41f9582b704224240908d5880393c7c1cfc7, 0xcd684efc2e9491e7d55528b03f0bf2d53e75c09a, 0xdb359e4d3104fd2661d05b3bcbd7562c9da76a71, 0x2cdf675e966ca6c95cede42144f774031991a60a, 0xe49163628cf197e1c3ceb43381a266b074ace73f, 0xf33364a83b6002d5070ec5fa31f5d9eb93572732, 0x187089b33e5812310ed32a57f53b3fad0383a19d, 0x85ff87f383c42e150dd2058195de698512a591df, 0xe126b3e5d052f1f575828f61feba4f4f2603652a, 0xe08753f2caf86cfa29ce24b1ca765f6f3a25a68d, 0x79522998af5ce9895842ab7a6210b5e224c089d2, 0xfdc3e8edd74a90fe971ef7d56a0c66c870b10f5d, 0x40dfc27ca78b6fbcfb78e91d3d2426cf6a281e39, 0x07c6adbb822833e93aa8fb6a24d9cf04365c0868, 0x6289071a919d25e5ae90754e851e6f8507108245, 0x26d83b05c25967f1c1399cf6b7329f065c7a40cc.

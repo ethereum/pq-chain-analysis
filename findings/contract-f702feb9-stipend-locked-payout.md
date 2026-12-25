@@ -162,3 +162,4 @@ At the block: balance 0.0362 ETH. The trade with id 38238898, on EURUSD, was pla
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: its last bet is still unsettled.
 - 2026-12-22: the question answered: no sign of a settlement since March 2022. Corrected: these are short trades on prices such as EURUSD and USDJPY, not sports bets. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

@@ -204,8 +204,4 @@ At the block, 8,011 accounts are owed 399.1627 ETH in all: 880 of them (56.1412 
 - No other function reaches a player's balance: the buy/reload function pays the game's own contracts, the operator batch only credits balances, and the admin functions require the owner and pay only the owner.
 
 ### History
-
-- 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
-- 2026-12-23: checked at block 26,660,000: all 1,526 callers and 7,252 batch-credited accounts read, the payout formula matched to a historical withdraw, and the counts and totals corrected.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused account is an EIP-7702 delegation; the 6 others hold nothing.
+- 2026-12-24: #5097: at 26,690,000, 8011 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0xdcef2f177efb6f3b7fc434b8b3fc63b960b8b64d.

@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa464ce87d6ae47c23254f9bb431274cdc4164625"
-  name:
+  name: Game
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa464ce87d6ae47c23254f9bb431274cdc4164625#code
   proxy_of:
   copies: 1
@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pay is owner-only and reverts on a refused transfer (push-coded); the ABI has no bettor claim; owner-takes shows withdrawFees reaches the whole balance"
   claims: "3a9541076eb536a8adbe970ba0b35e655472c71ba26c03b66e62274c5aa8a9ee"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "e001ec0bc658d9b7d442220f3c7fc87059060c6b8c3393e3cdbe45a02c6a869d"
 related: []
 ---
 
@@ -135,3 +141,4 @@ At the block: balance 0.1673 ETH, round 259 settled in block 5,648,494 (May 2018
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-24: #5021: confirmed by a second reader; the owner's withdrawal of the balance read at the block and noted.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

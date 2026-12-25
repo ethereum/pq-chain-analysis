@@ -76,7 +76,7 @@ KEYS2 = {"id", "format", "title", "status", "severity", "justification", "catego
          "contract", "value", "activity", "impact", "unfixed", "action", "evidence_level", "primitive", "duplicate_of", "repro",
          "checks", "sources", "reviews", "related"}
 CONTRACT2 = {"address", "name", "project", "label", "code", "code_url", "proxy_of", "copies", "family", "upgradeable", "admin"}
-CODE_HOSTS = ("etherscan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
+CODE_HOSTS = ("etherscan.io", "routescan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
 NAME = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
 LINK = re.compile(r"\[([^\]]+)\]\(((?:https?://|code/)[^)\s]+)\)")
 SHOWN_BANNED = ((re.compile(r"\bCHECKED\b|\bINFERRED\b"), "CHECKED or INFERRED"), (re.compile(r"read at block", re.I), "'read at block'"),
@@ -511,8 +511,14 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     if (cat is not None or final) and cat != patterns.get(pid, {}).get("category"):
         p.add(w, f"category {cat!r} must be the pattern's, {patterns.get(pid, {}).get('category')!r}")
     sev = enum(p, w, f, "severity", SEVERITY2, required=final)
-    if sev in SEVERITY2 and cat and (sev == "INFORMATIONAL") != (cat == "migration-notice"):
-        p.add(w, "severity INFORMATIONAL if and only if the category is migration-notice")
+    if sev in SEVERITY2 and cat:
+        if sev == "INFORMATIONAL" and cat != "migration-notice":
+            p.add(w, "severity INFORMATIONAL only for the category migration-notice")
+        elif cat == "migration-notice" and sev != "INFORMATIONAL" and not (
+                sev in ("HIGH", "CRITICAL") and (f.get("unfixed") or pid == "PQ-41")
+                and f.get("impact") in ("funds-loss", "funds-locked")):
+            p.add(w, "a migration notice is INFORMATIONAL, or HIGH or CRITICAL when it says `unfixed` or is PQ-41 and "
+                     "someone else would lose funds or have them locked (impact funds-loss or funds-locked; the owner, 2026-12-25)")
     text2(p, w, f, "justification", 10, 120, final)
     if f.get("study") is not None and f["study"] not in studies:
         p.add(w, f"study {f.get('study')!r} is not a folder in studies/")
@@ -759,6 +765,7 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     br_id, br_addr = "bridge-5427fefa-rotate-signer-before-migrating", "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
     bridge = (EXAMPLES / f"findings/{br_id}.md").read_text(encoding="utf-8")
     moved = bridge.replace(f"id: {br_id}", "id: example-fixed").replace(br_addr, "0x" + "5" * 40)
+    unfixed_notice = bridge.replace("\nimpact: liveness\n", "\nimpact: funds-locked\nunfixed: third-party\n")
     locked = moved.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
     assert "\nimpact: funds-locked\n" in locked and "\nrelated: []\n" in locked, "selftest is out of date: the PQ-17 example's impact or related line"
     read = locked.replace("\nrelated: []\n", "\n- who: a reader\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n"
@@ -822,7 +829,22 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "needs a link"),
         ("a category that is not the pattern's", {"change": (ed, "category: quantum-exposure", "category: migration-notice")},
          "must be the pattern's"),
-        ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL if and only if"),
+        ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL only for"),
+        ("a migration notice rated CRITICAL without `unfixed`",  # funds locked, so only the missing `unfixed` refuses it
+         {"extra": {f"findings/{br_id}.md": bridge.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+                    .replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, "a migration notice is INFORMATIONAL"),
+        ("a PQ-41 migration notice with funds locked, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": bridge.replace("pattern: PQ-17", "pattern: PQ-41")
+                    .replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+                    .replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
+        ("a migration notice that says `unfixed`, locks funds, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
+        ("a migration notice that says `unfixed` with impact liveness, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")
+                    .replace("\nimpact: funds-locked\n", "\nimpact: liveness\n")}}, "a migration notice is INFORMATIONAL"),
+        ("a migration notice that says `unfixed`, rated MEDIUM",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: MEDIUM\n")}},
+         "a migration notice is INFORMATIONAL"),
         ("open questions in a confirmed finding", {"change": (ed, "### History", "### Questions\n\n- Is the admin still live?\n\n### History")},
          "open Questions"),
         ("a says with ': ' left unquoted", {"change": (ed, says, says.replace("says: ", "says: credited: "))},
@@ -832,6 +854,11 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "no CHECKED or INFERRED"),
         ("What happens over 300 characters", {"change": (ed, "EtherDelta, a 2017 exchange", "EtherDelta, a 2017 exchange" + " really" * 50)},
          "at most 300"),
+        ("a code page on Routescan",
+         {"change": (ed, verified, f"code: verified\n  code_url: https://routescan.io/address/{ed_addr}#code")}, None),
+        ("a code page on an unknown site",
+         {"change": (ed, verified, f"code: verified\n  code_url: https://example.com/address/{ed_addr}#code")},
+         "code_url must be a page on"),
         ("decompiled code that is not hosted", {"change": (ed, verified, "code: decompiled\n  code_url: code/abc.sol")}, "decompiled code is linked"),
         ("decompiled code that is hosted",
          {"change": (ed, verified, "code: decompiled\n  code_url: code/abc.sol"), "extra": {"code/abc.sol": "// decompiled\n"}}, None),

@@ -249,3 +249,4 @@ The code is unverified; it was read from its decompilation and its runtime bytec
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4709 (census rows whose sampled call recovered its sender's own key): the recovered key is the caller's own, which the amended EIP-8151 covers, but every payout also refuses a caller with code; filed as the same issue as 0x4c45aa7b.
 - 2026-12-23: #4819: confirmed by another agent; a real withdraw run with and without code at its sender.
+- 2026-12-24: #5097: at 26,690,000, 4 accounts; at 26,699,774, the number refused is not established.

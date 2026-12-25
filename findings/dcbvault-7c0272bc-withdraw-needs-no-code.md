@@ -453,3 +453,4 @@ At the block, 23 accounts have a stake in 4 pools; 4 of them have code, all of i
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, rescue paths and the proxy's owner added. 4 stakers have code, not 3, all delegations; corrected.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 23 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0x0a00cdb9d8f21015f0a64c21c4e30e6181720a53, 0xf9fd96afd6b207e01ce1ea422b3d4728e4b6008f, 0xc12e9bcc66e6aa384c7bb8b0544d90e2600ed5dc.
