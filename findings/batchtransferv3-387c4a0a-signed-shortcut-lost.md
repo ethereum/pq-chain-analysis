@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An operator sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "8b2f88b24d393f41bffef6a5e8ee6e0dc6b4fb8b1c166101294f8d7bd4eda472"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: op and opfn show only an operator sends multiOwnersTransfer and nothing on the path pays it: a set party, no-vouch holds"
+  claims: "8b2f88b24d393f41bffef6a5e8ee6e0dc6b4fb8b1c166101294f8d7bd4eda472"
 related: []
 ---
 

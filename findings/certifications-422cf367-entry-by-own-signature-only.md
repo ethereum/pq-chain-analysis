@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "6ef9c91df66649f280442e951233b375adb93daf62903b873a911e1151bcb9a4"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sig-fn shows addSignatureToCertificate is onlyOwner and nothing pays the owner for recording it: no-vouch holds"
+  claims: "6ef9c91df66649f280442e951233b375adb93daf62903b873a911e1151bcb9a4"
 related: []
 ---
 

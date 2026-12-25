@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An operator sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "38ce2c2dfc1107706f7b11b96160487674eaeb1126a39872dcddd332390e9260"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mark and op show only an operator sends executeMarkMetaTx and nothing on the path pays it: no-vouch holds"
+  claims: "38ce2c2dfc1107706f7b11b96160487674eaeb1126a39872dcddd332390e9260"
 related: []
 ---
 

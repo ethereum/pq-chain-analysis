@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The token's owner sends the call and loses the record if the writer's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "d51d9f65fe187b202a1991091bf7955ccc35b99aa009b081f6b8950024525ff4"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only-owner and fee show the token's owner sends writeDocuments, is paid the fee, and loses the record when the writer's signature fails: covered"
+  claims: "d51d9f65fe187b202a1991091bf7955ccc35b99aa009b081f6b8950024525ff4"
 related: []
 ---
 

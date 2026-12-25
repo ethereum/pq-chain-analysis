@@ -432,6 +432,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The invitee sends the call and loses its registration if the referrer's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "77f629e4e41fd1c22049504145c0eba995597a416b7ac6d948de03293340f74b"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src-invite and src-set show the invitee sends useInvite and loses its registration when the referrer's signature fails: covered"
+  claims: "77f629e4e41fd1c22049504145c0eba995597a416b7ac6d948de03293340f74b"
 related: []
 ---
 

@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin sends the call and earns nothing: both fee rates are 0, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "615415e04ee12a2a729a5911eca812edd8446c5b354945c8006d342588166a60"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: trade-gate, rate and rate-taker show an admin sends every signed call and both fee rates are 0, so it earns nothing: no-vouch holds"
+  claims: "615415e04ee12a2a729a5911eca812edd8446c5b354945c8006d342588166a60"
 related: []
 ---
 

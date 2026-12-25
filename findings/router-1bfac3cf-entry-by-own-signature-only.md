@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. A whitelisted relayer sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "2eedfe27d207378719a30fc3bc8501ffb9693d6fe96330b3efa7071a346dc3de"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wl shows only a whitelisted relayer sends crossChainTransfer and nothing on the path pays it: no-vouch holds"
+  claims: "2eedfe27d207378719a30fc3bc8501ffb9693d6fe96330b3efa7071a346dc3de"
 related: []
 ---
 

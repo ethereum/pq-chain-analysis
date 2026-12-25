@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An authorized casino account sends the call and is paid nothing: the gas charge is 0, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "cbc456a85cc39a97a1f7889e1fecdd0bf919ae5d864441d94b62f5280987f57c"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onlyauth shows only an authorized casino sends move, and rate shows its gas charge is 0, so it is paid nothing by the call: no-vouch holds"
+  claims: "cbc456a85cc39a97a1f7889e1fecdd0bf919ae5d864441d94b62f5280987f57c"
 related: []
 ---
 

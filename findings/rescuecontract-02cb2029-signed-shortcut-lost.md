@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "4cdaf0e951785d32c14aa71501b21dbc37e3b60f5b0ea2c0ca18ed7eb88d14c3"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fn shows executeOperation is onlyOwner and nothing pays the owner for running it: no-vouch holds"
+  claims: "4cdaf0e951785d32c14aa71501b21dbc37e3b60f5b0ea2c0ca18ed7eb88d14c3"
 related: []
 ---
 

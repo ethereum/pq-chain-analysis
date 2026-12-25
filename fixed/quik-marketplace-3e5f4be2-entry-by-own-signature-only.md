@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The buyer sends the call and loses the purchase if the seller's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "e328da7e5f9e8456b5089e3452ba18f11720191a1358e127944fc02edf3444cc"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: match and pay-eth show the buyer buys on the seller's signed order and loses the purchase when the signature fails: covered"
+  claims: "e328da7e5f9e8456b5089e3452ba18f11720191a1358e127944fc02edf3444cc"
 related: []
 ---
 

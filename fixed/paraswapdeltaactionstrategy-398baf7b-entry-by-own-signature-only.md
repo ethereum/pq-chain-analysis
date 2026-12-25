@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The solver sends the call and loses the fill if the user's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "608d68d1a0eb5e8c4e260103459b12cef9da308224256823194170142cd44fec"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delta-gate and match-user show the solver's settlement sends and its fill reverts when the user's signature fails, so its side loses: covered"
+  claims: "608d68d1a0eb5e8c4e260103459b12cef9da308224256823194170142cd44fec"
 related: []
 ---
 

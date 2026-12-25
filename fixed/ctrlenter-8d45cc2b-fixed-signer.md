@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The invitee sends the call and loses the mint if the holder's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "bbaa3ae07a721175bd982896b0ab788d61d4c0165afdd96aee5eb5b9fee449d7"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, holder and minter show the invitee sends the mint and loses it when the holder's signature fails, so it calls that wallet first: covered"
+  claims: "bbaa3ae07a721175bd982896b0ab788d61d4c0165afdd96aee5eb5b9fee449d7"
 related: []
 ---
 

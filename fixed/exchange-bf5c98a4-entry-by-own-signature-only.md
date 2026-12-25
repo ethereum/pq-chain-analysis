@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The broker sends the call and is paid the signed trading fee, so by the sender ruling it can call the trader's wallet first: covered."
   claims: "abf22eee6e7132561e107a5922185d03a5bf9c1fa30d8c0c8c6ee045a318ca7f"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: broker and pays show only a whitelisted broker sends matchOrders and the trading fee goes to it: covered"
+  claims: "abf22eee6e7132561e107a5922185d03a5bf9c1fa30d8c0c8c6ee045a318ca7f"
 related: []
 ---
 

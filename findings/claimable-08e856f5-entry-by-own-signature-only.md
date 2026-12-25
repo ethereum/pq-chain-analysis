@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The minter sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "c61b46102358e05f03de00cc344c8c60f7fa2562928f6bd148d8a2a9f2271189"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: minter shows only the minter calls claim and nothing on the mint path pays it: a set party, no-vouch holds"
+  claims: "c61b46102358e05f03de00cc344c8c60f7fa2562928f6bd148d8a2a9f2271189"
 related: []
 ---
 

@@ -404,6 +404,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The buyer sends the call and loses the purchase if the creator's signature fails, so by the sender ruling it can call that wallet first: covered."
   claims: "d90b468934a571e2eada88b0af1f4a293621b75b29f5257a764be2e2a967e103"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify-recover and verify-compare show the buyer redeems the creator's voucher and loses the purchase when the signature fails: covered"
+  claims: "d90b468934a571e2eada88b0af1f4a293621b75b29f5257a764be2e2a967e103"
 related: []
 ---
 
