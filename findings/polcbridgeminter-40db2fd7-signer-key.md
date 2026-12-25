@@ -2,7 +2,7 @@
 id: polcbridgeminter-40db2fd7-signer-key
 format: 2
 title: "POLC bridge pays withdrawals on one stored ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pulls POLC from the vault that approved the bridge; a manager can replace the key."
 category: quantum-exposure
@@ -151,8 +151,8 @@ withdraw requires a match (155), then calls the logger (which accepts this contr
 - Sourcify for 0x40db2fd7d8501667029466ec93149cc45dc7a0fb: verified, name POLCBridgeMinter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

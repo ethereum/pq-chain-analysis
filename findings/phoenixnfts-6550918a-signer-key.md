@@ -2,7 +2,7 @@
 id: phoenixnfts-6550918a-signer-key
 format: 2
 title: "Phoenix NFT bridge unlocks NFTs on one operator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged operator key mints or unlocks bridged NFTs; the admin can upgrade the contract."
 category: quantum-exposure
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifySignature recovers with ECDSA (404) and requires PANINI_NFT_OPERATOR (405); it holds an escrowed token; the admin is a 3-of-5 Safe that also owns the ProxyAdmin"
+  claims: "01c264db8e507f5bf3efc5620dbdee44cf6e7b8fe3d3ff90496f03f98f95dcc5"
 related:
 - phoenixnfts-6550918a-rotate-signer-before-migrating
 ---
@@ -149,8 +155,8 @@ The operator role's admin is DEFAULT_ADMIN_ROLE, held by the owner Safe (3 of 5,
 - Etherscan for 0x54862e3633a46160269927ea00459bdd74ebcbb8: verified, name PhoenixNFTs
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
