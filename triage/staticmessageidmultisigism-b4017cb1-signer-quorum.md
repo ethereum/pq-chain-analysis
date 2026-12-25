@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-b4017cb1-signer-quorum
 format: 2
 title: "Hyperlane module for 14 chains trusts two of two ECDSA validator keys"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys pass any message; each route's owner can name another module."
+severity: LOW
+justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 501231
+  usd: 17562719
   whose: users
   basis: "escrow"
 activity:
@@ -169,6 +169,213 @@ checks:
   for:
   - what
   - notes
+- id: "m-held"
+  call: "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"]
+  is: "156312609508730"
+  says: "M0's HubPortal holds 156,312,609.51 M"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "m-adapter"
+  call: "0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"
+  fn: "supportedBridgeAdapter(uint32,address)(bool)"
+  args: [143, "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"]
+  is: true
+  says: "the portal accepts messages from Monad through its Hyperlane adapter 0xfcc1d596"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "m-default"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the adapter names no module, so the Mailbox's default applies"
+  for:
+  - notes
+- id: "m-default-ism"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "defaultIsm()(address)"
+  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "the Mailbox's default module"
+  for:
+  - notes
+- id: "m-step-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000011203000000010000008f000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "m-step-2"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000011203000000010000008f000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x000000000000000000000000602dac35e0159e009abeb6f52958612fba9cc955"
+  says: "for a message from Monad to the adapter, 0x5777ee08 hands the check to 0x602dac35"
+  for:
+  - notes
+- id: "m-step-3"
+  call: "0x602dac35e0159e009abeb6f52958612fba9cc955"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000011203000000010000008f000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  says: "0x602dac35 wants one of its two modules, 0xb4017cb1 among them"
+  for:
+  - notes
+- id: "m-forged"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000008f000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Monad has the portal pay 156,312,609.51 M to an address it names"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "m-over"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000008f000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5e28e3fa000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0xdb42144d"
+  says: "the same message for 10 M more is refused, so the M paid is the portal's own"
+  for:
+  - notes
+- id: "r1-lockbox"
+  call: "0xbf5495efe5db9ce00f80364c8b423567e58d2110"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc8140da31e6bca19b287cc35531c2212763c2059"]
+  is: "10109017316157729672114"
+  says: "the lockbox 0xc8140da3 holds 10,109.02 ezETH"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-release"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Monad takes 1,000 ezETH out of that lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "r1-limit"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  data: "0x56d5d475000000000000000000000000000000000000000000000000000000000000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003643aa647986040000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x0b6842aa"
+  says: "the same message for 1,001 ezETH is refused"
+  for:
+  - notes
+- id: "r2-vault"
+  call: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0xe15f7d93f761c35b5d692224418099409c749011"]
+  is: "9378106281"
+  says: "the route 0xe15f7d93 can withdraw 9,378.11 USDT from the vault 0xbeef047a"
+  for:
+  - notes
+- id: "r3-vault"
+  call: "0x2371e134e3455e0593363cbf89d3b6cf53740618"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x4eb3aff1a39a6477ca84b01b8e26b0f7aeeae9d2"]
+  is: "1518039197435410088"
+  says: "the route 0x4eb3aff1 can withdraw 1.52 WETH from the vault 0x2371e134"
+  for:
+  - notes
+- id: "r4-vault"
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0xd5d8aedf73f0e453c551b8cfd722c78f05fc4279"]
+  is: "522155845768388342"
+  says: "the route 0xd5d8aedf can withdraw 0.52 USDS from the vault 0xa3931d71"
+  for:
+  - notes
+- id: "r1-ism"
+  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  says: "the route 0xc59336d8 names its own module"
+  for:
+  - notes
+- id: "r1-step-1"
+  call: "0x3883cfdba5458475440da5968a564e4bdea86f78"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004e00ed1498093c53dfb41f8343c5954e3b20a2ff00000000000000000000000099fe35ffb3548a676168d47c1ec0dbe450959eab"
+  says: "0x3883cfdb wants two of its two modules, 0x4e00ed14 among them"
+  for:
+  - notes
+- id: "r1-step-2"
+  call: "0x4e00ed1498093c53dfb41f8343c5954e3b20a2ff"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Monad to that route, 0x4e00ed14 hands the check to 0x9890de74"
+  for:
+  - notes
+- id: "r1-step-3"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "r1-step-4"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000602dac35e0159e009abeb6f52958612fba9cc955"
+  says: "for a message from Monad to that route, 0x5777ee08 hands the check to 0x602dac35"
+  for:
+  - notes
+- id: "r1-step-5"
+  call: "0x602dac35e0159e009abeb6f52958612fba9cc955"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f0000000000000000000000007a911b0bd4f067fb8daff734a78e7a72865100d800000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f7087000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0000000000000000000000000f1ba8ffa2cf032758d110a6730c242f6e2058fb7"
+  says: "0x602dac35 wants one of its two modules, 0xb4017cb1 among them"
+  for:
+  - notes
+- id: "sw-1"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the Mailbox names another default module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0xf794687a000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  says: "the route 0xe1de9910 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xa6ee6d81d31f202b1ded93b22c031998e6aecbb5"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f000000000000000000000000c2e074f6aec27c39fa9423e2d5752c31a7b0a75e00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007ff375ef23c1e6e4a46c53766d2eed62ceffe54b000000000000000000000000a61604fb6a247dd5c1f8395c81f104b1a72bf61d"
+  says: "for a message from Monad to it, 0xa6ee6d81 passes the check on to 0x7ff375ef"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0x7ff375ef23c1e6e4a46c53766d2eed62ceffe54b"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000008f000000000000000000000000c2e074f6aec27c39fa9423e2d5752c31a7b0a75e00000001000000000000000000000000e1de9910fe71cc216490ac7fcf019e13a34481d7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "for a message from Monad to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -181,19 +388,19 @@ related:
 
 ## What happens
 
-This Hyperlane module checks that messages from 14 chains are genuine: both of its validators sign each with ECDSA. 59 contracts trust it, with about $501,000. A quantum attacker who derives two keys can fake a message and take those tokens; the largest route also takes its relayer's key.
+This Hyperlane module checks messages from 14 chains: both of its validators must sign each with ECDSA. 59 contracts trust it, with about $17.6 million, most of it ezETH in a lockbox. So does M0's portal, with 156.3 million M. An attacker with two keys can take the M; some routes need a third key.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xb4017cb11313da30503e9448724dc9036571dcb0#code) names its two validators and the threshold of two in its own code, so nothing can change them.
-- [The largest route](https://etherscan.io/address/0xe78fa49be021e533cd8f6e10931b796d89cd80dd) holds 298,679.30 USDT and accepts messages from Krown through this module.
+- [One route](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087) pays from [a lockbox](https://etherscan.io/address/0xc8140da31e6bca19b287cc35531c2212763c2059) with 10,109.02 ezETH. [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Monad that this module passes.
 - [A second module](https://etherscan.io/address/0xf1ba8ffa2cf032758d110a6730c242f6e2058fb7) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 59 of them reach this module, 11 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe78fa49b 298,679.30 USDT; 0xe1de9910 60,340.07 USDC; 0x11a483d6 50,963.88 USDC; 0xeb1b48b2 42,949.84 USDT; 0xa9c9a8fb 23,995.88 USDC; 0xc3f8b345 7,293.92 USDC; 0x97b80b1d 7,286.98 USDT). 2 of them hold a token with no price here: 5,069,627.36 deUSD, 100 AKTOM. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: $195,317 of it already stands behind contract-eb2a48dd-hyperlane-multisig-ism-validators, staticmessageidmultisigism-969e8a22-signer-quorum; $305,914 stands behind no module with an older card. The card of 0xf1ba8ffa counts the same routes. 8 of them mint a token on a message, which no price here counts: NES, KII, iKAS, ETN, KROWN, KII and others. An aggregation module wants one of two: this module or 0xf1ba8ffa, with the same validators and the same threshold, so two validator keys are enough for the largest route. 7 of the route and chain pairs also want a second committee (0x06f01127, 0x28e6c09c, 0x5a6ab9be); there three keys are needed in all. 2 routes also cap the amount with a rate limit (0x863f08a3, 0xeec6574e). 3 routes, with $305,326, also want the message delivered by one named relayer account (0x74cae0ec); there an attacker needs that account's key as well, three ECDSA keys in all. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever received or sent a message through Ethereum's Mailboxes, its module followed at the block for each chain it has a remote router for. 59 of them reach this module, 11 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe78fa49b 298,679.30 USDT; 0xe1de9910 60,340.07 USDC; and others). Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0xf1ba8ffa, with the same validators and the same threshold, so two validator keys are enough for the largest route. 7 of the route and chain pairs also want a second committee (0x06f01127, 0x28e6c09c, 0x5a6ab9be); there three keys are needed in all. 2 routes also cap the amount with a rate limit (0x863f08a3, 0xeec6574e). 3 routes, with $305,326, also want the message delivered by one named relayer account (0x74cae0ec); there an attacker needs that account's key as well, three ECDSA keys in all. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596. For Monad the portal sets no limit, so one forged message takes all of it. Its limits for MANTRA (51,626.96 M), Plasma (131.94 M), Nexus (1.52 M) are lower. M has no price in the repository's token list, so value.usd leaves it out. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0xe15f7d93 takes tokens from the vault 0xbeef047a (9,378.11 USDT); 0x4eb3aff1 takes tokens from the vault 0x2371e134 (1.52 WETH); 0xd5d8aedf takes tokens from the vault 0xa3931d71 (0.52 USDS). The first of these also wants a second committee, 0x06f01127, so it takes three keys in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
 
 ### Checks
 
@@ -203,10 +410,10 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0xb4017cb11313da30503e9448724dc9036571dcb0: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: a caller check: any account can deliver a message.
+- Ruled out: a caller check; anyone can deliver a message.
 - Ruled out: a setter: the validators are part of the code.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.

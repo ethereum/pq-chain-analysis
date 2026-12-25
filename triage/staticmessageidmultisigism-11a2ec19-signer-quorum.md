@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-11a2ec19-signer-quorum
 format: 2
 title: "Hyperlane module for chain 6278 trusts one ECDSA validator key"
 status: candidate
-severity: MEDIUM
-justification: "One forged key passes any message; each route's owner can name another module."
+severity: LOW
+justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -108,6 +108,32 @@ checks:
   says: "the second module, with the same validators and a threshold of one"
   for:
   - evidence-3
+- id: "sw-1"
+  call: "0xf2e502b34e50aee8b76fb9bb1bff9844739ba90f"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000188600000000000000000000000011a2ec198ea2743805779f964156f3a1b31804cf"
+  from: "0x76e6a92022bfc3f645419bd776429a8da1041337"
+  is: "0x"
+  says: "the owner of the routing module 0xf2e502b3 names another module there for chain 6278 in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0xf2e502b34e50aee8b76fb9bb1bff9844739ba90f"
+  data: "0x4c0a2ffc000000000000000000000000000000000000000000000000000000000000188600000000000000000000000011a2ec198ea2743805779f964156f3a1b31804cf"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x4a7a254baa1193b76152af57ac706ebab354b24f"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xf2e502b34e50aee8b76fb9bb1bff9844739ba90f"
+  says: "the route 0x4a7a254b names its own module"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -131,7 +157,7 @@ This Hyperlane module decides whether a message from chain 6278 is genuine: its 
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. No module with an older card guards these routes. The card of 0x0c96a533 counts the same routes. An aggregation module wants one of two: this module or 0x0c96a533, with the same validators and the same threshold, so one validator key is enough for the route named above. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. No module with an older card guards these routes. The card of 0x0c96a533 counts the same routes. An aggregation module wants one of two: this module or 0x0c96a533, with the same validators and the same threshold, so one validator key is enough for the route named above. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x76e6a920, controls (set on the routing module 0xf2e502b3), also for the routes that name their own module.
 
 ### Checks
 
@@ -147,3 +173,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
