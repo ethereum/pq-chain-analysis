@@ -2,7 +2,7 @@
 id: staticmerklerootmultisigism-d4081904-signer-quorum
 format: 2
 title: "Hyperlane module for Binance Smart Chain trusts four of six ECDSA validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys pass any message; its routes have two owners, who would each have to name another module."
 category: quantum-exposure
@@ -112,7 +112,7 @@ checks:
   call: "0x25c147bd61bdab6ce5a1ae4939d2765092e0e2f8"
   fn: "owner()(address)"
   is: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
-  says: "the owner of the route, a contract"
+  says: "the owner of the route, a timelock contract"
   for:
   - justification
   - action
@@ -167,12 +167,35 @@ checks:
   says: "for a message from Binance Smart Chain to it, 0xf5b0e5db passes the check on to 0xff641195"
   for:
   - notes
+- id: "timelock"
+  call: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "the route's owner 0xa72f2eac is a timelock with a delay of 24 hours"
+  for:
+  - justification
+  - notes
+- id: "not-hyperlane"
+  call: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x562dfaac27a84be6c96273f5c9594da1681c0da7"]
+  is: false
+  says: "the Mailbox's owner 0x562dfaac cannot propose through that timelock"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7484-7463-bda3-2928bd827903, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the two routes answer to Hyperlane's Safe and to a 24-hour timelock that Safe cannot propose through, so two owners must act: MEDIUM by the setter rule."
+  claims: "bc50213d30e85c940324bbf29aae1b1cc1ea429afdaf9ec99c3ed5af30c0262e"
 related: []
 ---
 
@@ -206,3 +229,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
