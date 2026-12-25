@@ -192,46 +192,6 @@ checks:
   says: "0x59ba623f wants one of its two modules, 0x4272826f among them"
   for:
   - notes
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000004272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a0000000000000000000000004272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-ism"
-  call: "0x22531b5f566975f39cb43b9ef554fff29cd630d8"
-  fn: "interchainSecurityModule()(address)"
-  is: "0x7a743abc52aa3b4e80a831b4f2b99e9926e0d749"
-  says: "the route 0x22531b5f names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0x7a743abc52aa3b4e80a831b4f2b99e9926e0d749"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4000000000000000000000000362f2962e8ef817c34ca6294af5f5b7b872804880000000100000000000000000000000022531b5f566975f39cb43b9ef554fff29cd630d8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000002b73081d4f2df5b56bc65d3ffce7d8c79e035ba000000000000000000000000b06a3ca741c68ce85a9167f62e65224623b4a9ff"
-  says: "for a message from Subtensor to it, 0x7a743abc passes the check on to 0xb06a3ca7"
-  for:
-  - notes
-- id: "sw-path-2"
-  call: "0xb06a3ca741c68ce85a9167f62e65224623b4a9ff"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c4000000000000000000000000362f2962e8ef817c34ca6294af5f5b7b872804880000000100000000000000000000000022531b5f566975f39cb43b9ef554fff29cd630d8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Subtensor to it, 0xb06a3ca7 passes the check on to 0x9890de74, the Mailbox's default module"
-  for:
-  - notes
 - id: safe-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   fn: getThreshold()(uint256)
@@ -342,6 +302,39 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000003c40000000000000000000000004272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  is: "0x"
+  says: "the owner of the routing module 0x5777ee08 names another module there for Subtensor in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x4c0a2ffc00000000000000000000000000000000000000000000000000000000000003c40000000000000000000000004272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x36fda966cffff8a9cdc814f546db0e6378bfef35"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "the route 0x36fda966 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000003c401010101010101010101010101010101010101010101010101010101010101010000000100000000000000000000000036fda966cffff8a9cdc814f546db0e6378bfef35000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "for a message from Subtensor to it, 0x9890de74 passes the check on to 0x5777ee08"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -354,6 +347,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 3 of 4 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "0eedb83182c8ea23edde141df0934d6ddaf04fbba1fbf587433cc04203d9fc95"
+- who: "skylenet:T-01a2aab2-699a-75af-ad88-03f4a2f1762d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 3 of 4 validators in code, the path resolves to it via 0x5777ee08, and owner 0x562dfaac can switch it (step 3, LOW)."
+  claims: "bd90ba33907614f5d0a11abb33a7a929f7e71010f8ca94eb9b73eca991708e9f"
 related:
 - contract-4272826f-fixed-signer
 ---
@@ -371,7 +370,7 @@ This Hyperlane module decides whether a message from Subtensor is genuine: three
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x3c43c421 45,004.66 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 2 of them mint a token on a message, which no price here counts: TAO, sTAO. An aggregation module wants one of two: this module or 0x1b8074c6, with the same validators and the same threshold, so three keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xfdf0ce85 takes tokens from the vault 0x46e98934 (2,585.59 USDC); 0xe33dd405 takes tokens from the vault 0x46e98934 (1.10 USDC). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 4 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x3c43c421 45,004.66 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 2 of them mint a token on a message, which no price here counts: TAO, sTAO. An aggregation module wants one of two: this module or 0x1b8074c6, with the same validators and the same threshold, so three keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xfdf0ce85 takes tokens from the vault 0x46e98934 (2,585.59 USDC); 0xe33dd405 takes tokens from the vault 0x46e98934 (1.10 USDC). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (set on the routing module 0x5777ee08), also for the routes that name their own module.
 
 ### Checks
 

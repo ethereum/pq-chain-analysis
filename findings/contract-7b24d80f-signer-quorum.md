@@ -67,10 +67,27 @@ checks:
   call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
   data: "0xde523cf3"
   is: "0x0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
-  says: "the route names no module of its own, so the Mailbox default applies"
+  says: "the route names this module as its own module"
   for:
   - evidence-2
   - what
+- id: "route-ism-slot"
+  storage: "0x20e2ae0fd98e6506284da95398909c4025c75746"
+  slot: "0x66"
+  is: "0x0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
+  says: "the route's own module slot holds 0x7b24d80f"
+  for:
+  - evidence-2
+  - what
+  - notes
+- id: "route-owner"
+  call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
+  fn: "owner()(address)"
+  is: "0x88999248a629a7db08e6f68991e0a4757402841b"
+  says: "the route is owned by 0x88999248"
+  for:
+  - justification
+  - notes
 - id: "default-ism"
   call: "0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a"
   data: "0x6e5f516e"
@@ -96,25 +113,6 @@ checks:
   for:
   - justification
   - action
-  - notes
-- id: "sw-1"
-  call: "0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a"
-  data: "0xf794687a0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
-  from: "0x88999248a629a7db08e6f68991e0a4757402841b"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0x2a100bf6b03f5b63c2850e19d1a106f3ba9cb51a"
-  data: "0xf794687a0000000000000000000000007b24d80f1a610e2549d196263166915230206575"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
   - notes
 - id: owner-code
   code: '0x88999248a629a7db08e6f68991e0a4757402841b'
@@ -186,6 +184,25 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
+  data: "0x0e72cc060000000000000000000000007b24d80f1a610e2549d196263166915230206575"
+  from: "0x88999248a629a7db08e6f68991e0a4757402841b"
+  is: "0x"
+  says: "the owner of the route 0x20e2ae0f names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x20e2ae0fd98e6506284da95398909c4025c75746"
+  data: "0x0e72cc060000000000000000000000007b24d80f1a610e2549d196263166915230206575"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -198,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 3 of 5 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "1dd0bef5961ca8fd2bb7f5f5928a9152b0123c27fdc856c256b7884ba1dcda15"
+- who: "skylenet:T-01a2aab2-699a-75af-ad88-03f4a2f1762d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 3 of 5 validators in code, route 0x20e2ae0f names it as its own module, and owner 0x88999248 can switch it (step 3, LOW)."
+  claims: "73c5860c2904ce737f1d17999f4a81570533321a05e3428df9c9b3251cdf436a"
 related:
 - contract-7b24d80f-fixed-signer
 ---
@@ -208,13 +231,13 @@ This Hyperlane module decides whether a message from chain 1943 is genuine: thre
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x7b24d80f1a610e2549d196263166915230206575#code) names its five validators and the threshold of three in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x20e2ae0fd98e6506284da95398909c4025c75746) holds 6,331,642.03 wVTRS and accepts messages from chain 1943 through this module, the Mailbox's default for that chain.
+- [One route](https://etherscan.io/address/0x20e2ae0fd98e6506284da95398909c4025c75746) holds 6,331,642.03 wVTRS and accepts messages from chain 1943 through this module, which it names as its own and which is the Mailbox's default.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. 1 of them holds a token with no price here: 6,331,642.03 wVTRS. No second module can pass the same messages, so the threshold that counts for the route is three. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x88999248, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. 1 of them holds a token with no price here: 6,331,642.03 wVTRS. No second module can pass the same messages, so the threshold that counts for the route is three. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x88999248, controls (setInterchainSecurityModule on 0x20e2ae0f).
 
 ### Checks
 
