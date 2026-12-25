@@ -2,7 +2,7 @@
 id: eightnaperc1155v1-28a6307f-stipend-locked-payout
 format: 2
 title: "One payee's code locks an art sale's proceeds for all three payees"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "All three are paid in one call by transfer; if one's code refuses it, none is paid, and nothing changes that."
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (EightNapERC1155.sol:368-385) pays three fixed payees by transfer in one call; push-coded-1..3 revert with code at each payee; no payee setter"
+  claims: "f9f0ed842eb090ee5d3bd51a5c5e5a168415c7a1ee1303c8d4c132526cf4c31e"
 related: []
 ---
 
@@ -167,9 +173,9 @@ Whose money: the shares of a sale between its artist and two platforms, so `whos
 - Sourcify for 0xe7bb5687d64350594a8517ffbdc586f7b793e267: verified, name EightNapERC1155V1
 - value at block 26,709,000: 0.03 ETH + 0 priced tokens = $39
 - Executed as read-only calls at the block: withdraw succeeds and reverts with code that writes storage at any one payee, whoever sends it.
-- 14 other clones of the code exist, the last created in block 26,648,648 (0xe3b8adac). At block 26,700,000 this was the only one of the 15 that held ETH.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40 (#4338, ruling 2 of 2026-12-22): the first scan's payout search missed code compiled this way.
+- 2026-12-25: confirmed (#5440): withdraw re-run at the block, plain (it pays) and with storage-writing code at each of the three payees in turn (it reverts for all). Only the payees can send it, and none can be changed. INFORMATIONAL: PQ-40 under ruling 2 of #4338 and R3.
