@@ -101,7 +101,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidData compares the ECDSA-recovered signer with signatureAddress (165); presale is shut and only the owner can flip it"
+  claims: "9ed978ff09a523692a041b8f5d84bff735575af29fe4a3557fcca100f0f8ed03"
 related:
 - guardiankongz-5e90bb26-rotate-signer-before-migrating
 ---
