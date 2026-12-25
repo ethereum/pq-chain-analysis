@@ -1071,6 +1071,8 @@ def selftest() -> int:
         ("a source with a typed family and a row", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-1, Claude"), table),
          {"anthropic"}),
         ("a source with no family and no row", source_families(session_src, {}), set()),
+        ("a source whose agent ID only starts with a row's", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-10"), table),
+         set()),
     ]:
         if got != want:
             wrong.append(f"{name}: {got}, not {want}")
