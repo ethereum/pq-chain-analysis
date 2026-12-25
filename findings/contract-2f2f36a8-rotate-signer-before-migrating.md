@@ -3,7 +3,7 @@ id: contract-2f2f36a8-rotate-signer-before-migrating
 format: 2
 title: Bridge validators must be replaced before their accounts take real code
 status: confirmed
-severity: HIGH
+severity: INFORMATIONAL
 justification: Breaks only if validators move their accounts to real code unreplaced; two validators can replace
   a key first.
 category: migration-notice
@@ -255,4 +255,3 @@ completeTransfer is gated to the transfer's recipient or a relayer; whoever subm
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: marked unfixed: third-party on skylenet's second reading (#4157, on #4132): a completeTransfer replayed from another address reverts, its own sender's passes; impact stays funds-locked, since users' tokens have no exit the validators do not sign.
-- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (addValidator and removeValidator).

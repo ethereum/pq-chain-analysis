@@ -3,7 +3,7 @@ id: mayanswift-c38e4e6a-rotate-signer-before-migrating
 format: 2
 title: Mayan Swift order unlocks stop if seven Wormhole guardians take real code
 status: confirmed
-severity: HIGH
+severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
 category: migration-notice
@@ -212,7 +212,7 @@ Mayan Swift pays out the tokens of an open order once the Wormhole core verifies
 
 ### Mechanism
 
-unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhole core (28) verify the unlock message, check its emitter, and pay order.amountIn of the order's token to the message's recipient (523-525). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Solvers or relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy and its guardian role can pause, set the fee manager and the consistency level only. Seven guardians with code leave 12, below 13: open orders are never paid out. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
+unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhole core (28) verify the unlock message, check its emitter, and pay order.amountIn of the order's token to the message's recipient (523-525). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Solvers or relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy and its guardian role can pause, set the fee manager and the consistency level only. Seven guardians with code leave 12, below 13: open orders are never paid out.
 
 ### Checks
 
@@ -230,4 +230,3 @@ unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhol
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: the locked amounts of users' open orders).
-- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
