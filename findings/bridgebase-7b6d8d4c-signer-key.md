@@ -128,7 +128,7 @@ related:
 
 ## What happens
 
-This bridge pays CELA to any caller who brings the admin's signature, checked with ECDSA. The admin key is set once. A quantum attacker who derives it can take all the CELA the contract holds.
+This bridge pays CELA to whoever brings the admin's signature, checked with ECDSA. The admin key is set once. A quantum attacker who derives it can take all the CELA the contract holds.
 
 ## Evidence
 

@@ -82,7 +82,7 @@ checks:
   file: "project:/contracts/Bridge.sol"
   line: 317
   has: "function executeProposals(Proposal[] memory proposals, bytes calldata signature) public whenNotPaused {"
-  says: "executeProposals has no caller gate: whoever holds the signature submits it"
+  says: "executeProposals checks only the pause: whoever holds the signature submits it"
   for:
   - what
 - id: "hasaccess"
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (lines 421-425) compares one ECDSA signer with _MPCAddress, which endKeygen sets once (361-364); paused since block 23,796,006, with adminUnpauseTransfers allowed to 0x695b"
   claims: "9c389e2e6995f41ff364e5a59f52ddd157724ce82fc40efebc37488cb590da9b"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (lines 421-425) compares one ECDSA signer with _MPCAddress, which endKeygen sets once (361-364); paused since block 23,796,006, with adminUnpauseTransfers allowed to 0x695b"
+  claims: "b7eec06413d1b32dd25d552eb29e48a2753eeaf690a40a1f0a1333b4505f4e81"
 related:
 - bridge-4d878e8f-fixed-signer
 ---
@@ -148,7 +154,7 @@ This bridge carries out transfers from other chains when one address, held joint
 
 ### Mechanism
 
-executeProposals (Bridge.sol line 317) has no caller gate, only whenNotPaused; it calls verify (lines 407-426), which hashes the proposals with EIP-712, recovers one signature with OpenZeppelin ECDSA and returns signer == _MPCAddress; a mismatch reverts with InvalidProposalSigner (line 319). On a match each unexecuted proposal goes to the handler mapped to its resourceID. _MPCAddress is written only by endKeygen (lines 361-367), which reverts with MPCAddressIsNotUpdatable once it is set; no other function writes it and the contract is not a proxy. adminChangeAccessControl only changes who may call admin functions, not the key. The bridge has been paused since block 23,796,006, so the signed path is dormant; an account the access control allows (0x695b...a049) can reopen it with adminUnpauseTransfers. Rated MEDIUM (exposure rubric, step 3): the admin withdraws the tokens to a new deployment.
+executeProposals (Bridge.sol line 317) checks only whenNotPaused, not who sends it; it calls verify (lines 407-426), which hashes the proposals with EIP-712, recovers one signature with OpenZeppelin ECDSA and returns signer == _MPCAddress; a mismatch reverts with InvalidProposalSigner (line 319). On a match each unexecuted proposal goes to the handler mapped to its resourceID. _MPCAddress is written only by endKeygen (lines 361-367), which reverts with MPCAddressIsNotUpdatable once it is set; no other function writes it and the contract is not a proxy. adminChangeAccessControl only changes who may call admin functions, not the key. The bridge has been paused since block 23,796,006, so the signed path is dormant; an account the access control allows (0x695b...a049) can reopen it with adminUnpauseTransfers. Rated MEDIUM (exposure rubric, step 3): the admin withdraws the tokens to a new deployment.
 
 ### Checks
 

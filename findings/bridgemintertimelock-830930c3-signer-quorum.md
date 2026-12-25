@@ -187,7 +187,7 @@ This contract mints ELEVATE for transfers from another chain when two fixed keys
 
 ### Mechanism
 
-bridge() (lines 109-126) rebuilds the signed hash from the nonce, the recipient and the amount, and checks one signature against the immutable approver and one against the immutable notary (lines 118-119) through ecrecover (line 176). It has no caller check and no pause, so the path is live. When both match it mints to the recipient (line 122). The owner can start a transfer of the token's ownership and complete it after 48 hours (lines 86-96). A sibling with other keys and another token is bridgemintertimelock-fde0ba8e-fixed-signer. All 40 bridge calls that succeeded came from one relayer account, for 10 recipients. Rated MEDIUM (exposure rubric, step 3): the owner Safe hands the token to a new minter, after a 48-hour delay.
+bridge() (lines 109-126) rebuilds the signed hash from the nonce, the recipient and the amount, and checks one signature against the immutable approver and one against the immutable notary (lines 118-119) through ecrecover (line 176). Whoever holds the two signatures can submit them, and nothing pauses it, so the path is live. When both match it mints to the recipient (line 122). The owner can start a transfer of the token's ownership and complete it after 48 hours (lines 86-96). A sibling with other keys and another token is bridgemintertimelock-fde0ba8e-fixed-signer. All 40 bridge calls that succeeded came from one relayer account, for 10 recipients. Rated MEDIUM (exposure rubric, step 3): the owner Safe hands the token to a new minter, after a 48-hour delay.
 
 ### Checks
 
