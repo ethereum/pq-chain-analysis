@@ -2,7 +2,7 @@
 id: validatorsregistry-bcba1f21-signer-quorum
 format: 2
 title: "State registry approves updates on forgeable validator signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys pass a false state; the code is fixed, but validators signed in 2026 and can act."
 category: quantum-exposure
@@ -39,27 +39,27 @@ checks:
   line: 82
   has: "address signer = ECDSA.recover(messageHash, signatures[i]);"
   says: "each update signature is recovered with ECDSA"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "weight"
   source: "0xbcba1f21ca212f63f71536128d9e574dc3ae28d9"
   file: "contracts/ValidatorsRegistry.sol"
   lines: [83, 84]
   has: "require(signerWeight > 0, \"Invalid signer\");"
   says: "the recovered address must hold a stored validator weight"
-  for: [evidence-1, what, justification, action]
+  for: [evidence-1, what, justification, action, notes]
 - id: "quorum"
   source: "0xbcba1f21ca212f63f71536128d9e574dc3ae28d9"
   file: "contracts/ValidatorsRegistry.sol"
   lines: [91, 98]
   has: "if (weight > (totalWeight * 2 / 3)) {"
   says: "the signers must hold more than two thirds of the weight, or more than getQuorum"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "quorum-now"
   call: "0xbcba1f21ca212f63f71536128d9e574dc3ae28d9"
   fn: "getQuorum()(uint256)"
   is: "16666666666666666666666666"
   says: "at the block the quorum is one third of the total weight of 5e25"
-  for: [evidence-1, what]
+  for: [evidence-1, what, notes]
 - id: "setval"
   source: "0xbcba1f21ca212f63f71536128d9e574dc3ae28d9"
   file: "contracts/ValidatorsRegistry.sol"
@@ -72,7 +72,7 @@ checks:
   fn: "owner()(address)"
   is: "0x9a59b249b6ea7aad4a51dca08406ce0a1d6f3b01"
   says: "the registry's owner is the update manager"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "um-verifier"
   call: "0x9a59b249b6ea7aad4a51dca08406ce0a1d6f3b01"
   fn: "updateVerifier()(address)"
@@ -85,14 +85,14 @@ checks:
   line: 52
   has: "updateVerifier.verifyUpdate(blockNum, stateRoot, _chainId, newValidators, _proofVerifier, _updateVerifier, _exitAdmin, signatures);"
   says: "every update is verified by the registry's signature check before it takes effect"
-  for: [evidence-2, what]
+  for: [evidence-2, what, notes]
 - id: "um-update"
   source: "0x9a59b249b6ea7aad4a51dca08406ce0a1d6f3b01"
   file: "contracts/UpdateManager.sol"
   lines: [67, 69]
   has: "updateVerifier.setValidators(newValidators);"
   says: "a verified update can install new validators"
-  for: [evidence-2, justification]
+  for: [evidence-2, justification, notes]
 - id: "bridge-oracle"
   call: "0xb903716b3dd10b0115e93eb29d8eb99e23336387"
   fn: "stateOracle()(address)"
@@ -111,12 +111,64 @@ checks:
   ok: true
   says: "the last signed update, in block 24,867,873"
   for: [evidence-3, justification, action, notes]
+- id: "oracle-time"
+  call: "0xb1703ad070241c862be4053dd9c8440e689c5df9"
+  fn: "lastUpdateTime()(uint256)"
+  is: 1776047459
+  says: "the oracle's last update time is the timestamp of block 24,867,873 (2026-04-13)"
+  for: [evidence-3, justification, notes]
+- id: "weight-1"
+  call: "0xbcba1f21ca212f63f71536128d9e574dc3ae28d9"
+  fn: "validatorWeight(address)(uint256)"
+  args: ["0xfc585f049f5b43a213785590fd8a995e7d3a3c3c"]
+  is: 5000000000000000000000000
+  says: "validator 1 holds a tenth of the total weight of 5e25"
+  for: [notes]
+- id: "last-id"
+  call: "0xbcba1f21ca212f63f71536128d9e574dc3ae28d9"
+  fn: "lastValidatorId()(uint256)"
+  is: 10
+  says: "the registry has ten validator ids"
+  for: [notes]
+- id: "bridge-owner"
+  call: "0xb903716b3dd10b0115e93eb29d8eb99e23336387"
+  fn: "owner()(address)"
+  is: "0x9a59b249b6ea7aad4a51dca08406ce0a1d6f3b01"
+  says: "the bridge's owner is the update manager"
+  for: [justification, notes]
+- id: "um-sets-verifier"
+  source: "0x9a59b249b6ea7aad4a51dca08406ce0a1d6f3b01"
+  file: "contracts/UpdateManager.sol"
+  line: 57
+  has: "provingContract.setProofVerifier(_proofVerifier);"
+  says: "a verified update sets the bridge's proof verifier"
+  for: [justification, notes]
+- id: "um-sets-exit"
+  source: "0x9a59b249b6ea7aad4a51dca08406ce0a1d6f3b01"
+  file: "contracts/UpdateManager.sol"
+  line: 60
+  has: "provingContract.setExitAdministrator(_exitAdmin);"
+  says: "a verified update sets the bridge's exit administrator"
+  for: [notes]
+- id: "bridge-weth"
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb903716b3dd10b0115e93eb29d8eb99e23336387"]
+  is: 468550000000999900
+  says: "the bridge holds about 0.47 WETH at the block"
+  for: [what]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show four of ten equal validators sign a state, and a signed update sets the bridge's proof verifier and exit administrator; MEDIUM fits a few live parties."
+  claims: "fd15dd1796182d0ecceaa7450112f036b57617e5067adfa05c3b60d510724526"
 related:
 - validatorsregistry-bcba1f21-rotate-signer-before-migrating
 ---
@@ -135,7 +187,7 @@ A bridge pays claims proven against a state that this registry's validators sign
 
 ### Mechanism
 
-verifyUpdate (74-99) recovers each signature with ECDSA.recover (82), requires a stored weight and rising signers, and accepts more than two thirds of the weight, or more than getQuorum, which falls to a third as updates stop. Its owner, the update manager, installs new validators only on a signed update. No proxy. The last update was in block 24,867,873. Rated MEDIUM (exposure rubric, step 3): new contracts, which the validators can move the state to.
+verifyUpdate (74-99) recovers each signature with ECDSA.recover (82), requires a stored weight and rising signers, and accepts more than two thirds of the weight, or more than getQuorum, which falls to a third as updates stop: four of the ten equal validators now. Its owner, the update manager, applies a signed update: a new state, validators, and the bridge's proof verifier and exit administrator, since it owns the bridge too. One forged update can name a verifier that passes any claim. No proxy. The last update was in block 24,867,873. Rated MEDIUM (exposure rubric, step 3): new contracts, which four validators can move the state to.
 
 ### Checks
 
@@ -151,3 +203,4 @@ verifyUpdate (74-99) recovers each signature with ECDSA.recover (82), requires a
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed MEDIUM: four validators, who signed in 2026, can pay out the bridge or move it.
