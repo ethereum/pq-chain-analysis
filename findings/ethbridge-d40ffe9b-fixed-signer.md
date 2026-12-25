@@ -3,7 +3,7 @@ id: ethbridge-d40ffe9b-fixed-signer
 format: 2
 title: EthBridge users cannot bridge in if its fixed canister key takes code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Users submit the canister''s voucher; its account cannot vouch in their transaction, and the key is immutable.'
 category: migration-notice
 pattern: PQ-17
@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "a4009fda3dbdbb5478724ec79980928019a3ee285623967d8776bebd550ea9d6"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "a35cf4187d9e13e196e449e0dfe3d946f76a15a3a30b1d1a0722da5f154bfef7"
 related: []
 ---
 
@@ -234,3 +240,4 @@ The constructor (lines 1675-1688) sets the immutable CANISTER (declared line 166
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
