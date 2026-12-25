@@ -345,6 +345,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimToken pays on ecrecover of the immutable federation key (lines 95, 245); no proxy or upgrade; owner moves ETH only; 2,558.56 BOSS held; checks re-run ok"
   claims: "242cd65424e51ce6a3f420f5fc6a984c5bfddd99304bd4f118b4c619eb05229f"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: claimToken pays on the immutable federation key's ecrecover; no proxy or setter; owner moves ETH only; CRITICAL under R1/R2."
+  claims: "242cd65424e51ce6a3f420f5fc6a984c5bfddd99304bd4f118b4c619eb05229f"
 related:
 - bridge-220fa1bd-fixed-signer
 ---

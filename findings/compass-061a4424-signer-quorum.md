@@ -331,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: check_validator_signatures needs two thirds of power by ecrecover; no owner, admin or upgrade; a test-validator batch passes, the smaller two alone revert"
   claims: "b48807f0fb74ddabae4ea084838e79249e7d33edb75d0944b350d9f3796b52c3"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: two of three validators' ecrecover signatures pass the power threshold; no owner, admin or upgrade; CRITICAL under R1/R2."
+  claims: "b48807f0fb74ddabae4ea084838e79249e7d33edb75d0944b350d9f3796b52c3"
 related:
 - compass-061a4424-rotate-signer-before-migrating
 ---

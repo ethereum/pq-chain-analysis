@@ -386,6 +386,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: two of three oracles' ecrecover signatures unlock (lines 123, 131); five proxy slots empty and Bridge inherits no upgrade code (line 20); seven unlocks move all STARS"
   claims: "b463bd577d3c5cc2cee0125b6b16f9fec805564e72cca4d4780aea14c65132fd"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: two of three oracles' ecrecover signatures unlock; five proxy slots empty, no upgrade; owner cannot change oracles; CRITICAL under R1/R2."
+  claims: "b463bd577d3c5cc2cee0125b6b16f9fec805564e72cca4d4780aea14c65132fd"
 related:
 - bridge-e8b0d501-rotate-signer-before-migrating
 ---

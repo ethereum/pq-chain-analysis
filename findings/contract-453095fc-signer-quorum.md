@@ -441,6 +441,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawBySigns needs over half of a fixed vote weight by ecrecover; no writer of the weights, no proxy; test payout moves the 149,312 USDT and the ETH"
   claims: "75ccf869cf987fe957a0b5bf5b1973d93ceb1fff7f02b6b6e2020c231345d07e"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: six fixed validators' ecrecover signatures pay the 149,312 USDT; owner only transfers ownership, no setter or upgrade; CRITICAL under R1/R2."
+  claims: "75ccf869cf987fe957a0b5bf5b1973d93ceb1fff7f02b6b6e2020c231345d07e"
 related:
 - contract-453095fc-fixed-signer
 ---

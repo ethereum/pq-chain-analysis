@@ -436,6 +436,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawals need the one validator's ecrecover signature; owner cannot withdraw or change validators; test payout moves DAI, BNB and ETH"
   claims: "7b76f491bae0f5f4bcad98b64eca54905dc87bc3814a256ab0fcf3c6abb80b0d"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: one fixed validator's ecrecover signature pays the DAI, BNB, ETH and an NFT; owner cannot withdraw or change validators, no upgrade; CRITICAL under R1/R2."
+  claims: "7b76f491bae0f5f4bcad98b64eca54905dc87bc3814a256ab0fcf3c6abb80b0d"
 related:
 - contract-e080079a-rotate-signer-before-migrating
 ---

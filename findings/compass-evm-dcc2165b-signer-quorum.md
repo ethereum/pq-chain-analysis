@@ -261,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: two of three validators reach the threshold; no owner, pause or proxy; a Multicall3 test moves the whole WETH balance, the smaller two alone revert"
   claims: "5271e27e0118e237b1f9af738c4842ea3e544423e501487d5022569bd76835b7"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: two of three validators' ecrecover signatures pass the threshold; no owner, pause or proxy; CRITICAL under R1/R2."
+  claims: "5271e27e0118e237b1f9af738c4842ea3e544423e501487d5022569bd76835b7"
 related:
 - compass-evm-dcc2165b-rotate-signer-before-migrating
 ---

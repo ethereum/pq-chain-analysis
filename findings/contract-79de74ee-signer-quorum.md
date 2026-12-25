@@ -314,6 +314,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs the three peers' ecrecover signatures; adding is closed and no peer is unmarked; no proxy; a Multicall3 test pays the whole balance"
   claims: "12345ca5c2d1f8aa8a1003d85b21750c2796640e963215780f2e9461c7c0d0ac"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: three fixed peers' ecrecover signatures pay the whole 0.00014949 ETH; adding is closed, no unmark or upgrade; CRITICAL under R1/R2."
+  claims: "12345ca5c2d1f8aa8a1003d85b21750c2796640e963215780f2e9461c7c0d0ac"
 related:
 - contract-79de74ee-fixed-peers
 ---

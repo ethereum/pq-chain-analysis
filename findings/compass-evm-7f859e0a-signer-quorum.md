@@ -319,6 +319,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three equal validators, two reach the threshold; no owner, admin or upgrade; a two-validator test batch passes and the stored set reverts unsigned"
   claims: "067bc8a93cca041d285ee4ca7bd12dd1bad75de1e3bc624dd4cf1751068439ec"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: two of three validators' ecrecover signatures pass the threshold; no owner, admin or upgrade; CRITICAL under R1/R2."
+  claims: "067bc8a93cca041d285ee4ca7bd12dd1bad75de1e3bc624dd4cf1751068439ec"
 related:
 - compassevm-7f859e0a-rotate-signer-before-migrating
 ---

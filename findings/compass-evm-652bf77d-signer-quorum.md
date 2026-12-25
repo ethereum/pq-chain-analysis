@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 25 validators, top 12 reach the threshold; no owner, admin or upgrade; a batch by 12 test validators passes and the stored set reverts unsigned"
   claims: "dfb87a3b023aaacd225a4f619b4d905984e1d2b5bc20aca19f24f16c83dcdad0"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: 12 of 25 validators' ecrecover signatures pass the threshold; no owner, admin or upgrade; CRITICAL under R1/R2."
+  claims: "dfb87a3b023aaacd225a4f619b4d905984e1d2b5bc20aca19f24f16c83dcdad0"
 related:
 - compass-evm-652bf77d-rotate-signer-before-migrating
 ---

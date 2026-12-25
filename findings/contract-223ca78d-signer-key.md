@@ -454,6 +454,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawals need the one validator's ecrecover signature; the HQG test payout passes; BNB release reverts, no approve selector, BNB's fallback moves nothing"
   claims: "638af44aa565c5b474c584c4f6e0afe139706c34aff92e2490d585120758a920"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: the one validator's ecrecover pays the 100,000 HQG; the 72.89 BNB cannot leave; no setter or upgrade; CRITICAL under R1/R2."
+  claims: "638af44aa565c5b474c584c4f6e0afe139706c34aff92e2490d585120758a920"
 related:
 - contract-223ca78d-rotate-signer-before-migrating
 ---
