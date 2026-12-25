@@ -190,7 +190,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e"
+  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
@@ -226,7 +226,7 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,660,000: no answer
-- Sourcify and Routescan for 0xce8499a59b0a9501e278fdbe5c6918741e5a71d6: not verified
+- Sourcify and Routescan: not verified
 - value at block 26,660,000: 0.08 ETH + 0 priced tokens = $120
 - The signer's account is delegated with EIP-7702 (to 0x63c0c19a), which EIP-8151 treats as a key that still recovers; real code would not.
 - Disassembly at the block: one SSTORE (the nonce, slot 1), one value CALL (the transfer to the caller), one STATICCALL (ecrecover).
@@ -240,4 +240,4 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
 - 2026-12-23: #4701: the code read again. Its one storage write is the nonce in slot 1, so nothing replaces the signer. whose stays users. The count of 53 transactions is dropped: 53 is the signer's nonce, which its delegation raised too. Confirmed.
-- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): the signer can still take the rest out itself, but nothing pays the holders of its vouchers.

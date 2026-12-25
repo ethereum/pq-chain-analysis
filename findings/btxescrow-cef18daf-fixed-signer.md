@@ -292,7 +292,7 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd"
+- who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd, DeepSeek"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported

@@ -210,7 +210,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported

@@ -290,7 +290,7 @@ checks:
   - evidence-2
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e"
+  who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported

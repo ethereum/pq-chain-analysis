@@ -129,7 +129,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
+  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported

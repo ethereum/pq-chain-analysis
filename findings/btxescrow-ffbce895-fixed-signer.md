@@ -262,7 +262,7 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a29cb2-094a-7603-9266-753365b6586c"
+- who: "skylenet:T-01a29cb2-094a-7603-9266-753365b6586c, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
