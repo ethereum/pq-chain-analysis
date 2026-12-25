@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Blast trusts two of three ECDSA validator keys"
 status: candidate
 severity: MEDIUM
-justification: "Two forged keys pass any message; its routes have four owners, who would each have to name another module."
+justification: "Two forged keys pass any message; its routes have three owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -228,15 +228,6 @@ checks:
   - action
   - notes
 - id: "own-2"
-  call: "0x0b386cae2851e954b52d10aee4ba8ccdc11463e1"
-  fn: "owner()(address)"
-  is: "0x0000000000000000000000000000000000000001"
-  says: "the owner of 0x0b386cae, who sets its module"
-  for:
-  - justification
-  - action
-  - notes
-- id: "own-3"
   call: "0xdfa407edf065b7ecfd95c3c5f4c32f9f34a5fe80"
   fn: "owner()(address)"
   is: "0xa9421c6f339ec414b7e77449986be9c2ae430c25"
@@ -245,7 +236,7 @@ checks:
   - justification
   - action
   - notes
-- id: "own-4"
+- id: "own-3"
   call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
   fn: "owner()(address)"
   is: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
@@ -253,6 +244,22 @@ checks:
   for:
   - justification
   - action
+  - notes
+- id: "old-0b386c"
+  call: "0x2416092f143378750bb29b79ed961ab195cceea5"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args: ["0x0b386cae2851e954b52d10aee4ba8ccdc11463e1"]
+  is: 0
+  says: "Renzo's old route 0x0b386cae may mint nothing"
+  for:
+  - notes
+- id: "old-dff621"
+  call: "0x2416092f143378750bb29b79ed961ab195cceea5"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args: ["0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b"]
+  is: 0
+  says: "Renzo's old route 0xdff621f9 may mint nothing"
+  for:
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -277,7 +284,7 @@ This Hyperlane module checks messages from Blast: two of its three validators mu
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x91f822fa 0.3685 WETH; 0xdbd0609c 0.2397 ETH; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 6 of them mint a token on a message, which no price here counts: xUltraETHs, hMERK, WETH-REL, hMERK, ANDY, xUltraETHs. An aggregation module wants one of two: this module or 0x205c1935, with the same validators and the same threshold, so two validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills). The first of these also wants a second committee, 0x97ade239, so it takes two keys in all. Rated MEDIUM (exposure rubric, step 3): the routes answer to 4 owners, who would each have to name another module (0x562dfaac, 0x00000000, 0xa9421c6f, 0xd1e66263).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 17 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x91f822fa 0.3685 WETH; 0xdbd0609c 0.2397 ETH; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 6 of them mint a token on a message, which no price here counts: xUltraETHs, hMERK, WETH-REL, hMERK, ANDY, xUltraETHs. An aggregation module wants one of two: this module or 0x205c1935, with the same validators and the same threshold, so two validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills). The first of these also wants a second committee, 0x97ade239, so it takes two keys in all. Rated MEDIUM (exposure rubric, step 3): the routes answer to 3 owners, who would each have to name another module (0x562dfaac, 0xa9421c6f, 0xd1e66263). Renzo's old routes 0x0b386cae and 0xdff621f9 aren't counted: the owner is address 1, so nobody can switch them, but the mint limit is 0 and nothing is released.
 
 ### Checks
 
