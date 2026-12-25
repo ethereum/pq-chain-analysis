@@ -2,7 +2,7 @@
 id: contract-755d0e80-signer-quorum
 format: 2
 title: "UNI NTT manager releases locked UNI on forgeable Wormhole guardian keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures release the UNI; its owner acts only on those same signatures."
 category: quantum-exposure
@@ -174,7 +174,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: one Wormhole transceiver at threshold 1, locking mode, the core's 13-of-19 ecrecover, 81,466 UNI held, and the governance executor as owner; MEDIUM by step 3, a governance vote."
+  claims: "5cc7e54bdf8457f606009dd1782ac377bb4c2016bcdd47fd87d008506cb2cc07"
 related:
 - nttmanager-755d0e80-rotate-signer-before-migrating
 ---
@@ -209,3 +215,4 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and hands the t
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5268) on the archive node and Etherscan; MEDIUM holds under R1/R2 (the owner, 2026-12-25): the fix, a post-quantum transceiver, is a vote of Wormhole's governance, the manager's own administration.
