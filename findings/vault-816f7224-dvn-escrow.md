@@ -2,7 +2,7 @@
 id: vault-816f7224-dvn-escrow
 format: 2
 title: "Orderly vault pays withdrawals on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures empty the vault; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -140,12 +140,24 @@ checks:
   is: 2
   says: "that account is a Safe that needs 2 signatures"
   for: [notes]
+- id: "safe-owners"
+  call: "0x4e834ca9310d7710a409638a7aa70cb22f141df3"
+  data: "0xa0e67e2b"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000300000000000000000000000071884086cfacc370cf5ec34363bf3938c6c6d88800000000000000000000000018745f37e822f2a8fa634f2b5cffb9b0cc273a8e0000000000000000000000007ac4cdaf979c525cccfa9e5a474b0173bd960aad"
+  says: "that Safe has 3 owners"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releases pass for the whole USDC and USDT balances and one unit more is refused; 3 required DVNs; the 2-of-3 Safe delegate sets others, another account is refused"
+  claims: "00d12b4d4f8e5469b31acecbf1bd4bc042b708cd9b1b20d6fc9cc21461a633fb"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, vault-816f7224-rotate-signer-before-migrating]
 ---
 
@@ -178,3 +190,4 @@ Path: vault -> cross-chain manager 0xa0a07a78 -> LayerZero relay 0x461c12fb. Lay
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; the release of each balance and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

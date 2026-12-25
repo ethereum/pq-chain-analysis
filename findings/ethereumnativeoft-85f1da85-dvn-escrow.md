@@ -2,7 +2,7 @@
 id: ethereumnativeoft-85f1da85-dvn-escrow
 format: 2
 title: "Bridged ETH leaves this contract on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures release all the ETH; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -107,12 +107,24 @@ checks:
   is: 2
   says: "that account is a Safe that needs 2 signatures"
   for: [notes]
+- id: "safe-owners"
+  call: "0x45f16a36e11b60a15b7e524249eded7e1a084502"
+  data: "0xa0e67e2b"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000155e596a3901d937902c72f49a24a2815ec94f8a000000000000000000000000277280e8337e64a3a8e8b795d4e8e5e00bf6e20300000000000000000000000015c90659450ad918408aa114974a79e5a6700b2c000000000000000000000000bd432ec32125b7254b17940d6e00bff7fd37238e000000000000000000000000bfb2bfb599826704a17445e2ccd9c9950f406019"
+  says: "that Safe has 5 owners"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nonblockingLzReceive from the contract pays all 11.24 ETH and one wei more is refused; ReceiveUln301 needs 1 plus 1 of 3; the owner Safe sets other verifiers"
+  claims: "b14ff69a714d03c22a03db24a76b01eb86ae589e8c95e4deb5b95f888950f1d1"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -146,3 +158,4 @@ A LayerZero v1 token (NativeOFTWithFee): deposited ETH stays here while its wrap
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.

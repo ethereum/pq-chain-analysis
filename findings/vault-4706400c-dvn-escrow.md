@@ -2,7 +2,7 @@
 id: vault-4706400c-dvn-escrow
 format: 2
 title: "USDC vault pays withdrawals on forgeable LayerZero signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged verifier signatures empty the vault; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2addc-0bd1-70f6-b315-f0c779f9e204, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release passes for the whole USDC and WBTC balances, the receiver holds them after, one unit more is refused; 3 required DVNs; the delegate sets others"
+  claims: "348ee008979c47d7673e1b17d0bfed53e60b037d6ae56c2db51fd74dbdbf5cdb"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 
@@ -182,3 +188,4 @@ Path: vault -> LayerZero application 0x3f1bde06 (SyncOAppV2). LayerZero's endpoi
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; the release of each balance and the switch of verifiers simulated.
+- 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
