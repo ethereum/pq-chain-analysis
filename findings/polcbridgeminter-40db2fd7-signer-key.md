@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw requires the ecrecover match (101, 138-155) then pays from a vault that approved 50M POLC (169); a manager can replace the signer"
   claims: "e365c0826ecb6ba4121c13552681e50eaef2d206a193c2d91cccebb7555772cc"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw requires the ecrecover match (101, 138-155) then pays from a vault that approved 50M POLC (169); not paused; a manager can replace the signer"
+  claims: "f9733d83673d3d59229c9ee88c0025c7be25c815eef2ca1a2a72dca7cf79e0a5"
 related:
 - polcbridgeminter-40db2fd7-rotate-signer-before-migrating
 ---
