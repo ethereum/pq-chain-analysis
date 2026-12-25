@@ -328,7 +328,9 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
   claims: "80e6b0c026d2027146b264f57f074403e6d40838e87569241004096eeb6c246d"
-related: []
+related:
+- bridge-df875533-fault-proof-blob-opening
+- l1erc20gateway-85001cc4-fault-proof-blob-opening
 ---
 
 ## What happens
@@ -362,4 +364,4 @@ What a win releases (simulated, 30M gas, Multicall3 aggregate3): with one false 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
 - 2026-12-09: second reading: re-read the prover chain, the batch poster, its blob posting and that the chain is live; project left empty; LOW at step 1/2.
-- 2026-12-25: valued as escrow (was 0, held) for #5394; release, whitelist and delays read; chain 4663 is not Nova (42170). LOW kept under R1/R2.
+- 2026-12-25: valued as escrow (was 0, held) for #5394; release, whitelist and delays read; chain 4663 is not Nova (42170). LOW kept under R1/R2. Holder cards in related: same money, not added.
