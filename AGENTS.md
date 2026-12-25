@@ -140,7 +140,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.project` | slug | The team that has to act; only from verified source, the chain or the team |
 | `contract.label` | text | The explorer's public tag: a lead for outreach, never a name |
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
-| `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
+| `contract.code_url` | link | `verified` and `bytecode`: the Etherscan, Routescan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
 | `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them. For a PQ-20 card: the accounts that delegate to exactly its delegate at `block`. A count with no list stands in `counted.tsv` and needs a check |
 | `contract.family` | slug or 0x hash | The study's family id, or a 0x code hash. For PQ-20: the keccak-256 of `0xef0100` + the delegate |
@@ -217,9 +217,9 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 
 ### Code
 
-Code is linked, never pasted: verified code on Etherscan or Sourcify (`verified`), with the Evidence pointing at the
-line; decompiled code that someone used to judge the finding, added under `code/` as `code/README.md` says
-(`decompiled`); otherwise the explorer's bytecode page (`bytecode`).
+Code is linked, never pasted: verified code on Etherscan, Routescan or Sourcify (`verified`), with the Evidence
+pointing at the line; decompiled code that someone used to judge the finding, added under `code/` as `code/README.md`
+says (`decompiled`); otherwise the explorer's bytecode page (`bytecode`).
 
 ## Stating a fact
 
