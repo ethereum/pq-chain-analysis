@@ -161,6 +161,27 @@ checks:
   absent: true
   says: "the code has no upgrade function, so the ECDSA check stays"
   for: [justification, notes]
+- id: "last"
+  tx: "0xdd33ecf84b1b78077fe198c97904126ba97665a5f147a274951ab376150071b8"
+  to: "0xc735478ef7562ecc37662fc7c5e521eb835f9dab"
+  ok: true
+  says: "the last signed batch, in block 13,720,102"
+  for: [evidence-3, notes]
+- id: "v1"
+  nonce: "0xc9056b69d23bea386a5cbf01a2788470a83faa5f"
+  is: 25
+  says: "the validator with the most power, 36.5%, has sent 25 transactions"
+  for: [notes]
+- id: "v2"
+  nonce: "0x636f574e078ef8bda1b585e7fcd9c26da2c0fa55"
+  is: 0
+  says: "the second, 19.3%, has sent none"
+  for: [notes]
+- id: "v3"
+  nonce: "0xfff6b1e147f594487e466ea8a49a63f2b895abde"
+  is: 0
+  says: "the third, 16.5%, has sent none"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -179,12 +200,13 @@ This bridge pays out the tokens it holds when validators with enough power sign 
 
 - The [verified source](https://etherscan.io/address/0xc735478ef7562ecc37662fc7c5e521eb835f9dab#code) compares each validator's address with ecrecover and needs their power to exceed the threshold.
 - [updateValset](https://etherscan.io/address/0xc735478ef7562ecc37662fc7c5e521eb835f9dab#code) stores a new validator set when the current set signs it.
+- The [last signed batch](https://etherscan.io/tx/0xdd33ecf84b1b78077fe198c97904126ba97665a5f147a274951ab376150071b8) was in December 2021.
 
 ## Reviewer notes
 
 ### Mechanism
 
-submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. The guardian only halts and restarts. No proxy. The last batch or set change was in 2021. The validators can replace each other; no function changes the ECDSA check, and the guardian only halts and restarts. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+submitBatch (223-314) and updateValset (140-217) take any caller, need !halted, match the given set to the stored checkpoint and call checkValidatorSignatures (93-133): ecrecover of the eth-signed hash must equal each signing validator, and their power must exceed the threshold. The guardian only halts and restarts. No proxy. The last batch was in block 13,720,102 (1 December 2021), from a set of 11 validators. Six of them, with 54.6% of the power, have sent transactions from their accounts; two thirds must sign. The validators can replace each other; no function changes the ECDSA check, and the guardian only halts and restarts. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
 
 ### Checks
 

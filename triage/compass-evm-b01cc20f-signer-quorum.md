@@ -134,6 +134,16 @@ checks:
   absent: true
   says: "the code has no upgrade function, so the ECDSA check stays"
   for: [justification, notes]
+- id: "v1"
+  nonce: "0xa228292447064d5818bbc80b577c91f5212f9355"
+  is: 110
+  says: "the validator with the most power, 10.1%, has sent 110 transactions"
+  for: [notes]
+- id: "v2"
+  nonce: "0x1ad90db98da083e117d5f62a1673fc0f3a5930ca"
+  is: 181
+  says: "the second, 5.8%, has sent 181"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -157,7 +167,7 @@ This bridge sends the tokens it holds, and makes calls, when validators with two
 
 ### Mechanism
 
-check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,813,039. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,813,039 (6 May 2024), from a set of 31 validators; all 31 accounts have sent transactions. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
 
 ### Checks
 

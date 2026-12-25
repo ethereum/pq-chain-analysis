@@ -94,6 +94,17 @@ checks:
   absent: true
   says: "the code has no upgrade function, so the ECDSA check stays"
   for: [justification, notes]
+- id: "last"
+  tx: "0x1381f898981f998b015c0a740de27c9079d27fd6a31f05f71932bee0c3e3bf92"
+  to: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  ok: true
+  says: "the last signed withdrawal, in block 23,335,715"
+  for: [evidence-3, notes]
+- id: "signer"
+  nonce: "0x362ddcc157804063b89c9d80a90a4b31db318f99"
+  is: 2
+  says: "the validator that signed it has sent 2 transactions from its account"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -112,12 +123,13 @@ This token mints KUMO to a miner whose points a registered validator signed with
 
 - [withdraw](https://etherscan.io/address/0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab#code) recovers the signer with ECDSA and requires the recovered address to be a registered validator.
 - The [verified source](https://etherscan.io/address/0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab#code) lets a registered validator add a validator key with addValidator and remove one registered later.
+- The [last signed withdrawal](https://etherscan.io/tx/0x1381f898981f998b015c0a740de27c9079d27fd6a31f05f71932bee0c3e3bf92) was in September 2025.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715. The validators can add and remove keys; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
+withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715 (10 September 2025), signed by the genesis validator 0x362ddcc1, whose account has sent 2 transactions. The validators can add and remove keys; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): forging the signers takes what the contract holds or can release, and replacing ECDSA signers with others is no fix.
 
 ### Checks
 
