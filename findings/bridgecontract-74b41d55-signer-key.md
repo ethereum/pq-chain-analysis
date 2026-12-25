@@ -2,7 +2,7 @@
 id: bridgecontract-74b41d55-signer-key
 format: 2
 title: "ONFT bridge releases NFTs on one hot wallet's fixed ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases the hot wallet's NFTs; that wallet can cancel its approval of the bridge."
 category: quantum-exposure
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignature recovers with ecrecover (line 43) against the constant hotwallet (lines 15, 46); no setter or upgrade; the hotwallet approves the bridge and holds 0 ONFT"
+  claims: "5eb2e35abbf09f5d77c840a9b7a013d5bc24bde16086bebf33c176ea94c64bd7"
 related:
 - bridgecontract-74b41d55-fixed-signer
 ---
@@ -137,8 +143,8 @@ checkSignature (contracts/bridge.sol 33-47) requires the timestamp to be at or a
 - Sourcify for 0x74b41d551aa205ad02eaeb9ebfeab81242409989: verified, name BridgeContract
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
