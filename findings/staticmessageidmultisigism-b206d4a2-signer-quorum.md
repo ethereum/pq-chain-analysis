@@ -2,9 +2,9 @@
 id: staticmessageidmultisigism-b206d4a2-signer-quorum
 format: 2
 title: "Hyperlane module for Avalanche trusts three of four ECDSA validator keys"
-status: candidate
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+status: confirmed
+severity: MEDIUM
+justification: "Three forged keys pass any message; the routes that hold value have several owners, who must each switch."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -212,8 +212,6 @@ checks:
   is: "0x"
   says: "the owner of the Mailbox names another default module in one call"
   for:
-  - justification
-  - action
   - notes
 - id: "sw-other"
   call: "0xc005dc82818d67af737725bd4bf75435d065d239"
@@ -222,7 +220,6 @@ checks:
   reverts: true
   says: "another account cannot"
   for:
-  - justification
   - notes
 - id: "sw-ism"
   call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
@@ -245,12 +242,188 @@ checks:
   says: "for a message from Avalanche to it, 0x7ff375ef passes the check on to 0x9890de74, the Mailbox's default module"
   for:
   - notes
+- id: "set-e1de"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x3965AC3D295641E452E0ea896a086A9cD7C6C5b6"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-e1de-other"
+  call: "0xe1de9910fe71cc216490ac7fcf019e13a34481d7"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-9a9c"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  fn: "owner()(address)"
+  is: "0x3965AC3D295641E452E0ea896a086A9cD7C6C5b6"
+  says: "the owner of route 0x9a9c3311 at the block"
+  for: [justification, action, notes]
+- id: "set-9a9c"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x3965AC3D295641E452E0ea896a086A9cD7C6C5b6"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-9a9c-other"
+  call: "0x9a9c33115455a929d3d821cee4a01e38241bf375"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-c3f8"
+  call: "0xc3f8b34587eb403fc30a161d6a35cb724a3b273e"
+  fn: "owner()(address)"
+  is: "0x442f580802aDa1B1E83DCaf103682C59dAEe904E"
+  says: "the owner of route 0xc3f8b345 at the block"
+  for: [justification, action, notes]
+- id: "set-c3f8"
+  call: "0xc3f8b34587eb403fc30a161d6a35cb724a3b273e"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x442f580802aDa1B1E83DCaf103682C59dAEe904E"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-c3f8-other"
+  call: "0xc3f8b34587eb403fc30a161d6a35cb724a3b273e"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-fc29"
+  call: "0xfc2944e9f1d57ce82aed05922887dd660404e50b"
+  fn: "owner()(address)"
+  is: "0xe0eb6194A56cdb6a51BB5855cddEbd61c03a199d"
+  says: "the owner of route 0xfc2944e9 at the block"
+  for: [justification, action, notes]
+- id: "set-fc29"
+  call: "0xfc2944e9f1d57ce82aed05922887dd660404e50b"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0xe0eb6194A56cdb6a51BB5855cddEbd61c03a199d"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-fc29-other"
+  call: "0xfc2944e9f1d57ce82aed05922887dd660404e50b"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-78ac"
+  call: "0x78ac7fecd1857f5beee98ab39096c9781f976d97"
+  fn: "owner()(address)"
+  is: "0x738Bb9f27B5757797ba730390b4e43A9F4C2A011"
+  says: "the owner of route 0x78ac7fec at the block"
+  for: [justification, action, notes]
+- id: "set-78ac"
+  call: "0x78ac7fecd1857f5beee98ab39096c9781f976d97"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x738Bb9f27B5757797ba730390b4e43A9F4C2A011"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-78ac-other"
+  call: "0x78ac7fecd1857f5beee98ab39096c9781f976d97"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-04c2"
+  call: "0x04c26a1efb87d5ac9ee6179754b4cddc61fc11d5"
+  fn: "owner()(address)"
+  is: "0xa7ECcdb9Be08178f896c26b7BbD8C3D4E844d9Ba"
+  says: "the owner of route 0x04c26a1e at the block"
+  for: [justification, action, notes]
+- id: "set-04c2"
+  call: "0x04c26a1efb87d5ac9ee6179754b4cddc61fc11d5"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0xa7ECcdb9Be08178f896c26b7BbD8C3D4E844d9Ba"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-04c2-other"
+  call: "0x04c26a1efb87d5ac9ee6179754b4cddc61fc11d5"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-7e5d"
+  call: "0x7e5db36f762a3eae5d6ef18f16dee9df619bb539"
+  fn: "owner()(address)"
+  is: "0x9adBd244557F59eE8F5633D2d2e2c0abec8FCCC2"
+  says: "the owner of route 0x7e5db36f at the block"
+  for: [justification, action, notes]
+- id: "set-7e5d"
+  call: "0x7e5db36f762a3eae5d6ef18f16dee9df619bb539"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x9adBd244557F59eE8F5633D2d2e2c0abec8FCCC2"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-7e5d-other"
+  call: "0x7e5db36f762a3eae5d6ef18f16dee9df619bb539"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "own-d971"
+  call: "0xd971cdffac53d9df56bad78e01711272c0570fb9"
+  fn: "owner()(address)"
+  is: "0xF8eFB9Fe5786644Ee126bb841Ef434a86F368810"
+  says: "the owner of route 0xd971cdff at the block"
+  for: [justification, action, notes]
+- id: "set-d971"
+  call: "0xd971cdffac53d9df56bad78e01711272c0570fb9"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0xF8eFB9Fe5786644Ee126bb841Ef434a86F368810"
+  is: "0x"
+  says: "the route's owner can switch it to another module in one call"
+  for: [justification, action, notes]
+- id: "set-d971-other"
+  call: "0xd971cdffac53d9df56bad78e01711272c0570fb9"
+  fn: "setInterchainSecurityModule(address)()"
+  args: ["0x062750269c37cf8d71128723a14f79281b4ea12f"]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acc9-79a5-7339-8b36-99db3399ddf3, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 of 4 fixed ECDSA validators; six route owners can switch their routes; the Mailbox switch is outside their administration; the value is shared with 06275026."
+  claims: "a9131bdb4bf4810c05b12dacd74626bfc8c75bd67acde207badfaa52eec7d72b"
 related:
 - contract-b206d4a2-fixed-signer
 ---
@@ -269,7 +442,7 @@ This Hyperlane module checks messages from Avalanche: three of its four validato
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 24 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xfc2944e9 2,363.02 USDC; 0x460c6e3d 2,049.41 USDC; 0x78ac7fec 93.82 USDC; 0x7e5db36f 83.09 USDC; 0x04c26a1e 9.01 USDC). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0x06275026, with the same validators and the same threshold, so three keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 24 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xfc2944e9 2,363.02 USDC; 0x460c6e3d 2,049.41 USDC; 0x78ac7fec 93.82 USDC; 0x7e5db36f 83.09 USDC; 0x04c26a1e 9.01 USDC). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0x06275026, with the same validators and the same threshold, so three keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). Rated MEDIUM (exposure rubric, step 3): the value routes answer to six owners, each able to switch its route with setInterchainSecurityModule: 0x3965AC3D (0xe1de9910, 0x9a9c3311), 0x442f5808 (0xc3f8b345), 0xe0eb6194 (0xfc2944e9), 0x738Bb9f2 (0x78ac7fec), 0xa7ECcdb9 (0x04c26a1e), 0x9adBd244 (0x7e5db36f). Several owners must each act. The Mailbox owner 0x562dfaac's setDefaultIsm is shared infrastructure, not a fix (the owner, 2026-12-25, R1/R2). Don't add this value to 0x06275026's; either module can pass the same messages.
 
 ### Checks
 
@@ -281,9 +454,10 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a caller check: any account can deliver a message.
 - Ruled out: a setter: the validators are part of the code.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Each value route's owner can call setInterchainSecurityModule; a stranger cannot.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (step 3, the owner's R1/R2): the routes' own owners can switch them; several must each act; the Mailbox owner's switch is not a fix.
