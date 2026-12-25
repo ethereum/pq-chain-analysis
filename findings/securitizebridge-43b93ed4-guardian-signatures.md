@@ -2,7 +2,7 @@
 id: securitizebridge-43b93ed4-guardian-signatures
 format: 2
 title: "Securitize bridge mints ACRED on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian signatures mint any amount of ACRED; the owner can upgrade, the guardians can change keys."
 category: quantum-exposure
@@ -127,6 +127,27 @@ checks:
   is: "0x"
   says: "upgradeToAndCall passes when the bridge's owner sends it"
   for: [upgradeable]
+- id: "emitter"
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  fn: "emitterAddresses(uint16)(bytes32)"
+  args: ["5"]
+  is: "0x0000000000000000000000006af53990f053fd3fc818db67ae5b4064e3b7539e"
+  says: "the bridge accepts messages from its registered Polygon peer"
+  for: [what, notes]
+- id: "pause-ok"
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  data: "0x8456cb59"
+  from: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
+  is: "0x"
+  says: "the owner's pause call passes"
+  for: [action, notes]
+- id: "pause-no"
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  data: "0x8456cb59"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x118cdaa7"
+  says: "another account's pause reverts with OwnableUnauthorizedAccount"
+  for: [notes]
 - id: "upgrade-other"
   call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
   data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
@@ -139,7 +160,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows executeVAAv1 issuing the message's amount with no cap to the wallet it names, the registered emitter peer is read on chain, and only the owner's pause and upgrade calls pass"
+  claims: "ef0620fadcd2c0de3edc8aa3d655b74c1351595a79a7da15ba146b59133d54af"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - securitizebridge-43b93ed4-rotate-signer-before-migrating
@@ -159,7 +186,7 @@ This bridge mints ACRED, a tokenized fund share, when a Wormhole message says it
 
 ### Mechanism
 
-executeVAAv1 calls wormholeCore.parseAndVerifyVM, requires the registered emitter, registers the wallet with the token's registry when the message says so, and calls issueTokens with the message's amount and no cap. The core bridge's address is written only by the initializer. The owner can pause the bridge and upgrade it. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+executeVAAv1 calls wormholeCore.parseAndVerifyVM, requires the registered emitter (the Polygon peer is configured), registers the wallet with the token's registry when the message says so, and calls issueTokens with the message's amount and no cap. The core bridge's address is written only by the initializer, so no call switches the consumer to another verifier. The owner can pause the bridge (one pause call, which stops the service but changes no check) and upgrade it; only the owner's pause and upgrade calls pass. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation plus the owner's upgrade, several parties acting; no consumer-side change removes the check.
 
 ### Checks
 
@@ -170,8 +197,10 @@ executeVAAv1 calls wormholeCore.parseAndVerifyVM, requires the registered emitte
 - Sourcify for 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e: verified, name SecuritizeBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: an amount cap: the message sets the amount.
+- Ruled out: a balance-move simulation of the mint: the mint's registry side (updateInvestor or the destination wallet's whitelist) reverts for a message a simulation crafts, so the mint claim rests on the verified source (issueTokens with the message's amount and no cap) beside the registered emitter peer.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the registered emitter peer, the owner's pause gate and the upgrade gate read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's upgrade).
