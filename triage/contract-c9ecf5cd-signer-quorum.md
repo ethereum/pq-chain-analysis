@@ -73,7 +73,7 @@ checks:
   call: "0x6d785ea3102d40a4e094c93c8bb2fe31e292e1b2"
   data: "0xde523cf3"
   is: "0x000000000000000000000000c9ecf5cd64f77205e7af54e44ee62b82b2037db6"
-  says: "the route names no module of its own, so the Mailbox default applies"
+  says: "the route names a module itself, and it is the Mailbox's default one"
   for:
   - evidence-2
   - what
@@ -225,13 +225,13 @@ This Hyperlane module decides whether a message from chain 777178 is genuine: it
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xc9ecf5cd64f77205e7af54e44ee62b82b2037db6#code) names its one validator in its own code, so nothing can change it.
-- [The largest route](https://etherscan.io/address/0x6d785ea3102d40a4e094c93c8bb2fe31e292e1b2) holds 84,004.22 USDT and accepts messages from chain 777178 through this module, the Mailbox's default for that chain.
+- [The largest route](https://etherscan.io/address/0x6d785ea3102d40a4e094c93c8bb2fe31e292e1b2) holds 84,004.22 USDT and accepts messages from chain 777178 through this module, which it names itself and which is the Mailbox's default.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x6d785ea3 84,004.22 USDT; 0x09ac387a 25,905.02 USDC; 0x39ef06c9 0.0015 XAUt). 4 of them hold a token with no price here: 5.65 USAT, 7,144,061.04 MAKA, 6,007.11 RALLY, 43,720,143.30 MAKA. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xdbb26619, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on its 7 routes).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 11 of them reach this module, 7 by naming a module themselves. Value basis escrow: what those routes hold in ETH and priced tokens (0x6d785ea3 84,004.22 USDT; 0x09ac387a 25,905.02 USDC; 0x39ef06c9 0.0015 XAUt). 4 of them hold a token with no price here: 5.65 USAT, 7,144,061.04 MAKA, 6,007.11 RALLY, 43,720,143.30 MAKA. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xdbb26619, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on its 7 routes).
 
 ### Checks
 
