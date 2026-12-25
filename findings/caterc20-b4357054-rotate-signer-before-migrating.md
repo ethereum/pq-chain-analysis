@@ -33,7 +33,7 @@ impact: funds-locked
 action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
