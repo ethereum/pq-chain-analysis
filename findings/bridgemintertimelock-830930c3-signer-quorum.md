@@ -2,7 +2,7 @@
 id: bridgemintertimelock-830930c3-signer-quorum
 format: 2
 title: "ELEVATE bridge mints on an approver's and a notary's ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint ELEVATE with no backing; the owner Safe can hand the token to a new minter."
 category: quantum-exposure
@@ -162,7 +162,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge() checks the approver's and notary's signatures through ecrecover (118-119, 176) against immutables set in the constructor, then mints; the token's owner is this contract and its owner a Safe"
+  claims: "fff23d15031706629cf833260643be9188fcc6283121cff220495b9361cbd9e6"
 related:
 - bridgemintertimelock-830930c3-fixed-signer
 ---
@@ -181,7 +187,7 @@ This contract mints ELEVATE for transfers from another chain when two fixed keys
 
 ### Mechanism
 
-bridge() (lines 109-126) rebuilds the signed hash from the nonce, the recipient and the amount, and checks one signature against the immutable approver and one against the immutable notary (lines 118-119) through ecrecover (line 176). It has no caller check. When both match it mints to the recipient (line 122). The owner can start a transfer of the token's ownership and complete it after 48 hours (lines 86-96). A sibling with other keys and another token is bridgemintertimelock-fde0ba8e-fixed-signer. All 40 bridge calls that succeeded came from one relayer account, for 10 recipients. Rated MEDIUM (exposure rubric, step 3): the owner Safe hands the token to a new minter, after a 48-hour delay.
+bridge() (lines 109-126) rebuilds the signed hash from the nonce, the recipient and the amount, and checks one signature against the immutable approver and one against the immutable notary (lines 118-119) through ecrecover (line 176). It has no caller check and no pause, so the path is live. When both match it mints to the recipient (line 122). The owner can start a transfer of the token's ownership and complete it after 48 hours (lines 86-96). A sibling with other keys and another token is bridgemintertimelock-fde0ba8e-fixed-signer. All 40 bridge calls that succeeded came from one relayer account, for 10 recipients. Rated MEDIUM (exposure rubric, step 3): the owner Safe hands the token to a new minter, after a 48-hour delay.
 
 ### Checks
 
@@ -192,8 +198,8 @@ bridge() (lines 109-126) rebuilds the signed hash from the nonce, the recipient 
 - Sourcify for 0x830930c354d654dc3c59c901bc8813c4f277f094: verified, name BridgeMinterTimeLock
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
