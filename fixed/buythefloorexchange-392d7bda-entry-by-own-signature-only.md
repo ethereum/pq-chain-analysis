@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: seller shows only the named seller submits the fill and loses the sale when the buyer's bid signature fails, so it calls that wallet first: covered"
   claims: "9a3580e248065c50ea49e53e98a047073b0595ea7709ccbe3e90ddbc6eb11039"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: seller shows only the named seller submits the fill and loses the sale when the buyer's bid signature fails, so it calls that wallet first: covered"
+  claims: "97e32d469476e91399eac5031a1206d481407a52492d5fa52f9b393848b853b8"
 related: []
 ---
 
@@ -221,7 +227,7 @@ BuyTheFloorExchange lets an NFT's owner fill a buyer's signed bid, which must re
 
 ### Mechanism
 
-sellNFT (lines 560-592) is open to any caller but requires from == msg.sender, so only the NFT's seller submits it. It hashes the bid (EIP-712, BidPacket with the buyer `to` as bidderAddress, line 563), recovers it with ECRecovery.recover (lines 426-454, the Solidity ecrecover builtin, which forwards all remaining gas to the precompile: GAS STATICCALL in the bytecode) and requires the result to equal `to` (line 569). It then burns the hash, checks expiry and an optional project id, moves the NFT from the seller to the buyer with safeTransferFrom (line 583) and pulls the buyer's approved ERC-20 to the seller and the fee to the owner with transferFrom (lines 597-598). Funds and NFTs move between the parties; the contract rejects ETH (lines 485-487). cancelBid (604-616) also needs the buyer's signature and the buyer as caller, but it only burns a bid, so a migrated buyer loses nothing by it. There is no function that places a bid or buys without the buyer's signature, and no ERC-1271 check. Owned has only transferOwnership and acceptOwnership; fee and chain id are set in the constructor and have no setter. The seller sends the call and loses the sale when the buyer's signature fails, so it can call the buyer's wallet first, whose code vouches.
+sellNFT (lines 560-592) is external and requires from == msg.sender, so only the NFT's seller submits it. It hashes the bid (EIP-712, BidPacket with the buyer `to` as bidderAddress, line 563), recovers it with ECRecovery.recover (lines 426-454, the Solidity ecrecover builtin, which forwards all remaining gas to the precompile: GAS STATICCALL in the bytecode) and requires the result to equal `to` (line 569). It then burns the hash, checks expiry and an optional project id, moves the NFT from the seller to the buyer with safeTransferFrom (line 583) and pulls the buyer's approved ERC-20 to the seller and the fee to the owner with transferFrom (lines 597-598). Funds and NFTs move between the parties; the contract rejects ETH (lines 485-487). cancelBid (604-616) also needs the buyer's signature and the buyer as caller, but it only burns a bid, so a migrated buyer loses nothing by it. There is no function that places a bid or buys without the buyer's signature, and no ERC-1271 check. Owned has only transferOwnership and acceptOwnership; fee and chain id are set in the constructor and have no setter. The seller sends the call and loses the sale when the buyer's signature fails, so it can call the buyer's wallet first, whose code vouches.
 
 ### Checks
 

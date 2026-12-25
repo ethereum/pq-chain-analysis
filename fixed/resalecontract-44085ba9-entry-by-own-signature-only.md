@@ -39,7 +39,7 @@ checks:
   line: 31
   has: function buyFixPrice(address tokenContract, uint tokenId, string calldata nonce, uint maxBlock, bytes calldata
     sellerSignature, bytes calldata creatokiaSignature) external payable {
-  says: buyFixPrice is the external sale entry point, payable with no caller gate
+  says: buyFixPrice is the external sale entry point, payable
   for:
   - action
   - evidence-1
@@ -268,6 +268,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sender shows the caller receives the NFT from the seller, so a buyer sends and loses the item when the seller's signature fails: covered"
   claims: "cc6c4ca7371fb51f7c5c6fe194fa4ec66e8ed4f27572a0de14a2ed67fba5bd22"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sender shows the caller receives the NFT from the seller, so a buyer sends and loses the item when the seller's signature fails: covered"
+  claims: "5b0e0796cfbc202922b915251a1cef90971bbb2fa11e1cc6881d4115c6431074"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sender shows the caller receives the NFT from the seller, so a buyer sends and loses the item when the seller's signature fails: covered"
+  claims: "9014b1ae1f10440d25354a8250e8b7b11205615fc3ef6053895fc0b15868ba6d"
 related: []
 ---
 
@@ -278,21 +290,21 @@ Sellers sign offers that a buyer fills through buyFixPrice, which requires the r
 ## Evidence
 
 - [buyFixPrice](https://etherscan.io/address/0x44085ba9cda6f9e6ef0b1e2ba9158f4f34953c31#code) recovers the seller with ECDSA and requires the recovered address to equal the token's owner.
-- [buyFixPrice](https://etherscan.io/address/0x44085ba9cda6f9e6ef0b1e2ba9158f4f34953c31#code) is payable with no caller gate and moves the NFT from the seller to the caller, so a buyer sends it.
+- [buyFixPrice](https://etherscan.io/address/0x44085ba9cda6f9e6ef0b1e2ba9158f4f34953c31#code) is payable and moves the NFT from the seller to the caller, so a buyer sends it.
 - [ECDSA](https://etherscan.io/address/0x44085ba9cda6f9e6ef0b1e2ba9158f4f34953c31#code) treats an empty ecrecover result as invalid and reverts, so a seller whose account takes real code cannot sell.
 
 ## Reviewer notes
 
 ### Mechanism
 
-buyFixPrice (ResaleContract.sol, lines 31-49) is external payable with no caller gate. It reads seller = ITokenContract(tokenContract).ownerOf(tokenId) (line 36), hashes tokenContract, tokenId, nonce and msg.value (line 38) and requires ECDSA.recover(generatedHash, sellerSignature) == seller (line 39). ECDSA.recover (ECDSA.sol, lines 104-108) calls ecrecover (line 171); an empty answer becomes address(0) with InvalidSignature (lines 172-174) and _throwError reverts "ECDSA: invalid signature" (line 27). After the seller check a second ECDSA signature, creatokiaSignature, is checked through the config contract in slot 1 (lines 41-43). The nonce is marked used (line 45), the NFT is transferred from seller to msg.sender (line 47) and msg.value is split to the seller and payees (line 48). The buyer sends the call and loses the item when the seller's signature fails, so it can call the seller's wallet first, whose code vouches. The owner has no code; its setters change the config contract and payees, not the seller check.
+buyFixPrice (ResaleContract.sol, lines 31-49) is external and payable. It reads seller = ITokenContract(tokenContract).ownerOf(tokenId) (line 36), hashes tokenContract, tokenId, nonce and msg.value (line 38) and requires ECDSA.recover(generatedHash, sellerSignature) == seller (line 39). ECDSA.recover (ECDSA.sol, lines 104-108) calls ecrecover (line 171); an empty answer becomes address(0) with InvalidSignature (lines 172-174) and _throwError reverts "ECDSA: invalid signature" (line 27). After the seller check a second ECDSA signature, creatokiaSignature, is checked through the config contract in slot 1 (lines 41-43). The nonce is marked used (line 45), the NFT is transferred from seller to msg.sender (line 47) and msg.value is split to the seller and payees (line 48). The buyer sends the call and loses the item when the seller's signature fails, so it can call the seller's wallet first, whose code vouches. The owner has no code; its setters change the config contract and payees, not the seller check.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: the source calls ECDSA.recover only (line 39), and neither isValidSignature selector is in the runtime code (no-1271, no-1271-legacy).
 - Ruled out: a direct call that sells the seller's NFT without a signature: buyFixPrice is the only function that transfers a token (line 47), and it needs the seller's ECDSA signature (line 39).
-- Ruled out: the seller as sender: buyFixPrice is external payable with no caller gate; a call from an arbitrary account reaches the seller check (reaches), and the caller is the buyer who receives the NFT (line 47); the seller is not called before line 39.
+- Ruled out: the seller as sender: buyFixPrice is external and payable; a call from an arbitrary account reaches the seller check (reaches), and the caller is the buyer who receives the NFT (line 47); the seller is not called before line 39.
 - Ruled out: an EIP-7702 delegation: it still recovers; the card says accounts that take real code.
 - Ruled out: a stored key a setter can replace: the recovered address is compared with ownerOf(tokenId), the token's current owner (seller, recover).
 - Ruled out: a signature another party relied on: the seller's signature is checked in the same call that uses it (line 39).

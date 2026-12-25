@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: arbitrator shows the ruling call requires the stored arbitrator as its sender, who chooses the outcome: a set party, no-vouch holds"
   claims: "3ec674be8cd97a1db7c03ee77f5c63184d74c454b479a8e5a43019f6f05af037"
+- who: "skylenet:T-01a2ad45-a70a-7664-bae8-1419c94e2142, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: arbitrator shows the ruling call requires the stored arbitrator as its sender, who chooses the outcome: a set party, no-vouch holds"
+  claims: "0227f7e4f01964c4ca0a87ecf7e64637e6cb5279e761b986140b4f072e51e77a"
 related: []
 ---
 
@@ -290,7 +296,7 @@ A disputed trade settles only on the buyer's or seller's signature, which only t
 
 ## Evidence
 
-- The ruling call refuses any sender but the stored arbitrator and any signature missing the trade's parties ([code](https://etherscan.io/address/0xeb15d05e72dd120d6bade287f818efbe16abdf6b#code)).
+- The ruling call refuses a sender other than the stored arbitrator and any signature missing the trade's parties ([code](https://etherscan.io/address/0xeb15d05e72dd120d6bade287f818efbe16abdf6b#code)).
 - Opening an escrow needs the stored relayer's signature; the owner can replace that key ([code](https://etherscan.io/address/0xeb15d05e72dd120d6bade287f818efbe16abdf6b#code)).
 - The recovery call forwards all remaining gas to the signature precompile ([code](https://etherscan.io/address/0xeb15d05e72dd120d6bade287f818efbe16abdf6b#code)).
 
@@ -298,7 +304,7 @@ A disputed trade settles only on the buyer's or seller's signature, which only t
 
 ### Mechanism
 
-The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalGasFeesSpentByRelayer) keyed by the hash of the trade arguments. The direct actions gate on the caller: release refuses any sender but the trade's seller, buyerCancel any sender but the buyer, and sellerCancel returns the funds to the seller after its cancel-request window. A ruling (resolveDispute) admits only the stored arbitrator as sender, then recovers a signature over the personal hash of the trade id and the resolve instruction byte and requires it to be the seller or buyer named in the call; it deletes the escrow and pays each party its percent of the value minus recorded fees, by 2,300-gas transfers. The recovery is one shared helper: the personal-message prefix, then the precompile with all remaining gas — no fixed gas amount caps it. Opening an escrow takes the stored relayer's signature over the trade terms; the same account holds the owner and arbitrator roles (one key-held account, no code) and can replace the relayer with setRelayer. A relayer-side batchRelay entry broadcasts party-signed instructions beside the direct functions, the whitepaper's no-relay path. Only the arbitrator can send resolveDispute. It chooses the outcome, so no party can count on it to call that party's wallet first, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. Recorded fees are zero, so the ETH held is escrowed deposits; the owner's withdrawal is capped by that record.
+The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalGasFeesSpentByRelayer) keyed by the hash of the trade arguments. The direct actions gate on the caller: release refuses a sender other than the trade's seller, buyerCancel a sender other than the buyer, and sellerCancel returns the funds to the seller after its cancel-request window. A ruling (resolveDispute) admits only the stored arbitrator as sender, then recovers a signature over the personal hash of the trade id and the resolve instruction byte and requires it to be the seller or buyer named in the call; it deletes the escrow and pays each party its percent of the value minus recorded fees, by 2,300-gas transfers. The recovery is one shared helper: the personal-message prefix, then the precompile with all remaining gas — no fixed gas amount caps it. Opening an escrow takes the stored relayer's signature over the trade terms; the same account holds the owner and arbitrator roles (one key-held account, no code) and can replace the relayer with setRelayer. A relayer-side batchRelay entry broadcasts party-signed instructions beside the direct functions, the whitepaper's no-relay path. Only the arbitrator can send resolveDispute. It chooses the outcome, so no party can count on it to call that party's wallet first, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. Recorded fees are zero, so the ETH held is escrowed deposits; the owner's withdrawal is capped by that record.
 
 ### Checks
 
