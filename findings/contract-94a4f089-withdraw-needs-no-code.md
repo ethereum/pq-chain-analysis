@@ -206,3 +206,4 @@ The code is an unverified FoMo3D-derived game (pIDxAddr_, plyr_, getLevel, setGa
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
 - 2026-12-20: #3976: the payout paths read again from the runtime bytecode at block 26,664,000: the gate reads the caller's code size, and no other path pays a player; whether any payout can succeed stays open.
 - 2026-12-23: settled for #4809: counted the owed accounts from the game's player list. 262 of 338 are owed a payout, and none can be paid until ETH comes in: dormant, not closed.
+- 2026-12-24: #5097: at 26,690,000, 262 accounts; at 26,699,774, the number refused is not established.
