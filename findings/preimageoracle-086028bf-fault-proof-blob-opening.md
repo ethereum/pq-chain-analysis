@@ -137,6 +137,24 @@ checks:
   is: 452312848583266388373324160190187140051835877600158453279134631875638723928
   says: "the chain's fee settings use the Ecotone format (first byte 1)"
   for: [notes]
+- id: owner
+  call: "0x01f58d674d93e44c12ff2d6edfe1ab499b428501"
+  fn: owner()(address)
+  is: "0x37e0881822cb9e448524b6eb269d910126873432"
+  says: "one account owns the SystemConfig"
+  for: [notes]
+- id: owner-key
+  code: "0x37e0881822cb9e448524b6eb269d910126873432"
+  is: empty
+  says: "that owner is an account key"
+  for: [notes]
+- id: remove-batcher
+  call: "0x01f58d674d93e44c12ff2d6edfe1ab499b428501"
+  data: "0xc9b26f610000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x37e0881822cb9e448524b6eb269d910126873432"
+  is: "0x"
+  says: "the owner can set the batcher to zero, which stops every batch"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -173,7 +191,7 @@ step settles on it. With the ceremony's secret an opening for any y verifies.
 
 Chain 2436000: factory 0xee36...3caa (3 games, all at blocks 26,355,993 to 26,359,598), AnchorStateRegistry
 0x953e...942c, portal 0xe397...bb9c, SystemConfig 0x01f5...8501, batcher 0x5386...a2d0: 29 batches, all type 2, at blocks
-26,356,012 to 26,358,046, and none after (XATU). The VM is not verified; its `oracle()` names this contract. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox.
+26,356,012 to 26,358,046, and none after (XATU). The VM is not verified; its `oracle()` names this contract. The owner could remove the idle batcher, but none of the chain's 3 games is resolved, so it is not shown that withdrawals would still settle (the lead's test, #209, 21:04). Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch.
 
 ### Checks
 

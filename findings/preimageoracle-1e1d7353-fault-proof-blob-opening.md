@@ -258,7 +258,7 @@ Fault proofs of OP Mainnet, Unichain, Ink and 21 more chains read L1 blob data h
 
 ### Mechanism
 
-The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key. `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can fabricate blob data and defend a false output root, on a path that releases portal funds. Guards: a forger who needs a new blob needs the batcher's key. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox.
+The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key. `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can fabricate blob data and defend a false output root, on a path that releases portal funds. Guards: a forger who needs a new blob needs the batcher's key. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch.
 
 ### Checks
 
@@ -268,7 +268,7 @@ Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: tha
 - Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072; the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Dispute window: a blob a chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
-- Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10); its refs back `project`.
+- Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10).
 - Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
 
 ### History

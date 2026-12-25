@@ -155,7 +155,7 @@ and the game's last step settles on it. With the ceremony's secret an opening fo
 
 Chain 1679: factory 0x6c00...c86c, permissioned game type 1 (also a type 0 implementation on the same VM), portal
 0xb28b...c0cc, SystemConfig 0xd131...f49e, batcher 0x5df9...f8c2 to inbox 0xff00...2069 (13,826 type-3 batches in the 90
-days to the block, XATU). The VM 0x5f16...11cb is not verified; its `oracle()` names this contract. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox.
+days to the block, XATU). The VM 0x5f16...11cb is not verified; its `oracle()` names this contract. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch.
 
 ### Checks
 

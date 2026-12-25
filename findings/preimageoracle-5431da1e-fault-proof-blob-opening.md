@@ -174,7 +174,7 @@ and the game's last step settles on it. With the ceremony's secret an opening fo
 
 OpenLedger (chain 1612): factory 0xb5ec...799c, permissioned game type 1 (also a type 0 implementation on the same VM),
 portal 0xb8e2...9746, SystemConfig 0x953a...aaf9, batcher 0xbe5b...a63f to inbox 0x009e...fe3e: 2,300 batches in the 90
-days to the block, all type 2 (XATU). Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox. This chain's calldata is an alt-DA commitment; a blob holding ordinary frames is read all the same.
+days to the block, all type 2 (XATU). Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch. This chain's calldata is an alt-DA commitment; a blob holding ordinary frames is read all the same.
 
 ### Checks
 

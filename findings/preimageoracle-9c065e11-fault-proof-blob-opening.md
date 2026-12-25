@@ -227,7 +227,7 @@ Cyber (chain 7560): factory 0xacc6...10e0, portal 0x1d59...4c99, SystemConfig 0x
 batches in the 90 days to the block, all type 2. Funki (chain 33979): factory 0xc371...0c98, portal 0x5c9c...cf22,
 SystemConfig 0xd39a...15a8, batcher 0xe840...1208: 2,277 batches, all type 2 (XATU). Skate (chain 5050, factory
 0xed24...3db1) also runs this VM, but its factory created no game after block 25,995,722 and its batcher's last batch
-(calldata) was at block 25,995,828. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox. These chains' calldata is an alt-DA commitment; a blob holding ordinary frames is read all the same.
+(calldata) was at block 25,995,828. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch. These chains' calldata is an alt-DA commitment; a blob holding ordinary frames is read all the same.
 
 ### Checks
 
