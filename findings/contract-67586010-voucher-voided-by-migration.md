@@ -307,7 +307,7 @@ checks:
   for:
   - what
 sources:
-- who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
+- who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0, DeepSeek"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle-pays, bad-signer and recover (ecrecover, all gas) show the payee relies on the payer's voucher; refund-early and no-shorten bar an early exit; eip-amended: only the payer vouches"
   claims: "4df6302d6b3b5398379b6181e106c56315d30bd8e1f4d3ef0a2087c1671be62c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: until expiry the payee's only claim is the payer's voucher (settle-pays, refund-early), which a migrated payer voids; only an upgrade the admin's live key can announce prevents it. Every check re-ran at the block."
+  claims: "51d51f3e98e75b0c512f55ad38bc819d175debe6e50bb854f86d49145c489a10"
 related: []
 ---
 
