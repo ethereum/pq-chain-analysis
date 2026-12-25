@@ -2,7 +2,7 @@
 id: bridge-764be03e-signer-key
 format: 2
 title: "Bittensor token bridge mints on one ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints bridged subnet tokens; its admin, the same account, can upgrade or replace it."
 category: quantum-exposure
@@ -105,12 +105,66 @@ checks:
   says: "the role's admin can grant the signer role to another account"
   for:
   - evidence-2
+- id: "not-paused"
+  call: "0x764be03e0f5dff9d7186e3f2e88f6abfdf93a8e4"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
+- id: "mint-count"
+  call: "0x764be03e0f5dff9d7186e3f2e88f6abfdf93a8e4"
+  fn: "mintRequestIdCounter()(uint256)"
+  is: 1
+  says: "mintRequestIdCounter reads 1 at the block"
+  for:
+  - notes
+- id: "burn-count"
+  call: "0x764be03e0f5dff9d7186e3f2e88f6abfdf93a8e4"
+  fn: "burnRequestIdCounter()(uint256)"
+  is: 1
+  says: "burnRequestIdCounter reads 1 at the block"
+  for:
+  - notes
+- id: "subnet0"
+  call: "0x764be03e0f5dff9d7186e3f2e88f6abfdf93a8e4"
+  fn: "subnetDetails(uint16)(uint16,address,string,string,bool)"
+  args: [0]
+  is: [0, "0xea28be6b788957881cad985e59630fea4aad3d59", "Wrapped TAO", "xTAO", true]
+  says: "subnet 0 is Wrapped TAO and enabled, so mint can run for it"
+  for:
+  - what
+  - notes
+- id: "upgrade-role"
+  source: "0x843e4ee786d780b69e264d390effaf3335f047b2"
+  file: "contracts/Bridge.sol"
+  lines: [614, 616]
+  has: "internal override onlyRole(ADMIN_ROLE) {}"
+  says: "an ADMIN_ROLE holder can upgrade the bridge"
+  for:
+  - justification
+  - action
+- id: "upgrader"
+  call: "0x764be03e0f5dff9d7186e3f2e88f6abfdf93a8e4"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0xa94ddac69cdf3b7fc5ebb738e848f65927e48bb5"]
+  is: true
+  says: "the signer account also holds ADMIN_ROLE at the block"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSALib line 41 uses ecrecover and Bridge.sol 571-572 requires the signer role; not paused, subnet 0 enabled, ADMIN_ROLE gates upgrade and the signer holds it"
+  claims: "9f2129eef27f2834553b65a6c465d168379ba7eba2de4eaad5a30d6dd086b197"
 related:
 - bridge-764be03e-rotate-signer-before-migrating
 ---
@@ -128,7 +182,7 @@ This bridge mints and burns tokens that stand for Bittensor subnet tokens when a
 
 ### Mechanism
 
-_verifySignature (Bridge.sol, lines 558-573) hashes encodedData with keccak256, adds the Ethereum signed message prefix, recovers the signer with ECDSALib.recover (ecrecover at ECDSALib.sol line 41, reverting when recovery yields no address) and requires hasRole(role, signer). The row's address is an ERC1967 proxy (0x764be03e...) running implementation 0x843e4ee786d780b69e264d390effaf3335f047b2; it is not paused and mintRequestIdCounter and burnRequestIdCounter are both 1. The role admin rotates by granting SIGNER_ROLE to a new key and revoking it from the old account. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by its admin.
+_verifySignature (Bridge.sol, lines 558-573) hashes encodedData with keccak256, adds the Ethereum signed message prefix, recovers the signer with ECDSALib.recover (ecrecover at ECDSALib.sol line 41, reverting when recovery yields no address) and requires hasRole(role, signer). The row's address is an ERC1967 proxy (0x764be03e...) running implementation 0x843e4ee786d780b69e264d390effaf3335f047b2; it is not paused, subnet 0 (Wrapped TAO) is enabled, so mint is live, and mintRequestIdCounter and burnRequestIdCounter both read 1: Xatu shows one mint and one burn, in November 2025. The role admin rotates by granting SIGNER_ROLE to a new key and revoking it from the old account. The same account holds ADMIN_ROLE, which gates upgrades (lines 614-616). Rated MEDIUM (exposure rubric, step 3): a contract upgrade by its admin.
 
 ### Checks
 
@@ -140,8 +194,8 @@ _verifySignature (Bridge.sol, lines 558-573) hashes encodedData with keccak256, 
 - Sourcify for 0x843e4ee786d780b69e264d390effaf3335f047b2: verified, name Bridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause, the subnet's status and the upgrade role backed by checks.
