@@ -303,6 +303,6 @@ resolveDispute (lines 151-184) carries onlyArbitrator (lines 80, 161). It recove
 
 ### History
 
-- 2026-12-23: Written by script from the reviewed card of the same code (localethereumescrows-9f543912-own-signature-only-exit), by tools/copies.py; no reader has read this address.
 - 2026-12-24: justification set to its parent's, which was re-judged after this card was written (COPIES-FOLLOW-PARENT).
 - 2026-12-24: confirmed by a reader other than the finder: the arbitrator is the owner on this copy and takes the fee a ruling credits; it chooses the outcome, so no-vouch stays. whose set to users (no collected fees).
+- 2026-12-24: made an ordinary card: the script's copy line was removed because this copy needs its own judgment (the arbitrator is the owner here).
