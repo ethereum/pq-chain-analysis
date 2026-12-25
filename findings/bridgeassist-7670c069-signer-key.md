@@ -2,7 +2,7 @@
 id: bridgeassist-7670c069-signer-key
 format: 2
 title: "CREO bridge clone pays out on one relayer's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the CREO held; a timelock with a two-day delay runs the manager role."
 category: quantum-exposure
@@ -119,12 +119,25 @@ checks:
   for:
   - what
   - whose
+- id: "not-paused"
+  call: "0x7670c0690372d5a9b869370938a7e812cbe17a59"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fulfill compares the ECDSA-recovered address with relayers[i] (line 265), one relayer and threshold 1; MANAGER_ROLE is a 2-day timelock; holds 560M CREO; not paused"
+  claims: "02629b19ba7f23cc39ccab622784591d843c625a523f5de01da8f3c0cb550a1b"
 related:
 - bridgeassist-7670c069-rotate-signer-before-migrating
 ---
@@ -155,8 +168,8 @@ The address is an EIP-1167 clone of the verified BridgeAssist code at 0xbfc88418
 - Sourcify for 0xbfc88418abb3054c16c21ba404387751a114847d: verified, name BridgeAssist
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause backed by a check.
