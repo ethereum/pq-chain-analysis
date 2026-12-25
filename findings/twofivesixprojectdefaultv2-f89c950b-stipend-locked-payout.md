@@ -2,7 +2,7 @@
 id: twofivesixprojectdefaultv2-f89c950b-stipend-locked-payout
 format: 2
 title: "One payee's code locks an art sale's proceeds for artist and platform"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Artist and platform are paid in one call by transfer; if the platform's code refuses it, the artist is not paid either."
 category: migration-notice
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (337-397) pays receivers and owner by transfer in one call; push-coded-1/2 revert with code at either; receivers have no setter"
+  claims: "b1bd5686cb22a10895d5a5fdb412a947a7838049bb2d74d19746b55ff93f08ca"
 related: []
 ---
 
@@ -154,9 +160,9 @@ Whose money: the shares of a sale between its artist and the platform, so `whose
 - value at block 26,709,000: 0.03 ETH + 0 priced tokens = $47
 - Executed as read-only calls at the block: withdraw succeeds and reverts with code that writes storage at any one payee, whoever sends it.
 - Not this pattern: claimRebate (line 289) pays a minter its rebate by transfer. Anyone may call it, but a failed call undoes itself and the minter can claim with its own transaction. This sale has a fixed price, so it owes no rebate.
-- 30 other clones of the code exist, the last created in block 26,678,704 (0x82c7879c). At block 26,700,000 nine of the 31 held ETH, 0.085 ETH together; this one holds the most.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40 (#4338, ruling 2 of 2026-12-22): the first scan's payout search missed code compiled this way.
+- 2026-12-25: confirmed (#5440): withdraw re-run at the block, plain (it pays) and with storage-writing code at the artist and at 256ART in turn (it reverts for both). The platform's receiver has no setter. INFORMATIONAL: PQ-40 under ruling 2 of #4338 and R3.

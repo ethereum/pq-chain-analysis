@@ -2,7 +2,7 @@
 id: royaltysplitterv2-7f687a58-stipend-locked-payout
 format: 2
 title: "One payee's code locks both payees' royalties in a splitter"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Both payees are paid in one call by transfer; if one's code refuses it, neither is paid, and nothing changes that."
 category: migration-notice
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (49-67) pays receivers by transfer in one call; push-coded-1/2 revert with code at either receiver; no owner, withdrawToken moves only ERC-20s"
+  claims: "79ea305d961596743044965be5b397b4dc43ecb3ae17dc1e2e8c94d624696f6b"
 related: []
 ---
 
@@ -153,9 +159,9 @@ Whose money: an NFT project's royalties, so `whose` is operator. Payees: the fir
 - Sourcify for 0x56f0b458d3d524f9ae792463cb0c1349d15db297: verified, name RoyaltySplitterV2
 - value at block 26,709,000: 0.02 ETH + 1 priced token = $27
 - Executed as read-only calls at the block: withdraw succeeds and reverts with code that writes storage at any one payee, whoever sends it.
-- 38 other clones of the code exist, the last created in block 26,678,693 (0x2631d63a). At block 26,700,000 three of the 39 held ETH, 0.0173 ETH together; this one holds the most.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40 (#4338, ruling 2 of 2026-12-22): the first scan's payout search missed code compiled this way.
+- 2026-12-25: confirmed (#5440): withdraw re-run at the block, plain (it pays) and with storage-writing code at each payee in turn (it reverts for both). No owner, and withdrawToken moves only ERC-20s. INFORMATIONAL: PQ-40 under ruling 2 of #4338 and R3.

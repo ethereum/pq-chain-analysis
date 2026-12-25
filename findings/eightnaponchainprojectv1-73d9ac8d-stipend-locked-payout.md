@@ -2,7 +2,7 @@
 id: eightnaponchainprojectv1-73d9ac8d-stipend-locked-payout
 format: 2
 title: "One payee's code locks an NFT sale's proceeds for both teams"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Both teams are paid in one call by transfer; if one's code refuses it, neither is paid, and nothing changes that."
 category: migration-notice
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (517-519) pays both teams by transfer in one call; push-coded-1/2 revert with code at either; _withdrawable equals the 0.325 ETH balance; no payee setter"
+  claims: "ac44d7c4e991c8ab360a105d930eb0ebb820e7af4efb381f64a326c8bed13213"
 related: []
 ---
 
@@ -160,9 +166,9 @@ Whose money: the shares of a sale between its artist and two platforms, so `whos
 - Executed as read-only calls at the block: withdraw succeeds and reverts with code that writes storage at any one payee, whoever sends it.
 - Slot 160 (_withdrawable) equals the balance, 0.325 ETH, so nothing is owed to minters or bidders.
 - Ruled out here, open in a clone set up for auctions: placeBid refunds the last bidder by transfer (line 365) and claim pays a revealer's discount the same way. This sale has no auction supply left, so no auction can start.
-- One other clone of the code exists, 0x552a3d0e, created in block 26,676,567 with the same two teams; it holds 0.018 ETH.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40 (#4338, ruling 2 of 2026-12-22): the first scan's payout search missed code compiled this way.
+- 2026-12-25: confirmed (#5440): withdraw re-run at the block, plain (it pays) and with storage-writing code at each team in turn (it reverts for both); _withdrawable equals the balance. INFORMATIONAL: PQ-40 under ruling 2 of #4338 and R3.
