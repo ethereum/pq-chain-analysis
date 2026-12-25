@@ -4,7 +4,7 @@ format: 2
 title: "Deal escrow pays out USDT on forgeable Wormhole signatures"
 status: confirmed
 severity: MEDIUM
-justification: "Forged guardian signatures release every open deal; Wormhole's guardians can still change their keys."
+justification: "Forged guardian signatures release every open deal; without a message, depositors can take theirs back only later."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Take no new deals and let depositors refund open ones until Wormhole's guardians sign with post-quantum keys."
+action: "Take no new deals, let depositors refund open ones after the seven days, and move to a post-quantum check."
 evidence_level: source
 checks:
 - id: "core"
@@ -53,7 +53,7 @@ checks:
   selector: "0x2a94a7acbadb4aaa3290a72ebed58f086be19e07"
   fn: "emergencyRefund(uint256)"
   says: "a depositor can take an open deal back later"
-  for: [action, notes]
+  for: [action, notes, evidence-3, justification]
 - id: "real-tx"
   tx: "0x3e89d34da8e6d79472c440a823244747a57b20ed8bd6148a18ee7d201244c79d"
   to: "0x2a94a7acbadb4aaa3290a72ebed58f086be19e07"
@@ -99,28 +99,44 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
+- id: "grace"
+  call: "0x2a94a7acbadb4aaa3290a72ebed58f086be19e07"
+  fn: "GRACE_PERIOD()(uint256)"
+  is: "604800"
+  says: "GRACE_PERIOD() reads 604,800 seconds, seven days"
+  for: [evidence-3, justification, notes]
+- id: "refund-caller"
+  bytecode: "0x2a94a7acbadb4aaa3290a72ebed58f086be19e07"
+  has: "8383541696873303610f2657"
+  says: "emergencyRefund compares the caller with an address stored for the deal and reverts on a mismatch"
+  for: [notes, evidence-3]
+- id: "refund-grace"
+  bytecode: "0x2a94a7acbadb4aaa3290a72ebed58f086be19e07"
+  has: "62093a808101809111610f1357421115610efc57"
+  says: "emergencyRefund adds 604,800 seconds to a time stored for the deal and reverts unless the block time is past it"
+  for: [evidence-3, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -146,13 +162,13 @@ This escrow holds USDT for deals settled on another chain and pays it out when a
 
 - [receiveMessage](code/33f648891da30c9bc4765f760365a49e9969687d5167cf989984a8de27185948.sol) has Wormhole's core bridge verify a message, then pays the deal's USDT to the address it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- A depositor can take an open deal back with [emergencyRefund](code/33f648891da30c9bc4765f760365a49e9969687d5167cf989984a8de27185948.sol), with no message, once seven days have passed since the deal's stored time.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, compares the emitter with the other chain's escrow and pays the deal's deposit out. A depositor can take an open deal back with emergencyRefund seven days after its deadline. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The consumer has no switch away from the core address and no pause in its code; a depositor can take an open deal back after its deadline (emergencyRefund), so a forged release only reaches the deals still open. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting. By the ruling on live signers: the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
+Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, compares the emitter with the other chain's escrow and pays the deal's deposit out. A depositor can take an open deal back with emergencyRefund seven days after its deadline. No function changes the core bridge's address and the contract is not a proxy. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -165,8 +181,10 @@ Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, compar
 - Ruled out: the seven-day refund saving a depositor: a forged message pays out first.
 - Ruled out: a balance-move simulation of the release: the escrow holds nothing at the block, and a release pays an existing deal's deposit, so the payout proof is the decompiled path beside the zero balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: nobody can change the check, but depositors can leave by themselves: emergencyRefund needs no message, only the depositor as caller and seven days past the time stored for the deal. So once no new deals open, all of them can be out before a forgery is possible. So MEDIUM under R1/R2 (the owner, 2026-12-25).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the core address is a code constant and the emergencyRefund path reads at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
+- 2026-12-25: #5330: MEDIUM kept under R1/R2 (the owner, 2026-12-25), on users leaving by themselves, no longer on the Wormhole guardians.
