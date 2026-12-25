@@ -2,7 +2,7 @@
 id: contract-b6a64ea5-signer-quorum
 format: 2
 title: "Bridge verifier passes messages on nine of 15 forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged keys pass any message; the team can replace the verifiers by a direct call."
 category: quantum-exposure
@@ -105,12 +105,72 @@ checks:
   is: "0x0000000000000000000000000000000000000003000000006b2e72776b2e6467"
   says: "the issuer's owner can issue itself the role that replaces verifiers, valid from a day later"
   for: [justification, action]
+- id: "admin-issuer"
+  call: "0xbf596606c601156d6bc2b20d142bb0bf3744a7db"
+  fn: "SECURITY_TOKEN_ISSUER()(address)"
+  is: "0xd784d2d872466af564422253d7b8a6ba4cb10792"
+  says: "the proxy admin asks the same issuer contract"
+  for: [justification, notes]
+- id: "admin-asks"
+  bytecode: "0xbf596606c601156d6bc2b20d142bb0bf3744a7db"
+  has: "6302972b0f60e41b82523390820152620800006024820152"
+  says: "the proxy admin calls isAuthorized(caller, 1<<19) on the issuer"
+  for: [notes]
+- id: "admin-now"
+  call: "0xbf596606c601156d6bc2b20d142bb0bf3744a7db"
+  data: "0x9623609d000000000000000000000000b6a64ea53b835015ef2c64ce58857ee25be938270000000000000000000000001449e8663a09c58d7865c502ac498f16e1c14bd800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x6f48603da175056d1384339a68b0c78a7489db89"
+  reverts_with: "ProxyAdmin: unauthorized"
+  says: "at the block an upgrade from the issuer's owner is refused: it holds no such role yet"
+  for: [notes]
+- id: "issue-upgrade"
+  call: "0xd784d2d872466af564422253d7b8a6ba4cb10792"
+  data: "0x95d7955f0000000000000000000000006f48603da175056d1384339a68b0c78a7489db89000000000000000000000000000000000000000000000000000000006b2e6467000000000000000000000000000000000000000000000000000000006b2e72770000000000000000000000000000000000000000000000000000000000080001"
+  from: "0x6f48603da175056d1384339a68b0c78a7489db89"
+  is: "0x0000000000000000000000000000000000000000000800016b2e72776b2e6467"
+  says: "the issuer's owner can issue itself role bits 19 and 0, valid from a day later"
+  for: [justification, action, notes]
+- id: "issue-other"
+  call: "0xd784d2d872466af564422253d7b8a6ba4cb10792"
+  data: "0x95d7955f0000000000000000000000006f48603da175056d1384339a68b0c78a7489db89000000000000000000000000000000000000000000000000000000006b2e6467000000000000000000000000000000000000000000000000000000006b2e72770000000000000000000000000000000000000000000000000000000000080001"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x82b42900"
+  says: "the same issuance from another account reverts"
+  for: [notes]
+- id: "issuer-owner"
+  call: "0xd784d2d872466af564422253d7b8a6ba4cb10792"
+  fn: "owner()(address)"
+  is: "0x6f48603da175056d1384339a68b0c78a7489db89"
+  says: "the issuer's owner"
+  for: [notes]
+- id: "issuer-owner-eoa"
+  code: "0x6f48603da175056d1384339a68b0c78a7489db89"
+  is: empty
+  says: "the issuer's owner is an account without code"
+  for: [notes]
+- id: "issuer-owner-live"
+  nonce: "0x6f48603da175056d1384339a68b0c78a7489db89"
+  is: 27
+  says: "it has sent 27 transactions"
+  for: [notes]
+- id: "recent"
+  tx: "0xb80ac1fe0702931d745916388724ebdda24186a83c5e53de9db85e1d4ddd77d8"
+  to: "0x8094816e435b8ca77f2dfe240820c6c6ac784900"
+  ok: true
+  says: "a call to the bridge succeeded in block 26,644,796; it recovered signatures of stored verifiers"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify needs 9 of the 15 stored keys (random9 fails, quorum-call reverts); the bridge names it VERIFIER; the issuer's live owner can issue itself the roles the proxy admin asks for"
+  claims: "0897fd2ee9462b431e5d1c95e990a75d0214d56f17bde9f38e23589dc99f1f09"
 related:
 - contract-b6a64ea5-rotate-signer-before-migrating
 ---
@@ -128,7 +188,7 @@ A token bridge asks this contract whether nine of its 15 stored verifiers signed
 
 ### Mechanism
 
-Unverified code. verify(hash, seed, sigs) needs minQuorum (9) signatures, derives a committee of 13 from the 15 stored verifiers, recovers each 66-byte signature over the eth-signed hash with ecrecover and counts committee members. addVerifiers and removeVerifiers need a role that the issuer contract's owner grants. The last message was in block 26,644,796. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade by an account the proxy admin authorises.
+Unverified code. verify(hash, seed, sigs) needs minQuorum (9) signatures, derives a committee of 13 from the 15 stored verifiers, recovers each 66-byte signature over the eth-signed hash with ecrecover and counts committee members. addVerifiers and removeVerifiers need a role that the issuer contract's owner grants. A bridge call recovered the stored verifiers' signatures in block 26,644,796. The proxy admin upgrades only for an account that the same issuer authorises; its code asks for role bits 19 and 0, which nobody holds now, and the issuer's owner, an account without code that has sent 27 transactions, can issue itself both, valid a day later. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade by an account the proxy admin authorises.
 
 ### Checks
 
@@ -144,3 +204,4 @@ Unverified code. verify(hash, seed, sigs) needs minQuorum (9) signatures, derive
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): backed the upgrade path through the proxy admin's issuer, whose owner can grant itself the roles; MEDIUM stands.
