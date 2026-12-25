@@ -2,7 +2,7 @@
 id: polkabridgelaunchpadv2-7df76a64-signer-key
 format: 2
 title: "PolkaBridge launchpad admits staker purchases on its owner's ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only admits a buyer to the staker round, who still pays; the owner can close pools."
 category: quantum-exposure
@@ -80,12 +80,66 @@ checks:
   says: "addPool stores a new pool with the given begin, end and type"
   for:
   - evidence-2
+- id: "pool-6"
+  call: "0x7df76a64ae3dc2f818f969fe081ea52ab8cbc350"
+  fn: "getPoolInfo(uint256)(uint256,uint256,uint256,uint256,uint256,address)"
+  args:
+  - 6
+  is:
+  - 1635248060
+  - 1735248060
+  - 3
+  - 133333330000000000000000
+  - 265999993350000000000000
+  - "0xa4cb0dce4849bdcad2d553e9e68644cf40e26cce"
+  says: "pool 6, the one with the latest end (2024-12-26), is a type-3 pool and its window has ended"
+  for:
+  - evidence-2
+  - what
+- id: "pool-9"
+  call: "0x7df76a64ae3dc2f818f969fe081ea52ab8cbc350"
+  fn: "getPoolInfo(uint256)(uint256,uint256,uint256,uint256,uint256,address)"
+  args:
+  - 9
+  is:
+  - 1636379970
+  - 1636383600
+  - 2
+  - 65714280000000000000000
+  - 570531236719999999982442
+  - "0xdefac16715671b7b6aeefe012125f1e19ee4b7d7"
+  says: "pool 9, the last staker-round pool, ended in November 2021"
+  for:
+  - evidence-2
+  - what
+- id: "pool-11"
+  call: "0x7df76a64ae3dc2f818f969fe081ea52ab8cbc350"
+  fn: "getPoolInfo(uint256)(uint256,uint256,uint256,uint256,uint256,address)"
+  args:
+  - 11
+  reverts: true
+  says: "there is no eleventh pool"
+  for:
+  - evidence-2
+- id: "owner-eoa"
+  nonce: "0x3a6ce939c766005908d4bf3f77cd07f35248fb5f"
+  min: 88
+  says: "the owner is a key that has sent 88 transactions, so it is live"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source lines 318-341 and 145-165 match; pools 6, 9 and 11 and the owner read as stated; LOW fits: the signature only admits a paying buyer to an ended staker round."
+  claims: "4e39e9549b3dd04fb8af6cc59cf7848c6a0e79f9742bf921df57f0a8ae42fb92"
 related:
 - polkabridgelaunchpadv2-7df76a64-rotate-signer-before-migrating
 ---
@@ -114,8 +168,9 @@ purchaseIDO (PolkabridgeLaunchPadV2.sol lines 318-341): for a pool whose Type is
 - Sourcify for 0x7df76a64ae3dc2f818f969fe081ea52ab8cbc350: verified, name PolkabridgeLaunchPadV2
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: pools 6, 9 and 11 read through getPoolInfo; the owner key has no code and nonce 88. IsWhitelist (lines 145-165) admits a type-2 buyer whose signed stake meets MinimumStakeAmount, so the signature is the only gate on who buys.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at LOW; added the pool and owner checks.
