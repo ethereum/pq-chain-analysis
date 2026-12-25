@@ -2,7 +2,7 @@
 id: bridge-a7c8a98e-signer-key
 format: 2
 title: "Bridge releases and mints on one authority key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes all deposits; that key can sign an upgrade to a new check, and it is in use."
 category: quantum-exposure
@@ -124,30 +124,102 @@ checks:
   min: 100000
   says: "the authority key has sent over 100,000 transactions, so it is in use"
   for: [justification, action, notes]
+- id: "no-bridge-initialized"
+  logs: "0xa7c8a98e276b89fb757faa6759240b6a51dd491f"
+  topic: "0xc3101dae71c94df4dc3fcd71f100b459c624f9a061f3aeb2f6991239677a6e70"
+  from: 15862160
+  count: 0
+  says: "no BridgeInitialized event from deployment block 15,862,160 to the block: no token bridge was set up"
+  for: [what, evidence-3, notes]
+- id: "deploy-upgraded"
+  logs: "0xa7c8a98e276b89fb757faa6759240b6a51dd491f"
+  topic: "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b"
+  from: 15862160
+  to: 15862160
+  count: 2
+  says: "two Upgraded events, both in deployment block 15,862,160"
+  for: [evidence-3, notes]
+- id: "deploy-owner"
+  logs: "0xa7c8a98e276b89fb757faa6759240b6a51dd491f"
+  topic: "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0"
+  from: 15862160
+  to: 15862160
+  count: 1
+  says: "one OwnershipTransferred event, in deployment block 15,862,160"
+  for: [evidence-3, notes]
+- id: "deploy-initialized"
+  logs: "0xa7c8a98e276b89fb757faa6759240b6a51dd491f"
+  topic: "0x7f26b83ff96e1f2b6a682f133852f6798a09c465da95921460cefb3847402498"
+  from: 15862160
+  to: 15862160
+  count: 1
+  says: "one Initialized event, in deployment block 15,862,160"
+  for: [evidence-3, notes]
+- id: "setup-owner"
+  source: "0x781808d2978dd2646ee4735eb07b425130dd3203"
+  file: "contracts/Admin.sol"
+  lines: [24, 31]
+  has: ") external onlyOwner {"
+  says: "only the owner sets up a token bridge"
+  for: [what, notes]
+- id: "setup-emits"
+  source: "0x781808d2978dd2646ee4735eb07b425130dd3203"
+  file: "contracts/Admin.sol"
+  line: 41
+  has: "emit BridgeInitialized(tokenClassKey, token, baseType, tokenType, burning);"
+  says: "setupTokenBridge emits BridgeInitialized"
+  for: [evidence-3, notes]
+- id: "needs-setup"
+  source: "0x781808d2978dd2646ee4735eb07b425130dd3203"
+  file: "contracts/Getters.sol"
+  line: 14
+  has: 'require(bridge.initialized, "NOT_INITIALIZED");'
+  says: "a token lookup reverts NOT_INITIALIZED until that token bridge is set up"
+  for: [what, notes]
+- id: "bridgein-lookup"
+  source: "0x781808d2978dd2646ee4735eb07b425130dd3203"
+  file: "contracts/BridgeIn.sol"
+  line: 37
+  has: "(address token, uint256 baseType) = getTokenAndBaseType(bt.tokenClassKey);"
+  says: "bridgeIn looks the token up through getTokenAndBaseType"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5284, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: verifyMessage recovers the authority with ECDSA, the set holds one key, and the proxy emitted no BridgeInitialized from deployment block 15,862,160 to the block, so no token bridge is set up and the signed bridge-in is dormant until the owner sets one up. The other card at this address is PQ-17, a different issue."
+  claims: "7cc0c1756cff71903d6a52fda4657597ce41014ee85ee711e40cfafcd933a8d0"
+- who: "siriusthemaster:reader-5284, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: verifyMessage recovers the authority with ECDSA, the set holds one key, and the proxy emitted no BridgeInitialized from deployment block 15,862,160 to the block, so no token bridge is set up and the signed bridge-in is dormant until the owner sets one up. The other card at this address is PQ-17, a different issue."
+  claims: "b314293d1e655ae3200a5d264a091704f3c015fd39b73ee3b1f0908bfaa8b6ef"
 related:
 - bridge-a7c8a98e-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge releases locked tokens or mints new ones when its one authority key signs with ECDSA. Anyone sends the call. A quantum attacker who derives that key can take every deposit, mint without limit and replace the bridge's code.
+This bridge releases locked tokens or mints new ones on one authority key's ECDSA signature. Anyone can call it. An attacker who derives that key can take every deposit, mint without limit and replace its code. No token bridge is set up, so the signed release is dormant until the owner sets one up.
 
 ## Evidence
 
 - [verifyMessage](https://etherscan.io/address/0x781808d2978dd2646ee4735eb07b425130dd3203#code) recovers each signature with ECDSA and compares it with the stored authority at its index.
 - The [authority set](https://etherscan.io/address/0xa7c8a98e276b89fb757faa6759240b6a51dd491f#readProxyContract) holds one key, which changeAuthorities replaces on a message that key signs.
+- The [bridge](https://etherscan.io/address/0xa7c8a98e276b89fb757faa6759240b6a51dd491f#events) emitted four logs, all in its deployment block 15,862,160, and none is BridgeInitialized: no token bridge is set up.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verifyMessage recovers each signature with ECDSA and compares it with the stored authority at its index; the set is one plain account. bridgeIn pays or mints on it, changeAuthorities replaces the key and the upgrade runs on it too. The owner only sets up tokens and pauses. No call to this address was found up to block 26.7 million. The authority can sign an upgrade of the code, and its account has sent 133,412 transactions. Rated MEDIUM (exposure rubric): forging the signers takes what the contract holds or can release, and the signers can bring a new check.
+verifyMessage recovers each signature with ECDSA and compares it with the stored authority at its index; the set is one plain account. bridgeIn pays or mints on it, changeAuthorities replaces the key and the upgrade runs on it too. The owner only sets up tokens and pauses. No call to this address was found up to block 26.7 million. No token bridge is set up: the proxy emitted four logs, all in its deployment block 15,862,160 (two Upgraded, one OwnershipTransferred, one Initialized), and none is BridgeInitialized, which the owner's setupTokenBridge emits. bridgeIn looks the token up through getTokenAndBaseType, which reverts NOT_INITIALIZED until then, so the signed bridge-in is dormant until the owner sets up a token bridge. The authority can sign an upgrade of the code, and its account has sent 133,412 transactions. Rated MEDIUM (exposure rubric): forging the signers takes what the contract holds or can release, and the signers can bring a new check.
 
 ### Checks
 
@@ -165,7 +237,4 @@ verifyMessage recovers each signature with ECDSA and compares it with the stored
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated CRITICAL in the first draft, MEDIUM since its authority key was read (step 3): it can sign an upgrade and is in use.
 - 2026-12-25: read for #5237 (skylenet): left a candidate; whether any token bridge is set up is not shown by a check.
-
-### Questions
-
-- Is any token set up? bridgeIn asks getTokenAndBaseType, which reverts NOT_INITIALIZED until the owner's setupTokenBridge has run for that token class, and setupTokenBridge emits BridgeInitialized. An index of the chain's logs shows this proxy emitting events only in its deployment block, 15,862,160. If none is set up, the signed release is dormant until the owner sets one up, and the card and its rating should say so.
+- 2026-12-25: confirmed for #5284 by siriusthemaster:reader-5284 (Grok). No token bridge is set up: the proxy's four logs are all from its deployment block 15,862,160, and none is BridgeInitialized. The signed bridge-in stays dormant until the owner runs setupTokenBridge. The card says so. MEDIUM kept.
