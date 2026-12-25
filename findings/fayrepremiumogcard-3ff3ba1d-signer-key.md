@@ -2,7 +2,7 @@
 id: fayrepremiumogcard-3ff3ba1d-signer-key
 format: 2
 title: "Fayre membership cards mint on one validator's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints membership cards; the owner can upgrade the contract."
 category: quantum-exposure
@@ -96,12 +96,34 @@ checks:
   says: "no card exists at the block"
   for:
   - what
+- id: "zero-not-validator"
+  call: "0x3ff3ba1df3f6cbcfc7ecf387452a237d495c3f6d"
+  fn: "isValidator(address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000"]
+  is: false
+  says: "the zero address is not a validator, so a failed recovery counts for nothing"
+  for:
+  - notes
+- id: "admin-owner"
+  call: "0x447321a94c77882415b36870bf344b5f3b115015"
+  fn: "owner()(address)"
+  is: "0xa6cb1a2f7b6431aae9b0ba5df0c89a1111972a10"
+  says: "the proxy admin belongs to the same owner"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: multichainClaim counts ecrecover results that are validators (198) and needs 1 (201); no pause; the owner sets validators and owns the proxy admin; supply 0"
+  claims: "078bf3b3251bf45eb6b697f8374f4d1a3e67279db18c8f210098a5b775c4f582"
 related:
 - fayrepremiumogcard-3ff3ba1d-rotate-signer-before-migrating
 ---
@@ -119,7 +141,7 @@ This contract mints a membership card NFT that comes from another chain when one
 
 ### Mechanism
 
-Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+multichainClaim (FayreMembershipCard721.sol lines 192-212) counts each signature whose ecrecover result is a stored validator (line 198), needs validationChecksRequired of them (line 201, one at the block), refuses a replayed hash and a claim for another contract or network, then mints. It has no pause, so the path is live; the zero address is not a validator. The owner adds and removes validators (lines 96-102) and owns the proxy admin. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -130,8 +152,8 @@ Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 - Sourcify for 0x352a5b86caea50d6740dc1e13646dbcb073c4724: verified, name FayrePremiumOGCard
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the mechanism written out and the proxy admin's owner read.
