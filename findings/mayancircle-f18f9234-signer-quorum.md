@@ -2,7 +2,7 @@
 id: mayancircle-f18f9234-signer-quorum
 format: 2
 title: "Mayan Circle settles swaps on forgeable Wormhole guardian signatures"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A forged message sends USDC on its way here to anyone; nothing in the contract can change the check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 53
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -99,22 +99,38 @@ checks:
   args: ["0xf18f923480dc144326e6c65d4f3d47aa459bb41c"]
   is: "327"
   says: "the contract holds this USDC balance"
-  for:
-  - notes
+  for: [notes, whose]
+- id: "guardian"
+  call: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  fn: "guardian()(address)"
+  is: "0x933e3922e04d47a466e60a20e486b372b64f1ea8"
+  says: "the guardian that can pause and rescue"
+  for: [evidence-3, notes]
+- id: "paused"
+  call: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused at the block"
+  for: [notes]
+- id: "eth-direct"
+  tx: "0x718862acbbd53a9c9efd40634c91166e64c08685670bdf48f8a152098f3d8713"
+  to: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  ok: true
+  says: "a user sent the contract 0.0343 ETH directly"
+  for: [whose]
 - id: "rescue-token"
   source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
   file: "src/MayanCircle.sol"
-  lines: [887, 888]
-  has: "function rescueToken(address token, uint256 amount, address to) public { if (msg.sender != guardian) {"
-  says: "the contract guardian moves any token out by a direct call"
-  for:
-  - evidence-3
+  lines: [887, 891]
+  has: "function rescueToken(address token, uint256 amount, address to) public { if (msg.sender != guardian) { revert Unauthorized(); } IERC20(token).safeTransfer(to, amount);"
+  says: "only the guardian can move tokens the contract holds"
+  for: [evidence-3, notes]
 - id: "pause-fn"
   source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
   file: "src/MayanCircle.sol"
-  line: 876
-  has: "function setPause(bool _pause) public {"
-  says: "the guardian account can pause new transfers"
+  lines: [876, 880]
+  has: "function setPause(bool _pause) public { if (msg.sender != guardian) { revert Unauthorized(); } paused = _pause;"
+  says: "only the guardian can pause new transfers"
   for: [action, notes]
 - id: "refund-verify"
   source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
@@ -128,7 +144,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ae21-638c-76a3-a0b8-560b4ccab351, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeemWithFee, fulfillOrder, refund and unlockFee verify through the immutable Wormhole core; no setter or upgrade exists, and the 0.0343 ETH is a direct user transfer."
+  claims: "42b97ddde48ac8ce4b8245c8bdb18acf8ffae464e9baf40d5b5357fb73a169f6"
 related:
 - mayancircle-f18f9234-rotate-signer-before-migrating
 ---
@@ -141,7 +163,7 @@ This contract handles USDC that Circle's bridge delivers. It fills and settles c
 
 - [The contract](https://etherscan.io/address/0xf18f923480dc144326e6c65d4f3d47aa459bb41c#code) acts on a message only after the Wormhole core verifies it.
 - [The core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ecrecover; 13 of 19 are enough.
-- The core's address is [fixed](https://etherscan.io/address/0xf18f923480dc144326e6c65d4f3d47aa459bb41c#code) in the code; the guardian of this contract can only move out tokens.
+- The core's address is [fixed](https://etherscan.io/address/0xf18f923480dc144326e6c65d4f3d47aa459bb41c#code) in the code; the guardian can pause transfers and move tokens out, but cannot change it.
 
 ## Reviewer notes
 
@@ -157,9 +179,10 @@ The message path calls parseAndVerifyVM on the immutable core, checks the emitte
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0xf18f923480dc144326e6c65d4f3d47aa459bb41c: verified, name MayanCircle
 - value at block 26,700,000: 0.03 ETH + 1 priced token = $53
+- whose: the 0.0343 ETH came in a direct transfer from an account, and the 0.000327 USDC is dust; the holdings are users'.
 - Ruled out: a setter for the Wormhole address: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
-- Guards at the block: the Wormhole quorum and a registered emitter; the paused flag gates only new bridges and orders, not redeems or fee unlocks. A redirect also needs a real Circle message for this contract, so what is at stake is USDC in transit and the fees locked here. The path is live.
+- Guards at the block: the Wormhole quorum and a registered emitter; the paused flag gates only new bridges and orders, not redeems or fee unlocks. A redirect also needs a real Circle message for this contract, so what is at stake is USDC in transit and the funds held here. The path is live.
 - Who can fix it: nobody on the contract's own side. Mayan's guardian account can pause new transfers and move tokens the contract holds, not USDC on its way. A guardian-signed message sets the payout or the refund of a transfer on its way, so users can't leave without the forgeable keys. A new deployment protects only those who move to it. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
@@ -167,7 +190,4 @@ The message path calls parseAndVerifyVM on the immutable core, checks the emitte
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: guards read; MEDIUM proposal kept (step 3: a new deployment, or Wormhole's guardians upgrading the core); whose is open.
 - 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25), as the other Mayan Circle entries: nothing on this contract's own side can change the check.
-
-### Questions
-
-- Whose is the USDC the contract holds at the block: users' transfers in transit, or redeem fees locked for relayers until a fee-unlock message? whose stays empty until the fee locks are read.
+- 2026-12-25: confirmed for #5399 at CRITICAL by a reader other than its finder: the guardian cannot change the verifier; whose read from the direct ETH transfer and USDC dust; the rating holds under R1/R2.
