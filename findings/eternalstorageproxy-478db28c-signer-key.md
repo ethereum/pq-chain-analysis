@@ -2,7 +2,7 @@
 id: eternalstorageproxy-478db28c-signer-key
 format: 2
 title: "Bridge collects one validator's ECDSA signatures for the other side"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged validator key can publish signatures here, but the contract pays nothing out on them."
 category: quantum-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitSignature requires msg.sender to equal the ecrecover result (ForeignBridge.sol 428) and only records it; one validator; the owner can add or remove validators"
+  claims: "0705f72b0404f023254b2aad7c0ed7429dd25e6c16bfc2d1c30347b64f7d7984"
 related:
 - eternalstorageproxy-478db28c-rotate-signer-before-migrating
 ---
@@ -123,7 +129,7 @@ This side of a bridge collects validators' ECDSA signatures on transfers that ar
 
 ### Mechanism
 
-sub, cmp, recover: submitSignature compares the address ecrecover returns with the caller; onlyval asks the validator contract (vc) whether the caller is a validator (isval, count, added, vcode, vnonce). The set changes through add and remove, guarded by guard and owner (ocode, onon); removereq and req show a removal needs the count above the required signatures. Rated LOW (exposure rubric): the function records a signature, and nothing is paid out here on it.
+submitSignature (ForeignBridge.sol lines 425-456) is for validators only and requires the caller to be the address ecrecover returns for the signed message (lines 126-138, 428); it records the signature, which relayers carry to the other chain, where the transfer is paid. One validator is set at the block. The validator contract's owner adds and removes validators (BridgeValidators.sol lines 153-162). Rated LOW (exposure rubric, step 1): the function records a signature, and nothing is paid out here on it.
 
 ### Checks
 
@@ -134,8 +140,8 @@ sub, cmp, recover: submitSignature compares the address ecrecover returns with t
 - Sourcify for 0x478db28ca423aaf5d94dafe45bde161acc6e346c: verified, name EternalStorageProxy
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the mechanism written out as prose.
