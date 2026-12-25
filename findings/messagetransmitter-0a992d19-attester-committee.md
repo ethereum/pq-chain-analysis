@@ -4,8 +4,7 @@ format: 2
 title: Forged attester keys let Circle's CCTP V1 mint USDC to any address
 status: confirmed
 severity: MEDIUM
-justification: Two forged attester keys mint USDC; this code cannot change, so the fix is moving users to another
-  contract.
+justification: Two forged attester keys mint $74 million at once; only Circle can move minting to a new, post-quantum contract.
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -21,14 +20,14 @@ contract:
   upgradeable: config-only
   admin: '0x4aa5bf962852dcc59695f600d346d3f751b0d920'
 value:
-  usd: 0
+  usd: 74001896
   whose: operator
-  basis: held
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Pause this transmitter once V1 traffic has moved to a post-quantum attested contract; replacing attesters
   does not help.
-evidence_level: source
+evidence_level: executed
 checks:
 - id: verify-call
   source: '0x0a992d191deec32afe36203ad87d7d289a738f81'
@@ -346,6 +345,26 @@ checks:
   says: it still passes when the attester has an EIP-7702 delegation
   for:
   - notes
+- id: "forged-mint"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000a992d191deec32afe36203ad87d7d289a738f8100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000022457ecfd280000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000f800000000000000070000000010000000000000000000000000000000000000009daf8c91aefae50b9c0e69629d3f6ca40ca3b3fe000000000000000000000000bd3fa81b58ba92a82136038b25adec7066af31550000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003c499c542cef5e3811e1192ce70d8cc03d5c3359000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000004352462b0934000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000000000000000000000000008272fa9833bcc346c777ea49d8acf7bf724d3c0f584cf9827eb961bec2d5bc2ac21e4de55ff8219901edcf2beeadb0d42bd20561458e84ce074f0f7fa7e29a39721bd21dc32b8376ce029ae4dcff2ff275d8e1899dd8a65fa81ebc68c3e37456604333eaa34ca5260e38a427b8124bc42c385991bf0d07118357bfcbb37c1a21d5151c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000004352462b0934"
+  override: {"0x0a992d191deec32afe36203ad87d7d289a738f81": {"stateDiff": {"0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0": "0x00000000000000000000000003a1bba60b5aa37094cf16123add674c01589488", "0x9ad003198a24961171c3358e936ffb341cc078bdf2e97f30367c4c7662317810": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db1": "0x00000000000000000000000004929bb86076e09f248b254931491e361d3b4e54", "0x580e42c4bf533a9f2eb206bf90fec64f435b80fe917608a39fe056be42104f01": "0x0000000000000000000000000000000000000000000000000000000000000002"}}}
+  says: "with two test keys as the enabled attesters, one message mints the whole 74,020,643.60 USDC allowance"
+  for: [what, evidence-2, justification, notes]
+- id: "forged-mint-refused"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000a992d191deec32afe36203ad87d7d289a738f8100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000022457ecfd280000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000f800000000000000070000000010000000000000000000000000000000000000009daf8c91aefae50b9c0e69629d3f6ca40ca3b3fe000000000000000000000000bd3fa81b58ba92a82136038b25adec7066af31550000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003c499c542cef5e3811e1192ce70d8cc03d5c3359000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000004352462b0934000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000000000000000000000000008272fa9833bcc346c777ea49d8acf7bf724d3c0f584cf9827eb961bec2d5bc2ac21e4de55ff8219901edcf2beeadb0d42bd20561458e84ce074f0f7fa7e29a39721bd21dc32b8376ce029ae4dcff2ff275d8e1899dd8a65fa81ebc68c3e37456604333eaa34ca5260e38a427b8124bc42c385991bf0d07118357bfcbb37c1a21d5151c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001f496e76616c6964207369676e61747572653a206e6f7420617474657374657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  says: "with the real attesters the same message is refused and mints nothing"
+  for: [notes]
+- id: "minter-switch"
+  source: "0xc4922d64a24675e16e1586e3e3aa56c06fabe907"
+  file: "TokenMinter.sol"
+  lines: [3484, 3487]
+  has: "function addLocalTokenMessenger(address newLocalTokenMessenger) external onlyOwner"
+  says: "the minter's owner names which TokenMessenger may mint"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -396,7 +415,7 @@ related: []
 
 ## What happens
 
-Circle's CCTP V1 transmitter accepts a cross-chain message when its two enabled attesters sign it with ECDSA, then passes it on. Whoever recovers both keys can forge a burn message, and the TokenMessenger mints USDC to any address, up to the 74.0 million its minter may still mint.
+Circle's CCTP V1 transmitter accepts a cross-chain message when its two enabled attesters sign it with ECDSA, then passes it on. Whoever recovers both keys can forge a burn message, and one such message mints all of the 74.0 million USDC V1 may still mint, at once, to any address.
 
 ## Evidence
 
@@ -408,20 +427,20 @@ Circle's CCTP V1 transmitter accepts a cross-chain message when its two enabled 
 
 ### Mechanism
 
-receiveMessage (MessageTransmitter.sol l.3399-3455, whenNotPaused) calls _verifyAttestationSignatures (l.3122-3160): the attestation must be signatureThreshold x 65 bytes (l.3127); each signature is recovered with ECDSA.recover (l.3171, ecrecover at l.2880), must be in increasing address order and an enabled attester (l.3153). There is no ERC-1271 or code branch. It then checks domain, caller, version and nonce, and calls handleReceiveMessage on the message's recipient (l.3444). At block 26,438,999 the threshold is 2 with two enabled attesters, both EOAs without code. V1 TokenMessenger 0xbd3fa81b names this transmitter (localMessageTransmitter); its handleReceiveMessage (onlyLocalMessageTransmitter, onlyRemoteTokenMessenger on the signed sender) mints the message's amount to its mintRecipient through TokenMinter 0xc4922d64 (l.2844-2877, 3057-3073), which USDC lists as a minter with 74,020,643.60 USDC allowance left. A CRQC holder recovers both attesters' keys from signatures in public receiveMessage calldata and forges a burn message. The transmitter has no proxy slot or upgrade function; the attester manager (enableAttester/disableAttester/setSignatureThreshold) can only change which ECDSA keys count. The pauser (EOA, nonce 1) can pause receiveMessage.
+receiveMessage (MessageTransmitter.sol l.3399-3455, whenNotPaused) calls _verifyAttestationSignatures (l.3122-3160): the attestation must be signatureThreshold x 65 bytes (l.3127); each signature is recovered with ECDSA.recover (l.3171, ecrecover at l.2880), must be in increasing address order and an enabled attester (l.3153). There is no ERC-1271 or code branch. It then checks domain, caller, version and nonce, and calls handleReceiveMessage on the message's recipient (l.3444). At block 26,438,999 the threshold is 2 with two enabled attesters, both EOAs without code. V1 TokenMessenger 0xbd3fa81b names this transmitter (localMessageTransmitter); its handleReceiveMessage (onlyLocalMessageTransmitter, onlyRemoteTokenMessenger on the signed sender) mints the message's amount to its mintRecipient through TokenMinter 0xc4922d64 (l.2844-2877, 3057-3073), which USDC lists as a minter with 74,020,643.60 USDC allowance left. A CRQC holder recovers both attesters' keys from signatures in public receiveMessage calldata and forges a burn message. One message can mint the whole allowance; no per-message cap or delay applies on this side. The transmitter has no proxy slot or upgrade function; the attester manager (enableAttester/disableAttester/setSignatureThreshold) can only change which ECDSA keys count. The pauser (EOA, nonce 1) can pause receiveMessage.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an unused implementation: real receiveMessage transactions go to this address (tx 0x86ed4780...), and it is not paused.
 - Ruled out: an ERC-1271 path for attesters with code: _verifyAttestationSignatures has none (l.3122-3160); the replay of tx 0xf2741634... reverts when an attester has real code and passes with an EIP-7702 delegation.
-- Ruled out: value held here: the transmitter holds no ETH and 0 USDC at the block (other tokens were not read; the explorer lists only dust). The rescuer 0x6fa60a88 can send any token held here out with rescueERC20 (l.2424-2428), which moves no user deposit since none are held; the money at stake is the V1 TokenMinter's remaining USDC allowance (74.0M, down from 105.4M in the old card), stated in What happens, not as value.
+- Ruled out: value held here: the transmitter holds no ETH and 0 USDC at the block (other tokens were not read; the explorer lists only dust). The rescuer 0x6fa60a88 can send any token held here out with rescueERC20 (l.2424-2428), which moves no user deposit since none are held; the money at stake is the V1 TokenMinter's remaining USDC allowance (74.0M, down from 105.4M in the old card), counted as escrow.
 - Ruled out: a fix by replacing attesters: enableAttester and disableAttester only change which ECDSA keys count.
-- Ruled out: MEDIUM, not LOW: no setting keeps V1 working post-quantum; pausing it or removing its mint power retires V1, so users must move to another deployment.
-- Ruled out: a separate issue for the main reviewer: replay tx 0xd4f4c8b1b1b8697b96de27e5bd1373c2490c45e016f102d07e8e1e4f5a09649d (root selector 0x1e976500, block 26,395,877, kind tight) reverts under EIP-8151 alone (164,133 gas today, 161,110 when it reverts); not cited here; it looks like a sender gas-limit failure and belongs to the contract that transaction calls.
+- Rating, R1/R2 (the owner, 2026-12-25): MEDIUM kept. Circle, this contract's administration, can point the minter at a new messenger and transmitter, which it must build first. Pausing or replacing attesters is no fix.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: operator (task #2283).
+- 2026-12-25: valued at what a forged proof or signature releases, as escrow (was 0, held), for #5321; one forged message simulated. MEDIUM kept under R1/R2.
