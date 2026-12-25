@@ -2,7 +2,7 @@
 id: contract-3bc0714b-signer-key
 format: 2
 title: "BXH bridge takes deposits one fixed ECDSA key has signed"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature only admits the sender's own deposit; the owner moves held funds without it."
 category: quantum-exposure
@@ -80,12 +80,39 @@ checks:
   for:
   - justification
   - action
+- id: "owner-live"
+  nonce: "0xbe7cc12cbda6fa3948c619ccfd95ce52c3655d3a"
+  min: 18
+  says: "the owner key has sent 18 transactions"
+  for:
+  - justification
+  - notes
+- id: "signer-key"
+  nonce: "0x6132485fc632217019d3fec697f96f5ca54bd860"
+  is: 0
+  says: "the fixed signer is a key that has sent no transaction"
+  for:
+  - notes
+- id: "eth-held"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x3bc0714b334d21ad089127e700051f5b98a176a5"]
+  is: 0
+  says: "the bridge holds no ETH"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lock admits a deposit only on the fixed key's ECDSA signature over the sender's own terms; payouts and emergency exits take no signature, so nothing can be taken through it: LOW fits."
+  claims: "98084d6c5a952dfa299a9a2eb033233a5717c3dbe607d2b26f16cd04cf519194"
 related:
 - contract-3bc0714b-fixed-signer
 ---
@@ -113,8 +140,9 @@ Unverified code, read from the runtime bytecode. lock(token, amount, address, ui
 - Sourcify and Etherscan for 0x3bc0714b334d21ad089127e700051f5b98a176a5: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Re-checked at block 26,700,000: the owner is a key with 18 transactions; the fixed signer has sent none; the bridge holds no ETH and no token has moved through it (Xatu transfers); its only logs are two at blocks 14,618,550 to 14,618,556.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at LOW; added the owner, signer and holding checks.
