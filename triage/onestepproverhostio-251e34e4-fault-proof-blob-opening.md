@@ -200,7 +200,7 @@ checks:
   says: "and a confirmation"
   for: [notes]
 sources:
-- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
