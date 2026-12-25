@@ -2,7 +2,7 @@
 id: contract-0eeb3852-signer-quorum
 format: 2
 title: "HelloBridge copy with no withdraw signer set yet"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Both signers are unset, so no claim passes; the owner can set them, and their ECDSA keys would then decide."
 category: quantum-exposure
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both stored signers are unset, so no claim passes; the owner can set them, which is the reopening condition the card names; LOW holds."
+  claims: "dddd2a1f8fb383f551b70372bfb2eff66029793729e1cab035266f46410e83a0"
 related:
 - hellobridge-0eeb3852-rotate-signer-before-migrating
 ---
@@ -142,3 +148,4 @@ Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four argu
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).
