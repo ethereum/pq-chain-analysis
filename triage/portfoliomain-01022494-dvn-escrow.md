@@ -1,5 +1,5 @@
 ---
-id: contract-01022494-dvn-escrow
+id: portfoliomain-01022494-dvn-escrow
 format: 2
 title: "Dexalot vault pays withdrawals on forgeable LayerZero signatures"
 status: candidate
@@ -12,11 +12,11 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x010224949cca211fb5ddfedd28dc8bf9d2990368"
-  name:
+  name: PortfolioMain
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x010224949cca211fb5ddfedd28dc8bf9d2990368#code
+  code: verified
+  code_url: https://etherscan.io/address/0x1fd108cf42a59c635bd4703b8dbc8a741ff834be#code
   proxy_of: "0x1fd108cf42a59c635bd4703b8dbc8a741ff834be"
   copies: 1
   family:
@@ -121,6 +121,13 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused"
   for: [notes]
+- id: "declared-name"
+  source: "0x1fd108cf42a59c635bd4703b8dbc8a741ff834be"
+  file: "contracts/PortfolioMain.sol"
+  line: 26
+  has: "contract PortfolioMain is"
+  says: "the vault's code declares PortfolioMain"
+  for: [name, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-25
@@ -152,7 +159,7 @@ Path: vault -> bridge 0x246c8736 -> LayerZero application 0x170c15cb. LayerZero'
 - EIP-1967 implementation slot at block 26,700,000: 0x1fd108cf42a59c635bd4703b8dbc8a741ff834be
 - EIP-1967 admin slot at block 26,700,000: 0xf059459220dd4d37c3b7e18f1b75e5c8a285dd92
 - Sourcify and Etherscan for 0x010224949cca211fb5ddfedd28dc8bf9d2990368: not verified
-- Sourcify and Etherscan for 0x1fd108cf42a59c635bd4703b8dbc8a741ff834be: not verified
+- Routescan for 0x1fd108cf42a59c635bd4703b8dbc8a741ff834be: verified, name PortfolioMain; Sourcify and Etherscan: not verified
 - value at block 26,700,000: 0.00 ETH + 5 priced tokens = $179,683
 
 ### History
