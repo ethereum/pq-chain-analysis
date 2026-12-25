@@ -211,6 +211,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: upgrade-admin
+  source: '0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554'
+  file: contracts/Tunnel/TunnelContract.sol
+  line: 29
+  has: function upgradeTunnel(uint64 version) public onlyProxy onlyAdmin {
+  says: the admin can upgrade the code by a direct call
+  for:
+  - justification
+  - what
+  - notes
+- id: admin-live
+  nonce: '0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c'
+  min: 882
+  says: the admin has sent 882 transactions, so its key is in use
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -290,3 +308,4 @@ The proxy runs TunnelContract (lock mode). executeLock and executeUnlock (LockCo
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; the live admin's upgrade, or a new signer set signed in time, prevents it.
+- 2026-12-25: #5326: a check added for the admin's upgrade and one for the admin's address, after the DeepSeek reader's note.

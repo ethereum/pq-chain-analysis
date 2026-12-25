@@ -155,6 +155,33 @@ checks:
   says: users' locked tokens are held by this contract
   for:
   - whose
+- id: upgrade-admin
+  source: '0x1a3be6cd0ac1de19d3358dc6ef00a99eabf62d4a'
+  file: contracts/lock/AtomicLockContract.sol
+  line: 26
+  has: function _authorizeUpgrade(address newImplementation) internal override onlyAdmin {}
+  says: the admin can upgrade the code by a direct call
+  for:
+  - justification
+  - what
+  - notes
+- id: admin-now
+  call: '0x3111653db0e7094b111b8e435df9193b62c2c576'
+  fn: getAdmin()(address)
+  is: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
+  says: the admin at the block
+  for:
+  - justification
+  - what
+  - notes
+- id: admin-live
+  nonce: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
+  min: 237
+  says: the admin has sent 237 transactions, so its key is in use
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -239,3 +266,4 @@ executeLock (lines 73-82) and executeUnlock (lines 135-144) of AtomicLockContrac
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; the live admin's upgrade, or a new signer set signed in time, prevents it.
+- 2026-12-25: #5326: a check added for the admin's upgrade and one for the admin's address, after the DeepSeek reader's note.
