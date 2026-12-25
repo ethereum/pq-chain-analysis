@@ -2,7 +2,7 @@
 id: nttmanager-c072b1ae-guardian-signatures
 format: 2
 title: "W bridge mints tokens on forgeable Wormhole signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged messages mint W; the owner can swap the transceiver, and the guardians their keys."
 category: quantum-exposure
@@ -138,6 +138,20 @@ checks:
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
   for: [evidence-3, notes]
+- id: "transceiver-set-ok"
+  call: "0xc072b1aef336edde59a049699ef4e8fa9d594a48"
+  data: "0x203e4a9b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
+  is: "0x"
+  says: "the owner's setTransceiver call passes, so a post-quantum transceiver can be added"
+  for: [justification, action]
+- id: "transceiver-set-no"
+  call: "0xc072b1aef336edde59a049699ef4e8fa9d594a48"
+  data: "0x203e4a9b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x0000000000000000000000000000000000001234"
+  reverts_with: "0x118cdaa7"
+  says: "another account's setTransceiver reverts with OwnableUnauthorizedAccount"
+  for: [justification]
 - id: "do-upgrade"
   call: "0xc072b1aef336edde59a049699ef4e8fa9d594a48"
   data: "0x0900f0100000000000000000000000001a4f1a790f23ffb9772966cb6f36dcd658033e13"
@@ -170,7 +184,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager minting on one transceiver's approval, and only the owner's setTransceiver and upgrade calls pass, so a post-quantum transceiver can be added"
+  claims: "133e5fddf45055e617ef58e3fb29c6fbdc3f6d72ed7127cdc4e4f8cfd541503b"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-c072b1ae-rotate-signer-before-migrating
@@ -190,7 +210,7 @@ This manager mints W when a transfer message arrives. Its only transceiver asks 
 
 ### Mechanism
 
-The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then mints the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then mints the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge's address is fixed in the transceiver, and the consumer's way to add a check beside it is the owner's setTransceiver (only the owner's call passes), which can add a post-quantum transceiver and raise the threshold; the manager has no pause. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation plus the owner's transceiver change, several parties acting; no consumer-side change removes the existing check.
 
 ### Checks
 
@@ -201,8 +221,10 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - Sourcify for 0x1a4f1a790f23ffb9772966cb6f36dcd658033e13: verified, name NttManager
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the rate limit stopping a theft: queued transfers complete after a delay.
+- Ruled out: a balance-move simulation of the forged mint: the transceiver's entry needs Wormhole's relayer contract as sender, which a wrapped call cannot be, so the mint proof is the verified source (the manager mints on one transceiver's approval) beside the checks that read the mode and the threshold.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed by a second reader: the owner's transceiver and upgrade gates read at the block (only the owner's calls pass); MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's transceiver change).
