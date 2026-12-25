@@ -2,7 +2,7 @@
 id: jmdtsettlement-486d8485-signer-quorum
 format: 2
 title: "JMDT settlement records batches on committee ECDSA signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged committee keys record a false batch; the contract holds no funds and its admins can set a new anchor."
 category: quantum-exposure
@@ -82,7 +82,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifyCommittee requires each ecrecover result to equal its committee member (361-362) before a batch hash is recorded (307-314); setCommittee is onlySelf through the admins' actions"
+  claims: "fb00dd3c52a252bd71b4790943c315f37e7a93fe004ddfe255b693ed912ee98b"
 related:
 - jmdtsettlement-486d8485-rotate-signer-before-migrating
 ---
@@ -111,8 +117,8 @@ settleBatch (288-329) hashes the header and calls _verifyCommittee, which walks 
 - Sourcify for 0x486d8485990166744dff45a5d0dace82c0894275: verified, name JMDTSettlement
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

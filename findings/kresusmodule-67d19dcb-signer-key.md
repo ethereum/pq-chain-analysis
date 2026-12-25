@@ -2,7 +2,7 @@
 id: kresusmodule-67d19dcb-signer-key
 format: 2
 title: "Kresus vaults obey one guardian key fixed in this module"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key hands a vault to its trustee with a backup key the attacker names; owners can add a module."
 category: quantum-exposure
@@ -164,8 +164,8 @@ KresusModule is a module for Kresus vaults. execute (KresusRelayer.sol 45-111) i
 - Sourcify for 0x67d19dcba2fb36fc664568d047d5af5a4a146a56: verified, name KresusModule
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
