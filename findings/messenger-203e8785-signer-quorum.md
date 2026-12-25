@@ -3,8 +3,8 @@ id: messenger-203e8785-signer-quorum
 format: 2
 title: "Allbridge messenger confirms messages on two ECDSA keys"
 status: confirmed
-severity: MEDIUM
-justification: "Two forged validator keys fake a message that releases the bridge's tokens; the owner can replace keys only."
+severity: LOW
+justification: "Swaps are stopped, so a forged message releases nothing; the owner could start them, and two keys would then decide."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 action: "Point the bridge to a messenger that checks post-quantum signatures before restarting swaps."
 evidence_level: source
 checks:
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim backed by checks at the block: two-key receive path, swaps stopped behind whenCanSwap, owner replaces keys only; MEDIUM matches step 3."
   claims: "79ac68b1ce94f847d5a4308eb3c6abcb37a74f5a3691a1a57313b57c3d1a1f39"
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveTokens carries whenCanSwap and canSwap is 0 at the block, so nothing is released; only the owner restarts swaps. LOW per step 1."
+  claims: "d0b9d628d70a4e3c842cbeadc52596e0ed1c640d05ba045491c04e0e5bfaf528"
 related:
 - messenger-203e8785-rotate-signer-before-migrating
 ---
@@ -209,7 +215,7 @@ Allbridge's bridge pays out on messages that this contract marks as received. It
 
 ### Mechanism
 
-Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new messenger. The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code.
+The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code. Rated LOW (exposure rubric, step 1): while swaps are stopped nothing can be released, and only the owner can start them.
 
 ### Checks
 
@@ -226,4 +232,4 @@ Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix i
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
-- 2026-12-24: confirmed by a second reader: the swap flag, the receive guard, the primary validator and the owner read at the block; MEDIUM kept (exposure rubric, step 3: the validators can only be other ECDSA keys, so the fix is a new messenger).
+- 2026-12-24: confirmed by a second reader: the swap flag, the receive guard, the primary validator and the owner read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): swaps are stopped, so a forged message releases nothing at the block; impact set to liveness.

@@ -2,7 +2,7 @@
 id: contract-0066d7c5-signer-key
 format: 2
 title: "Light node accepts cross-chain proofs on one ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Either of two forged keys proves a fake transfer to the bridge; the admin can upgrade the light node."
 category: quantum-exposure
@@ -103,12 +103,68 @@ checks:
   says: "the bridge contract uses this address as its light node"
   for:
   - what
+- id: "code1"
+  code: "0x386ce1a187ec7329cfb8e467eb02fb07c698256a"
+  is: "empty"
+  says: "signer 0x386c...256a has no code"
+  for:
+  - notes
+  - justification
+- id: "code2"
+  code: "0xe0dc8d7f134d0a79019bef9c2fd4b2013a64fcd6"
+  is: "empty"
+  says: "signer 0xe0dc...fcd6 has no code"
+  for:
+  - notes
+  - justification
+- id: "s1nonce"
+  nonce: "0x386ce1a187ec7329cfb8e467eb02fb07c698256a"
+  min: 1
+  says: "signer 0x386c has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "s2nonce"
+  nonce: "0xe0dc8d7f134d0a79019bef9c2fd4b2013a64fcd6"
+  min: 1
+  says: "signer 0xe0dc has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "adminlive"
+  nonce: "0x7f4cba3d7f20bf5146e4e5f8929b676ca05a5545"
+  min: 1
+  says: "the admin account has sent transactions"
+  for:
+  - notes
+  - justification
+- id: "admincode"
+  code: "0x7f4cba3d7f20bf5146e4e5f8929b676ca05a5545"
+  is: "empty"
+  says: "the admin is an account without code"
+  for:
+  - notes
+  - justification
+- id: "paused"
+  call: "0x0066d7c5e489f351fee88a1c0def2e5fb3a410de"
+  fn: "paused()(bool)"
+  is: false
+  says: "the light node is not paused"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read with a replayed real proof and a tampered one; quorum 1 of two signer keys, not paused, admin live; MEDIUM per step 3."
+  claims: "b50e42e2ac98f92626a374e54090a9f064a3621cabb327ef883641185d12086c"
 related:
 - contract-0066d7c5-rotate-signer-before-migrating
 ---
@@ -126,7 +182,7 @@ A bridge releases transfers on proofs that this light node accepts. It wants an 
 
 ### Mechanism
 
-verifyProofData(bytes) decodes (height, hash, signatures[], receipt proof), recovers each signature through the ecrecover precompile with all gas forwarded, and reverts with ECDSAMultisig_RecoveredSignerNotAuthorized (0xa17d6a85) when a recovered address is not in the stored set. multisigInfo() returns the set version, quorum 1 and signers 0x386c...256a and 0xe0dc...fcd6, both accounts without code. updateMultisig(uint256,address[]) replaces the quorum and the set; a call from the admin succeeds and from anyone else reverts with 'lightnode :: only admin'. getAdmin() is 0x7f4c...5545, an account without code that has sent 31 transactions. The bridge contract 0xfeb2...1380 names this address as its lightNode() and its swapInWithIndex calls release transfers on verified proofs. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the admin.
+verifyProofData(bytes) decodes (height, hash, signatures[], receipt proof), recovers each signature through the ecrecover precompile with all gas forwarded, and reverts with ECDSAMultisig_RecoveredSignerNotAuthorized (0xa17d6a85) when a recovered address is not in the stored set. multisigInfo() returns the set version, quorum 1 and signers 0x386c...256a and 0xe0dc...fcd6, both accounts without code. updateMultisig(uint256,address[]) replaces the quorum and the set; a call from the admin succeeds and from anyone else reverts with 'lightnode :: only admin'. getAdmin() is 0x7f4c...5545, an account without code that has sent 31 transactions. The bridge contract 0xfeb2...1380 names this address as its lightNode() and its swapInWithIndex calls release transfers on verified proofs. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by the admin. At the block the light node is not paused and both signers are key accounts without code that have sent transactions; the admin is a live key account.
 
 ### Checks
 
@@ -142,3 +198,5 @@ verifyProofData(bytes) decodes (height, hash, signatures[], receipt proof), reco
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: a real proof replayed, a tampered one refused, the signers, the pause flag and the admin read at the block; MEDIUM kept (exposure rubric, step 3: an upgrade by the admin).

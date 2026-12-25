@@ -2,7 +2,7 @@
 id: contract-00000000f7e6-signer-quorum
 format: 2
 title: "Message bridge accepts messages on four of five guardian keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged guardian keys fake any message; the owner can install new guardians, not a new scheme."
 category: quantum-exposure
@@ -89,12 +89,99 @@ checks:
   for:
   - justification
   - action
+- id: "sel-update"
+  selector: "0x00000000f7e60051a19fa7de385bbb13101b2939"
+  fn: "updateGuardianSet(address[])"
+  says: "the contract has a function that installs a new guardian set"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "quorum-check"
+  bytecode: "0x00000000f7e60051a19fa7de385bbb13101b2939"
+  has: "905080856020015151101561056d57846020015151816040517f2694e19e000000000000000000000000000000000000000000000000000000008152600401610564929190611cfe565b60405180910390fd5b"
+  says: "the number of signatures must reach quorum(guardian count), otherwise the call reverts"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "owner-eoa"
+  code: "0x2ec4719c42a81196be5055a5594a125f6b22a947"
+  is: "empty"
+  says: "the owner holds no code: it is a key, which sent transactions (21 so far)"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "owner-nonce"
+  nonce: "0x2ec4719c42a81196be5055a5594a125f6b22a947"
+  says: "the owner has sent 21 transactions"
+  for:
+  - notes
+  - justification
+  - evidence-2
+  min: 21
+- id: "init-tx"
+  tx: "0x1ed118589d6b07341da8385a757aa58b23979cbb1fe17c659e278522e440900a"
+  to: "0x00000000f7e60051a19fa7de385bbb13101b2939"
+  ok: true
+  says: "the owner called initialize with the five guardian keys"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "g1"
+  code: "0x8db547a839181a80a273678f7a5e0778adefdb50"
+  is: "empty"
+  says: "guardian 1 holds no code at the block"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "g2"
+  code: "0xe9dd5fc36e611eeb089aa7984d09183b64133121"
+  is: "empty"
+  says: "guardian 2 holds no code at the block"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "g3"
+  code: "0xaa0dd7155cf107d6cb90fe7b27b9e39e81331700"
+  is: "empty"
+  says: "guardian 3 holds no code at the block"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "g4"
+  code: "0x58e39035071c1abc5da13ebc3f168e32f8c12bf4"
+  is: "empty"
+  says: "guardian 4 holds no code at the block"
+  for:
+  - notes
+  - justification
+  - evidence-2
+- id: "g5"
+  code: "0x30399b02734f99d57b4f52e43c0891b48d8a2e03"
+  is: "empty"
+  says: "guardian 5 holds no code at the block"
+  for:
+  - notes
+  - justification
+  - evidence-2
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: 4-of-5 guardian keys, set never expires, owner key installs new sets only; MEDIUM per step 3."
+  claims: "be9ed6d6addb047c16a40954821c5ddcb953032dbf19a329e9b7e4110cb9d568"
 related:
 - contract-00000000-rotate-signer-before-migrating
 ---
@@ -112,7 +199,7 @@ This contract accepts a message from another chain when four of its five guardia
 
 ### Mechanism
 
-The code is unverified; read from bytecode. parseAndVerifyVAA parses the message, loads the guardian set named by its index, requires at least quorum(set size) signatures, then for each signature calls precompile 1 (ecrecover) and requires the result to be non-zero and equal to the guardian stored at the signature's index, else it reverts. updateGuardianSet(address[]) is onlyOwner, installs the new set and gives the old one a one-day grace period; the owner is a key with 21 transactions. Rated MEDIUM (exposure rubric, step 3): the contracts that trust it have to switch to a new one.
+The code is unverified; read from bytecode. parseAndVerifyVAA parses the message, loads the guardian set named by its index, requires at least quorum(set size) signatures, then for each signature calls precompile 1 (ecrecover) and requires the result to be non-zero and equal to the guardian stored at the signature's index, else it reverts. updateGuardianSet(address[]) is onlyOwner, installs the new set and gives the old one a one-day grace period; the owner is a key with 21 transactions. Rated MEDIUM (exposure rubric, step 3): the contracts that trust it have to switch to a new one. At the block guardian set 0 holds five key accounts without code and never expires; the owner, a key account that has sent 21 transactions, installed them with initialize.
 
 ### Checks
 
@@ -128,3 +215,5 @@ The code is unverified; read from bytecode. parseAndVerifyVAA parses the message
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the guardian set, the quorum, the guardian accounts and the owner read at the block; MEDIUM kept (exposure rubric, step 3: guardians can only be other keys, so readers switch to a new contract).

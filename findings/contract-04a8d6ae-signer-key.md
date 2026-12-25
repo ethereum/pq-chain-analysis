@@ -2,9 +2,9 @@
 id: contract-04a8d6ae-signer-key
 format: 2
 title: "Idle bridge pays vouchers one fixed ECDSA key signs"
-status: candidate
-severity: MEDIUM
-justification: "One forged key takes the tokens held once one is listed; the key is fixed, and an admin controls the token list."
+status: confirmed
+severity: LOW
+justification: "No token is listed, so a voucher pays nothing; the admin could list one, and the fixed key would then decide."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 action: "Don't list a token here; use a bridge that checks a post-quantum signature."
 evidence_level: bytecode
 checks:
@@ -89,12 +89,46 @@ checks:
   for:
   - justification
   - action
+- id: "zero"
+  bytecode: "0x04a8d6aec65a336e9ba637122215f84c799e15e3"
+  has: "576040517ff645eedf"
+  says: "an empty recovery reverts with ECDSAInvalidSignature"
+  for:
+  - notes
+  - justification
+- id: "canistercode"
+  code: "0x0cd939706e49d8efe297cafc365f1d4a6d9622ca"
+  is: "empty"
+  says: "the signer's account holds no code"
+  for:
+  - notes
+  - justification
+- id: "adminnonce"
+  nonce: "0x2866b60b7c65a222b9d20d00a0d8ef23a1079188"
+  says: "the admin key has sent 28 transactions"
+  for:
+  - notes
+  - justification
+  min: 28
+- id: "admin-code"
+  code: "0x2866b60b7c65a222b9d20d00a0d8ef23a1079188"
+  is: "empty"
+  says: "the admin has no code, so its role belongs to a directly acting key"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: bridgeIn refuses unlisted tokens before the signature check, the list is empty at the block, admin key can list one. LOW per step 1."
+  claims: "d7b9b2c874ad4a4e56f12f77467a6c2b17a4d41beb828ba8dc45d6aa368b5a59"
 related:
 - contract-04a8d6ae-fixed-signer
 ---
@@ -112,7 +146,7 @@ This bridge pays tokens to a user who brings a voucher signed by one key, fixed 
 
 ### Mechanism
 
-Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. So the bridge is idle but a live admin can restart it. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. So the bridge is idle but a live admin can restart it. Rated LOW (exposure rubric, step 1): no token is listed, so bridgeIn reverts before the signature check and nothing can be taken; only the admin, a live key account, can list one.
 
 ### Checks
 
@@ -128,3 +162,5 @@ Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes)
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the fixed signer, the empty token list, a refused USDT bridge-in, the ETH held and the admin read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): no token is listed, so nothing can be taken at the block; impact set to liveness.
