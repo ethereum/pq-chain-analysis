@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveDispute is onlyArbitrator and needs the buyer's or seller's ecrecover; the arbitrator is the owner here and chooses the outcome, so no-vouch stays; the 0.0144 ETH is trade funds."
   claims: "1d337e62a1ef4bd41305c86055219e7ce973740a5fa30a7e84470f5d92302ee3"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "1d337e62a1ef4bd41305c86055219e7ce973740a5fa30a7e84470f5d92302ee3"
 related:
 - localethereumescrows-9f543912-own-signature-only-exit
 ---
@@ -306,3 +312,5 @@ resolveDispute (lines 151-184) carries onlyArbitrator (lines 80, 161). It recove
 - 2026-12-24: justification set to its parent's, which was re-judged after this card was written (COPIES-FOLLOW-PARENT).
 - 2026-12-24: confirmed by a reader other than the finder: the arbitrator is the owner on this copy and takes the fee a ruling credits; it chooses the outcome, so no-vouch stays. whose set to users (no collected fees).
 - 2026-12-24: made an ordinary card: the script's copy line was removed because this copy needs its own judgment (the arbitrator is the owner here).
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

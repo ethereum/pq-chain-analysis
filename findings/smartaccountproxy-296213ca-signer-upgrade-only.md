@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp requires an allow-listed tx.origin (bundlergate, validateop); the owner is refused (ownernotbundler) and cannot whitelist itself (ownercannotwhitelist), so no-vouch holds."
   claims: "ac1f62857d622c81405a22e5649f95074ba747b1cd46284ef220b20c3f0fff7f"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "ac1f62857d622c81405a22e5649f95074ba747b1cd46284ef220b20c3f0fff7f"
 related: []
 ---
 
@@ -288,3 +294,5 @@ The proxy's fallback delegatecalls the implementation named in slot 0. Its initi
 - 2026-12-24: #5002: re-judged under the owner's self-bundling ruling: EntryPoint v0.6 takes a coded caller, but the
   account's allow-list refuses the owner and another account owns it, so the owner cannot bundle its own operation;
   stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+
