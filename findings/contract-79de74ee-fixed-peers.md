@@ -3,7 +3,7 @@ id: contract-79de74ee-fixed-peers
 format: 2
 title: Bridge withdrawals lock for good if one of its fixed peers takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
 pattern: PQ-17
@@ -311,3 +311,4 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - 2026-12-23: judged for task #4708 as a copy of the D3 bridge Master family, from the disassembly, the state at the block and calls with overrides.
 - 2026-12-23: confirmed for task #4736: state and calls re-run; same shape as contract-fa7ed6fa-fixed-peers.
 - 2026-12-23: the deposit cited before moved nothing; another is cited.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

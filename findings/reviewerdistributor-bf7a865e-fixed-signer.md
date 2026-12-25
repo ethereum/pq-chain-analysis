@@ -3,7 +3,7 @@ id: reviewerdistributor-bf7a865e-fixed-signer
 format: 2
 title: "New reviewers cannot register if the fixed TEE signer's account takes real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
 category: migration-notice
 pattern: PQ-17
@@ -225,3 +225,4 @@ The constructor (54-79) sets immutable collection, owner, N and the registration
 - 2026-12-22: found for #4480 among the deployments of the owner of reviewerdistributor-d58db8d9; scaffolded by tools/new_finding.py at block 26684592.
 - 2026-12-22: #4511: corrected: the TEE signer is not set yet at the block, so the action is about choosing it.
 - 2026-12-22: #4511: confirmed by a session other than its finder (the lead's ruling); the question on who holds the key is answered.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

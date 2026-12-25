@@ -3,7 +3,7 @@ id: amlokprojectwallet-d4bfa47f-fixed-signer
 format: 2
 title: Project owner's USDC locks if the platform signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The owner submits a platform signature and loses; the key is fixed and only the platform's account can vouch.
 category: migration-notice
 pattern: PQ-17
@@ -169,3 +169,4 @@ Same code as the card amlokprojectwallet-f4565a4e-fixed-signer; its reading of t
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of amlokprojectwallet-f4565a4e-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): whose filled.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

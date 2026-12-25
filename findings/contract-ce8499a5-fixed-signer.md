@@ -3,7 +3,7 @@ id: contract-ce8499a5-fixed-signer
 format: 2
 title: Voucher holders cannot redeem ETH if the deployer's signing key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the deployer's account takes real code; the key is set only at deployment and voucher holders go unpaid.
 category: migration-notice
 pattern: PQ-17
@@ -240,3 +240,4 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
 - 2026-12-23: #4701: the code read again. Its one storage write is the nonce in slot 1, so nothing replaces the signer. whose stays users. The count of 53 transactions is dropped: 53 is the signer's nonce, which its delegation raised too. Confirmed.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -3,7 +3,7 @@ id: btxescrow-cef18daf-fixed-signer
 format: 2
 title: "BTX escrow locks deposits if its fixed funding or oracle keys take real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Nothing breaks until a funding or oracle key takes real code; no function can replace those keys."
 category: migration-notice
 pattern: PQ-17
@@ -336,3 +336,4 @@ A buyer whose wallet cannot call the contract sends USDC to a CREATE2 address de
 - 2026-12-22: reported for #4355 after reader-200 left the BtxEscrow row as a question on #4298; scaffolded at block 26438999.
 - 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17, and the oracle keys added, like btxescrow-516198f6.
 - 2026-12-22: #4393: confirmed by a session other than its finder.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

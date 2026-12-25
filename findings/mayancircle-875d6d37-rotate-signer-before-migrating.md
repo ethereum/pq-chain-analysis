@@ -3,7 +3,7 @@ id: mayancircle-875d6d37-rotate-signer-before-migrating
 format: 2
 title: Mayan Circle strands CCTP transfers if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the Wormhole verifier is immutable.
 category: migration-notice
 pattern: PQ-17
@@ -193,3 +193,4 @@ redeemWithFee calls the immutable Wormhole core's parseAndVerifyVM, requires the
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: INFORMATIONAL to HIGH by R3/R4 (the owner, 2026-12-25), not CRITICAL: its own guardian role can rescue the USDC it holds with rescueToken, so only that act prevents the lock.

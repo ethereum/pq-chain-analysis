@@ -3,7 +3,7 @@ id: contract-a227c933-signature-rechecked
 format: 2
 title: "Chequebook stops paying cheques once its issuer's account takes real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "The issuer can already withdraw all it holds without migrating; a migration only ends the cheque path for good."
 category: migration-notice
 pattern: PQ-17
@@ -219,5 +219,6 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 - 2026-12-20: #3999 (reader of another family): re-patterned from PQ-15 CRITICAL to the PQ-17 notice, since the issuer can
   withdraw the whole balance without migrating (check issuer-withdraws).
 - 2026-12-20: #4007: skylenet, the finder, agreed with PQ-17.
-- 2026-12-22: #4544: the question of a PQ-15 card for a later hard deposit dropped on the lead's ruling: none exists at the block, so the card stays the PQ-17 notice.
+- 2026-12-22: #4544: no PQ-15 card for a later hard deposit, on the lead's ruling: none exists at the block.
 - 2026-12-23: independently verified at block 26,660,000, confirmed as PQ-17 migration notice, moved from triage/ to findings/, and stamped (#4622).
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

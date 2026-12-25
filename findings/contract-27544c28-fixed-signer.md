@@ -3,7 +3,7 @@ id: contract-27544c28-fixed-signer
 format: 2
 title: Depositors cannot withdraw once the owner key's account has real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Each withdrawal needs the owner's signature; with real code there, depositors cannot vouch for it or replace it.
 category: migration-notice
 pattern: PQ-17
@@ -218,3 +218,4 @@ deposit() credits the caller. withdraw(bytes) (0x0968f264) wants a deposit of th
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-756b1622, with the same code and owner; the owner withdrew twice and the contract now holds less than its recorded deposits.
 - 2026-12-23: #4815: confirmed by another agent; code compared with the confirmed contract of the same code, every check run again.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

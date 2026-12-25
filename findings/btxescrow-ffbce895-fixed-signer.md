@@ -3,7 +3,7 @@ id: btxescrow-ffbce895-fixed-signer
 format: 2
 title: "BTX escrow locks deposits if its fixed funding or oracle keys take real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Nothing breaks until a funding or oracle key takes real code; no function can replace those keys."
 category: migration-notice
 pattern: PQ-17
@@ -307,3 +307,4 @@ _recoverUnprefixed (710-724) calls ecrecover. fundingAuthorizer is immutable (10
 
 - 2026-12-22: found for #4480 among the deployments of the account that deployed btxescrow-cef18daf; scaffolded by tools/new_finding.py at block 26684592.
 - 2026-12-22: #4511: confirmed by a session other than its finder, on the lead's ruling that an INFORMATIONAL entry needs no other model family. Buyers and sellers lose when a fixed key cannot vouch, not the key's holder: third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
