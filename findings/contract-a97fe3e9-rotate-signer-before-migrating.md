@@ -3,9 +3,8 @@ id: contract-a97fe3e9-rotate-signer-before-migrating
 format: 2
 title: Bridge lock executors must be replaced before their accounts take real code
 status: candidate
-severity: INFORMATIONAL
-justification: Nothing breaks unless an executor moves to real code; a relayer submits its signatures, so it cannot
-  vouch there.
+severity: HIGH
+justification: "If the signers' accounts take real code, users' money stays locked unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -421,7 +420,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
@@ -457,6 +456,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeLock/executeUnlock recover 2-of-3 stored executors and anyone may call them, so a migrated executor cannot vouch; updateExecutors needs 2 current signatures with 1.5-5 day delay; admin upgrade exists."
   claims: "e8655cf1ccac85780dab4e0edaa6f8dcdf2ae05fdb3571cb0e415cb758b86a34"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "cbc6f41fb6bb16e6c95ada8810b89f75b1e3ae797bdf9c715714871b0b34976b"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' locked balances are at stake; the live admin can upgrade and 2 of 3 executors can rotate; checks re-ran at the block."
+  claims: "cbc6f41fb6bb16e6c95ada8810b89f75b1e3ae797bdf9c715714871b0b34976b"
 related: []
 ---
 
@@ -478,7 +489,6 @@ The address is an EIP-1967 proxy (92 bytes) whose implementation slot holds 0x38
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for an executor with code: the check compares the named executor directly with ecrecover's result (bytes 8a5afa15...14146133b5 at 0x3119).
 - Ruled out: an EIP-7702 delegation at an executor still recovers under EIP-8151; only real code stops counting.
 - Ruled out: a fixed gas amount on the recovery: the precompile call forwards GAS (5afa), so nothing breaks with nobody migrating.
@@ -490,5 +500,5 @@ The address is an EIP-1967 proxy (92 bytes) whose implementation slot holds 0x38
 
 ### History
 
-- 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25).

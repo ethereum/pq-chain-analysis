@@ -3,8 +3,8 @@ id: contract-06606faf-signer-quorum
 format: 2
 title: "Hyperlane module for six chains trusts one ECDSA validator key"
 status: candidate
-severity: LOW
-justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "One forged key passes any message; its routes have two owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -118,22 +118,20 @@ checks:
   is: "0xc04d2e2e09e0e5abebb4555aff21b998ddee4f57"
   says: "the owner of the Mailbox, who sets its default module, one account"
   for:
-  - justification
-  - action
   - notes
 - id: "sw-1"
-  call: "0x9c8242c156aa755b3fce7f8d7f278a0942f90ca0"
-  data: "0xf794687a00000000000000000000000006606faf4fbdc854603127a5047285228b71c493"
-  from: "0xc04d2e2e09e0e5abebb4555aff21b998ddee4f57"
+  call: "0xb54a497145a0521db3783b0f1c68af84bd42664f"
+  data: "0x0e72cc0600000000000000000000000006606faf4fbdc854603127a5047285228b71c493"
+  from: "0x0710c575643faf1789e5069d403ca1e7caa34206"
   is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
+  says: "the owner of the route 0xb54a4971 names another module for it in one call"
   for:
   - justification
   - action
   - notes
 - id: "sw-other"
-  call: "0x9c8242c156aa755b3fce7f8d7f278a0942f90ca0"
-  data: "0xf794687a00000000000000000000000006606faf4fbdc854603127a5047285228b71c493"
+  call: "0xb54a497145a0521db3783b0f1c68af84bd42664f"
+  data: "0x0e72cc0600000000000000000000000006606faf4fbdc854603127a5047285228b71c493"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
   says: "another account cannot"
@@ -145,7 +143,16 @@ checks:
   data: "0x0e72cc0600000000000000000000000006606faf4fbdc854603127a5047285228b71c493"
   from: "0xc04d2e2e09e0e5abebb4555aff21b998ddee4f57"
   is: "0x"
-  says: "the owner of the route 0xf5d6c261 names another module in one call"
+  says: "the owner of the route 0xf5d6c261 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000b54a497145a0521db3783b0f1c68af84bd42664f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000f5d6c2614ec2e98328f08ea989735057f0538f3e0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000710c575643faf1789e5069d403ca1e7caa34206000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000c04d2e2e09e0e5abebb4555aff21b998ddee4f57"
+  says: "who controls one route of each owner: 2 reads, no two owners the same"
   for:
   - justification
   - action
@@ -172,7 +179,7 @@ This Hyperlane module decides whether messages from six chains are genuine: its 
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0xb54a4971 125.35 USDC and 51.78 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xc04d2e2e, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on 0xf5d6c261).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0xb54a4971 125.35 USDC and 51.78 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is one. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Two independent owners would each have to act: 0x0710c575 (2 routes), 0xc04d2e2e.
 
 ### Checks
 
@@ -189,3 +196,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

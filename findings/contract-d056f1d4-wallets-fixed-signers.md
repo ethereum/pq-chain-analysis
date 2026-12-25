@@ -3,7 +3,7 @@ id: contract-d056f1d4-wallets-fixed-signers
 format: 2
 title: User's wallet locks if its fixed enclave co-signer key takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Spends carry the enclave's co-signature; its code cannot vouch in a client's transaction, and nothing
   replaces it.
 category: migration-notice
@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Enclave key (slot 0) is written only by the closed initializer (11 SSTOREs read) and co-signs every spend; execute checks no caller, so the client cannot make it vouch: third-party."
   claims: "82767112dfd386f5e35241eace0b782eaa6ae905e106e1540319a54e6d60e4b1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "da3d42024a485279293ae6539d668a7f17ee61142faef59891b811b8c96cf132"
 related: []
 ---
 
@@ -292,3 +298,4 @@ The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, so it canno
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

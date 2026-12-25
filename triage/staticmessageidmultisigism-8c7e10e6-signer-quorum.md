@@ -216,9 +216,10 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 
 ### Questions
 
-- The module also serves Renzo's two old routes 0x0b386cae and 0xdff621f9. Their owner is address 1, so nobody can switch their module, and only the token's mint limit of 0, which Renzo's Safe 0xd1e66263 sets, keeps a forged message from minting. The rating counts only the live routes. Does a route that nobody can switch, held closed by another party's setting, change it? This is the owner's open question on the 12 modules that serve only those routes (#5187, 08:12).
+- Two of the module's three routes are Renzo's old ones, 0x0b386cae and 0xdff621f9. Their owner is address 1, so nobody can switch them, and by the owner's answer of 2026-12-25 the most routes decide. Their mint limit of 0, set by Renzo's Safe 0xd1e66263, keeps a forged message from releasing anything today. Is that CRITICAL, or rated by what the routes can release now? (#209, 10:27). A CRITICAL rating also needs a reader of another model family.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: the old routes are two of three, so by the owner's answer of 2026-12-25 they decide; the rating is a question.
