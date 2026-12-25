@@ -1,8 +1,8 @@
 ---
 id: realitio-v2-1-arbitratorwithappeals-f72cfd1b-stipend-locked-payout
 format: 2
-title: "Kleros arbitrator for Reality.eth pays rewards by a send anyone can trigger"
-status: candidate
+title: "Kleros arbitrator for Reality.eth pays rewards by a send others can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -101,13 +101,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push checks at block 26,191,751: 0.4862 ETH plain, nothing coded; contributions cleared (289) before an unchecked send (290); no owner functions"
+  claims: "f5d7027b8d60896b59b851aed264927e676e3a94208071099c28c936ccc5df44"
 related: []
 ---
 
 ## What happens
 
-People pay appeal fees here to back an answer to a Reality.eth question in Kleros's court, and get rewards or refunds back by send, in a call anyone can make. The claim is cleared first, so if the backer's account has code that can't take the 2,300-gas stipend, the ETH stays here unclaimed.
+People pay appeal fees here to back an answer to a Reality.eth question in Kleros's court, and get rewards or refunds back by send, in a call someone else can make. The claim is cleared first, so if the backer's account has code that can't take the 2,300-gas stipend, the ETH stays here unclaimed.
 
 ## Evidence
 
@@ -118,7 +124,7 @@ People pay appeal fees here to back an answer to a Reality.eth question in Klero
 
 ### Mechanism
 
-withdrawFeesAndRewards (lines 275-294) needs only a resolved question. It computes the contributor's amount, clears round.contributions (289) and pays with _contributor.send(amount) (290), ignoring the result; withdrawFeesAndRewardsForAllRounds (255-267) loops over it. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call it first, but so can anyone else. The contract has no owner and no function sends ETH elsewhere. It holds nothing at the block; it is in use, with questions sent to it in December 2026.
+withdrawFeesAndRewards (lines 275-294) needs only a resolved question. It computes the contributor's amount, clears round.contributions (289) and pays with _contributor.send(amount) (290), ignoring the result; withdrawFeesAndRewardsForAllRounds (255-267) loops over it. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call it first, but so can another caller. The contract has no owner and no function sends ETH elsewhere. It holds no ETH at the block.
 
 ### Checks
 
@@ -130,9 +136,9 @@ withdrawFeesAndRewards (lines 275-294) needs only a resolved question. It comput
 - value at block 26,709,000: 0.00 ETH + 0 priced tokens = $0
 - Executed as read-only calls at block 26,191,751, before a real refund, from a stand-in for the sender: 0.4862 ETH arrives while the user has no code, and nothing once it has code that writes storage.
 - The past refund read was sent by the payee itself.
-- Eight more addresses run this code; none holds ETH at the block, and none has an entry yet.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40, with the Kleros list contracts.
+- 2026-12-25: confirmed (#5440): the refund before block 26,191,752 re-run with storage-writing code at the user: 0.4862 ETH arrives without code, nothing with it while the call succeeds. No owner, and no other function sends ETH. INFORMATIONAL under R3: only the backer who takes code loses.

@@ -2,7 +2,7 @@
 id: omniversalescrow-a9a239cb-stipend-locked-payout
 format: 2
 title: "Escrow can only pay its two parties by a transfer the other side sends"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The depositor or arbiter releases and loses nothing if it fails; a coded payee's ETH stays in the escrow."
 category: migration-notice
@@ -93,7 +93,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aefd-24bb-742e-b229-c0e28fca3e4d, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain releases 1 ETH, push-coded reverts the release; refund and resolveDispute pay only the other party (158, 173-176); no owner sweep"
+  claims: "05a6facb224dd9f104ec4d418406394d23a3405c764ebac4049789780a03217e"
 related: []
 ---
 
@@ -110,7 +116,7 @@ This escrow holds a depositor's ETH and pays it to a beneficiary, or back, by a 
 
 ### Mechanism
 
-createEscrow and fundEscrow are open to anyone; fundEscrow takes exactly escrow.amount in ETH. releaseEscrow (line 143) is for the depositor, the arbiter, or anyone once a release time has passed, and pays escrow.beneficiary with transfer (150). refundEscrow (154) is for the arbiter or the beneficiary and pays the depositor with transfer (158). resolveDispute (169) is for the arbiter and pays one of the two with transfer (173, 176). A payee whose account needs more than 2,300 gas makes each of these revert, and the escrow stays funded: it can still go to the other party, never to that payee. When a release time is set the beneficiary can send the release itself, which warms its account, but code that writes storage on receive still refuses. No other function sends ETH, and there is no owner sweep.
+createEscrow is open to all callers; fundEscrow is the depositor's and takes exactly escrow.amount in ETH. releaseEscrow (line 143) is for the depositor, the arbiter, or anyone once a release time has passed, and pays escrow.beneficiary with transfer (150). refundEscrow (154) is for the arbiter or the beneficiary and pays the depositor with transfer (158). resolveDispute (169) is for the arbiter and pays one of the two with transfer (173, 176). A payee whose account needs more than 2,300 gas makes each of these revert, and the escrow stays funded: it can still go to the other party, never to that payee. When a release time is set the beneficiary can send the release itself, which warms its account, but code that writes storage on receive still refuses. No other function sends ETH, and there is no owner sweep.
 
 ### Checks
 
@@ -121,10 +127,11 @@ createEscrow and fundEscrow are open to anyone; fundEscrow takes exactly escrow.
 - Sourcify for 0xa9a239cbe8a447c0a2483b12e504d8d0f75d2294: verified, name OmniversalEscrow
 - value at block 26,709,000: 0.00 ETH + 0 priced tokens = $0
 - Executed as a read-only call at the block, from a stand-in for the depositor.
-- Dormant: created in block 26,665,220 and never called; anyone can still open an escrow in it.
+- It holds no ETH at the block; a new escrow can still be opened.
 - The asset type is only a label: fundEscrow and the payouts move ETH whatever it says.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40 from a scan of code created after block 26,438,999.
+- 2026-12-25: confirmed (#5440): releaseEscrow, refundEscrow and resolveDispute re-read in the verified source, and the release re-run with storage-writing code at the beneficiary: it reverts and the escrow stays funded. No owner sweep. INFORMATIONAL under R3: only the payee who takes code loses.
