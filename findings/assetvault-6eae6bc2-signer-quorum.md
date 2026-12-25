@@ -2,7 +2,7 @@
 id: assetvault-6eae6bc2-signer-quorum
 format: 2
 title: "Asset vault pays withdrawals on validators' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys withdraw what the vault holds; the proxy can be upgraded."
 category: quantum-exposure
@@ -77,12 +77,51 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a"
+  fn: "paused()(bool)"
+  is: false
+  says: "the vault is not paused at the block"
+  for:
+  - what
+- id: "upgrade-role"
+  source: "0xab3d96237328385f8988166c6d7788a63f48dda6"
+  file: "src/AssetVault.sol"
+  lines: [220, 222]
+  has: "internal override(UUPSUpgradeable) onlyRole(UPGRADE_ROLE) {}"
+  says: "an UPGRADE_ROLE holder can upgrade the vault"
+  for:
+  - justification
+  - action
+- id: "upgrader"
+  call: "0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x88aa719609f728b0c5e7fb8dd3608d5c25d497efbb3b9dd64e9251ebba101508", "0x8d91b670579d36a5ff7ef8b7e6529a70d32588a5"]
+  is: true
+  says: "0x8d91b670 holds UPGRADE_ROLE at the block"
+  for:
+  - justification
+  - action
+- id: "mock-held"
+  call: "0x9be322b3db23eceb08af4092f9afaef29db515ea"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6eae6bc2d0e81e3f20bd6d6b66e939dd1294906a"]
+  is: 16950000000000000000
+  says: "the vault holds 16.95 of a token named STGMOCK at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: AssetVault.sol line 706 recovers with ECDSA and line 722 checks summed power; not paused, and UPGRADE_ROLE held by 0x8d91b670 gates the upgrade"
+  claims: "44e9828daab6c890858f09690b1ec0cd97b111007a2ef65836683f40df9d5aaf"
 related:
 - assetvault-6eae6bc2-rotate-signer-before-migrating
 ---
@@ -99,7 +138,7 @@ This vault pays out a withdrawal when validators with enough power have signed i
 
 ### Mechanism
 
-The address is the live proxy of AssetVault; its EIP-1967 slot points to the implementation and the initializer slot is 1. _verifyValidatorSignature (AssetVault.sol 684-725) recovers each signature with ECDSA.tryRecoverCalldata, matches it against the supplied validator list, and requires the summed power to reach the required power stored for that list's hash. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+The address is the live proxy of AssetVault; its EIP-1967 slot points to the implementation and the initializer slot is 1. _verifyValidatorSignature (AssetVault.sol 684-725) recovers each signature with ECDSA.tryRecoverCalldata, matches it against the supplied validator list, and requires the summed power to reach the required power stored for that list's hash. requestWithdraw (line 417) also needs OPERATOR_ROLE and runs while the vault is not paused, which it is not at the block. One account, 0x8d91b670, holds UPGRADE_ROLE. Rated MEDIUM (exposure rubric, step 3): a contract upgrade by that role.
 
 ### Checks
 
@@ -111,8 +150,9 @@ The address is the live proxy of AssetVault; its EIP-1967 slot points to the imp
 - Sourcify for 0xab3d96237328385f8988166c6d7788a63f48dda6: verified, name AssetVault
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Value: no ETH; the only token Xatu shows it keeping is 16.95 STGMOCK, unpriced, so it holds nothing priced today.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause, the upgrade role and the vault's holdings read.
