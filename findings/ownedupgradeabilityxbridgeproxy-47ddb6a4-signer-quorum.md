@@ -120,7 +120,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify needs one ecrecover match per stored signer (363-369) before unlock pays; the proxy is in maintenance and its owner, the same account, can lift it"
+  claims: "b67fbed02a55489a7a56d9913db0d61d2ae30fcd72f9434ecc68dfdaecd954af"
 related:
 - ownedupgradeabilityxbridgeproxy-47ddb6a4-rotate-signer-before-migrating
 ---
