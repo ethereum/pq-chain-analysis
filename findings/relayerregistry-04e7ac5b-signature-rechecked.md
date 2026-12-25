@@ -2,9 +2,9 @@
 id: relayerregistry-04e7ac5b-signature-rechecked
 format: 2
 title: Late-delivery slashes fail for relayers whose receipt signer takes real code
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "A relayer whose receipt signer has real code escapes the late-delivery slash; no setter replaces the signer."
+justification: "A relayer whose receipt signer has real code escapes the late-delivery slash; no update path, and nothing is locked."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 2
   last: 2026-12-15
 impact: liveness
-action: "Add a way to replace a relayer's receipt signer before its account takes real code; the current one is fixed."
+action: "Deploy a registry that records each receipt on chain when it is given, so a later slash needs no signature."
 evidence_level: source
 checks:
 - id: slashlate-fn
@@ -182,6 +182,7 @@ checks:
   says: the receipt signer is an EIP-7702 delegated account at the block
   for:
   - what
+  - evidence-3
   - notes
 - id: signer-nonce
   nonce: '0x199734fee040ceb0853246d8f96713a5e93d1990'
@@ -219,18 +220,31 @@ checks:
   for:
   - what
   - justification
+- id: other-slash
+  source: '0x04e7ac5b1ee207e8576d8446d38ea1dc1d25ef4c'
+  file: src/RelayerRegistry.sol
+  line: 264
+  has: 'function slashCensored(bytes32 digest, address relayer) external {'
+  says: a relayer challenged on chain can still be slashed without any signature
+  for: [notes]
 sources:
-- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3"
+- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: slashLate recovers a stored signer that no function replaces, so real code there voids the proof; the claimant and pool miss a bounty, nothing is locked. MEDIUM, like the other fraud-proof cards."
+  claims: "af9956a5cced62712471a8bf3bfed3fb9335d3a0dc150c1a123bd0ed9a3e75e7"
 related: []
 ---
 
 ## What happens
 
-RelayerRegistry holds EPH bonds behind signed Receipts. If a relayer breaks one, anyone proves it with the relayer's ECDSA signature and slashes its bond. A receipt signer whose account takes real code recovers to nothing, so slashLate reverts and the relayer escapes the slash and keeps its bond.
+RelayerRegistry holds EPH bonds behind signed Receipts. If a relayer delivers late, anyone can prove it with its signed receipt and have part of its bond slashed. A receipt signer whose account takes real code recovers to nothing, so the proof fails and the relayer keeps that part.
 
 ## Evidence
 
@@ -259,3 +273,4 @@ slashLate (RelayerRegistry.sol 181) is open to anyone. It recovers the signer of
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26707600; found by the #5339 PQ-15 scan of code created in blocks 26,439,000 to 26,707,600.
+- 2026-12-25: MEDIUM kept on confirmation (#5375). The claimant misses a reward of 2,000 EPH and the bounty pool 18,000; neither has money in the registry. slashCensored and the governance slash need no signature. The advice no longer asks for a signer setter: a relayer could use one to void its own receipts.
