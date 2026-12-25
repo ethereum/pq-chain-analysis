@@ -2,7 +2,7 @@
 id: xplusbridge-92f228e6-signer-key
 format: 2
 title: "XplusBridge pays withdrawals on one relayer's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out all deposits; the owner can upgrade the bridge."
 category: quantum-exposure
@@ -112,12 +112,32 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [justification, action, notes]
+- id: "daily-cap"
+  source: "0x791c9cf4f28b264239d8aa98773d61aa57d2af1a"
+  file: "contracts/XplusBridge.sol"
+  lines: [269, 272]
+  has: "withdrawData.dailyWithdrawCount + amount <= tokenInfo.dailyMaxWithdraw,"
+  says: "a withdrawal to a recipient that is not exempted must stay within the token's daily maximum"
+  for: [notes]
+- id: "cap-setters"
+  source: "0x791c9cf4f28b264239d8aa98773d61aa57d2af1a"
+  file: "contracts/XplusBridge.sol"
+  lines: [160, 164]
+  has: "function setExemptedAddress(address _user, bool _allowed) external onlyOperator {"
+  says: "the operator sets the daily maximum and the exempted recipients"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (249-297) pays on the stored relayer's EIP-712 signature within a daily cap the operator sets; the owner holds the proxy admin and do-upgrade passes from it"
+  claims: "68514bb677a3b71978a0afb8b5170d29c1e28c3927d77f243f96832270790e7f"
 related:
 - xplusbridge-92f228e6-rotate-signer-before-migrating
 ---
@@ -135,7 +155,7 @@ This bridge pays withdrawals of ETH and tokens on a deposit record that one stor
 
 ### Mechanism
 
-withdraw (249-308) builds an EIP-712 digest of the deposit, recovers the signer with OpenZeppelin ECDSA (296), requires the stored relayer (297) and pays. setRelayer is the owner's; the same account owns the proxy's admin. The last withdrawal was in 2023. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+withdraw (249-308) builds an EIP-712 digest of the deposit, recovers the signer with OpenZeppelin ECDSA (296), requires the stored relayer (297) and pays. Each token's withdrawals are capped per day unless the recipient is exempted (269-274), and the operator sets both (160-166), so the cap slows a drain without stopping it. setRelayer is the owner's; the same account owns the proxy's admin. The last withdrawal was in 2023. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -151,3 +171,4 @@ withdraw (249-308) builds an EIP-712 digest of the deposit, recovers the signer 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: read again for #5237 (skylenet): added the daily withdrawal cap the signed path passes; the owner's upgrade is the fix, so MEDIUM stands whatever one payout can take.
