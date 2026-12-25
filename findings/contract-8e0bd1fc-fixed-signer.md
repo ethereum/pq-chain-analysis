@@ -2,9 +2,9 @@
 id: contract-8e0bd1fc-fixed-signer
 format: 2
 title: Players cannot join this game once its signing keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Works until a signing key's account takes real code; the keys are fixed and players cannot make them vouch.
+justification: Works until a signing key's account takes real code; the keys are fixed, and the game asks nobody to vouch.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -130,6 +130,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: one-recovery-play
+  tx: "0xd3f66b56fc6bd3cd6106b914399f64e0482ba20054fde048052830a61aefc533"
+  to: "0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5"
+  ok: true
+  says: a player who had joined played and was paid, sending a proof and no signature
+  for:
+  - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -143,13 +150,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Joins need a key set at deployment and nothing replaces it. A test key passes only when it is in the set. A real play after the join paid without a signature. Players put no money in, so nobody else loses: INFORMATIONAL."
+  claims: "db7deb04d55d2c64b9daf9873500a4a207b053b313411576d76569ccedb73e25"
 related: []
 ---
 
 ## What happens
 
-This USDC game lets a player in only with a message signed by one of a set of keys stored at deployment, each usable once. No function writes that set again. If a key's account takes real code, its signature fails: players send the call and cannot make the key vouch, and nothing replaces it.
+This USDC game lets a player in only with a message signed by one of a set of keys stored at deployment, each usable once. No function writes that set again. If a key's account takes real code, its signature fails unless that account vouches in the player's own call, and nothing replaces the key.
 
 ## Evidence
 
@@ -161,7 +174,7 @@ This USDC game lets a player in only with a message signed by one of a set of ke
 
 ### Mechanism
 
-The signed function recovers the signer, requires its bit in the slot-9 mapping and an unused bit in the slot-10 mapping, sets the slot-10 bit and registers the caller for a 30-minute session. The runtime writes slots 0 to 6 and other mappings, never slot 9, so only the constructor set the keys. A constant admin is compared with the caller in the owner functions. Players send the call; they lose entry when a key does not vouch, and cannot make it vouch: third-party.
+The signed function recovers the signer, requires its bit in the slot-9 mapping and an unused bit in the slot-10 mapping, sets the slot-10 bit and registers the caller for a 30-minute session. The runtime writes slots 0 to 6 and other mappings, never slot 9, so only the constructor set the keys. A constant admin is compared with the caller in the owner functions. Players send the call and lose entry when a key does not vouch; no direct call replaces a key: third-party.
 
 The game is closed at the block: after two joins the admin ended it and took the rest of the pot, and a join is refused before any signature check. The admin can fund it again (0xcab22861), which opens it with the same key set, three of the five keys unused. So it is dormant, not retired.
 
@@ -173,17 +186,14 @@ The game is closed at the block: after two joins the admin ended it and took the
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Routescan for 0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
-
 - The slot-9 lookup follows the recovery (the bytecode check); the admin is a constant compared with the caller.
 - Ruled out: ERC-1271 (no 1626ba7e); a writer of slot 9 (none among the runtime's SSTORE sites, listed for the 19 KB code).
-
-### Questions
-
-- Who holds the five keys. They were set by the constructor and each works once; the first two joins used the fourth and the fifth. If the operator hands each one to a player as an invite, the player is the signer and can make it vouch, and the third-party reading fails. The chain does not show it.
-- Copies of this code are in the census; they go to tools/copies.py once this entry is confirmed.
+- Not shown by the chain: who holds the five keys. Each game of this operator got new keys, each good for one join, so they may be invite codes given to players. A player who holds its own key could make it vouch. The game doesn't require that, so the card counts the key as someone else's.
+- Who else loses (the owner's rule of 2026-12-25): nobody. The code's one transferFrom is in the admin's funding function, so players put no money in. The one ecrecover call is at the join; a real play after it (0xd3f66b56) was stepped through and paid the player with no recovery. So a session already open isn't affected, and the admin can take the pot back. INFORMATIONAL stays.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that the game's server keys gate players third-party, whose money it is aside.
 - 2026-12-23: read for task #4723. Joins were run with a test key in and out of the key set; the state at the block is added. Kept a candidate: who holds the keys is open.
+- 2026-12-25: #5322: confirmed. INFORMATIONAL kept under the owner's rule of the same day: only the refused join is lost.

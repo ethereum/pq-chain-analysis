@@ -2,9 +2,9 @@
 id: contract-da864364-signer-key
 format: 2
 title: "Payment bridge entry accepts requests on one forgeable ECDSA key"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forged request only spends its sender's own money; the owner can upgrade the bridge."
+justification: "A forged request skips only the protocol fee and spends its sender's own money; the owner can upgrade the bridge."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -24,7 +24,7 @@ contract:
   admin: "0xa3cb56292e5c4c2180a4a0635f5fbd49c0cc64b5"
 value:
   usd: 137
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -133,12 +133,41 @@ checks:
   for:
   - evidence-2
   - justification
+- id: "fee-info"
+  call: "0xda864364f7d1ebcc7c89e9610ebdef45ddf5f81b"
+  fn: "getProtocolFeeInfo()(address)"
+  is: "0x4988c9c03950f10b14bf7e8bee5d5a4ede8c45b7"
+  says: "the protocol fee goes to this address, not held in the bridge"
+  for: [whose, notes]
+- id: "deposit-log"
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26675303
+  to: 26675303
+  topics:
+  - "0x00000000000000000000000015ec1be323555b1d4c49c5c91dd62c3c5184decc"
+  - "0x000000000000000000000000da864364f7d1ebcc7c89e9610ebdef45ddf5f81b"
+  min: 1
+  says: "the real request pulls the sender's USDC into the bridge"
+  for: [whose, evidence-1, notes]
+- id: "real-tx"
+  tx: "0x60a9b88c9340bef46fbebb2b607f5ca7b642f94074443ee3392a89c2fe5b01d8"
+  to: "0xda864364f7d1ebcc7c89e9610ebdef45ddf5f81b"
+  ok: true
+  says: "the real request transaction succeeded at block 26,675,303"
+  for: [evidence-1, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acc9-79a5-7339-8b36-99db3399ddf3, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: one operator ECDSA key gates requests; the replay passes and a changed digit or removed role reverts; only the fee is at stake; the owner can upgrade."
+  claims: "6ad88b46b1548baa63fafc4c70719b37aa123a3bdfca168d120df44234b03247"
 related:
 - universalbridgev1-da864364-rotate-signer-before-migrating
 ---
@@ -156,24 +185,22 @@ This gateway runs a user's payment or bridge transfer only with a request signed
 
 ### Mechanism
 
-initiateTransaction (0xabb979b9) runs a request only when the ECDSA signature on it comes from a key with the operator role, held at the block by 0x1629ce9d. Re-run at block 26,675,302, a real request passes; with a changed signature it fails with InvalidSignature, and with the role cleared in storage it fails with the bridge's own refusal. It then moves the sender's tokens and calls the forward address in the request. A forged request can skip the fees. Rated LOW (exposure rubric): nothing others own can be taken through the check.
+initiateTransaction (0xabb979b9) runs a request only when the ECDSA signature on it comes from a key with the operator role, held at the block by 0x1629ce9d. Re-run at block 26,675,302, one block before tx 0x60a9..., the exact calldata passes; with a changed signature it fails with InvalidSignature, and with the role cleared in storage it fails with the bridge's own refusal. It moves the sender's tokens and calls the forward address in the request; the protocol fee is paid directly to 0x4988c9c0. The tokens the bridge holds are users' transfer amounts in flight. A forged request skips only the protocol fee. Rated LOW (exposure rubric): the check guards only the fee, and nothing others own can be taken through it. The owner 0xa3cb5629 can upgrade the proxy: upgradeToAndCall succeeds from it and reverts from another account.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 61 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0x1ae003e6d996e83c31ee870b56487b3c441bdb1d
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: 0xa3cb56292e5c4c2180a4a0635f5fbd49c0cc64b5
-- Sourcify and Etherscan for 0xda864364f7d1ebcc7c89e9610ebdef45ddf5f81b: not verified
-- Sourcify and Etherscan for 0x1ae003e6d996e83c31ee870b56487b3c441bdb1d: not verified
+- Sourcify, Routescan and Etherscan for 0xda864364f7d1ebcc7c89e9610ebdef45ddf5f81b: not verified; same for 0x1ae003e6d996e83c31ee870b56487b3c441bdb1d
 - value at block 26,700,000: 0.01 ETH + 3 priced tokens = $137
+- whose: users: the tokens it holds are users' transfer amounts in flight; getProtocolFeeInfo() returns 0x4988c9c0, paid directly
 - Ruled out: a pull from another account: the tokens come from msg.sender.
+- The replay is the linked transaction's exact calldata at the block before it; one hex digit changed reverts with 0x8baa579f.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 - No site the gate can reach shows the source, so the card rests on calls, bytecode and re-run transactions.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x1ae003e6d996e83c31ee870b56487b3c441bdb1d upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-25: confirmed; whose users; the upgrade path read; the replay is the linked transaction's calldata one block before it.
