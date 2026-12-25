@@ -363,17 +363,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 2 of 3 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "ffc97c9b06a0ce6da88c102caedad8f0d4db81d9308d7d4e90376f2a298951b8"
+- who: "skylenet:T-01a2aab2-699a-75af-ad88-03f4a2f1762d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 2 of 3 validators in code, the routes resolve to it, and owner 0x64f6c20e can switch all 5 (step 3, LOW)."
+  claims: "708172d08880c55cbbe73629c1c48591ad5dd27ae2ad1e9244eab56dedbff772"
 related:
 - contract-fcb5e07c-fixed-signer
 ---
 ## What happens
 
-This Hyperlane module checks messages from six chains: two of its three validators must sign each with ECDSA. Five contracts trust it, and about $1,080 stands behind them, most of it USDT in a lockbox. A quantum attacker with two keys can fake a message and take it.
+This Hyperlane module checks messages from six chains: two of its three validators must sign each with ECDSA. Five contracts trust it, and about $1,080 stands behind them, most of it USDT in a vault. A quantum attacker with two keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xfcb5e07cb29ea6840ef01852113bfba6b556bbda#code) names its three validators and the threshold of two in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x7a1e026306164e22e0746d0097b92afcfcc45ba6) pays from [a lockbox](https://etherscan.io/address/0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe) that holds 621.40 USDT, on a message from Incentiv that this module passes.
+- [One route](https://etherscan.io/address/0x7a1e026306164e22e0746d0097b92afcfcc45ba6) takes its tokens from [a vault](https://etherscan.io/address/0x04da4b99ffc82f0e44ded14c3539a6fdad08e2fe), where it has 621.40 USDT, on a message from Incentiv that this module passes.
 - [A delivered message](https://etherscan.io/tx/0xbaa515d591b9b49a4cc1a655f22d3eece102eef6700fadea02a6e3e42431bdc1) passes its check at the block; with one digit of a signature changed, it is refused.
 
 ## Reviewer notes

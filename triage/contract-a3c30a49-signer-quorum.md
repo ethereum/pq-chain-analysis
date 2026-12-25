@@ -193,12 +193,12 @@ related: []
 
 ## What happens
 
-This Hyperlane module checks messages from chain 14508: four of its seven validators must sign each with ECDSA. One contract trusts it, and about $11 stands behind it, most of it USDC in a lockbox. A quantum attacker with four keys can fake a message and take it.
+This Hyperlane module checks messages from chain 14508: four of its seven validators must sign each with ECDSA. One contract trusts it, and about $11 stands behind it, most of it USDC in a vault. A quantum attacker with four keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xa3c30a4979efdb489642a0a11d1bc527e01857d8#code) names its seven validators and the threshold of four in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x3e911cb18a09e4bb81330c17271a13d3e9fa815e) pays from [a lockbox](https://etherscan.io/address/0xfe81d1d1710212bac0b90a5291bccf1450eb52cd) that holds 10.16 USDC, on a message from chain 14508 that this module passes.
+- [One route](https://etherscan.io/address/0x3e911cb18a09e4bb81330c17271a13d3e9fa815e) takes its tokens from [a vault](https://etherscan.io/address/0xfe81d1d1710212bac0b90a5291bccf1450eb52cd), where it has 10.16 USDC, on a message from chain 14508 that this module passes.
 - [A second module](https://etherscan.io/address/0xc6af1195587ae082d0b9a3e072c7e41ff32f1e20) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
