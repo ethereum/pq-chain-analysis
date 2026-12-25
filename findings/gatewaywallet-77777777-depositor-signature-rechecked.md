@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Burns.sol recovers each depositor's ECDSA signature and reverts the batch on failure; a registered vouch signer is accepted for the same intent, and the live owner can register one."
   claims: "1490e367d4c820a14c1d582e4c61dbbd72fd660a98ec88df6419ba103413f094"
+- who: "skylenet:T-01a2ad7c-f654-72bb-9dea-84f2dfbda86e, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,660,000: burns recheck each depositor's ECDSA signature and revert the batch on failure; a registered vouch signer path stays open to Circle and the owner can add one. LOW under R4 holds."
+  claims: "fcc3f788db348f976f70ec8695983061863ed16c22a6fd773a3f3f55c5063d7c"
 related: []
 ---
 

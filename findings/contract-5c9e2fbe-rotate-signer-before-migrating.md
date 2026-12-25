@@ -264,6 +264,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the stored signer, the owner's and keeper's replace call and the tokens' sole-verifier configs re-read at the block; the check runs in the keeper's delivery transaction, where the signer's code cannot run first"
   claims: "4dc28a647eb0fae23a372f7b546b3300267b1bff084b8d983e6ea604ca9013c1"
+- who: "skylenet:T-01a2ad7c-f654-72bb-9dea-84f2dfbda86e, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,438,999: the stored signer's ECDSA signature gates END and MONEYBUTT deliveries and the owner or keeper replaces it in one call; the keeper sends verify, so no-vouch fits. HIGH under R3 holds."
+  claims: "18b01f5c6cab36cae8e8ba223767dd3465f0d966c733380b21f7dba4b30c909f"
 related: []
 ---
 

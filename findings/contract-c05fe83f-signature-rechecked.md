@@ -222,7 +222,7 @@ checks:
   for:
   - what
 sources:
-- who: parithosh:01a25a43-beea
+- who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs the buyer as caller and keys the record by the recovered seller (claim, claim-looks-up-signer); the buyer loses and only the seller's code could vouch"
   claims: "30b0ee12859e389664815d10c031d9917d4d2b59512a21e1763cadd20713580b"
+- who: "skylenet:T-01a2ad7c-f654-72bb-9dea-84f2dfbda86e, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,590,000: same code as its twin apart from immutables; the buyer's claim needs the seller's ECDSA receipt and fails once the seller's account has code; the live Repair key can upgrade. HIGH under R4 holds."
+  claims: "24096907bf7111b253665d4aec87dae34d2a576bf9a4062830be23abd1b35c4c"
 related: []
 ---
 
