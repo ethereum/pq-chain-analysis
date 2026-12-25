@@ -15,7 +15,7 @@ contract:
   name: NttManager
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x1d6f4d93ac7aa8574865666ab863de72129c1781#code
   proxy_of: "0x5ac8d63cefff25a5336c601655b6b72de9708b9d"
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Add a transceiver with post-quantum checks and raise the threshold, or ask Wormhole's guardians to change keys."
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: "transceivers"
   call: "0x1d6f4d93ac7aa8574865666ab863de72129c1781"
@@ -117,7 +117,7 @@ checks:
   file: "src/NttManager/NttManager.sol"
   line: 38
   has: "contract NttManager is INttManager, RateLimiter, ManagerBase {"
-  says: "the verified implementation behind the proxy declares itself NttManager"
+  says: "the source verified for a contract with the same bytecode (a Similar Match of 0x2bbacb406d043d93997344f28a74a25069f3e9e3) declares the implementation behind the proxy NttManager"
   for: [name]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified implementation behind the proxy declares itself NttManager at src/NttManager/NttManager.sol line 38, and the custody balance, transceiver gate and upgrade gate read at the block"
   claims: "af11c5f8d584be77248b3bd220f29d3b7da9ca83638a326a200cfddbf9159a03"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the release path, custody balance, transceiver gate and upgrade gate read at the block, and the code field now says bytecode because a Similar Match is another address's source (the lead, 10:34)"
+  claims: "8d5027ead1bcde1ab87e69b44ae10ce14edaa360c7c39b698e08386ebc06102a"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-1d6f4d93-rotate-signer-before-migrating
@@ -248,10 +254,11 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - Sourcify and Etherscan (a Similar Match only) for 0x5ac8d63cefff25a5336c601655b6b72de9708b9d: not verified; Etherscan shows only a Similar Match of 0x2bbacb406d043d93997344f28a74a25069f3e9e3, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the rate limit stopping a theft: queued transfers complete after a delay.
-- Ruled out: a balance-move simulation of the release: the transceiver's entry needs Wormhole's relayer contract as sender, which a wrapped call cannot be, so the payout proof is the verified source beside the custody balance read.
+- Ruled out: a balance-move simulation of the release: the transceiver's entry needs Wormhole's relayer contract as sender, which a wrapped call cannot be, so the payout proof is the source verified for a contract with the same bytecode (a Similar Match of 0x2bbacb406d043d93997344f28a74a25069f3e9e3) beside the custody balance read.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the custody balance, the owner's transceiver and upgrade gates read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's transceiver change).
+- 2026-12-25: contract.code set to bytecode and evidence_level to match — a Similar Match is another address's source (the lead, 10:34).
