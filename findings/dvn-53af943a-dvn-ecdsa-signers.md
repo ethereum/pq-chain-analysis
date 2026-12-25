@@ -4,8 +4,7 @@ format: 2
 title: LayerZero DVN accepts ECDSA signer quorums that a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: Forged signer quorum verifies fake messages for OApps requiring this DVN; operator must deploy a
-  post-quantum DVN.
+justification: "Forged signatures help fake messages to seven applications; their four owners would each have to switch verifiers."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -15,7 +14,7 @@ contract:
   address: '0x53af943a880b93eb53c8e39def519ae4dcaab0ef'
   name: DVN
   project: layerzero
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x53af943a880b93eb53c8e39def519ae4dcaab0ef#code
   copies: 1
   upgradeable: 'no'
@@ -26,7 +25,7 @@ value:
 activity:
   txs_90d: 8
 impact: funds-loss
-action: Deploy a DVN that verifies post-quantum signatures or proofs and have OApp configs point at it.
+action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
 checks:
 - id: c1
@@ -94,6 +93,60 @@ checks:
   says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
   for:
   - whose
+- id: "uses-1"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000006f855c82b38b2b79f8c69708fde6dfaf9e36328100000000000000000000000000000000000000000000000000000000000076aa"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000300000000000000000000000053af943a880b93eb53c8e39def519ae4dcaab0ef000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x6f855c82 requires this verifier for messages from endpoint 30378"
+  for: [justification, action, notes]
+- id: "owner-1"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x6f855c82b38b2b79f8c69708fde6dfaf9e363281"]
+  is: "0x8f50bfd417ff9e2b24d1e0c353e71aef200a11d8"
+  at: 26700000
+  says: "0x8f50bfd4 can change the verifiers of 0x6f855c82"
+  for: [justification, action, notes]
+- id: "uses-2"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000f6a4c0cfd578ca944bc030b9c9645674df6da40600000000000000000000000000000000000000000000000000000000000075d8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000300000000000000000000000053af943a880b93eb53c8e39def519ae4dcaab0ef000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0xf6a4c0cf requires this verifier for messages from endpoint 30168"
+  for: [justification, action, notes]
+- id: "owner-2"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xf6a4c0cfd578ca944bc030b9c9645674df6da406"]
+  is: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  at: 26700000
+  says: "0xd5bc4bc0 can change the verifiers of 0xf6a4c0cf"
+  for: [justification, action, notes]
+- id: "uses-3"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000000966383c8dab25dd65bda6f1018124e946494802000000000000000000000000000000000000000000000000000000000000769a"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000053af943a880b93eb53c8e39def519ae4dcaab0ef000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x0966383c requires this verifier for messages from endpoint 30362"
+  for: [justification, action, notes]
+- id: "owner-3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x0966383c8dab25dd65bda6f1018124e946494802"]
+  is: "0x516f423da342b48819b2e34566b77c5e8a68c9be"
+  at: 26700000
+  says: "0x516f423d can change the verifiers of 0x0966383c"
+  for: [justification, action, notes]
+- id: declared-name
+  source: '0x53af943a880b93eb53c8e39def519ae4dcaab0ef'
+  file: contracts/uln/dvn/DVN.sol
+  line: 22
+  has: contract DVN is
+  says: the source Etherscan matches to this bytecode declares DVN
+  for:
+  - name
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -120,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "e15c03333bfd054e8f3bfd095893ce0c07e6f47b547775b112ceb812f1fbdac5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their four owners would each have to switch verifiers."
+  claims: "1818d737dca3a8c5db9e97e96ea2b70cb5d57e16f9257c2906fdb7bfff899e2b"
 related: []
 ---
 
@@ -144,9 +203,12 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - Header facts: this address alone, at block 26,438,999.
 - Holdings: it holds 0 ETH at the block (read); the explorer lists no tokens now; other tokens were not read. The funds a forged quorum puts at risk sit in the OApps that require this DVN.
 - Ruled out: Not upgradeable.
+- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 seven applications with four owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0x8f50bfd4, 0xd5bc4bc0, 0x516f423d. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
+- Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
