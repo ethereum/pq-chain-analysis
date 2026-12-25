@@ -2,7 +2,7 @@
 id: contract-acfebfb3-signer-key
 format: 2
 title: "Bridge caller runs on two role keys an attacker can derive"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys send its bridge calls; the admin Safe can upgrade the contract."
 category: quantum-exposure
@@ -24,14 +24,14 @@ contract:
   admin:
 value:
   usd: 4
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
 action: "Upgrade the contract to check a post-quantum witness signature."
-evidence_level: bytecode
+evidence_level: executed
 checks:
 - id: "execgate"
   bytecode: "0x5c55976a6e346d6b55278100a53e461f749714e1"
@@ -164,12 +164,39 @@ checks:
   ok: true
   says: "a relay fill from another account sent the contract 85,880 USDC in block 22,188,328, which its next call sent on"
   for: [notes]
+- id: "usdc-out"
+  tx: "0xd68f7029feb0c002aee46ed32848658908f519a61cce6f839f58f76383c8e340"
+  to: "0xacfebfb39c6811449c01b9f82c56b448a9d879da"
+  says: "four blocks after the self-addressed fill 0x063122d3, the contract forwarded the USDC on, leaving the 4.23 USDC remainder"
+  for: [whose, notes]
+- id: "safe-sweep"
+  call: "0xacfebfb39c6811449c01b9f82c56b448a9d879da"
+  from: "0x74ed5ed72df3bff374e4c87b8ff4bdebca954abe"
+  fn: "execute(address,uint256,bytes)()"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 0, "0xa9059cbb00000000000000000000000074ed5ed72df3bff374e4c87b8ff4bdebca954abe0000000000000000000000000000000000000000000000000000000000000001"]
+  is: "0x"
+  says: "the admin Safe can sweep the leftover USDC through execute, so the 4.23 USDC remainder is the operator's"
+  for: [whose, notes]
+- id: "stranger-nosweep"
+  call: "0xacfebfb39c6811449c01b9f82c56b448a9d879da"
+  from: "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+  fn: "execute(address,uint256,bytes)()"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 0, "0xa9059cbb00000000000000000000000074ed5ed72df3bff374e4c87b8ff4bdebca954abe0000000000000000000000000000000000000000000000000000000000000001"]
+  reverts_with: "0xe2517d3f"
+  says: "another account cannot sweep the USDC"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5242, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified all proxy, role, and archive-node checks at block 26,700,000; confirmed the 4.23 USDC remainder is sweepable only by the admin Safe via execute (whose: operator). MEDIUM holds."
+  claims: "9658facd06cfd44558366ef850793eb3df1f7a771d8d289f2c668f346135261b"
 related:
 - contract-acfebfb3-rotate-signer-before-migrating
 ---
@@ -201,11 +228,8 @@ The proxy runs unverified code. 0x1318cf37 (gatewayCall, signature, nonce) requi
 - Ruled out: a witness signature sent by anyone: the caller needs the executor role.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
-### Questions
-
-- Whose is the USDC left here: the operator's, or that of whoever sent the relayed deposit on the other chain?
-
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: read by a second reader; the witness check passes with a test key; kept a candidate until whose is known.
+- 2026-12-25: confirmed at block 26,700,000 by siriusthemaster:reader-5242 (#5242); set whose to operator (4.23 USDC relay remainder sweepable only by the admin Safe via execute).

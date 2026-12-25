@@ -2,7 +2,7 @@
 id: nativebridge-e672915d-signer-key
 format: 2
 title: "Swap bridge refunds locked orders on two forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys refund orders already filled; the owner can replace both by a direct call."
 category: quantum-exposure
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5242, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified all 15 Etherscan source and archive-node checks at block 26,700,000 for dual ECDSA refund signers and users order deposits. MEDIUM holds."
+  claims: "67900414ee3959c407c71171ad47cc2c38e7723c40598338ff55a02113517477"
 related:
 - nativebridge-e672915d-rotate-signer-before-migrating
 ---
@@ -173,3 +179,4 @@ _refund (NativeBridge.sol 574-598) waits for the refund buffer, then _verifyMMSi
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at block 26,700,000 by siriusthemaster:reader-5242 (#5242); verified all 15 Etherscan source and archive-node checks.
