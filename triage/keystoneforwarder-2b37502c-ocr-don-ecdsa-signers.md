@@ -155,7 +155,7 @@ This forwarder passes a report to a receiver once two of four Chainlink nodes si
 
 ### Mechanism
 
-report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatures (f is 1, four signers), recovers each with ecrecover and calls onReport on the receiver the sender named. All 43,354 deliveries XATU shows for blocks 24,874,226 to 26,701,956 went to 0x03c4749d, whose code holds one value, the last report's time, and moves no token or ETH. Rated LOW (exposure rubric): the check guards an auxiliary feature through which nothing can be taken. A receiver with funds behind it would make it MEDIUM, as for the other KeystoneForwarders. setConfig is the owner's, an RBACTimelock, and only replaces ECDSA signers.
+report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatures (f is 1, four signers), recovers each with ecrecover and calls onReport on the receiver the sender named. The one receiver in use, 0x03c4749d, holds one value, the last report's time, and moves no token or ETH. Rated LOW (exposure rubric): the check guards an auxiliary feature through which nothing can be taken. A receiver with funds behind it would make it MEDIUM, as for the other KeystoneForwarders. setConfig is the owner's, an RBACTimelock, and only replaces ECDSA signers.
 
 ### Checks
 
@@ -165,8 +165,12 @@ report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatu
 - owner() at block 26,700,000: 0xb0fe2bb97ffb265264a4d753c87b64cd76961c19
 - Sourcify for 0x2b37502c43ae6baa9ae298b6460d3a7d99661b0a: verified, name KeystoneForwarder
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: a second live receiver: 0x56e22863 stopped at block 25,295,573 and 0x218283ec at 25,094,280.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: signers, f and the receiver's code read; that no other receiver is in use rests on delivery records no check here re-reads, so it stays a candidate.
+
+### Questions
+
+- Is 0x03c4749d the only receiver this forwarder delivers to? The reporter's delivery records (blocks 24,874,226 to 26,701,956) say so, and two earlier receivers, 0x56e22863 and 0x218283ec, stopped at blocks 25,295,573 and 25,094,280; a `logs` check of the forwarder's delivery event over a narrow range would settle the LOW rating.
