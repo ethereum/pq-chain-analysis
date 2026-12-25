@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows releaseFunds paying a locked order to the solver the message names, the core address is a code constant, and the refund path after the deadline bounds the loss to open orders"
   claims: "481a6ffc04f5564a674c30abf542fcb736df5e620dafd1f66cae55ec62840356"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source shows releaseFunds paying a locked order to the solver the message names, the core address is a code constant, and the refund path after the deadline bounds the loss to open orders"
+  claims: "6a4295459fd475311be5b809b3bbef6455e963ab1f5137aa579fbaa6472caf60"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - simpledexlockv2-107b4344-rotate-signer-before-migrating
