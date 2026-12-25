@@ -117,7 +117,7 @@ checks:
   file: "src/NttManager/NttManager.sol"
   line: 38
   has: "contract NttManager is INttManager, RateLimiter, ManagerBase {"
-  says: "the source verified for a contract with the same bytecode (a Similar Match of 0x2bbacb406d043d93997344f28a74a25069f3e9e3) declares the implementation behind the proxy NttManager"
+  says: "the twin's verified source (a Similar Match of 0x2bbacb40) declares the proxy's implementation NttManager"
   for: [name]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
