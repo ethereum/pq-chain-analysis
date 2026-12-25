@@ -243,3 +243,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): the route's own owner, 0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba, can switch it to another module with a setting.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
+- 2026-12-25: stands under the owner's answers of 2026-12-25: one owner, no route left unfixed.

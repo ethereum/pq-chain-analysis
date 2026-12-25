@@ -267,3 +267,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner, 0x580f227d, can switch both routes with setter calls.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
+- 2026-12-25: stands under the owner's answers of 2026-12-25: one owner, no route left unfixed.
