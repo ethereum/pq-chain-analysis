@@ -101,6 +101,14 @@ checks:
   says: "no ownership transfer is pending"
   for:
   - notes
+- id: "route-gate"
+  source: "0x07042134d4dc295cbf3ab08a4a0eff847a528171"
+  file: "src/T2BRouter.sol"
+  lines: [118, 119]
+  has: "revert UnsupportedBridge();"
+  says: "a route needs a verifier the owner registered"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -135,9 +143,15 @@ bridgeERC20 (T2BRouter.sol 87-166) takes fees, nonce and bridgeData from the sig
 - owner() at block 26,700,000: 0x0e1b5ab67af1c99f8c7ebc71f41f75d4d6211e53
 - Sourcify for 0x07042134d4dc295cbf3ab08a4a0eff847a528171: verified, name T2BRouter
 - value at block 26,700,000: 0.12 ETH + 0 priced tokens = $180
-- Ruled out: a caller check: any account can submit.
+- Ruled out: a caller check: bridgeERC20 does not restrict who submits.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on bridgeERC20 at the block: the stored signer, its next nonce and a registered route verifier, which parses the bridge data; no pause exists. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards checked, MEDIUM proposal kept (step 3: a new router, since deposit addresses approve only this one); whose of the 0.12 ETH is open.
+
+### Questions
+
+- Whose is the 0.12 ETH the router holds? It has no receive or payable function, so the ETH did not come with its calls, and only the owner's rescue moves it.

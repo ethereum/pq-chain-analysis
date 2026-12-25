@@ -155,7 +155,13 @@ The message path calls parseAndVerifyVM on the immutable core, checks the emitte
 - value at block 26,700,000: 0.03 ETH + 4 priced tokens = $68
 - Ruled out: a setter for the Wormhole address: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards at the block: the Wormhole quorum and a registered emitter; the paused flag gates only new bridges and orders, not redeems or fee unlocks. A redirect also needs a real Circle message for this contract, so what is at stake is USDC in transit and the fees locked here. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards read; MEDIUM proposal kept (step 3: a new deployment, or Wormhole's guardians upgrading the core); whose is open.
+
+### Questions
+
+- Whose is the USDC the contract holds at the block: users' transfers in transit, or redeem fees locked for relayers until a fee-unlock message? whose stays empty until the fee locks are read.
