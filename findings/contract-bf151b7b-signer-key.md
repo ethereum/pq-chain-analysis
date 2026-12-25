@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the payout check moves 10,000 DERI out on a claim signed by a test key placed in the signer slot, and the setter checks show only the live 3-of-4 multisig can replace the signer or the code"
   claims: "d9b7e8b46e40e593e2f9af0e3c65f603f8f6badfca5243eb6dfe572d5be28016"
+- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the payout check moves 10,000 DERI out on a claim signed by a test key placed in the signer slot, and the setter checks show only the live 3-of-4 multisig can replace the signer or the code"
+  claims: "192c69cb69cc94e903dce2c47e34f0d5c16d79808db220f057c6616b776e7cec"
 related:
 - contract-bf151b7b-rotate-signer-before-migrating
 ---
@@ -199,7 +205,7 @@ This bridge holds about 59.5 million DERI and pays them on claims its one stored
 
 ### Mechanism
 
-Unverified code. The proxy delegates to the implementation in slot 1. claim rebuilds an EIP-712 digest with the caller, marks it used, recovers the signer with ecrecover and compares it with the stored signer; then it transfers DERI to the caller. A check wraps a claim in Multicall3's aggregate3 with the balances read before and after: a claim signed by the key in the signer slot pays 10,000 DERI from the bridge's balance to the caller it names, and the digest binds the caller, so the stored signer chooses who is paid. setSigner and setImplementation require the admin, a 3-of-4 multisig whose admins are live, and no other account can call them. No pause and no way to switch the signer's check to another verifier beside the code replacement. Rated MEDIUM (exposure rubric, step 3): the fix is a code replacement by the admin multisig, several parties of one team acting. By the ruling on live signers: the stored signer can sign the whole pool out to any caller, which gives users a way out, and its team is one multisig, so MEDIUM and not HIGH.
+Unverified code. The proxy delegates to the implementation in slot 1. claim rebuilds an EIP-712 digest with the caller, marks it used, recovers the signer with ecrecover and compares it with the stored signer; then it transfers DERI to the caller. A check wraps a claim in Multicall3's aggregate3 with the balances read before and after: a claim signed by the key in the signer slot pays 10,000 DERI from the bridge's balance to the caller it names, and the digest binds the caller, so the stored signer chooses who is paid. setSigner and setImplementation require the admin, a 3-of-4 multisig whose admins are live, and no other account can call them. No pause and no way to switch the signer's check to another verifier beside the code replacement. Rated MEDIUM (exposure rubric, step 3): the fix is a code replacement by the admin multisig, several parties of one team acting. By the ruling on live signers: the stored signer can sign the whole pool out to a caller it names, which gives users a way out, and its team is one multisig, so MEDIUM and not HIGH.
 
 ### Checks
 
