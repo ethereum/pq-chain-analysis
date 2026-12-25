@@ -2,9 +2,9 @@
 id: contract-2331495f-signer-key
 format: 2
 title: "Energi bridge pays out USDC on one witness's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "One forged witness key pays out bridged tokens; the owner can switch witnesses or the logic behind the proxy."
+justification: "One forged witness key pays out bridged tokens; the owner can switch witnesses, but only to other keys."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Replace this logic with one that checks post-quantum witness signatures."
+action: "Move the bridge to logic that checks post-quantum witness signatures."
 evidence_level: bytecode
 checks:
 - id: "witness-active"
@@ -128,12 +128,140 @@ checks:
   for:
   - justification
   - action
+- id: "forwards"
+  call: "0x15e07a4205a448cbe206f34790679f9e042a605a"
+  data: "0xa9013dce0000000000000000000000000e92277a391663e042141af435a39b89206f292b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000dc00000000000000000000000068aa62ab5e3f980ee180135b09c979d2da3fc7bf00000000000000000000000068aa62ab5e3f980ee180135b09c979d2da3fc7bf00000000000000000000000000000000000000000000000000000000072ba1e000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041dd2e3984afece85ab6af8d82aa4b497ec792e32d6e97533da00b912cdc0b795b7aaad7471b234aa70d7b2fbaa42742d2917afd933c7c1e56d33880430c42e19a0100000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "EnergiBridgeTransferValidator: transfer has been settled"
+  says: "a call to the proxy reaches this address's code: the settled transfer reverts with this code's message"
+  for:
+  - notes
+  - what
+  - justification
+- id: "settle-state"
+  call: "0x2331495f0212017449029574f02048eb721e3fe1"
+  fn: "settles(bytes32)(uint256)"
+  args: ["0xe9ee88c0909c05b19a93d0a4ad41ea0c56f6e829722687c01c5771aa4a7fcba2"]
+  is: "26374043"
+  says: "this address recorded the real transfer as settled in block 26,374,043"
+  for:
+  - notes
+  - what
+  - justification
+- id: "owner-live"
+  nonce: "0xe844a24537f1dc5fe057b8f14f0d2841d4655f3f"
+  says: "the owner account has sent 3 transactions, so it is a live key"
+  for:
+  - notes
+  - what
+  - justification
+  min: 3
+- id: "paused"
+  call: "0x2331495f0212017449029574f02048eb721e3fe1"
+  fn: "blockNumberWhenToUnpause()(uint256)"
+  is: "0"
+  says: "the pause guard is open: block.number is not below the unpause block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "witness-code"
+  code: "0x1cdcbb4334f800cd9299b929d206e882aeb53ce6"
+  is: "empty"
+  says: "the active witness's account has no code at the block"
+  for:
+  - notes
+  - what
+  - justification
+- id: "wl-addr"
+  call: "0x832a7d123c08ac283264acf06e79d7b3dbd210bd"
+  data: "0x940bc37d"
+  is: "0x000000000000000000000000f661e78c9175eace70f06f097701b3dd51c44a13"
+  says: "the bridge reads its witness list from 0xF661"
+  for:
+  - notes
+  - what
+  - justification
+- id: "wl-impl"
+  call: "0xf661e78c9175eace70f06f097701b3dd51c44a13"
+  data: "0x8abf6077"
+  is: "0x000000000000000000000000900210e9cff071e29c1970efe9faf9b438401b0e"
+  says: "the witness list proxy runs the code at 0x900210e9"
+  for:
+  - notes
+  - what
+  - justification
+- id: "witness-other"
+  call: "0xf661e78c9175eace70f06f097701b3dd51c44a13"
+  fn: "isAllowed(address)(bool)"
+  args: ["0x127eb06b51369f58c576ce9d3e4a4d3a2ef5e459"]
+  is: false
+  says: "the other entry is no longer allowed, so entries can be removed"
+  for:
+  - notes
+  - what
+  - justification
+- id: "add-denied"
+  call: "0x900210e9cff071e29c1970efe9faf9b438401b0e"
+  fn: "addWitness(address)(bool)"
+  args: ["0x0000000000000000000000000000000000000001"]
+  from: "0x0000000000000000000000000000000000000001"
+  reverts_with: "Ownable: Not owner"
+  says: "an account other than the owner cannot add a witness"
+  for:
+  - notes
+  - what
+  - justification
+- id: "remove-witness"
+  call: "0x900210e9cff071e29c1970efe9faf9b438401b0e"
+  fn: "removeWitness(address)(bool)"
+  args: ["0x1cdcbb4334f800cd9299b929d206e882aeb53ce6"]
+  from: "0xe844a24537f1dc5fe057b8f14f0d2841d4655f3f"
+  is: true
+  says: "the owner's removeWitness call returns true: the owner can remove a witness"
+  for:
+  - notes
+  - what
+  - justification
+- id: "minter"
+  call: "0x2331495f0212017449029574f02048eb721e3fe1"
+  fn: "minter(uint256)(address)"
+  args: [0]
+  is: "0x74f011a94daabc99439b08bb542c7ea8764b6701"
+  says: "the contract that pays the token out for this bridge"
+  for:
+  - notes
+  - what
+  - justification
+- id: "minter-balance"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x74f011a94daabc99439b08bb542c7ea8764b6701"]
+  is: "3613177704"
+  says: "the paying contract holds the USDC that bridge users withdraw"
+  for:
+  - notes
+  - what
+  - justification
+- id: "team-code"
+  bytecode: "0x2331495f0212017449029574f02048eb721e3fe1"
+  has: "456e657267694272696467655472616e7366657256616c696461746f72"
+  says: "the runtime code names the Energi bridge in its error strings"
+  for:
+  - notes
+  - what
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: one active witness key, pause guard open, minter holds USDC; proxy upgrade path not established so rated per steps 3-4; MEDIUM."
+  claims: "da90a37c9c05724e3d949b6726d3d26933c6c4cea06aa944899258260f07ad61"
 related:
 - contract-2331495f-rotate-signer-before-migrating
 ---
@@ -151,7 +279,7 @@ This contract is the transfer logic of the Energi bridge. It pays out tokens suc
 
 ### Mechanism
 
-The code's error strings name it EnergiBridgeTransferValidator. It then records the settle and calls the minter 0x74f011a9 to pay the token out. The witness list 0xF661 (implementation 0x900210e9) has two entries, one active: 0x1cDcbb. addWitness and removeWitness on 0x900210e9 are owner-only; the owner 0xE844, an EOA with nonce 3, is also this contract's owner. Rated MEDIUM (exposure rubric, step 3): the proxy in front of it can be given new logic.
+The code's error strings name it EnergiBridgeTransferValidator. It then records the settle and calls the minter 0x74f011a9 to pay the token out. The witness list 0xF661 (implementation 0x900210e9) has two entries, one active: 0x1cDcbb. addWitness and removeWitness on 0x900210e9 are owner-only; the owner 0xE844, an EOA with nonce 3, is also this contract's owner. The proxy is an unverified governed proxy, and who can give it new logic was not established. Rated MEDIUM (exposure rubric, steps 3 and 4): rated as if nobody can change the logic, the fix is a new deployment that users move to. The proxy users call forwards to this address, which keeps the settles itself. At the block the pause guard is open, the one active witness is a key account without code, and the minter that pays out holds USDC. The owner, a live key account, adds and removes witnesses, which can only be other keys.
 
 ### Checks
 
@@ -167,3 +295,5 @@ The code's error strings name it EnergiBridgeTransferValidator. It then records 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the proxy, the settles, the pause guard, the witness list, the minter and the owner read at the block; MEDIUM kept (exposure rubric, steps 3 and 4: who upgrades the proxy is not established, so the fix counted is a new deployment); the justification no longer claims the owner can change the logic.

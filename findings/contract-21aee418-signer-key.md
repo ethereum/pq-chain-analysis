@@ -2,7 +2,7 @@
 id: contract-21aee418-signer-key
 format: 2
 title: "Token bridge pays claims on any listed relayer's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Any forged relayer key claims the tokens held; the owner can change relayers, not the scheme."
 category: quantum-exposure
@@ -87,12 +87,52 @@ checks:
   for:
   - evidence-2
   - what
+- id: "owner-eoa"
+  code: "0x41f09d10ecd0eca538ddb42cbb3ce3cf2d496558"
+  is: "empty"
+  says: "the owner is an account without code"
+  for:
+  - notes
+  - what
+- id: "not-paused"
+  call: "0x21aee418d36a7b856209c403f09118e7f3934331"
+  fn: "paused()(bool)"
+  args: []
+  is: false
+  says: "claims are not paused at the block"
+  for:
+  - notes
+  - what
+- id: "usdc-supported"
+  call: "0x21aee418d36a7b856209c403f09118e7f3934331"
+  fn: "supportedTokens(address)(bool)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: true
+  says: "USDC is a supported token"
+  for:
+  - notes
+  - what
+- id: "usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x21aee418d36a7b856209c403f09118e7f3934331"]
+  is: "380741"
+  says: "the contract holds 0.380741 USDC"
+  for:
+  - notes
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: any stored relayer key pays a claim, not paused, USDC supported, owner key sets relayers; MEDIUM per step 3."
+  claims: "e79dfa339092b84ad8c4d60e116bfa4fc94fca563f2fd4e5b53d4ffb865cfa57"
 related:
 - contract-21aee418-rotate-signer-before-migrating
 ---
@@ -110,7 +150,7 @@ This bridge pays a claim when an address on its relayer list has signed it with 
 
 ### Mechanism
 
-Unverified code, read from the disassembly. claimTokens(address,uint256,bytes32,bytes) (selector 0x1811fbb4) is nonReentrant and whenNotPaused, requires the token to be supported (mapping at slot 2), a non-zero amount and an unused nonce (mapping at slot 4). It hashes the packed token, caller, amount and nonce, adds the eth_sign prefix, requires a 65-byte signature and calls the ecrecover precompile with all remaining gas. It then requires the recovered address to be set in the relayer mapping at slot 3 (revert text in Turkish: only the bridge's authorities may approve), marks the nonce used and transfers the amount of the token to the caller. setRelayer(address,bool) (0xecd8dc3a) is onlyOwner and writes slot 3; setSupportedToken and addSupportedToken write slot 2. lockTokens(address,uint256,bool) pulls tokens from the caller with transferFrom and emits an event. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+Unverified code, read from the disassembly. claimTokens(address,uint256,bytes32,bytes) (selector 0x1811fbb4) is nonReentrant and whenNotPaused, requires the token to be supported (mapping at slot 2), a non-zero amount and an unused nonce (mapping at slot 4). It hashes the packed token, caller, amount and nonce, adds the eth_sign prefix, requires a 65-byte signature and calls the ecrecover precompile with all remaining gas. It then requires the recovered address to be set in the relayer mapping at slot 3 (revert text in Turkish: only the bridge's authorities may approve), marks the nonce used and transfers the amount of the token to the caller. setRelayer(address,bool) (0xecd8dc3a) is onlyOwner and writes slot 3; setSupportedToken and addSupportedToken write slot 2. lockTokens(address,uint256,bool) pulls tokens from the caller with transferFrom and emits an event. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to. At the block claims are not paused, USDC is a supported token and the contract holds a little of it; the owner, a key account, is a relayer.
 
 ### Checks
 
@@ -126,3 +166,5 @@ Unverified code, read from the disassembly. claimTokens(address,uint256,bytes32,
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the pause flag, a supported token and its balance, and the owner read at the block; MEDIUM kept (exposure rubric, step 3: relayers can only be other keys, so the fix is a new deployment).
