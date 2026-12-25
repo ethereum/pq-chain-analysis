@@ -4,7 +4,7 @@ format: 2
 title: "Bridge rebalancer pays ETH out on forgeable Wormhole signatures"
 status: candidate
 severity: MEDIUM
-justification: "Forged guardian signatures pay out what it holds at the time; Wormhole's guardians can still change their keys."
+justification: "Forged guardian signatures pay out what it holds at the time; its own team's message can upgrade the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Keep little here, and stop rebalancing until Wormhole's guardians sign with post-quantum keys."
+action: "Upgrade it to a post-quantum check by a message from its application contract, and keep little here until then."
 evidence_level: source
 checks:
 - id: "calls-core"
@@ -79,39 +79,39 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "upgrade-code"
   bytecode: "0x056445da2c701b1cc014d3cf8dc1ee16eee2cde5"
   has: "4f1ef286"
   says: "the implementation has an upgradeToAndCall function"
-  for: [upgradeable]
+  for: [upgradeable, evidence-3, justification, action]
 - id: "app"
   call: "0xf239693c484559d35253b7e552616bfc95f86e57"
   fn: "getApplicationContract()(bytes32)"
   is: "0x763426b936521499173dc0b9f552fcb753250825f377ccbe31ad4d03f94fd485"
   says: "the application that can upgrade the rebalancer"
-  for: [admin]
+  for: [admin, evidence-3, justification, action]
 - id: "version"
   call: "0xf239693c484559d35253b7e552616bfc95f86e57"
   fn: "UPGRADE_INTERFACE_VERSION()(string)"
@@ -125,6 +125,21 @@ checks:
   is: "360363"
   says: "the rebalancer holds about 0.36 USDC at the block"
   for: [whose]
+- id: "upgrade-emitter"
+  bytecode: "0x056445da2c701b1cc014d3cf8dc1ee16eee2cde5"
+  has: "0x496e76616c696420456d6974746572204164647265737321"
+  says: "the code refuses a message from another emitter: \"Invalid Emitter Address!\""
+  for: [evidence-3, notes]
+- id: "upgrade-action"
+  bytecode: "0x056445da2c701b1cc014d3cf8dc1ee16eee2cde5"
+  has: "0x616374696f6e54797065206973206e6f742075706772616465"
+  says: "the code checks that the message asks for an upgrade: \"actionType is not upgrade\""
+  for: [evidence-3, justification, notes]
+- id: "app-code"
+  code: "0xf552fcb753250825f377ccbe31ad4d03f94fd485"
+  is: "empty"
+  says: "the application contract is not on Ethereum"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -144,13 +159,13 @@ This rebalancer unwraps WETH it holds and pays it out when a Wormhole message fr
 
 - [receiveEncodedMsg](code/e61f4ff45c486879b7fe897b02c72cd1a3d3439688951ad9c069e42a5762a443.sol) has Wormhole's core bridge verify a message, then pays WETH out as ETH, as in this [transaction](https://etherscan.io/tx/0x613b3e70b717471927c72dd7e52b268b63fee920a5cacaf023e05d3cc5e7e979).
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- Its [application contract](code/e61f4ff45c486879b7fe897b02c72cd1a3d3439688951ad9c069e42a5762a443.sol) on another chain can upgrade it: upgradeToAndCall takes a guardian-signed message from that contract with the action "upgrade".
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code. receiveEncodedMsg calls the core bridge's parseAndVerifyVM, unwraps WETH from its balance and sends the ETH on; in the transaction cited it sent 1.119 ETH. The core bridge's address has no setter. The code has a UUPS upgrade entry meant for its application contract; no working caller was found by simulation, so the rating does not rest on it. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. receiveEncodedMsg calls the core bridge's parseAndVerifyVM, unwraps WETH from its balance and sends the ETH on; in the transaction cited it sent 1.119 ETH. The core bridge's address has no setter. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -162,7 +177,9 @@ Decompiled code. receiveEncodedMsg calls the core bridge's parseAndVerifyVM, unw
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $0
 - Ruled out: a standing balance at risk: money passes through between messages.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: its team can. upgradeToAndCall takes the new implementation and a message, checks that Wormhole's core bridge verified it, that it comes from the application contract stored at setup and that its action is "upgrade". The application address has no code on Ethereum, so it lives on another chain; whether its owner can still send that message was not read. So MEDIUM under R1/R2 (the owner, 2026-12-25).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: #5330: MEDIUM kept under R1/R2 (the owner, 2026-12-25), on its team's own message, no longer on the Wormhole guardians.

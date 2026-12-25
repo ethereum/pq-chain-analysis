@@ -3,8 +3,8 @@ id: contract-8b782997-guardian-signatures
 format: 2
 title: "Early Mayan Circle bridge pays USDC to whom forged Wormhole messages name"
 status: candidate
-severity: MEDIUM
-justification: "A forged message sends USDC on its way here to anyone; the guardians can still change their keys."
+severity: CRITICAL
+justification: "A forged message sends USDC on its way here to anyone; nothing in the contract can change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Stop transfers through this contract, and finish the open ones, until Wormhole's guardians hold post-quantum keys."
+action: "Stop transfers through this contract, finish the open ones, and move to one that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "core"
@@ -90,27 +90,50 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
+  for: [notes]
+- id: "no-setter"
+  selector: "0x8b782997b28e00ed8379ae8b27d4e4ddfc43967e"
+  fn: "setWormhole(address)"
+  absent: true
+  says: "no function sets another Wormhole address"
+  for: [evidence-3, justification, notes]
+- id: "no-upgrade"
+  selector: "0x8b782997b28e00ed8379ae8b27d4e4ddfc43967e"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the contract has no upgradeTo"
+  for: [evidence-3, justification, notes]
+- id: "no-upgrade2"
+  selector: "0x8b782997b28e00ed8379ae8b27d4e4ddfc43967e"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the contract has no upgradeToAndCall"
+  for: [evidence-3, justification, notes]
+- id: "pause-fn"
+  selector: "0x8b782997b28e00ed8379ae8b27d4e4ddfc43967e"
+  fn: "setPause(bool)"
+  says: "the guardian account can pause new transfers"
   for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -131,13 +154,13 @@ This Mayan bridge contract receives users' USDC from other chains, and a Wormhol
 
 - [redeemWithFee](code/43365430f8c6d5af81cde45f70ad65400b3170335bf7deeb5a5273d285fb6cb2.sol) pays the arriving USDC to the recipient in a message Wormhole's core bridge verified; simulated here with that check stubbed.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- [Mayan's guardian account](code/43365430f8c6d5af81cde45f70ad65400b3170335bf7deeb5a5273d285fb6cb2.sol) can pause new transfers, but no function changes the Wormhole address, and the contract is not a proxy.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code. redeemWithFee takes Circle's message, Circle's attestation and a Wormhole message. It has the core bridge verify the last, matches the transfer's nonce and domain, receives the USDC from Circle and pays it to the recipient the Wormhole message names. Circle's attestation is public, so only the guardians' signatures protect the recipient. unlockFee and unlockFeeRefined also pay locked fees on such a message. No function changes the core bridge's address and the contract is not a proxy. New transfers are paused at the block. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+Decompiled code. redeemWithFee takes Circle's message, Circle's attestation and a Wormhole message. It has the core bridge verify the last, matches the transfer's nonce and domain, receives the USDC from Circle and pays it to the recipient the Wormhole message names. Circle's attestation is public, so only the guardians' signatures protect the recipient. unlockFee and unlockFeeRefined also pay locked fees on such a message. No function changes the core bridge's address and the contract is not a proxy. New transfers are paused at the block. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -149,8 +172,10 @@ Decompiled code. redeemWithFee takes Circle's message, Circle's attestation and 
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: Circle's attestation stopping a forger: it covers the transfer to this contract, not the final recipient.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: Mayan's guardian account can pause, set the fee manager and the consistency level, and hand over the role. A pause only stops new transfers. The recipient of USDC already on its way is set by a guardian-signed message, so users can't leave without the forgeable keys. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated LOW in the first draft, MEDIUM since a simulation showed that a forged message names who gets the arriving USDC.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.

@@ -3,8 +3,8 @@ id: lockbox-963ad432-guardian-signatures
 format: 2
 title: "Solana lockbox pays USDT out on forgeable Wormhole signatures"
 status: candidate
-severity: MEDIUM
-justification: "Forged guardian signatures release all USDT; Wormhole's guardians can still change their keys."
+severity: CRITICAL
+justification: "Forged guardian signatures release all USDT; the owner can only pause, which leaves the deposits stuck."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Pause it and pay users back until Wormhole's guardians sign with post-quantum keys."
+action: "Have users bridge back while the guardians' keys can't be forged, then move to a lockbox with a post-quantum check."
 evidence_level: source
 checks:
 - id: "core"
@@ -85,28 +85,28 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "balance-0"
   call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   fn: "balanceOf(address)(uint256)"
@@ -114,6 +114,27 @@ checks:
   is: "2000000"
   says: "the contract holds this USDT balance"
   for: [whose]
+- id: "immutable"
+  source: "0x963ad4326420ef293ebde641454bcd1938fc7510"
+  file: "contracts/Lockbox.sol"
+  line: 20
+  has: "IWormhole public immutable wormhole;"
+  says: "the core bridge address is fixed at construction"
+  for: [evidence-3, justification, notes]
+- id: "pause-owner"
+  source: "0x963ad4326420ef293ebde641454bcd1938fc7510"
+  file: "contracts/Lockbox.sol"
+  line: 129
+  has: "function pause() external onlyOwner {"
+  says: "the owner can pause"
+  for: [evidence-3, justification, notes]
+- id: "fees-only"
+  source: "0x963ad4326420ef293ebde641454bcd1938fc7510"
+  file: "contracts/Lockbox.sol"
+  line: 138
+  has: "function withdrawFees(address to, uint256 amount) external onlyOwner {"
+  says: "the owner can withdraw fees"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -133,13 +154,13 @@ This lockbox holds users' USDT bridged to Solana and pays it out when a Wormhole
 
 - [redeem](https://etherscan.io/address/0x963ad4326420ef293ebde641454bcd1938fc7510#code) has Wormhole's core bridge verify a message, then pays USDT to the recipient the message names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- The Wormhole address is [fixed at construction](https://etherscan.io/address/0x963ad4326420ef293ebde641454bcd1938fc7510#code). The owner can pause payouts and withdraw fees, but can't move the deposits.
 
 ## Reviewer notes
 
 ### Mechanism
 
-redeem calls wormhole.parseAndVerifyVM, checks the Solana emitter and pays the amount in the message. The core bridge's address is fixed at construction. The owner can pause redeem and withdraw fees, but no function moves deposits without a message. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+redeem calls wormhole.parseAndVerifyVM, checks the Solana emitter and pays the amount in the message. The core bridge's address is fixed at construction. The owner can pause redeem and withdraw fees, but no function moves deposits without a message. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -151,7 +172,9 @@ redeem calls wormhole.parseAndVerifyVM, checks the Solana emitter and pays the a
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $2
 - Ruled out: the owner moving deposits to safety: withdrawFees covers fees only.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: the owner can pause redeem, set limits and withdraw fees. A pause stops a forger but also every depositor, so it only closes the contract. No function moves deposits without a guardian-signed message. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.

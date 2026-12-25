@@ -3,8 +3,8 @@ id: mpsfactory-28d8f451-guardian-signatures
 format: 2
 title: "Mayan deposit wallets obey forgeable Wormhole guardian signatures"
 status: candidate
-severity: MEDIUM
-justification: "Forged guardian signatures empty every deposit wallet; Wormhole's guardians can still change their keys."
+severity: CRITICAL
+justification: "Forged guardian signatures empty every deposit wallet; the factory has no owner and its verifier never changes."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Stop handing out deposit addresses of this factory until Wormhole's guardians sign with post-quantum keys."
+action: "Hand out no more deposit addresses of this factory, and move to one that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "core"
@@ -92,28 +92,55 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
+  for: [notes]
+- id: "immutable"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSFactory.sol"
+  line: 17
+  has: "address public immutable wormhole;"
+  says: "the core bridge address is fixed at construction"
+  for: [evidence-3, justification, notes]
+- id: "gov-actions"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSFactory.sol"
+  lines: [25, 27]
+  has: "uint8 constant ACTION_SET_PROTOCOL_VERIFIER = 2;"
+  says: "governance messages can only name a protocol verifier or add or remove a relayer"
   for: [evidence-3, notes]
+- id: "gov-other"
+  source: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  file: "src/MPSFactory.sol"
+  line: 110
+  has: "revert(\"UNKNOWN_ACTION\");"
+  says: "any other governance action is refused"
+  for: [evidence-3, notes]
+- id: "no-owner"
+  selector: "0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88"
+  fn: "owner()"
+  absent: true
+  says: "the factory has no owner function"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -133,13 +160,13 @@ This factory makes deposit wallets, and a Wormhole message can name the relayers
 
 - [executeGovernance and rescueRefund](https://etherscan.io/address/0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88#code) have Wormhole's core bridge verify a message; rescueRefund then pays a wallet's tokens to the address the message names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- The factory's Wormhole address is [fixed at construction](https://etherscan.io/address/0x28d8f4513d5d74d7c43ca7fe111cac906dcd2e88#code); its three governance actions name relayers and protocol verifiers, and none changes that address.
 
 ## Reviewer notes
 
 ### Mechanism
 
-executeGovernance on the factory adds a relayer on a verified message from the refund emitter, whoever sends it. rescueRefund on a wallet needs a relayer as sender and a message from the same emitter, and pays any token and amount to the refund address in the message. Both messages can be forged. The core bridge's address and the emitter are set at construction, the factory has no owner, and the wallets are clones of a fixed implementation. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card).
+executeGovernance on the factory adds a relayer on a verified message from the refund emitter, whoever sends it. rescueRefund on a wallet needs a relayer as sender and a message from the same emitter, and pays any token and amount to the refund address in the message. Both messages can be forged. The core bridge's address and the emitter are set at construction, the factory has no owner, and the wallets are clones of a fixed implementation. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -151,7 +178,9 @@ executeGovernance on the factory adds a relayer on a verified message from the r
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the relayer check stopping a forger: a forged message adds a relayer.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: the factory has no owner. Its governance messages can only set a protocol verifier, or add or remove a relayer; none changes the core bridge that refunds and governance rely on, and that address is immutable. No wallet function pays its depositor without a relayer. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
