@@ -3,7 +3,7 @@ id: contract-86b1a2e2-voucher-voided-by-migration
 format: 2
 title: Rent channel vouchers stop paying a payee after the payer takes code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A payee holding a voucher loses it if the payer's account takes real code; the admin's key can announce an upgrade.
 category: voided-by-migration
 pattern: PQ-15
@@ -420,13 +420,14 @@ Rent's channels pay a payee on the payer's voucher, recovered with ecrecover. If
 
 The proxy 0x86b1a2e2's EIP-1967 slot names 0x082c2006, whose code carries the name DineRent and has settle, close, refund and voucherDigest. A payer's fund with an earlier expiry reverts "Rent: bad expiry". The payee calls settle or close with the payer's address, an amount and a voucher: on a stubbed funded channel both succeed with the payer's voucher, settle refuses the same voucher signed by another key ("Rent: bad voucher"), and the payer's own close reverts "Rent: not open". The code checks s and calls the ecrecover precompile with all its gas; no ERC-1271 selector appears. With the stubbed expiry past, settle reverts "Rent: expired" and refund from 0x…dead succeeds; before it, refund reverts "Rent: not expired" for the payer and for 0x…dead. So the payee relies on the voucher until expiry. The proxy's admin slot names 0x42166ee1, whose key 0x594aa03b (no code, nonce 0) can announce an upgrade of this proxy; its DELAY() is 12 hours, its code holds the upgradeToAndCall selector, and ended() is false.
 
+Rated HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the update.
+
 ### Checks
 
 - Header facts at block 26,590,000; row 429 of the post-snapshot proxy rows (#524).
-- State: the channels' token is DINE 0xe1ee4f0b, with no supply at the block. Its minter is 0x77ecf412; mint from 0x…dead reverts, and setMinter reverts from the setup contract 0x93b48d32 ("setup ended"; locked, no owner) and from 0x…dead. The minter's setupEnded() is true and its pay book is 0xbf330faa. The minter's 0xd2e6b280 and 0x73a77dee revert "ValueStore: not pay book" for 0x…dead; from the pay book 0xd2e6b280 succeeds. The pay book's post from 0x…dead reverts "PayBook: deposit below 0.005 ETH". The minter's creditCount() is 0 at the block: open but dormant.
 - Later: by block 26,607,702 the minter's creditCount() was 18.
 - Not covered: anything but the voucher path.
-- Rating: LOW, as the admin's key can announce an upgrade.
+- Rating: PQ-15; an upgrade the admin's key can announce, but the payee loses the voucher without it, so HIGH under R4.
 
 ### History
 
@@ -436,3 +437,5 @@ The proxy 0x86b1a2e2's EIP-1967 slot names 0x082c2006, whose code carries the na
 - 2026-12-11: checked by parithosh:01a25b36-9d47 (task #1926): setMinter checked to refuse every caller but the setup role; the question narrowed to the hour-credit path.
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #1926): only the pay book credits hours, none by the block; LOW stands; question closed.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the update.
+

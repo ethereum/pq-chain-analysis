@@ -3,7 +3,7 @@ id: bridgeminter-1e8a20b3-signature-rechecked
 format: 2
 title: Bridge recipients lose their mint if the approver or notary takes real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A party that bridged loses its mint if a signer takes real code; the token owner Safe can set a new issuer.
 category: voided-by-migration
 pattern: PQ-15
@@ -286,7 +286,9 @@ The bridge minter mints WIN to a recipient when a transaction carries EIP-712 si
 
 ### Mechanism
 
-bridge (bridge_minter.sol 43-59) checks the nonce unused, hashes keccak256("SignedMessage(bytes32 key,address sender,uint256 amount)") over nonce, sender and bridgedAmount, and requires the approver's and notary's checkEncoding (51-52). checkEncoding (61-68) requires messageHash == keccak256(abi.encodePacked("\x19\x01", domainSeparator, hashToVerify)) and recovers the signer; tryRecover (97-114) calls ecrecover and returns address(0) on failure. On both matches it marks the nonce used and mints WIN to sender (55). The constructor writes approver and notary (23-24); there is no owner, setter or upgrade. A relayer submits the off-chain-signed message later. With real code at either signer, ecrecover returns no address and the mint reverts for good: the recipient loses its bridged tokens. The WIN token's owner (a 2-of-2 Safe) can setIssuer (token.sol 87-92) to replace this minter with one that mints pending amounts or checks signers through ERC-1271: a setting in the token that trusts this minter, so LOW. Only the signers' own code could vouch, which they will not when they gain.
+bridge (bridge_minter.sol 43-59) checks the nonce unused, hashes keccak256("SignedMessage(bytes32 key,address sender,uint256 amount)") over nonce, sender and bridgedAmount, and requires the approver's and notary's checkEncoding (51-52). checkEncoding (61-68) requires messageHash == keccak256(abi.encodePacked("\x19\x01", domainSeparator, hashToVerify)) and recovers the signer; tryRecover (97-114) calls ecrecover and returns address(0) on failure. On both matches it marks the nonce used and mints WIN to sender (55). The constructor writes approver and notary (23-24); there is no owner, setter or upgrade. A relayer submits the off-chain-signed message later. With real code at either signer, ecrecover returns no address and the mint reverts for good: the recipient loses its bridged tokens. The WIN token's owner (a 2-of-2 Safe) can setIssuer (token.sol 87-92) to replace this minter with one that mints pending amounts or checks signers through ERC-1271: a setting in the token that trusts this minter, so HIGH under R4. Only the signers' own code could vouch, which they will not when they gain.
+
+Rated HIGH (R4, the owner, 2026-12-25): the recipient loses the mint without the update.
 
 ### Checks
 
@@ -294,7 +296,6 @@ bridge (bridge_minter.sol 43-59) checks the nonce unused, hashes keccak256("Sign
 - Storage: slots 0/1 hold the approver 0x08d9cba3... and notary 0x048d4c74..., slot 2 the token, slot 4 the domain separator; both signers are code-free with nonce 0 (presumed live).
 - Source: the constructor writes the signers (23-24); bridge requires both signatures (51-52); checkEncoding compares the recovered signer (67); tryRecover calls ecrecover (108) and returns address(0) when it fails (109-111).
 - Ran the real bridge calldata (tx 0xe3d44f11...) against the block's state: two ECRECOVER calls recover the signers, the nonce is marked used, WIN mints to 0xfa86c8fe...; it succeeded at block 26,453,338 and the same calldata at the block reverts.
-- Token: WIN (Win, decimals 8); slot 2 packs this minter as issuer with decimals; slot 0 holds owner 0x69a28508..., a Safe (masterCopy 0xd9db270c...) with two code-free owners (one nonce 2), threshold 2, nonce 1; setIssuer is only(owner) and writes issuer (token.sol 87-92); mint is only(issuer) (101-104).
 - Ruled out PQ-17: the signers cannot cancel a message (no setter) and the recipient's tokens already left on the source chain, so PQ-15 applies.
 - Ruled out fixed gas: the code forwards Solidity's gas to ecrecover, not a constant.
 - The update path is live: setIssuer succeeds from the owner and reverts for an outsider, so setIssuer is the simple update and the minter's missing path is not CRITICAL.
@@ -303,3 +304,5 @@ bridge (bridge_minter.sol 43-59) checks the nonce unused, hashes keccak256("Sign
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000; filed from #4008.
 - 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26660000; the update-path question settled from the live owner Safe and its setIssuer call (LOW stands).
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the recipient loses the bridged tokens without the update.
+
