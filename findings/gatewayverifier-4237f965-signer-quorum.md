@@ -2,7 +2,7 @@
 id: gatewayverifier-4237f965-signer-quorum
 format: 2
 title: "Gateway verifier counts two of three signers' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged signer keys pass every signed action of the gateway; its owner can replace signers only."
 category: quantum-exposure
@@ -114,12 +114,40 @@ checks:
   says: "the gateway mints a collateral NFT to a user only after the verifier accepts the signers' contributions"
   for:
   - what
+- id: "gateway-uses"
+  call: "0xc2fc24a84f2c3b76710287b87eee00ff9cee3fac"
+  fn: "signatureVerifier()(address)"
+  is: "0x4237f965b1646d28303f33925f14d8e84c27b46c"
+  says: "the gateway names this contract as its signature verifier"
+  for:
+  - what
+  - notes
+- id: "mint-enabled"
+  call: "0xc2fc24a84f2c3b76710287b87eee00ff9cee3fac"
+  fn: "attestedMintEnabled()(bool)"
+  is: true
+  says: "the gateway's attested mints are enabled at the block"
+  for:
+  - notes
+- id: "reserve-gateway"
+  call: "0xa202f2f0efdd53be7d07cfb081621e0be7ecd33e"
+  fn: "gateway()(address)"
+  is: "0xc2fc24a84f2c3b76710287b87eee00ff9cee3fac"
+  says: "the gateway's reserve names that gateway"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify recovers with ECDSA (47-48) and counts listed signers to threshold 2 (42-56); the gateway names this verifier, mints are enabled and its reserve names the gateway"
+  claims: "a84ea91f718940580c2bd5b625af267dcbddf9e396a4b9934662777ad20118d4"
 related:
 - gatewayverifier-4237f965-rotate-signer-before-migrating
 ---
@@ -137,7 +165,7 @@ This contract checks signatures for a gateway that mints NFTs backed by Bitcoin 
 
 ### Mechanism
 
-The gateway (0xc2fc24a8…) deploys this verifier in its constructor and calls verify from _verifyContributions for every signed action (mintNft, attestCoverage, settleLiquidationCascade, claimCollateralForRefresh, cancelUnissuedClaim, mintAndBurnNfts). verify (GatewayVerifier.sol lines 29-59) reads the gateway's signers, threshold, 600-second freshness window and domain; for each fresh contribution it recovers the signer with OpenZeppelin ECDSA.recover over an eth-signed hash of domain, prefix and timestamp, counts each distinct listed signer once, and returns true as soon as the count reaches the threshold. The gateway's owner (an EOA at nonce 159) can call addSigners, removeSigner and setSignatureThreshold (Gateway.sol lines 186-216). Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new gateway.
+The gateway (0xc2fc24a8…) deploys this verifier in its constructor and calls verify from _verifyContributions for every signed action (mintNft, attestCoverage, settleLiquidationCascade, claimCollateralForRefresh, cancelUnissuedClaim, mintAndBurnNfts). verify (GatewayVerifier.sol lines 29-59) reads the gateway's signers, threshold, 600-second freshness window and domain; for each fresh contribution it recovers the signer with OpenZeppelin ECDSA.recover over an eth-signed hash of domain, prefix and timestamp, counts each distinct listed signer once, and returns true as soon as the count reaches the threshold. The gateway's owner (an EOA at nonce 159) can call addSigners, removeSigner and setSignatureThreshold (Gateway.sol lines 186-216). At the block the gateway names this verifier, its attested mints are enabled and its reserve names it as gateway, so the signed path is live. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new gateway.
 
 ### Checks
 
@@ -148,8 +176,8 @@ The gateway (0xc2fc24a8…) deploys this verifier in its constructor and calls v
 - Sourcify for 0x4237f965b1646d28303f33925f14d8e84c27b46c: verified, name GatewayVerifier
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the gateway's use of this verifier, its mint flag and its reserve read.
