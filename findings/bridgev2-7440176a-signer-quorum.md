@@ -2,7 +2,7 @@
 id: bridgev2-7440176a-signer-quorum
 format: 2
 title: "Token bridge consumes packets on three attestors' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged attestor keys fake a packet that releases tokens; the owner can upgrade the bridge."
 category: quantum-exposure
@@ -130,12 +130,31 @@ checks:
   for:
   - justification
   - action
+- id: "not-paused"
+  call: "0x7440176a6f367d3fad1754519bd8033eaf173133"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused at the block"
+  for:
+  - notes
+- id: "owner-eoa"
+  code: "0x5dc9fd2094efa30dea9005d33f7a3e804eb07a60"
+  is: empty
+  says: "the owner has no code at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _recover calls ecrecover (line 52), each signer must be an attestor (109) and quorum 3 of 4 is needed (98); not paused; a registered token service consumed a packet in block 26,306,436"
+  claims: "ab55dfd5b00d5ef170d7117846245aba7e8bfb1873df19668297c2442819f6ac"
 related:
 - bridgev2-7440176a-rotate-signer-before-migrating
 ---
@@ -154,7 +173,7 @@ This bridge accepts a packet from another chain when three of its four attestors
 
 ### Mechanism
 
-consume (BridgeV2.sol lines 94-100) is the external entry point: whenNotPaused, then require(isRegisteredTokenService(msg.sender)), then _consume(packet.hash(), packet.sourceTokenService.chainId, packet.sequence, signatures, quorumRequired). _consume (ConsumedPacketManagerImpl.sol lines 135-161) refuses a consumed sequence, writes consumedPackets[sequence] = packetHash (line 149), then _checkSignatures (lines 88-124): it splits each 65-byte signature and recovers it twice with _recover (lines 42-53), first as a NAY vote, then as a YEA vote; _recover hashes the packet hash and the vote under the signed-message prefix and calls ecrecover (line 52). Each recovered address must be a stored attestor (line 109, through BridgeV2._validateAttestor line 87 and isAttestor line 40), in ascending order (line 114); at least quorumRequired signatures are needed (line 98), and a YEA result needs yeas > nays and yeas >= threshold (line 118). addAttestor (line 46) and removeAttestor (line 72) are onlyOwner and write the attestors mapping and quorumRequired (lines 57, 74, 97). Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+consume (BridgeV2.sol lines 94-100) is the external entry point: whenNotPaused, then require(isRegisteredTokenService(msg.sender)), then _consume(packet.hash(), packet.sourceTokenService.chainId, packet.sequence, signatures, quorumRequired). _consume (ConsumedPacketManagerImpl.sol lines 135-161) refuses a consumed sequence, writes consumedPackets[sequence] = packetHash (line 149), then _checkSignatures (lines 88-124): it splits each 65-byte signature and recovers it twice with _recover (lines 42-53), first as a NAY vote, then as a YEA vote; _recover hashes the packet hash and the vote under the signed-message prefix and calls ecrecover (line 52). Each recovered address must be a stored attestor (line 109, through BridgeV2._validateAttestor line 87 and isAttestor line 40), in ascending order (line 114); at least quorumRequired signatures are needed (line 98), and a YEA result needs yeas > nays and yeas >= threshold (line 118). addAttestor (line 46) and removeAttestor (line 72) are onlyOwner and write the attestors mapping and quorumRequired (lines 57, 74, 97). The bridge is not paused at the block, so the path is live. The owner is one plain account. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -166,8 +185,8 @@ consume (BridgeV2.sol lines 94-100) is the external entry point: whenNotPaused, 
 - Sourcify for 0x9bdafb24facb9fbd8914bd0c578bd56921f94738: verified, name BridgeV2
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader; the pause and the owner's account read.
