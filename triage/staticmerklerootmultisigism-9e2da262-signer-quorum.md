@@ -140,6 +140,73 @@ checks:
   says: "the second module, with the same validators and a threshold of two"
   for:
   - evidence-3
+- id: "m-held"
+  call: "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"]
+  is: "156312609508730"
+  says: "M0's HubPortal holds 156,312,609.51 M"
+  for:
+  - notes
+- id: "m-adapter"
+  call: "0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"
+  fn: "supportedBridgeAdapter(uint32,address)(bool)"
+  args: [4114, "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"]
+  is: true
+  says: "the portal accepts messages from Citrea through its Hyperlane adapter 0xfcc1d596"
+  for:
+  - notes
+- id: "m-default"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the adapter names no module, so the Mailbox's default applies"
+  for:
+  - notes
+- id: "m-default-ism"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "defaultIsm()(address)"
+  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "the Mailbox's default module"
+  for:
+  - notes
+- id: "m-step-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df7500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000112030000000100001012000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "m-step-2"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000112030000000100001012000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x0000000000000000000000002a481c78331332c557a1b579e4d9ada50b906ca1"
+  says: "for a message from Citrea to the adapter, 0x5777ee08 hands the check to 0x2a481c78"
+  for:
+  - notes
+- id: "m-step-3"
+  call: "0x2a481c78331332c557a1b579e4d9ada50b906ca1"
+  data: "0x6f72df7500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000112030000000100001012000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000009e2da262fe04b8f96ef3ef99ed9c00a48a690db5000000000000000000000000f63348536c1c02f614939156cafedefd86bca135"
+  says: "0x2a481c78 wants one of its two modules, 0x9e2da262 among them"
+  for:
+  - notes
+- id: "m-forged"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000001012000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000000000814c6088000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Citrea has the portal pay 2,169.27 M to an address it names"
+  for:
+  - notes
+- id: "m-over"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000001012000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c00000000000000000000000081e4f709000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1a2d9e02"
+  says: "the same message for 10 M more is refused, the portal's limit for Citrea"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -164,7 +231,7 @@ This Hyperlane module decides whether a message from Citrea is genuine: two of i
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xa9c9a8fb 23,995.88 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 1 of them mints a token on a message, which no price here counts: sUSN. An aggregation module wants one of two: this module or 0xf6334853, with the same validators and the same threshold, so two keys are enough for the largest route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 7 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xa9c9a8fb 23,995.88 USDC). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 1 of them mints a token on a message, which no price here counts: sUSN. An aggregation module wants one of two: this module or 0xf6334853, with the same validators and the same threshold, so two keys are enough for the largest route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Citrea to what was bridged there, 2,169.27 M. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
 
 ### Checks
 

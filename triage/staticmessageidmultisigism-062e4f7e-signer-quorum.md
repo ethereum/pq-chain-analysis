@@ -125,6 +125,79 @@ checks:
   says: "the second module, with the same validators and a threshold of three"
   for:
   - evidence-3
+- id: "m-held"
+  call: "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"]
+  is: "156312609508730"
+  says: "M0's HubPortal holds 156,312,609.51 M"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "m-adapter"
+  call: "0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"
+  fn: "supportedBridgeAdapter(uint32,address)(bool)"
+  args: [25363, "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"]
+  is: true
+  says: "the portal accepts messages from Fluent through its Hyperlane adapter 0xfcc1d596"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "m-default"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the adapter names no module, so the Mailbox's default applies"
+  for:
+  - notes
+- id: "m-default-ism"
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  fn: "defaultIsm()(address)"
+  is: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  says: "the Mailbox's default module"
+  for:
+  - notes
+- id: "m-step-1"
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df7500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000112030000000100006313000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for:
+  - notes
+- id: "m-step-2"
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000112030000000100006313000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x0000000000000000000000009c3ad71fdc00c359f95dad734e390384785281a0"
+  says: "for a message from Fluent to the adapter, 0x5777ee08 hands the check to 0x9c3ad71f"
+  for:
+  - notes
+- id: "m-step-3"
+  call: "0x9c3ad71fdc00c359f95dad734e390384785281a0"
+  data: "0x6f72df7500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000112030000000100006313000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3200000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f320000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c000000000000000000008e2a5d904d7a000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000062e4f7e9fd43cd6c2e6cf544c3d7c8bf40e071700000000000000000000000008d3c8c05e16e0f88b02d043768fd80056e654d2"
+  says: "0x9c3ad71f wants one of its two modules, 0x062e4f7e among them"
+  for:
+  - notes
+- id: "m-forged"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000006313000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c0000000000000000000000ae4ed996ea000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  is: "0x"
+  says: "delivered by the Mailbox, a made-up message from Fluent has the portal pay 748,647.19 M to an address it names"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "m-over"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000006313000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c0000000000000000000000ae4f722d6b000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts_with: "0x1a2d9e02"
+  says: "the same message for 10 M more is refused, the portal's limit for Fluent"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -137,19 +210,19 @@ related:
 
 ## What happens
 
-This Hyperlane module decides whether a message from Fluent is genuine: three of its three validators must have signed it with ECDSA. One contract trusts it. A quantum attacker who derives three keys can fake a message and have it accepted.
+This Hyperlane module checks messages from Fluent: all three of its validators must sign each with ECDSA. It guards M0's portal, which holds 156.3 million M. A quantum attacker with three keys can fake a message and take up to 749,000 M.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x062e4f7e9fd43cd6c2e6cf544c3d7c8bf40e0717#code) names its three validators and the threshold of three in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0xfcc1d596ad6cab0b5394eaa447d8626813180f32) accepts messages from Fluent through this module, the Mailbox's default for that chain.
+- [M0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd) holds 156,312,609.51 M and pays it out on a message from Fluent that this module passes, up to 748,647.19 M.
 - [A second module](https://etherscan.io/address/0x08d3c8c05e16e0f88b02d043768fd80056e654d2) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x08d3c8c0, with the same validators and the same threshold, so three keys are enough for the route. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x08d3c8c0, with the same validators and the same threshold, so three keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the routes' owners or the Mailbox's owner can switch to another module.
 
 ### Checks
 
