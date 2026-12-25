@@ -170,7 +170,7 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for: [what]
 sources:
-- who: "parithosh:01a25f3a-cd7a"
+- who: "parithosh:01a25f3a-cd7a, GLM"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
