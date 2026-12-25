@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: c1, c2 and const show the immutable BN254 Groth16 check; pool-withdraw and pool-withdraw-pays show the pool pays out on it; no other finding covers this address."
   claims: "f92e6a13ead137fc030c3a0cb719f08d9c0b3ed223f6d2db235de7e89bc2332b"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyProof is a constant-key BN254 Groth16 check, the pool's immutable withdraw verifier is this address, and the pool holds 1,000,000 raw USDC units."
+  claims: "f92e6a13ead137fc030c3a0cb719f08d9c0b3ed223f6d2db235de7e89bc2332b"
 related: []
 ---
 
