@@ -85,16 +85,6 @@ checks:
   for:
   - justification
   - notes
-- id: "no-policy"
-  logs: "0x753109ee36dc65cc178875adda30c6433e5beee4"
-  topic: "0x135eb7a2bf3d0661413d6a727c89d884bf5842e92229110d2c5df764e2f23860"
-  from: 25998899
-  to: 26700000
-  count: 0
-  says: "no SlashPolicyUpdated event since the contract was set up at block 25,998,899"
-  for:
-  - evidence-1
-  - what
 - id: "policy-src"
   source: "0x753109ee36dc65cc178875adda30c6433e5beee4"
   file: "project/contracts/slashing/SlashingManager.sol"
@@ -112,6 +102,7 @@ checks:
   says: "no slash has been proposed"
   for:
   - notes
+  - evidence-1
 - id: "wired"
   call: "0x0ec90465095c21830beced07e032809a2bd2915f"
   fn: "slashingManager()(address)"
@@ -143,6 +134,38 @@ checks:
   says: "from another address it reverts with OwnableUnauthorizedAccount"
   for:
   - notes
+- id: "policy-0"
+  call: "0x753109ee36dc65cc178875adda30c6433e5beee4"
+  data: "0x9a2edd9d290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563"
+  is: "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "no policy is set for proof type 0"
+  for:
+  - evidence-1
+  - what
+- id: "policy-1"
+  call: "0x753109ee36dc65cc178875adda30c6433e5beee4"
+  data: "0x9a2edd9db10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6"
+  is: "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "no policy is set for proof type 1"
+  for:
+  - evidence-1
+  - what
+- id: "policy-2"
+  call: "0x753109ee36dc65cc178875adda30c6433e5beee4"
+  data: "0x9a2edd9d405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace"
+  is: "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "no policy is set for proof type 2"
+  for:
+  - evidence-1
+  - what
+- id: "policy-3"
+  call: "0x753109ee36dc65cc178875adda30c6433e5beee4"
+  data: "0x9a2edd9dc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b"
+  is: "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "no policy is set for proof type 3"
+  for:
+  - evidence-1
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -161,17 +184,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes, but no policy is enabled, so the path is closed until governance sets one; that governance owns the bonding registry and can replace the manager: MEDIUM fits. Evidence references corrected."
   claims: "86f3e52e3710de211c7f1cd8fa018c23ced137976e02c89e0fb4eeb9db4ad75f"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes; no slash has been proposed and no policy is set for proof types 0 to 3; governance owns the bonding registry and can replace the manager: MEDIUM fits."
+  claims: "4668619e29e0cc7f7f4200c0e69179d6f2c4480f23f5784e77b8fc0d228f0e70"
 related:
 - slashingmanager-753109ee-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract slashes a node operator when enough members of its committee have signed votes against it, checked with ECDSA. A quantum attacker who derives those members' keys could slash an honest operator, once governance enables a slash policy; none is enabled now.
+This contract slashes a node operator when enough members of its committee have signed votes against it, checked with ECDSA. A quantum attacker who derives those members' keys could slash an honest operator, once governance enables a slash policy; none is enabled for its first proof types, and none has been used.
 
 ## Evidence
 
-- No slash policy has been set since deployment, so every signed slash reverts until [governance](https://etherscan.io/address/0x652a31c669f9ab37f6040f279139a75d04f2679e) sets one.
+- No slash has been proposed, and no policy is set for proof types 0 to 3, so a signed slash for them reverts until [governance](https://etherscan.io/address/0x652a31c669f9ab37f6040f279139a75d04f2679e) sets one.
 - [SlashingEvidenceLib](https://etherscan.io/address/0x753109ee36dc65cc178875adda30c6433e5beee4#code) checks each voter is an active member and recovers its vote with ECDSA.
 
 ## Reviewer notes
@@ -189,7 +218,7 @@ proposeSlash and proposeSlashByDkgParty (Lane A, SlashingManager.sol lines 596-6
 - Sourcify for 0x753109ee36dc65cc178875adda30c6433e5beee4: verified, name SlashingManager
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Re-checked at block 26,700,000: no SlashPolicyUpdated log since setup and totalProposals 0; getSlashPolicy for proof types 0 to 3 returns an empty policy. The bonding registry (0x0ec9...915f) names this contract as its slashing manager and is owned by the governance contract, a proxy; setSlashingManager from it passes the owner check and from another address reverts OwnableUnauthorizedAccount. Whoever can enable a policy can also replace this manager.
+- Re-checked at block 26,700,000: totalProposals is 0 and getSlashPolicy for proof types 0 to 3 returns an empty policy. The bonding registry (0x0ec9...915f) names this contract as its slashing manager and is owned by the governance contract, a proxy; setSlashingManager from it passes the owner check and from another address reverts OwnableUnauthorizedAccount. Whoever can enable a policy can also replace this manager.
 
 ### History
 
