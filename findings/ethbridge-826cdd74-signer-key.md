@@ -2,7 +2,7 @@
 id: ethbridge-826cdd74-signer-key
 format: 2
 title: "EthBridge pays its token out on one stored ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key withdraws the E$P held; the owner can switch the signer but not the scheme."
 category: quantum-exposure
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFromBridge needs checkSig against the stored signer (68-73, 93), recovered with ecrecover (178); active; holds 29.68B E$P; setSigner from the owner succeeds"
+  claims: "323c33b0c7bd4536674152536dab5234f9ad0e0f2309519ebd8523e57eb24b13"
 related:
 - ethbridge-826cdd74-rotate-signer-before-migrating
 ---
@@ -152,8 +158,8 @@ depostToBridge (line 55) and withdrawFromBridge (line 71) call checkSig, which p
 - Sourcify for 0x826cdd742f81879686a670d5247df471bc58a01b: verified, name EthBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.
