@@ -274,18 +274,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a received burn message mints through the local minter to the message's recipient, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "13d32525e7d9d23852aa9057d1856501a481f204752f749aa6e166c0b0d18961"
-- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: two ECDSA attesters (Attestable.sol 242-276) gate the mint; the simulated message with test attesters mints the whole 698,690,021.77 USDC allowance, and the real ones refuse it"
-  claims: "2c3cc7015f174e639f2adc5cab2098e2553c8afceece56326d84ddd5bb4a5385"
-- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: two ECDSA attesters (Attestable.sol 242-276) gate the mint; test attesters mint the whole 698,690,021.77 USDC allowance, one unit more and the real attesters are refused"
-  claims: "b6f34b0516d1b79f5136c192e254879e3328474f942a7ff597e5fd397cfb3c69"
 related: []
 ---
 

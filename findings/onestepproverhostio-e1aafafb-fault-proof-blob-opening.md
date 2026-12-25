@@ -328,12 +328,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
   claims: "80e6b0c026d2027146b264f57f074403e6d40838e87569241004096eeb6c246d"
-- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: KZG opening (lines 196-234) reached from chain 4663's rollup; the outbox release with one false root pays the bridge's ETH and gateway's UNI; whitelist and delays re-read"
-  claims: "d073eb17d4f6d416097130e3c37381b9b8c2c8cbf7e62d828e7b2d5cfad38239"
 related: []
 ---
 
