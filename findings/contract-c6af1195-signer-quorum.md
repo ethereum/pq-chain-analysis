@@ -294,17 +294,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 4 of 7 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "eac662acb3ffaf0bfd2b32e9ca384806e1c284bcf116ccb707df59bb98041558"
+- who: "skylenet:T-01a2aab2-699a-75af-ad88-03f4a2f1762d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 4 of 7 validators in code, the path resolves to it via 0x172c88d6, and owner 0xde94dd12 can switch it (step 3, LOW)."
+  claims: "a4e86065e517b94f0effe3dede01433d3d2f55a10663f4609976ad3f8cbbcc45"
 related:
 - contract-c6af1195-fixed-signer
 ---
 ## What happens
 
-This Hyperlane module checks messages from chain 14508: four of its seven validators must sign each with ECDSA. One contract trusts it, and about $11 stands behind it, most of it USDC in a lockbox. A quantum attacker with four keys can fake a message and take it.
+This Hyperlane module checks messages from chain 14508: four of its seven validators must sign each with ECDSA. One contract trusts it, and about $11 stands behind it, most of it USDC in a vault. A quantum attacker with four keys can fake a message and take it.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xc6af1195587ae082d0b9a3e072c7e41ff32f1e20#code) names its seven validators and the threshold of four in its own code, so nothing can change them.
-- [One route](https://etherscan.io/address/0x3e911cb18a09e4bb81330c17271a13d3e9fa815e) pays from [a lockbox](https://etherscan.io/address/0xfe81d1d1710212bac0b90a5291bccf1450eb52cd) that holds 10.16 USDC, on a message from chain 14508 that this module passes.
+- [One route](https://etherscan.io/address/0x3e911cb18a09e4bb81330c17271a13d3e9fa815e) takes its tokens from [a vault](https://etherscan.io/address/0xfe81d1d1710212bac0b90a5291bccf1450eb52cd), where it has 10.16 USDC, on a message from chain 14508 that this module passes.
 - [A second module](https://etherscan.io/address/0xa3c30a4979efdb489642a0a11d1bc527e01857d8) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
