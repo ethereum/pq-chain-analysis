@@ -2,7 +2,7 @@
 id: dvn-7af94ccd-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key forges one of two approvals a USDX adapter needs; its owner can drop this verifier with one call."
 category: quantum-exposure
@@ -128,12 +128,31 @@ checks:
   is: true
   says: "the same key signs for Anchorage's verifier"
   for: [notes]
+- id: "token-b2bb"
+  call: "0xb2bb90c4a498231fd7778c437f21904251765cdf"
+  fn: "token()(address)"
+  is: "0x7671e2d04388b4fe92d0800666494cce53c12f32"
+  says: "the adapter releases USDX"
+  for: [what, notes]
+- id: "held-b2bb"
+  call: "0x7671e2d04388b4fe92d0800666494cce53c12f32"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb2bb90c4a498231fd7778c437f21904251765cdf"]
+  is: 0
+  says: "the adapter holds no USDX"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1; the USDX adapter requires it with LayerZero Labs, holds no USDX, and answers to 0xefcc67e0"
+  claims: "654fd9f294bb36aa41aec68393d731d20881f2508ae2c06341c4d978299d99b0"
 related: []
 ---
 
@@ -173,3 +192,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

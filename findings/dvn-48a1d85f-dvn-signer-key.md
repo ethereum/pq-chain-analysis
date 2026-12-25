@@ -2,7 +2,7 @@
 id: dvn-48a1d85f-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key alone forges messages to a counter that holds nothing; its owner can drop this verifier."
 category: quantum-exposure
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1 on DVN.sol; the OmniCounter is the only application requiring it, and its owner's setConfig without it passes"
+  claims: "554419b58ea16102cbc5ef52f574e6f3a0f1aa3d94f97f457eab23ecfebb9b88"
 related: []
 ---
 
@@ -166,3 +172,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

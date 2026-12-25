@@ -2,7 +2,7 @@
 id: dvn-90569665-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "The key forges one of two approvals several USDX deployments need; two accounts would have to switch."
 category: quantum-exposure
@@ -170,12 +170,25 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused"
   for: [justification, action, notes, evidence-3]
+- id: "delegate-75c9"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x75c934bc0649603ce57a007a3f681c7af13d823c"]
+  is: "0x39f86ecef62c5bce23428d6b7c7050d9ecb0e346"
+  says: "the account that can change its settings"
+  for: [notes, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1; four USDX deployments and a counter require it with LayerZero Labs; delegates 0xffdf3bc6, 0xefcc67e0 and 0x39f86ece read"
+  claims: "78a5ccf47e230722768ebfb2e32efc509ed1317523006428c06604489089cc33"
 related: []
 ---
 
@@ -197,7 +210,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exa
 
 The adapter 0x8d03fab1 needs this verifier and LayerZero Labs (0x589dedbd) from Celo and Avalanche. The token 0xb2e605d6 needs both from Solana and Morph and mints on delivery. The deployments 0x36276d5c and 0x052e01cd need both as well, and so does LayerZero's test counter 0x75c934bc.
 
-Rated MEDIUM (exposure rubric, step 3; #5229): two independent accounts control the USDX deployments.
+Rated MEDIUM (exposure rubric, step 3; #5229): two independent accounts control the USDX deployments, and a third (0x39f86ece) the test counter.
 
 ### Checks
 
@@ -215,3 +228,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): two independent accounts control 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.
