@@ -3,8 +3,8 @@ id: preimageoracle-9aab4a24-fault-proof-blob-opening
 format: 2
 title: Aevo's fault proofs accept KZG-checked blob values if blobs are used
 status: confirmed
-severity: LOW
-justification: Its batcher posts no blobs, so no blob is read today; a batcher setting keeps it so, with no contract change.
+severity: MEDIUM
+justification: No setting turns off the blob loader, so ending the forged-opening path takes an upgrade of Aevo's fault proofs.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the batcher posting calldata, not type-3 blob transactions, while the KZG setup is pre-quantum.
+action: Upgrade Aevo's fault-proof game or program so that no KZG blob opening decides a dispute before KZG can be broken.
 evidence_level: source
 checks:
 - id: loader
@@ -45,6 +45,13 @@ checks:
   has: "contract PreimageOracle is ISemver {"
   says: "the verified source declares the contract PreimageOracle"
   for: [name]
+- id: loader-open
+  source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
+  file: src/cannon/PreimageOracle.sol
+  lines: [306, 314]
+  has: "external"
+  says: "the blob loader is external with no modifier: no owner or setting turns it off"
+  for: [justification, action, notes]
 - id: kzg-call
   source: "0x9aab4a24a5c3073c3b88e5f5181a647004b0a42b"
   file: src/cannon/PreimageOracle.sol
@@ -116,7 +123,7 @@ checks:
   to: "0x253887577420cb7e7418cd4d50147743c8041b28"
   ok: true
   says: "a batch to Aevo's inbox, sent by that batcher as a type-2 transaction (linked page)"
-  for: [evidence-3, justification, action]
+  for: [evidence-3, notes]
 - id: game-resolved
   call: "0x5a255e82a2c9f389173bbc605a5045e3b6b689a9"
   fn: status()(uint8)
@@ -135,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage (lines 346-393) read by Aevo's respected permissioned game VM; games created and resolved before the block; batcher posts calldata"
   claims: "32471283b7dd437046fae241c27169d8d4cf20409835c3538cc9aec516f616a9"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart (PreimageOracle.sol:306-393) stores y once 0x0a accepts; Aevo's newest game (index 11993, l2ChainId 2999) runs VM 0xcafc whose oracle is this; type-2 calldata batch"
+  claims: "9ab1d2e8f1e28795fcf61119bd60c3e3024f50fdf3ac0cced607586ee49655cd"
 related: [preimageoracle-9aab4a24-fault-proof-precompile]
 ---
 
@@ -169,8 +182,8 @@ Aevo (chain 2999): factory 0x0c01...9cf8, portal 0x787a...e320, SystemConfig 0xf
 in #417's walk; this oracle serves one chain.
 - Batch transactions from XATU's transaction table, 90 days to the block.
 - The newest game resolved, unlike chain 2436000's: Aevo's fault-proof system is active, just reading no blob today.
-- Rating: no blob is read today, and the chain's single known batcher keeps it so by a setting. LOW, as on the other
-blob-opening cards.
+- Rating (lead, #209, 21:04, under the 19:48 ruling on #5409): calldata today is not a fix; the loader has no off
+switch, so the fix is an upgrade: MEDIUM.
 
 ### History
 
@@ -178,3 +191,4 @@ blob-opening cards.
 - 2026-12-09: second reading: re-read the game/VM/oracle chain, the recent batches (all type 2) and that the newest
 game at the block had already resolved; rated LOW at step 1.
 - 2026-12-25: re-read for #5394: the batcher's last blob transaction to the batch inbox was at block 23,682,510, and it has sent only calldata since (XATU, to block 26,700,000), so a forged opening takes nothing today and the value stays $0; chain 2999's $13.4M is on the PQ-22 card of this contract.
+- 2026-12-25: LOW to MEDIUM at step 2 by the lead's 21:04 ruling on #209: no blobs posted is not a fix; ending the path takes an upgrade.
