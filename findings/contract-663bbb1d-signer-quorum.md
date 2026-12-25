@@ -2,9 +2,9 @@
 id: contract-663bbb1d-signer-quorum
 format: 2
 title: "PCOCK swap bridge pays out on two of three forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Two forged keys release the pool's tokens; its owner can change signers, not the signature scheme."
+justification: "Two forged signer keys, or the owner's one key, release the pool; no setting changes the scheme."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -148,30 +148,87 @@ checks:
   says: "the sender of the release is a listed relayer"
   for:
   - notes
+- id: "owner-key"
+  code: "0xd70994e8d6d4e70cbc4259acafc2e13ea8d83868"
+  is: "empty"
+  says: "the owner has no code: one plain key"
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: "owner-live"
+  nonce: "0xd70994e8d6d4e70cbc4259acafc2e13ea8d83868"
+  min: 1
+  says: "that key has sent transactions"
+  for:
+  - notes
+- id: "ew-owner"
+  call: "0x663bbb1d77665edf581eaa4df0c09e87ec6c805a"
+  data: "0x95ccea67000000000000000000000000088a72024995d9858f2fbf6529d24ca9e7954bbd0000000000000000000000000000000000000000000000007ce9f9cf874a8000"
+  from: "0xd70994e8d6d4e70cbc4259acafc2e13ea8d83868"
+  is: "0x"
+  says: "the owner can take the whole balance out at once"
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: "ew-other"
+  call: "0x663bbb1d77665edf581eaa4df0c09e87ec6c805a"
+  data: "0x95ccea67000000000000000000000000088a72024995d9858f2fbf6529d24ca9e7954bbd0000000000000000000000000000000000000000000000007ce9f9cf874a8000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x118cdaa7"
+  says: "from another account the same call reverts: only the owner may"
+  for:
+  - evidence-3
+  - notes
+- id: "sign-owner"
+  call: "0x663bbb1d77665edf581eaa4df0c09e87ec6c805a"
+  data: "0xf460590b0000000000000000000000007e57000000000000000000000000000000007e570000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xd70994e8d6d4e70cbc4259acafc2e13ea8d83868"
+  is: "0x"
+  says: "the owner can add a signer"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "sign-other"
+  call: "0x663bbb1d77665edf581eaa4df0c09e87ec6c805a"
+  data: "0xf460590b0000000000000000000000007e57000000000000000000000000000000007e570000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x118cdaa7"
+  says: "from another account the same call reverts: only the owner may"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: real and altered replays show two stored signers' ECDSA signatures gate the payout; signers and threshold read at the block; ew-owner and sign-owner show the owner key's own control"
+  claims: "275ecb5705911033859d1ebb53bc115b0ff4a723a0a5ba254375536573885437"
 related: []
 ---
 
 ## What happens
 
-This bridge swaps PCOCK with another chain. It pays a swap out when a relayer brings ECDSA signatures from two of its three stored signers. A quantum attacker who derives two of those keys and a relayer's can pay the pool out to any address.
+This bridge swaps PCOCK with another chain. It pays a swap out when a relayer brings ECDSA signatures from two of its three stored signers. A quantum attacker who derives two of those keys and a relayer's, or the owner's one key, can pay the pool out to any address.
 
 ## Evidence
 
 - [The contract](https://etherscan.io/address/0x663bbb1d77665edf581eaa4df0c09e87ec6c805a#code) stores three signers and needs two signatures. With one digit of either signature changed, or with only one, a real release reverts.
 - [A release](https://etherscan.io/tx/0x827da79cd06e016ad89467725ed06664ffb7beb9b8640e71bc6f41bc9d1f375a) ran in block 26,103,820 on two signatures.
-- The bridge holds [9 PCOCK](https://etherscan.io/token/0x088a72024995d9858f2fbf6529d24ca9e7954bbd?a=0x663bbb1d77665edf581eaa4df0c09e87ec6c805a). Its owner, one account, can replace the signers.
+- The bridge holds [9 PCOCK](https://etherscan.io/token/0x088a72024995d9858f2fbf6529d24ca9e7954bbd?a=0x663bbb1d77665edf581eaa4df0c09e87ec6c805a). Its owner, one plain key, can replace the signers or take the balance out.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Function 0x8e208caf (recipient, chain, amount, token, ..., swap id, signatures[], relayer data) is sent by a listed relayer. It recovers each signature with ecrecover, checks the signer is listed and not repeated, counts signatureThreshold() and pays the token out. updateSigner and setSignatureThreshold are the owner's. No code path accepts another scheme, and the contract is not a proxy, so the fix is a new pool that liquidity moves to. Rated MEDIUM (exposure rubric, step 3): a new deployment is needed. The relayer's key is an ordinary account key, which the same attacker derives the same way.
+Function 0x8e208caf (recipient, chain, amount, token, ..., swap id, signatures[], relayer data) is sent by a listed relayer. It recovers each signature with ecrecover, checks the signer is listed and not repeated, counts signatureThreshold() and pays the token out. updateSigner, setSignatureThreshold and emergencyWithdraw are the owner's, one account with no code. No code path accepts another scheme, and the contract is not a proxy, so the fix is a new pool that liquidity moves to. Rated MEDIUM (exposure rubric, step 3): a new deployment is needed. The relayer's key is an ordinary account key, which the same attacker derives the same way.
 
 ### Checks
 
@@ -187,3 +244,4 @@ Function 0x8e208caf (recipient, chain, amount, token, ..., swap id, signatures[]
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: signers, threshold and owner read; the owner's one key can take the balance out.

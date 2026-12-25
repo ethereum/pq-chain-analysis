@@ -2,7 +2,7 @@
 id: contract-012c6d79-validator-signatures
 format: 2
 title: "Orbit Bridge minter creates tokens on four of seven forgeable validator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys mint bridged tokens with nothing behind them; the same validators can upgrade it."
 category: quantum-exposure
@@ -71,7 +71,7 @@ checks:
   from: "0x2222222222222222222222222222222222222222"
   at: 26465706
   is: "0x"
-  says: "any other account can submit the same mint"
+  says: "a new account can submit the same mint"
   for:
   - evidence-2
   - notes
@@ -130,12 +130,25 @@ checks:
   for:
   - justification
   - action
+- id: "oklay-name"
+  call: "0xd26018164e49096e7a24b5275dcafa3ecf12ba4c"
+  fn: "name()(string)"
+  is: "Orbit Bridge Ethereum Klay"
+  says: "the token it mints names itself Orbit Bridge's"
+  for:
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: altered and needs-seven show four of the multisig's seven owners gate the mint; minter and oklay-name tie it to oKLAY; padmin shows the same multisig over the upgrade"
+  claims: "f736dafda4829aa5af5d09a746b849406b5f113790bae149a64a33536dcacb37"
 related: []
 ---
 
@@ -146,7 +159,7 @@ This contract mints Orbit Bridge's wrapped tokens on Ethereum, such as oKLAY, wh
 ## Evidence
 
 - [The minter](https://etherscan.io/address/0x012c6d79b189e1abd1efac759b275c5d49abd164#code) needs four valid signatures. With three of six changed, a real mint fails; with the set's threshold raised to seven, it fails too.
-- [That mint](https://etherscan.io/tx/0x617b4b95e437a71268a0653a8c843dba0a1560830d8ad60f875e6d202bae8001) created 1,798 oKLAY in block 26,465,707; any account can submit one.
+- [That mint](https://etherscan.io/tx/0x617b4b95e437a71268a0653a8c843dba0a1560830d8ad60f875e6d202bae8001) created 1,798 oKLAY in block 26,465,707; the signatures alone decide who may submit one.
 - [oKLAY](https://etherscan.io/address/0xd26018164e49096e7a24b5275dcafa3ecf12ba4c) names this contract as its minter; 42,214 oKLAY exist.
 
 ## Reviewer notes
@@ -164,8 +177,9 @@ swap (0x8de7e77f) reads the threshold and the owners from the bridge's multisig 
 - Sourcify and Etherscan for 0xa82b6422db70138194063e164fb62d061b19d0bd: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a stopped minter: isActivated() is true at the block.
-- Ruled out: a caller check: another sender can submit the same mint.
+- Ruled out: a check on who submits: a new account can submit the same mint.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: validator set, threshold, minter and upgrade owner read.
