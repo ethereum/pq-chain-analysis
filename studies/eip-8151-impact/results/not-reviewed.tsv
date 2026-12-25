@@ -1474,7 +1474,6 @@ address	issue	set_aside
 0xfc1aa7fb6c8d63cf0cdb9c9e609ec4b1d9337f5e	rotate-signer-before-migrating	2026-12-10
 0xfd119f53b50b11a1d028494308a2c73143e25c0f	rotate-signer-before-migrating	2026-12-10
 0xfddbda4a9ee4f959815fcb63884a04e57f95fe86	rotate-signer-before-migrating	2026-12-10
-0xff3fcda6eba25710389fad96c46dfd5119943672	rotate-signer-before-migrating	2026-12-10
 0x0070c6594d9632f927eba5f95bf413d9115fbe9e	signed-shortcut-lost	2026-12-10
 0x00ec179fd24a64ec828a62eef6342bdb4c1cae57	signed-shortcut-lost	2026-12-10
 0x010e23404866aca7cd0323f844a9999540357a41	signed-shortcut-lost	2026-12-10
@@ -3029,7 +3028,6 @@ address	issue	set_aside
 0x5b08535978406321afba1ec19f63b56ed76f479e	rotate-signer-before-migrating	2026-12-10
 0x5c2fd2633f435e46e97ab5137182cfee2fd45702	rotate-signer-before-migrating	2026-12-10
 0x5c514c5543fd5c8456b99efaeca3bc909f870470	rotate-signer-before-migrating	2026-12-10
-0x5c9e2fbe672d29562a955b7b7cb11c804f460000	rotate-signer-before-migrating	2026-12-10
 0x5cee5a5b401202fb73dde19975a0698e08d20293	rotate-signer-before-migrating	2026-12-10
 0x5d1e78b8470d2b10519cb2702f66b9ce05395ded	rotate-signer-before-migrating	2026-12-10
 0x5d486ba536be6302d93a6bf8f23a6c3e3da04ae3	rotate-signer-before-migrating	2026-12-10
@@ -3367,7 +3365,6 @@ address	issue	set_aside
 0x0527c9ca133daa816a5cf3f6e722d9b2526cedd1	signed-shortcut-lost	2026-12-10
 0x053db3a5d8421b66af9e55737257257975d52a17	signed-shortcut-lost	2026-12-10
 0x057a3ccfc410551a95667c7841ca7474358961e3	signed-shortcut-lost	2026-12-10
-0x06606faf4fbdc854603127a5047285228b71c493	signed-shortcut-lost	2026-12-10
 0x06884c4799aca58ebd2759912190e7306ed542ee	signed-shortcut-lost	2026-12-10
 0x06df303e6875256c2847aa9fc6ff27ba4e4fe8a1	signed-shortcut-lost	2026-12-10
 0x06fc205791992d7a80bda1dede9779965e55a82a	signed-shortcut-lost	2026-12-10
@@ -6635,7 +6632,6 @@ address	issue	set_aside
 0x0afb22fed3286bfe09aab1a1acc95d0b9f5d15f5	rotate-signer-before-migrating	2026-12-10
 0x0be71ffbb29af2d66f6eb040f1a780b269b90ab2	rotate-signer-before-migrating	2026-12-10
 0x0cadd23723681017362873d755bea74e5b8a28d2	rotate-signer-before-migrating	2026-12-10
-0x0d17fabaf8f220158d0a8e5958c9c5739ea95ba8	rotate-signer-before-migrating	2026-12-10
 0x0d9190bdd4626b8fa3ba06a88f37e6502afcc14f	rotate-signer-before-migrating	2026-12-10
 0x0e40cec6606a8412c85597e91d816105fbbce680	rotate-signer-before-migrating	2026-12-10
 0x0e8b20e4888d182638c2bb3065fe2b8adb643001	rotate-signer-before-migrating	2026-12-10
@@ -7295,7 +7291,6 @@ address	issue	set_aside
 0x53d230680625a35498afcc0d98dc3eef114ce1bd	signed-shortcut-lost	2026-12-10
 0x544e7805e2e893c2fab3c39c4db49e93db8097ef	signed-shortcut-lost	2026-12-10
 0x562b88901b18af74782dd0f00941d556af961c89	signed-shortcut-lost	2026-12-10
-0x568bd0c465260d2c8ce20151590a8a6397a2b6d0	signed-shortcut-lost	2026-12-10
 0x56fc56bf43d1ff08b0d407183a2ab5916b7fb80a	signed-shortcut-lost	2026-12-10
 0x5755643f99857635de4e7e2552a0e713965bb57f	signed-shortcut-lost	2026-12-10
 0x57b1e4110ac620bcf16f102e0d6ace631979b454	signed-shortcut-lost	2026-12-10

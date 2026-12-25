@@ -8,8 +8,8 @@ justification: "Six forged signer keys and one transmitter key release pooled to
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: "0x607c0979c55628680167260ca68e0ef22e8f128c"
   name: "CommitStore"
@@ -23,15 +23,15 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 23385046
+  whose: users
+  basis: escrow
 activity:
-  txs_90d:
+  txs_90d: 0
   last:
 impact: funds-loss
 action: "Move commit verification to a post-quantum scheme, or lower the inbound limits of the pools this lane releases from."
-evidence_level: source
+evidence_level: executed
 checks:
 - id: ecrecover
   source: '0x607c0979c55628680167260ca68e0ef22e8f128c'
@@ -232,89 +232,12 @@ checks:
   says: the owner is a timelock with a three-hour minimum delay
   for:
   - notes
-- id: pool1-balance
-  call: '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
-  is: '20902766212844577446692059'
-  says: the USD1 pool holds about 20,902,766 USD1
-  for:
-  - what
-  - evidence-3
-- id: pool1-registry
-  call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  fn: getPool(address)(address)
-  args:
-  - '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
-  is: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
-  says: the token admin registry the off-ramp uses names that pool for USD1
-  for:
-  - what
-  - evidence-3
-- id: pool1-limit
-  call: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
-  fn: getCurrentInboundRateLimiterState(uint64)((uint128,uint32,bool,uint128,uint128))
-  args:
-  - '17912061998839310979'
-  is:
-  - 8800000000000000067108864
-  - 1796787563
-  - true
-  - 8800000000000000067108864
-  - 101200000000000000000
-  says: its inbound limit for this chain is on, with tokens now available
-  for:
-  - evidence-3
-  - notes
-- id: pool1-chain
-  call: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
-  fn: isSupportedChain(uint64)(bool)
-  args:
-  - '17912061998839310979'
-  is: true
-  says: that pool supports this source chain, so it releases on a message from this lane
-  for:
-  - what
-  - evidence-3
-- id: pool2-balance
-  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
-  is: '318528930812818073437120'
-  says: the LINK pool holds about 318,529 LINK
-  for:
-  - notes
-- id: pool2-registry
-  call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  fn: getPool(address)(address)
-  args:
-  - '0x514910771af9ca656af840dff83e8264ecf986ca'
-  is: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
-  says: the token admin registry the off-ramp uses names that pool for LINK
-  for:
-  - notes
-- id: pool2-limit
-  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
-  fn: getCurrentInboundRateLimiterState(uint64)((uint128,uint32,bool,uint128,uint128))
-  args:
-  - '17912061998839310979'
-  is:
-  - 55000000000000002097152
-  - 1796787563
-  - true
-  - 55000000000000002097152
-  - 15268000000000002048
-  says: its inbound limit for this chain is on, with tokens now available
-  for:
-  - notes
 - id: offramp-limit
   call: '0x109c666a021214c96a7ab7cde7e987f4e7dcd9fe'
   fn: currentRateLimiterState()((uint128,uint32,bool,uint128,uint128))
   is:
   - 0
-  - 1796787563
+  - 1798112471
   - false
   - 0
   - 0
@@ -328,6 +251,60 @@ checks:
   says: the risk network is RMN 2.1.0
   for:
   - notes
+- id: "held-36a7"
+  call: "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"]
+  is: 20902661511034577446692059
+  says: "the USD1 pool holds 20,902,662 USD1"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "registry-36a7"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"]
+  is: "0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"
+  says: "the token registry names that pool for USD1"
+  for: [notes]
+- id: "limit-36a7"
+  call: "0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"
+  data: "0xaf58d59f000000000000000000000000000000000000000000000000f8946d7c5b972a83"
+  is: "0x000000000000000000000000000000000000000000074778f4b571c4c0000000000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000074778f4b571c4c00000000000000000000000000000000000000000000000000000057c6e9fd1c5880000"
+  says: "its limit for that chain lets out 8,800,000 USD1 now and refills 8,743,680 a day"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "release-36a7"
+  call: "0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"
+  data: "0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000f8946d7c5b972a83000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000074778f4b571c4c00000000000000000000000000000008d0d000ee44948fc98c9b98a4fa4921476f08b0d0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000770318d51052871def5eb5c452f4fd28b7960c4e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x109c666a021214c96a7ab7cde7e987f4e7dcd9fe"
+  is: "0x000000000000000000000000000000000000000000074778f4b571c4c0000000"
+  says: "on the off-ramp's word the pool pays 8,800,000 USD1 to an account it names"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "held-1b74"
+  call: "0x514910771af9ca656af840dff83e8264ecf986ca"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1b7492c3bd23a4adb448710e4275ff14a5288932"]
+  is: 317696891154022012738809
+  says: "the LINK pool holds 317,697 LINK"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "registry-1b74"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0x514910771af9ca656af840dff83e8264ecf986ca"]
+  is: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  says: "the token registry names that pool for LINK"
+  for: [notes]
+- id: "limit-1b74"
+  call: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  data: "0xaf58d59f000000000000000000000000000000000000000000000000f8946d7c5b972a83"
+  is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000ba58e545582d4800000000000000000000000000000000000000000000000000000d3e2d51b4eaa0800"
+  says: "its limit for that chain lets out 55,000 LINK now and refills 1,319,155 a day"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "release-1b74"
+  call: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  data: "0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000f8946d7c5b972a83000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000ba58e545582d4800000000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002000000000000000000000000022c728125dba77774260b9c4968608513cd1911200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x109c666a021214c96a7ab7cde7e987f4e7dcd9fe"
+  is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000"
+  says: "on the off-ramp's word the pool pays 55,000 LINK to an account it names"
+  for: [what, evidence-3, justification, notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -340,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover (OCR2Base 228-260), RMN 2.1.0 isBlessed pure true, off-ramp manual exec after 3,600 s and a pool supporting the chain settle every claim"
   claims: "76c4ab07c72c65fef81c5a0168d8dbe8941aab76af1737a8c0ff970730552339"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
+  claims: "b8b2248f76b3f9f19f3907a771fbf3c7c71374c9313c0eb292cc93ce1bea6f9e"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 - commitstore-607c0979-rotate-signer-before-migrating
@@ -348,13 +331,13 @@ related:
 
 ## What happens
 
-This CommitStore takes CCIP message roots from chain 17912061998839310979. It accepts a report when 6 of 16 signers sign with ECDSA and a transmitter sends it; its risk network blesses every root. Forged keys commit invented messages anyone executes an hour later, paying out USD1 from its pool.
+This CommitStore takes message roots for CCIP's Plume lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $23 million pay out on them.
 
 ## Evidence
 
 - The [commit store](https://etherscan.io/address/0x607c0979c55628680167260ca68e0ef22e8f128c#code) recovers each report signature with ecrecover and needs f+1 of them: 6 of its 16 signers.
 - Its [risk network](https://etherscan.io/address/0x0b047953451a207743fb62541b21199b95190602#code) answers every blessing query with true, so no second check applies.
-- The [USD1 pool](https://etherscan.io/address/0x36a72ed0096b414521c45e3ddc9ed657d1d9c141) holds about 20,902,766 USD1, and up to 8,800,000 USD1 may leave on this chain now.
+- The [USD1 pool](https://etherscan.io/address/0x36a72ed0096b414521c45e3ddc9ed657d1d9c141) pays a forged message from Plume: it holds 20.9 million USD1, with a limit of 8.8 million at once and 8.7 million a day.
 
 ## Reviewer notes
 
@@ -364,12 +347,14 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,590,000.
-- Signers and transmitters read from storage slots 6 and 7 (arrays of 16) at the block; the signer sets of all 65 commit stores were compared and are equal.
-- Pools on this chain other than the first: LINK 0x1b7492c3.
-- Rated MEDIUM like contract commitstore-e4167750: the fix needs new verification code, not a setting.
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools this lane reaches hold, $23,385,046, by basis `escrow`.
+- What each pool holds and pays on this lane: USD1 20,902,662, 8,800,000 now and 8,743,680 a day; LINK 317,697, 55,000 now and 1,319,155 a day. Each release was simulated from the off-ramp.
+- The same money is on the holders' own cards (36a72ed0, 1b7492c3) and on those of the other lanes: it must not be added up.
+- Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
+- Rated MEDIUM: the fix needs new verification code, not a setting.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
+- 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.

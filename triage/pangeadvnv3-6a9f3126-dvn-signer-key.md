@@ -1,10 +1,10 @@
 ---
 id: pangeadvnv3-6a9f3126-dvn-signer-key
 format: 2
-title: "PangeaDVNV3 rests on one key that hundreds of token creators would have to drop"
+title: "PangeaDVNV3 rests on one forgeable key, and two bridges can never replace it"
 status: candidate
-severity: HIGH
-justification: "Forged with one other verifier, it mints any of 135 tokens; each creator would have to switch."
+severity: CRITICAL
+justification: "Forged with LayerZero Labs' keys, it mints two bridges' coins; nobody can put another verifier there."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 3946
   last:
 impact: funds-loss
-action: "Offer a verifier that checks post-quantum signatures, and tell every token creator how to switch to it."
+action: "Open a new bridge that checks post-quantum signatures for holders to move to, and tell token creators to switch."
 evidence_level: executed
 checks:
 - id: "recover"
@@ -140,6 +140,34 @@ checks:
   is: "0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880"
   says: "the bridge it serves is PangeaBridgeV4 0x52a4b40f"
   for: [evidence-3, notes]
+- id: "bridge-mint"
+  call: "0x2d6333e483098cb8858d85eec03f891ccbeff486"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000076d00000000000000000000000002d6333e483098cb8858d85eec03f891ccbeff486000000000000000000000000000000000000000000000000000000e8d4a51000070707070707070707070707070707070707070707070707070707070707070700000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000a8050001000000123700000001d873fff5a930f3f04da3fa92f601402f01861820764b6484754e9d3fb9e9041b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe7777777777777777777777777777777777777777777777777777777777777777000000e8d4a51000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a delivered made-up message for 1,000,000 of the bridge's coin 0x813d705a is accepted"
+  for: [what, evidence-3, justification, notes]
+- id: "bridge-mint-2"
+  call: "0x06f2e6167c1df13c3c6d008a5d7b236084a21783"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000076d000000000000000000000000006f2e6167c1df13c3c6d008a5d7b236084a21783000000000000000000000000000000000000000000000000000000e8d4a51000070707070707070707070707070707070707070707070707070707070707070700000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000a80500010000001237000000016fabd67e1de03bbabf202e4e66b76e6f95cfb64c92a6fae23ba181a42adcdca3000000000000000000000000bebebebebebebebebebebebebebebebebebebebe7777777777777777777777777777777777777777777777777777777777777777000000e8d4a51000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "the same on the second bridge, 0x61713f12, for its coin 0x841cb71b"
+  for: [notes]
+- id: "mint-line"
+  source: "0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880"
+  file: "PangeaBridgeV4.sol"
+  line: 476
+  has: "bridgeMint("
+  says: "an accepted plain message mints the coin for its recipient"
+  for: [what, evidence-3, notes]
+- id: "adapter-once"
+  source: "0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880"
+  file: "PangeaBridgeV4.sol"
+  line: 118
+  has: "if (adapterOf[tid] != address(0)) revert AdapterExists(tid);"
+  says: "the bridge refuses to replace an adapter once it is set"
+  for: [justification, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -151,13 +179,13 @@ related: [pangeadvnv3-6a9f3126-rotate-signer-before-migrating]
 
 ## What happens
 
-PangeaDVNV3 approves cross-chain messages on one ECDSA signature. 135 launch tokens count it as one of the two approvals they need, and three Pangea bridges require it. A quantum attacker who forges it and one other verifier can mint these tokens.
+PangeaDVNV3 approves cross-chain messages on one ECDSA signature. Two Pangea bridges with 32 coins require it and LayerZero Labs' verifier for good; 135 launch tokens count it as one of two approvals. A quantum attacker who forges it and the other verifier can mint any of them.
 
 ## Evidence
 
 - [_quorumSigned](https://etherscan.io/address/0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f#code) recovers the signer with ECDSA, and verify is open to any account that holds one valid signature.
 - [GROYPER](https://etherscan.io/address/0x77c695ddcf01e5b00d66e928d9288673ac93e6ea) mints on a message that any two of its listed verifiers approve, this one among them; its creator can choose others.
-- [The LayerZero adapter](https://etherscan.io/address/0x2d6333e483098cb8858d85eec03f891ccbeff486) of PangeaBridgeV4 fixes this verifier and LayerZero Labs for good. No account can change that.
+- [PangeaBridgeV4](https://etherscan.io/address/0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880#code) mints on a delivered message, and nobody can replace [its adapter](https://etherscan.io/address/0x2d6333e483098cb8858d85eec03f891ccbeff486#code), which fixes this verifier and LayerZero Labs.
 
 ## Reviewer notes
 
@@ -165,9 +193,11 @@ PangeaDVNV3 approves cross-chain messages on one ECDSA signature. 135 launch tok
 
 _quorumSigned (line 302-315) recovers each signature with ECDSA and checks the signer list; quorum is 1 of 1 and the signer is 0xe6a37e65, which signs for both Pangea verifiers. verify is open to anyone. setSigners is admin-only and takes addresses, so a new signer is an ECDSA key too.
 
-The tokens accept two of five verifiers, or two of three from Robinhood Chain; the launch factory 0x228cf77d controls their settings but can't change them after launch. The adapters 0x2d6333e4, 0x06f2e616 and 0x7fd91f62 serve the bridges 0x52a4b40f, 0x61713f12 and 0xb6655c52. addRoute accepts only the same pair, so an attacker needs this key and two of LayerZero Labs' three.
+The adapters 0x2d6333e4, 0x06f2e616 and 0x7fd91f62 serve the bridges 0x52a4b40f (31 coins), 0x61713f12 (one) and 0xb6655c52 (none). They pin this verifier and LayerZero Labs; addRoute accepts only the same pair, and setTransport refuses to replace an adapter. So an attacker needs this key and two of LayerZero Labs' three. The bridge's admin has no upgrade, no pause of arrivals and no function that moves coins.
 
-Rated HIGH (exposure rubric; lead's answer on #5279, 2026-12-25): 135 independent creators would each have to act. The bridges can't switch at all; there only the operators of the two verifiers can stop forged messages, by removing their signers, which closes the route.
+The tokens accept two of five verifiers, or two of three from Robinhood Chain; the launch factory 0x228cf77d can't change that after launch, but each creator can.
+
+Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25), for the bridges. The operators of the two verifiers could remove their signers. That isn't a fix: it closes the route and strands coins on other chains, and they are outside the bridges' administration. For the tokens alone it would be HIGH: 135 independent creators would each have to act.
 
 ### Checks
 
@@ -186,7 +216,4 @@ Rated HIGH (exposure rubric; lead's answer on #5279, 2026-12-25): 135 independen
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
-
-### Questions
-
-- Do the three bridges make this CRITICAL? They can't switch verifiers, and LayerZero's endpoint and receive library can't be upgraded; only removing a signer, which closes the route, would stop a forged message. Open on #5279.
+- 2026-12-25: re-rated HIGH to CRITICAL (R2, the owner, 2026-12-25), answering the open question: forged messages mint on two bridges, simulated, and nobody can replace their verifiers.
