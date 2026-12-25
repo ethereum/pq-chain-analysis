@@ -3,8 +3,8 @@ id: contract-79de74ee-signer-quorum
 format: 2
 title: Bridge vault pays out on its three fixed peers' ECDSA keys
 status: confirmed
-severity: MEDIUM
-justification: Three forged peer keys take the ETH held; the three fixed peers can sign the whole balance to any address.
+severity: CRITICAL
+justification: Three forged peer keys take the ETH held; nobody can change the peers, and their own payout isn't a fix.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -308,6 +308,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: three fixed peers; a Multicall3 call withdraws the whole 0.00014949 ETH to a fresh payee with their slots set and reverts with the deployed peers; rated MEDIUM."
   claims: "c30ae4c0f7a01fe598034effc412ebcd555dc4eed41e4d329b5455c68ccdc8bc"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw needs the three peers' ecrecover signatures; adding is closed and no peer is unmarked; no proxy; a Multicall3 test pays the whole balance"
+  claims: "12345ca5c2d1f8aa8a1003d85b21750c2796640e963215780f2e9461c7c0d0ac"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: three fixed peers' ecrecover signatures pay the whole 0.00014949 ETH; adding is closed, no unmark or upgrade; CRITICAL under R1/R2."
+  claims: "12345ca5c2d1f8aa8a1003d85b21750c2796640e963215780f2e9461c7c0d0ac"
 related:
 - contract-79de74ee-fixed-peers
 ---
@@ -326,7 +338,7 @@ This bridge pays out ETH when its three peers sign the withdrawal with ECDSA. On
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which refuses a registered relay any payee outside that relay's list and passes a from that is not registered. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 3 of 3. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer; the token list is empty, so only ETH can leave. Peers are marked only by the internal add behind addPeer and addPeers, which revert once the owner calls the disable function (selector 0xd486885a); the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and withdraw does not check msg.sender: a registered relay can pay only recipients on its own list, while an unregistered sender address is free, so a forger sends from a fresh account and names itself. A withdrawal names any amount and any payee; in a Multicall3 aggregate3 call at the block, a withdrawal of the whole 0.00014949 ETH to a fresh payee, signed by three test keys with their peer slots set, leaves the contract at 0 and the payee with 0.00014949 ETH; with the deployed peers the same call reverts. Rated MEDIUM (exposure rubric, step 3): the three peers are a few parties and can sign the whole balance to a new vault; the code itself cannot change.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which refuses a registered relay any payee outside that relay's list and passes a from that is not registered. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 3 of 3. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer; the token list is empty, so only ETH can leave. Peers are marked only by the internal add behind addPeer and addPeers, which revert once the owner calls the disable function (selector 0xd486885a); the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and withdraw does not check msg.sender: a registered relay can pay only recipients on its own list, while an unregistered sender address is free, so a forger sends from a fresh account and names itself. A withdrawal names any amount and any payee; in a Multicall3 aggregate3 call at the block, a withdrawal of the whole 0.00014949 ETH to a fresh payee, signed by three test keys with their peer slots set, leaves the contract at 0 and the payee with 0.00014949 ETH; with the deployed peers the same call reverts. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The three peers could sign the whole balance to a new vault, but the forgeable signers paying out the pool isn't a fix.
 
 ### Checks
 
@@ -337,10 +349,10 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - value at block 26,700,000: 0.00014949 ETH + 0 priced tokens = $0
 - Peers 0x90684184, 0x50ceea59 and 0x20643117 are marked; their accounts have no code and nonce 0; quorum 3
 - Ruled out: a way to pass the check without the keys: each signature is compared with a stored peer; no ERC-1271.
-- A Multicall3 aggregate3 call withdraws the whole 0.00014949 ETH to a fresh payee with three test keys' peer slots set; the contract ends at 0 and the payee holds 0.00014949 ETH; with the deployed peers it reverts; the token list is empty.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): one signed withdrawal pays the whole balance to any address; the three peers can move it to a new vault.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

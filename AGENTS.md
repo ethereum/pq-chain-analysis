@@ -140,7 +140,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.project` | slug | The team that has to act; only from verified source, the chain or the team |
 | `contract.label` | text | The explorer's public tag: a lead for outreach, never a name |
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
-| `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
+| `contract.code_url` | link | `verified` and `bytecode`: the Etherscan, Routescan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
 | `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them. For a PQ-20 card: the accounts that delegate to exactly its delegate at `block`. A count with no list stands in `counted.tsv` and needs a check |
 | `contract.family` | slug or 0x hash | The study's family id, or a 0x code hash. For PQ-20: the keccak-256 of `0xef0100` + the delegate |
@@ -217,9 +217,9 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 
 ### Code
 
-Code is linked, never pasted: verified code on Etherscan or Sourcify (`verified`), with the Evidence pointing at the
-line; decompiled code that someone used to judge the finding, added under `code/` as `code/README.md` says
-(`decompiled`); otherwise the explorer's bytecode page (`bytecode`).
+Code is linked, never pasted: verified code on Etherscan, Routescan or Sourcify (`verified`), with the Evidence
+pointing at the line; decompiled code that someone used to judge the finding, added under `code/` as `code/README.md`
+says (`decompiled`); otherwise the explorer's bytecode page (`bytecode`).
 
 ## Stating a fact
 
@@ -292,6 +292,12 @@ as the admin of shared infrastructure on the path. The card names each as someth
 from the day the party that would act says it will (step 5): the rating is then MEDIUM for one team or a few parties
 and HIGH for many independent parties. That a key is presumed live says it can sign, not that its holders will. (The
 owner, 2026-12-25.)
+
+**Many and several.** Wherever a fix needs independent owners or parties, "many" means more than ten of them, or owners
+nobody can list (a permissionless factory's creators). Up to ten is "several", or "a few". Several accounts of one team
+count as one owner. **A mixed module**, a security module whose routes differ in who can fix them, is rated by most of
+its routes, not by its worst part. Most is counted by the number of routes, not by value, since value never changes a
+rating. The card names each route that nobody can fix, with its amount. (The owner, 2026-12-25.)
 
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
