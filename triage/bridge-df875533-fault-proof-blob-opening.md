@@ -238,7 +238,8 @@ The rollup 0x23a19d23 confirms a state after 45,818 blocks (about 6.4 days) and 
 - Sourcify for 0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3: verified, name TransparentUpgradeableProxy
 - Sourcify for 0xc678f7b95a7d1f77c6024c0086301d21402854b1: verified, name Bridge
 - value at block 26,700,000: 237,219.56 ETH + 0 priced tokens = $369,910,231
-- The dispute was tried on a fork, with the proof trees shortened and the state before the disputed step made up. An account off the list cannot post a state, the real precompile refuses the forged proof, and a true word proven first blocks the forger. A full run in which the forger wins and the bridge pays has not finished; that part rests on the source lines above and on the payout simulated here.
+- The full dispute was run on a fork of block 26,700,000 against the deployed contracts. With validator 0x992d8d50's key and one forged blob opening, a false state won its dispute, was confirmed after 45,818 and 14,400 blocks (about 8 days), and the bridge paid out all 237,219.56 ETH. Refused: the same opening under the real precompile, an account off the list, and the forged step once the true word was proven. A pause by the owner's executor 0x552603b4 stopped it.
+- Limits: a stand-in accepts any opening, the proof trees are shortened, pending states are confirmed first, and the fork uses pre-Prague rules.
 - The token gateway 0x85001cc4 pays on the same states and has an entry of its own. The prover's card is onestepproverhostio-e1aafafb: it covers the same money.
 - contract.project is empty: neither the source nor the chain names a team.
 
@@ -246,3 +247,4 @@ The rollup 0x23a19d23 confirms a state after 45,818 blocks (about 6.4 days) and 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394; the payouts were simulated at the card's block.
+- 2026-12-25: full dispute run on a fork by parithosh:01a257b2-46d3 (#5394).
