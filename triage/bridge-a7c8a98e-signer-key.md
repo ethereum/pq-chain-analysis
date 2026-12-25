@@ -164,3 +164,8 @@ verifyMessage recovers each signature with ECDSA and compares it with the stored
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated CRITICAL in the first draft, MEDIUM since its authority key was read (step 3): it can sign an upgrade and is in use.
+- 2026-12-25: read for #5237 (skylenet): left a candidate; whether any token bridge is set up is not shown by a check.
+
+### Questions
+
+- Is any token set up? bridgeIn asks getTokenAndBaseType, which reverts NOT_INITIALIZED until the owner's setupTokenBridge has run for that token class, and setupTokenBridge emits BridgeInitialized. An index of the chain's logs shows this proxy emitting events only in its deployment block, 15,862,160. If none is set up, the signed release is dormant until the owner sets one up, and the card and its rating should say so.
