@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-08d3c8c0-signer-quorum
 format: 2
 title: "Hyperlane module for Fluent trusts three of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys pass any message; only an upgrade of M0's adapter, by M0's Safe, can switch it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the routes to a module that checks post-quantum validator signatures."
+action: "Upgrade M0's adapter to check post-quantum validator signatures."
 evidence_level: bytecode
 checks:
 - id: "vt"
@@ -227,6 +227,42 @@ checks:
   - what
   - evidence-2
   - notes
+- id: "adapter-no-setter"
+  selector: "0x23b7fd5ad5e4fdce30796e887086bcc749da421a"
+  fn: "setInterchainSecurityModule(address)"
+  absent: true
+  says: "M0's adapter has no setter for its module"
+  for:
+  - justification
+  - notes
+- id: "adapter-admin"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x48670b46380fe1645f0e3e821a25162db2589d19"]
+  is: true
+  says: "M0's Safe 0x48670b46 holds the adapter's admin role"
+  for:
+  - justification
+  - notes
+- id: "adapter-upgrade"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x4f1ef28600000000000000000000000023b7fd5ad5e4fdce30796e887086bcc749da421a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x48670b46380fe1645f0e3e821a25162db2589d19"
+  is: "0x"
+  says: "that Safe can upgrade the adapter in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "adapter-upgrade-other"
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x4f1ef28600000000000000000000000023b7fd5ad5e4fdce30796e887086bcc749da421a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -237,8 +273,14 @@ reviews:
   date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; Multicall3 run at the Mailbox's address shows the named address going from 0 to 748,647.19 M, and 10 M more is refused; the Mailbox owner's setter switches the route."
-  claims: "0d2aa7bcd4d25ac431f6f0fab3ccc332efff0a2b4fec01a49a71ab45433f6a43"
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at the block; the rating stays an open question in the notes, since under R1/R2 not every route owner's fix is established."
+  claims: "c1dce842a9f8f62f1f7996488aa51525d7f910124aa85c0962208dde4b15294c"
+- who: "skylenet:T-01a2ac94-7484-7463-bda3-2928bd827903, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-run at block 26,700,000 holds: the validators and threshold in the module's code, the path from the route to it, and the route owner's setter call that switches it while another account's call reverts."
+  claims: "6513df884f40113cf2ba41f6937379529d53a51128f25df642a122664fc6158a"
 related: []
 ---
 
@@ -256,7 +298,7 @@ This Hyperlane module checks messages from Fluent: all three of its validators m
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x062e4f7e, with the same validators and the same threshold, so three validator keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. M has no price in the repository's token list, so value.usd leaves it out. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x062e4f7e, with the same validators and the same threshold, so three validator keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the adapter has no setter for its module, so only an upgrade switches it; M0's Safe 0x48670b46, which holds its admin role, can upgrade it. Hyperlane's Safe 0x562dfaac isn't counted (R1/R2, the owner, 2026-12-25).
 
 ### Checks
 
@@ -274,4 +316,5 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
-- 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
+- 2026-12-25: confirmed to candidate: its LOW rested on Hyperlane's Safe 0x562dfaac, which is outside the routes' administration (R1/R2, the owner, 2026-12-25); the rating is a question.
+- 2026-12-25: candidate to confirmed, LOW to MEDIUM (step 3): only an upgrade of M0's adapter switches it (R1/R2, the owner, 2026-12-25).
