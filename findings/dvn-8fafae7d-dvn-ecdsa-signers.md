@@ -4,13 +4,12 @@ format: 2
 title: Stargate's LayerZero DVN accepts ECDSA quorums a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: A forged signer quorum makes this DVN verify fake messages; the operator must deploy a post-quantum
-  DVN.
+justification: "Forged with others, it fakes messages of the applications that use it; several owners would each have to switch."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   name: DVN
@@ -22,12 +21,12 @@ contract:
 value:
   usd: 0
   whose: users
-  basis: held
+  basis: escrow
 activity:
-  txs_90d: 230
+  txs_90d: 406
 impact: funds-loss
-action: Deploy a DVN that verifies post-quantum signatures or proofs and have OApps point their configs at it.
-evidence_level: source
+action: "Deploy a verifier that checks post-quantum signatures, and ask the applications that use this one to switch to it."
+evidence_level: executed
 checks:
 - id: c1
   source: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
@@ -35,65 +34,140 @@ checks:
   line: 91
   has: (address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);
   says: Each signature is recovered with ECDSA.tryRecover.
-  for:
-  - action
-  - evidence-1
-  - justification
-  - what
+  for: [action, evidence-1, justification, what]
 - id: c2
   source: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   file: contracts/uln/dvn/MultiSig.sol
   line: 93
   has: if (error != ECDSA.RecoverError.NoError) return (false, Errors.SignatureError);
   says: Recovery failure rejects; success proceeds to membership check.
-  for:
-  - what
+  for: [what]
 - id: c3
   source: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   file: node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol
   line: 139
   has: address signer = ecrecover(hash, v, r, s);
   says: tryRecover uses the ecrecover precompile (secp256k1).
-  for:
-  - evidence-1
-  - justification
-  - what
+  for: [evidence-1, justification, what]
 - id: c4
   source: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   file: contracts/uln/dvn/DVN.sol
   line: 99
   has: function setSigner(address _signer, bool _active) external onlySelf {
   says: Signer rotation is onlySelf, to other addresses.
-  for:
-  - action
-  - evidence-3
-  - justification
+  for: [action, notes, justification]
 - id: q1
   source: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   file: contracts/uln/dvn/MultiSig.sol
   has: if (_signatures.length != uint256(quorum) * 65) {
   line: 82
   says: Signatures must number exactly the quorum.
-  for:
-  - what
+  for: [what]
 - id: q2
   source: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   file: contracts/uln/dvn/MultiSig.sol
   has: if (!signers[currentSigner]) return (false, Errors.SignerNotInCommittee);
   line: 95
   says: A recovered address is accepted if it is a committee signer.
-  for:
-  - evidence-2
-  - what
-- id: whose
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0x8fafae7dd957044088b3d0f67359c327c6200d18'
-  is: '0'
-  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
-  for:
-  - whose
+  for: [evidence-1, what]
+- id: "quorum"
+  call: "0x8fafae7dd957044088b3d0f67359c327c6200d18"
+  fn: "quorum()(uint64)"
+  is: 2
+  says: "2 signatures are enough"
+  for: [what, evidence-1, justification, notes]
+- id: "size"
+  call: "0x8fafae7dd957044088b3d0f67359c327c6200d18"
+  fn: "signerSize()(uint64)"
+  is: 3
+  says: "the signer list has 3 addresses"
+  for: [what, notes]
+- id: "config-0357-30388"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000000357b01fb96c93282b7b6b708a44630a3fd1080200000000000000000000000000000000000000000000000000000000000076b4"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000000000000000000000000000000000000000000300000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf40000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d18000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  says: "the cbBTC adapter, endpoint 30388: this verifier is one of 3 optional ones, 1 needed"
+  for: [what, notes, whose, evidence-2]
+- id: "held-0357"
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0357b01fb96c93282b7b6b708a44630a3fd10802"]
+  is: 131381787
+  says: "the cbBTC adapter holds 1.31 cbBTC"
+  for: [what, notes, whose, evidence-2]
+- id: "delegate-0357"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x0357b01fb96c93282b7b6b708a44630a3fd10802"]
+  is: "0xecf08409a5e35aa58a887cf892c6af6648727281"
+  says: "the account that can change the settings of the cbBTC adapter"
+  for: [justification, action, notes]
+- id: "drop-0357"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f900000000000000000000000000357b01fb96c93282b7b6b708a44630a3fd10802000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076b40000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000000000000000000000000000000000000000000200000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  from: "0xecf08409a5e35aa58a887cf892c6af6648727281"
+  is: "0x"
+  says: "that account can set a configuration without this verifier"
+  for: [justification, action, notes]
+- id: "drop-other-0357"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f900000000000000000000000000357b01fb96c93282b7b6b708a44630a3fd10802000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076b40000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000000000000000000000000000000000000000000200000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xc4c52593"
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
+- id: "config-sumr"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000194f360d130f2393a5e9f3117a6a1b78abea1624000000000000000000000000000000000000000000000000000000000000767c"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d180000000000000000000000000000000000000000000000000000000000000000"
+  says: "the SUMR token, endpoint 30332: this verifier is required"
+  for: [what, justification, notes]
+- id: "owner-sumr"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x194f360d130f2393a5e9f3117a6a1b78abea1624"]
+  is: "0x447bf9d1485abdc4c1778025dfdfbe8b894c3796"
+  says: "the account that controls the settings of the SUMR token"
+  for: [what, justification, notes]
+- id: "config-susda"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000002b66aade1e9c062ff411bd47c44e0ad696d43bd9000000000000000000000000000000000000000000000000000000000000759a"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d18000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "the sUSDa token, endpoint 30106: this verifier is required"
+  for: [what, justification, notes]
+- id: "owner-susda"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x2b66aade1e9c062ff411bd47c44e0ad696d43bd9"]
+  is: "0xdfb1b1c0e0f697829af500d73364d863cb3c6ce9"
+  says: "the account that controls the settings of the sUSDa token"
+  for: [what, justification, notes]
+- id: "config-idol"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000001539188ac2f5fb1cebd029e428834561577913550000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d180000000000000000000000000000000000000000000000000000000000000000"
+  says: "the IDOL token, endpoint 30102: this verifier is required"
+  for: [justification, notes]
+- id: "owner-idol"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x1539188ac2f5fb1cebd029e42883456157791355"]
+  is: "0xdda13e1e77a73c883083c68a070528db14d0c42c"
+  says: "the account that controls the settings of the IDOL token"
+  for: [justification, notes]
+- id: "config-eqb"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000000a50aff1977baa6b74fa74c3602b6b4556907ad900000000000000000000000000000000000000000000000000000000000076af"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000030000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d18000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "the EQB adapter, endpoint 30383: this verifier is required"
+  for: [justification, notes]
+- id: "owner-eqb"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x0a50aff1977baa6b74fa74c3602b6b4556907ad9"]
+  is: "0xc493bd1d8d794357e79da84613b67533afc4d337"
+  says: "the account that controls the settings of the EQB adapter"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -114,33 +188,46 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "1e9e10fecdd5366dcb427b02236f84360e8cec6f5444bbf986fbee71cc4b7a48"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: no priced token is behind an application that requires it; several owners do require it. The settings and the switch by the owner re-ran at block 26,700,000."
+  claims: "a1506c970cbd652a5e2518a0a294e8319f0925754ec54b752898c7a267626d17"
 related: []
 ---
 
 ## What happens
 
-This DVN executes calls, such as verifying cross-chain messages, only with a quorum of secp256k1 signatures from its signer set. A quantum attacker who recovers a quorum of signer keys can make it verify fabricated messages for OApps that require it.
+This LayerZero verifier approves a message when two of its three ECDSA signers sign. Applications of several independent owners require it, but none holds a priced token. A quantum attacker who forges it with one or more others can fake their messages.
 
 ## Evidence
 
-- [verifySignatures](https://etherscan.io/address/0x8fafae7dd957044088b3d0f67359c327c6200d18#code) recovers each signer with ECDSA.tryRecover, which calls ecrecover.
-- [verifySignatures](https://etherscan.io/address/0x8fafae7dd957044088b3d0f67359c327c6200d18#code) accepts a recovered address if it is in the signers committee.
-- [setSigner](https://etherscan.io/address/0x8fafae7dd957044088b3d0f67359c327c6200d18#code) is onlySelf and rotates signers to other ECDSA addresses.
+- [verifySignatures](https://etherscan.io/address/0x8fafae7dd957044088b3d0f67359c327c6200d18#code) recovers each signer with ECDSA; 2 signatures are enough.
+- [A cbBTC adapter](https://etherscan.io/address/0x0357b01fb96c93282b7b6b708a44630a3fd10802) holds 1.31 cbBTC; it needs three required verifiers and one of three optional ones, and this is one of them.
 
 ## Reviewer notes
 
 ### Mechanism
 
-DVN.execute (ADMIN_ROLE) hashes each target call and checks MultiSig.verifySignatures(hash, signatures). The signatures length must equal quorum*65 (line 82). The digest is the eth-signed hash (line 86). Each 65-byte slice is recovered via ECDSA.tryRecover (line 91, ecrecover at ECDSA.sol line 139). Signers must be ascending (line 94) and members of signers (line 95). The call is then made, typically ReceiveUln302.verify. Once all required DVNs of an OApp verify, the payload can be committed to EndpointV2 and executed by lzReceive. quorumChangeAdmin grants ADMIN_ROLE on quorum signatures alone. setSigner/setQuorum are onlySelf, so rotation stays within ECDSA keys. Kev reads quorum 2 of 3 for this DVN. It is marked deprecated but still verified packets in the 30-day window.
+DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exactly quorum x 65 bytes (line 82), each slice recovered with ECDSA.tryRecover (line 91), signers ascending and in the stored set (95). It then makes the signed call, in practice ReceiveUln302.verify. setSigner is onlySelf and takes an address, so new signers are ECDSA keys too. Quorum 2 of 3.
+
+Seven applications of seven owners were found to require it. They mint or move tokens that tools/tokens.json has no price for, such as EQB (0x0a50aff1), IDOL (0x1539188a), SUMR (0x194f360d) and sUSDa (0x2b66aade), so value.usd is 0.
+
+The cbBTC adapter can also use Luganodes or Canary instead.
+
+Rated MEDIUM (exposure rubric, step 3; #5229): those owners would each have to switch, SUMR's (0x447bf9d1) and sUSDa's (0xdfb1b1c0) among them.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN itself holds no funds; value sits in the OApps that require it.
-- Ruled out: No proxy or upgrade function.
+- State at block 26,700,000. Not a proxy; the verifier holds no ETH.
+- Applications read: every one with its own LayerZero settings or a delivered message that holds $1,000 or more in priced tokens; settings of every connected chain.
+- value.usd is 0: no application that requires this verifier holds a priced token. Money behind an optional verifier isn't counted (#5267).
+- txs_90d: distinct transactions in XATU traces, blocks 26,052,000 to 26,700,000.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.

@@ -4,13 +4,12 @@ format: 2
 title: LayerZero DVN accepts ECDSA signer quorums that a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: Forged signer quorum lets fake messages verify; the operator must deploy a post-quantum DVN and configs
-  must switch.
+justification: "Forged with two others, it releases $3,900; several independent owners would have to switch."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
   name: DVN
@@ -20,14 +19,14 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
+  usd: 3900
   whose: users
-  basis: held
+  basis: escrow
 activity:
-  txs_90d: 35
+  txs_90d: 40
 impact: funds-loss
-action: Deploy a DVN that verifies post-quantum signatures or proofs and have OApp configs point at it.
-evidence_level: source
+action: "Deploy a verifier that checks post-quantum signatures, and ask the applications that use this one to switch to it."
+evidence_level: executed
 checks:
 - id: c1
   source: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
@@ -35,62 +34,121 @@ checks:
   line: 91
   has: (address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);
   says: Each signature is recovered with ECDSA.tryRecover.
-  for:
-  - action
-  - evidence-1
-  - justification
-  - what
+  for: [action, evidence-1, justification, what]
 - id: c2
   source: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
   file: contracts/uln/dvn/MultiSig.sol
   line: 93
   has: if (error != ECDSA.RecoverError.NoError) return (false, Errors.SignatureError);
   says: Any recovery failure rejects the batch; success means accepted.
-  for:
-  - what
+  for: [what]
 - id: c3
   source: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
   line: 139
   has: address signer = ecrecover(hash, v, r, s);
   says: tryRecover uses the ecrecover precompile.
-  for:
-  - evidence-2
-  - what
+  for: [evidence-1, what]
 - id: c4
   source: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
   file: contracts/uln/dvn/DVN.sol
   line: 99
   has: function setSigner(address _signer, bool _active) external onlySelf {
   says: Signer rotation is onlySelf and takes an address.
-  for:
-  - evidence-3
-  - justification
+  for: [notes, justification]
 - id: q1
   source: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
   file: contracts/uln/dvn/MultiSig.sol
   has: if (_signatures.length != uint256(quorum) * 65) {
   line: 82
   says: Exactly quorum signatures are required.
-  for:
-  - what
+  for: [what]
 - id: q2
   source: '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
   file: contracts/uln/dvn/MultiSig.sol
   has: if (!signers[currentSigner]) return (false, Errors.SignerNotInCommittee);
   line: 95
   says: Recovered signer must be in the signer set.
-  for:
-  - evidence-1
-- id: whose
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2'
-  is: '0'
-  says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
-  for:
-  - whose
+  for: [evidence-1]
+- id: "quorum"
+  call: "0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "one signature is enough"
+  for: [what, evidence-1, justification, notes]
+- id: "size"
+  call: "0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2"
+  fn: "signerSize()(uint64)"
+  is: 1
+  says: "the signer list has 1 address"
+  for: [what, notes]
+- id: "config-a2d3-30280"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000a2d339411624cfb6243f909b064e07320919ee3f0000000000000000000000000000000000000000000000000000000000007648"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000e552485d02edd3067fe7fcbd4dd56bb1d3a998d20000000000000000000000000000000000000000000000000000000000000000"
+  says: "the wstETH adapter, endpoint 30280: 3 verifiers required, this one among them; 0 of 0 optional"
+  for: [what, justification, notes, whose, evidence-2]
+- id: "held-a2d3"
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa2d339411624cfb6243f909b064e07320919ee3f"]
+  is: 1994564000000000000
+  says: "the wstETH adapter holds 1.99 wstETH"
+  for: [what, justification, notes, whose, evidence-2]
+- id: "release-a2d3"
+  call: "0xa2d339411624cfb6243f909b064e07320919ee3f"
+  data: "0x13137d650000000000000000000000000000000000000000000000000000000000007648000000000000000000000000be574b6219c6d985d08712e90c21a88fd55f1ae8000000000000000000000000000000000000000000000000000000e8d4a51000070707070707070707070707070707070707070707070707070707070707070700000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000028000000000000000000000000111111111111111111111111111111111111111100000000001e6f440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "one delivered message from endpoint 30280 pays its whole balance to an account it names"
+  for: [what, justification, notes, whose, evidence-2]
+- id: "delegate-a2d3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xa2d339411624cfb6243f909b064e07320919ee3f"]
+  is: "0x135ad32942147315ab3bcf8d85f4eeec24529133"
+  says: "the account that can change the settings of the wstETH adapter"
+  for: [justification, action, notes]
+- id: "drop-a2d3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f90000000000000000000000000a2d339411624cfb6243f909b064e07320919ee3f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000764800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x135ad32942147315ab3bcf8d85f4eeec24529133"
+  is: "0x"
+  says: "that account can set a configuration without this verifier"
+  for: [justification, action, notes]
+- id: "drop-other-a2d3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f90000000000000000000000000a2d339411624cfb6243f909b064e07320919ee3f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000764800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xc4c52593"
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
+- id: "config-d453"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000d4530d4d3ed611a3b050ca94fd304daaf758db9e000000000000000000000000000000000000000000000000000000000000759a"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000e552485d02edd3067fe7fcbd4dd56bb1d3a998d20000000000000000000000000000000000000000000000000000000000000000"
+  says: "application 0xd4530d4d, endpoint 30106: this verifier is required"
+  for: [justification, notes]
+- id: "owner-d453"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xd4530d4d3ed611a3b050ca94fd304daaf758db9e"]
+  is: "0x615400b38307e4fff08b8f494da225b872c77530"
+  says: "the account that controls the settings of application 0xd4530d4d"
+  for: [justification, notes]
+- id: "config-td1"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000008f397d03d94308dc2e61c8c093a33eff377ab4aa000000000000000000000000000000000000000000000000000000000000759e"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ce5b47fa5139fc5f3c8c5f4c278ad5f56a7b2016000000000000000000000000e552485d02edd3067fe7fcbd4dd56bb1d3a998d20000000000000000000000000000000000000000000000000000000000000000"
+  says: "the OD1 test token, endpoint 30110: this verifier is required"
+  for: [justification, notes]
+- id: "owner-td1"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x8f397d03d94308dc2e61c8c093a33eff377ab4aa"]
+  is: "0x7d43d4fe8275552e9efb8361a4c6d17eb4c9ef03"
+  says: "the account that controls the settings of the OD1 test token"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -111,33 +169,46 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "19f2bf4ccb5591fdddebf8776fbccd5bc7336bab44ad4c9695b44406d0d96c22"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $3,900, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
+  claims: "14fe99410b5f1888104613febb7c6101070da97c5dfc22674e9e63918396ab0c"
 related: []
 ---
 
 ## What happens
 
-This DVN acts on a call only when a quorum of its signer set has signed it, each signature checked with ECDSA recovery. A quantum attacker who derives a quorum of signer keys can sign fabricated message verifications that OApps relying on this DVN accept.
+This LayerZero verifier approves a message on one ECDSA signature. A wstETH adapter with $3,900 requires it, and so do a few applications without priced tokens. A quantum attacker who forges it with two other verifiers can fake the messages that take these funds.
 
 ## Evidence
 
-- [verifySignatures](https://etherscan.io/address/0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2#code) recovers each 65-byte signature with ECDSA.tryRecover and checks it against the signer set.
-- [tryRecover](https://etherscan.io/address/0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2#code) relies on the ecrecover precompile (secp256k1).
-- [setSigner](https://etherscan.io/address/0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2#code) rotates signers by address, so replacements are again ECDSA keys.
+- [verifySignatures](https://etherscan.io/address/0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2#code) recovers each signer with ECDSA; one signature is enough.
+- [A wstETH adapter](https://etherscan.io/address/0xa2d339411624cfb6243f909b064e07320919ee3f) holds 1.99 wstETH ($3,900) and pays it out on a message that this verifier and two others approve.
 
 ## Reviewer notes
 
 ### Mechanism
 
-MultiSig.verifySignatures (lines 81-99) requires signatures.length == quorum*65 (line 82), hashes with the Ethereum signed-message prefix (line 86), then for each 65-byte slice calls ECDSA.tryRecover (line 91), which calls ecrecover (ECDSA.sol line 139); it rejects errors (93), non-ascending signers (94) and non-members (95). In the DVN this gates execute, whose calls in practice are ReceiveUln302.verify; once all of an OApp's required DVNs verify, the payload is committed to EndpointV2 and lzReceive releases or mints funds. setSigner (DVN.sol line 99) is onlySelf and only swaps in other ECDSA signer addresses. The DVN itself holds about nothing; funds sit in the OApps that require it.
+DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exactly quorum x 65 bytes (line 82), each slice recovered with ECDSA.tryRecover (line 91), signers ascending and in the stored set (95). It then makes the signed call, in practice ReceiveUln302.verify. setSigner is onlySelf and takes an address, so new signers are ECDSA keys too. Quorum 1 of 1.
+
+Forged together with it: Canary (0xa4fe5a5b) and Twinstake (0xa59ba433).
+
+Five applications that hold no priced token require it too, among them 0xd4530d4d and the test tokens of 0x7d43d4fe.
+
+Rated MEDIUM (exposure rubric, step 3; #5229): the adapter's owner (0x135ad329), 0x7d43d4fe and the owner of 0xd4530d4d would each have to switch.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: The DVN holds no funds itself.
-- Ruled out: Not upgradeable; no proxy admin read.
+- State at block 26,700,000. Not a proxy; the verifier holds no ETH.
+- Applications read: every one with its own LayerZero settings or a delivered message that holds $1,000 or more in priced tokens; settings of every connected chain.
+- value.usd: what the one application that requires this verifier holds, at the prices of tools/tokens.json.
+- txs_90d: distinct transactions in XATU traces, blocks 26,052,000 to 26,700,000.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.

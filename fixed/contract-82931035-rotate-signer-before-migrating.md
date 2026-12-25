@@ -183,7 +183,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode DVN recovers and looks up stored signer, setSigner by owner/keeper; sole required verifier for Multipools from eid 30416 (config read)"
   claims: "2d2019e172c9e1e6426b31010fe9889ae17fb21982595713310b71d862766e44"
-related: []
+related: [contract-82931035-dvn-signer-key]
 ---
 
 ## What happens
