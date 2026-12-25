@@ -1,0 +1,168 @@
+---
+id: bridgeendpoint-84254da3-signer-quorum
+format: 2
+title: "ALEX bridge endpoint would release on four validators' ECDSA keys"
+status: confirmed
+severity: LOW
+justification: "The registry has not approved this endpoint, so signed orders fail; its 3-of-6 owner can approve it."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  name: "BridgeEndpoint"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x84254da34abe4678017a5bf78506b48490ce4547#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: "Keep this endpoint unapproved, and check post-quantum signatures in the one that replaces it."
+evidence_level: source
+checks:
+- id: "recover"
+  source: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [328, 332]
+  has: "proofs[i].signer == ECDSA.recover(proofs[i].orderHash, proofs[i].signature)"
+  says: "each proof is recovered with ECDSA and compared with its stated signer"
+  for:
+  - evidence-1
+  - what
+- id: "validator"
+  source: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  file: "contracts/BridgeEndpoint.sol"
+  line: 325
+  has: "registry.hasRole(registry.VALIDATOR_ROLE(), proofs[i].signer)"
+  says: "each proof signer must hold the registry's validator role"
+  for:
+  - evidence-1
+- id: "min-proofs"
+  source: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [312, 315]
+  has: "proofs.length >= registry.requiredValidators()"
+  says: "an order needs at least the registry's required number of proofs"
+  for:
+  - evidence-1
+  - what
+- id: "required"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "requiredValidators()(uint256)"
+  is: 4
+  says: "the registry requires 4 validator signatures"
+  for:
+  - evidence-1
+  - evidence-2
+  - what
+- id: "validator-count"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0x21702c8af46127c7fa207f89d0b0a8441bb32959a0ac7df790e9ab1a25c98926"]
+  is: 10
+  says: "10 addresses hold the validator role at the block"
+  for:
+  - evidence-2
+- id: "grant"
+  source: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  file: "contracts/BridgeRegistry.sol"
+  lines: [161, 165]
+  has: "function grantValidators(address[] calldata added) external onlyOwner"
+  says: "the registry owner can add validators"
+  for:
+  - evidence-2
+  - notes
+- id: "revoke"
+  source: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  file: "contracts/BridgeRegistry.sol"
+  lines: [167, 171]
+  has: "function revokeValidators(address[] calldata removed) external onlyOwner"
+  says: "the registry owner can remove validators"
+  for:
+  - evidence-2
+- id: "is-approved-false"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "isApproved(address)(bool)"
+  args: ["0x84254da34abe4678017a5bf78506b48490ce4547"]
+  is: false
+  says: "the owner wallet has not approved the endpoint"
+  for:
+  - what
+  - justification
+  - action
+- id: "set-sent-reverts"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "setOrderSent(bytes32,bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000001", true]
+  from: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  reverts_with: "ALX#400"
+  says: "the endpoint is refused NOT_AUTHORIZED when it marks an order sent"
+  for:
+  - justification
+  - action
+- id: "owner-now"
+  call: "0x84254da34abe4678017a5bf78506b48490ce4547"
+  fn: "owner()(address)"
+  is: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  says: "the owner at the block, a contract"
+  for:
+  - justification
+  - notes
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateOrder recovers each proof with ECDSA (328-332) and needs 4 validators; the registry refuses this endpoint (setOrderSent reverts ALX#400) and the 3-of-6 owner has not approved it"
+  claims: "ad435e054892814a78fdeee65a735ab43253eaf2151f6e2b36fe994272dade1b"
+related:
+- bridgeendpoint-84254da3-rotate-signer-before-migrating
+---
+
+## What happens
+
+This bridge endpoint releases tokens when 4 registry validators sign an order with ECDSA. The registry refuses it today, so a forged order takes nothing. If the registry's owners approve it, four derived keys and the relayer's could release tokens.
+
+## Evidence
+
+- The [verified source](https://etherscan.io/address/0x84254da34abe4678017a5bf78506b48490ce4547#code) recovers each proof with ECDSA and requires a validator-role signer for at least four proofs.
+- The [registry](https://etherscan.io/address/0x13b72a19e221275d3d18ed4d9235f8f859626673#code) holds 10 validators, requires 4; its 3-of-6 owner can replace them but has not approved this endpoint.
+
+## Reviewer notes
+
+### Mechanism
+
+transferToUnwrap (BridgeEndpoint.sol lines 191-205) requires the relayer role and the token's approved-token role, then calls _validateOrder (lines 308-337): it needs registry.requiredValidators() proofs (lines 312-315); each proof's signer must hold VALIDATOR_ROLE (lines 324-327) and equal ECDSA.recover(orderHash, signature) (lines 328-332). OZ ECDSA.recover uses ecrecover (ECDSA.sol line 139) and reverts when it returns address(0) (line 27). BridgeRegistry stores the 10-member VALIDATOR_ROLE set and requiredValidators 4; its owner, the 0x65df... MultisigWallet (3-of-6), can call onlyOwner grantValidators (BridgeRegistry.sol lines 161-165), revokeValidators (167-171) and setRequiredValidators (97-107). The multisig can call grantRole(APPROVED_ROLE, endpoint) through executeTransaction (lines 96-105, 161-187) to restart it. Rated LOW (exposure rubric): nothing can be released through the endpoint at the block.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 13,671 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,700,000: 0x65dfacfd08afdd1cc02caf3de411661603394090
+- Sourcify for 0x84254da34abe4678017a5bf78506b48490ce4547: verified, name BridgeEndpoint
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: confirmed by a second reader.

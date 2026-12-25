@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x24ec083b6a022099003e3d035fed48b9a58296e5#code
   proxy_of:
-  copies: 4
+  copies: 5
   family: '0x6291d69f86f62322716234e4ab2d3449eca5bf0c3a31d6b69e332c708d5e6940'
   upgradeable: "no"
   admin:
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unchecked send (62); balance drops either way (64), so a skipped payout is in neither balance nor collectedFees: locked; same code as 0x6b62497f, checked"
   claims: "30303ec0b9e2a1d4ea291d61af0a01f99d57892922ad7a2d92119d96c5dc45ef"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 5 to match its copies list; checks pass at block 26,660,000."
+  claims: "04637f1696437250bd89589f4c60705f690baa0836305475e46b22593428f333"
 related: []
 ---
 

@@ -1,0 +1,150 @@
+---
+id: verifyingpaymaster-f51bd92b-fixed-signer
+format: 2
+title: Wallets lose this gas sponsor once its fixed signing key has real code
+status: candidate
+severity: INFORMATIONAL
+justification: Each sponsored operation needs one fixed key's signature; with real code there, none passes and no
+  function replaces it.
+category: migration-notice
+pattern: PQ-17
+study: null
+as_of: 2026-12-23
+block: 26690000
+contract:
+  address: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  name: VerifyingPaymaster
+  project: null
+  label: null
+  code: verified
+  code_url: https://etherscan.io/address/0xf51bd92b39cb50edccd8acd0856c3bb56163b16f#code
+  proxy_of: null
+  copies: 27
+  family: c24b5a05c34850eed31fc7c31f4a893f
+  upgradeable: 'no'
+  admin: '0xecbc06bd5e6ecebed60196e469b7559ffc584479'
+value:
+  usd: 0
+  whose: null
+  basis: held
+activity:
+  txs_90d: null
+  last: null
+impact: liveness
+action: null
+evidence_level: source
+sources:
+- who: parithosh:01a257b2-46d3, Claude
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- paypangeapaymaster-3f20c692-fixed-signer
+unfixed: no-vouch
+checks:
+- id: signer
+  call: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  fn: verifyingSigner()(address)
+  is: '0xecbc06bd5e6ecebed60196e469b7559ffc584479'
+  says: the paymaster names the one key whose signature it takes
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: recover
+  source: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  file: src/VerifyingPaymaster.sol
+  line: 93
+  has: if (verifyingSigner != ECDSA.recover(hash, signature)) {
+  says: the signer the paymaster recovers must be that key; another one reports a failed signature
+  for:
+  - what
+  - justification
+- id: constant
+  source: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  file: src/VerifyingPaymaster.sol
+  line: 25
+  has: address public immutable verifyingSigner;
+  says: the key is an immutable of the code
+  for:
+  - evidence-1
+  - justification
+- id: ctor
+  source: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  file: src/VerifyingPaymaster.sol
+  line: 32
+  has: verifyingSigner = _verifyingSigner;
+  says: only the constructor sets it
+  for:
+  - evidence-1
+  - justification
+- id: gate
+  source: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  file: lib/account-abstraction/contracts/core/BasePaymaster.sol
+  line: 149
+  has: require(msg.sender == address(entryPoint), "Sender not EntryPoint");
+  says: only the EntryPoint calls the validation, in a bundler's transaction
+  for:
+  - what
+- id: sponsored
+  tx: '0x50e0d01b15546f54a27eb61e267e9b3581b6e2aba3c483fa3c23561742ffe623'
+  to: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  ok: true
+  says: a wallet operation was sponsored with a signature of that key
+  for:
+  - what
+- id: tampered
+  call: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  data: '0x52b7512c0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009e35b2bba6bcf0a6cc301555e34665c599d5f1e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000927c00000000000000000000000000000eb38000000000000000000000000000000000000000000000000000000000000f12400000000000000000000000044c7656e0000000000000000000000006283b6310000000000000000000000000000000000000000000000000000000000000460000000000000000000000000000000000000000000000000000000000000054000000000000000000000000000000000000000000000000000000000000000580d117b68a7d440762222ab15a183bd6cfb6cf7575fbfb9cf000000000000000000000000d770d4aec280b140741ee2e10bc5125da9bddc3770f37eb95b19569ba3af505f9e4758ddf21f30c602f9a04c2222961a107a755f0000000000000000000000000000000000000000000000000000000000000000000000000000028447e1da2a000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000ecbc06bd5e6ecebed60196e469b7559ffc58447900000000000000000000000000000000000000000000000000000000000007d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000182ce7fe556624dff75fd2563678ac1c642f629e00000000000000000000000000000000000000000000000000000000000f3a70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b5f51bd92b39cb50edccd8acd0856c3bb56163b16f000000000000000000000000000186a00000000000000000000000000000c350000000000000000000000000000000000000000000000000000000006a2156ac000000000000000000000000000000000000000000000000000000006a2152ec47987292f430f1d43d29f02dc463a8d38791c69077092dddd40eeed999181dab05e9cc257b8e6bb04ff7e522d0274c1862e13d1d3049a05046e350934aa45aff1c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  at: 25243426
+  is: '0x000000000000000000000000000000000000000000000000000000000000004000006a2152ec00006a2156ac00000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  says: one block before that operation, with one bit of the key's signature changed, the paymaster reports a failed
+    signature
+  for:
+  - what
+  - justification
+- id: no-1271
+  bytecode: '0xf51bd92b39cb50edccd8acd0856c3bb56163b16f'
+  has: 1626ba7e
+  absent: true
+  says: the code never asks the key for an ERC-1271 answer
+  for:
+  - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch for its signature
+  for:
+  - what
+  - justification
+---
+
+## What happens
+
+This paymaster pays gas for wallet operations that one fixed key signed. If that key's account takes real code, none passes and wallet users lose the free gas. The check runs in a bundler's validation, where the key can't vouch, and no function replaces the key. Users can pay their own gas.
+
+## Evidence
+
+- The [verified source](https://etherscan.io/address/0xf51bd92b39cb50edccd8acd0856c3bb56163b16f#code) keeps the key as a constant, [0xecbc…4479](https://etherscan.io/address/0xecbc06bd5e6ecebed60196e469b7559ffc584479), and no function sets another.
+
+## Reviewer notes
+
+### Mechanism
+
+The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x8fbf5c68fadbc99bd9f56fcf45fd396ea05b26c3df0a2f8927cec2eee2a3a016), whose reviewed card (paypangeapaymaster-3f20c692-fixed-signer) gives the path through the code and the judgment.
+
+### Checks
+
+- Every other check of that card was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
+- Header facts read at this address by tools/new_finding.py; not read here: activity.
+- Left out here: check real and what rests on it (evidence-1, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000004000006a21.
+- Left out here: check take and what rests on it (whose, action, evidence-3, notes), because it gives FAIL: reverted (eth_call: {'message': 'execution reverted: Withdraw amount too l.
+- Left out here: check deposit and what rests on it (evidence-3, notes), because it gives FAIL: 0.
+- Left out with those parts: check take-other.
+- Left out with those parts: check owner.
+- Left out with those parts: check signer-code.
+
+### History
+
+- 2026-12-24: Written by script from the reviewed card of the same code (paypangeapaymaster-3f20c692-fixed-signer), by tools/copies.py; no reader has read this address.
