@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validate (ECDSAChecks.sol 54-67) recovers and compares with owner() (Bridge.sol 551) on deposits only; receiveTokens is onlyOwner (204-209), so the signature releases nothing"
   claims: "daa4b18cc76f381d4a2031f944d7c860600b3cb6fb2e2ab075d14de766a2e73f"
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validate (ECDSAChecks.sol 54-67) recovers and compares with owner() (Bridge.sol 551) on deposits only; receiveTokens is onlyOwner (204-209), so the signature releases nothing"
+  claims: "fd251757ab1dc1a4517bf5ff9e68deca50922310ef5ed37f32e23f924f23f6a5"
 related:
 - bridge-5bcbf87c-rotate-signer-before-migrating
 ---
@@ -127,7 +133,7 @@ This bridge takes a user's deposit only with a permit signed by the owner's key,
 
 ### Mechanism
 
-bridgeTokens (Bridge.sol line 126) builds a hash of the sender, destination, token, gas, amount, chains, deadline and salt, and ECDSAChecks.validate (lines 54-67) requires that owner() signed it (line 551); the map read for id 1 is enabled. The owner is a plain account. What the bridge pays out leaves by receiveTokens and the withdraw functions, direct owner calls with no signature, and an upgrade is the owner's too (line 418). Rated LOW (exposure rubric, step 1): the signature only admits the sender's own deposit.
+bridgeTokens (Bridge.sol line 126) builds a hash of the sender, destination, token, gas, amount, chains, deadline and salt, and ECDSAChecks.validate (lines 54-67) requires that owner() signed it (line 551); map id 1 reads isAllowed true. The owner is a plain account. What the bridge pays out leaves by receiveTokens and the withdraw functions, direct owner calls with no signature, and an upgrade is the owner's too (line 418). Rated LOW (exposure rubric, step 1): the signature only admits the sender's own deposit.
 
 ### Checks
 
