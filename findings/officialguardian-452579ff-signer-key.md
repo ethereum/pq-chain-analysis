@@ -93,7 +93,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature approves only an ECDSA-recovered manager (865, 635); numManagers is 0, and the owner can add one"
+  claims: "df6e2ed5be997f4c2f8eaa1a1f2c55c028c9ea9cc8cd6a3456a26ecace58d0bf"
 related:
 - officialguardian-452579ff-rotate-signer-before-migrating
 ---
