@@ -3,8 +3,8 @@ id: contract-e080079a-signer-key
 format: 2
 title: "Loom-style gateway pays tokens out on one validator's forgeable signature"
 status: confirmed
-severity: MEDIUM
-justification: "One forged key withdraws the ETH, tokens and NFTs held; its one validator can sign them all to a new gateway."
+severity: CRITICAL
+justification: "One forged key withdraws the ETH, tokens and NFTs held; nobody can change the check, and its payout isn't a fix."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -430,6 +430,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,700,000; one fixed validator pays out ETH, tokens and an NFT, no upgrade or owner withdrawal exists, and the related card is a different issue."
   claims: "b44a3417458f2b26355cb626bad5010bf8b0ba3a96da4eeeec61fb5d95f6f69c"
+- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawals need the one validator's ecrecover signature; owner cannot withdraw or change validators; test payout moves DAI, BNB and ETH"
+  claims: "7b76f491bae0f5f4bcad98b64eca54905dc87bc3814a256ab0fcf3c6abb80b0d"
+- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: one fixed validator's ecrecover signature pays the DAI, BNB, ETH and an NFT; owner cannot withdraw or change validators, no upgrade; CRITICAL under R1/R2."
+  claims: "7b76f491bae0f5f4bcad98b64eca54905dc87bc3814a256ab0fcf3c6abb80b0d"
 related:
 - contract-e080079a-rotate-signer-before-migrating
 ---
@@ -448,7 +460,7 @@ This gateway holds ETH, tokens and NFTs users deposited for another chain. It pa
 
 ### Mechanism
 
-Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer to be in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature; with one validator, only it can add another, and removeValidator needs more than one. The owner 0x620118ad passes checkValidator, so it can call toggleToken and toggleAllowAnyToken (deposit allowlisting), but is not in the validators mapping: it cannot add or remove validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. Rated MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling): the code and the one validator are fixed, but the validator can sign the whole balance to any address (msg.sender), so the funds can move to a new gateway; one validator is one party. A test key's signature, its validator slot set by stateDiff, pays the whole 1,000 DAI and 34.58 BNB through a Multicall3 aggregate3 call and the whole 0.24 ETH in a direct call; an NFT also transfers. A withdrawal succeeded at block 21,321,962 (2023); the ruling presumes the key live.
+Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 (0x2cd2e930), withdrawERC721 (0xc899a86b) and withdrawERC721X (0xe246e933) recover a 66-byte signature (mode, r, s, v) with ecrecover over keccak256(msg.sender, nonces[msg.sender], address(this), keccak256(amount[, contractAddress])) and require the signer to be in the validators mapping (slot 3); they pay msg.sender and increment its nonce. addValidator (0x90b616c8) and removeValidator (0xc7e7f6f6) need a validator's signature; with one validator, only it can add another, and removeValidator needs more than one. The owner 0x620118ad passes checkValidator, so it can call toggleToken and toggleAllowAnyToken (deposit allowlisting), but is not in the validators mapping: it cannot add or remove validators or withdraw. No proxy or upgrade. The release path is live: no pause or end guard. Rated CRITICAL (R1/R2, the owner, 2026-12-25): nobody who administers it can change the check. The validator could sign the whole balance to a new gateway, but the forgeable signer paying out the pool isn't a fix. A test key's signature, its validator slot set by stateDiff, pays the whole 1,000 DAI and 34.58 BNB through a Multicall3 aggregate3 call and the whole 0.24 ETH in a direct call; an NFT also transfers. A withdrawal succeeded at block 21,321,962 (2023); the ruling presumes the key live.
 
 ### Checks
 
@@ -456,7 +468,6 @@ Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 
 - numValidators() = 1; checkValidator(0x8efd82f0) = true; validators[0x8efd82f0] = 1; validators[owner] = 0; owner() = 0x620118ad (no code); checkValidator(owner) = true.
 - addValidator and removeValidator from the owner revert "Not signed by enough validators"; withdrawETH from the owner reverts "Message not signed by a validator".
 - With a test key's signature and that key set as validator by stateDiff, withdrawETH pays 1 wei, withdrawERC20 transfers 1 unit of DAI or BNB, and withdrawERC721 transfers an NFT; without the validator slot the same call reverts "Message not signed by a validator".
-- Payout: a test key's signature with its validator slot set by stateDiff pays the whole 1,000 DAI and 34.58 BNB through a Multicall3 aggregate3 call (balances read before and after) and the whole 0.24 ETH in a direct call.
 - The gateway holds 0.24 ETH, 1,000 DAI, 34.58 BNB and 3,123 NFTs of 0x9ecf3414. Value at the block: 0.24 ETH + 2 priced tokens = $17,386; deposits users made.
 - Sourcify and Etherscan: not verified. Ruled out: an owner path to the funds or validator set; ERC-1271; a proxy or upgrade.
 
@@ -465,3 +476,4 @@ Unverified Loom-style transfer gateway. withdrawETH (0x3ef32986), withdrawERC20 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by second reading at block 26,700,000; CRITICAL kept (steps 2 and 4).
 - 2026-12-25: re-rated CRITICAL to MEDIUM (exposure rubric, step 3, the lead's 00:04 ruling); moved to findings/ at block 26,700,000.
+- 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.

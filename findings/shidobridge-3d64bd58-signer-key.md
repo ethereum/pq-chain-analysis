@@ -2,7 +2,7 @@
 id: shidobridge-3d64bd58-signer-key
 format: 2
 title: "Shido bridge takes its fee quotes on one forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forging the quote only skips the bridge fee; the owner can upgrade the check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xb2d43c872de4b2a5844bd229cf0dbce84fb54f92"
 value:
   usd: 29746
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -140,12 +140,35 @@ checks:
   for:
   - justification
   - notes
+- id: "deposit-log"
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26632465
+  to: 26632465
+  topics:
+  - "0x000000000000000000000000fc13a45ea394866d8850ff1c4b629a2ac3a8ef4e"
+  - "0x0000000000000000000000003d64bd587300af85ae54007d350bfd293dc24581"
+  min: 1
+  says: "the real crossTo pulls the user's USDC into the bridge"
+  for: [whose, evidence-1, notes]
+- id: "real-tx"
+  tx: "0xbb5dfba5cb075106a7880c1615752d106412cde940ea8c6652771bc3882705e8"
+  to: "0x3d64bd587300af85ae54007d350bfd293dc24581"
+  ok: true
+  says: "the real transfer transaction succeeded at block 26,632,465"
+  for: [evidence-1, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2acc9-79a5-7339-8b36-99db3399ddf3, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: one stored ECDSA fee signer gates quotes; the replay passes and a changed digit or signer reverts; only the fee is at stake; the owner can upgrade."
+  claims: "3433dc11dff96a80a2c44aebfee218ba1464b126a89a28d16e26e2421120dea3"
 related:
 - shidobridge-3d64bd58-rotate-signer-before-migrating
 ---
@@ -163,20 +186,23 @@ This bridge takes a fee quote signed with ECDSA by one stored fee signer for eac
 
 ### Mechanism
 
-A transfer out (0x1075d47f) carries a fee quote. The bridge recovers its signer with ECDSA and wants the stored feeOracle, 0x18e822bb. Re-run at block 26,632,464, a real transfer passes; with a changed signature, or with another account in the feeOracle slot, it fails with 'ShidoBridge: invalid signature'. configFee replaces feeOracle. Rated LOW (exposure rubric): the check guards only the fee.
+A transfer out (0x1075d47f) carries a fee quote. The bridge recovers its signer with ECDSA and wants the stored feeOracle, 0x18e822bb. Re-run at block 26,632,464, one block before tx 0xbb5dfb..., the exact calldata passes; with a changed signature, or with another account in the feeOracle slot, it fails with 'ShidoBridge: invalid signature'. configFee replaces feeOracle. The tokens it holds are users' deposits for bridging; the real crossTo pulls the user's USDC into the bridge, and payouts on inbound messages don't use this quote. Rated LOW (exposure rubric): the check guards only the fee. The owner 0x494f5d0e can upgrade the proxy.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 806 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0x9ee44137984af40481663744d27c5ae79210991e
 - EIP-1967 admin slot at block 26,700,000: 0xb2d43c872de4b2a5844bd229cf0dbce84fb54f92
-- Sourcify and Etherscan (a Similar Match only) for 0x3d64bd587300af85ae54007d350bfd293dc24581: not verified; Etherscan shows only a Similar Match of 0x910cd31c1622160cd84ad67ffd7d16e6f09feb3b, a lead
-- Sourcify and Routescan for 0x9ee44137984af40481663744d27c5ae79210991e: not verified
+- Etherscan for 0x3d64bd587300af85ae54007d350bfd293dc24581: only a Similar Match of 0x910cd31c1622160cd84ad67ffd7d16e6f09feb3b, a lead; Routescan shows the verified TransparentUpgradeableProxy shell; Sourcify and Routescan for 0x9ee44137984af40481663744d27c5ae79210991e: not verified
+- name: ShidoBridge from the revert string 'ShidoBridge: invalid signature' on chain
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $29,746
+- whose: users: the tokens it holds are users' deposits for bridging; the real crossTo pulls the user's USDC into the bridge
 - Ruled out: a payout on this signature: none.
+- The replay is the linked transaction's exact calldata at the block before it; one hex digit changed reverts with 'ShidoBridge: invalid signature'.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
-- No site the gate can reach shows the source, so the card rests on calls, bytecode and re-run transactions.
+- No site the gate can reach shows the implementation's source, so the card rests on calls, bytecode and re-run transactions.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed; whose users; the replay is the linked transaction's calldata one block before it.

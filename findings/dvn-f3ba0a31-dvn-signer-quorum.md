@@ -2,7 +2,7 @@
 id: dvn-f3ba0a31-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "The keys forge one of four approvals USDU needs; two owners would each have to drop this verifier."
 category: quantum-exposure
@@ -167,7 +167,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 of 3 signers; USDU adapter requires it with Canary plus 2 of 3, rate limit refuses one unit; counter requires it; two owners' setConfig passes"
+  claims: "cd33aa1cc7f0c7cb9b43a09b6c69b47b32dd2819c5e43bcfee608b9cce7e00f5"
 related: []
 ---
 
@@ -207,3 +213,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): USDU's owner (0x794e5b5a) and the
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

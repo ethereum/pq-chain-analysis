@@ -2,7 +2,7 @@
 id: contract-dbfacbbb-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key alone forges messages to one application; its owner can drop this verifier with one call."
 category: quantum-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1 with test-key forge; the only application requiring it answers to 0x81e4dacb, whose setConfig without it passes and another account's reverts"
+  claims: "885fecf232dfa1949bb08d04dd492a1a2faebed6d474ef71f5617a8b0a3efc20"
 related: []
 ---
 
@@ -145,3 +151,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

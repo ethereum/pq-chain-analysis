@@ -2,7 +2,7 @@
 id: contract-f128b972-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key alone forges messages that mint JTEST; the owner of the token can drop this verifier."
 category: quantum-exposure
@@ -113,12 +113,33 @@ checks:
   is: 1000000001000000000000000
   says: "the supply on Ethereum is 1,000,000 JTEST"
   for: [what, justification, notes, whose, evidence-2]
+- id: "lib-cb07"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xcb07992de144bdee56fdb66fff2454b43243b052", 30283]
+  is: ["0x1ccbf0db9c192d969de57e25b3ff09a25bb1d862", false]
+  says: "the CYBER adapter takes messages from Cyber through another library"
+  for: [notes]
+- id: "peer-cb07"
+  call: "0xcb07992de144bdee56fdb66fff2454b43243b052"
+  fn: "peers(uint32)(bytes32)"
+  args: [30283]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "and names no sender there"
+  for: [notes]
+
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ac94-7bcf-754a-9072-ea4a5ab734dd, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum 1; JTEST requires it alone and mints on delivery; CYBER adapter receives through 0x1ccbf0db with no peer; owner's setConfig without it passes"
+  claims: "433dec61606f58b75722dff5ace2e50389e19314b9bb79968f70edeba995afda"
 related: []
 ---
 
@@ -138,7 +159,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 Unverified code. Its functions match LayerZero's standard verifier: execute, quorumChangeAdmin, setSigner (only the contract itself), quorum, getSigners. quorumChangeAdmin is open to anyone who holds the signatures and names a new administrator, who then submits signed approvals through execute.
 
-The signer 0x0e0be581 is also JTEST's owner and controller. The CYBER adapter 0xcb07992d named this verifier once and no longer does.
+The signer 0x0e0be581 is also JTEST's owner and controller. The CYBER adapter 0xcb07992d still names it, but takes messages from Cyber through another library (0x1ccbf0db) and names no sender there.
 
 Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
 
@@ -158,3 +179,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
+- 2026-12-25: confirmed for issue #5302.

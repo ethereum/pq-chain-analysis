@@ -197,3 +197,4 @@ The head's delegation is the repair condition: only the head's key can clear it 
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
 - 2026-12-22: #4537: the head's delegation found to refuse the 2,300-gas stipend; a simulated purchase already reverts at the block; kept a candidate with the question.
 - 2026-12-22: #4537: lead's ruling of 12:46: the head's delegation is the card's effect happening now and a repair condition only the head controls; checks added for the simulated purchase revert and the 30,000-gas success; confirmed by a second reader.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; at 26,699,774, 1 has an EIP-7702 delegation: 0xc9c99316bebb5d17dc5a9742cac012dd1ea7630c.
