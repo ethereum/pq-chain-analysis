@@ -2,7 +2,7 @@
 id: avnbridge-f05df39f-signer-quorum
 format: 2
 title: "Aventus bridge pays claims on two of six authors' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys pay out its tokens; the owner Safe can upgrade the bridge."
 category: quantum-exposure
@@ -152,19 +152,60 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [evidence-3, justification, action, notes]
+- id: "forge-claim"
+  call: "0xf05df39f745a240fb133cc4a11e42467fab10f1f"
+  data: "0xa8f37db4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000f6a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000beef00067932424242424242424242424242424242424242424242424242424242424242424200000000694305802e9466e6cf191fbcb7c91c2a353f46ea122fbe0b6d901be894b2ce3055d176fa11d72be67cb74095a257024f9ac1efb88e9b25889aff6cdea9798004cf558ae21b1a7dae9b1bdbac825820ce2c132a2b887a99717493292ec1822ac65eeb4f28cf0a591d94366a4db850eacb477a8704c2e57b24ca6f185f03c7ec739233e9537a1c00000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0xf05df39f745a240fb133cc4a11e42467fab10f1f": {"stateDiff": {"0x286c48ca2e0b44d49df57a6050e8166a553b67d49034665b439d75a17d00c20d": "0x000000000000000000000000000000000000000000000000000000000000000b", "0xfe6f829287663578a64412447ec9d14ae6f6028e8d3e6a66909c071e0d67dfb5": "0x000000000000000000000000000000000000000000000000000000000000000c"}}}
+  is: "0x"
+  says: "a claim of its 1 USDC to another address, signed by two test keys mapped to active authors 11 and 12, is accepted"
+  for: [what, evidence-1, justification, notes]
+- id: "forge-claim-refused"
+  call: "0xf05df39f745a240fb133cc4a11e42467fab10f1f"
+  data: "0xa8f37db4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000f6a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000beef00067932424242424242424242424242424242424242424242424242424242424242424200000000694305802e9466e6cf191fbcb7c91c2a353f46ea122fbe0b6d901be894b2ce3055d176fa11d72be67cb74095a257024f9ac1efb88e9b25889aff6cdea9798004cf558ae21b1a7dae9b1bdbac825820ce2c132a2b887a99717493292ec1822ac65eeb4f28cf0a591d94366a4db850eacb477a8704c2e57b24ca6f185f03c7ec739233e9537a1c00000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x409c8aac"
+  says: "the same claim reverts with BadConfirmations while the test keys are not authors"
+  for: [what, evidence-1]
+- id: "lock-period"
+  storage: "0xf05df39f745a240fb133cc4a11e42467fab10f1f"
+  slot: 225
+  is: "0x000000000000000000000000000000000000000000000000000000000002a300"
+  says: "lowerLockPeriod is 172,800 seconds, two days"
+  for: [what, notes]
+- id: "lock-src"
+  source: "0x38872faddaf13876bfc60152d69f15f2bab85f36"
+  file: "contracts/AVNBridge.sol"
+  lines: [565, 572]
+  has: "pendingLowers[lowerId] = PendingLower(token, unlockTime, false, recipient, t2Sender, amount);"
+  says: "with a lock period set, a claim is held as pending until it ends instead of paying at once"
+  for: [what, notes]
+- id: "freeze-src"
+  source: "0x38872faddaf13876bfc60152d69f15f2bab85f36"
+  file: "contracts/AVNBridge.sol"
+  line: 267
+  has: "function freezeLowers(uint32[] calldata lowerIds) external onlyOwner {"
+  says: "the owner can freeze pending claims"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim has a passing check: forge-claim is accepted on two test keys mapped to active authors and forge-claim-refused reverts otherwise; lock-period, lock-src and freeze-src back the two-day hold the owner can freeze; MEDIUM by step 3 (an upgrade)."
+  claims: "aaf64c1537e1ff52188a310d093426dfa00434fc70bd9a3c438af49a0a6e0300"
 related:
 - avnbridge-f05df39f-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge holds tokens that users moved to the Aventus network and pays them back when two of its six authors sign with ECDSA. A quantum attacker who derives two of those keys can sign claims of everything to any address.
+This bridge holds tokens that users moved to the Aventus network and pays them back when two of its six authors sign with ECDSA. A quantum attacker who derives two of those keys can sign claims of everything to any address; each waits two days, while the owner can freeze it.
 
 ## Evidence
 
@@ -176,7 +217,7 @@ This bridge holds tokens that users moved to the Aventus network and pays them b
 
 ### Mechanism
 
-_verifyConfirmations (AVNBridge.sol 908-960) recovers each confirmation with ecrecover (799-819), maps the address to an active author id and needs (numActiveAuthors + 2) / 3 of them, two of six. A lower then pays its recipient. Roots and author changes take the same confirmations. rotateT1 and the upgrade are the owner's. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
+_verifyConfirmations (AVNBridge.sol 908-960) recovers each confirmation with ecrecover (799-819), maps the address to an active author id and needs (numActiveAuthors + 2) / 3 of them, two of six. A lower is then held for lowerLockPeriod (two days), when the owner can freeze it, and releaseLower pays its recipient. Roots and author changes take the same confirmations. rotateT1 and the upgrade are the owner's. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade.
 
 ### Checks
 
@@ -193,3 +234,4 @@ _verifyConfirmations (AVNBridge.sol 908-960) recovers each confirmation with ecr
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at MEDIUM; two test keys set as active authors get a claim accepted; the card now says claims wait two days and the owner can freeze them.
