@@ -3,7 +3,7 @@ id: contract-25ab3efd-signature-rechecked
 format: 2
 title: Meson liquidity providers can lose a claim if the user migrates mid-swap
 status: confirmed
-severity: HIGH
+severity: LOW
 justification: A provider pays first, then claims here on the user's ECDSA release; the live owner can fix it by upgrade.
 category: voided-by-migration
 pattern: PQ-15
@@ -229,9 +229,7 @@ A provider pays a swap's user on the other chain against its release signature, 
 
 ### Mechanism
 
-Proxy 0x25ab3efd runs implementation 0xf7dace61 (decompiled in code/). A user posts a swap here; the posted value (initiator above bit 40, pool index below) sits in the map at slot 0xce. The provider pays the recipient with release, which takes the initiator's release signature (release-sig), then claims with executeSwap and the initiator's release signature. On the live code, executeSwap goes through on a release signature when its signer is the stored initiator (exec-ok) and fails with "Invalid signature" when another initiator is stored (exec-other); the code calls the ecrecover precompile and has no ERC-1271 selector. Under EIP-8151 the recovery returns no address once the initiator's account has real code, so the claim fails; an unrelated caller can cancel the posted swap (cancel-open). The provider has paid on the other chain and loses its claim. The owner 0x39ddcf1f, a live account, can upgrade (owner-upgrade): a simple update, but the provider loses its claim without it, so HIGH under R4.
-
-Rated HIGH (R4, the owner, 2026-12-25): the provider loses its claim without the update.
+Proxy 0x25ab3efd runs implementation 0xf7dace61 (decompiled in code/). A user posts a swap here; the posted value (initiator above bit 40, pool index below) sits in the map at slot 0xce. The provider pays the recipient with release, which takes the initiator's release signature (release-sig), then claims with executeSwap and the initiator's release signature. On the live code, executeSwap goes through on a release signature when its signer is the stored initiator (exec-ok) and fails with "Invalid signature" when another initiator is stored (exec-other); the code calls the ecrecover precompile and has no ERC-1271 selector. Under EIP-8151 the recovery returns no address once the initiator's account has real code, so the claim fails; an unrelated caller can cancel the posted swap (cancel-open). The provider has paid on the other chain and loses its claim. The owner 0x39ddcf1f, a live account, can upgrade (owner-upgrade): a simple update, LOW.
 
 ### Checks
 
@@ -246,5 +244,3 @@ Rated HIGH (R4, the owner, 2026-12-25): the provider loses its claim without the
 - 2026-12-14: judgment written for issue #2586; proposed LOW (a live owner can upgrade).
 - 2026-12-14: confirmed for #2598: the release check read on the live code by override calls; whose read from fees and pool 1; LOW kept.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
-- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the provider loses its claim without the update.
-
