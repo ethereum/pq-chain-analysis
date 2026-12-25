@@ -2,7 +2,7 @@
 id: contract-002d8611-owner-ecdsa-keys
 format: 2
 title: "Smart account obeys its signer's or any guardian's ECDSA key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged guardian key takes over the account; its owner can remove guardians or change the account's code."
 category: quantum-exposure
@@ -106,12 +106,64 @@ checks:
   for:
   - evidence-2
   - what
+- id: "deleg"
+  code: "0x002d86112ceb467eaa7e2ec9dbec2c55feb419a4"
+  is: "delegation"
+  target: "0xc915be4674907da70301b93544edfc8b581f32c2"
+  says: "the address is a user account delegated by EIP-7702 to the AccountXCareModular code"
+  for:
+  - notes
+  - what
+  - evidence-2
+- id: "signercode"
+  code: "0x9cab6287b969a7167f42c9ff4a81717565212795"
+  is: "empty"
+  says: "the active signer is a key with no code"
+  for:
+  - notes
+  - what
+  - evidence-2
+- id: "g2"
+  call: "0x002d86112ceb467eaa7e2ec9dbec2c55feb419a4"
+  fn: "guardians(address)(bool)"
+  args: ["0x4f070631a2c43787e1ccb8174148771fb42e3de5"]
+  is: true
+  says: "the second guardian is set"
+  for:
+  - notes
+  - what
+  - evidence-2
+- id: "g2code"
+  code: "0x4f070631a2c43787e1ccb8174148771fb42e3de5"
+  is: "delegation"
+  target: "0x9ae4367be2f8b4077c4e9fa59e324338188b1de3"
+  says: "the second guardian holds an EIP-7702 delegation, which still signs under the change"
+  for:
+  - notes
+  - what
+  - evidence-2
+- id: "eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x002d86112ceb467eaa7e2ec9dbec2c55feb419a4"]
+  is: "0"
+  says: "the account holds no ETH at the block"
+  for:
+  - notes
+  - what
+  - evidence-2
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified code: 7702 account with a key signer and two guardians set, holds no ETH; owner changes its own code or keys; MEDIUM per step 3."
+  claims: "e9c3c8ff021875e8ac0c0ab289b7ffa870a274c71eb5adb4a7ef6d98bda7589f"
 related:
 - contract-002d8611-rotate-signer-before-migrating
 ---
@@ -129,7 +181,7 @@ This account accepts operations signed with ECDSA by its active signer or by eit
 
 ### Mechanism
 
-recover (lines 105-128) recovers a personal-sign message 'Recover:' plus the new signer and, if the recovered address is a guardian, stores it as activeSigner. addGuardian and removeGuardian (lines 72-82) require msg.sender == activeSigner. Rated MEDIUM (exposure rubric, step 3): the account's owner has to change its own code or keys.
+recover (lines 105-128) recovers a personal-sign message 'Recover:' plus the new signer and, if the recovered address is a guardian, stores it as activeSigner. addGuardian and removeGuardian (lines 72-82) require msg.sender == activeSigner. Rated MEDIUM (exposure rubric, step 3): the account's owner has to change its own code or keys. At the block the address is a user account delegated by EIP-7702 to this code; the active signer is a key account without code, both guardians are set, and the account holds no ETH.
 
 ### Checks
 
@@ -145,3 +197,5 @@ recover (lines 105-128) recovers a personal-sign message 'Recover:' plus the new
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the delegation, the active signer, both guardians and the ETH held read at the block; MEDIUM kept (exposure rubric, step 3: the account's owner changes its own code or keys).
