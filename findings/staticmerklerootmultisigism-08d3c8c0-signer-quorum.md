@@ -23,8 +23,8 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 0
-  whose:
+  usd: 748647
+  whose: "users"
   basis: "escrow"
 activity:
   txs_90d:
@@ -207,6 +207,7 @@ checks:
   - what
   - evidence-2
   - notes
+  - whose
 - id: "m-over"
   call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
   data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000006313000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f32000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c50000000001000000000000000000000000fcc1d596ad6cab0b5394eaa447d8626813180f3277777777777777777777777777777777777777777777777777777777777777770000000000000000000001013645729c0000000000000000000000ae4f722d6b000000000000000000000000866a2bf4e572cbcf37d5071a7a58503bfb36be1b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000"
@@ -281,6 +282,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-run at block 26,700,000 holds: the validators and threshold in the module's code, the path from the route to it, and the route owner's setter call that switches it while another account's call reverts."
   claims: "6513df884f40113cf2ba41f6937379529d53a51128f25df642a122664fc6158a"
+- who: "skylenet:T-01a2ac94-7484-7463-bda3-2928bd827903, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; Multicall3 shows 0 to 748,647.19 M paid, the escrow value at M's $1 peg; only an upgrade of M0's adapter switches it, which M0's Safe can make and another account cannot: MEDIUM."
+  claims: "451ba16a77234ee33b6df3d43de5faa2586ac19cb93d1ed05eda95376fd8e031"
 related: []
 ---
 
@@ -298,7 +305,7 @@ This Hyperlane module checks messages from Fluent: all three of its validators m
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x062e4f7e, with the same validators and the same threshold, so three validator keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. M has no price in the repository's token list, so value.usd leaves it out. Rated MEDIUM (exposure rubric, step 3): the adapter has no setter for its module, so only an upgrade switches it; M0's Safe 0x48670b46, which holds its admin role, can upgrade it. Hyperlane's Safe 0x562dfaac isn't counted (R1/R2, the owner, 2026-12-25).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. They hold no priced token. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. An aggregation module wants one of two: this module or 0x062e4f7e, with the same validators and the same threshold, so three validator keys are enough for the route. M0's HubPortal (0xd925c84b) holds 156,312,609.51 M and pays it out on a message through its Hyperlane adapter 0xfcc1d596, which holds nothing and follows the default module. The portal limits Fluent to what was bridged there, 748,647.19 M. value.usd counts that limit at M's $1 peg, what a forged message can release. That M is what holders bridged to Fluent and take back by message, so it is users'. Rated MEDIUM (exposure rubric, step 3): the adapter has no setter for its module, so only an upgrade switches it; M0's Safe 0x48670b46, which holds its admin role, can upgrade it. Hyperlane's Safe 0x562dfaac isn't counted (R1/R2, the owner, 2026-12-25).
 
 ### Checks
 
@@ -318,3 +325,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: confirmed to candidate: its LOW rested on Hyperlane's Safe 0x562dfaac, which is outside the routes' administration (R1/R2, the owner, 2026-12-25); the rating is a question.
 - 2026-12-25: candidate to confirmed, LOW to MEDIUM (step 3): only an upgrade of M0's adapter switches it (R1/R2, the owner, 2026-12-25).
+- 2026-12-25: value.usd 0 to 748,647: escrow counts what a forgery releases, M at its $1 peg (the lead's reading of 2026-12-25).

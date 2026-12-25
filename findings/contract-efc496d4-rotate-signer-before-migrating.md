@@ -3,7 +3,7 @@ id: contract-efc496d4-rotate-signer-before-migrating
 format: 2
 title: Vault payouts wait on the operator's validators vouching or signing new keys
 status: candidate
-severity: INFORMATIONAL
+severity: HIGH
 justification: Deposited funds leave only on validator signatures; depositors cannot make the validators' accounts
   vouch.
 category: migration-notice
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The wording change is substance-free: the release-probe's call, sender and result re-ran unchanged on the node (bare revert, data 0x), and no claim-bearing sentence of the card mentions a caller gate, so the dropped clause removes nothing the card relies on. The decisions hold: the signature gate is node-verified on well-formed calls (release-sig and setval-sig revert 'CreditChainVault: insufficient distinct valid signatures', setval-none 'insufficient signatures'), neither ERC-1271 selector nor owner() is in the code, the depositors check shows five distinct non-validator depositors of the ~0.0094 ETH, and setValidators itself recovers validator signatures, so depositors can neither make a validator's account vouch nor rotate the list - unfixed: third-party keeps this PQ-17 card in findings/ as a candidate INFORMATIONAL migration notice with funds-locked impact."
   claims: "c184fd0c07b1167567f410e45c2074952ab79463f9a53f702347673ae788eed9"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 21 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (setValidators), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "7e2fa38478c10be638c8c44d282bbd6a510578a89724f220584e9b562b56e977"
 related: []
 ---
 
@@ -272,5 +278,6 @@ Unverified code, read from a decompilation, its revert strings and calls at the 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: reworked for the second reader's question: the deposit logs show five depositors, none a validator (`whose: users`); the release probe from a non-validator reverts at the signature check; `unfixed: third-party` stands.
+- 2026-12-10: rewritten from re-run checks.
+- 2026-12-19: reworked for the second reader: five depositors, none a validator (`whose: users`); a non-validator's release probe reverts at the signature check.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25): a signer quorum replaces keys.

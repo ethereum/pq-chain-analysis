@@ -3,8 +3,8 @@ id: contract-c05fe83f-signature-rechecked
 format: 2
 title: Escrow recovers a signed receipt only when the buyer claims, with ECDSA
 status: confirmed
-severity: LOW
-justification: A buyer's claim recovers the seller's receipt later by ECDSA; one live key upgrades the escrow after 12 hours, so LOW.
+severity: HIGH
+justification: "A buyer's claim fails if the seller takes real code; the escrow admin can upgrade, but the buyer loses without it."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -222,7 +222,7 @@ checks:
   for:
   - what
 sources:
-- who: parithosh:01a25a43-beea
+- who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs the buyer as caller and keys the record by the recovered seller (claim, claim-looks-up-signer); the buyer loses and only the seller's code could vouch"
   claims: "30b0ee12859e389664815d10c031d9917d4d2b59512a21e1763cadd20713580b"
+- who: "skylenet:T-01a2ad7c-f654-72bb-9dea-84f2dfbda86e, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,590,000: same code as its twin apart from immutables; the buyer's claim needs the seller's ECDSA receipt and fails once the seller's account has code; the live Repair key can upgrade. HIGH under R4 holds."
+  claims: "24096907bf7111b253665d4aec87dae34d2a576bf9a4062830be23abd1b35c4c"
 related: []
 ---
 
@@ -257,11 +263,12 @@ The escrow holds a buyer's deposit for a seller's work; the buyer's claim recove
 
 One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) ("Escrow: only the buyer claims"); the recovered signer indexes mapping slot 3 [buyer][signer]. Settle's voucher path (6eab61db) reaches the same recovery. The payout (0xa4546053) delegatecalls library 0x3beb2aca with the token constant 0x7277e204, the caller's two address words and seven amount words; the library requires a recorded claim to match the digest ("Escrow: no such claim"), the record's epoch (uint64 at bits 136) to equal the call's, and now to be past the deadline ("Escrow: the backer may still answer"), marks the claim answered and lowers its uint32 open-claim count (bits 200), then settles the records' balances or transfers the token to the call's second address, emitting Slashed. So the payment a recorded claim opens relies on the seller's receipt: with the seller's account under code the claim cannot be recorded and no payout opens. Transparent proxy, admin 0x4841eb2b (live); same code as 0xbbe96e35 apart from immutables. The Repair admin's one key 0x594aa03b announces a set; 43,200 s later anyone applies it by upgradeToAndCall; announcing closes on giveUp, at LATEST (2028-01-01), or seven days after a takeover report.
 
+Rated HIGH (R4, the owner, 2026-12-25): the buyer loses the claim without the update.
+
 ### Checks
 
 - Header facts at block 26,590,000: a 794-byte proxy of 0xc999be49, admin 0x4841eb2b; neither address verified; value $0.
 - Code compared byte by byte with its twin: differences only at immutable addresses and the metadata.
-- Payout path read in the disassembly at the block: the wrapper's calldata build, the digest lookup, the deadline revert tail, the answered-set store, the uint32 counter decrement, the transfer/emit branch; the dummy payout call above reverts "Escrow: no such claim".
 - Blockscout: the escrow's only incoming transaction is its setup's wire, at block 26,577,011; it has sent none (nonce 1).
 
 ### History
@@ -274,3 +281,5 @@ One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) (
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code for issue #562.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the buyer loses the claim without the update.
+
