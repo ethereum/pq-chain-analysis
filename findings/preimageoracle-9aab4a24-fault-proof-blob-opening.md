@@ -57,7 +57,7 @@ checks:
   file: src/cannon/PreimageOracle.sol
   lines: [346, 362]
   has: "0x0A, // point evaluation precompile address"
-  says: "in the source verified for a contract with the same bytecode, the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
+  says: "in the source verified for a contract with the same bytecode, a value is accepted only when the point-evaluation precompile accepts it"
   for: [what, evidence-1]
 - id: stores-y
   source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
@@ -96,7 +96,7 @@ checks:
     "0x000000000000000000000000000000000000c0de":
       code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
   is: "0x9d7ee62939d67db8c053aa1359978fe2a53ecf6c4d5aa7bd49999e39af50133c"
-  says: "the code of the contract whose source is verified hashes to the same with the same two words zeroed: the same bytecode but for its immutables"
+  says: "the verified twin's code, the same two words zeroed, hashes to the same: the same bytecode but for its immutables"
   for: [what, evidence-1, name, notes]
 - id: vm-same-code
   call: "0x000000000000000000000000000000000000c0de"
