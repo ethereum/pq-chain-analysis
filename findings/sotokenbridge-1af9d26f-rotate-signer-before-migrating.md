@@ -3,7 +3,7 @@ id: sotokenbridge-1af9d26f-rotate-signer-before-migrating
 format: 2
 title: SO token bridge minting stops if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and this bridge's Wormhole address is immutable.
 category: migration-notice
 pattern: PQ-17
@@ -47,6 +47,24 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for:
+  - notes
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for:
+  - notes
 - id: immutable
   source: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
   file: contracts/SOTokenBridge.sol
@@ -149,7 +167,7 @@ This bridge mints SO tokens on Ethereum only after the Wormhole core verifies a 
 
 ### Mechanism
 
-bridgeIn calls wormhole.parseAndVerifyVM, checks the Solana emitter, token id and target chain, then bridgeMint to the recipient. wormhole is immutable and set in the constructor; the contract has no upgrade selector. The owner can set token routes, pause and change the Solana emitter, but cannot replace the verifier. Under EIP-8151 a guardian with real code stops counting, so bridgeIn reverts.
+bridgeIn calls wormhole.parseAndVerifyVM, checks the Solana emitter, token id and target chain, then bridgeMint to the recipient. wormhole is immutable and set in the constructor; the contract has no upgrade selector. The owner can set token routes, pause and change the Solana emitter, but cannot replace the verifier. Under EIP-8151 a guardian with real code stops counting, so bridgeIn reverts. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -161,3 +179,4 @@ bridgeIn calls wormhole.parseAndVerifyVM, checks the Solana emitter, token id an
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.

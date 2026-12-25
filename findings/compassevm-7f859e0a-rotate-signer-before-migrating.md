@@ -3,7 +3,7 @@ id: compassevm-7f859e0a-rotate-signer-before-migrating
 format: 2
 title: Compass bridge stops if validators move to real code without rotating
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Breaks only if validators move to real code without rotating; only their own signatures replace the
   set.
 category: migration-notice
@@ -324,6 +324,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: releases require ECDSA signatures from validators holding two thirds of the power, and update_valset replaces the set only on the current validators' signatures; the last set (valset 11) was installed in June 2024; users submit the releases and cannot make the validators vouch; PQ-17 rotate-signer-before-migrating, unfixed third-party."
   claims: "7f718a4c173fbf343e0fb4f2e02a0653e3307695d64de14dd94501ea2589b21f"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 32 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (update_valset), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "c58aa15288751c8ada7fd20e0b36a7a669344211ece964338b4ac109274a8acd"
 related: []
 ---
 
@@ -350,7 +356,7 @@ verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecove
 - Ruled out: an owner, admin or upgrade: owner() and admin() revert, upgradeTo and upgradeToAndCall are absent, and the verified source has no such function.
 - Ruled out: a fixed gas amount: ecrecover is a Vyper builtin that forwards gas, so nothing fails on its own.
 - Ruled out: signature-rechecked: each signature is checked in the same call that uses it; no party acts on it before an on-chain check.
-- Ruled out: validators already on code: the set is the three accounts in the update_valset transaction at block 20,033,223 (0x7e24006be85dbef1d8bfba862cc9af9f269d35af, 0xf5cd951e42ba1427b2e24af960b32a878c0614ba, 0xa4b0fdd93a1c10be92484dc067d34c627246ca57); all three have no code at the block, and the hash of that set matches last_checkpoint().
+- Ruled out: validators already on code: the set is the three accounts in the update_valset transaction at block 20,033,223 (0x7e24006b, 0xf5cd951e, 0xa4b0fdd9); all three have no code at the block, and the hash of that set matches last_checkpoint().
 - Ruled out: a later state change: last_event_id is 1 and the update at block 20,033,223 logged event_id 1; every successful update, logic call, deposit or batch advances it (lines 162, 181, 191, 212), so nothing changed since June 2024. deploy_erc20 runs only inside submit_logic_call, which already advances it.
 - Ruled out: a proxy or copy: no proxy slot, no DELEGATECALL and no upgrade selector; the code first appears at block 20,027,753 (checks) and is 6,309 bytes at the block.
 - Ruled out: value and whose: no ETH at the block (check); users deposit tokens through send_token_to_paloma (line 188). Activity in the last 90 days is not established; the last state change is June 2024.
@@ -359,4 +365,5 @@ verify_signature (103-105) hashes with the eth_sign prefix and compares ecrecove
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25): a signer quorum replaces keys.

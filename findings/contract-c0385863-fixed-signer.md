@@ -3,7 +3,7 @@ id: contract-c0385863-fixed-signer
 format: 2
 title: "Bridge withdrawals stop if three of its seven council keys take real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: "Five of seven stored signers must sign; users can't make one vouch, and only the signers' signatures replace one."
 category: migration-notice
 pattern: PQ-17
@@ -314,6 +314,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: seven council keys, threshold five, no owner; the withdrawal's altered signature and all 12 council operations without signatures revert; a user sent the cited withdrawal"
   claims: "b38d4c30a137b8ba40be68cb0ace9a19308cb0f9bf390861a9cada0ede32c4ea"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (0x47f5be0f), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "fef664d7806f91d39afcf3efdf1b3a9a9a43e0ab40bbc4b470c45552788e21ad"
 related: []
 ---
 
@@ -352,3 +358,4 @@ Unverified code, read from bytecode, a decompilation and calls. The withdrawal 0
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: title no longer says for good; a deposit check added; confirmed by a second reader.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (0x47f5be0f).

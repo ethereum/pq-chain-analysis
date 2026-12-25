@@ -3,7 +3,7 @@ id: simpledexlockv2-107b4344-rotate-signer-before-migrating
 format: 2
 title: SimpleDexLockV2 releases stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
 category: migration-notice
 pattern: PQ-17
@@ -47,6 +47,24 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for:
+  - notes
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for:
+  - notes
 - id: core
   call: '0x107b4344348f6c1d04138b6dc1649d49de08f8db'
   fn: WORMHOLE()(address)
@@ -159,7 +177,7 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
-releaseFunds is open to anyone and pays the solver named in a release message that the guardians sign after the solver has delivered on Solana. refund, also open to anyone, returns a locked order to its user once the deadline passes, with no message. The solver acts before any signature checked here exists, and the guardians can already withhold the release without migrating, so patterns.md step 2 does not apply and the stored guardian set makes it PQ-17. Once the release path stops, users refund their orders, and a solver that delivered is not paid: impact funds-loss, for the solver. The admin's recoverTokens can send any ERC-20 the contract holds to the admin; that is trust in the admin, not a path for users.
+releaseFunds is open to anyone and pays the solver named in a release message that the guardians sign after the solver has delivered on Solana. refund, also open to anyone, returns a locked order to its user once the deadline passes, with no message. The solver acts before any signature checked here exists, and the guardians can already withhold the release without migrating, so patterns.md step 2 does not apply and the stored guardian set makes it PQ-17. Once the release path stops, users refund their orders, and a solver that delivered is not paid: impact funds-loss, for the solver. The admin's recoverTokens can send any ERC-20 the contract holds to the admin; that is trust in the admin, not a path for users. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -173,3 +191,4 @@ releaseFunds is open to anyone and pays the solver named in a release message th
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): facts and quorum wording corrected; kept a candidate on whose loss it is (users refund after the deadline).
 - 2026-12-21: #4222 (third reader): confirmed; the solver delivers before the release is signed and the guardians can withhold it without migrating, so PQ-17 stands; impact funds-loss, for the solver, since users refund.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.

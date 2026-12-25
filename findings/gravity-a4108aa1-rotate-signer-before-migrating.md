@@ -3,7 +3,7 @@ id: gravity-a4108aa1-rotate-signer-before-migrating
 format: 2
 title: Gravity bridge validators must replace keys before their accounts take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: A validator key whose account takes real code stops counting; the remaining validators can replace
   it with updateValset.
 category: migration-notice
@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gravity.sol:161 ECDSA vs stored validator, 311-317 updateValset only on the current set's signatures, 344-359 submitBatch open; deposit-held backs whose for users' locked deposits"
   claims: "a55f17b36a53993bf52d4cbba94b436b18d8ee42a41ace3c83186097954b6876"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (updateValset), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "8355cf64ea1730e8e2500c6c8e3e3aba8a816413f74005324eae90f75f8aee0d"
 related: [gravity-a4108aa1-sender-gas-limits]
 ---
 
@@ -170,3 +176,4 @@ checkValidatorSignatures (Gravity.sol 206-240) loops over the supplied validator
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (updateValset).

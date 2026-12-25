@@ -3,7 +3,7 @@ id: wormhole-f92cd566-rotate-signer-before-migrating
 format: 2
 title: 'Wormhole Solana bridge users lose payouts if guardians'' accounts take code'
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Users submit guardian signatures; guardians with code cannot vouch there, and only guardians change the set.
 category: migration-notice
 pattern: PQ-17
@@ -648,6 +648,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "9bd8e3d980dc80a9a9457b8c9b49aec388b266c7a1e815b7176e4d73132752db"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 72 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (a signed guardian-set action), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "7997b7f35dafae8b6ea3df23981d4f26079d6ba788b29816feb4fb7556b74c03"
 related: []
 ---
 
@@ -670,7 +676,7 @@ submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a rated signature-rechecked finding (the previous draft, CRITICAL): the user locks on Solana before any guardian signs, and the 13-guardian quorum can sign any unpaid body again (line 123) or void pending set-1 messages by a set change (lines 128, 165) without migrating, so this is a rotate notice.
+- Ruled out: a rated signature-rechecked finding: the user locks on Solana before any guardian signs, and the 13-guardian quorum can sign any unpaid body again (line 123) or void pending set-1 messages by a set change (lines 128, 165) without migrating: a rotate notice.
 - Ruled out: an ERC-1271 path for guardians with code: parseAndVerifyVAA (Wormhole.sol 109-147) only calls ecrecover.
 - Ruled out: a direct path: a guardian calling submitVAA without signatures reverts with no quorum; the contract has no owner or admin function (it inherits only ReentrancyGuard, line 15) and the EIP-1967 slot is empty.
 - Ruled out: an older guardian set as a fallback: set 0 expired at timestamp 1612396463, before the block (1794969479).
@@ -682,5 +688,6 @@ submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: rewritten from re-run checks.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25).

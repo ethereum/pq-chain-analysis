@@ -3,7 +3,7 @@ id: caterc20-b4357054-rotate-signer-before-migrating
 format: 2
 title: PORT3 token mints from other chains stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Anyone submits the guardians' signatures, so a guardian with code cannot vouch; no function changes
   the verifier.
 category: migration-notice
@@ -48,6 +48,24 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for:
+  - notes
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for:
+  - notes
 - id: wormhole
   call: '0xb4357054c3da8d46ed642383f03139ac7f090343'
   fn: wormhole()(address)
@@ -303,7 +321,7 @@ This PORT3 token mints transfers from other chains only when Wormhole's guardian
 
 bridgeIn (line 2257, no caller check) calls wormhole().parseAndVerifyVM (line 2261), checks the emitter against the registered token contracts, and mints to the recipient the message names (line 2285). A guardian with real code stops counting under EIP-8151; once too few guardians are left for 13 signatures, bridgeIn reverts. A transfer burned on another chain (line 2231, in the code here) then cannot be minted on Ethereum. setWormhole is internal and called only in initialize (line 2197), which is onlyOwner and closed once the token is initialized; mint (line 2292) is onlyOwner too, and owner() is the zero address.
 
-The path is open: a guardian-signed message of June 2025 passes one block before it was mined, from an unrelated sender too.
+The path is open: a guardian-signed message of June 2025 passes one block before it was mined, from an unrelated sender too. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -316,3 +334,4 @@ The path is open: a guardian-signed message of June 2025 passes one block before
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #3951: confirmed by a second reader: whose the USDT is read from its six transfers, the open caller and a real mint added, and the action no longer asks for a successor bridge.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.

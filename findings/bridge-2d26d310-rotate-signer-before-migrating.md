@@ -3,7 +3,7 @@ id: bridge-2d26d310-rotate-signer-before-migrating
 format: 2
 title: Bridge stops withdrawals if its validators move to real code unrotated
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Nothing breaks unless validators move to real code, and the current set can replace their keys first.
 category: migration-notice
 pattern: PQ-17
@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: batchedRequestWithdrawals takes any caller (Bridge.sol:413-416); only hot-signed updateValidatorSet or cold-signed emergencyUnlock replace the set; deposits leave only by withdrawal (463)"
   claims: "466e186354bf27c2c387041adb13a032d74923d2a3de7328aaf61d5bfd276fa7"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (updateValidatorSet), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "924a6cbbddd75cdc0cf03e57b932847dc22db0963b018264e61f15c8a8c0eff0"
 related: []
 ---
 
@@ -274,3 +280,4 @@ batchedRequestWithdrawals -> requestWithdrawal calls checkValidatorSignatures ag
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (updateValidatorSet).

@@ -3,7 +3,7 @@ id: beefyclient-bcbebc20-rotate-signer-before-migrating
 format: 2
 title: 'Snowbridge light client stalls for users if validators'' accounts take code'
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: 'Anyone submits validators'' signatures; a validator with code cannot vouch there, and only signed sets rotate.'
 category: migration-notice
 pattern: PQ-17
@@ -296,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
   claims: "0fb80196fa30b403bbb11abb8f55a135ee0bd1c61486f5a9cea8d8b0999a4fcf"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (a new set signed by the current one), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "a07b4d4a2f50c8dfc55d9089d3fe355d975a645115dca7ca74641305b4ef14c2"
 related: []
 ---
 
@@ -325,10 +331,11 @@ submitInitial (src/BeefyClient.sol:279) proves the proof's account into the set'
 - Ruled out: A validator with real code today: the three addresses recovered in the study's two-week window hold no code at the block; the rest of the 500-key set is a Merkle root and cannot be listed here.
 - Ruled out: A separate issue on this address: transaction 0xaa34c7fc uses 2,057,477 of its 2,077,412 gas limit and fails under EIP-8151, which is its own card, not this notice.
 - Ruled out: The replay 0x7727ec89 with real code at the validator account fails, but the same transaction also fails under EIP-8151 without code at the signer (139,433 gas), so the card rests on the source.
-- Ruled out: A party relying on a signature it cannot undo (a rated issue): proofs and the bitfield are call arguments (submitInitial 279-292, submitFinal 386-393) and nothing stores a signature, so a commitment is resubmitted with other proofs and the relayer loses gas.
+- Ruled out: a rated issue: proofs and the bitfield are call arguments (submitInitial 279-292, submitFinal 386-393) and nothing stores a signature; a commitment is resubmitted with other proofs, at the relayer's gas.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rewritten from re-run checks.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25).

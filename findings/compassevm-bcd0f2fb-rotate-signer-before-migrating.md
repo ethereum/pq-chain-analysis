@@ -3,7 +3,7 @@ id: compassevm-bcd0f2fb-rotate-signer-before-migrating
 format: 2
 title: Compass bridge stops if validators move to real code before rotating
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Breaks only if validators move to real code without rotating; only their own signatures can replace
   the set.
 category: migration-notice
@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Compass-EVM bridge: releases tokens and runs calls only when validators with two thirds of the power sign with ECDSA; only their signatures replace the"
   claims: "aa47b4bbfcf9fb13d1015f8e1b3e29beba8e1407ceaa09a260bc645b62e8f469"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (update_valset), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "88cbe2a1974d621186a5a19a9ad241312eb0c8963ba70832b0f25d7628d007e7"
 related: []
 ---
 
@@ -214,3 +220,4 @@ verify_signature (lines 96-98) recovers an eth_sign digest with ecrecover and co
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (update_valset).

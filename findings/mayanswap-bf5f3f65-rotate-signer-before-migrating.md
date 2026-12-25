@@ -3,7 +3,7 @@ id: mayanswap-bf5f3f65-rotate-signer-before-migrating
 format: 2
 title: MayanSwap payouts lock if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only the guardians can replace their set.
 category: migration-notice
 pattern: PQ-17
@@ -47,6 +47,24 @@ reviews:
   claims: "d22f9142cf2575a72848c71538ec7a3dacaeaa26d59a4509878981397fdfa734"
 related: []
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for:
+  - notes
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for:
+  - notes
 - id: redeem
   source: "0xbf5f3f65102ae745a48bd521d10bab5bf02a9ef4"
   file: src/MayanSwap.sol
@@ -169,7 +187,7 @@ MayanSwap pays out a cross-chain swap to the recipient named in a Wormhole token
 
 ### Mechanism
 
-`redeem` (line 165) parses the transfer with payload and calls `tokenBridge.completeTransferWithPayload` (line 183) on the Wormhole token bridge (storage slot 0, 0x3ee18b22). The bridge's `_completeTransfer` calls `wormhole().parseAndVerifyVM(encodedVm)` (Bridge.sol line 496) and requires the result valid; the core recovers each guardian signature with `ecrecover` (Messages.sol line 93) and needs 13 of 19 (quorum). The token is then paid to the recipient named in the payload (line 201) and the relayer fee to the caller (line 200). Under EIP-8151 a guardian with real code recovers no address, so once seven of the 19 cannot sign, no VAA verifies, the bridge keeps the tokens and the recipient of the swap is not paid. Whoever sends `redeem` submits the guardians' signatures and cannot make a guardian vouch, and only guardian signatures replace the guardian set, so the amended text does not cover it. The guardian's functions only pause, change the guardian or sweep (lines 307-334); the token bridge and Wormhole core are fixed in the code (no setters), and the Wormhole guardian set is replaced only by guardian-signed governance messages.
+`redeem` (line 165) parses the transfer with payload and calls `tokenBridge.completeTransferWithPayload` (line 183) on the Wormhole token bridge (storage slot 0, 0x3ee18b22). The bridge's `_completeTransfer` calls `wormhole().parseAndVerifyVM(encodedVm)` (Bridge.sol line 496) and requires the result valid; the core recovers each guardian signature with `ecrecover` (Messages.sol line 93) and needs 13 of 19 (quorum). The token is then paid to the recipient named in the payload (line 201) and the relayer fee to the caller (line 200). Under EIP-8151 a guardian with real code recovers no address, so once seven of the 19 cannot sign, no VAA verifies, the bridge keeps the tokens and the recipient of the swap is not paid. Whoever sends `redeem` submits the guardians' signatures and cannot make a guardian vouch, and only guardian signatures replace the guardian set, so the amended text does not cover it. The guardian's functions only pause, change the guardian or sweep (lines 307-334); the token bridge and Wormhole core are fixed in the code (no setters), and the Wormhole guardian set is replaced only by guardian-signed governance messages. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -181,3 +199,4 @@ MayanSwap pays out a cross-chain swap to the recipient named in a Wormhole token
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-21: #4320 (second reader): redeem pays the swap's recipient, not a solver, so the impact is funds-locked, not funds-loss; unfixed third-party added; confirmed.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
