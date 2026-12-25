@@ -2,9 +2,9 @@
 id: contract-1ad8acbd-signer-quorum
 format: 2
 title: "USDT bridge verifier approves transfers on four ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Four forged keys release about 255,000 USDT; only those signers can change the verifier, and they still sign."
+justification: "Four forged keys release about 172,000 USDT; only those signers can change the verifier, and they still sign."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -130,12 +130,87 @@ checks:
   says: "onlyOp passes only when the sender or the transaction's origin is an operator"
   for:
   - notes
+- id: "signer-1"
+  code: "0x11d5bbc25ac7441aa3e229cc24ad9fda588c4608"
+  is: "empty"
+  says: "signer 1 has no code"
+  for:
+  - notes
+  - justification
+- id: "signer-2"
+  code: "0x24a996eea7525d3b62e25c1ce7894fa4b400e9f4"
+  is: "empty"
+  says: "signer 2 has no code"
+  for:
+  - notes
+  - justification
+- id: "signer-3"
+  code: "0x8a0d488f7bfbb494bd647674a180aa5a39e718df"
+  is: "empty"
+  says: "signer 3 has no code"
+  for:
+  - notes
+  - justification
+- id: "signer-4"
+  code: "0xcd1b6756e8eb77238d9ffe93466c33fed09f700d"
+  is: "empty"
+  says: "signer 4 has no code"
+  for:
+  - notes
+  - justification
+- id: "no-owner"
+  selector: "0x1ad8acbdb3670c72645b54a7df55dcf70bce057a"
+  fn: "owner()"
+  absent: true
+  says: "no owner function"
+  for:
+  - notes
+  - justification
+- id: "old-verifier"
+  bytecode: "0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"
+  has: "4272696467653a20696e76616c6964207369676e617475726520666f72206f6c"
+  says: "the bridge's setVerifier reverts 'Bridge: invalid signature for old verifier', so a new verifier needs this one's signers"
+  for:
+  - notes
+  - justification
+- id: "out-via-verifier"
+  call: "0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"
+  fn: "out(bytes16,address,uint256,uint256,address,bytes,bytes[])()"
+  args: ["0x11111111111111111111111111111111", "0xdac17f958d2ee523a2206206994597c13d831ec7", 1, 99999999999, "0x0000000000000000000000000000000000000001", "0x", []]
+  from: "0xd0b149352e4bd7c956362f39e4a8373ea43812e1"
+  reverts_with: "Verifier: no signers or signatures length mismatch"
+  says: "out() called by an operator is decided by this verifier"
+  for:
+  - notes
+  - justification
+- id: "no-withdraw"
+  selector: "0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"
+  fn: "withdraw(address,uint256)"
+  absent: true
+  says: "no owner withdrawal on the bridge"
+  for:
+  - notes
+  - justification
+- id: "no-upgrade"
+  selector: "0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the bridge cannot be upgraded"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode read: four signer keys all required, bridge holds 171,903 USDT at the block (amount corrected), only the signers replace the verifier; MEDIUM per step 3."
+  claims: "42d8edf2c6f123d16c3f8a7fb07abcd6b00b8a3abfbab40d954cfc815bc09ac7"
 related:
 - contract-1ad8acbd-rotate-signer-before-migrating
 ---
@@ -148,13 +223,13 @@ A bridge that holds USDT asks this contract whether a transfer is approved. All 
 
 - The [bytecode](https://etherscan.io/address/0x1ad8acbdb3670c72645b54a7df55dcf70bce057a#code) recovers each signature with ECDSA and compares it with the stored signer at the same position.
 - A [real transfer](https://etherscan.io/tx/0x7c78e377da14206382f15a178fae47c529b9849357c65fdff967bf0d13724f7a) through the [bridge](https://etherscan.io/address/0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26) carries four signatures checked here.
-- The [bridge](https://etherscan.io/address/0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26) holds 255,098 USDT, and only the same signers can change its verifier.
+- The [bridge](https://etherscan.io/address/0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26) holds 171,903 USDT, and only the same signers can change its verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read from the disassembly. setSigners(address[],uint256,bytes[]) hashes SET_SIGNERS_TYPEHASH, the new list and a deadline under the domain separator and runs the same check against the current signers, reverting 'Verifier: invalid signatures' otherwise; no owner or other setter exists. The bridge at 0xa0bb1ebf... stores this address as verifier() (slot 4) and calls verify in out(...); its setVerifier needs signatures for the old verifier as well, and has no owner bypass in its revert path. Corrected by the reader after the refuter's objection: with one signer migrated unprepared the bridge's 255,098 USDT is locked (impact funds-locked), since out() and setVerifier both need this verifier and pay() is a deposit. Rated MEDIUM (exposure rubric, step 3): the four signers sign in a new verifier.
+Unverified code, read from the disassembly. setSigners(address[],uint256,bytes[]) hashes SET_SIGNERS_TYPEHASH, the new list and a deadline under the domain separator and runs the same check against the current signers, reverting 'Verifier: invalid signatures' otherwise; no owner or other setter exists. The bridge at 0xa0bb1ebf... stores this address as verifier() (slot 4) and calls verify in out(...); its setVerifier needs signatures for the old verifier as well, and has no owner bypass in its revert path. Rated MEDIUM (exposure rubric, step 3): the four signers sign in a new verifier. At the block the bridge holds 171,903.74 USDT and uses this verifier; the four signers are key accounts without code, the verifier has no owner, and the bridge has no owner withdrawal or upgrade, so only the signers can sign in a new verifier.
 
 ### Checks
 
@@ -170,3 +245,5 @@ Unverified code, read from the disassembly. setSigners(address[],uint256,bytes[]
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+- 2026-12-24: confirmed by a second reader: the signers, the bridge verifier, its USDT and its setVerifier read at the block; the USDT amount corrected to the block (171,903, not 255,098) and a sentence about the migration notice removed; MEDIUM kept (exposure rubric, step 3: the signers sign in a new verifier).
