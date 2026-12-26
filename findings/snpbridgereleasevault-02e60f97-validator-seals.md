@@ -3,8 +3,8 @@ id: snpbridgereleasevault-02e60f97-validator-seals
 format: 2
 title: SNP release vault pays deposits on headers sealed by 3 of 4 fixed ECDSA keys
 status: confirmed
-severity: MEDIUM
-justification: Three forged validator keys claim all its SNPAD; the keys are fixed, so the fix is a new vault its company deploys.
+severity: CRITICAL
+justification: Three forged validator keys claim all its SNPAD; nobody can change them, and later payouts need their seals.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a vault pair that checks post-quantum seals; pay the open deposits out and withdraw the surplus from this one.
+action: Deploy a vault pair that checks post-quantum seals; close this one, pay its deposits and take out the surplus before a forgery.
 evidence_level: source
 checks:
 - id: seal
@@ -299,8 +299,28 @@ checks:
   says: validator V3
   for:
   - notes
+- id: surplus-age
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  line: 992
+  has: 'if (h.timestamp + RESERVE_PROOF_MAX_AGE < block.timestamp) revert ProofTooOld(h.timestamp);'
+  says: while the SNP vault is open the company needs a header sealed at most five minutes earlier
+  for:
+  - evidence-3
+  - justification
+  - notes
+- id: cache-needs-seal
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  line: 439
+  has: '(root, snpBlock) = _provenRoot(p);'
+  says: a root is cached only from a sealed header
+  for:
+  - evidence-3
+  - justification
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -316,38 +336,37 @@ related: []
 
 ## What happens
 
-A company prefunds this vault with SNPAD, and it pays each deposit made on the SNP chain once an SNP block header sealed by 3 of its 4 fixed validators with ECDSA proves it. A quantum attacker with three validator keys can seal a header proving deposits of its own and claim all the vault holds.
+A company prefunds this vault with SNPAD, and it pays each deposit made on the SNP chain once a block header sealed by 3 of its 4 fixed validators with ECDSA proves it. A quantum attacker with three validator keys can seal a false header and claim all it holds. Nobody can change the validators.
 
 ## Evidence
 
 - [_checkSeals](https://etherscan.io/address/0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27#code) recovers each seal with ecrecover and accepts only the four validators fixed in the code; three must seal.
 - [claim and claimClassic](https://etherscan.io/address/0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27#code) prove a deposit under a sealed header and pay its depositor; the vault holds about 35,650 SNPAD.
-- The [vault](https://etherscan.io/address/0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27#code) states no pause, no drain and no upgrade, and its rescue cannot move SNPAD.
+- The company takes out only the [surplus](https://etherscan.io/address/0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27#code), on a header sealed in the last five minutes. A deposit newer than the last cached root also waits for new seals. There is no upgrade.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals: at least QUORUM (3) seals, each recovered with ecrecover (221) and mapped by _validatorBit to one of the immutables V0-V3, else revert. claim (SNPBridgeReleaseVault.sol 447-453) proves the SNP vault's depositRoot from the sealed header's state root (_provenRoot, 969-975), checks the deposit leaf and pays d.depositor; claimClassic proves the deposit's status slot the same way; claimBatch does either. A forged header carries any state root, so it proves deposits that never happened. The validators are immutables, there is no owner over them and no upgrade, and rescue refuses SNPAD. The validators' public keys are recoverable from seals published in claims.
+_verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals: at least QUORUM (3) seals, each recovered with ecrecover (221) and mapped by _validatorBit to one of the immutables V0-V3, else revert. claim (SNPBridgeReleaseVault.sol 447-453) proves the SNP vault's depositRoot from the sealed header's state root (_provenRoot, 969-975), checks the deposit leaf and pays d.depositor; claimClassic proves the status slot instead. A forged header carries any state root, so it proves deposits that never happened. The validators' public keys are recoverable from seals published in claims.
 
-The company prefunds the vault (13-14). withdrawReserve (550-563), for the company or its operator, also rests on a sealed header and pays the company only what exceeds the amount owed to depositors (557-559). How much of it is owed is recorded on the SNP chain and cannot be read on Ethereum.
+withdrawReserve (550-563), for the company or its operator, also needs a sealed header and pays only what exceeds the amount owed to depositors, which only the SNP chain records.
 
-The path is live: conflictUntil is 0, so no conflict stop runs, and the vault holds SNPAD to pay with.
+The path is live: no conflict stop runs (conflictUntil 0).
 
-Rated MEDIUM (exposure rubric, steps 2 and 3). Nothing can change the check, but one party can empty the vault and replace it: claim, claimCached and claimClassic pay the depositor whoever calls (445-446, 455, 463-464), so the company can pay every open deposit out, withdraw the rest and deploy a new pair; the code says a validator change means a redeploy (BridgeProofVerifier.sol 15). The company is a key-held account that has sent transactions, so it is presumed able to act. A new deployment by one company is a fix that can be counted on. Filed as HIGH on the view that only every depositor claiming protects the vault; depositors need not act.
+Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25). The validators are immutables and there is no upgrade. Without seals the company can set only its operator, its own address and the fees. What leaves without new seals is only a deposit under a root cached earlier (claimCached). Newer deposits and the company's surplus wait for the validators, whose seals on an ordinary payout are not a fix.
+
+One orderly way out exists while the seals are honest: once the SNP vault is closed, one sealed header showing it serves for good (989-995), so the company can pay the last deposits and take the surplus. That still starts from the forgeable seals, before any forgery.
 
 ### Checks
 
-- eth_getCode at block 26,600,000: 24,475 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,600,000: no answer
-- Sourcify/Blockscout for 0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27: verified, name SNPBridgeReleaseVault
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
+- Not a proxy: the proxy slots are empty and the code has no DELEGATECALL; owner() and admin() give no answer.
+- Run on a fork at block 26,700,000 with test keys in place of three validators: one false header claimed all 35,650 SNPAD; two seals were refused, and so were the real set's unknown keys. With no new seals, a deposit under a cached root was paid; a later one was refused, and so was the surplus, also on a header 5.5 minutes old. 41 other calls each as company, operator and stranger moved nothing.
+- Events up to block 26,700,000: deposits 0 to 113 are all paid; the last of six roots was cached at block 26,442,378, so no newer deposit can be paid without new seals.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for task #1700 by a reader of another model family, from the verified source, at block 26,600,000. Re-rated HIGH to MEDIUM by step 2 of the exposure rubric (the first reader, on task #1577, had accepted HIGH): any caller can pay a deposit to its depositor and the company can withdraw the surplus, so the company alone can empty the vault and deploy a new one. `whose` set to mixed (a company-funded reserve that pays depositors); action rewritten for the company.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).
