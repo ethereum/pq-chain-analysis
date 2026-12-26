@@ -3,8 +3,8 @@ id: bridgecontract-28e80e77-bls-signatures
 format: 2
 title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
 status: confirmed
-severity: MEDIUM
-justification: "Forging a group key pays out and mints; idle since May, it can be closed and paid out behind a one-time key."
+severity: CRITICAL
+justification: "A forged group key pays out and mints, and can keep the owner from ever closing the bridge or changing the key."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Close the bridge now, while no epoch comes in, and pay out behind an owner contract with a post-quantum check."
+action: "Close the bridge now, while no epoch comes in, and send users to one that checks post-quantum signatures."
 evidence_level: executed
 checks:
 - id: withdraw
@@ -176,7 +176,21 @@ checks:
   for: [notes, what]
 - id: "route-run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2e90895877ee49d74ca89296b3890e5380ada107/gonka-bridges/README.md"
-  says: "the route on a fork: close, wait 30 days closed, pay in one transaction; old keys then refused"
+  says: "on a fork, one new epoch from the latest key's holder stops the owner from closing the bridge or setting a key"
+  for: [justification, action, notes]
+- id: "signers-reset-clock"
+  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  file: "BridgeContract.sol"
+  line: 1426
+  has: "require(_verifyTransitionSignature(prevGroupKeyStruct, newGroupKeyStruct, validationSig, epochId - 1), \"Invalid transition signature\");"
+  says: "whoever signs with the latest group key can submit a new epoch"
+  for: [justification, action, notes]
+- id: "clock-restarts"
+  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  file: "BridgeContract.sol"
+  line: 1434
+  has: "submissionTimestamp: uint64(block.timestamp),"
+  says: "each new epoch starts the 30 days again"
   for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
@@ -210,9 +224,9 @@ and mints of anything.
 withdraw (BridgeContract.sol 1449-1511) checks the epoch, the request id and the group's BLS signature over the
 command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the same way. submitGroupKey accepts the next
 epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
-a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. It still takes ETH in. Rated MEDIUM (step 3; the owner's census session, 2026-12-26; the one-time-signer route, the owner, 2026-12-26): the owner can fix it.
+a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. It still takes ETH in. Rated CRITICAL: a route that the forger can block is not a fix (the owner's census session, 2026-12-26).
 
-The fix, for as long as the bridge stays idle: its latest epoch dates from May 2026, so the 30-day timeout has passed and anyone can close it. Closed, it refuses every stored key. The owner then hands its role to a contract with a post-quantum check of its own. That contract sets a made-up group key, keeps the bridge closed for 30 days, then reopens, pays and closes in one transaction. Run on a fork from block 26,716,000: a user was paid, and the older epoch's key and the new one were refused afterwards. Two limits. Without the 30-day wait the bridge can't close again, and an older epoch's key works on what is left. And one new epoch, which whoever holds the latest key can submit, stops the owner from closing it for 30 days, so an owner of a bridge in use can't start this at will.
+No fix can be counted on. The owner can only install another BLS key, and only while the bridge is closed. It can close the bridge only after 30 days without a new epoch. Whoever holds the latest group key, a forger too, can submit an epoch and start the 30 days again. Run on a fork from block 26,716,000: after one such epoch the owner could neither close the bridge nor set a key. At that block the bridge had been idle since May, so anyone could close it; that chance ends with the next epoch. Users can take nothing out without the group's signature.
 
 ### Checks
 
@@ -226,3 +240,4 @@ The fix, for as long as the bridge stays idle: its latest epoch dates from May 2
 - 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
 - 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.
 - 2026-12-26: the census reader doubted the owner's route (#5633). Run again from the owner's real position, no time skipped: the owner can close the bridge today, and only while no epoch comes in. MEDIUM kept on that.
+- 2026-12-26: MEDIUM to CRITICAL (step 3): the owner's one-time-key route counts only where nothing can block it, and a forger's own epochs block it (the owner's census session, #5633).

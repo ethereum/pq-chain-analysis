@@ -3,9 +3,8 @@ id: bridgecontract-972a7a92-bridge-bls12-381-group-key
 format: 2
 title: Gonka bridge trusts one BLS12-381 group key a quantum attacker could break
 status: confirmed
-severity: MEDIUM
-justification: Breaking one on-chain BLS group key releases bridge funds; only a new bridge from Gonka consensus
-  fixes it.
+severity: CRITICAL
+justification: "A forged group key pays out the locked tokens, and can keep the owner from ever closing the bridge or changing the key."
 category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
@@ -27,8 +26,7 @@ value:
 activity:
   txs_90d: 8848
 impact: funds-loss
-action: Deploy a bridge with a post-quantum signature check, migrate the locked tokens to it and stop honouring
-  this one.
+action: "Sign the locked tokens over to a bridge that checks post-quantum signatures, and stop using this one."
 evidence_level: source
 checks:
 - id: c1
@@ -102,6 +100,52 @@ checks:
   says: the contract holds this ETH at the block, the funds it pays out to its users
   for:
   - whose
+- id: "owner-key-set"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
+  file: "BridgeContract.sol"
+  lines: [1346, 1349]
+  has: ") external onlyOwner onlyAdminControl {"
+  says: "the owner can install a group key only while the bridge is closed"
+  for: [justification, action, notes]
+- id: "close-needs-idle"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
+  file: "BridgeContract.sol"
+  lines: [1606, 1607]
+  has: "if (block.timestamp - epochMeta.submissionTimestamp <= TIMEOUT_DURATION) {"
+  says: "within 30 days of an epoch nobody can close it"
+  for: [justification, action, notes]
+- id: "signers-reset-clock"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
+  file: "BridgeContract.sol"
+  line: 1426
+  has: "require(_verifyTransitionSignature(prevGroupKeyStruct, newGroupKeyStruct, validationSig, epochId - 1), \"Invalid transition signature\");"
+  says: "whoever signs with the latest group key can submit a new epoch"
+  for: [justification, action, notes]
+- id: "clock-restarts"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
+  file: "BridgeContract.sol"
+  line: 1434
+  has: "submissionTimestamp: uint64(block.timestamp),"
+  says: "each new epoch starts the 30 days again"
+  for: [justification, action, notes]
+- id: "any-stored-epoch"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
+  file: "BridgeContract.sol"
+  line: 1453
+  has: "GroupKey memory groupKeyStruct = epochGroupKeys[cmd.epochId];"
+  says: "withdraw takes the key of any stored epoch, not only the latest"
+  for: [notes, what]
+- id: "in-use"
+  call: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
+  fn: "epochMeta()(uint64,uint64,uint8,uint120)"
+  is: [462, 1795024859, 1, 0]
+  at: 26716000
+  says: "the bridge is open and its latest key is of epoch 462"
+  for: [justification, action, notes]
+- id: "block-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2e90895877ee49d74ca89296b3890e5380ada107/gonka-bridges/README.md"
+  says: "on a fork, one new epoch from the latest key's holder stops the owner from closing the bridge or setting a key"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -135,6 +179,8 @@ The bridge releases locked tokens and mints WGNK when a BLS12-381 signature chec
 
 withdraw(WithdrawalCommand) and mintWithSignature(MintCommand) look up epochGroupKeys[cmd.epochId] (line 1242) and call _verifyBLSSignature (line 1730). It maps keccak256(message) to G1 via BLS12_MAP_FP_TO_G1 (0x10, line 1769), negates it, and checks e(sig, G2) * e(-H(m), groupKey) == 1 with BLS12_PAIRING (0x0f, line 1754). The group key is public on-chain, so recovering its discrete log lets an attacker forge withdrawals of any token or ETH and mint WGNK. submitGroupKey accepts epoch n+1's key when signed by epoch n's key, so a forged key also lets the attacker install their own next key. The owner (transferOwnership, line 1031) can set keys only in ADMIN_CONTROL and cannot change the scheme; the contract has no upgrade path.
 
+No fix can be counted on. The owner can only install another BLS key, and only while the bridge is closed. It can close the bridge only after 30 days without a new epoch. Whoever holds the latest group key, a forger too, can submit an epoch and start the 30 days again. Run on a fork from block 26,716,000: after one such epoch the owner could neither close the bridge nor set a key. The last epoch at that block was 38 days old, so its owner could have closed it then; the next epoch ends that chance. Users can take nothing out without the group's signature.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -145,3 +191,4 @@ withdraw(WithdrawalCommand) and mintWithSignature(MintCommand) look up epochGrou
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: MEDIUM to CRITICAL (step 3): the owner has no lever a forger can't block, so the way out needs the forgeable group's own signature (the owner's census session, #5633).
