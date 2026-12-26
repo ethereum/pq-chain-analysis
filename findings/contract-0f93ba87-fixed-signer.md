@@ -81,10 +81,11 @@ checks:
 - id: withdrawsend
   bytecode: '0x0f93ba871d56f112e533d62119aa64af4b07ec32'
   has: 5b5f610701610834565b90505f8173ffffffffffffffffffffffffffffffffffffffff16476040516107289061112b565b5f6040518083038185875af1
-  says: the runtime code calls the routine at 0x834 and then CALLs that address with SELFBALANCE
+  says: the runtime code calls the owner() routine at 0x834 and then CALLs it with SELFBALANCE
   for:
   - action
   - what
+  - whose
 - id: withdrawcmp
   bytecode: '0x0f93ba871d56f112e533d62119aa64af4b07ec32'
   has: 5b73ffffffffffffffffffffffffffffffffffffffff166001828588886040515f81526020016040526040516109a19493929190610fc6565b6020604051602081039080840390855afa1580156109c1573d5f5f3e3d5ffd5b5050506020604051035173ffffffffffffffffffffffffffffffffffffffff16
@@ -107,6 +108,7 @@ checks:
   says: owner() returns 0x3ef438c34ce51a697a24247fe033c4562c94f0fd
   for:
   - evidence-1
+  - whose
 - id: ownercode
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -157,7 +159,7 @@ related: []
 
 ## What happens
 
-This contract runs any batch of calls, or sends its ETH to its owner, for a caller that shows the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+This contract runs any batch of calls, or sends its ETH to its owner, for a caller with the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -184,3 +186,4 @@ Unverified code, judged from the disassembly. owner() (0x8da5cb5b, routine at 0x
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

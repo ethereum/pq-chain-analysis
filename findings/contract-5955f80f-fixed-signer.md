@@ -86,6 +86,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: sel-withdraw
   selector: '0x5955f80f7def9bd076cf099299790eb32b7983dc'
   fn: withdraw(bytes32,bytes32,uint8,bytes32,address)
@@ -107,6 +108,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: slot0
   storage: '0x5955f80f7def9bd076cf099299790eb32b7983dc'
   slot: '0x0'
@@ -220,7 +222,7 @@ related: []
 
 ## What happens
 
-Calls and ETH payouts here need an ECDSA signature from an owner fixed at deployment, today a plain key. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+Calls and ETH payouts here need an ECDSA signature from an owner fixed at deployment, today a plain key. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -236,10 +238,10 @@ Read from the disassembly. owner() (0x0725) calls the ecrecover precompile on th
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a second path for an owner with code: no ERC-1271 selector (1626ba7e, nor the legacy 20c13b0b) is in the runtime, and no function checks the caller against the owner; the executor check only names who may submit a signed message.
+- Ruled out: a second path for an owner with code: no ERC-1271 selector (1626ba7e, nor the legacy 20c13b0b) is in the runtime, and no function checks the caller against the owner.
 - Ruled out: a signed shortcut beside a direct call (the row's old root issue): every function that moves value or makes calls needs the owner's signature, so nothing stays open by a direct call.
-- Ruled out: anything failing under EIP-8151 with nobody migrating: both precompile calls forward all gas, and an owner without real code or with an EIP-7702 delegation still recovers.
-- Ruled out: the token look: name() and symbol() return 'Synthetic protocol V2' and 'PoolRandler', totalSupply() returns a constant 0 and the code has no balanceOf or transfer, so it holds no token ledger.
+- Ruled out: anything failing under EIP-8151 with nobody migrating: both precompile calls forward all gas, and an owner without code or with an EIP-7702 delegation still recovers.
+- Ruled out: the token look: name() and symbol() return 'Synthetic protocol V2' and 'PoolRandler', totalSupply() returns 0 and the code has no balanceOf or transfer.
 
 ### Questions
 
@@ -250,3 +252,4 @@ Read from the disassembly. owner() (0x0725) calls the ecrecover precompile on th
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

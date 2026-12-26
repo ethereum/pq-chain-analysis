@@ -42,6 +42,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: ecrec
   bytecode: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   has: 602081039080840390855afa15801561
@@ -50,6 +51,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: isown
   bytecode: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   has: 6001600160a01b03811660009081526002602052604090205460ff16155b15
@@ -58,6 +60,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: thr
   storage: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   slot: '0x1'
@@ -67,6 +70,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: o2
   storage: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   slot: '0x3'
@@ -84,6 +88,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: o1
   storage: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   slot: '0x2286d9862933e535cff4b81123a141e0394c951bea9153dd8e7c0df3b2ddeecf'
@@ -93,6 +98,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: n0
   nonce: '0x0ae5c01e5ef595906416038089471066667fde2b'
   is: 0
@@ -155,6 +161,7 @@ checks:
   says: the wallet holds 0.05 ETH
   for:
   - what
+  - whose
 - id: no1271a
   bytecode: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   has: 1626ba7e
@@ -256,7 +263,7 @@ related: []
 
 ## What happens
 
-Its fixed executor, not an owner, pays out with one ECDSA signature from either of two fixed owners. An owner with real code vouches only where its code runs first, and only the executor sends; nothing replaces it. Once both owners take code, the 0.05 ETH locks unless the executor calls them first.
+Its fixed executor, not an owner, pays out on one signature from either of two fixed owners. An owner with real code vouches only where its code runs first; only the executor sends, nothing replaces it. Once both owners take code, the owners' own 0.05 ETH locks unless the executor calls them first.
 
 ## Evidence
 
@@ -285,3 +292,4 @@ Who the executor is: 0xe70df3d9 deployed this wallet (the creation address of it
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
 - 2026-12-22: #3439: the lead kept unfixed third-party (00:59 UTC); the executor's deployment and the sibling wallet added as checks.
+- 2026-12-26: #5535: Part B: the wallet's ETH is the owners' own; INFORMATIONAL, funds-locked and unfixed third-party stand.

@@ -103,7 +103,10 @@ checks:
   fn: issuer()(address)
   is: '0x616a997fc1442931dc4dc698d606b2f6b725f722'
   says: issuer() returns the stored issuer address
-  for: [what, notes]
+  for:
+  - what
+  - notes
+  - whose
 - id: total-hard-deposit
   call: '0xa227c933a3775356d527f3946a1a82e4fd6f33e8'
   fn: totalHardDeposit()(uint256)
@@ -115,7 +118,9 @@ checks:
   fn: liquidBalance()(uint256)
   is: 2
   says: liquidBalance() returns 2 wei at the block
-  for: [notes]
+  for:
+  - notes
+  - whose
 - id: default-timeout
   storage: '0xa227c933a3775356d527f3946a1a82e4fd6f33e8'
   slot: '0x0'
@@ -166,7 +171,11 @@ checks:
   from: '0x616a997fc1442931dc4dc698d606b2f6b725f722'
   is: '0x'
   says: the issuer withdraws the whole 2 wei balance by a direct call at the block
-  for: [what, justification, notes]
+  for:
+  - what
+  - justification
+  - notes
+  - whose
 - id: eip8151
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 returns no address from ecrecover for an account with code
@@ -188,7 +197,7 @@ related: []
 
 ## What happens
 
-This chequebook pays a beneficiary only on a cheque its stored issuer signed. The issuer can already withdraw everything not under a hard deposit, and none exists, so a cheque is no more than that. If the issuer's account takes real code, no cheque is paid again; no upgrade exists.
+This chequebook pays only on a cheque its stored issuer signed. The issuer can already withdraw everything; no hard deposit exists, so a cheque is no more than that, and the 2 wei here is the issuer's own. If the issuer's account takes real code, no cheque is paid again; no upgrade exists.
 
 ## Evidence
 
@@ -203,14 +212,14 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000; 7,775 bytes of code; no proxy and no upgrade; the issuer is an account without code with nonce 39.
-- The runtime code has cashChequeBeneficiary, cashCheque, increaseHardDeposit, prepareDecreaseHardDeposit, decreaseHardDeposit and withdraw; it contains the ecrecover staticcall sequence and the texts "SimpleSwap: invalid issuerSig" and "SimpleSwap: not issuer".
-- A call to cashChequeBeneficiary with a signature from another key reverts with "SimpleSwap: invalid issuerSig"; a call to increaseHardDeposit from another account reverts with "SimpleSwap: not issuer".
+- Header facts: this address alone, at block 26,660,000; 7,775 bytes; no proxy and no upgrade; the issuer is an account without code, nonce 39.
+- The runtime code has cashChequeBeneficiary, cashCheque, increaseHardDeposit, prepareDecreaseHardDeposit, decreaseHardDeposit and withdraw, the ecrecover staticcall sequence, and the texts "SimpleSwap: invalid issuerSig" and "SimpleSwap: not issuer".
+- cashChequeBeneficiary with a signature from another key reverts "SimpleSwap: invalid issuerSig"; increaseHardDeposit from another account reverts "SimpleSwap: not issuer".
 - At the block the contract holds 2 wei, totalHardDeposit is 0, liquidBalance is 2 wei, issuer is 0x616a997fc1442931dc4dc698d606b2f6b725f722, and slot 0 holds the default hard-deposit decrease timeout.
-- Ruled out: a proxy or upgrade; owner() and admin() give no answer; the code has no DELEGATECALL and no upgrade selector. The signed cheque path is the only path that pays a beneficiary from the issuer's funds.
+- Ruled out: a proxy or upgrade; owner() and admin() give no answer; the code has no DELEGATECALL and no upgrade selector. The signed cheque path is the only one that pays a beneficiary.
 - The decompiler misrenders some branches; the checks rest on selectors, strings, storage and calls.
 - Etherscan, Sourcify and Routescan report no verified source; Blockscout did not answer.
-- XATU: one transaction to this address ever, a withdraw (0x2e1a7d4d) in block 11,786,626; no cheque was cashed by a direct call.
+- XATU: one transaction ever, a withdraw (0x2e1a7d4d) in block 11,786,626; no cheque was cashed by a direct call.
 
 ### History
 
@@ -221,3 +230,4 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 - 2026-12-20: #4007: skylenet, the finder, agreed with PQ-17.
 - 2026-12-22: #4544: the question of a PQ-15 card for a later hard deposit dropped on the lead's ruling: none exists at the block, so the card stays the PQ-17 notice.
 - 2026-12-23: independently verified at block 26,660,000, confirmed as PQ-17 migration notice, moved from triage/ to findings/, and stamped (#4622).
+- 2026-12-26: #5535: Part B: the 2 wei is the issuer's own; the issuer can withdraw it without migrating.

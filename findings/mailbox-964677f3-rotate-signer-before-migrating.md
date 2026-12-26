@@ -3,9 +3,8 @@ id: mailbox-964677f3-rotate-signer-before-migrating
 format: 2
 title: Lombard's mailbox stops delivering if four notary validators take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit validator signatures; validators with code cannot vouch; only their proof or an upgrade
-  rotates.
+severity: "HIGH"
+justification: "Relayers submit validator signatures; four with real code stop deliveries, and a timelocked upgrade replaces the set."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -57,6 +56,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: init-only
   source: '0x052359563d104867a42c48cb7e688b1af22f0080'
   file: contracts/gmp/Mailbox.sol
@@ -95,6 +95,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: threshold
   source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
   file: contracts/consortium/Consortium.sol
@@ -106,6 +107,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: rotate
   source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
   file: contracts/consortium/Consortium.sol
@@ -174,6 +176,7 @@ checks:
   - what
   - evidence-1
   - action
+  - justification
 - id: cons-admin
   storage: '0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4'
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
@@ -199,6 +202,7 @@ checks:
   says: the timelock waits one day before an upgrade runs
   for:
   - what
+  - justification
 - id: project
   source: '0x052359563d104867a42c48cb7e688b1af22f0080'
   file: contracts/gmp/Mailbox.sol
@@ -213,6 +217,30 @@ checks:
   for:
   - what
   - justification
+- id: mb-admin
+  storage: '0x964677f337d6528d659b1892d0045b8b27183fc0'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000004dbd4b9af0adc43df500c56971a0eeee6059d52b'
+  says: the mailbox's proxy admin is 0x4dbd4b9a
+  for:
+  - justification
+  - action
+  - notes
+- id: mb-admin-owner
+  call: '0x4dbd4b9af0adc43df500c56971a0eeee6059d52b'
+  fn: owner()(address)
+  is: '0x055e84e7fe8955e2781010b866f10ef6e1e77e59'
+  says: the mailbox's proxy admin belongs to the timelock
+  for:
+  - justification
+  - action
+  - notes
+- id: mb-admin-code
+  code: '0x4dbd4b9af0adc43df500c56971a0eeee6059d52b'
+  is: contract
+  says: the mailbox's proxy admin is a contract
+  for:
+  - notes
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -266,3 +294,4 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26): deliveries stop if four validators take real code, and a timelocked upgrade of the mailbox or consortium can change the verification.

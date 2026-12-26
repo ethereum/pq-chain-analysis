@@ -57,6 +57,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: owner-code
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -123,6 +124,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: gas-all
   bytecode: '0x26e245d19b59e97d769e1dd2609fccda9b41d6d9'
   has: 5b6020604051602081039080840390855afa
@@ -232,7 +234,7 @@ related: []
 
 ## What happens
 
-This unverified contract runs batches of calls and sends its ETH to its owner on the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+This unverified contract runs batches of calls and sends its ETH to its owner on the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -249,7 +251,7 @@ Unverified runtime (2,899 bytes), from its disassembly. owner() (0x8da5cb5b, bod
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The row's old claim (a token with a permit-like signed path beside a direct call): the dispatcher has no transfer, approve or permit; totalSupply returns the constant 0 and decimals 18; name() and symbol() are 'Synthetic interface V3' and 'Lock service V2' by the constructor arguments. No direct owner call exists: no function compares msg.sender with owner(), so this is not a signed shortcut (dispatch).
+- Ruled out: the row's old claim (a token with a permit-like signed path beside a direct call): the dispatcher has no transfer, approve or permit; totalSupply returns 0 and decimals 18; no function compares msg.sender with owner(), so there is no signed shortcut.
 - Ruled out: ERC-1271 for an owner with code: neither 0x1626ba7e nor 0x20c13b0b is in the code (no-1271, no-1271-legacy).
 - Ruled out: A gas amount fixed below 6,100: all three precompile calls forward GAS (gas-all).
 - Ruled out: Replay across contracts or chains: both signed hashes include chainid and address(this), and used[key] blocks reuse here.
@@ -264,3 +266,4 @@ Unverified runtime (2,899 bytes), from its disassembly. owner() (0x8da5cb5b, bod
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

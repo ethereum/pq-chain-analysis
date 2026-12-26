@@ -3,8 +3,8 @@ id: degodsv2-8821bee2-rotate-signer-before-migrating
 format: 2
 title: Bridged DeGods stop arriving if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: "HIGH"
+justification: "Relayers submit guardian signatures; seven with real code stop mints, and the owner can upgrade the collection."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -52,6 +52,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: mint
   source: '0xd200856d0f9e80d27b748e0f3f80c9155adf0a1e'
   file: src/nft/BaseWormholeBridgedNft.sol
@@ -61,6 +62,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: emitter-chain
   source: '0xd200856d0f9e80d27b748e0f3f80c9155adf0a1e'
   file: src/nft/BaseWormholeBridgedNft.sol
@@ -79,6 +81,7 @@ checks:
   - evidence-2
   - upgradeable
   - action
+  - justification
 - id: owner
   call: '0x8821bee2ba0df28761afff119d66390d594cd280'
   fn: owner()(address)
@@ -87,6 +90,7 @@ checks:
   for:
   - evidence-2
   - action
+  - justification
 - id: project
   source: '0xd200856d0f9e80d27b748e0f3f80c9155adf0a1e'
   file: src/nft/DeGods.sol
@@ -161,6 +165,56 @@ checks:
   for:
   - what
   - justification
+- id: safe-code
+  code: '0x28b23effa8c23e8e402e3f8516f544e6567c41f5'
+  is: contract
+  says: the owner is a deployed Safe contract
+  for:
+  - justification
+  - notes
+- id: safe-threshold
+  call: '0x28b23effa8c23e8e402e3f8516f544e6567c41f5'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the owner Safe needs two signatures
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owners
+  call: '0x28b23effa8c23e8e402e3f8516f544e6567c41f5'
+  fn: getOwners()(address[])
+  is:
+  - '0x45e772b51d39d33cc1a8469d5e6067e3f551b056'
+  - '0x6e596823a8c9c48eb6fa4ab2208f34b97453a327'
+  says: the owner Safe's two owners
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-nonce
+  call: '0x28b23effa8c23e8e402e3f8516f544e6567c41f5'
+  fn: nonce()(uint256)
+  is: '2'
+  says: the owner Safe has executed two transactions
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner0-code
+  code: '0x45e772b51d39d33cc1a8469d5e6067e3f551b056'
+  is: contract
+  says: owner 0 is a deployed contract
+  for:
+  - justification
+  - notes
+- id: safe-owner1-code
+  code: '0x6e596823a8c9c48eb6fa4ab2208f34b97453a327'
+  is: contract
+  says: owner 1 is a deployed contract
+  for:
+  - justification
+  - notes
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -209,3 +263,4 @@ receiveAndMint (BaseWormholeBridgedNft.sol 139-165) has the immutable Wormhole c
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26): bridged NFTs stop arriving if seven guardians take real code, and the owner Safe can upgrade the collection.

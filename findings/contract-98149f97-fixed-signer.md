@@ -79,6 +79,7 @@ checks:
   says: the recovered owner at the block is 0x3ef4...f0fd
   for:
   - what
+  - whose
 - id: owner-eoa
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -148,6 +149,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: all-gas
   bytecode: '0x98149f976e90aa35013844d985eb24d462ebb947'
   has: 855afa15
@@ -236,7 +238,7 @@ related: []
 
 ## What happens
 
-Its owner, recovered from a signature stored at deployment, signs each batch of calls and each ETH withdrawal. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+Its owner, recovered from a signature stored at deployment, signs each batch of calls and each ETH withdrawal. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -262,3 +264,4 @@ owner() calls the precompile with a constant hash and v, r, s from slots 0, 1, 2
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

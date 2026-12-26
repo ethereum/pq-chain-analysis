@@ -36,6 +36,7 @@ checks:
   says: owner() returns this address at the block
   for:
   - what
+  - whose
 - id: owner-stub
   call: '0xc94f136ea308af6248110276f38bd08b255ac7f9'
   fn: owner()(address)
@@ -131,6 +132,7 @@ checks:
   says: after the signature check the contract sends its whole ETH balance to owner()
   for:
   - what
+  - whose
 - id: exec-check
   bytecode: '0xc94f136ea308af6248110276f38bd08b255ac7f9'
   has: 5b5f823560208401356040850135831a6041860135606187013560601c338114610352575f955050505050506104c756
@@ -240,7 +242,7 @@ related: []
 
 ## What happens
 
-The owner's signature lets a named caller make calls from this contract or send its ETH to the owner. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+The owner's signature lets a named caller make calls from this contract or send its ETH to the owner. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -269,3 +271,4 @@ owner() recovers an address from a constant hash and the signature in slots 0, 2
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

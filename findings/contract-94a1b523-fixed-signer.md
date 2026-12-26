@@ -46,6 +46,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: owner-recover
   bytecode: '0x94a1b52369b9409f958105eda441af3c3eca50d3'
   has: 5b5f80546002546001805460408051868152602081018083527fa2538e6a0dc944c66603cabd3f5cd3d42a9170bb528ae299f9460e8b43fb7f14
@@ -99,6 +100,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: withdraw-sig
   bytecode: '0x94a1b52369b9409f958105eda441af3c3eca50d3'
   has: 5b5050506020604051035173ffffffffffffffffffffffffffffffffffffffff1614610946576040517f5cd5d233
@@ -197,7 +199,7 @@ related: []
 
 ## What happens
 
-It makes calls, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It makes calls, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -222,3 +224,4 @@ Read from the disassembly. owner() runs ecrecover on a constant hash with v, r, 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

@@ -37,6 +37,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: slot0
   storage: '0x95fba41008f1fdd363fd5fd739970064cdaa3c87'
   slot: 0
@@ -149,6 +150,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: hypo
   call: '0x95fba41008f1fdd363fd5fd739970064cdaa3c87'
   data: '0x56c91c6f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000001111111111111111111111111111111111111111'
@@ -283,7 +285,7 @@ related: []
 
 ## What happens
 
-It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signature; the key is fixed at deployment. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signature; the key is fixed at deployment. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -310,3 +312,4 @@ owner() recovers an address with ECDSA from a constant digest and v, r, s kept i
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

@@ -3,9 +3,8 @@ id: contract-4d9aa994-wallets-fixed-signers
 format: 2
 title: User's wallet locks if its fixed enclave co-signer key takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Spends carry the enclave's co-signature; its code cannot vouch in a client's transaction, and nothing replaces
-  it.
+severity: "CRITICAL"
+justification: "Spends need the enclave's co-signature; if it takes real code the client's funds lock and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -115,6 +114,7 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
 - id: reinit
   call: '0x4d9aa9946effb4df675318e67e4937e20593f6cb'
   data: '0xc8c149c300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001'
@@ -133,6 +133,7 @@ checks:
   for:
   - evidence-2
   - notes
+  - justification
 - id: enclave-code
   code: '0x570e02a1257adcfc0db8ddc6d9851ca57d39041c'
   is: empty
@@ -154,6 +155,7 @@ checks:
   for:
   - whose
   - notes
+  - justification
 - id: heir-key
   call: '0x4d9aa9946effb4df675318e67e4937e20593f6cb'
   fn: heir()(address)
@@ -190,7 +192,11 @@ checks:
         '0x0000000000000000000000000000000000000000000000000000000000000003': '0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266'
   is: '0x'
   says: "with test keys as client and enclave, a spend that both signed passes, sent by a third account"
-  for: [what, evidence-1, notes]
+  for:
+  - what
+  - evidence-1
+  - notes
+  - justification
 - id: enclave-needed
   call: '0x4d9aa9946effb4df675318e67e4937e20593f6cb'
   data: '0x865cc004000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000006b2b3a1f00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a1789c87ae8d2bd46cdb4fb65eb735a635fc633d1080c0d17374695ef6b008d4122e8138ccda1ce910450d098d6c519a1e04810125eb18ec798dfca5f032507e1b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a1789c87ae8d2bd46cdb4fb65eb735a635fc633d1080c0d17374695ef6b008d4122e8138ccda1ce910450d098d6c519a1e04810125eb18ec798dfca5f032507e1b00000000000000000000000000000000000000000000000000000000000000'
@@ -215,14 +221,26 @@ checks:
   args: ['0x4d9aa9946effb4df675318e67e4937e20593f6cb']
   is: '12131594'
   says: 'the wallet holds 12.13 USDC'
-  for: [what, whose]
+  for:
+  - what
+  - whose
+  - justification
 - id: bal-weth
   call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   fn: balanceOf(address)(uint256)
   args: ['0x4d9aa9946effb4df675318e67e4937e20593f6cb']
   is: '500000000000000'
   says: 'the wallet holds 0.0005 WETH'
-  for: [what, whose]
+  for:
+  - what
+  - whose
+  - justification
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code unless it vouches in the same transaction
+  for:
+  - what
+  - justification
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -241,7 +259,7 @@ related:
 
 ## What happens
 
-This wallet holds 12.13 USDC and 0.0005 WETH. Each spend, client key change and heir claim needs an ECDSA signature of its enclave key beside the client's or heir's. Nothing replaces that key. If its account takes real code, the client cannot make it vouch, and the funds stay.
+This wallet holds 12.13 USDC and 0.0005 WETH. Each spend, client key change and heir claim needs an ECDSA signature of its enclave key beside the client's or heir's. Nothing replaces that key. If its account takes real code, the client cannot make it vouch, and the client's funds stay.
 
 ## Evidence
 
@@ -271,3 +289,4 @@ The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, the code of
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-d056f1d4-wallets-fixed-signers, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5108), who read the shared code, the wallet's keys and closed paths, and ran a spend with test keys at the block.
+- 2026-12-26: INFORMATIONAL to CRITICAL (R3/R4; the owner, 2026-12-26): the client's funds lock and nothing replaces the enclave key.

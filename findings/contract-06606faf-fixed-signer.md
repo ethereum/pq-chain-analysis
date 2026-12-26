@@ -3,9 +3,8 @@ id: contract-06606faf-fixed-signer
 format: 2
 title: Hyperlane module stops deliveries if its one fixed validator takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the validator takes real code; deliveries wait for a new module; the route escrow
-  stays owner-reachable
+severity: "HIGH"
+justification: "Deliveries fail if the validator takes real code; the route's owner and the Mailbox owner can each name another module."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -67,6 +66,7 @@ checks:
   says: the module answers no owner call
   for:
   - what
+  - justification
 - id: sim-ok
   call: '0x06606faf4fbdc854603127a5047285228b71c493'
   data: '0xf7e83aee000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000085aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000074480f3f37cd6ad6fe4fd7bee7e80db7373869c1a92a55c7a5f030b18321bc0d57ab9330ab6e5737689b19393f8ba92de3e9284c42250257cc6db3bc90b4a8b751b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004f030000000100002105000000000000000000000000cccccccccccccccccccccccccccccccccccccccc00000001000000000000000000000000b54a497145a0521db3783b0f1c68af84bd42664f68690000000000000000000000000000000000'
@@ -87,6 +87,7 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
 - id: process-any
   call: '0x9c8242c156aa755b3fce7f8d7f278a0942f90ca0'
   data: '0x7c39d130000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000085aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000074480f3f37cd6ad6fe4fd7bee7e80db7373869c1a92a55c7a5f030b18321bc0d57ab9330ab6e5737689b19393f8ba92de3e9284c42250257cc6db3bc90b4a8b751b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004f030000000100002105000000000000000000000000cccccccccccccccccccccccccccccccccccccccc00000001000000000000000000000000b54a497145a0521db3783b0f1c68af84bd42664f68690000000000000000000000000000000000'
@@ -105,6 +106,7 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
 - id: rism-r1
   call: '0x9c8242c156aa755b3fce7f8d7f278a0942f90ca0'
   fn: recipientIsm(address)(address)
@@ -115,6 +117,7 @@ checks:
   for:
   - evidence-3
   - what
+  - justification
 - id: r1-none
   call: '0xb54a497145a0521db3783b0f1c68af84bd42664f'
   fn: interchainSecurityModule()(address)
@@ -123,6 +126,7 @@ checks:
   for:
   - evidence-3
   - what
+  - justification
 - id: r1-mb
   call: '0xb54a497145a0521db3783b0f1c68af84bd42664f'
   data: '0x462a98f2'
@@ -140,6 +144,7 @@ checks:
   for:
   - evidence-3
   - what
+  - justification
 - id: r1-usdt
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
@@ -150,6 +155,7 @@ checks:
   for:
   - evidence-3
   - what
+  - justification
 - id: r1-weth
   call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   fn: balanceOf(address)(uint256)
@@ -176,6 +182,7 @@ checks:
   for:
   - action
   - evidence-2
+  - justification
 - id: mb-set
   call: '0x9c8242c156aa755b3fce7f8d7f278a0942f90ca0'
   data: '0xf794687a00000000000000000000000006606faf4fbdc854603127a5047285228b71c493'
@@ -202,6 +209,7 @@ checks:
   says: the route's owner is another account
   for:
   - evidence-3
+  - justification
 - id: r1-set
   call: '0xb54a497145a0521db3783b0f1c68af84bd42664f'
   data: '0x0e72cc0600000000000000000000000006606faf4fbdc854603127a5047285228b71c493'
@@ -227,24 +235,28 @@ checks:
   says: the route's owner has no code at the block
   for:
   - notes
+  - justification
 - id: r1o-nonce
   nonce: '0x0710c575643faf1789e5069d403ca1e7caa34206'
   min: 169
   says: the route's owner has sent transactions
   for:
   - notes
+  - justification
 - id: v-eoa
   code: '0xc04d2e2e09e0e5abebb4555aff21b998ddee4f57'
   is: empty
   says: the validator has no code at the block
   for:
   - notes
+  - justification
 - id: v-nonce
   nonce: '0xc04d2e2e09e0e5abebb4555aff21b998ddee4f57'
   min: 361
   says: the validator's account has sent transactions
   for:
   - notes
+  - justification
 - id: r2-ism
   call: '0xf5d6c2614ec2e98328f08ea989735057f0538f3e'
   fn: interchainSecurityModule()(address)
@@ -287,6 +299,7 @@ checks:
   says: the route's owner can move a token out without a message
   for:
   - notes
+  - justification
 - id: sweep-other
   call: '0xb54a497145a0521db3783b0f1c68af84bd42664f'
   fn: recoverTokens(address,address,uint256)()
@@ -299,6 +312,7 @@ checks:
   says: the same call from another account is refused
   for:
   - notes
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -346,7 +360,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes a message only with an ECDSA signature of its one validator, set in itself. If that account takes real code, every delivery fails: relayers and recipients can't make it vouch. Routes on it, one holding USDC and USDT, wait; its owner can still move the tokens out.
+This Hyperlane module passes a message only with an ECDSA signature of its one validator, set in itself. If that account takes real code, deliveries fail: relayers and recipients can't make it vouch. Routes on it wait; the route's owner and the Mailbox owner can each name another module.
 
 ## Evidence
 
@@ -366,7 +380,7 @@ The address is a 214-byte EIP-3448 meta-proxy: it delegatecalls 0x541de914 (unve
 - Ruled out: a setter or owner for the validator: owner() reverts, the selectors of 0x541de914 are view or pure (validatorsAndThreshold, verify, moduleType, two more), and the set is in the runtime bytes.
 - Ruled out: a sender gate on delivery: process from 0x2222... fails at the module's !threshold, not earlier.
 - Ruled out: a rated issue: the module gives ecrecover all remaining gas, so no fixed-gas fault.
-- Ruled out: funds locked for others: not shown; the route's code is unverified, so what it does on a message and whether its tokens leave by another path is not established (see questions). Rated as a migration notice.
+- Who loses (R4, the owner, 2026-12-26): routes' users and recipients; the route's owner (live, nonce 169) can name another module in one call and move the tokens out, and the Mailbox owner (the validator's own account, nonce 361) can re-point the default, so a live owner's setting prevents the loss: HIGH.
 
 ### Questions
 
@@ -377,3 +391,4 @@ The address is a 214-byte EIP-3448 meta-proxy: it delegatecalls 0x541de914 (unve
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-25: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26): the route's owner and the Mailbox owner can each name another module.

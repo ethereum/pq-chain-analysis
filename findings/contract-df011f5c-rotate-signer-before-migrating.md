@@ -403,10 +403,10 @@ Unverified bytecode, read from the disassembly. Each bag (token id) keeps a reco
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for a bag key with code: the code has no isValidSignature selector and one recovery site, compared with word 1 only.
 - Ruled out: a fixed gas amount: the recovery forwards all remaining gas, so nothing breaks under EIP-8151 with nobody migrating.
-- Ruled out: a contract-owner override: owner() 0xb305d06bb2c433143a44e908012f8749fc239418 gets NotOwner on the signed functions; its own functions found are setDefaultMetadataURI, transferOwnership and renounceOwnership.
+- Ruled out: a contract-owner override: owner() 0xb305d06bb2c433143a44e908012f8749fc239418 gets NotOwner on the signed functions; its functions are setDefaultMetadataURI, transferOwnership and renounceOwnership.
 - Ruled out: a signature another party relies on later: each signature is used in the call that checks it.
-- Ruled out: the copy 0xe37dee3e1e3a18982e0f1dc3d83cb92b7f08bc0c runs code of the same family with its own state (three bags); it is its own row and was not judged here.
-- Ruled out: isValidSignature dependents: this contract answers no isValidSignature, so no contract relies on such an answer from it.
+- Ruled out: the copy 0xe37dee3e1e3a18982e0f1dc3d83cb92b7f08bc0c runs the same family with its own state (three bags); it is its own row.
+- Ruled out: isValidSignature dependents: it answers no isValidSignature, so no contract relies on such an answer.
 
 ### Questions
 
@@ -417,3 +417,4 @@ Unverified bytecode, read from the disassembly. Each bag (token id) keeps a reco
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4609: `unfixed: third-party` after casparschwa's reading on #4280: naming a key does not show that the owner holds it. The claim that the owner named each key now has checks that re-run it.
+- 2026-12-26: #5535: Part B: no check shows who holds each bag key, so it stays a candidate with that question.

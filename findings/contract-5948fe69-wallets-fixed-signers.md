@@ -46,6 +46,7 @@ checks:
   says: the owner recovered at the block
   for:
   - what
+  - whose
 - id: owner-code
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -100,6 +101,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: wd-today
   call: '0x5948fe697586f307643bc63be36ceb9c4ae65f32'
   from: '0x000000000000000000000000000000000000dEaD'
@@ -190,7 +192,7 @@ related: []
 
 ## What happens
 
-It runs batches of calls as itself, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It runs batches of calls as itself, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -221,3 +223,4 @@ From the runtime bytecode (unverified). owner() (0x834) returns ecrecover of the
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

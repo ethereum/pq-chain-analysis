@@ -71,6 +71,7 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
 - id: price
   source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   file: contracts/XSHIT.sol
@@ -79,6 +80,7 @@ checks:
   says: a batch costs 0.00111 ETH
   for:
   - what
+  - justification
 - id: fee
   source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   file: contracts/XSHIT.sol
@@ -88,6 +90,7 @@ checks:
   for:
   - evidence-2
   - whose
+  - justification
 - id: xfer
   source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   file: contracts/XSHIT.sol
@@ -98,6 +101,7 @@ checks:
   - evidence-2
   - what
   - whose
+  - justification
 - id: seed
   source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   file: contracts/XSHIT.sol
@@ -106,6 +110,7 @@ checks:
   says: the public reserve was minted to the contract itself at deployment
   for:
   - whose
+  - justification
 - id: ownxfer
   source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   file: lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol
@@ -118,6 +123,7 @@ checks:
   - evidence-2
   - what
   - whose
+  - justification
 - id: reserve
   call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   fn: balanceOf(address)(uint256)
@@ -129,6 +135,7 @@ checks:
   - evidence-2
   - what
   - whose
+  - justification
 - id: mints
   call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   fn: totalMints()(uint256)
@@ -136,6 +143,7 @@ checks:
   says: 3 batches were minted by the block
   for:
   - what
+  - justification
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -164,6 +172,17 @@ checks:
   says: the relayer has never sent a transaction
   for:
   - evidence-3
+- id: buyer-fails
+  call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  data: '0xacd379cc000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041c69555a2e45bb84634ea7a7aa708ae268b9e07f71d269003882f4ff1029c43185fee0ddb979be6cb5c5775e6822c318f83ff9dcd1c41bbe7fc8ed0bc13df672e1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  value: '1110000000000000'
+  reverts_with: '0x4f23ab43'
+  says: a buyer who sends the price with a signature from another key is refused and pays nothing
+  for:
+  - what
+  - whose
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -199,7 +218,7 @@ related: []
 
 ## What happens
 
-Buyers get XSHIT for 0.00111 ETH a batch only with a voucher signed by a relayer key set at deployment, which nothing can replace. If that account takes real code, every voucher fails and buyers, who send them, cannot make it vouch. 3 of 21,000 batches are sold; the rest stays locked here.
+Buyers get XSHIT for 0.00111 ETH a batch only with a voucher signed by a relayer key set at deployment, which nothing can replace. If that account takes real code, every voucher fails and buyers cannot make it vouch. 3 of 21,000 batches are sold; the operator's own unsold reserve stays locked here.
 
 ## Evidence
 
@@ -227,3 +246,4 @@ mint(tweetId, signature) checks the price (0.00111 ETH), the global cap of 21,00
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: #5535: a buyer who sends the price with a signature from another key is refused and pays nothing, so only the operator's own unsold reserve locks; INFORMATIONAL and funds-locked stand.

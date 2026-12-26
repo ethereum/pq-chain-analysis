@@ -3,8 +3,8 @@ id: tokenrouter-70287c79-rotate-signer-before-migrating
 format: 2
 title: Wormhole Liquidity Layer fills stop if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Redeemers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: "HIGH"
+justification: "Redeemers submit guardian signatures; seven guardians with real code stop fills, and the owner can upgrade the router."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -52,6 +52,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: fill
   source: '0xe33c682aa6f7f6e31f0e861aaccd7db9c002b965'
   file: src/TokenRouter/assets/RedeemFill.sol
@@ -70,6 +71,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: with-caller
   source: '0xe33c682aa6f7f6e31f0e861aaccd7db9c002b965'
   file: src/shared/WormholeCctpTokenMessenger.sol
@@ -107,6 +109,7 @@ checks:
   - evidence-2
   - upgradeable
   - action
+  - justification
 - id: owner
   call: '0x70287c79ee41c5d1df8259cd68ba0890cd389c47'
   fn: getOwner()(address)
@@ -115,6 +118,7 @@ checks:
   for:
   - evidence-2
   - action
+  - justification
 - id: project
   ref: https://github.com/wormhole-foundation/wormhole-docs/blob/9341a2573c8d67570c84473bcd2653b84ede7112/products/reference/contract-addresses.md
   says: Wormhole's own documentation lists this address as the Ethereum Settlement Token Router
@@ -194,6 +198,34 @@ checks:
   for:
   - what
   - justification
+- id: owner-live
+  nonce: '0x420e8aa32c31626f7f31d6fcc154eeccd6e6e9cb'
+  min: '1'
+  says: the owner is a live account that can send the upgrade
+  for:
+  - justification
+  - action
+  - notes
+- id: upgrade-owner
+  call: '0x70287c79ee41c5d1df8259cd68ba0890cd389c47'
+  data: '0xeb2c0223000000000000000000000000e33c682aa6f7f6e31f0e861aaccd7db9c002b965'
+  from: '0x420e8aa32c31626f7f31d6fcc154eeccd6e6e9cb'
+  is: 0x
+  says: upgradeContract passes when the router's owner sends it
+  for:
+  - justification
+  - upgradeable
+  - action
+  - evidence-2
+- id: upgrade-other
+  call: '0x70287c79ee41c5d1df8259cd68ba0890cd389c47'
+  data: '0xeb2c0223000000000000000000000000e33c682aa6f7f6e31f0e861aaccd7db9c002b965'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x36b6b895'
+  says: upgradeContract reverts with NotTheOwner for another account
+  for:
+  - justification
+  - upgradeable
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -248,3 +280,4 @@ redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wor
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26): users' fills stay burned if seven guardians take real code, and the owner can upgrade the router.

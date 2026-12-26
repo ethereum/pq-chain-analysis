@@ -38,6 +38,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: owner-code
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -141,6 +142,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: withdraw-fn
   bytecode: '0x3201a7d5183f5c7dc9e07b7af27d32cf630bf5c9'
   has: 6356c91c6f
@@ -222,7 +224,7 @@ related: []
 
 ## What happens
 
-It runs calls its owner signs with ECDSA, and sends its ETH to the owner on the owner's signature; no function replaces the owner. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It runs calls its owner signs with ECDSA, and sends its ETH to the owner on the owner's signature; no function replaces the owner. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -238,11 +240,11 @@ owner() (0x8da5cb5b, body at 0x6ec) is not a stored address: it calls ecrecover 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The row's root issue (a signed shortcut beside a direct call): no function compares the caller with the owner; the caller is compared only with the executor named in the signed data (0x34c, 0x581), so the owner has no direct path. It is not a token: no transfer, balanceOf or permit selector.
+- Ruled out: the row's root issue (a signed shortcut beside a direct call): no function compares the caller with the owner; the caller is compared only with the executor named in the signed data (0x34c, 0x581). It is not a token: no transfer, balanceOf or permit selector.
 - Ruled out: An ERC-1271 path for an owner with code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the code.
-- Ruled out: A way to replace the owner: no transferOwnership selector, no SSTORE to slots 0 to 2 at runtime, no delegatecall; the batch calls can reach this address only through the same signed fallback. The two SELFDESTRUCT bytes lie in the metadata after the INVALID at 0xb14, not in reachable code.
+- Ruled out: a way to replace the owner: no transferOwnership selector, no SSTORE to slots 0 to 2 at runtime, no delegatecall; the two SELFDESTRUCT bytes lie in the metadata after the INVALID at 0xb14, not in reachable code.
 - Ruled out: Breaks by itself at activation: no fixed gas is given to the precompile (each STATICCALL forwards GAS), and no replay or recovery is on record (scan.window and scan.recovered are empty).
-- Ruled out: Set aside unreviewed as code with no verified source and no use: the address holds 150,000,000 wei of ETH at the block, so the recipe does not apply.
+- Ruled out: Set aside unreviewed as code with no verified source and no use: the address holds 150,000,000 wei of ETH at the block, so the recipe fails.
 - Ruled out: The owner key's account (0x3ef438c3…f0fd) has no code at the block, so the owner signs today and the contract is not open now.
 
 ### Questions
@@ -254,3 +256,4 @@ owner() (0x8da5cb5b, body at 0x6ec) is not a stored address: it calls ecrecover 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

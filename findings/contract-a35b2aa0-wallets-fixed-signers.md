@@ -66,6 +66,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: cmp1
   bytecode: '0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87'
   has: 5b505050602060405103516001600160a01b0316146104bf57
@@ -144,6 +145,7 @@ checks:
   - action
   - evidence-2
   - what
+  - whose
 - id: ownercode
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -256,7 +258,7 @@ related: []
 
 ## What happens
 
-This wallet runs calls and pays out its ETH only on its owner's ECDSA signature, a key fixed at deployment; both paths are open. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+This wallet runs calls and pays out its ETH only on its owner's ECDSA signature, a key fixed at deployment; both paths are open. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -283,3 +285,4 @@ Unverified code, read from its disassembly. The dispatcher lists eight selectors
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

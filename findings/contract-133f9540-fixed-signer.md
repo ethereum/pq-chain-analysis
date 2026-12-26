@@ -254,11 +254,11 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: ERC-1271: neither 0x1626ba7e nor 0x20c13b0b is in the implementation's code; the recovered address is compared directly.
-- Ruled out: A direct call by the recovery address: the implementation's code has no CALLER or ORIGIN opcode, so no function checks the sender.
-- Ruled out: Upgrade: the clone delegates to a constant address; the implementation has no DELEGATECALL, SELFDESTRUCT or upgrade function.
+- Ruled out: a direct call by the recovery address: the code has no CALLER or ORIGIN opcode, so no function checks the sender.
+- Ruled out: upgrade: the clone delegates to a constant address; the implementation has no DELEGATECALL or upgrade function.
 - Ruled out: Fixed gas: the recovery staticcall forwards all gas (GAS before STATICCALL at 0xdb3).
-- Ruled out: Not in use: the address ran its own sweep in its deployment transaction at block 25,931,260; it is not a bare implementation.
-- Ruled out: a signed shortcut: there is no direct path.
+- Ruled out: not in use: it ran its own sweep in its deployment transaction at block 25,931,260.
+- Ruled out: a signed shortcut: no direct path.
 
 ### Questions
 
@@ -272,3 +272,4 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).
+- 2026-12-26: #5535: Part B: no check shows who holds the key or who is owed the funds, so it stays a candidate with that question; INFORMATIONAL, funds-locked and unfixed third-party stand.

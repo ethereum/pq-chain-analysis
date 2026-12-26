@@ -80,6 +80,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: no1271
   selector: '0x6b6cde165a6cbedc227b0c447fe16ce85b56669a'
   fn: isValidSignature(bytes32,bytes)
@@ -96,6 +97,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: ownercode
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -200,7 +202,7 @@ related: []
 
 ## What happens
 
-This contract runs calls and sends out its ETH only on an ECDSA signature of one fixed owner key; no function replaces that key. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+This contract runs calls and sends out its ETH only on an ECDSA signature of one fixed owner key; no function replaces that key. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -232,3 +234,4 @@ Disassembled bytecode. owner() is not stored: it is ecrecover(0xa2538e6a...7f14,
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

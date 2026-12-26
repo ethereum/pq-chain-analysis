@@ -3,8 +3,8 @@ id: securitizebridge-43b93ed4-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge stops issuing ACRED if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: "HIGH"
+justification: "Relayers submit guardian signatures; seven with real code stop transfers, and the owner can upgrade the verifier."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -52,6 +52,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: mint
   source: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   file: contracts/bridge/SecuritizeBridge.sol
@@ -61,6 +62,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: token
   call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
   fn: dsToken()(address)
@@ -93,6 +95,7 @@ checks:
   for:
   - evidence-2
   - action
+  - justification
 - id: upgrade-selector
   selector: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   fn: upgradeToAndCall(address,bytes)
@@ -107,6 +110,7 @@ checks:
   for:
   - evidence-2
   - action
+  - justification
 - id: project
   source: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   file: contracts/bridge/SecuritizeBridge.sol
@@ -183,6 +187,7 @@ checks:
   - upgradeable
   - evidence-2
   - action
+  - justification
 - id: upgrade-other
   call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
   data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
@@ -191,6 +196,15 @@ checks:
   says: upgradeToAndCall reverts with OwnableUnauthorizedAccount for anyone else
   for:
   - upgradeable
+  - justification
+- id: owner-live
+  nonce: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
+  min: '1'
+  says: the owner is a live account that can send the upgrade
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -237,3 +251,4 @@ Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of securitizebridge-e9d419d6-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): the upgrade run from the owner and from another account, which answers the open question.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26): users' transfers never arrive if seven guardians take real code, and the owner's upgrade can replace the verifier.
