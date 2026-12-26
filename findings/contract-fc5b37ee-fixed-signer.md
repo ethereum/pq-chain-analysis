@@ -3,7 +3,7 @@ id: contract-fc5b37ee-fixed-signer
 format: 2
 title: Players cannot withdraw game credits if the game signer key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the game signer's account takes real code; the key is fixed in the code and players lose their payouts.
 category: migration-notice
 pattern: PQ-17
@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read all 85 lines of the now verified EtherDigCredits.sol: gameSigner is immutable (18), withdraw recovers and compares it (64), it is the only ETH exit (77), close moves nothing (80-84). Header facts and all checks re-ran ok."
   claims: "049012018612acc237c0f593517f26e53984563d5ced71109661f4a903356879"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "be4d6bd888592b60e288d40cc899c5d3c9d08b9bf35ed2a2a2b31057be084b62"
 related: []
 ---
 
@@ -277,3 +283,4 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 - 2026-12-22: #4577 (second reader): checks re-run and the bytecode walked at the block (one CALL, the payout; one STATICCALL, the recovery; no DELEGATECALL, CREATE or SELFDESTRUCT); the full runtime added as a check; kept a candidate with the two questions above.
 - 2026-12-22: #4661: the ETH left is mixed, by the lead's reading; the source question is a note under Checks; confirmed.
 - 2026-12-25: verified source submitted to Sourcify from Etherscan's standard JSON input (exact match); header facts now name EtherDigCredits with code verified.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

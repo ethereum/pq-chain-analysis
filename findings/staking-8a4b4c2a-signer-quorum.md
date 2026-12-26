@@ -4,7 +4,7 @@ format: 2
 title: "Celer staking slashes delegators on its validators' forgeable signatures"
 status: confirmed
 severity: MEDIUM
-justification: "Forged validator keys slash staked CELR and claim rewards; stake must move to a new contract."
+justification: "Forged validator keys slash staked CELR; delegators can leave, and the owner can move the stake while it is paused."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a staking contract that checks post-quantum validator signatures and move the stake there."
+action: "Deploy a staking contract that checks post-quantum signatures, pause this one and move the stake with drainToken."
 evidence_level: source
 checks:
 - id: "recover"
@@ -125,6 +125,13 @@ checks:
   for:
   - justification
   - whose
+- id: "drain"
+  source: "0x8a4b4c2acadeaa7206df96f00052e41d74a015ce"
+  file: "contracts/Staking.sol"
+  lines: [432, 433]
+  has: "function drainToken(uint256 _amount) external whenPaused onlyOwner {"
+  says: "the owner can take the CELR out while the contract is paused"
+  for: [justification, action, notes]
 - id: "paused"
   call: "0x8a4b4c2acadeaa7206df96f00052e41d74a015ce"
   fn: "paused()(bool)"
@@ -201,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignatures ECDSA-recovers validators up to 2/3 of bonded stake (Staking.sol:451-461); slash pays collectors, bounded by MaxSlashFactor 1e-6; not paused; immutable"
   claims: "9d9e8c05ff91c6eae673f47e17ce5adfafc1ef95a235ed0a5ef082e04cb60150"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: slash (Staking.sol 327-386) needs ECDSA quorum, caps slashFactor at MaxSlashFactor=1 (1e-6) and pays the request's collectors; 1.8B CELR held, drainToken whenPaused."
+  claims: "70cda6dca9e725af9455c5594f3b4f1f3facf0476e24248182beb6ec3d78eae0"
 related:
 - staking-8a4b4c2a-rotate-signer-before-migrating
 ---
@@ -219,7 +232,7 @@ This contract holds CELR that delegators staked. It slashes a validator on a req
 
 ### Mechanism
 
-slash (Staking.sol 327) checks verifySignatures over the request, which names the validator, the share to slash and the collectors that receive it. claimReward in 0xb01fd7bc uses the same check. updateValidatorSigner lets a validator set another ECDSA signer. The contract isn't a proxy; delegators can undelegate after the unbonding period. Rated MEDIUM (exposure rubric, step 3): a new staking contract that delegators move to.
+slash (Staking.sol 327) checks verifySignatures over the request, which names the validator, the share to slash and the collectors that receive it. claimReward in 0xb01fd7bc uses the same check. updateValidatorSigner lets a validator set another ECDSA signer. The contract isn't a proxy; delegators can undelegate after the unbonding period. The owner's drainToken (432) sends any amount of CELR to the owner while the contract is paused. Rated MEDIUM (exposure rubric, steps 2 and 3): the owner moves the stake to a new contract, or delegators leave.
 
 ### Checks
 
@@ -237,3 +250,4 @@ slash (Staking.sol 327) checks verifySignatures over the request, which names th
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: the MaxSlashFactor bound added to the card; MEDIUM kept (step 3: a new staking contract that delegators move to).
+- 2026-12-26: the owner's drainToken and the delegators' exit named as the fix; MEDIUM kept (#5330, R1 step 2).

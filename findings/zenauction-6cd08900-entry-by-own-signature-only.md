@@ -4,8 +4,7 @@ format: 2
 title: Dormant auction would not fill orders of traders whose accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Dormant; if restarted, breaks only for a trader that moves its own account to real code, whose tokens
-  stay with it.
+justification: 'Only the auction manager sends the rebalance and it earns nothing by an order, so a trader with real code cannot vouch.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -248,12 +247,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unfixed: no-vouch holds: fullRebalance is manager-only (line 346) and _verifyOrder needs ECDSA to the trader (869-870); dormant shown by the reverting Euler v1 read and _isValidRebalance"
   claims: "31de50626e08847a7f110f69abd297be2c5e5556000b488ebcae2fb922db5b4d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The auction manager sends the call and earns nothing by an order, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "ef7d4e91e8173c8aacb82c254d6df987933b622d4e65fc1297eb926983483f4b"
 related: []
 ---
 
 ## What happens
 
-This auction fills ECDSA-signed trader orders in rebalances its manager sends. It is dormant: every rebalance ends in an Euler v1 read that reverts. If it restarts, a trader with real code cannot fill an order here: only the manager sends, so its wallet cannot vouch. A 7702 delegation still can.
+This auction fills ECDSA-signed trader orders in rebalances its manager sends. It is dormant: every rebalance ends in an Euler v1 read that reverts. If it restarts, the manager earns nothing by an order, so a trader with real code cannot vouch there. A 7702 delegation still can.
 
 ## Evidence
 
@@ -265,12 +270,11 @@ This auction fills ECDSA-signed trader orders in rebalances its manager sends. I
 
 ### Mechanism
 
-fullRebalance (lines 337-405) requires msg.sender == auctionManager (line 346) and calls _pullFundsFromOrders (line 361), which runs _verifyOrder on each order (line 501). _verifyOrder (lines 842-872) marks the trader's nonce used, hashes the order with EIP-712, recovers the signer with OpenZeppelin ECDSA.recover (line 869, ecrecover at ECDSA.sol line 67) and requires it to equal _order.trader (line 870). The trader's WETH or wPowerPerp moves by transferFrom from its own account (lines 825, 830). useNonce (lines 458-460) only cancels. Every fullRebalance ends in _isValidRebalance (line 400), which reads the Euler v1 dToken balance of the strategy (line 937); at block 26,438,999 that read reverts, and so does getCurrentDeltaAndCollatRatio(). The strategy's Squeeth controller is shut down, its crab vault reads (0,0) and it holds no crab. The dToken and eToken addresses are immutables (lines 87-89); the owner's setters change only the manager, tolerances and bounds, so the auction restarts only if Euler v1 reads work again. Under EIP-8151 a trader whose account has real code gets no recovery, and its order reverts the rebalance with AB11. Under the amended text its wallet would have to vouch inside the manager's rebalance transaction, which the trader cannot send; by the lead's ruling of 2026-12-21 (#4194) that is not covered (unfixed: no-vouch).
+fullRebalance (lines 337-405) requires msg.sender == auctionManager (line 346) and calls _pullFundsFromOrders (line 361), which runs _verifyOrder on each order (line 501). _verifyOrder (lines 842-872) marks the trader's nonce used, hashes the order with EIP-712, recovers the signer with OpenZeppelin ECDSA.recover (line 869, ecrecover at ECDSA.sol line 67) and requires it to equal _order.trader (line 870). The trader's WETH or wPowerPerp moves by transferFrom from its own account (lines 825, 830). useNonce (lines 458-460) only cancels. Every fullRebalance ends in _isValidRebalance (line 400), which reads the Euler v1 dToken balance of the strategy (line 937); at block 26,438,999 that read reverts, and so does getCurrentDeltaAndCollatRatio(). The strategy's Squeeth controller is shut down, its crab vault reads (0,0) and it holds no crab. The dToken and eToken addresses are immutables (lines 87-89); the owner's setters change only the manager, tolerances and bounds, so the auction restarts only if Euler v1 reads work again. Under EIP-8151 a trader whose account has real code gets no recovery, and its order reverts the rebalance with AB11. Only the auction manager can send fullRebalance. It is paid nothing by an order and can fill another trader's, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the amended text: only the auction manager sends fullRebalance, so the trader cannot send the checking call; by the lead's ruling of 2026-12-21 (#4194), a signer that cannot send the checking call itself is not covered, whatever the sender could batch first.
 - Ruled out: closed for good: not shown. Revival rests on Euler v1 and the Squeeth controller, outside this contract; see the question.
 - Ruled out: an ERC-1271 path: neither isValidSignature nor its magic value is in the code.
 - Ruled out: a direct path: fullRebalance and leverageRebalance are manager-only and useNonce only cancels; no function places an order by a direct call.
@@ -283,3 +287,4 @@ fullRebalance (lines 337-405) requires msg.sender == auctionManager (line 346) a
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the auction manager sends the call and earns nothing by an order, so it stays no-vouch.

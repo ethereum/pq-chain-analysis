@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "ce10446071a4f59189902423231812bd5382aa1b61a97790032a01fed9bfe840"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A user of the wallet sends the call and is not the holder of the Volta key, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "80f620aa5feec57598167a1288722bee43116cb629b420478bd05934af9e4413"
 related: []
 ---
 
@@ -253,13 +259,12 @@ This VoltaAccount is a smart wallet whose upgrades and owner changes need ECDSA 
 
 ### Mechanism
 
-The proxy runs the unverified VoltaAccount implementation, an ERC-4337 account of EntryPoint 0.6. validateUserOp takes the EIP-191 hash of the user operation hash. A signature longer than 65 bytes is split into 65-byte parts, each recovered with OpenZeppelin ECDSA.recover (ecrecover, all gas). A part from owners[0], the Volta key, must come first; parts from the other stored owners count, without duplicates, against the threshold in slot 2. For nine account functions (upgradeTo, upgradeToAndCall, updateOwners and six others) the Volta key's part is also required. updateOwners rewrites owners and threshold but reverts unless the first owner stays the current Volta key; initialize is closed (slot 0 is 1). Read from bytecode, and by an eth_call of validateUserOp from the EntryPoint at the block with the three owner slots overridden by test keys: Volta+A+B returned 0 on upgradeTo and updateOwners, A+B and Volta+A returned 1, A+B returned 0 on execute, A+Volta reverted 'VAE: Volta must be the first signer'. A single 65-byte signature with the threshold above 1 goes to the session-key module 0xae84...76f8 by delegatecall.
+The proxy runs the unverified VoltaAccount implementation, an ERC-4337 account of EntryPoint 0.6. validateUserOp takes the EIP-191 hash of the user operation hash. A signature longer than 65 bytes is split into 65-byte parts, each recovered with OpenZeppelin ECDSA.recover (ecrecover, all gas). A part from owners[0], the Volta key, must come first; parts from the other stored owners count, without duplicates, against the threshold in slot 2. For nine account functions (upgradeTo, upgradeToAndCall, updateOwners and six others) the Volta key's part is also required. updateOwners rewrites owners and threshold but reverts unless the first owner stays the current Volta key; initialize is closed (slot 0 is 1). Read from bytecode, and by an eth_call of validateUserOp from the EntryPoint at the block with the three owner slots overridden by test keys: Volta+A+B returned 0 on upgradeTo and updateOwners, A+B and Volta+A returned 1, A+B returned 0 on execute, A+Volta reverted 'VAE: Volta must be the first signer'. A single 65-byte signature with the threshold above 1 goes to the session-key module 0xae84...76f8 by delegatecall. Upgrades and owner changes need the Volta key's signature on an operation that belongs to the wallet's owners. Volta signs it and does not send it, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 57 addresses run this code.
 - Ruled out: ERC-1271 for owners with code: the only STATICCALLs go to proxiableUUID, the EntryPoint (balanceOf, getNonce), the account itself and the precompile.
-- Ruled out: a fixed gas budget: the recovery forwards all gas.
 - Ruled out: a key already off: the Volta key 0x8952...f2e1 has no code and nonce 0, so it is presumed live; the dossier's recoveries for this address include it, last at block 20,315,500 (a lead).
 - Ruled out: a direct call by an owner: updateOwners and upgradeTo revert 'account: not from EntryPoint'.
 - Ruled out: the two other owners can be replaced by updateOwners; with a threshold of 2 both must sign, so either moving to real code unprepared also stops the multi-signature path (a rotate notice the reader may link).
@@ -274,3 +279,4 @@ The proxy runs the unverified VoltaAccount implementation, an ERC-4337 account o
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: a user of the wallet sends the call and is not the holder of the Volta key, so it stays no-vouch.
