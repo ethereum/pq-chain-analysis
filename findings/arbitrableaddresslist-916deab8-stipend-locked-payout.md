@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x916deab80dfbc7030277047cd18b233b3ce5b4ab#code
   proxy_of:
   copies: 1
-  family: '0x8c272e4ba4e9d7960538d60f737c91e693f4f7c00f287b11fc2060d0b0af8933'
+  family:
   upgradeable: "no"
   admin:
 value:
@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawFeesAndRewards and executeRequest are public, clear the contribution, then pay the stored beneficiary with an unchecked send; the push checks show a coded payee receives nothing."
   claims: "b41fbc01dbd6d89b19ef1586334af91e2ce8342ef29fb87c69aa072d0676b279"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The payout is a send in a call another party can make, the claim is cleared before it, and every check re-reads at the block; the card now names no family, with copies 1."
+  claims: "d452236b4679fd30b4b3a1e28a655e09b15884aafbb6c64275295ddd89b29c4e"
 related: []
 ---
 
