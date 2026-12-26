@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-03fc7835-signer-quorum
 format: 2
 title: "Hyperlane module for chain 626 trusts three of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch both routes to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -247,7 +247,7 @@ This Hyperlane module decides whether a message from chain 626 is genuine: all t
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. One of them holds a token with no price here: 52,103.70 VATRENI. One of them mints a token on a message, which no price here counts: kb-UNITT. The route's aggregation module, 0x0b932453, wants two of two: this module and a PausableIsm, 0x588412c6, which passes any message unless its owner pauses it, so three validator keys are enough for the routes. Rated LOW (exposure rubric, step 3): both routes answer to one owner, 0x580f227d, who can name another module with setter calls (setInterchainSecurityModule on 0x82d5fe7b and 0xbe385a6c).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. One of them holds a token with no price here: 52,103.70 VATRENI. One of them mints a token on a message, which no price here counts: kb-UNITT. The route's aggregation module, 0x0b932453, wants two of two: this module and a PausableIsm, 0x588412c6, which passes any message unless its owner pauses it, so three validator keys are enough for the routes. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): both routes answer to one owner, 0x580f227d, who can name another module with setter calls (setInterchainSecurityModule on 0x82d5fe7b and 0xbe385a6c). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -268,3 +268,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - 2026-12-25: MEDIUM to LOW (step 3): one owner, 0x580f227d, can switch both routes with setter calls.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
 - 2026-12-25: stands under the owner's answers of 2026-12-25: one owner, no route left unfixed.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

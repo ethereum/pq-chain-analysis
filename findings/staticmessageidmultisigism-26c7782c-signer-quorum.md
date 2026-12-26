@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-26c7782c-signer-quorum
 format: 2
 title: "Hyperlane module for chain 421018 trusts five of seven ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Five forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Five forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -273,7 +273,7 @@ This Hyperlane module decides whether a message from chain 421018 is genuine: fi
 
 ### Mechanism
 
-verify(metadata, message) recovers five signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xa0407f73 3,956.30 USDT; 0x4ad2d363 0.0145 WBTC; 0x2f136baa 1.52 USDC). No second module can pass the same messages, so the threshold that counts for the route is five. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xe15c7747, controls (set on the routing module 0xff22cc07), also for the routes that name their own module.
+verify(metadata, message) recovers five signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xa0407f73 3,956.30 USDT; 0x4ad2d363 0.0145 WBTC; 0x2f136baa 1.52 USDC). No second module can pass the same messages, so the threshold that counts for the route is five. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0xe15c7747, controls (set on the routing module 0xff22cc07), also for the routes that name their own module. But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -291,3 +291,4 @@ verify(metadata, message) recovers five signatures over the message's checkpoint
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

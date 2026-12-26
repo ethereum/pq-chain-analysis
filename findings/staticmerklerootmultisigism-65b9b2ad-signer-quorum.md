@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-65b9b2ad-signer-quorum
 format: 2
 title: "Hyperlane module for LUKSO trusts one ECDSA validator key"
 status: confirmed
-severity: LOW
-justification: "Three forged keys of two committees pass a message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys of two committees pass a message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -140,7 +140,7 @@ This Hyperlane module decides whether a message from LUKSO is genuine: its one v
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. They hold no priced token. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is three. 1 of the route and chain pairs also wants a second committee (0x602ec887); there three keys are needed in all. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x67e5855a, controls (setInterchainSecurityModule on 0xda88228f).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. They hold no priced token. No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is three. 1 of the route and chain pairs also wants a second committee (0x602ec887); there three keys are needed in all. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0x67e5855a, controls (setInterchainSecurityModule on 0xda88228f). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -158,3 +158,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: confirmed (#5249): checks re-run at the block; the rating stands under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

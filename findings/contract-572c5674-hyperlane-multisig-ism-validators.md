@@ -3,8 +3,8 @@ id: contract-572c5674-hyperlane-multisig-ism-validators
 format: 2
 title: "Hyperlane module for Superseed trusts four of six ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Four forged keys pass any message; the route's owner can switch it to another module with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -274,7 +274,7 @@ This Hyperlane module decides whether a message from Superseed is genuine: four 
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module through a module of its own. The route's own module is an aggregation of a PausableIsm, 0x162c202229268970f06480beed0e8a82725a5b60, which passes any message unless its owner pauses it, and a routing module, 0xff641195, that hands a check for Superseed to 0x73145ab212a639a5ac6d27d2bdc1a598f778b54d. An aggregation module wants one of two: this module or 0x2cc6bc04, with the same validators and the same threshold, so four validator keys are enough for the route. The route mints its token TigerOG on a passing message; its mint limit is zero at the block and it holds none. Rated LOW (exposure rubric, step 3): the route's own owner, 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4e90ac603e4d832282a4696219e742480).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module through a module of its own. The route's own module is an aggregation of a PausableIsm, 0x162c202229268970f06480beed0e8a82725a5b60, which passes any message unless its owner pauses it, and a routing module, 0xff641195, that hands a check for Superseed to 0x73145ab212a639a5ac6d27d2bdc1a598f778b54d. An aggregation module wants one of two: this module or 0x2cc6bc04, with the same validators and the same threshold, so four validator keys are enough for the route. The route mints its token TigerOG on a passing message; its mint limit is zero at the block and it holds none. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route's own owner, 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4e90ac603e4d832282a4696219e742480). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -294,3 +294,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-26: LOW stays (#5330): it was called dormant, but the TigerOG route reaches it through a module of its own. Read again at block 26,700,000; the earlier question on this is answered.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.
