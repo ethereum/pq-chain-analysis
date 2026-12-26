@@ -3,9 +3,8 @@ id: lcpclient-21fd9803-vsg-lcp-enclave-keys
 format: 2
 title: VSG redeem bridge client trusts quantum-forgeable enclave signatures
 status: confirmed
-severity: MEDIUM
-justification: Forged enclave signatures prove false redeem packets; the immutable client needs a new deployment
-  by the operator.
+severity: LOW
+justification: "Dormant: the app behind it takes no packets; its owner can switch receiving on again, and forged ones then pass."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -24,8 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Deploy a client verifying post-quantum enclave signatures and RSA-free attestation, and move the redeem
-  channel to it.
+action: "Keep receiving off, and replace this client with one that checks post-quantum signatures before switching it on."
 evidence_level: source
 checks:
 - id: c1
@@ -83,6 +81,52 @@ checks:
   says: Recovered signer must be an active registered enclave key.
   for:
   - what
+- id: "app"
+  call: "0xb82d91d14e95d6b6364a85f1dfc7a9656341ea72"
+  fn: "getIBCModuleByPort(string)(address)"
+  args: ["redeem"]
+  is: "0x9cae1b2efabc23395a276e4f2ed2b62d2461a588"
+  says: "the handler sends redeem packets to the app 0x9cae1b2e"
+  for:
+  - justification
+  - notes
+- id: "receive-off"
+  call: "0x9cae1b2efabc23395a276e4f2ed2b62d2461a588"
+  fn: "receiveEnabled()(bool)"
+  is: false
+  says: "the app takes no packets at the block"
+  for:
+  - what
+  - justification
+  - notes
+- id: "send-off"
+  call: "0x9cae1b2efabc23395a276e4f2ed2b62d2461a588"
+  fn: "sendEnabled()(bool)"
+  is: false
+  says: "and sends none"
+  for:
+  - notes
+- id: "can-reopen"
+  call: "0x9cae1b2efabc23395a276e4f2ed2b62d2461a588"
+  fn: "setReceiveEnabled(bool)()"
+  args: [true]
+  from: "0x7b88f333935cd1d38893d15fe9d77e86447bda4e"
+  is: []
+  says: "its owner can switch receiving on again"
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: "stranger-reopen"
+  call: "0x9cae1b2efabc23395a276e4f2ed2b62d2461a588"
+  fn: "setReceiveEnabled(bool)()"
+  args: [true]
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -96,7 +140,7 @@ related: []
 
 ## What happens
 
-This light client accepts states and packet proofs when an ECDSA signature recovers to an enclave key. Enclave keys are registered from an Intel report checked with RSA. A quantum attacker who recovers either key can prove forged redeem packets.
+This light client accepts states and packet proofs when an ECDSA signature recovers to an enclave key. Enclave keys are registered from an Intel report checked with RSA. A quantum attacker who recovers either key can prove forged redeem packets. The app behind it takes none until its owner allows.
 
 ## Evidence
 
@@ -108,7 +152,7 @@ This light client accepts states and packet proofs when an ECDSA signature recov
 
 ### Mechanism
 
-LCPClientBase.updateClient hashes the proxy message and calls verifySignatures. With no operators set, one signature must recover via verifyECDSASignature (lines 650-655, ECDSA.recover at line 654) to a key that ensureActiveKey (lines 619-628) finds registered and unexpired. With operators set, ensureSufficientValidSignatures (lines 630-640) requires a threshold of such signatures. verifyMembership checks packet commitments against the consensus states these signatures accept. Enclave keys are registered after AVRValidator.verifyReport (line 96) checks the Intel IAS report's RSA signature via verifySignature/RSAVerify.rsarecover (line 115). The signing cert is chained to the root CA with RSA (lines 127, 145), and the RSA math runs through ModexpPrecompile.modexp (precompile 5). Recovering a secp256k1 enclave key lets an attacker sign false states. Recovering Intel's RSA key lets an attacker register a fresh enclave key. Per kev, handler 0xb82d91d1 routes port redeem to VsgBridgeAppV2, which releases tokens on recvPacket. The client has no proxy or owner, so a fix needs a new deployment.
+LCPClientBase.updateClient hashes the proxy message and calls verifySignatures. With no operators set, one signature must recover via verifyECDSASignature (lines 650-655, ECDSA.recover at line 654) to a key that ensureActiveKey (lines 619-628) finds registered and unexpired. With operators set, ensureSufficientValidSignatures (lines 630-640) requires a threshold of such signatures. verifyMembership checks packet commitments against the consensus states these signatures accept. Enclave keys are registered after AVRValidator.verifyReport (line 96) checks the Intel IAS report's RSA signature via verifySignature/RSAVerify.rsarecover (line 115). The signing cert is chained to the root CA with RSA (lines 127, 145), and the RSA math runs through ModexpPrecompile.modexp (precompile 5). Recovering a secp256k1 enclave key lets an attacker sign false states. Recovering Intel's RSA key lets an attacker register a fresh enclave key. Handler 0xb82d91d1 routes port redeem to the VSG bridge app 0x9cae1b2e, which pays tokens on a packet. That app has receiving and sending switched off, so a forged packet pays nothing. Its owner 0x7b88f333, one account, can switch both on again with setReceiveEnabled and setSendEnabled; the path is dormant, not closed. The client has no proxy or owner. Rated LOW (step 3; the owner's census session, 2026-12-26): dormant, and the setter that reopens it is named here.
 
 ### Checks
 
@@ -120,3 +164,4 @@ LCPClientBase.updateClient hashes the proxy message and calls verifySignatures. 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: MEDIUM to LOW (the owner's census session, 2026-12-26): the redeem app behind it takes no packets, and its owner can switch that on again.
