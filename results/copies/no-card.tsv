@@ -92,6 +92,14 @@ family	address	why
 0x278e6c2ecc62d7472656cac91853fb77ca01d22e189415f3f9b10dab780af99a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x27da48764aac00a50e54a962d15d4ea06d639fc6ce70bdd8703d0d35bf20ebad	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x28bc973adcb810ecd53639ce2a04650464fba556b76d56b1ea1e1c9ca9e08c5c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x1c839fd542563182bfd0c337c8aad1be412f0fd2	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x44863f5b7aab7cee181c0d84e244540125ef7af7	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x464c84c41f3c25ba5a75b006d8b20600a8777306	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x950f5ab863075c685227efedb41ef167be0099ad	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0xc3162705af0e10108ff837e450a14669b2711129	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0xd67c12734dc12240a6324db63ccd426964b71fe7	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0xf1a9589880dbf393f32a5b2d5a0054fa10385074	holds nothing at block 26,709,000
+0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0xfe721dd8ac8e47a4228a6147a25c65136f213eaa	holds nothing at block 26,709,000
 0x2ac7266739da8b55ecaad65db8d7f2f22f10ade34a21cb47b888689e857987e0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2b8a749fa4ef6c7a83a29a5f7a25551bbb9d8f66b78a0902359531085536cf6a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2c7053c475068fa8bd650e620e3ce2cbf34bf72923ea7cf7e7e2d81f0ad5ad5b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)

@@ -1,8 +1,8 @@
 ---
 id: realitioforeignproxyarbitrum-cb4b48d2-stipend-locked-payout
 format: 2
-title: "Kleros proxy for Arbitrum pays users by a send that anyone can trigger"
-status: candidate
+title: "Kleros proxy for Arbitrum pays users by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xcb4b48d2a7a44247a00048963f169d2b4ab045a6#code
   proxy_of:
   copies: 1
-  family:
+  family: '0x6da3a67cd5e9bb484f6ec0343a00833241556690aa26a935a45fa4d078b2f453'
   upgradeable: "no"
   admin:
 value:
@@ -93,13 +93,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ace5-238a-7116-a7e4-46e449a59d89, Ergo"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFeesAndRewards and handleFailedDisputeCreation are public, clear the contribution or delete the request, then pay the stored user with an unchecked send; the verified source settles it."
+  claims: "0874758ae5a05b47b33d170765285eb9ecc51c3a62321bd5d4e0dd4312f16cbd"
 related: []
 ---
 
 ## What happens
 
-People pay here to send a Reality.eth question on Arbitrum to Kleros's court, and get deposits and appeal fees back by send, in calls anyone can make. The claim is cleared first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here unclaimed.
+People pay here to send a Reality.eth question on Arbitrum to Kleros's court, and get deposits and appeal fees back by send, in calls someone else can make. The claim is cleared first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here unclaimed.
 
 ## Evidence
 
@@ -110,7 +116,7 @@ People pay here to send a Reality.eth question on Arbitrum to Kleros's court, an
 
 ### Mechanism
 
-withdrawFeesAndRewards (line 376) needs only a ruled dispute: it computes the beneficiary's reward, clears round.contributions (403) and pays with send (404), ignoring the result; withdrawFeesAndRewardsForAllRounds loops over it. handleFailedDisputeCreation (264) deletes a request whose dispute could not be opened (277) and sends the deposit back (280). A leftover of the deposit goes back the same way when the dispute opens. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call first, but so can anyone else. No function sends ETH elsewhere. It holds nothing at the block and no transaction to it was found; anyone can still use it.
+withdrawFeesAndRewards (line 376) needs only a ruled dispute: it computes the beneficiary's reward, clears round.contributions (403) and pays with send (404), ignoring the result; withdrawFeesAndRewardsForAllRounds loops over it. handleFailedDisputeCreation (264) deletes a request whose dispute could not be opened (277) and sends the deposit back (280). A leftover of the deposit goes back the same way when the dispute opens. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call first, but so can anyone else. No function sends ETH elsewhere. It holds no ETH at the block and no transaction to it was found; anyone may still use it.
 
 ### Checks
 
@@ -126,3 +132,4 @@ withdrawFeesAndRewards (line 376) needs only a ruled dispute: it computes the be
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40, for Kleros's Reality.eth proxies (the lead's ruling on #209, 21:04: one card per code).
+- 2026-12-26: confirmed (#5489): withdrawFeesAndRewards and handleFailedDisputeCreation re-read in the verified source: both pay a stored user by an unchecked send that a caller other than the payee can trigger, and clear the claim first. INFORMATIONAL under R3: only the payee that takes code loses.
