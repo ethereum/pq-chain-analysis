@@ -3,9 +3,8 @@ id: circleintegrationimplementation-aada05bd-rotate-signer-before-migrating
 format: 2
 title: Wormhole's USDC integration stops redeeming if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Recipients submit guardian signatures; guardians with code cannot vouch there, and only guardians change
-  the set.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -250,3 +249,4 @@ redeemTokensWithPayload (CircleIntegration.sol 158-190) requires the caller to b
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: justification corrected in review: the mint recipient submits the redemption, not a relayer; the guardians still cannot vouch there.
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users' funds lock, and only an upgrade the guardians vote for can change the verification; that is an upgrade path.

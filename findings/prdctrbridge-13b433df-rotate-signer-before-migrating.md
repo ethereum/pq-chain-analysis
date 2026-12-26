@@ -3,7 +3,7 @@ id: prdctrbridge-13b433df-rotate-signer-before-migrating
 format: 2
 title: Bridge users lose payouts if three of five authors take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Users submit the authors' signatures and cannot make them vouch; three migrated authors stop payouts
   and rotation.
 category: migration-notice
@@ -308,3 +308,4 @@ claimLower (214-221) is open to any account: a user or relayer submits the lower
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26681991; found by #4340, a live contract running code that had been removed as not used on its own.
 - 2026-12-23: confirmed with test-key calls at the block; classified third-party because users submit the authors' signatures and cannot make a migrated author vouch.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users lose if a signer migrates first, and the contract's own team can upgrade it.
