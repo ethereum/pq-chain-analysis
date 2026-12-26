@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: crossChainTransfer requires a whitelisted relayer and requires ecrecover to equal ct.sender; checks pass."
   claims: "44e8c1a984d1c06bf4a598c1096c55b8b73fc8fed02b19bb1577d655a2a5a780"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A whitelisted relayer sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "2eedfe27d207378719a30fc3bc8501ffb9693d6fe96330b3efa7071a346dc3de"
 related: []
 ---
 
@@ -147,7 +153,7 @@ Users sign transfer orders that a whitelisted relayer submits. crossChainTransfe
 
 ### Mechanism
 
-crossChainTransfer requires _relayersWhitelist[msg.sender]; the constructor whitelists the deployer. It calls verify(ct, signature), which recovers signer = _hashTypedDataV4(...).recover(signature) (ECDSA.recover calls ecrecover) and returns _nonces[ct.sender] == ct.nonce && signer == ct.sender. On passing it increments _nonces[ct.sender], optionally applies a permit, pulls ct.amountFromSender from ct.sender to the contract by transferFrom, and calls the bridge with callDataBridge. The relayer sends; a user whose account has real code cannot vouch in that transaction and the transfer reverts while its tokens stay in its wallet.
+crossChainTransfer requires _relayersWhitelist[msg.sender]; the constructor whitelists the deployer. It calls verify(ct, signature), which recovers signer = _hashTypedDataV4(...).recover(signature) (ECDSA.recover calls ecrecover) and returns _nonces[ct.sender] == ct.nonce && signer == ct.sender. On passing it increments _nonces[ct.sender], optionally applies a permit, pulls ct.amountFromSender from ct.sender to the contract by transferFrom, and calls the bridge with callDataBridge. Only a whitelisted relayer can send crossChainTransfer. It is paid nothing and supplies the bridge's ETH itself, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -161,3 +167,4 @@ crossChainTransfer requires _relayersWhitelist[msg.sender]; the constructor whit
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5007: re-judged by the owner's sender ruling of 2026-12-23: a whitelisted relayer sends the call and is paid nothing, so it stays no-vouch.
