@@ -3,8 +3,8 @@ id: nullmask-d64ef141-verifier-in-storage
 format: 2
 title: 'Nullmask''s shielded pool pays out on proofs a quantum computer could forge'
 status: confirmed
-severity: LOW
-justification: 'A forged withdrawal proof drains the pool; its admin can point the stored verifier elsewhere.'
+severity: MEDIUM
+justification: 'A forged withdrawal proof drains the pool; its admin can switch only once a post-quantum verifier is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -144,7 +144,7 @@ This shielded pool holds ETH and USDT and pays a withdrawal once the verifier wh
 
 ### Mechanism
 
-shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _verifyProof with the stored shieldedWithdrawalVerifier (line 1236), which reverts unless IVerifier(verifier).verify returns true (line 1449), then pays the recipient (_payWithdrawal). The verifier is a generated Honk verifier over BN254 whose final step calls precompile 0x08 (ShieldedWithdrawalVerifier.sol line 1902). setVerifiers (line 967) lets the admin (the upgrade controller's authorised caller) replace all three verifiers, so the fix is one setting once a post-quantum verifier exists.
+shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _verifyProof with the stored shieldedWithdrawalVerifier (line 1236), which reverts unless IVerifier(verifier).verify returns true (line 1449), then pays the recipient (_payWithdrawal). The verifier is a generated Honk verifier over BN254 whose final step calls precompile 0x08 (ShieldedWithdrawalVerifier.sol line 1902). setVerifiers (line 967) lets the admin (the upgrade controller's authorised caller) replace all three verifiers, so the fix is a new verifier plus one setting.
 
 ### Checks
 
@@ -162,3 +162,4 @@ shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _ver
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
 - 2026-12-09: confirmed the controller's 2-of-3 admin and its authorization at the pinned block; retained LOW for one operator's setting change.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

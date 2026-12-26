@@ -3,8 +3,8 @@ id: hashflowwormholemessenger-0a09b370-guardian-signatures
 format: 2
 title: Hashflow's Wormhole messenger fills pool trades on forgeable guardian keys
 status: confirmed
-severity: LOW
-justification: A forged trade message pays out a pool's tokens; its owner alone can switch the verifier it trusts.
+severity: MEDIUM
+justification: 'A forged trade message pays out a pool''s tokens; the owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -289,7 +289,7 @@ wormholeReceive (HashflowWormholeMessenger.sol 199-311) is permissionless. It ca
 - value at block 26,627,000: 0.00 ETH + 0 priced tokens = $1
 - Remotes read for Wormhole chains 1, 4, 5, 6, 23, 24 and 30: each maps to a Hashflow chain and a registered messenger.
 - The router at 0x55084ee0 is verified on Sourcify as HashflowRouter.
-- Rated LOW: one known operator, the owner, can switch the endpoint, and pools can revoke the messenger.
+- Rated MEDIUM: the owner can switch the endpoint only to one that checks post-quantum signatures, which has to be built. A pool that revokes the messenger ends its cross-chain trades.
 - Seven pools authorized the messenger in the router's UpdateXChainMessengerAuthorization logs (an explorer lead, none revoked); pool 0xdba43296 is read at the block: messenger and chain-20 peer authorized, router 0x55084ee0, 210 USDC held.
 
 ### History
@@ -297,3 +297,4 @@ wormholeReceive (HashflowWormholeMessenger.sol 199-311) is permissionless. It ca
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26627000.
 - 2026-12-14: filed for #2554 against Sourcify source and the node at the block.
 - 2026-12-14: checked for #2585: an authorized pool holding USDC read at the block, so impact is funds-loss and the question is closed; LOW kept.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

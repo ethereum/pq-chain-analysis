@@ -3,8 +3,8 @@ id: evmzkmptvalidator-276816f1-proof-verifier
 format: 2
 title: zkBridge receipt validator accepts BN254 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: "The oracle's default zk validator is forgeable, but its 3-of-N owner Safe can replace it any time via a setter."
+severity: MEDIUM
+justification: 'The oracle''s Safe can switch validators, but only to one that checks post-quantum proofs, which must be built first.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Set a different default zk validator (setDefaultZkValidator) before anyone calls verify() with a forged proof."
+action: 'Build hash-based receipt proofs and have the oracle''s owner Safe set the new validator with setDefaultZkValidator.'
 evidence_level: source
 checks:
 - id: verify
@@ -125,8 +125,7 @@ at whatever receive library the destination OApp uses. The oracle's owner (a 3-o
 getThreshold, shared with the sibling zkBridge oracles already carded) can replace the default zk validator at any
 time with setDefaultZkValidator (ZkBridgeOracleV2.sol 415, onlyOwner, no restriction once set -- unlike the ACE's
 setProof for the AZTEC validators, which refuses to modify an existing proof id); its proxy admin (0xe16d...46b0d,
-live) can also upgrade the whole oracle. A known operator can fix this by changing a setting, which the Severity
-rubric rates LOW.
+live) can also upgrade the whole oracle. The setting can only name another validator, and one with post-quantum proofs has to be built first: MEDIUM.
 
 ### Checks
 
@@ -142,3 +141,4 @@ rubric rates LOW.
   and active, though verify() itself has never been called); rated MEDIUM (reachable, owner/admin can fix), confirmed.
 - 2026-12-09: re-rated for #666 by CPerezz:01a257f1 from MEDIUM to LOW; the oracle owner Safe (3-of-N) can replace
   the default zk validator at any time via setDefaultZkValidator, a known operator changing a setting.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

@@ -3,8 +3,8 @@ id: contract-ddef181a-sp1-proof
 format: 2
 title: "Unverified bridge mints wrapped NFTs on SP1 proofs classical computing forges"
 status: confirmed
-severity: LOW
-justification: "A forged proof mints a bridged NFT to the wrong owner; the router's timelock can migrate the client."
+severity: MEDIUM
+justification: 'A forged proof mints a bridged NFT to the wrong owner; the router can switch only once a new client is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -279,7 +279,7 @@ The app asks the IBC router for cosmoshub-0's client, verifies an SP1 proof thro
 
 ### Mechanism
 
-The app stores ROUTER and clientId ("cosmoshub-0") and resolves lightClient() from the router at call time (no cached client); submitBatch (0x76b1905c) verifies the proof through the client and the gateway and records Proven(tokenId, recipient); claim (0x04951891) mints a recorded token. Its client 0x4bb8a05d has the immutable SP1 gateway as VERIFIER, whose unfrozen route 0x4388a21c goes to the v6.1.0 Groth16 verifier over BN254. The router's migrateClient is access-controlled: AccessManager 0x3fa3f45a maps selector 0xcce0b265 to role 0, its admin role, held by TimelockController 0xb3999b2d (three-day delay) whose only proposer is a Safe needing 4 of 7 owners; canCall(timelock, router, migrateClient) = (true, 0), so the client can be replaced. addClient cannot overwrite cosmoshub-0, so migration is the only route; the gateway's owner can also freeze the route. One known operator at each step: LOW. The earlier parenthetical (yes = MEDIUM, no = CRITICAL) does not match the table as applied; the sibling cards for this family settled LOW (#868).
+The app stores ROUTER and clientId ("cosmoshub-0") and resolves lightClient() from the router at call time (no cached client); submitBatch (0x76b1905c) verifies the proof through the client and the gateway and records Proven(tokenId, recipient); claim (0x04951891) mints a recorded token. Its client 0x4bb8a05d has the immutable SP1 gateway as VERIFIER, whose unfrozen route 0x4388a21c goes to the v6.1.0 Groth16 verifier over BN254. The router's migrateClient is access-controlled: AccessManager 0x3fa3f45a maps selector 0xcce0b265 to role 0, its admin role, held by TimelockController 0xb3999b2d (three-day delay) whose only proposer is a Safe needing 4 of 7 owners; canCall(timelock, router, migrateClient) = (true, 0), so the client can be replaced. addClient cannot overwrite cosmoshub-0, so migration is the only route; the gateway's owner can also freeze the route. The new client has to be built first: MEDIUM. The earlier parenthetical (yes = MEDIUM, no = CRITICAL) does not match the table as applied; 
 
 ### Checks
 
@@ -297,3 +297,4 @@ The app stores ROUTER and clientId ("cosmoshub-0") and resolves lightClient() fr
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: verifier link proven at block 26,588,000; the mint path is on chain (Proven in block 26,078,750, proven = ownerOf, 11 minted); wording moved to classical computing; the rating was left open on the router's migrateClient power.
 - 2026-12-09: answered on #899: migrateClient needs the AccessManager's admin role, held by a 3-day timelock whose only proposer is a 4-of-7 Safe, and canCall confirms it may call; addClient cannot overwrite an id, and the gateway's owner can freeze the route. Rated LOW, as the sibling cards for this client and app family were (#868): migration or freeze is one known operator's action, not an unfixable path. The team is not named (unverified code, an owner without code, a "Bad Bridge test collection"); `project` stays empty.
+- 2026-12-26: MEDIUM: a new client must be built (#209).

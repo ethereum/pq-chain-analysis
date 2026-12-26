@@ -3,8 +3,8 @@ id: sp1journalverifier-b899a719-sp1-proof
 format: 2
 title: SP1JournalVerifier passes SP1 proofs that a BN254 attacker could forge
 status: confirmed
-severity: LOW
-justification: "A forged proof sets a false score root in its snapshot; Succinct, the gateway's owner, can freeze the route."
+severity: MEDIUM
+justification: 'A forged proof sets the root a DAO weights votes by; the snapshot can switch only once a new adapter is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; the snapshot's verifier setter can then re-point it."
+action: 'Build an adapter that checks a post-quantum proof, and point the snapshot at it with setZkVerifier.'
 evidence_level: source
 checks:
 - id: groth16-verification
@@ -189,7 +189,7 @@ the journal shape (MerkleSnapshot, SignerSyncZkModule) and says a change of gues
 the consumer's zkVerifier re-pointed (13-16). Its one consumer is snapshot 0xb496f02c (unverified, 15,141 bytes, from a
 factory), which holds it as zkVerifier() and has a setZkVerifier setter. The same-size snapshot 0x19cff740 is paid
 proof fees by the ProvingVault 0x03bd82d8; this one had 15 proofs submitted directly by account 0xccb14703 and none
-through the vault, so no payment is shown to depend on its roots. Rated LOW: the gateway's owner can freeze the route.
+through the vault, so no payment is shown to depend on its roots. Rated MEDIUM: the snapshot can switch only to a new adapter, which has to be built.
 
 ### Checks
 
@@ -207,3 +207,4 @@ through the vault, so no payment is shown to depend on its roots. Rated LOW: the
   journal releases stayed open.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the consumer is snapshot 0xb496f02c; rated LOW (route
   freeze); what its roots gate stays open, so it stays a candidate.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

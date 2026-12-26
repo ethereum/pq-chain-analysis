@@ -3,9 +3,8 @@ id: plonkverifier-77d5c96d-forgeable-plonk-proof
 format: 2
 title: A forged proof for this rollup verifier would release the rollup's bridged ETH
 status: confirmed
-severity: LOW
-justification: One live account holding the rollup's verifier-removal role can delete this verifier with a single
-  call.
+severity: MEDIUM
+justification: 'The rollup''s three other verifiers fall to the same forgery, so deleting this one fixes nothing: one must be built.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -23,8 +22,7 @@ value:
   basis: escrow
 activity: {}
 impact: funds-loss
-action: Remove proof type 1 from the rollup with unsetVerifierAddress(1), from the account that holds the verifier-unsetter
-  role.
+action: 'Build a post-quantum verifier and list only it in the rollup; deleting this one alone leaves three others open.'
 evidence_level: source
 checks:
 - id: pairing
@@ -227,6 +225,42 @@ checks:
   for:
   - notes
   - whose
+- id: verifiers0
+  call: '0x2f3c205613d9451f88e19e011ed23775afe00c41'
+  fn: verifiers(uint256)(address)
+  args: [0]
+  is: '0x0c1f51ccb366177d2c09a6f446a55c2c8c86f074'
+  says: 'the rollup also accepts proof type 0, checked by 0x0c1f51cc'
+  for: [justification, action, notes]
+- id: srs0
+  bytecode: '0x0c1f51ccb366177d2c09a6f446a55c2c8c86f074'
+  has: 198e9393920d483a7260bfb731fb5d25f1aa493335a9e71297e485b7aef312c2
+  says: 'that verifier uses BN254 setup points too'
+  for: [justification, notes]
+- id: verifiers2
+  call: '0x2f3c205613d9451f88e19e011ed23775afe00c41'
+  fn: verifiers(uint256)(address)
+  args: [2]
+  is: '0xcdaaf2e3756409c93635adc3940233640e3004c6'
+  says: 'the rollup also accepts proof type 2, checked by 0xcdaaf2e3'
+  for: [justification, action, notes]
+- id: srs2
+  bytecode: '0xcdaaf2e3756409c93635adc3940233640e3004c6'
+  has: 198e9393920d483a7260bfb731fb5d25f1aa493335a9e71297e485b7aef312c2
+  says: 'that verifier uses BN254 setup points too'
+  for: [justification, notes]
+- id: verifiers3
+  call: '0x2f3c205613d9451f88e19e011ed23775afe00c41'
+  fn: verifiers(uint256)(address)
+  args: [3]
+  is: '0xe067e0132137a517c86625e09dba914625e2f557'
+  says: 'the rollup also accepts proof type 3, checked by 0xe067e013'
+  for: [justification, action, notes]
+- id: srs3
+  bytecode: '0xe067e0132137a517c86625e09dba914625e2f557'
+  has: 198e9393920d483a7260bfb731fb5d25f1aa493335a9e71297e485b7aef312c2
+  says: 'that verifier uses BN254 setup points too'
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -301,3 +335,4 @@ PlonkVerifier.Verify (gnark, BN254) derives challenges, folds the openings and e
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the rollup's escrow (was 0, held).
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: LOW to MEDIUM: three other verifiers fall to the same forgery.

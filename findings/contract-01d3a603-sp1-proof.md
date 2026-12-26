@@ -3,8 +3,8 @@ id: contract-01d3a603-sp1-proof
 format: 2
 title: A bridge mints a wrapped token on SP1 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: "A forged proof could mint the bridged token; Succinct, the gateway's owner, can freeze the route it uses."
+severity: MEDIUM
+justification: 'The bridge''s verifier and minter can''t be changed; minting is paused, and only a new bridge users move to fixes it.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this contract cannot change its verifier."
+action: 'Keep minting paused, and move the token to a new bridge that checks a post-quantum proof.'
 evidence_level: bytecode
 checks:
 - id: gateway-in-code
@@ -75,6 +75,36 @@ checks:
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
   says: only the gateway's owner can freeze a route, which stops every proof through it
   for: [justification, action]
+- id: receipt-verifier
+  call: '0x2c7db4c2ff8514334f62e6630226e95e72fa6056'
+  fn: receiptVerifier()(address)
+  is: '0x01d3a6032df5f892dfa8a1fc11f04f1c123c985f'
+  says: 'the controller trusts this contract as its receipt verifier'
+  for: [what, justification, action, notes]
+- id: mint-paused
+  call: '0x2c7db4c2ff8514334f62e6630226e95e72fa6056'
+  fn: mintPaused()(bool)
+  is: true
+  says: 'minting is paused at the block'
+  for: [what, justification, action, notes]
+- id: controller-locked
+  call: '0x540fda223a2198690d31920a921a0b9dff335dbf'
+  data: '0x20db81d6'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the token has locked its controller for good'
+  for: [justification, notes]
+- id: supply
+  call: '0x540fda223a2198690d31920a921a0b9dff335dbf'
+  fn: totalSupply()(uint256)
+  is: '5001000000'
+  says: 'the wrapped token has a supply of 5,001.00'
+  for: [notes]
+- id: governance
+  call: '0x2c7db4c2ff8514334f62e6630226e95e72fa6056'
+  fn: governance()(address)
+  is: '0xf77b1876803c01967c5a62ef28c5f6de4574f7e1'
+  says: 'one account governs the controller and can pause or resume minting'
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -92,9 +122,7 @@ related: []
 
 ## What happens
 
-This contract mints or releases the wrapped token 0x540f…5dbf it names, for its controller 0x2c7d…6056, on SP1 proofs
-it checks through Succinct's gateway, whose v6.1.0 route is Groth16 over BN254. A quantum computer could forge such a
-proof, and Succinct, the gateway's owner, can freeze the route.
+This contract checks SP1 proofs for a token bridge. On a valid one, the bridge's controller mints the wrapped token 0x540f…5dbf. The proofs are Groth16 over BN254, so a quantum computer could forge one. Minting is paused at the block; one account can resume it.
 
 ## Evidence
 
@@ -120,7 +148,7 @@ ETH. The gateway's owner alone sets routes (addRoute, freezeRoute, both onlyOwne
 - owner() and admin() at the block: no answer; no owner function in the dispatcher.
 - Not verified on Sourcify or Blockscout; value at the block: 0.00 ETH + 0 priced tokens = $0.
 - 3 transactions to it, all from the EOA 0xF77B1876, the last at block 26,430,248.
-- The fix does not need this contract: the gateway's owner can freeze route 0x4388a21c, which stops every v6.1.0 proof.
+- Succinct can freeze route 0x4388a21c, which stops every v6.1.0 proof, but it doesn't administer this bridge, so that isn't the bridge's fix. The controller holds this contract's address in its code, and the token can't change its controller any more (controller-locked).
 
 ### History
 
@@ -129,3 +157,4 @@ ETH. The gateway's owner alone sets routes (addRoute, freezeRoute, both onlyOwne
 - 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2; same eight selectors as contract-b79ff97e.
 - 2026-12-09: fifth reading for #850: the wrappedToken and controller calls name the purpose, the code makes no CALL, and
   the gateway's owner can freeze the route; confirmed LOW.
+- 2026-12-26: LOW to MEDIUM: Succinct's freeze isn't this bridge's fix, and nothing in the bridge can switch the verifier.

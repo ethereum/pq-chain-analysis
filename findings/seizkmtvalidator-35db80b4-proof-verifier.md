@@ -3,8 +3,8 @@ id: seizkmtvalidator-35db80b4-proof-verifier
 format: 2
 title: "zkBridge Sei validator accepts Groth16 proofs a quantum computer forges"
 status: candidate
-severity: LOW
-justification: "The oracle's owner Safe can point the Sei entry at another validator with setZkValidator: one known operator."
+severity: MEDIUM
+justification: 'The oracle''s Safe can switch validators, but only to one that checks post-quantum proofs, which must be built first.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -153,7 +153,7 @@ This validator checks Groth16 proofs over BN254 that a log sits in a Sei block's
 
 ### Mechanism
 
-verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the log against the proof's log hash, compresses the four inputs into one and calls verifyProof (SeiZkMtVerifier 476-512, precompile 0x08 at 27). The zkBridge oracle 0x8ddf05f9 (implementation 0xdff54e8d) picks it for endpoint 30280 (getZkValidator); verify (175-190) needs the payload hash to equal the proven log hash, then _verify checks the block with the Sei block updater and calls the receive library's verify (233), which lets the packet be delivered. A forged proof of a log in a block the updater accepted delivers a false message; the Sei block verifier has its own card. The owner, a 3-of-5 Gnosis Safe, can swap the validator with setZkValidator (424): LOW, one known operator changing a setting.
+verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the log against the proof's log hash, compresses the four inputs into one and calls verifyProof (SeiZkMtVerifier 476-512, precompile 0x08 at 27). The zkBridge oracle 0x8ddf05f9 (implementation 0xdff54e8d) picks it for endpoint 30280 (getZkValidator); verify (175-190) needs the payload hash to equal the proven log hash, then _verify checks the block with the Sei block updater and calls the receive library's verify (233), which lets the packet be delivered. A forged proof of a log in a block the updater accepted delivers a false message; the Sei block verifier has its own card. The owner, a 3-of-5 Gnosis Safe, can swap the validator with setZkValidator (424): MEDIUM, because a validator with post-quantum proofs has to be built first.
 
 ### Checks
 
@@ -179,3 +179,4 @@ verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the 
 
 - Which applications still receive Sei messages through this oracle, and what they hold: not settleable without a
   wide log scan this task's rules forbid.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

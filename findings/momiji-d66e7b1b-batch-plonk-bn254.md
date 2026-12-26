@@ -3,8 +3,8 @@ id: momiji-d66e7b1b-batch-plonk-bn254
 format: 2
 title: Offshift Momiji mints XFT on batch proofs a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: A forged BN254 PLONK batch proof would mint XFT up to the daily cap; the owner alone can set a new verifier.
+severity: MEDIUM
+justification: 'A forged batch proof mints XFT up to the daily cap; the owner can switch only once a new verifier is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -181,3 +181,4 @@ Momiji is Offshift's shielded batch system for XFT. A batch of private transacti
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; filed as a candidate, MEDIUM (exposure rubric: the fix is a new verifier set by the owner).
 - 2026-12-09: re-rated MEDIUM to LOW after the second reading (#338), step 2: the owner's `updateCircuits` sets the verifier directly, one known operator changing a setting.
 - 2026-12-09: team name checked for #582.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

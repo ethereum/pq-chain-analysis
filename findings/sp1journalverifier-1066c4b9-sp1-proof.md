@@ -3,8 +3,8 @@ id: sp1journalverifier-1066c4b9-sp1-proof
 format: 2
 title: SP1JournalVerifier passes SP1 proofs that a BN254 attacker could forge
 status: confirmed
-severity: LOW
-justification: "A forged proof sets a false score root and draws its proving fee; Succinct, the gateway's owner, can freeze the route."
+severity: MEDIUM
+justification: 'A forged proof sets a false score root and draws its fee; the snapshot can switch only once a new adapter is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; the snapshot's verifier setter can then re-point it."
+action: 'Build an adapter that checks a post-quantum proof, and point the snapshot at it with setZkVerifier.'
 evidence_level: onchain
 checks:
 - id: verify-44
@@ -162,8 +162,7 @@ gateway with an immutable program key. Snapshot 0x19cff740 (unverified, 15,141 b
 zkVerifier() and takes proofs through submitProof. The ProvingVault 0x03bd82d8 (verified on Etherscan) forwards a
 proof in submitAndClaim and, once the snapshot accepts it, credits the recipient a fee and the caller a gas refund from
 the community's ETH or USDC balance, capped per root by the community's policy. A forged proof thus sets a false root
-and draws its fee. The snapshot's setZkVerifier can re-point it, and the gateway's owner can freeze the v6.1.0 route:
-LOW, one known operator.
+and draws its fee. The snapshot's setZkVerifier can re-point it, but only to a new adapter, which has to be built: MEDIUM.
 
 ### Checks
 
@@ -182,3 +181,4 @@ LOW, one known operator.
   releases was not.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the consumer is a score snapshot that a proving vault pays
   proof fees for; rated LOW and confirmed.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
