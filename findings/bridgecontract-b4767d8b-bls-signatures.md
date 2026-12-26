@@ -4,7 +4,7 @@ format: 2
 title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
 status: confirmed
 severity: MEDIUM
-justification: A recovered group key signs withdrawals and mints; the contract cannot change, so users move to a new one.
+justification: "Forging the group key pays out and mints; the owner can close it and approve each payout with a one-time key."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
-  name: "BridgeContract"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781#code
   proxy_of:
   copies: 1
@@ -30,8 +30,8 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum signatures and move the funds; new BLS group keys do not help.
-evidence_level: source
+action: "Close the bridge, then have an owner contract with a post-quantum check open it for one payout at a time."
+evidence_level: bytecode
 checks:
 - id: withdraw
   source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
@@ -98,6 +98,38 @@ checks:
   is: 0
   says: no WGNK has been minted at the block
   for: [notes]
+- id: "owner-hands-over"
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  fn: "transferOwnership(address)()"
+  args: ["0xca11bde05977b3631167028862be2a173976ca11"]
+  from: "0xc0ef863b1c566f82da3cd2dd083c6716963452bf"
+  is: []
+  at: 26700000
+  says: "the owner can hand its role to a contract"
+  for:
+  - justification
+  - action
+  - notes
+- id: "owner-key-set"
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: "BridgeContract.sol"
+  lines: [1346, 1349]
+  has: ") external onlyOwner onlyAdminControl {"
+  says: "while the bridge is closed, only the owner installs a group key"
+  for:
+  - justification
+  - action
+  - notes
+- id: "owner-opens"
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: "BridgeContract.sol"
+  line: 1381
+  has: "function resetToNormalOperation() external onlyOwner onlyAdminControl {"
+  says: "only the owner opens it again"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -121,7 +153,7 @@ and mints of anything.
 
 ## Evidence
 
-- In the [verified source](https://eth.blockscout.com/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781?tab=contract), withdraw and mintWithSignature run `_verifyBLSSignature` against the epoch's group key, then pay or mint to the signed recipient.
+- In the [source](https://eth.blockscout.com/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781?tab=contract), withdraw and mintWithSignature run `_verifyBLSSignature` against the epoch's group key, then pay or mint to the signed recipient.
 
 ## Reviewer notes
 
@@ -130,8 +162,9 @@ and mints of anything.
 withdraw (BridgeContract.sol 1449-1511) checks the epoch, the request id and the group's BLS signature over the
 command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the same way. submitGroupKey accepts the next
 epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
-a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. Rated MEDIUM: a new
-deployment users move to; it holds nothing at the block.
+a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. It still takes ETH in. Rated MEDIUM (step 3; the owner's census session, 2026-12-26; the one-time-signer route, the owner, 2026-12-26): the owner can fix it.
+
+The fix: anyone can close the bridge once no new key came for 30 days, or it was never opened. Then the owner hands its role to a contract with a post-quantum check of its own. For each payout that contract installs a made-up group key, opens, pays and closes in one transaction. Run on a fork at block 26,700,000: 1 ETH sent in was paid out that way, and a stranger's use of the same key before and after was refused. The first payout needs 30 days without a new key.
 
 ### Checks
 
@@ -143,3 +176,4 @@ deployment users move to; it holds nothing at the block.
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
 - 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
+- 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.

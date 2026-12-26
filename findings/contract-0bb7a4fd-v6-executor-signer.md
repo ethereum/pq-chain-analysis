@@ -3,9 +3,8 @@ id: contract-0bb7a4fd-v6-executor-signer
 format: 2
 title: 1inch swap executor gates routes on a fixed, quantum-forgeable ECDSA key
 status: candidate
-severity: MEDIUM
-justification: The signer is fixed at deploy time, so only a new 1inch deployment fixes it; the executor holds only
-  dust.
+severity: LOW
+justification: "A forged key takes only what swaps leave behind; users' money passes through within their own swap."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -46,6 +45,61 @@ checks:
   - evidence-1
   - justification
   - what
+- id: "weth-left"
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f"]
+  is: "1"
+  at: 26700000
+  says: "one unit of WETH is left in it at block 26,700,000"
+  for:
+  - justification
+  - what
+  - notes
+- id: "usdt-left"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f"]
+  is: "0"
+  at: 26700000
+  says: "and no USDT"
+  for:
+  - justification
+  - what
+  - notes
+- id: "dai-left"
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f"]
+  is: "0"
+  at: 26700000
+  says: "and no DAI"
+  for:
+  - justification
+  - what
+  - notes
+- id: "usdt-before"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f"]
+  is: "10"
+  at: 26600000
+  says: "at block 26,600,000 it held 10 units of USDT"
+  for:
+  - justification
+  - what
+  - notes
+- id: "dai-before"
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0bb7a4fdea32910038dec59c20ccae3a6e66b09f"]
+  is: "7935417484789"
+  at: 26600000
+  says: "at block 26,600,000 it held 0.0000079 DAI"
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -77,7 +131,7 @@ related: []
 
 ## What happens
 
-This executor runs 1inch swap routes through its execute entry, which the 1inch router calls during a swap. A quantum attacker who recovers the route-signing key can run any route through it, but it holds only dust.
+This executor runs 1inch swap routes through its execute entry, which the 1inch router calls during a swap. A quantum attacker who recovers the route-signing key can run any route through it, but takes only what swaps leave behind: it holds no pool of funds.
 
 ## Evidence
 
@@ -88,7 +142,7 @@ This executor runs 1inch swap routes through its execute entry, which the 1inch 
 
 ### Mechanism
 
-User calls AggregationRouterV6.swap (0x07ed2379). The router transfers the input token to the executor and calls executor.execute(address) (0x4b64e492). The executor's first sub-call is ecrecover (precompile 0x01) on a 32-byte digest with a 65-byte signature. It compares the recovered address with a PUSH32 constant 0x4447696e7878c0fa2c581768f04c3871a9a57b76, masked to 160 bits. The signer is therefore a deploy-time constant and cannot be rotated. After the check, the executor runs the encoded route (Uniswap v4 unlockCallback, Curve, 1inch limit orders, processLeftovers). The router enforces the user's minimum return. The contract has no proxy slots and no owner(). The predecessor 0x27934db9 has the same signer constant and selector set.
+User calls AggregationRouterV6.swap (0x07ed2379). The router transfers the input token to the executor and calls executor.execute(address) (0x4b64e492). The executor's first sub-call is ecrecover (precompile 0x01) on a 32-byte digest with a 65-byte signature. It compares the recovered address with a PUSH32 constant 0x4447696e7878c0fa2c581768f04c3871a9a57b76, masked to 160 bits. The signer is therefore a deploy-time constant and cannot be rotated. After the check, the executor runs the encoded route (Uniswap v4 unlockCallback, Curve, 1inch limit orders, processLeftovers). The router enforces the user's minimum return. The contract has no proxy slots and no owner(). The predecessor 0x27934db9 has the same signer constant and selector set. Rated LOW (step 3; the owner's census session, 2026-12-26): by design it holds no pool. A user's money passes through within that user's own swap, and a forger cannot reach another user's swap, so it can take only leftovers: one unit of WETH at block 26,700,000, and 10 units of USDT and 0.0000079 DAI at block 26,600,000.
 
 ### Checks
 
@@ -100,3 +154,4 @@ User calls AggregationRouterV6.swap (0x07ed2379). The router transfers the input
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: MEDIUM to LOW (the owner's census session, 2026-12-26): by design it holds no pool; a forger takes only what swaps leave behind.

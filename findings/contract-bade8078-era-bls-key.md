@@ -3,8 +3,8 @@ id: contract-bade8078-era-bls-key
 format: 2
 title: A per-era BLS group key, read by a Merkle-trie state verifier, is forgeable
 status: confirmed
-severity: MEDIUM
-justification: A CRQC could forge this era's BLS signature; the caller cannot be repointed, so the only fix is a new deployment.
+severity: CRITICAL
+justification: "A forged era signature releases the orders its settlement contract holds; nobody can point that contract elsewhere."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Redeploy the verifier against a post-quantum committee key before anything trusts its verdicts.
+impact: funds-loss
+action: "Open no orders here; deploy the settlement contract again with a post-quantum committee check."
 evidence_level: bytecode
 checks:
 - id: era-count
@@ -78,6 +78,38 @@ checks:
   says: this contract itself exposes no owner function
   for:
   - justification
+- id: "takes-orders"
+  bytecode: "0x7dc442c0ad12af655620a3f574fc2fb3aa54f524"
+  has: "6323b872dd"
+  says: "the settlement contract's code calls transferFrom, which pulls an order's tokens in"
+  for:
+  - what
+  - notes
+  - justification
+- id: "order-entry"
+  bytecode: "0x7dc442c0ad12af655620a3f574fc2fb3aa54f524"
+  has: "636f79c3de"
+  says: "it has the entry 0x6f79c3de that opens an order"
+  for:
+  - what
+  - notes
+- id: "open-now"
+  call: "0x7dc442c0ad12af655620a3f574fc2fb3aa54f524"
+  fn: "paused()(bool)"
+  is: false
+  says: "it is not paused at the block"
+  for:
+  - justification
+  - notes
+- id: "verifier-named"
+  call: "0x7dc442c0ad12af655620a3f574fc2fb3aa54f524"
+  fn: "VERIFIER()(address)"
+  is: "0xbade807877e7828d237b50930458dd144c2e2adc"
+  says: "it names this contract as its verifier"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -95,7 +127,7 @@ related: []
 
 ## What happens
 
-This standalone contract stores one era's BLS12-381 committee public key. A Merkle-trie state verifier calls it, likely to check a committee signature over claimed state in a cross-chain dispute path. A quantum computer that recovers the committee's key can forge a signature and fool the verifier.
+This standalone contract stores one era's BLS12-381 committee public key. A settlement contract that takes users' orders in tokens reads it before it settles one. A quantum computer that recovers the committee's key can forge the signature behind a settlement and take the orders held there.
 
 ## Evidence
 
@@ -106,13 +138,13 @@ This standalone contract stores one era's BLS12-381 committee public key. A Merk
 
 ### Mechanism
 
-Decompiled (heimdall 0.9.2; no verified source). This contract itself has no owner and is not a proxy, so it cannot be changed. Its only known caller, 0x7dc442c0 (a Merkle-trie state verifier by its decompiled code), embeds this address as a zero-padded PUSH32 constant in its runtime code, so the era source is part of the logic rather than a storage setting; its owner is the single key 0xbaca281c. No setter repoints the caller, so the only fix is a new deployment. Nothing is known to move value today: neither address has ever transacted or holds ETH, which keeps this at MEDIUM on the fix-path rule.
+Decompiled (heimdall 0.9.2; no verified source). This contract itself has no owner and is not a proxy, so it cannot be changed. Its only known caller, 0x7dc442c0 (a Merkle-trie state verifier by its decompiled code), embeds this address as a zero-padded PUSH32 constant in its runtime code, so the era source is part of the logic rather than a storage setting; its owner is the single key 0xbaca281c. No setter repoints the caller, so the only fix is a new deployment. The caller takes orders: 0x6f79c3de pulls the order's token from its sender, and 0xf1bd0bff settles an order after it reads the era key here. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does. Neither address has transacted yet. The owner can pause it, which fixes nothing.
 
 ### Checks
 
 - Header facts at block 26,590,000.
 - Ruled out: this contract holds no ETH, and neither it nor its caller has ever transacted (explorer counters, re-read 2026-12-09).
-- The caller's decompiled code reads like a Merkle-trie state verifier; no verified source names it, and what its dispute path gates was not established.
+- The caller's decompiled code reads like a Merkle-trie state verifier; no verified source names it. Read from the decompiled code; no order was run.
 
 ### History
 
@@ -120,3 +152,4 @@ Decompiled (heimdall 0.9.2; no verified source). This contract itself has no own
 - 2026-12-09: settled whether the caller can be repointed: the era address is a PUSH32 constant in the caller's code (bytecode check added) and its owner is one key, so the only fix is a new deployment. Severity unchanged.
 - 2026-12-09: settled what the caller's dispute path gates: not establishable from unverified bytecode; nothing is known to move value today, so impact stays liveness.
 - 2026-12-09: confirmed for #670 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): the caller is a settlement contract that takes orders; rated by design. Impact set to funds-loss.
