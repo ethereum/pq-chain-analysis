@@ -3,8 +3,8 @@ id: lockreleaseoft-02a62567-dvn-escrow
 format: 2
 title: "XAUt adapter releases its escrow on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
-justification: "Forged verifier and operator keys release the escrow; the owner can replace both with settings."
+severity: MEDIUM
+justification: "Forged verifier and operator keys release the escrow; the fix is a new verifier plus the owner's settings."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -210,11 +210,18 @@ checks:
   for: [what, evidence-1, notes]
 - id: "can-grant"
   call: "0x43c42e363a5fc9ba71c5633ee455f232c718f084"
-  fn: "canCall(address,address,bytes4)(bool,uint32)"
-  args: ["0xd990bbbd03e3507ffa71605da1133c02b1bf6dd8", "0x43c42e363a5fc9ba71c5633ee455f232c718f084", "0xb428b0b0"]
-  is: [true, 0]
-  says: "the admin Safe can grant the operator role at once"
+  data: "0x25c471a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000d990bbbd03e3507ffa71605da1133c02b1bf6dd80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xd990bbbd03e3507ffa71605da1133c02b1bf6dd8"
+  is: "0x"
+  says: "the admin Safe can grant role 2, the operators' role, in one call"
   for: [justification, action, evidence-3, notes]
+- id: "can-grant-other"
+  call: "0x43c42e363a5fc9ba71c5633ee455f232c718f084"
+  data: "0x25c471a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000d990bbbd03e3507ffa71605da1133c02b1bf6dd80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -227,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 0.70353 XAUt to the payee; adapter 0.70353 -> 0. The admin Safe can switch verifiers and the operator role; the inbound bucket is disabled."
   claims: "64534688b4b53709f826cdf664f826cd0646903971739fecf3e10aa973878af4"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: admin Safe 0xd990bbbd calls grantRole for role 2 while another account's call reverts; its execute call sets the verifiers. One setting switches verifiers and the operator role, per the owner's 2026-12-26 rule."
+  claims: "b0e601f41a83ddd9e68365caa9181d873c07b03605ab19bfd16ca7bac0adbeb5"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -246,7 +259,7 @@ This lockbox holds 0.7035 XAUt that users sent to the Rise chain. It pays on a L
 
 Before it pays, the lockbox asks its interceptor 0x1e926b33 for an approval of the exact message. Any holder of role 2 in the access manager stores one with attestReceiveProof; five accounts sent the approvals so far, and each sends ordinary transactions, so its key can be derived too. The release check stores the approval by a state override; a separate check shows an operator can store it.
 
-An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30401 these are the required 589dedbd and 1 of 38027580, a59ba433. Each is a verifier with a card of its own that shows its ECDSA signers. The lockbox is not paused, and its inbound rate limit bucket is disabled, so the whole balance can be released. Rated LOW (R1/R2, the owner, 2026-12-25): the admin Safe, one owner, can set other verifiers and replace the operator role, both settings. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
+An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30401 these are the required 589dedbd and 1 of 38027580, a59ba433. Each is a verifier with a card of its own that shows its ECDSA signers. The lockbox is not paused, and its inbound rate limit bucket is disabled, so the whole balance can be released. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the admin Safe, one owner, can set other verifiers and replace the operator role, both settings, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -263,3 +276,4 @@ An OFT adapter locks the token when a user sends it and transfers it out of its 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; one release and the switch of verifiers simulated.
 - 2026-12-25: confirmed on a second reading (#5348): the release re-simulated with balances before and after; verifiers, config owner and limits re-read at block 26,700,000. LOW kept under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

@@ -4,12 +4,12 @@ format: 2
 title: Kraken's KBTC mints from one EOA key a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: One EOA owns KBTC, holds MINTER_ROLE and the ProxyAdmin, and minted in the window; one operator can move the mint.
+justification: One EOA mints without a cap; the owner, another EOA, can move the mint, the ownership and the ProxyAdmin.
 category: quantum-exposure
 pattern: PQ-4
 study:
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
   name: "KBTCV3"
@@ -23,14 +23,14 @@ contract:
   upgradeable: "yes"
   admin: "0x836263ae83750cd981aa9594002cd045bea08173"
 value:
-  usd: 334087018
+  usd: 381308418
   whose: mixed
   basis: market-cap
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Grant MINTER_ROLE to a contract that verifies post-quantum signatures, revoke the EOA, and move ownership to a PQ account.
+action: Move MINTER_ROLE, the admin role, the ownership and the ProxyAdmin to accounts with post-quantum authorisation.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -41,20 +41,6 @@ checks:
   has: ') external onlyRole(MINTER_ROLE) {'
   says: mint is limited to MINTER_ROLE
   for: [what, justification, evidence-1]
-- id: v3-grant
-  source: '0x35b436cea882b5a171a1d063f9f3e8b0a7499220'
-  file: src/token/KBTCV3.sol
-  lines: [398, 404]
-  has: '_grantRole(MINTER_ROLE, _owner);'
-  says: the V3 upgrade grants the owner the minter role
-  for: [what, justification, notes]
-- id: init-grant
-  source: '0x35b436cea882b5a171a1d063f9f3e8b0a7499220'
-  file: src/token/KBTCV3.sol
-  lines: [87, 89]
-  has: '_grantRole(DEFAULT_ADMIN_ROLE, account);'
-  says: initialization gives the owner the default admin role
-  for: [what, justification]
 - id: kraken
   source: '0x35b436cea882b5a171a1d063f9f3e8b0a7499220'
   file: src/token/KBTCV3.sol
@@ -62,31 +48,6 @@ checks:
   has: 'An upgradable ERC20 token contract for "Kraken Bitcoin" (KBTC).'
   says: the verified source names Kraken Bitcoin
   for: [project]
-- id: owner
-  call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
-  fn: owner()(address)
-  is: '0x05846731c556d70cad998bcc86fc9a1ca354025a'
-  says: the token owner is 0x05846731c556d70cad998bcc86fc9a1ca354025a
-  for: [what, justification, action]
-- id: owner-eoa
-  code: '0x05846731c556d70cad998bcc86fc9a1ca354025a'
-  is: empty
-  says: the owner has no code
-  for: [what, justification]
-- id: minter-role-owner
-  call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
-  fn: hasRole(bytes32,address)(bool)
-  args: ['0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6', '0x05846731c556d70cad998bcc86fc9a1ca354025a']
-  is: true
-  says: the owner holds MINTER_ROLE
-  for: [what, justification]
-- id: admin-role-owner
-  call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
-  fn: hasRole(bytes32,address)(bool)
-  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x05846731c556d70cad998bcc86fc9a1ca354025a']
-  is: true
-  says: the owner holds DEFAULT_ADMIN_ROLE and can grant or revoke roles
-  for: [action, justification]
 - id: impl
   storage: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -99,12 +60,6 @@ checks:
   is: '0x000000000000000000000000836263ae83750cd981aa9594002cd045bea08173'
   says: the EIP-1967 admin slot holds the ProxyAdmin
   for: [admin, notes]
-- id: proxyadmin-owner
-  call: '0x836263ae83750cd981aa9594002cd045bea08173'
-  fn: owner()(address)
-  is: '0x05846731c556d70cad998bcc86fc9a1ca354025a'
-  says: the ProxyAdmin's owner is the same EOA
-  for: [what, justification, action]
 - id: upgrade
   source: '0x836263ae83750cd981aa9594002cd045bea08173'
   file: src/proxy/KBTCProxyAdmin.sol
@@ -115,30 +70,15 @@ checks:
 - id: supply
   call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
   fn: totalSupply()(uint256)
-  is: '712871821504'
-  says: 7,128.71821504 kBTC are outstanding
+  is: '791134622010'
+  says: 7,911.34622010 kBTC are outstanding
   for: [evidence-3, what]
 - id: btc-price
   call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
   data: '0xfeaf968c'
-  is: '0x0000000000000000000000000000000000000000000000070000000000006bcf0000000000000000000000000000000000000000000000000000044328ddbcd9000000000000000000000000000000000000000000000000000000006b18ca6c000000000000000000000000000000000000000000000000000000006b18cab30000000000000000000000000000000000000000000000070000000000006bcf'
-  says: BTC/USD is $46,864.95 at the block
+  is: '0x0000000000000000000000000000000000000000000000070000000000006e5e00000000000000000000000000000000000000000000000000000462307923cf000000000000000000000000000000000000000000000000000000006b2d01af000000000000000000000000000000000000000000000000000000006b2d01bf0000000000000000000000000000000000000000000000070000000000006e5e'
+  says: BTC/USD is $48,197.67 at the block
   for: [justification, notes]
-- id: mint-tx
-  tx: '0x028be557839cbe3408fae21c916cbf1740ce13f3834668abd62f09777d1ed2b2'
-  to: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
-  ok: true
-  says: a mint transaction to KBTC succeeded at block 26,570,495
-  for: [evidence-2, what]
-- id: mint-log
-  logs: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
-  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
-  topics: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x00000000000000000000000055af1e49cc799491a3e16a4faddbe742b66fd562']
-  from: 26570495
-  to: 26570495
-  min: 1
-  says: KBTC minted to 0x55af1e49cc799491a3e16a4faddbe742b66fd562 in that block
-  for: [evidence-2, what]
 - id: paused
   call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
   fn: paused()(bool)
@@ -163,8 +103,8 @@ checks:
   call: '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'
   fn: balanceOf(address)(uint256)
   args: ['0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98']
-  is: '728655'
-  says: the proxy holds 0.00728655 of its own KBTC, sent to it
+  is: '2238932'
+  says: the proxy holds 0.02238932 of its own KBTC, sent to it
   for: [notes]
 - id: r1-balance
   call: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'
@@ -187,6 +127,113 @@ checks:
   is: '1100100000000000'
   says: the proxy holds 1.1001e15 of a second unpriced token airdropped to it
   for: [notes]
+- id: minter
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x35316e03b117cd25209cd43d4bb7982caaf46324"]
+  is: true
+  says: "this account holds the minter role"
+  for: [what, justification, evidence-1]
+- id: minter-eoa
+  code: "0x35316e03b117cd25209cd43d4bb7982caaf46324"
+  is: empty
+  says: "it has no code, so its key is ECDSA"
+  for: [what, justification, evidence-1]
+- id: pool-minter
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x0a686ce11818808d332db8b9891fb13ebe640085"]
+  is: true
+  says: "Kraken's CCIP pool holds the minter role too"
+  for: [notes]
+- id: owner
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  fn: "owner()(address)"
+  is: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  says: "the token owner is 0xe8b1eb88"
+  for: [what, justification, action]
+- id: owner-eoa
+  code: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  is: empty
+  says: "the owner has no code"
+  for: [what, justification, action]
+- id: admin-role
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"]
+  is: true
+  says: "the owner holds the admin role, which grants and revokes the minter role"
+  for: [what, justification, action]
+- id: old-minter
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x05846731c556d70cad998bcc86fc9a1ca354025a"]
+  is: false
+  says: "the key that minted before no longer has the minter role"
+  for: [notes]
+- id: old-admin
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x05846731c556d70cad998bcc86fc9a1ca354025a"]
+  is: false
+  says: "nor the admin role"
+  for: [notes]
+- id: proxyadmin-owner
+  call: "0x836263ae83750cd981aa9594002cd045bea08173"
+  fn: "owner()(address)"
+  is: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  says: "the ProxyAdmin's owner is the same account"
+  for: [what, justification, action]
+- id: grants-minter
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  is: "0x"
+  says: "the owner can grant the minter role to another account"
+  for: [justification, action]
+- id: passes-admin
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  data: "0x2f2ff15d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  is: "0x"
+  says: "and the admin role"
+  for: [action, notes]
+- id: hands-over
+  call: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  data: "0xf2fde38b000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  is: "0x"
+  says: "it can start handing the token over"
+  for: [action, notes]
+- id: proxy-hands-over
+  call: "0x836263ae83750cd981aa9594002cd045bea08173"
+  data: "0xf2fde38b000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  is: "0x"
+  says: "and the ProxyAdmin"
+  for: [action, notes]
+- id: mint-tx
+  tx: "0xa36b0a31e7d307c2a31136ef211e122cde381f1772bc62a930c355636ead4afc"
+  to: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  ok: true
+  says: "a mint transaction to KBTC succeeded at block 26,680,192"
+  for: [evidence-2, what]
+- id: mint-log
+  logs: "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x00000000000000000000000055af1e49cc799491a3e16a4faddbe742b66fd562"]
+  from: 26680192
+  to: 26680192
+  has: "46b8190b"
+  says: "it minted 11.86470155 KBTC"
+  for: [evidence-2, what]
+- id: sell-supply
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98", "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", 100, "791134622010", 0]
+  is: "10944808264"
+  says: "Uniswap v3's pool 0x64869c8d4b7c5a6a2f102c9fceea7f7de846b672 would pay 109.45 WBTC for as many KBTC as exist"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
@@ -205,34 +252,42 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,590,000 and the LOW rating matches the rubric as re-rated: the owner EOA holds DEFAULT_ADMIN_ROLE and owns the ProxyAdmin, so one known operator can grant MINTER_ROLE to a PQ-controlled account or contract and revoke the EOA (step 3; the lead's ruling on #1838, precedent tectonicvalidator-78fdede8)."
   claims: "5312d578439e421ee1fcd005f08455b37f5d819919d74fb492b2a3ba7c172366"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. Minter 0x35316e03 and owner 0xe8b1eb88 are plain accounts, the old key holds no role, and supply times price gives the value. Every hand-over call passes. LOW stands (#1838)."
+  claims: "a148a48f5f076240df85e529532c7084d5ae1ed04e69cc1a4ab973e212382929"
 related: []
 ---
 
 ## What happens
 
-Kraken's KBTC is a wrapped BTC whose mint accepts calls only from MINTER_ROLE. The role, the token ownership and the ProxyAdmin all sit on one address with no code, which minted in the window. A quantum attacker who derives that key mints KBTC without limit and upgrades the token.
+Kraken's KBTC is a wrapped BTC whose mint accepts calls only from MINTER_ROLE. One account with no code holds it and mints; another owns the token and its ProxyAdmin. A quantum attacker who derives the first key mints KBTC without limit; the second key can also upgrade the token.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x35b436cea882b5a171a1d063f9f3e8b0a7499220#code) is `external onlyRole(MINTER_ROLE)`, and the owner holds that role.
-- [This transaction](https://etherscan.io/tx/0x028be557839cbe3408fae21c916cbf1740ce13f3834668abd62f09777d1ed2b2) called the token directly and minted 13.4574245 kBTC.
-- [KBTC](https://etherscan.io/token/0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98) has 7,128.71821504 tokens outstanding, an upper bound of about $334M at the block's BTC price, not funds held.
+- [mint](https://etherscan.io/address/0x35b436cea882b5a171a1d063f9f3e8b0a7499220#code) is `external onlyRole(MINTER_ROLE)`, and [0x35316e03](https://etherscan.io/address/0x35316e03b117cd25209cd43d4bb7982caaf46324), an account with no code, holds that role.
+- [This transaction](https://etherscan.io/tx/0xa36b0a31e7d307c2a31136ef211e122cde381f1772bc62a930c355636ead4afc) called the token directly and minted 11.86470155 KBTC.
+- [KBTC](https://etherscan.io/token/0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98) has 7,911.35 tokens outstanding, about $381M at the block's BTC price. For that many forged ones, Uniswap's [WBTC pool](https://etherscan.io/address/0x64869c8d4b7c5a6a2f102c9fceea7f7de846b672) would pay 109.45 WBTC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-KBTC is a TransparentUpgradeableProxy at 0x73e0c0d4 whose implementation slot holds KBTCV3 0x35b436ce. mint(account,value) (KBTCV3 line 108-113) requires MINTER_ROLE. The V3 reinitializer (lines 398-405) grants DEFAULT_ADMIN_ROLE, MINTER_ROLE and BURNER_ROLE to owner(); owner() at the block is 0x05846731c556d70cad998bcc86fc9a1ca354025a, an account with no code. The same address owns the ProxyAdmin 0x836263ae (its owner() answers 0x05846731), and KBTCProxyAdmin.upgradeAndCall (lines 37-43) is onlyOwner. So one secp256k1 key can mint, burn, grant roles and replace the implementation. The mint transaction 0x028be557 called the token directly (tx.to is the proxy) and emitted a Transfer from the zero address to 0x55af1e49; the mint guard means its caller was the role holder. A quantum attacker needs the owner's public key, which is known because the address has sent transactions.
+KBTC is a TransparentUpgradeableProxy at 0x73e0c0d4 whose implementation slot holds KBTCV3 0x35b436ce. mint(account,value) (KBTCV3 lines 108-113) requires MINTER_ROLE. At the block two accounts hold it: 0x35316e03, which has no code and minted at block 26,680,192, and Kraken's CCIP pool 0x0a686ce1, which has its own card (burnminttokenpool-0a686ce1). owner() is 0xe8b1eb88, an account with no code; it holds DEFAULT_ADMIN_ROLE and owns the ProxyAdmin 0x836263ae, whose upgradeAndCall (lines 37-43) is onlyOwner. So one key mints, and a second grants roles and replaces the implementation. Both have sent transactions, so their public keys are known. Kraken moved these roles from 0x05846731 between blocks 26,644,192 and 26,651,015.
 
 ### Checks
 
-- Header facts read at block 26,590,000: proxy 0x73e0c0d4, implementation 0x35b436ce, EIP-1967 admin 0x836263ae, upgradeable yes, name KBTCV3.
-- Ruled out: a contract owner or minter. owner() and the ProxyAdmin owner both answer 0x05846731, and eth_getCode there is empty at the block.
-- Ruled out: a closed mint. mint's guards are MINTER_ROLE, whenNotPaused and notBlacklisted (KBTCV3 _update, lines 190-208), all of them controlled by the owner through the roles it holds; the token was not paused at the block, and the role holder minted in the window.
-- The value is the token's whole supply at the block's BTC/USD price (7,128.71821504 kBTC, $46,864.95 per BTC), not funds held. The proxy holds 0 ETH and none of tools/tokens.json's priced tokens; of the four tokens it ever received (the ERC-20 transfer list with to_address = the proxy, checked 2026-12-11), it still holds 0.00728655 of its own KBTC and dust of three unpriced tokens, all of it sweepable by the owner's withdrawERC20.
+- Header facts at block 26,700,000: proxy 0x73e0c0d4, implementation 0x35b436ce, EIP-1967 admin 0x836263ae, upgradeable yes, name KBTCV3.
+- Ruled out: a closed mint. mint's guards are MINTER_ROLE, whenNotPaused and notBlacklisted (KBTCV3 _update, lines 190-208), all controlled by the owner; the token was not paused at the block.
+- The value is the token's whole supply at the block's BTC/USD price (7,911.34622010 KBTC, $48,197.67 per BTC), not funds held. The proxy holds no ETH, 0.02238932 KBTC and three unpriced tokens, which the owner's withdrawERC20 (lines 214-222) can sweep.
+- What a forger can sell: Lending markets, Uniswap v4 and other venues aren't counted.
+- LOW assumes that key moves to an account with post-quantum authorisation before an attack (the lead, #1838). A forger who already has it can undo a new minter.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the role and owner calls, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): corrected the mint-guard sentence (pause and blacklist exist and are owner-controlled), and backed the holdings claim with the received-token balances and the owner's withdrawERC20 sweep.
 - 2026-12-11: MEDIUM, re-rated LOW by step 3 (#1838): one known operator can move the mint (precedent tectonicvalidator-78fdede8).
+- 2026-12-26: moved to block 26,700,000 (#5330): Kraken changed the minter, the owner and the admin after the first reading; a pool quote added; rating unchanged.

@@ -224,6 +224,37 @@ checks:
   has: "forging one takes the same ≥⅓ of the"
   says: the contract's comment says forging a Celestia header takes a third of the anchor's validator set
   for: [notes]
+- id: unpriced-drv
+  call: "0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2e7df4faf35a1599979c7e764444e112d936ec42"]
+  at: 26700000
+  is: "103937400406026362890092570"
+  says: "at block 26,700,000 it holds 103,937,400.41 DRV"
+  for: [evidence-3, notes]
+- id: unpriced-khype
+  call: "0x319053b625e598994dd1179948771a4c2f66b873"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2e7df4faf35a1599979c7e764444e112d936ec42"]
+  at: 26700000
+  is: "373011078418845830873677"
+  says: "at block 26,700,000 it holds 373,011.08 kHYPE"
+  for: [evidence-3, notes]
+- id: unpriced-hype
+  call: "0x0762365e088fb8d285b295d782bb7b23690713e2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2e7df4faf35a1599979c7e764444e112d936ec42"]
+  at: 26700000
+  is: "215031538029851986128128"
+  says: "at block 26,700,000 it holds 215,031.54 HYPE"
+  for: [evidence-3, notes]
+- id: sell-drv
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b1d1eae60eea9525032a6dcb4c1ce336a1de71be0000000000000000000000000000000000000000000000000000000000003a98000000000000000000000000000000000000000000000000000000000000012c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055f999c42174609462001a00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  is: "0x0000000000000000000000000000000000000000000000035f6a790f68529c6c00000000000000000000000000000000000000000000000000000000000b316b"
+  says: "Uniswap v4's 1.5% ETH pool would pay 62.2 ETH for all of that DRV"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -236,6 +267,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitBatch verifies SP1 through the gateway's unfrozen route to a BN254 Plonk verifier, then the outbox pays from this vault (unlimited allowance); submitter, bucket and pause only delay"
   claims: "6da8cbdb722eebf0f0e08aefbe99a0183fe4d100f97894891d217e56c601a991"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The outbox's fixed prices are above the market: DRV 0.373 against 0.327, kHYPE 90 against 70.9, HYPE 87.7 against 69.3. Value and rating unchanged."
+  claims: "e9cd7a0779d2386e9d6af9d371ceaf0bfdb44e91187f79f02e2437028460b015"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The v4 quoter pays 62.2 ETH for all the vault's DRV, the amount its balance check reads. Rest unchanged since my last reading."
+  claims: "f92d94a2a69b316faed0fdff77775a55796051da2d316d5a9ee8ad3a0c422dc3"
 related:
 - sp1verifier-c3c6ddda-sp1-verifier
 ---
@@ -248,6 +291,7 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 - The [outbox](https://etherscan.io/address/0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418#code) pays each proven withdrawal from the [vault](https://etherscan.io/address/0x5d6d9d01a79625d5175d68a4b7eb1ff390438245#code), which lets it spend without limit.
 - The [VerifiableApp](https://etherscan.io/address/0x3d35ca539242a2b5f7a08340f8b96006edeb91cb#code) checks each batch with SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code), built on BN254.
+- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price.
 
 ## Reviewer notes
 
@@ -265,9 +309,11 @@ VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gatewa
 - value at block 26,641,000: 0.00 ETH + 11 priced tokens = $101,020,426
 - The batch transaction's calldata was decoded with cast against the submitBatch ABI; its proof bytes start with 0x5a093a2f and its one withdrawal names the USDC asset label 0x57b03e14.
 - The global bucket is the fallback for a recipient with no bucket of its own; per-recipient buckets were not enumerated.
+- DRV, kHYPE and HYPE stay out of the value. Uniswap v4's 1.5% ETH pool would have paid 62.2 ETH for all of the DRV; other pools aren't counted.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the owner Safe can switch the verifier, but a post-quantum proof system must come first.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.
