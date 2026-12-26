@@ -178,6 +178,13 @@ sources:
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - securitizebridge-29b9259d-rotate-signer-before-migrating
+reviews:
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the core bridge answering verified, executeVAAv1 mints 1,000,000 HLSCOPE to a new account, and the real core bridge refuses the same call; issueTokens has no cap."
+  claims: "2fad9ec00f5d54239a0c2e4f93757f47aec27e9a03d7c8949b39a9b42efabbef"
 ---
 
 ## What happens

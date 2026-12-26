@@ -211,6 +211,13 @@ sources:
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - securitizebridge-56cf2ea9-rotate-signer-before-migrating
+reviews:
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the core bridge answering verified, 74,999,998 BUIDL-I reach a new account and one unit more fails on the two-step wallet's allowance; the real core bridge refuses the call."
+  claims: "e8b5f23eda60638e5e9862ff520593b7f0cc4c49873a4215c53a89380922a75e"
 ---
 
 ## What happens

@@ -178,6 +178,13 @@ sources:
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - securitizebridge-43b93ed4-rotate-signer-before-migrating
+reviews:
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the core bridge answering verified, executeVAAv1 mints 1,000,000 ACRED to a new account, and the real core bridge refuses the same call; issueTokens has no cap."
+  claims: "6153a6fbce0423764df35d0e8f2a9fd50d21dced66dd954600ea5f3830004ce2"
 ---
 
 ## What happens
