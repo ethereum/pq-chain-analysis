@@ -3,8 +3,8 @@ id: wormholerelayer-27428dd2-guardian-signatures
 format: 2
 title: Wormhole's relayer delivers arbitrary messages on forgeable guardian signatures
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian signatures deliver any payload to receivers that trust the relayer; the fix needs a guardian vote.
+severity: HIGH
+justification: "Forged guardian keys deliver any payload to receivers that trust it; only 13 of the 19 guardians can sign the fix."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -243,6 +243,15 @@ checks:
   says: Wormhole's own SDK lists this address as the Ethereum relayer
   for:
   - project
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a26b1f-e691-7094-b843-f2f6cc3060ec"
   date: 2026-12-12
@@ -272,7 +281,7 @@ Wormhole's relayer delivers a message to a receiver when 13 of the 19 guardians 
 
 ### Mechanism
 
-deliver (WormholeRelayerDelivery.sol 58-132) calls parseAndVerifyVM on the immutable core bridge (67), requires the emitter to be the relayer registered for the source chain (73-76), decodes the instruction, requires msg.value to cover receiver value and refund (113-118), the target chain to be Ethereum (121) and the message keys to match the extra VAAs (126). executeDelivery skips a hash already delivered successfully (269), then executeInstruction calls receiveWormholeMessages on the target with the instruction's payload, senderAddress and source chain (312-332). There is no pause, cap or rate limit. A forger with 13 guardian keys signs a delivery VAA as a registered relayer emitter and makes any receiver that trusts this relayer and the named sender act on any payload. Receiver value comes from the deliverer's msg.value, not from the relayer. Governance (upgrade, register a chain, set the default provider) runs only on a VAA from the core bridge's governance emitter (WormholeRelayerGovernance.sol 182-211), signed by the same guardians; there is no admin key. The fix is a guardian vote: post-quantum guardian keys and an upgraded core bridge, and the relayer if its implementation must change. Rated MEDIUM like the other Wormhole consumers whose fix is that guardian vote.
+deliver (WormholeRelayerDelivery.sol 58-132) calls parseAndVerifyVM on the immutable core bridge (67), requires the emitter to be the relayer registered for the source chain (73-76), decodes the instruction, requires msg.value to cover receiver value and refund (113-118), the target chain to be Ethereum (121) and the message keys to match the extra VAAs (126). executeDelivery skips a hash already delivered successfully (269), then executeInstruction calls receiveWormholeMessages on the target with the instruction's payload, senderAddress and source chain (312-332). There is no pause, cap or rate limit. A forger with 13 guardian keys signs a delivery VAA as a registered relayer emitter and makes any receiver that trusts this relayer and the named sender act on any payload. Receiver value comes from the deliverer's msg.value, not from the relayer. Governance (upgrade, register a chain, set the default provider) runs only on a VAA from the core bridge's governance emitter (WormholeRelayerGovernance.sol 182-211), signed by the same guardians; there is no admin key. The fix is post-quantum guardian keys and an upgraded core bridge. Rated HIGH (step 3; the owner's census session, 2026-12-26): 13 of the 19 independent guardians must sign it.
 
 ### Checks
 
@@ -288,4 +297,5 @@ deliver (WormholeRelayerDelivery.sol 58-132) calls parseAndVerifyVM on the immut
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26600000.
-- 2026-12-12: independent read for #2178: read the delivery path and governance from verified source, the proxy slots, the ETH balance, the core bridge, guardian set 7 and the relayer registration at the block; set value basis to held (nothing held, receivers not enumerated); MEDIUM kept, consistent with the confirmed Wormhole consumer cards.
+- 2026-12-12: independent read for #2178: read the delivery path and governance from verified source, the proxy slots, the ETH balance, the core bridge, guardian set 7 and the relayer registration at the block; set value basis to held (nothing held, receivers not enumerated).
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.

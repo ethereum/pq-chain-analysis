@@ -3,8 +3,8 @@ id: governance-23fea551-governance-executor
 format: 2
 title: Wormhole's guardian governance runs any call on token contracts it controls
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian keys run any call here, upgrades of the NTT managers it owns included; the fix needs the guardians.
+severity: HIGH
+justification: "Forged guardian keys run any call here, upgrades of the managers it owns included; 13 of 19 guardians must sign a fix."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -226,6 +226,25 @@ checks:
   override: {"0xe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0": {"code": "0x6370a082315f523060205260205f6024601c737fc66500c84a76ad7e9c93437bfc5ac33e2ddae95afa505f5160405263a9059cbb5f5273bebebebebebebebebebebebebebebebebebebebe6020525f5f6044601c5f737fc66500c84a76ad7e9c93437bfc5ac33e2ddae95af15060015f5260205ff3"}, "0xe1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1": {"code": "0x6370a082315f523060205260205f6024601c736982508145454ce325ddbe47a25d4ec3d23119335afa505f5160405263a9059cbb5f5273bebebebebebebebebebebebebebebebebebebebe6020525f5f6044601c5f736982508145454ce325ddbe47a25d4ec3d23119335af15060015f5260205ff3"}, "0xe2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2": {"code": "0x6370a082315f523060205260205f6024601c7358d97b57bb95320f9a05dc918aef65434969c2b25afa505f5160405263a9059cbb5f5273bebebebebebebebebebebebebebebebebebebebe6020525f5f6044601c5f7358d97b57bb95320f9a05dc918aef65434969c2b25af15060015f5260205ff3"}, "0xe3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3": {"code": "0x6370a082315f523060205260205f6024601c73b1110919016846972056ab995054d65560d5f05e5afa505f5160405263a9059cbb5f5273bebebebebebebebebebebebebebebebebebebebe6020525f5f6044601c5f73b1110919016846972056ab995054d65560d5f05e5af15060015f5260205ff3"}}
   says: "the same upgrades from another account are refused"
   for: [notes]
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
+- id: "fix-current-set"
+  source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  file: "contracts/Governance.sol"
+  line: 198
+  has: "getCurrentGuardianSetIndex()"
+  says: "a governance message counts only when the current guardians signed it"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a260b2-1ae4-70b5-80bc-56e07cfd48bd"
   date: 2026-12-10
@@ -282,11 +301,12 @@ performGovernance(vaa) calls parseAndVerifyVM (line 119) on the core contract 0x
 
 - Value: the AAVE in the manager 0x197a0364 ($389,169), as escrow. The other three hold tokens with no price in the list: 359,204 MORPHO, 270.7 billion PEPE and 7.96 million BILL. No delay or cap applies. The managers' own cards, if any, count the same tokens.
 - The guardian check itself is carded (wormhole-98f3c9e6-guardian-signatures); this card covers what the governance contract runs on it. The locking managers are release contracts of the bridge task, not this card.
-- Rated MEDIUM by step 2: the fix is the guardians moving to post-quantum keys and a guardian-signed upgrade of the core contract (several parties), as on the core card.
+- Rated HIGH (step 3; the owner's census session, 2026-12-26): only 13 of the 19 independent guardians together can sign the fix, an upgrade of the core contract.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
-- 2026-12-10: second reading for #1389; MEDIUM kept. The core contract is upgradeable, not immutable (only its address is fixed here); unbacked claims on transceivers and two managers' holdings dropped; the AAVE manager's code and mode checked.
+- 2026-12-10: second reading for #1389; MEDIUM kept. The core contract is upgradeable, not immutable (only its address is fixed here).
 - 2026-12-12: team name checked for #2049: wormhole kept, backed by the verified source (src/wormhole/Governance.sol line 59, the wormhole-foundation governance standard).
 - 2026-12-25: value 0 (held) to 389,169 (escrow): what a forgery releases elsewhere, for #5321; the upgrades simulated. MEDIUM kept.
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.

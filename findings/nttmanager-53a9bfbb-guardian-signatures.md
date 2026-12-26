@@ -3,8 +3,8 @@ id: nttmanager-53a9bfbb-guardian-signatures
 format: 2
 title: BILL NTT manager releases locked tokens on forgeable Wormhole guardian keys
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian signatures release the locked tokens; the owner can add a verifier once a post-quantum one exists.
+severity: HIGH
+justification: "Forged guardian keys release the locked tokens; its owner acts only on a message that 13 of the 19 guardians sign."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Add a post-quantum transceiver and raise the threshold, once one exists, or move Wormhole to post-quantum guardian keys.
+action: "Have the guardians approve a transceiver that checks post-quantum signatures, then remove this one."
 evidence_level: source
 checks:
 - id: mode
@@ -238,6 +238,25 @@ checks:
   says: the owner can add a transceiver, such as a post-quantum one
   for:
   - action
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
+- id: "owner-acts"
+  source: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
+  file: "src/wormhole/Governance.sol"
+  line: 119
+  has: "wormhole.parseAndVerifyVM(encodedVM);"
+  says: "the manager's owner acts only after the Wormhole core verifies a guardian message"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -287,9 +306,10 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and delivers th
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found as an emitter of Wormhole messages on Ethereum in six 1,000-block windows of the core bridge's logs, between blocks 26,149,001 and 26,600,000; its transceiver's nttManager() names this address.
 - The verifier itself is carded (wormhole-98f3c9e6); this entry covers a contract holding money behind it.
-- Rated MEDIUM like the LayerZero lockbox adapters: the owner's setting is the fix, but it needs a post-quantum verifier that does not exist yet.
+- The owner is Wormhole's governance contract 0x23fea551, which only runs calls that 13 of the 19 guardians sign. Rated HIGH (step 3; the owner's census session, 2026-12-26): more than ten independent guardians must act.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: checked for #1403 against verified source; added the reads of the guards, the guardian set and the names noted in Checks.
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): the owner acts only on what 13 of the 19 guardians sign.
