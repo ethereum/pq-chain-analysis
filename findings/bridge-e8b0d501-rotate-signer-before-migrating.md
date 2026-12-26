@@ -3,7 +3,7 @@ id: bridge-e8b0d501-rotate-signer-before-migrating
 format: 2
 title: Bridge stops if two of its three oracles take real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: "If two oracles' accounts take real code, users' tokens lock for good; only the oracles can vote in new keys first."
 category: migration-notice
 pattern: PQ-17
@@ -271,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' tokens lock if two of three oracles migrate; the oracles can vote in a new set first; checks re-ran at the block."
   claims: "e044a8e23c8110349f4e0d649332b94b9f427e55e5cd79650e5826a65d2cae81"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 24 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the oracles' own two-of-three vote changes the oracle set; the owner cannot write it and is itself an oracle, and the contract has no upgrade. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "f3b8564fc2aed6470e281515697db1d8eda9f6fc01553e5460aa1ad815083a4e"
 related: []
 ---
 
@@ -303,5 +309,6 @@ unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137) first.
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the oracles, who govern the set by vote, can vote a key out in time.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer on R4.

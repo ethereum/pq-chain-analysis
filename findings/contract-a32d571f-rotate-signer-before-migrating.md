@@ -3,7 +3,7 @@ id: contract-a32d571f-rotate-signer-before-migrating
 format: 2
 title: Bridge batches stop once two of its four validators' accounts take real code
 status: candidate
-severity: HIGH
+severity: CRITICAL
 justification: Anyone submits the validators' signatures, so bridge users cannot make them vouch; no direct call replaces the set.
 category: migration-notice
 pattern: PQ-17
@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 9 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (0x027ecf18), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "6ce47fbf0af7e66e00707d1888db3ec6ce79901fd9bcd70def899b3deddc2cb1"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 9 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (selector 0x027ecf18); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "c5bea2d7a678957d9acd3adefc917d4d014fb9e7c3ebe89f6a701e150ecd2926"
 related: []
 ---
 
@@ -183,3 +189,4 @@ Unverified code, read from bytecode and a decompiler. Selector 0x2ba5ab69 takes 
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3437: kept with unfixed: third-party; anyone submits the batch (check anyone-submits).
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (0x027ecf18).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
