@@ -1,0 +1,20 @@
+c578 owner 0x1b9dfc56e38b0f92448659c114e2347bd803911c transfer ok
+held {'0xa0b8': 29356997580, '0xdac1': 33130153413, '0xc02a': 26725386463632486408} relay token WETH pays ETH
+notify ok
+receiver changed refused: {'code': 3, 'message': 'execution reverted: pq signature', 'data': '0x08c379a000000000000000000000000000000000
+known-key signature sent straight refused: {'code': 3, 'message': 'execution reverted: Mismatch current signers', 'data': '0x08c379a000000000000000000000
+signed batch ok 956808 gas; left {'0xa0b8': 14678498790, '0xdac1': 16565076707, '0xc02a': 13362693231816243204} receiver [14678498790, 16565076706, 0] 13362693231816243204
+known key after it refused: {'code': 3, 'message': 'execution reverted: Mismatch current signers', 'data': '0x08c379a000000000000000000000
+second batch next block ok left {'0xa0b8': 0, '0xdac1': 0, '0xc02a': 0}
+0x5427fe owner 0xf380166f8490f24af32bf47d1aa217fba62b6575 transfer ok USDC 574691.977805
+0xb37d31 owner 0xf380166f8490f24af32bf47d1aa217fba62b6575 transfer ok USDC 1623549.434161
+0x751079 owner 0xf380166f8490f24af32bf47d1aa217fba62b6575 transfer ok USDC 120.011678
+caps lifted, notice ok
+after 6 days refused: {'code': 3, 'message': 'execution reverted: not reach reset time', 'data': '0x08c379a0000000000000000000000000
+receiver changed refused: {'code': 3, 'message': 'execution reverted: pq signature', 'data': '0x08c379a000000000000000000000000000000000
+known-key signature sent straight refused: {'code': 3, 'message': 'execution reverted: Mismatch current signers', 'data': '0x08c379a000000000000000000000
+after 7 days ok left [287345.988903, 811774.717081, 60.005839]
+known key after it refused: {'code': 3, 'message': 'execution reverted: Mismatch current signers', 'data': '0x08c379a000000000000000000000
+second batch at once refused: {'code': 3, 'message': 'execution reverted: not reach reset time', 'data': '0x08c379a0000000000000000000000000
+second batch 7 days later ok left [0.0, 0.0, 0.0]
+back True

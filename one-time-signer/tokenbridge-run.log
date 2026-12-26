@@ -1,0 +1,8 @@
+signers [('0xb2b68c', '1'), ('0x7e8259', '1')]
+a signer adds the contract ok
+both leave ['ok', 'ok']
+held 1340.264305463
+receiver changed ('0x0', 'left', 1340.264305463, 'receiver', 0.0, 'key still signer', '0')
+batch ('0x1', 'left', 670.132152732, 'receiver', 525.383610613, 'key still signer', '0')
+batch ('0x1', 'left', 0.0, 'receiver', 1050.767227689, 'key still signer', '0')
+back True
