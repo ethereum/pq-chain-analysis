@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeIn recovers ECDSA and requires the stored canister (TapBridge.sol:55-56); canister written only in the constructor (28), no setter or upgrade; tx 0x21e3d411 minted via the path"
   claims: "872a4c28eec3e17471d414b8ef6023ce808efa607c836bbc3a48a4590183fdb0"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn (55-66) mints on the one constructor-fixed canister key; no upgrade; admin names any discountToken (109-111), whose balanceOf call gates every mint; stranger refused; no $ in claims"
+  claims: "fe5e5c6f5f69ddc715d6fd560806219853d204810ace0c75cc128ae3ba68584b"
 related: []
 ---
 
