@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim counts stored oracles once each per id until threshold three, then releases RFOX to the signed recipient; no proxy or upgrade"
   claims: "27c74cabe846597897239f3ae7ee1278b654c12f3b189fe302cb02b20153b73a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (ETHWAXBRIDGE.sol 184-225) pays on three stored oracles' ECDSA signatures; my own fork run at 26,700,000 also paid out all 3,539,272 RFOX by the one-time-signer route, so MEDIUM holds."
+  claims: "5c33982720d481ab35f4d35ae3a338fd437ada3931daf8f63929190d11c4f59b"
 related: []
 ---
 

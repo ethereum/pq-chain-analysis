@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "f7633e0aeb936abb4fb8446d9328991e14dea592388565dc5fd15d790688aca0"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One ECDSA verify key signs every claim (line 1026) and the owner sets it (873); my own fork run also paid out all 165.52 of token 4 by the one-time-signer route, so MEDIUM holds."
+  claims: "da5ecd33af01636bc1b535d2c33269bf70c67e5fcccc6964333c5668f289b098"
 related: []
 ---
 

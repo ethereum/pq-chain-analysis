@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "9066b27f2ada422136323e44d10bc43101784d4b709ce681d0c672ef813807e7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs one ECDSA signature by the stored signer (291); failsafe (322-330) lets the owner move any token out without it, so users can be paid from a new bridge and MEDIUM holds."
+  claims: "b8b906b5db10b01dd27432bb615488a6dcf2789335b4c7adf69cf91ecfad1a3b"
 related: []
 ---
 

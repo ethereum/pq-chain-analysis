@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem recovers k stored signers' ECDSA signatures, three of four, and pays the recipient; no upgrade, timelock owner sets signers"
   claims: "64f2ada06cee313aed0ea6bb2484668b5df579abaa6f86ff1f49aba4705110b5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem needs three of four stored ECDSA signers (97-117); my own fork run also paid out the vault's WETH, booked fees aside, by the timelock owner's one-time-signer route, so MEDIUM holds."
+  claims: "8f7a7467f709f69f309090cfbe765e037c4521a768d3cf741911bdf849de5020"
 related: []
 ---
 

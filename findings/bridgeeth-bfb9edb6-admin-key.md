@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "efb2f028065a7ef05fafde671e1060ae871075f04b22fdeb0e8fb69a89e6ff39"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unFreeze pays on the admin key's ECDSA signature (81-84) and changeAdmin is the owner's (39); my own fork run also paid out all 5,546.34 tokens by the one-time-signer route, so MEDIUM holds."
+  claims: "bb6d55e629d375c3ca43c3b9d3dfac0032179f0599a6f094c6124d52eac6df70"
 related: []
 ---
 

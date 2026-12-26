@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw recovers one signature and requires a validator of the deployed WhiteListVault, whose owner sets validators; pays USDC; no proxy or upgrade"
   claims: "88a8ae13137cdefa769c3df216bc85a09225fa0c3582dfd7d7a1c81ebc70f70a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw takes one validator's ECDSA signature (92) and setVault is the owner's (42); my own fork run paid out by a vault with a hash-based signature check, so MEDIUM holds."
+  claims: "870416cb120b01438d3ac061d361a37274661d894a78edc46db427209c26d261"
 related: []
 ---
 
