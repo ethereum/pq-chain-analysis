@@ -386,6 +386,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Arbitrum lane: router lists old off-ramp 0xdf615ef8 and enabled OffRamp 2.0.0; GHO 128.6M + WETH box 2,624 + SHIB = $132.7M at feeds, GHO limit 5M now, 86.4M a day."
   claims: "249cdb7b27afcca8e532d54d5f7d22323a762970afff4c6da7c2203608487aa0"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after main's #5500 counted the syrup tokens: every held, limit and release check passes at 26,700,000, and the syrup vaults' convertToAssets there (1.024320 and 1.199552) put the lane's pools at about $616 million, as the card says"
+  claims: "90ef269901143debce4faa63f8b17c9f62e888d03abe1e6aa743e7e1373a57ee"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
