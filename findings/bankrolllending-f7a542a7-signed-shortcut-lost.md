@@ -4,8 +4,7 @@ format: 2
 title: Edgeless lenders with real code lose signed withdrawals, not direct ones
 status: confirmed
 severity: INFORMATIONAL
-justification: Only casino wallets can send signed withdrawals, so a lender with real code cannot vouch; its direct
-  withdraw stays.
+justification: 'Only casino wallets send the signed withdrawal, for no pay, so a lender cannot vouch; its own withdraw stays open.'
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -312,6 +311,15 @@ checks:
   for:
   - justification
   - what
+- id: "pays"
+  source: "0xf7a542a7f61d6479e8c63b8c43943df32262d71d"
+  file: "BankrollLending.sol"
+  line: 345
+  has: "assert(token.transfer(to, safeSub(value, withdrawGasCost)));"
+  says: "the gas cost is held back in the contract, not paid to the sender"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -340,12 +348,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Edgeless's bankroll-lending contract (test token T-EDG): the lender signs a withdrawal, only a wallet the casino authorises can send it, and withdraw d"
   claims: "91650d406d29f8ae05f592c403eb9622e3195442fa6455986ddc90db6a4488dc"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A casino wallet sends the call and earns nothing: the gas cost stays in the contract, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "47881b42eec923228c02b2357bd573ab469ed260fa7364cee47d07eee9df5bf8"
 related: [bankrolllending-f7a542a7-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-Lenders can stake T-EDG tokens for a casino. Only casino wallets can send withdrawals that lenders sign, so a lender with real code cannot vouch and they fail. Its own withdraw needs no signature. Both are dormant: no lender is listed in this deposit phase. The owner can restart the cycle.
+Lenders can stake T-EDG tokens for a casino. Only casino wallets can send withdrawals that lenders sign, and they are paid nothing for it, so a lender with real code cannot vouch there. Its own withdraw needs no signature. Both are dormant: no lender is listed in this phase.
 
 ## Evidence
 
@@ -356,18 +370,11 @@ Lenders can stake T-EDG tokens for a casino. Only casino wallets can send withdr
 
 ### Mechanism
 
-withdrawFor (BankrollLending.sol 320-323) is onlyAuthorized (433-436) and takes the lender from ecrecover(keccak256(to, value, cycle), v, r, s). makeWithdrawal (332-346) debits that address and pays `to`. For a lender with real code the recovery gives address(0), whose stake is 0, so safeSub (45-48) asserts and the call reverts for any value above 0. An EIP-7702 delegation still recovers. The lender does not send this call and cannot make the casino wallet run its code first: no-vouch. A lender that is itself an authorized casino wallet can send it and vouch.
-
-The direct call: withdraw (307-309) runs the same makeWithdrawal for msg.sender, in the same phase, with the same gas-cost deduction and no signature.
-
-State: cycle 89 has no initial stake, which is the deposit phase (421-430), so both withdrawals revert at the block. No lender is listed and totalStakes is 0. Not closed: the owner is an authorized casino wallet with no code; it can assign stakes (194-208), and useAsBankroll, closeCycle and updateUserShares, all open to authorized wallets, lead back to the withdraw phase.
-
-The token is T-Edgeless (T-EDG). The contract holds 10 of them, owed to no listed lender.
+withdrawFor (BankrollLending.sol 320-323) is onlyAuthorized (433-436) and takes the lender from ecrecover(keccak256(to, value, cycle), v, r, s). makeWithdrawal (332-346) debits that address and pays `to`. For a lender with real code the recovery gives address(0), whose stake is 0, so safeSub (45-48) asserts and the call reverts for any value above 0. An EIP-7702 delegation still recovers. Only a casino wallet can send withdrawFor. The gas cost it deducts stays in the contract, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The direct call: withdraw (307-309) runs the same makeWithdrawal for msg.sender, in the same phase, with the same gas-cost deduction and no signature. State: cycle 89 has no initial stake, which is the deposit phase (421-430), so both withdrawals revert at the block. No lender is listed and totalStakes is 0. Not closed: the owner is an authorized casino wallet with no code; it can assign stakes (194-208), and useAsBankroll, closeCycle and updateUserShares, all open to authorized wallets, lead back to the withdraw phase. The token is T-Edgeless (T-EDG). The contract holds 10 of them, owed to no listed lender.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the vouch: only an authorized casino wallet can send withdrawFor (320, 433-436), not the lender who loses it.
 - Ruled out: funds locked: withdraw needs no signature and runs in the same phase (307-309); the payout is a token transfer (345).
 - Ruled out: an ERC-1271 path: neither selector is in the runtime code, and the recovered address is used directly (321-322).
 - Ruled out: a fixed gas amount: the recovery is a plain ecrecover in the source (321), and the calls in the runtime code forward the remaining gas.
@@ -379,3 +386,4 @@ The token is T-Edgeless (T-EDG). The contract holds 10 of them, owed to no liste
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: a casino wallet sends the call and earns nothing: the gas cost stays in the contract, so it stays no-vouch.
