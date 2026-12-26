@@ -45,7 +45,7 @@ checks:
   file: contracts/Jackpot.sol
   line: 104
   has: 'reqIdToFromAddress[requestId].transfer(winAmount);'
-  says: 'the payout is a send whose result is not checked'
+  says: 'the payout is a transfer, which reverts on failure'
   for: [what, evidence-1, justification, action]
 - id: real
   tx: '0xf3004af050314f925e9457a1213ddad84a9dcd2e4ef90ad429189b14379e9f14'
