@@ -510,6 +510,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the module fixes two of three validators in code, bridge 0x8932fe77 uses it as the Mailbox default and holds 52.9M DAI and more across three chains, its daily limits are checked, and Mailbox owner 0x73d72977 can switch the default module in one call or upgrade the bridge."
   claims: "f2aecbfe0c3974027f91d993932dd10a0eb44c510eb0e31965f993f11969ae93"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the module fixes 3 validators with threshold 2 via ecrecover, three chains route a DAI/USDT/USDC bridge through it, and one owner switch; the PQ-17 card is a different issue."
+  claims: "ef4aef4b04ec4bae65d45642012f69e6863703ad0d17ca505bcf3e777dd688a1"
 related:
 - contract-d333998d-fixed-signer
 ---

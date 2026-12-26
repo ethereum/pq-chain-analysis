@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 of 2 signers; Mantle's mETH adapter requires it with two others; Multicall3 run of one forged message moves all 3,026.46 mETH; owner can drop it"
   claims: "f2369e80a37f9b1deff9060f3276d6a5d28c06c4aefd319bbca594384b899a6a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show DVN needs 2 ecrecover signatures, the mETH adapter requires it with two other verifiers, and a forged message paid all 3,026 mETH; dropping it leaves the others."
+  claims: "5340af38e9c708b57f65ba851bf6aed8cd9119809fe910896dfbc4d1539763e3"
 related: []
 ---
 
