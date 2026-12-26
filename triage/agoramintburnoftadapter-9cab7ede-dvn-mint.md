@@ -364,6 +364,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x00000000efe302beaa2b3e6e1b18d08d69a9012a"
+  fn: "totalSupply()(uint256)"
+  is: "62384062513463"
+  at: 26700000
+  says: "62,384,063 AUSD exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x00000000efe302beaa2b3e6e1b18d08d69a9012a", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 100, "62384062513463", 0]
+  is: "13432418709746"
+  at: 26700000
+  says: "Uniswap v3's pool 0xbafead7c60ea473758ed6c6021505e8bbd7e8e5d would pay 13,432,419 USDC for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -403,7 +418,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x446666f26be625ea11bdd29641d0a1c63efc0ca8: verified, name AgoraMintBurnOFTAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 62,384,063 AUSD, $62,344,105 at DefiLlama's quote on 2026-12-26. Its 4 DEX pools on Ethereum held $30,167,333 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 62,384,063 AUSD. Uniswap's pool 0xbafead7c would have paid 13,432,419 USDC for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30106, 30375, 30184.

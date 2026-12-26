@@ -297,6 +297,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0xc8495eaff71d3a563b906295fcf2f685b1783085"
+  fn: "totalSupply()(uint256)"
+  is: "62478856450115574557"
+  at: 26700000
+  says: "62 mHyperBTC exist on Ethereum"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -335,7 +342,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0xb67f81069e890a1b3e02c7bed3a9f78ba54a445c: verified, name MidasLzMintBurnOFTAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 62 mHyperBTC, $3,220,610 at DefiLlama's quote on 2026-12-26. DexScreener lists no pool for it on Ethereum.
+- The token has no approved price, so value.usd is 0. Supply: 62 mHyperBTC.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - It is the only route read.

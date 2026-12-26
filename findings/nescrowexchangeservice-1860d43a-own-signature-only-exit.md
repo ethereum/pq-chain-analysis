@@ -442,6 +442,22 @@ checks:
   says: the census records 7 recoveries on this code, the last at block 7,025,054
   for:
   - what
+- id: "rate"
+  call: "0x1860d43a2a1b9b03907eb6a6b92ce256694dd315"
+  fn: "makerFeeRate()(uint256)"
+  is: "0"
+  says: "the maker fee rate is 0 at the block"
+  for:
+  - what
+  - justification
+- id: "rate-taker"
+  call: "0x1860d43a2a1b9b03907eb6a6b92ce256694dd315"
+  fn: "takerFeeRate()(uint256)"
+  is: "0"
+  says: "the taker fee rate is 0 at the block"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -478,6 +494,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Admin-sent signed calls recover ECDSA==maker/taker/depositor with no ERC-1271 path; withdraw after tradesLock stays direct; no other card."
   claims: "042870a24f8233f27b1985d182481fc99abade86a703048b4b627261e22764ee"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin sends the call and earns nothing: both fee rates are 0, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "f9f0a960eb3bb28c28abfc2e19287ad3317c1d2e072d37c9cc67c6881a70b4ff"
 related: []
 ---
 
@@ -495,7 +517,7 @@ Trades, transfers and admin withdrawals sent by the owner or an admin move a dep
 
 ### Mechanism
 
-trade (266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are onlyAdmin (line 46: msg.sender == owner || admins[msg.sender]). Each recovers two EIP-712 orders with ecrecover and requires them to equal the two traders named in the call (280, 287, 329, 336, 371, 380), then moves their balances. transfer (135-146), transferTips (120-133) and withdrawByAdmin (148-160) are also onlyAdmin and require ecrecover to equal fromUser (126, 141) or user (153). No function trades or transfers a balance by the depositor's own call. Under EIP-8151 a depositor whose account has real code recovers nothing and the call reverts; an EIP-7702 delegation still recovers. The amended text lets an account vouch only where its code runs first; here the owner or an admin sends the call and never calls the depositor, so unfixed: no-vouch. The depositor's direct exit is tradesLock (242-246), setting tradesLocked[msg.sender] = block.number + 20000, then withdraw (162-169), which needs the lock and pays msg.sender its own balance; ETH leaves by send (192), 2,300 gas, sent by the holder. State: owner 0xBD25C99a... is code-less with nonce 15 at block 8,200,000 and at the block; admin 0x101d49cc... is enabled, code-less, nonce 63 at block 9,500,000 and at the block. Other admins cannot be ruled out: setAdmin emits no event. Holds 0 ETH; the tool reads $0 of priced tokens. The census records 7 recoveries on this code, the last at block 7,025,054.
+trade (266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are onlyAdmin (line 46: msg.sender == owner || admins[msg.sender]). Each recovers two EIP-712 orders with ecrecover and requires them to equal the two traders named in the call (280, 287, 329, 336, 371, 380), then moves their balances. transfer (135-146), transferTips (120-133) and withdrawByAdmin (148-160) are also onlyAdmin and require ecrecover to equal fromUser (126, 141) or user (153). No function trades or transfers a balance by the depositor's own call. Under EIP-8151 a depositor whose account has real code recovers nothing and the call reverts; an EIP-7702 delegation still recovers. Only an admin can send the signed calls. Trading fees would go to feeAddress, but both rates are 0 at the block, and withdrawals and transfers have none, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The depositor's direct exit is tradesLock (242-246), setting tradesLocked[msg.sender] = block.number + 20000, then withdraw (162-169), which needs the lock and pays msg.sender its own balance; ETH leaves by send (192), 2,300 gas, sent by the holder. State: owner 0xBD25C99a... is code-less with nonce 15 at block 8,200,000 and at the block; admin 0x101d49cc... is enabled, code-less, nonce 63 at block 9,500,000 and at the block. Other admins cannot be ruled out: setAdmin emits no event. Holds 0 ETH; the tool reads $0 of priced tokens. The census records 7 recoveries on this code, the last at block 7,025,054.
 
 ### Checks
 
@@ -504,9 +526,7 @@ trade (266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are onlyAd
 - Ruled out: a direct call for a trade or transfer: all six signed functions are onlyAdmin and need the named user's ecrecover signature.
 - Ruled out: withdraw replaces the signed paths: it needs the caller's own trades lock (165, set by tradesLock at 242-246) and pays only its own balance (166-168), not a trade or a transfer.
 - Ruled out: the depositor is called first: every signed function checks ecrecover before any call to it.
-- Ruled out: a fixed or tight gas amount: ecrecover gets all remaining gas (126, 141, 153, 280, 287, 329, 336, 371, 380); no replay is listed.
 - Ruled out: a signature relied on earlier and checked later: each order signature is checked in the call that settles the trade.
-- Ruled out: a path closed for good: no proxy or pause; the owner (code-less, nonce 15) and the enabled admin 0x101d49cc... (code-less, nonce 63) can still send; other admins need event history.
 - Ruled out: the amount held: 0 ETH and $0 of priced tokens read; unpriced tokens were not listed, so the card does not say it holds nothing.
 - Ruled out: a 2,300-gas exit: withdraw pays ETH by send (192), but the holder sends that call itself, so its code runs first and impact is liveness.
 
@@ -514,3 +534,4 @@ trade (266-313), exchangeAndPay (315-353) and tradeWithTips (355-418) are onlyAd
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5007: re-judged by the owner's sender ruling of 2026-12-23: an admin sends the call and earns nothing: both fee rates are 0, so it stays no-vouch.

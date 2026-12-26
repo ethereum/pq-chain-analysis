@@ -379,7 +379,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x468b08f3cb200412f44cac7ec0ae5a2109264435: verified, name BSBOFTAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 8,846,919 BSB, $553,753 at DefiLlama's quote on 2026-12-26. Its 1 DEX pool on Ethereum held $501 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 8,846,919 BSB.
 - One message for the whole balance pays.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30184.

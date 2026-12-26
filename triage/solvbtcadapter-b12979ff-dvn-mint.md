@@ -299,6 +299,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  fn: "totalSupply()(uint256)"
+  is: "2372581304871172963894"
+  at: 26700000
+  says: "2,373 SolvBTC exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0xf1005ac82e89de676449525c3cb86959216864c1"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [0, 1, "2372581304871172963894"]
+  is: "148"
+  at: 26700000
+  says: "this Curve pool would pay 0.00000148 WBTC for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -337,7 +352,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x2265a8e449ea5ff78ee4c115370e9b5957358a68: verified, name SolvBTCAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 2,373 SolvBTC, $117,758,602 at DefiLlama's quote on 2026-12-26. Its 1 DEX pool on Ethereum held $2,837,536 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 2,373 SolvBTC. Curve's WBTC pool 0xf1005ac8 would have paid 0.00000148 WBTC for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - It is the only route read.

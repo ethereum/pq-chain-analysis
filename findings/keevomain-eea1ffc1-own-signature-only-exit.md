@@ -4,7 +4,7 @@ format: 2
 title: Keevo test cards cannot be burned once the holder's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder's account takes real code; a minter, not the holder, sends the burn.
+justification: 'A minter sends the burn and earns nothing, so a holder whose account has real code cannot vouch in it.'
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -536,12 +536,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Keevo Card Test, a row the lead asked for: the holder signs the burn, only a minter sends it, and no unsigned call burns a card: PQ-16, INFORMATIONAL,"
   claims: "d9ed5c8595c3f6489c2b9beadc59939fed3f92980d3aa021abd692e4ee3eee26"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A minter sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "c4d6eb9a13ab36d0fc395c1b6080331e735f361ccc3c3bd454e61998102f70f6"
 related: []
 ---
 
 ## What happens
 
-Keevo Card Test cards cannot be transferred. To burn one, a minter submits its holder's ECDSA signature. If the holder's account takes real code, that signature fails and the card stays. The holder does not send the call, so cannot vouch first. Burning is open, and five cards exist.
+Keevo Card Test cards cannot be transferred. To burn one, a minter submits its holder's ECDSA signature and is paid nothing. A holder whose account takes real code cannot vouch in that call, so the card stays. Burning is open, and five cards exist.
 
 ## Evidence
 
@@ -553,7 +559,7 @@ Keevo Card Test cards cannot be transferred. To burn one, a minter submits its h
 
 ### Mechanism
 
-The address is an ERC-1967 proxy named Keevo Card Test that runs KeevoMain, a non-transferable ERC-721. burn (KeevoMain, lines 395-419, selector 0x4943a3d9) is onlyMinter. It looks up the card of approval.owner, checks the token id and the expiry, recovers the signer of an EIP-712 approval with ECDSAUpgradeable.recover and requires it to equal approval.owner, then burns. It is the one place in the contract that recovers a signature. Under EIP-8151 the recovery returns nothing for a holder with real code, and the library reverts. An EIP-7702 delegation keeps recovering. Under the amended text the holder's code would have to run earlier in the minter's own transaction, which the holder cannot arrange. The holder loses the ability to have the card removed; mint refuses a second card to an address that has one (line 258), so it cannot be replaced there either. No funds are involved in burn. A minter can still mark the card disabled without a signature (line 336), which hides its metadata but does not burn it. The owner, a Safe that needs two signatures, can upgrade the contract, and as admin can add minters.
+The address is an ERC-1967 proxy named Keevo Card Test that runs KeevoMain, a non-transferable ERC-721. burn (KeevoMain, lines 395-419, selector 0x4943a3d9) is onlyMinter. It looks up the card of approval.owner, checks the token id and the expiry, recovers the signer of an EIP-712 approval with ECDSAUpgradeable.recover and requires it to equal approval.owner, then burns. It is the one place in the contract that recovers a signature. Under EIP-8151 the recovery returns nothing for a holder with real code, and the library reverts. An EIP-7702 delegation keeps recovering. Only a minter can send burn, which deletes the card and pays nobody, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The holder loses the ability to have the card removed; mint refuses a second card to an address that has one (line 258), so it cannot be replaced there either. No funds are involved in burn. A minter can still mark the card disabled without a signature (line 336), which hides its metadata but does not burn it. The owner, a Safe that needs two signatures, can upgrade the contract, and as admin can add minters.
 
 ### Checks
 
@@ -571,3 +577,4 @@ The address is an ERC-1967 proxy named Keevo Card Test that runs KeevoMain, a no
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: a minter sends the call and earns nothing, so it stays no-vouch.

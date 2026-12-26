@@ -343,7 +343,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x76b2813ba6bb0e1cf33908ef7c7876a2f7b457b0: verified, name WDATAAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 1,664 MSTRon, $111,244 at DefiLlama's quote on 2026-12-26. Its 6 DEX pools on Ethereum held $3,683 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 1,664 MSTRon.
 - One message for the whole balance pays.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - It is the only route read.
