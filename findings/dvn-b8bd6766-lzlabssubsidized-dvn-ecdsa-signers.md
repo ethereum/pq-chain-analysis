@@ -329,6 +329,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-read here: both adapters require this verifier with USDT0 and Canary from Zero; one simulated message pays each full balance; the 3-of-5 Safe owns both and its setConfig drops it, others are refused."
   claims: "4666bc7189a230eef001db67cd5a0a867d8c5bc3718e23603ac2796fad44d900"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In the dropped runs no test key sits at this verifier, the Safe makes one setConfig call, and two approvals at the others still take both balances; with one key nothing moves. MEDIUM by the rubric."
+  claims: "9bcbdc3df4a2bd2768db318af9cec7cad647dd49c52e111f4f3305a7ab04cf67"
 related: []
 ---
 
