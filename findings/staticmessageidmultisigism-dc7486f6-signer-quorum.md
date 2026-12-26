@@ -582,6 +582,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 3 of 5 validators in code, the path resolves to it via 0x5777ee08, and owner 0x562dfaac can switch it (step 3, LOW)."
   claims: "b549d817b9663405f69dcf3c240c7e4bd3f3a92342c1d11d9373dddcb2ef37fb"
+- who: "siriusthemaster:reader-5374, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 67/67 checks ok at block 26700000: 0xdc7486f6 fixes 3 of 5 ECDSA validators; owner reads show 39 independent owners (card: 41) (HIGH)."
+  claims: "51300fd321f0a2e34baa32e76e43144ef121ad21e9a9ae43d6f2162eb99b1ad9"
 related:
 - contract-dc7486f6-fixed-signer
 ---

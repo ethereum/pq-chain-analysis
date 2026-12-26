@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 2 of 3 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "870b3f3998809e48f8acce693d604c378a3731ebed2705d726514931195c0680"
+- who: "siriusthemaster:reader-5374, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 26/26 checks ok at block 26700000: 0xce0f3b22 fixes 2 of 3 ECDSA validators; 2 independent route owners (MEDIUM)."
+  claims: "07da2970723bd1436ffbc18519d6240cf2af129f00ad73cf89829c2fae49e64e"
 related:
 - contract-ce0f3b22-fixed-signer
 ---
