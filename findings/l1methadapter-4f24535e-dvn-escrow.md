@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 3,026.462299 mETH to the payee; adapter 3,026.462299 -> 0. The verifier quorum, config owner and escrow match the card."
   claims: "6bbc5eb3dc2fa762b34ed6d6295484677dab7339314903d94386de686e0d7eb1"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate Safe 0x84973899 calls setConfig on the endpoint while another account's call reverts; one delivered message moves 3,026.462299 mETH to the payee. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "ae9bf1f22b545151dee4af6c0c60e7829c2be31d00642b90cbc592bf56044a1f"
 related: [dvn-55483369-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-bb9a16db-dvn-signer-quorum]
 ---
 

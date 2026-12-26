@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: nonblockingLzReceive from the contract pays all 11.24 ETH and one wei more is refused; ReceiveUln301 needs 1 plus 1 of 3; the owner Safe sets other verifiers"
   claims: "b14ff69a714d03c22a03db24a76b01eb86ae589e8c95e4deb5b95f888950f1d1"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: owner Safe 0x45f16a36 calls setConfig on the token while another account's call reverts; the step that message starts pays the whole balance to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "4c8fdc54fa9850127bb05e2f9271e2cccc4cc8c7a2a497bb15e624b7c609fb13"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 

@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint re-run mints a billion streamUSD; completeWithdrawal needs an ended epoch and only the owner ends one (StableWrapper.sol 256, 307); delegate sets verifiers"
   claims: "0947b5318728b54b722d7211bbb3b8bb4e7ba496c2b985035d897132665e47cf"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0x7447b127 calls setConfig on the endpoint while another account's call reverts; one delivered message mints 1,000,000,000 streamUSD to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "e07fad3415182b76df86bab28cd52aadcdd4e63afc282e610b228a8e81b613ab"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 

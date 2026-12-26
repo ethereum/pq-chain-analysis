@@ -106,6 +106,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 0.096186 LBTC to the payee; adapter 0.096186 -> 0. The verifier quorum, config owner and escrow match the card."
   claims: "8bcef9e14f5269c70b3317b0e57d5bf73301fcd24dcf49aef57c810666010375"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0x1fa1c72a calls setConfig on the endpoint while another account's call reverts; one delivered message moves 0.096186 LBTC to the payee. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "f2960fe14beacb9b166ee48ec58611d1f19f78624bba2fd575990ac9fe968869"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 

@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forged mint plus WITHDRAW compose pays 129,737 DAI from the router's sDAI and fails without the mint; token config needs 3 DVNs; its Safe delegate sets others"
   claims: "039ecb45a9d8fe1c79b5b2d7911f82b31868476d7f4d8c0306a64435d57f5570"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate Safe 0x4e56652b calls setConfig on the endpoint while another account's call reverts; the mint and the withdrawal order together pay 129,737 DAI to an account the message names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "6caacc014e2ab9524c4cd4c5f1ef5de11d40abb7c4b7a0306319358838d6540f"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 

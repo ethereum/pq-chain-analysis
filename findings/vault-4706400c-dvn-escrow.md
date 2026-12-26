@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release passes for the whole USDC and WBTC balances, the receiver holds them after, one unit more is refused; 3 required DVNs; the delegate sets others"
   claims: "348ee008979c47d7673e1b17d0bfed53e60b037d6ae56c2db51fd74dbdbf5cdb"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0x3fc3aed5 calls setConfig on the endpoint while another account's call reverts; one delivered message for the vault's whole USDC balance passes. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "6f9c5683cab8005668c23b9b5a5fef0cf054fbc7ab0c471fa30fead699cf6955"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 

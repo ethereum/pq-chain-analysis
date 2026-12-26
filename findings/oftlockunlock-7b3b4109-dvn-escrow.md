@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 0.9 WBTC to the payee; adapter 1.06182 -> 0.16182. The inbound limit, capacity and quorum match the card."
   claims: "c234273c29acb61aa3afc2d2262c2419be0ec09ffb9b797ab3bca5adb45abcc5"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate Safe 0x0f575355 calls setConfig on the endpoint while another account's call reverts; one delivered message moves 0.9 WBTC to the payee. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "804d2fa369fb6bb9dcad7e22c7c64eb2f257430149b9d1f06444a4b0b56ca9f2"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 

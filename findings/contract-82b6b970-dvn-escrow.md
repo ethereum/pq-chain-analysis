@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release-usdt passes for the whole balance and one unit more is refused; 1 required plus 2 of 3 DVNs; delegate EOA's setConfig passes, another account's is refused"
   claims: "080479564d6979f90156d86651227c85e3d2689a366374b3b99ae692d511f717"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0xedef8023 calls setConfig on the endpoint while another account's call reverts; one delivered message for the vault's whole USDT balance passes. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "9a6afbfe503b07c89ede93aa36afc973cd28a2545f6337afbd113d06e7f2cc55"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-3a4636e9-dvn-ecdsa-signers, dvn-58249a2e-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum]
 ---
 

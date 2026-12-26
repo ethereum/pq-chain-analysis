@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle credits 22 open orders (2,049.72 USDC) to a fresh account; the owner's emergencyCancel returns an order's 20 USDC to its depositor; owner sets verifiers"
   claims: "9516006d6501a907f2bceeb946d86d41270ac3faa56579023925cf439e82583f"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0x941327e2 calls setConfig on the endpoint while another account's call reverts; one forged message credits the deposits of 22 open orders, 2,049.72 USDC, to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "5c6c9a4e77878cab054cb5610c2f375e18da3baf6ef2641f685e864defffc443"
 related: [dvn-589dedbd-ecdsa-signer-quorum, verifiernetwork-d56e4eab-dvn-ecdsa-signers]
 ---
 

@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 34.8346 WETH to the payee; adapter 34.8346 -> 0. The inbound limit, capacity and quorum match the card."
   claims: "ae0f0683d9391d877a0fe52f86b007950880736a9d1f05ef4da59d06babb1b8d"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate Safe 0x0f575355 calls setConfig on the endpoint while another account's call reverts; one delivered message moves 34.8346 WETH to the payee. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "1e3b64df2596c66d7dc78b7858b10aee995067e7fa877a46626bcef7b2e1e1bc"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 

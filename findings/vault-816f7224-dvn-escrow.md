@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releases pass for the whole USDC and USDT balances and one unit more is refused; 3 required DVNs; the 2-of-3 Safe delegate sets others, another account is refused"
   claims: "00d12b4d4f8e5469b31acecbf1bd4bc042b708cd9b1b20d6fc9cc21461a633fb"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate Safe 0x4e834ca9 calls setConfig on the endpoint while another account's call reverts; one delivered message for the vault's whole USDC balance passes. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "9b4de1942e44f7c5905857b9749b97a94bef1cea12febeb381c69070c3b9e86a"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, vault-816f7224-rotate-signer-before-migrating]
 ---
 

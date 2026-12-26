@@ -93,6 +93,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one delivered message mints a billion COQ with no cap in lzReceive; 2 required plus 1 of 2 DVNs; the owner EOA's setConfig passes and another account's is refused"
   claims: "5476fdb9a798c86c84c8f1e6d3e4ae82ed6e28685981ff2b88f822b34b8980c1"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0x522bd75d calls setConfig on the endpoint while another account's call reverts; one delivered message mints a billion COQ to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "5dbd4bf001f5ccbccb49bd16ecdfb43badee86d73d337141d55c68fba7a4d6de"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 

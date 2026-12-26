@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint and over-cap re-run: one v1 message mints 10M CAKE under a 50M daily cap; config shows 4 required DVNs; the configurator's Safe owner sets other verifiers"
   claims: "cda7dcc71d97223cc15f7d628716b52a9fbec728ebddd434b961ebd388ebb169"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: configurator owner Safe 0x21835332 calls oftSetConfig on the configurator while another account's call reverts; one delivered message mints 10 million CAKE to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "28a352e9036e33f3a0949fabf7da6542f62a29b169c10fe96cd5e59a688beece"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
