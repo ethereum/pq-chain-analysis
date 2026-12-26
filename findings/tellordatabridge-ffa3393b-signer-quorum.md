@@ -3,8 +3,8 @@ id: tellordatabridge-ffa3393b-signer-quorum
 format: 2
 title: "Tellor's data bridge trusts forgeable signatures of its validators"
 status: confirmed
-severity: HIGH
-justification: "Forged keys pass any withdrawal; the code is fixed and the 19-validator set can pay out the bridge."
+severity: MEDIUM
+justification: "Forged keys pass any withdrawal; two Tellor multisigs can move the token bridge to a new data bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -273,6 +273,67 @@ checks:
   has: "require(token.transfer(_recipient, _amountConverted), \"TokenBridgeV2: transfer failed\");"
   says: "a withdrawal pays the attested recipient from the bridge's balance"
   for: [what, whose, notes]
+- id: "tb-switch"
+  source: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  file: "TokenBridgeV2.sol"
+  lines: [253, 260]
+  has: "dataBridge = ITellorDataBridge(_dataBridge);"
+  says: "the token bridge can be pointed at another data bridge, while it is paused"
+  for: [justification, action, notes]
+- id: "tb-switcher"
+  call: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  fn: "roles(bytes32)(address)"
+  args: ["0x61c08974f3a485abfc299d4c7dcc59a1882e543488d02e2473a15673c23a2664"]
+  is: "0xf1406561d1ef6dada0d3358f95316473c84dc493"
+  says: "the account that may switch the data bridge"
+  for: [justification, action, notes]
+- id: "switcher-two"
+  call: "0xf1406561d1ef6dada0d3358f95316473c84dc493"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "that account is a Safe that needs two signatures"
+  for: [justification, notes]
+- id: "tb-pauser"
+  call: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  fn: "roles(bytes32)(address)"
+  args: ["0x690597348f9f63f9d676e186a36839353bdf4aa10f7bd2aee1ba79870c614215"]
+  is: "0x650dab21c95bff6ef9b77053485cdda2b3daae89"
+  says: "the account that approves a pause"
+  for: [justification, notes]
+- id: "pauser-two"
+  call: "0x650dab21c95bff6ef9b77053485cdda2b3daae89"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "that account is a Safe that needs two signatures"
+  for: [justification, notes]
+- id: "tb-five-percent"
+  source: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  file: "TokenBridgeV2.sol"
+  line: 36
+  has: "WITHDRAW_LIMIT_DENOMINATOR = 100e18 / 5e18"
+  says: "the withdraw limit is 5% of what the bridge holds"
+  for: [what, justification, notes]
+- id: "tb-twelve-hours"
+  source: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  file: "TokenBridgeV2.sol"
+  line: 363
+  has: "if (block.timestamp - withdrawLimitUpdateTime > TWELVE_HOUR_CONSTANT) {"
+  says: "the limit opens again every 12 hours"
+  for: [what, notes]
+- id: "tb-paused"
+  source: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  file: "TokenBridgeV2.sol"
+  line: 281
+  has: "bridgeState != BridgeState.PAUSED"
+  says: "no withdrawal passes while the bridge is paused"
+  for: [what, notes]
+- id: "tb-reverify"
+  source: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  file: "TokenBridgeV2.sol"
+  line: 164
+  has: "_withdrawDetails.lastVerifiedTime > lastPauseTimestamp"
+  says: "a withdrawal recorded before a pause pays nothing more until it is verified again"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -291,7 +352,7 @@ related:
 
 ## What happens
 
-Tellor's token bridge asks this contract whether validators with enough power signed a withdrawal with ECDSA. A quantum attacker who derives those keys can report withdrawals that never happened and take the token bridge's TRB.
+Tellor's token bridge pays withdrawals that this contract says enough validators signed with ECDSA. With their keys, a quantum attacker takes 4,955 of its 99,368 TRB at once and 43,026 within five days, until two Tellor multisigs pause the bridge and give it a new data bridge.
 
 ## Evidence
 
@@ -303,22 +364,24 @@ Tellor's token bridge asks this contract whether validators with enough power si
 
 ### Mechanism
 
-verifyOracleData (449-487) and updateValidatorSet (395-442) require the given set to hash to the stored checkpoint, then _checkValidatorSignatures (496-525) recovers each signature with ecrecover over a sha256 digest and adds the power of each match up to powerThreshold. A set signed with forged keys also replaces the validators. No proxy and no owner. The guardian resets the set only once it is stale. The signed path is live: the token bridge is unpaused and initialized, the stored threshold is 52,342, and the set that signed the last update (block 26,615,138) held 19 validators with powers summing 77,025. Rated HIGH (exposure rubric, step 3): the code is fixed and the validators are many independent parties who can pay out the pool.
+verifyOracleData (449-487) and updateValidatorSet (395-442) require the given set to hash to the stored checkpoint, then _checkValidatorSignatures (496-525) recovers each signature with ecrecover over a sha256 digest and adds the power of each match up to powerThreshold. A set signed with forged keys also replaces the validators. No proxy and no owner. The guardian resets the set only once it is stale. The signed path is live: the token bridge is unpaused and initialized, the stored threshold is 52,342, and the set that signed the last update (block 26,615,138) held 19 validators with powers summing 77,025. The token bridge can leave this contract: updateDataBridge (TokenBridgeV2.sol 253-260) takes a new data bridge from Safe 0xf1406561 (2 signatures) while the bridge is paused, and Safe 0x650dab21 (2 signatures) approves a pause that anyone proposes with 10,000 TRB. Rated MEDIUM (exposure rubric, step 3): a few parties move the bridge to a new verifier.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 3,681 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0xffa3393be1e4b442fff6cd0df0794b0031e9cf65: verified, name TellorDataBridge
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - the token bridge 0x6ec4 holds 99,368.19 TRB at the block (18 decimals, unpriced in tools/tokens.json, so value.usd stays 0; basis escrow, whose users); its 12-hour withdraw limit is 4,955.92 TRB
+- Run on a fork at the block with a test key as the whole set (the real set refuses it): one forged withdrawal of everything pays 5% of the balance every 12 hours: 4,955 TRB at once, 14,174 after a day, 43,026 after five.
+- Then a pause stops it. 0xf1406561 switches the data bridge (a stranger is refused), and after the 21-day pause the unpaid rest and a new forgery are both refused.
+- The code sets no wait between proposal, approval and switch, but the switch must come within 19 days of the pause; without it, the forgery works again once anyone unpauses after 21 days.
 - Ruled out: one signature being enough: the summed power is checked.
-- The token bridge is unpaused (bridgeState 0), initialized, and asks this data bridge.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: re-rated MEDIUM to HIGH (exposure rubric, step 3: the code and signer set are fixed, and the validators are many independent parties (19 at the last update) who can sign withdrawals out).
+- 2026-12-25: re-rated MEDIUM to HIGH (step 3: the code is fixed and 19 independent validators can sign withdrawals out).
+- 2026-12-26: re-rated HIGH to MEDIUM (exposure rubric, step 3): the owner of the contract that trusts this one can replace it, tested on a fork; the card on the token bridge already said so.
