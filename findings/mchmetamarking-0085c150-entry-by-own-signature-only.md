@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMarkMetaTx is onlyOperator and requires ecrecover to equal _from; checks pass."
   claims: "e2fecbb007efc1e4b5c4c38927ca0c0f85873287bbfd8c5d3c9b84c522b2ab28"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An operator sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "38ce2c2dfc1107706f7b11b96160487674eaeb1126a39872dcddd332390e9260"
 related: []
 ---
 
@@ -156,7 +162,7 @@ Land owners sign marking data that an operator submits. executeMarkMetaTx is ope
 
 ### Mechanism
 
-executeMarkMetaTx carries onlyOperator (isOperator(msg.sender)). It requires nonces[_from]+1 == _nonce, encodes address(this), _from, the mark fields, nonce and _relayer = msg.sender, then calls recover(encodedData, _sig), which applies ECDSA.toEthSignedMessageHash and ECDSA.recover; the ECDSA library calls ecrecover. It requires signer == _from, records the mark and increments nonces[_from]. Only an operator sends, so a land owner whose account has real code cannot vouch in that transaction. forceMark is also onlyOperator. The constructor adds 0x51C36baAa8b0e6CF45e2E1A77E84E3c0D1713F97 as an operator, and isOperator returns true for it at the block.
+executeMarkMetaTx carries onlyOperator (isOperator(msg.sender)). It requires nonces[_from]+1 == _nonce, encodes address(this), _from, the mark fields, nonce and _relayer = msg.sender, then calls recover(encodedData, _sig), which applies ECDSA.toEthSignedMessageHash and ECDSA.recover; the ECDSA library calls ecrecover. It requires signer == _from, records the mark and increments nonces[_from]. Only an operator can send executeMarkMetaTx, which records the mark and pays nobody, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The constructor adds 0x51C36baAa8b0e6CF45e2E1A77E84E3c0D1713F97 as an operator, and isOperator returns true for it at the block.
 
 ### Checks
 
@@ -170,3 +176,4 @@ executeMarkMetaTx carries onlyOperator (isOperator(msg.sender)). It requires non
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: an operator sends the call and earns nothing, so it stays no-vouch.

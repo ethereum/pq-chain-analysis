@@ -323,5 +323,6 @@ Simulated on both rollups at the block: the owner removes the poster; a user's m
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 as a candidate, LOW.
-- 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; LOW to MEDIUM: a blob path that only an upgrade closes.
+- 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: MEDIUM to LOW by the lead's test for stopped chains (#209, 21:04). Guards corrected.
+- 2026-12-26: LOW kept (the owner, 2026-12-26).

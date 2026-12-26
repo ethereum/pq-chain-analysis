@@ -16,7 +16,8 @@ contract:
   name: XSHIT
   code: verified
   code_url: https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code
-  copies: 1
+  copies: 2
+  family: "0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c"
   upgradeable: 'no'
 value:
   usd: 0

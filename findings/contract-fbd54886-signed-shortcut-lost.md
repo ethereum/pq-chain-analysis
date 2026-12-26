@@ -4,8 +4,7 @@ format: 2
 title: Smart wallet owner loses signed operations once its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code; the owner's direct calls to the wallet keep
-  working.
+justification: 'The owner''s wallet can''t vouch: this entry point refuses a sender with code. Its direct calls to the wallet still work.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -149,6 +148,23 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: "handleops-refused"
+  call: "0xceb6e002b787c3987b7029051f876947aaaede2b"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  reverts_with: "0xab143c06"
+  says: "the entry point refuses handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "handleops-plain"
+  call: "0xceb6e002b787c3987b7029051f876947aaaede2b"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7777777777777777777777777777777777777777"
+  is: "0x"
+  says: "the same call from an account without code passes"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -184,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "2c62a5b3bc23397e7da6c3b29f392df48aa7baeefa00e6a47d8989d60f13dbb9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An account without code sends the call and the entry point refuses any other sender, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "b2f5bd6ced18f93a60facf0a730ad5f580591a6d3e3c6ae486c41ac83efdfdd6"
 related: []
 ---
 
@@ -200,7 +222,7 @@ This wallet runs a relayed operation only when its stored owner key signs it wit
 
 ### Mechanism
 
-The address is an EIP-1967 proxy to unverified ERC-4337 account logic (SimpleAccount-style, entry point 0xceb6e002b787c3987b7029051f876947aaaede2b fixed in the code). validateUserOp, callable only by that entry point, recovers the signer with the ECDSA precompile (forwarding all gas) and returns 1 (validation failed) unless the signer is the owner in slot 0; there is no ERC-1271 path. execute and executeBatch accept the entry point or the owner as caller; upgradeToAndCall accepts the owner or the wallet itself. No function replaces the owner except an upgrade. At the block the owner is an account without code that has sent 43 transactions, and the entry point's nonce for this wallet is 3, so the signed path is open and has been used. A migrated owner keeps its direct path (it can call execute or upgrade), so only the relayed, signed path is lost; nothing is locked.
+The address is an EIP-1967 proxy to unverified ERC-4337 account logic (SimpleAccount-style, entry point 0xceb6e002b787c3987b7029051f876947aaaede2b fixed in the code). validateUserOp, callable only by that entry point, recovers the signer with the ECDSA precompile (forwarding all gas) and returns 1 (validation failed) unless the signer is the owner in slot 0; there is no ERC-1271 path. execute and executeBatch accept the entry point or the owner as caller; upgradeToAndCall accepts the owner or the wallet itself. No function replaces the owner except an upgrade. At the block the owner is an account without code that has sent 43 transactions, and the entry point's nonce for this wallet is 3, so the signed path is open and has been used. A migrated owner keeps its direct path (it can call execute or upgrade), so only the relayed, signed path is lost; nothing is locked. This entry point refuses handleOps from a caller with code (handleops-refused), so the owner's wallet cannot send its own operation and vouch first: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -216,3 +238,4 @@ The address is an EIP-1967 proxy to unverified ERC-4337 account logic (SimpleAcc
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: an account without code sends the call and the entry point refuses any other sender, so it stays no-vouch.
