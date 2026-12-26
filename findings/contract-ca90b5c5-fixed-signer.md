@@ -3,8 +3,8 @@ id: contract-ca90b5c5-fixed-signer
 format: 2
 title: Players cannot take a game prize once its server key takes real code
 status: confirmed
-severity: CRITICAL
-justification: Works until the server key's account takes real code; the key is fixed in the code and players cannot make it vouch.
+severity: INFORMATIONAL
+justification: Only the prize path dies once the fixed server key's account takes real code; the admin takes the pot back without it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 unfixed: third-party
 action: Pay out every won prize, or deploy a game whose server key a function can replace, before that key's account takes real code.
 evidence_level: bytecode
@@ -120,6 +120,25 @@ checks:
   - what
   - evidence-1
   - justification
+- id: admin-withdraw
+  call: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  data: '0xc5772bf2'
+  from: '0x3d5ca9afb232493fc1e97daf4328857062b0133e'
+  is: '0x'
+  says: the admin's withdrawal takes no signature and passes from the admin at the block
+  for:
+  - justification
+  - what
+  - notes
+- id: withdraw-refused
+  call: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  data: '0xc5772bf2'
+  from: '0xd9470a1b286348c41a0e658e2a9d45984caf83ad'
+  reverts_with: '0x618bbdd5'
+  says: the same call from a player is refused
+  for:
+  - justification
+  - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -145,7 +164,7 @@ related: []
 
 ## What happens
 
-This single-pot USDC game lets a player claim its prize only with a message signed by one server key, written into its code. If that key's account takes real code, the signed call fails: players send it and cannot make the key vouch, and nothing replaces it. The admin funds the pot.
+This single-pot USDC game lets a player claim its prize only with a message signed by one server key, written into its code. If that key's account takes real code, the signed call fails: players send it and cannot make the key vouch. The admin funds the pot and can take it back.
 
 ## Evidence
 
@@ -172,7 +191,7 @@ The signed function (0x0b337e55) checks the game's flags in slot 6 (funded, not 
 - Ruled out: ERC-1271 (no 1626ba7e); a setter (no admin function takes an address).
 - Run at the block with a test key in place of the server key: the call passes for a new player although the last session's deadline has passed, and asks USDC to send that player the signed amount, up to 1,562,964 units in one call. With the server key in place the test signature is refused.
 - The signed call with an amount of 0 starts a five-minute session; with an amount above 0 it pays that amount and marks the prize taken. No other function pays a player.
-- The admin can take the pot back, pause and refill by direct calls; none of them changes the server key.
+- The admin can take the pot back, pause and refill by direct calls; none of them changes the server key. Run at the block, its withdrawal (0xc5772bf2) takes no argument and moves all 3,813,528 USDC units to the admin; from a player it is refused.
 
 ### History
 
@@ -180,3 +199,4 @@ The signed function (0x0b337e55) checks the game's flags in slot 6 (funded, not 
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that a player's prize gated by the fixed server key is third-party, whose money it is aside.
 - 2026-12-23: confirmed for task #4723. The open questions are answered by runs at the block: an old session does not block a new player, and the call pays the signed amount to its sender.
 - 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others lose funds, with no update path.
+- 2026-12-26: CRITICAL to INFORMATIONAL, impact funds-loss to liveness: R4's "the affected function dies but nothing is locked", since the admin takes its own pot back without the key (the owner's census session, 2026-12-26).
