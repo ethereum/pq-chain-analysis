@@ -3,8 +3,8 @@ id: fwav2-958c4118-vrf-word-foreseen
 format: 2
 title: FWAV2 buys NFTs on a Chainlink VRF word a quantum attacker learns early
 status: confirmed
-severity: LOW
-justification: A recovered oracle key learns each allocation word early; the owner can re-point the coordinator by a setting
+severity: MEDIUM
+justification: "A recovered oracle key learns each allocation early; the owner can name another coordinator, but no safe one exists yet."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Follow Chainlink's post-quantum coordinator with setAddr(VRF_COORDINATOR) once one exists
+action: "Once a post-quantum source of randomness exists, name it with setAddr(VRF_COORDINATOR)."
 evidence_level: source
 checks:
 - id: caller
@@ -107,6 +107,8 @@ FWAV2 escrows a buyer's acquisition fee, requests a Chainlink v2.5 word, and all
 
 rawFulfillRandomWords (line 1646) accepts the word only from s_vrfCoordinator and fulfillRandomWords (line 1654) caches it as meta.randomWord (line 1684); settlement later computes target = word % totalWeight and allocates the listing whose cumulative weight covers the target. The word is fixed by the key and the request, so an attacker holding the oracle key predicts, not chooses; they can also fulfil the request early through the coordinator. setAddr(VRF_COORDINATOR) (line 2635, the branch at 2648) is onlyOwner and requires no unsettled acquisitions. Ruled out: redirecting escrow (the word only picks the listing).
 
+Rated MEDIUM (step 3): the owner's setting can only name another source of randomness, and none with a post-quantum check exists yet (the owner's census session, 2026-12-26).
+
 ### Checks
 
 - eth_getCode at block 26,630,000: 24,390 bytes
@@ -121,3 +123,4 @@ rawFulfillRandomWords (line 1646) accepts the word only from s_vrfCoordinator an
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
 - 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

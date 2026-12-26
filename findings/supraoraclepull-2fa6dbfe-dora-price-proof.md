@@ -3,8 +3,8 @@ id: supraoraclepull-2fa6dbfe-dora-price-proof
 format: 2
 title: Supra's pull oracle trusts a BN254 BLS committee for fresh prices
 status: confirmed
-severity: LOW
-justification: A recovered committee key can authenticate false prices; one owner can change the pull's verifier setting.
+severity: MEDIUM
+justification: "A recovered committee key can pass false prices; the owner can name another verifier, but no safe one exists yet."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last: 2025-12-04
 impact: funds-loss
-action: Point the pull at a post-quantum verifier, or upgrade it, before a mainnet contract relies on its prices.
+action: "Build a post-quantum verifier, then name it with updateSupraSValueVerifier, before a contract relies on these prices."
 evidence_level: source
 primitive: bn254
 checks:
@@ -136,7 +136,8 @@ verifyOracleProof checks previously unseen roots through requireRootVerified, a 
 that reverts on failure. The pull checks each cluster's leaves against the root. It stores and returns fresh prices;
 old rounds can return a stored price instead, and too-far-future rounds revert. The related verifier finding covers
 the BLS check itself. At this address the fix is a setting: the owner can repoint the pull to a replacement verifier
-through updateSupraSValueVerifier. That gives LOW at rating step 3. No downstream loss is asserted as an observed fact.
+through updateSupraSValueVerifier. It can only name another
+verifier, and no post-quantum one exists yet: MEDIUM at step 3 (the owner's census session, 2026-12-26). No downstream loss is asserted as an observed fact.
 
 ### Checks
 
@@ -148,3 +149,4 @@ through updateSupraSValueVerifier. That gives LOW at rating step 3. No downstrea
 ### History
 
 - 2026-12-09: filed by CPerezz:01a257fe from the curve-precompile census (BN254 users).
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

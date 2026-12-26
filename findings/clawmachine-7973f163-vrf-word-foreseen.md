@@ -3,8 +3,8 @@ id: clawmachine-7973f163-vrf-word-foreseen
 format: 2
 title: ClawMachine picks each play's prize NFT on a foreseen Chainlink word
 status: confirmed
-severity: LOW
-justification: A recovered oracle key learns each play's prize before it pays out; the owner can change key hash and subscription
+severity: MEDIUM
+justification: "A recovered oracle key learns each play's prize before it pays out; no setting can name a post-quantum source yet."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Point setKeyHash and setSubscriptionId at a post-quantum VRF when one exists
+action: "Once a post-quantum source of randomness exists, name it with setCoordinator, which the owner can call."
 evidence_level: source
 checks:
 - id: word
@@ -69,6 +69,13 @@ checks:
   says: a play deposits the player's NFT and burns the Claw Coin fee before the word arrives
   for:
   - what
+- id: set-coordinator
+  call: "0x7973f163361d18fe91ce0e546229ee2c7113e8cd"
+  data: "0x8ea98117000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xff7a3205ae437d5f2232d14ab3ec4f42fa7ef7af"
+  is: "0x"
+  says: "the owner can name another coordinator"
+  for: [action, justification, notes]
 sources:
 - who: "skylenet:T-01a27777-2771-7316-8485-a7b96d02c1e2"
   date: 2026-12-15
@@ -98,7 +105,9 @@ ClawMachine takes a player's NFT and a Claw Coin fee, requests a Chainlink v2.5 
 
 ### Mechanism
 
-play deposits the NFT and burns the fee (lines 125-131), then requests the word (line 132); fulfillRandomWords (line 156) hashes randomWords[0] with the request id, user, deposit and tier, selects the prize (line 190), swaps the deposit into the pool and transfers the prize (line 203). The word is fixed by the key and the request: prediction, not choice, and the prize is paid to the committed player either way, so the edge is knowing prizes early. setKeyHash (line 249) and setSubscriptionId (line 257) are onlyOwner; the coordinator is fixed in the base contract. The contract holds no ETH or priced token at the block; the stake is the NFT pool, which the scaffold does not price.
+play deposits the NFT and burns the fee (lines 125-131), then requests the word (line 132); fulfillRandomWords (line 156) hashes randomWords[0] with the request id, user, deposit and tier, selects the prize (line 190), swaps the deposit into the pool and transfers the prize (line 203). The word is fixed by the key and the request: prediction, not choice, and the prize is paid to the committed player either way, so the edge is knowing prizes early. setKeyHash (line 249) and setSubscriptionId (line 257) are onlyOwner, and so is setCoordinator in the Chainlink base contract (line 153). The contract holds no ETH or priced token at the block; the stake is the NFT pool, which the scaffold does not price.
+
+Rated MEDIUM (step 3): the owner's setting can only name another source of randomness, and none with a post-quantum check exists yet (the owner's census session, 2026-12-26).
 
 ### Checks
 
@@ -114,3 +123,4 @@ play deposits the NFT and burns the fee (lines 125-131), then requests the word 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
 - 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

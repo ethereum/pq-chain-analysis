@@ -3,8 +3,8 @@ id: fwaclonevrfservice-a4adfc35-vrf-word-foreseen
 format: 2
 title: FWA's clone VRF service caches each pool's word a quantum attacker learns early
 status: confirmed
-severity: LOW
-justification: A recovered oracle key learns each pool's word before delivery; the factory rotates the key hash for migrations
+severity: MEDIUM
+justification: "A recovered oracle key learns each pool's word early; the setting here can name only another Chainlink key."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Rotate to a post-quantum gas lane with setVrfKeyHash when Chainlink ships a post-quantum coordinator
+action: "Once a post-quantum source of randomness exists, build a service that uses it and register the pools there."
 evidence_level: source
 checks:
 - id: store
@@ -90,6 +90,8 @@ The service requests Chainlink v2.5 words for FWA-family clone pools, caches eac
 
 Registered pools prepare credits, then requestRandomWords (line 410) converts one credit into one coordinator liability and requests against the approved key hash; fulfillRandomWords (line 475) accepts the word from the coordinator only, stores it (line 487) and calls _attemptDelivery; anyone can retry delivery (deliverRandomness, line 498). The word is fixed by key and request: prediction, not choice. setVrfKeyHash (line 660, the write at 673) is onlyFactory and requires the factory's config to name the same coordinator, prepared for Chainlink's own migration path. Ruled out: the service reordering or altering a stored word.
 
+Rated MEDIUM (step 3): setVrfKeyHash names another key of the same Chainlink coordinator, which checks secp256k1 proofs. A post-quantum source has to exist, and be built in, first (the owner's census session, 2026-12-26).
+
 ### Checks
 
 - eth_getCode at block 26,630,000: 15,687 bytes
@@ -104,3 +106,4 @@ Registered pools prepare credits, then requestRandomWords (line 410) converts on
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
 - 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

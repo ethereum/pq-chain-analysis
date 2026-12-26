@@ -3,8 +3,8 @@ id: chainlinkv1randprovider-e901e31b-vrf-word-foreseen
 format: 2
 title: Art Gobblers' reveal seed comes from Chainlink VRF v1 over secp256k1
 status: confirmed
-severity: LOW
-justification: A recovered v1 oracle key foresees gobbler reveals; the Art Gobblers owner can upgrade to another provider
+severity: MEDIUM
+justification: "A recovered v1 key foresees reveals; the Art Gobblers owner can name another provider, but no safe one exists yet."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Use upgradeRandProvider to move reveals to a post-quantum randomness provider
+action: "Build a provider on a post-quantum source of randomness, then name it with upgradeRandProvider."
 evidence_level: source
 checks:
 - id: request
@@ -106,6 +106,8 @@ Art Gobblers asks this provider for its reveal randomness; the provider pays Cha
 
 requestRandomBytes (line 62) reverts unless the caller is the ArtGobblers contract (line 64) and requestRandomness spends the provider's LINK against chainlinkKeyHash (line 67, fixed at construction with the v1 coordinator, line 48); fulfillRandomness (line 71) forwards the word to artGobblers.acceptRandomSeed (line 74), which stores uint64(randomness) as the reveal seed (line 570) and opens reveals. The v1 seed is consumer-supplied but ArtGobblers' request derives it from the provider, so the attacker predicts rather than chooses; upgradeRandProvider (line 579) is the owner's way out, with the reveal state reset if a seed was pending. The 1,212 LINK held at the block is the request-fee float. Ruled out: the provider redirecting the seed anywhere else.
 
+Rated MEDIUM (step 3): upgradeRandProvider can only name another source of randomness, and none with a post-quantum check exists yet (the owner's census session, 2026-12-26).
+
 ### Checks
 
 - eth_getCode at block 26,630,000: 1,536 bytes
@@ -118,3 +120,4 @@ requestRandomBytes (line 62) reverts unless the caller is the ArtGobblers contra
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).
