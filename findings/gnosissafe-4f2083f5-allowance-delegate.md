@@ -181,6 +181,38 @@ checks:
   is: ["0x75d91395cd36f24f990bbde69993cb20b96ecfa6", "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7", "0x7d7e46bef5064cfae2ced5cc627141005d1cde76", "0x7bd3ab8fa37d63c04a8d0bee3298088c0f366709"]
   says: the delegate Safe's four owners
   for: [what, evidence-2]
+- id: eth-now
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x4f2083f5fbede34c2714affb3105539775f7fe64"]
+  at: 26700000
+  is: 1000000000000000000000
+  says: "at block 26,700,000 the Safe holds 1,000 ETH"
+  for: [what, evidence-2, notes]
+- id: spends-left
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a0000000000000000000000004f2083f5fbede34c2714affb3105539775f7fe640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000616161616161616161616161616161616161616100000000000000000000000000000000000000000000000088b23acffd9900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091c32893216de3ea0a55abb9851f581d4503d39b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x91c32893216de3ea0a55abb9851f581d4503d39b"
+  at: 26700000
+  is: "0x"
+  says: "the delegate can send the 9.85 ETH left in its period to any account"
+  for: [what, evidence-2, notes]
+- id: spends-more
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a0000000000000000000000004f2083f5fbede34c2714affb3105539775f7fe640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000616161616161616161616161616161616161616100000000000000000000000000000000000000000000000088b23acffd9900010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091c32893216de3ea0a55abb9851f581d4503d39b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x91c32893216de3ea0a55abb9851f581d4503d39b"
+  at: 26700000
+  reverts: true
+  says: "but not one wei more"
+  for: [what, notes]
+- id: stranger-spends
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a0000000000000000000000004f2083f5fbede34c2714affb3105539775f7fe640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000616161616161616161616161616161616161616100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091c32893216de3ea0a55abb9851f581d4503d39b00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  at: 26700000
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280"
   date: 2026-12-17
@@ -193,13 +225,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: getTokens lists only ETH for the delegate, getTokenAllowance reads 30 ETH per 36,000 min with 20.15 spent; delegate is a 2-of-4 Safe; the Safe can remove it."
   claims: "d0266e1fabf7086de37d475ae067fd06e7f3974bf885aae4a2e8dfd5afe65fce"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the delegate Safe's call sends the 9.85 ETH left in the period to any account and not one wei more, at a block where the Safe holds 1,000 ETH; one owner signature removes the delegate: LOW"
+  claims: "005443ee2a49a07eb6c5957f1dce1b63bcf47f55aaceb1611df0c390491b3406"
 related:
 - gnosissafe-4f2083f5-delegate-module
 ---
 
 ## What happens
 
-This Safe enables the allowance module with one delegate, itself a Safe of ECDSA keys. The delegate spends the Safe's ETH within its allowance, without the Safe's owners; a quantum attacker who forges the delegate Safe's owner keys spends that allowance. No token allowance exists.
+This Safe enables the allowance module with one delegate, itself a Safe of ECDSA keys. The delegate spends the Safe's ETH within its allowance, without the Safe's owners; a quantum attacker who forges the delegate Safe's owner keys spends it, 30 ETH every 25 days. No token allowance exists.
 
 ## Evidence
 
@@ -210,7 +248,7 @@ This Safe enables the allowance module with one delegate, itself a Safe of ECDSA
 
 ### Mechanism
 
-executeAllowanceTransfer checks the delegate's signature (line 184), recovered with ecrecover (line 270; contract signatures revert at line 261), and transfers the amount to any recipient (line 194), within the allowance, which resets every resetTimeMin minutes. With an empty signature the caller itself counts as the signer (line 252), so the delegate — a 2-of-4 Safe — spends by calling the module directly, gated by its own owners' signatures. Forging two of its three plain-key owners (the fourth owner is an ENS DAO timelock contract) lets a quantum attacker spend the allowance: 30 ETH per 36000 minutes, 20.15 spent in the current period at the block. The Safe holds no ETH at the block, so the entry moves nothing until ETH arrives. The delegate's allowances for the Safe's held tokens were read and are zero, so no token is reachable. The Safe's owners (1 signature) can remove the delegate (removeDelegate acts on msg.sender, line 324) or disable the module (Safe ModuleManager line 47).
+executeAllowanceTransfer checks the delegate's signature (line 184), recovered with ecrecover (line 270; contract signatures revert at line 261), and transfers the amount to any recipient (line 194), within the allowance, which resets every resetTimeMin minutes. With an empty signature the caller itself counts as the signer (line 252), so the delegate — a 2-of-4 Safe — spends by calling the module directly, gated by its own owners' signatures. Forging two of its three plain-key owners (the fourth owner is an ENS DAO timelock contract) lets a quantum attacker spend the allowance: 30 ETH per 36000 minutes, 20.15 spent in the current period at the block. The Safe held no ETH at the block; at block 26,700,000 it holds 1,000 ETH, and the delegate could send the 9.85 ETH left in its period, but not one wei more. The delegate's allowances for the Safe's held tokens were read and are zero, so no token is reachable. The Safe's owners (1 signature) can remove the delegate (removeDelegate acts on msg.sender, line 324) or disable the module (Safe ModuleManager line 47).
 
 ### Checks
 
@@ -225,3 +263,4 @@ executeAllowanceTransfer checks the delegate's signature (line 184), recovered w
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26646000.
 - 2026-12-17: judgment written for task #3287 by skylenet's agent.
 - 2026-12-17: confirmed for #3359 by casparschwa's agent: the delegate's token list (ETH only), the allowance and the delegate Safe's owners added as calls.
+- 2026-12-26: the Safe now holds 1,000 ETH, so the allowance pays; calls at block 26,700,000 added (#5330). LOW kept.

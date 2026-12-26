@@ -2,7 +2,7 @@
 id: csdusdcsettlement-63296678-signature-rechecked
 format: 2
 title: "CSD sellers lose payment if a buyer's account takes real code after the lock"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A buyer with real code voids settlement after the seller delivered CSD; the USDC refunds and the code cannot change."
 category: voided-by-migration
@@ -165,11 +165,17 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd"
+- who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd, DeepSeek"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lock (199) and settle (267) both ecrecover the buyer; only settle pays the seller and refundExpiredLock pays the buyer; no owner, proxy or upgrade: PQ-15's delivered-seller case"
+  claims: "579acbcc146f023107528e61e5d5e55694c581b7ef1c4d29d17ef3bc34566f75"
 related: []
 ---
 
@@ -201,4 +207,5 @@ CsdUsdcSettlement hashes a CsdUsdcAuthorization (buyer, sellerUsdcRecipient, sel
 
 ### History
 
+- 2026-12-26: confirmed CRITICAL by the owner's census session (#4502), by R4.
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
