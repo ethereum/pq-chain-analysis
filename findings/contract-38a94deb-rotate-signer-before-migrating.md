@@ -2,7 +2,7 @@
 id: contract-38a94deb-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a signer key fixed in its code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A signer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -73,6 +73,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All four checks hold at block 26,660,000: validatePaymasterUserOp present, runtime carries signer 0x56d68da7, verifyingSigner() returns it, signer has no code."
   claims: "dabea9f861dc2e73212c31c7b9cace8366200e715c34b873a9e37e32f44d2f27"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the runtime embeds the signer the getter returns; no DELEGATECALL, so upgradeTo changes nothing; sponsored users lose and can't make the signer vouch: third-party"
+  claims: "69310b4fabcf4524be1621873120846c19288b33686af3a32175a111a47c8f7a"
 related: []
 ---
 
@@ -107,3 +113,4 @@ The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecreco
 - 2026-12-20: #3805: checked by a second reader; kept a candidate with the question above.
 - 2026-12-20: #3916: answered the question (no delegatecall in the runtime, so upgradeTo changes nothing that runs); left for a stamp, which Blockscout
   blocks for this unverified code.
+- 2026-12-26: #3916: confirmed by another reader; every check re-read, and its rating and unfixed reason still follow AGENTS.md.
