@@ -2,7 +2,7 @@
 id: managerproxy-5b1ce829-signature-rechecked
 format: 2
 title: Orchestrators lose winning tickets whose sender's account takes real code
-status: confirmed
+status: candidate
 severity: HIGH
 justification: A winning ticket stops paying once its sender's account takes real code; a live owner can upgrade
   the target.
@@ -298,12 +298,12 @@ reviews:
     Governor behind a 3-of-5 multisig: under the 2026-12-25 rule a loss that only an update prevents is HIGH. Dormant:
     the Controller is paused at the block and the proxy and Minter hold no ETH, and the card says so. The refuter
     agreed; no corrections.'
-- who: "reader-140"
+- who: "reader-140, Claude"
   date: 2026-12-26
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at redemption only (TicketBroker 1209); withdraw needs no signature; ticket and deposit functions are whenSystemNotPaused, paused at the block; the owner can unpause and set the target"
-  claims: "ba0a7e1c1894099195e7b8c26776b06bb9b08b9c8e240892c47d92537817cde7"
+  claims: "4a887c6a6edf2c5661cb7d2ac793a18421e44a8210929e6d31cdcc9dca6fcd72"
 related: []
 ---
 
@@ -336,3 +336,4 @@ The proxy's fallback reads its target from the Controller 0xf96d54e4 under the i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-26: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: candidate until a reader outside Claude checks the HIGH rating.
