@@ -270,7 +270,7 @@ checks:
 
 ## What happens
 
-This bridge holds the deposits of every chain on Polygon's rollup manager, vault tokens like vbUSDC among them, and pays claims proven against an exit root. Some get one only when a BN254 fflonk proof verifies. With the setup secret and the aggregator's key, a false root releases any token.
+This bridge holds the deposits of every chain on Polygon's rollup manager, vault tokens like vbUSDC among them, and pays claims proven against an exit root. Some chains get one only when a BN254 fflonk proof verifies. With the setup secret and the aggregator's key, a false root releases any token.
 
 ## Evidence
 
