@@ -1,0 +1,144 @@
+Ran 5 tests for test/G.t.sol:Gonka
+[PASS] test_28e80e77() (gas: 4068751)
+Logs:
+latest epoch: 262
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+forged withdrawal with the older epoch's key: accepted
+attacker's wei: 1000000000000000000
+latest epoch: 262
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+owner sets a key while the bridge is open: refused: 0x9d2a9928
+owner hands over: accepted
+one transaction: close, new key, reopen, pay a user: done
+user's wei: 400000000000000000
+state after: 1
+the older epoch's key afterwards: accepted
+latest epoch: 262
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+anyone closes the bridge: accepted
+the older epoch's key while closed: refused: 0x2745ed2e
+owner hands over: accepted
+new contract sets its key: done
+-- 30 days pass, the bridge stays closed: 
+one transaction: reopen, pay a user, close: done
+user's wei: 400000000000000000
+the older epoch's key afterwards: refused: 0x2745ed2e
+the new key afterwards: refused: 0x2745ed2e
+latest epoch: 262
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+the latest key's holder submits an epoch: accepted
+owner tries to close the bridge now: refused: 0x9b0056ac
+owner tries to set a key now: refused: 0x9d2a9928
+[PASS] test_75c7aa3f() (gas: 2181568)
+Logs:
+latest epoch: 0
+state (0 admin control, 1 open): 0
+30 days without an epoch have passed: 1
+a withdrawal with a made-up key: refused: 0x2745ed2e
+owner hands over: accepted
+new contract sets its key: done
+anyone uses that key while closed: refused: 0x2745ed2e
+-- 30 days pass, the bridge stays closed: 
+one transaction: reopen, pay a user, close: done
+user's wei: 400000000000000000
+that key afterwards: refused: 0x2745ed2e
+latest epoch: 0
+state (0 admin control, 1 open): 0
+30 days without an epoch have passed: 1
+owner sets the network's first key: accepted
+owner opens: accepted
+owner tries to close it again: refused: 0x9b0056ac
+forged withdrawal with that key: accepted
+[PASS] test_972a7a92() (gas: 4125974)
+Logs:
+latest epoch: 462
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+forged withdrawal with the older epoch's key: accepted
+attacker's wei: 1000000000000000000
+latest epoch: 462
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+owner sets a key while the bridge is open: refused: 0x9d2a9928
+owner hands over: accepted
+one transaction: close, new key, reopen, pay a user: done
+user's wei: 400000000000000000
+state after: 1
+the older epoch's key afterwards: accepted
+latest epoch: 462
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+anyone closes the bridge: accepted
+the older epoch's key while closed: refused: 0x2745ed2e
+owner hands over: accepted
+new contract sets its key: done
+-- 30 days pass, the bridge stays closed: 
+one transaction: reopen, pay a user, close: done
+user's wei: 400000000000000000
+the older epoch's key afterwards: refused: 0x2745ed2e
+the new key afterwards: refused: 0x2745ed2e
+latest epoch: 462
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+the latest key's holder submits an epoch: accepted
+owner tries to close the bridge now: refused: 0x9b0056ac
+owner tries to set a key now: refused: 0x9d2a9928
+[PASS] test_b4767d8b() (gas: 2182138)
+Logs:
+latest epoch: 0
+state (0 admin control, 1 open): 0
+30 days without an epoch have passed: 1
+a withdrawal with a made-up key: refused: 0x2745ed2e
+owner hands over: accepted
+new contract sets its key: done
+anyone uses that key while closed: refused: 0x2745ed2e
+-- 30 days pass, the bridge stays closed: 
+one transaction: reopen, pay a user, close: done
+user's wei: 400000000000000000
+that key afterwards: refused: 0x2745ed2e
+latest epoch: 0
+state (0 admin control, 1 open): 0
+30 days without an epoch have passed: 1
+owner sets the network's first key: accepted
+owner opens: accepted
+owner tries to close it again: refused: 0x9b0056ac
+forged withdrawal with that key: accepted
+[PASS] test_f248d5ee() (gas: 4069237)
+Logs:
+latest epoch: 278
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+forged withdrawal with the older epoch's key: accepted
+attacker's wei: 1000000000000000000
+latest epoch: 278
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+owner sets a key while the bridge is open: refused: 0x9d2a9928
+owner hands over: accepted
+one transaction: close, new key, reopen, pay a user: done
+user's wei: 400000000000000000
+state after: 1
+the older epoch's key afterwards: accepted
+latest epoch: 278
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+anyone closes the bridge: accepted
+the older epoch's key while closed: refused: 0x2745ed2e
+owner hands over: accepted
+new contract sets its key: done
+-- 30 days pass, the bridge stays closed: 
+one transaction: reopen, pay a user, close: done
+user's wei: 400000000000000000
+the older epoch's key afterwards: refused: 0x2745ed2e
+the new key afterwards: refused: 0x2745ed2e
+latest epoch: 278
+state (0 admin control, 1 open): 1
+30 days without an epoch have passed: 1
+the latest key's holder submits an epoch: accepted
+owner tries to close the bridge now: refused: 0x9b0056ac
+owner tries to set a key now: refused: 0x9d2a9928
+Ran 1 test suite in 31.33s (31.31s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
