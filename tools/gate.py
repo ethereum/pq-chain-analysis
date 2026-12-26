@@ -31,6 +31,8 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - a discovery (a card that came through triage/: its contract is no row of review/) is `confirmed` or `reproduced`
   only by a pull request of someone other than the participant whose pull request filed it; its finder may move it
   into findings/ as a `candidate`, which the site shows as not yet confirmed;
+- it names no address of a row set aside as unreviewed (studies/eip-8151-impact/results/not-reviewed.tsv) unless the
+  same pull request takes that row off the list and requeues it in its lane (AGENTS.md, "A finding");
 - every card and triage entry it adds or changes passes tools/verify.py on the archive node (its facts and checks
   re-read at its block); a read that could not run is tried 3 times, 5 minutes apart;
 - the `check` and `site` jobs passed on its head commit;
@@ -44,6 +46,7 @@ the refusals by kind: what the swarm keeps getting wrong becomes a rule, a check
 """
 
 import argparse
+import csv
 import functools
 import gzip
 import json
@@ -69,6 +72,13 @@ ALLOWED = re.compile(r"^(findings/[^/]+\.md|triage/[^/]+\.md|code/[^/]+\.sol|rev
                      r"|review/held/.+)$")
 FIXED = re.compile(r"^fixed/[^/]+\.md$")  # a card the amended EIP-8151 covers: only what it does not claim changes without an owner
 LANE_FILE = re.compile(r"^review/(?:state|ledger|added)/([^/]+)\.(?:tsv|jsonl)$")  # a lane's own queue file -> the lane
+SET_ASIDE = "studies/eip-8151-impact/results/not-reviewed.tsv"  # the rows set aside unreviewed (AGENTS.md, "A finding")
+WATCHED = re.compile(r"^(?:findings|fixed|triage)/[^/]+\.md$|^(?:studies/[^/]+/)?results/copies/[^/]+$")
+COPIES_LIST = re.compile(r"^(?:studies/[^/]+/)?results/copies/([^/]+)\.[^.]+$")  # a published list of copies -> its family
+STATE_FILE = re.compile(r"^review/state/([^/]+)\.tsv$")
+LEDGER_FILE = re.compile(r"^review/ledger/([^/]+)\.tsv$")
+ADDED_ROWS = re.compile(r"^review/added(?:\.jsonl|/[^/]+\.jsonl)$")  # rows added in review, shared or a lane's
+CARD_OUTCOMES = {"kept", "re-rated", "moved", "trusted", "covered"}  # a row settled as a card (review/README.md)
 MAX_FILES, MAX_CARDS = 400, 100  # one pull request: 100 cards (SWARM.md) with their code and queue files
 MAX_LOG_WINDOWS = 2000  # eth_getLogs requests the gate makes for one pull request's `logs` checks
 TRIES, PAUSE = 3, 300  # a node or a site that does not answer: 3 tries, 5 minutes apart
@@ -86,6 +96,7 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
     ("own-discovery", r"someone other than"), ("other-family", r"another model family"),
+    ("set-aside", r"set aside as unreviewed"),
     ("team-unchecked", r"names a team"),
     ("missing-whose", r"empty `value\.whose`"), ("unrecorded-replay", r"`replay` check"),
 ]
@@ -235,8 +246,22 @@ def typed_family(who: object) -> str:
     return ""
 
 
-def source_families(text: str) -> set[str]:
-    """Every family the `sources` of TEXT name, from the whole line and any family typed after its last comma."""
+SESSIONS = ROOT / "review" / "families.tsv"  # agent ID, family, who vouches for it, date: one row per finder session
+
+
+@functools.cache
+def sessions(path: Path = SESSIONS) -> dict[str, str]:
+    """Agent ID -> family, read as a `who` line types it, from the sessions table at PATH (a header, then tab-separated
+    rows)."""
+    lines = path.read_text(encoding="utf-8").splitlines()[1:] if path.exists() else []
+    rows = [r for r in (line.split("\t") for line in lines) if len(r) > 1 and r[0].strip()]
+    return {r[0].strip(): f for r in rows if (f := typed_family(f"{r[0].strip()}, {r[1].strip()}"))}
+
+
+def source_families(text: str, table: dict[str, str] | None = None) -> set[str]:
+    """Every family the `sources` of TEXT name, from the whole line and any family typed after its last comma; an
+    entry that names none takes its agent ID's (the first word of `who`) from the sessions TABLE."""
+    table = sessions() if table is None else table
     out = set()
     for e in split(text)[0].get("sources") or []:
         if not isinstance(e, dict):
@@ -246,9 +271,10 @@ def source_families(text: str) -> set[str]:
         m = re.match(r"^\S+:", who)
         if m:
             who = who[m.end():]
-        out |= families_named(who)
-        if f := typed_family(e.get("who")):
-            out.add(f)
+        named = families_named(who) | ({f} if (f := typed_family(e.get("who"))) else set())
+        if not named and (f := table.get(re.split(r"[\s,]", str(e.get("who") or "").strip(), maxsplit=1)[0])):
+            named = {f}
+        out |= named
     return out
 
 
@@ -353,6 +379,202 @@ def published(*refs: str):
         got = {frozenset(git("show", f"{ref}:{paths[family]}").lower().split()) for ref, paths in at if family in paths}
         return got.pop() if len(got) == 1 else frozenset()
     return lists
+
+
+def set_aside_rows(text: str) -> dict[str, str]:
+    """The rows of not-reviewed.tsv: `issue|address` -> address (lowercase)."""
+    out = {}
+    for r in csv.DictReader(text.splitlines(), delimiter="\t"):
+        addr = str(r.get("address") or "").lower()
+        if re.fullmatch(r"0x[0-9a-f]{40}", addr) and r.get("issue"):
+            out[f"{r['issue']}|{addr}"] = addr
+    return out
+
+
+def names_addresses(text: str, want: set[bytes]) -> set[str]:
+    """The 0x addresses (lowercase) that TEXT names, read as the owner's UNREVIEWED-IDLE-ONLY reads a card: lowercase
+    the whole text, then test every 40-character window of every run of 40 or more hex characters against WANT (the
+    addresses without `0x`, as bytes). One pass catches every case, a 64-hex storage word with leading zero padding,
+    and mentions in notes, checks, related or a list."""
+    low = text.encode("utf-8").lower()
+    return {"0x" + w[i:i + 40].decode() for m in re.finditer(rb"[0-9a-f]{40,}", low) for w in (m.group(),)
+            for i in range(len(w) - 39) if w[i:i + 40] in want}
+
+
+def state_lines(text: str) -> dict[str, tuple[str, str]]:
+    """key -> (state, outcome) of a lane's review/state/<lane>.tsv."""
+    out = {}
+    for line in text.splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) >= 6:
+            out[f[0]] = (f[3], f[5])
+    return out
+
+
+def requeues(text: str, key: str) -> int:
+    """How many `requeue` steps a lane's review/ledger/<lane>.tsv holds for KEY."""
+    return sum(1 for line in text.splitlines()[1:] if (f := line.split("\t")) and len(f) >= 4 and f[1] == key and f[3] == "requeue")
+
+
+def row_family(line: str) -> tuple[str, str] | None:
+    """(key, family) of a row of review/data/rows.jsonl.gz or review/added*.jsonl, None when it names no family."""
+    try:
+        r = json.loads(line)
+    except json.JSONDecodeError:
+        return None
+    addr, family = str(r.get("address") or "").lower(), r.get("family")
+    if not re.fullmatch(r"0x[0-9a-f]{40}", addr) or not family or not r.get("issue"):
+        return None
+    return f"{r['issue']}|{addr}", str(family)
+
+
+def set_aside_families(ref: str, rows: dict[str, str]) -> tuple[dict[str, set[str]], dict[str, str]]:
+    """(family -> the set-aside rows of that family, row key -> family) at REF, from the study's rows
+    (review/data/rows.jsonl.gz) and the rows added in review (review/added.jsonl, review/added/)."""
+    family_rows, key_family, texts = {}, {}, []
+    try:
+        raw = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:review/data/rows.jsonl.gz"],
+                             check=True, capture_output=True).stdout
+        texts.append(gzip.decompress(raw).decode())
+    except subprocess.CalledProcessError:
+        pass
+    for p in git("ls-tree", "-r", "--name-only", ref, "review/added.jsonl", "review/added").splitlines():
+        try:
+            texts.append(git("show", f"{ref}:{p}"))
+        except subprocess.CalledProcessError:
+            pass
+    for text in texts:
+        for line in text.splitlines():
+            if (rf := row_family(line)):
+                key_family[rf[0]] = rf[1]
+                if rf[0] in rows:
+                    family_rows.setdefault(rf[1], set()).add(rf[0])
+    return family_rows, key_family
+
+
+def set_aside_named(changed: dict[str, str], old_state: dict[str, str], rows: dict[str, str],
+                    family_rows: dict[str, set[str]], key_family: dict[str, str]) -> dict[str, set[str]]:
+    """The set-aside rows a pull request names, key -> the changed files that name each. CHANGED: path -> text as the
+    merged tree has it, for every file the pull request adds or changes that can name one (a card, a triage entry, a
+    copies list), plus not-reviewed.tsv and the lane state and ledger files it changes; OLD_STATE: path -> main's text
+    of the changed lane state files. A row is named by its address anywhere in a card, triage entry or copies list (as
+    UNREVIEWED-IDLE-ONLY reads it), by a new copies list of its code family, or by a row of its code family newly
+    settled as a card."""
+    by_address = {}
+    for key, addr in rows.items():
+        by_address.setdefault(addr, set()).add(key)
+    want = {a[2:].encode() for a in by_address}
+    named = {}
+    for p, text in changed.items():
+        if WATCHED.match(p):
+            for addr in names_addresses(text, want):
+                for key in by_address[addr]:
+                    named.setdefault(key, set()).add(p)
+    for p in changed:
+        if m := COPIES_LIST.match(p):
+            for key in family_rows.get(m.group(1), ()):
+                named.setdefault(key, set()).add(p)
+    for p, text in changed.items():
+        if not STATE_FILE.match(p):
+            continue
+        before = state_lines(old_state.get(p, ""))
+        for key, (state, outcome) in state_lines(text).items():
+            was = before.get(key)
+            if state == "settled" and outcome in CARD_OUTCOMES and not (was and was[0] == "settled" and was[1] in CARD_OUTCOMES):
+                for other in family_rows.get(key_family.get(key, ""), ()):
+                    named.setdefault(other, set()).add(p)
+    return named
+
+
+def set_aside_why(named: dict[str, set[str]], changed: dict[str, str], old: dict[str, str]) -> list[str]:
+    """The refusals for the set-aside rows NAMED (set_aside_named), unless the same pull request takes each off
+    not-reviewed.tsv, removes its settled line from the lane's review/state/<lane>.tsv and adds a `requeue` step to
+    the lane's review/ledger/<lane>.tsv. CHANGED as for set_aside_named; OLD: path -> main's text of not-reviewed.tsv
+    and of every lane's state and ledger file."""
+    if not named:
+        return []
+    lane_of = {}
+    for p, text in old.items():
+        if m := STATE_FILE.match(p):
+            for line in text.splitlines()[1:]:
+                key = line.split("\t", 1)[0]
+                if key in named:
+                    lane_of.setdefault(key, m.group(1))
+    listed_after = set_aside_rows(changed.get(SET_ASIDE, old.get(SET_ASIDE, "")))
+    why = []
+    for key in sorted(named):
+        lane = lane_of.get(key)
+        state_path = f"review/state/{lane}.tsv" if lane else "review/state/<lane>.tsv"
+        ledger_path = f"review/ledger/{lane}.tsv" if lane else "review/ledger/<lane>.tsv"
+        todo = []
+        if key in listed_after:
+            todo.append(f"take the row off `{SET_ASIDE}`")
+        if lane:
+            state_after = changed.get(state_path, old.get(state_path, ""))
+            if any(line.split("\t", 1)[0] == key for line in state_after.splitlines()[1:]):
+                todo.append(f"remove its settled line from `{state_path}`")
+            if requeues(changed.get(ledger_path, old.get(ledger_path, "")), key) <= requeues(old.get(ledger_path, ""), key):
+                todo.append(f"add a `requeue` step to `{ledger_path}`")
+        else:  # no lane's state holds the row on main: name the three files all the same
+            todo = [f"take the row off `{SET_ASIDE}`", f"remove its settled line from `{state_path}`",
+                    f"add a `requeue` step to `{ledger_path}`"]
+        if todo:
+            why.append(f"it names `{key}` (or a row of its code family), a row set aside as unreviewed: in this pull "
+                       f"request take the row off `{SET_ASIDE}`, remove its settled line from `{state_path}` and add a "
+                       f"`requeue` step to `{ledger_path}` (still to do: " + ", ".join(todo) + ") (AGENTS.md, \"A finding\"): "
+                       + ", ".join(f"`{p}`" for p in sorted(named[key])[:5]))
+    return why
+
+
+def set_aside_check(files: list[dict], new: dict[str, str], new_ref: str, old_ref: str) -> list[str]:
+    """The set-aside refusals of one pull request: FILES as GitHub lists them, NEW the cards and triage entries it adds
+    or changes as NEW_REF (its head) has them, OLD_REF main. Reads the copies lists, not-reviewed.tsv and the lane
+    files it needs from git."""
+    changed = dict(new)
+    for f in files:
+        p = f["filename"]
+        if f["status"] == "removed" or p in changed:
+            continue
+        if COPIES_LIST.match(p) or p == SET_ASIDE or STATE_FILE.match(p) or LEDGER_FILE.match(p) or ADDED_ROWS.match(p):
+            try:
+                changed[p] = git("show", f"{new_ref}:{p}")
+            except subprocess.CalledProcessError:
+                pass
+    try:
+        listed = git("show", f"{old_ref}:{SET_ASIDE}")
+    except subprocess.CalledProcessError:
+        return []
+    rows = set_aside_rows(listed)
+    if not rows:
+        return []
+    family_rows, key_family = ({}, {})
+    if any(COPIES_LIST.match(p) or STATE_FILE.match(p) or ADDED_ROWS.match(p) for p in changed):
+        family_rows, key_family = set_aside_families(old_ref, rows)
+        for p, text in changed.items():  # a row this pull request adds can be the one settled as a card
+            if ADDED_ROWS.match(p):
+                for line in text.splitlines():
+                    if (rf := row_family(line)):
+                        key_family[rf[0]] = rf[1]
+                        if rf[0] in rows:
+                            family_rows.setdefault(rf[1], set()).add(rf[0])
+    old_state = {}
+    for p in changed:
+        if STATE_FILE.match(p):
+            try:
+                old_state[p] = git("show", f"{old_ref}:{p}")
+            except subprocess.CalledProcessError:
+                old_state[p] = ""
+    named = set_aside_named(changed, old_state, rows, family_rows, key_family)
+    if not named:
+        return []
+    old = {SET_ASIDE: listed, **old_state}
+    for p in git("ls-tree", "-r", "--name-only", old_ref, "review/state", "review/ledger").splitlines():
+        if p not in old:
+            try:
+                old[p] = git("show", f"{old_ref}:{p}")
+            except subprocess.CalledProcessError:
+                pass
+    return set_aside_why(named, changed, old)
 
 
 def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new: dict[str, str], old: dict[str, str],
@@ -479,7 +701,8 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     if unread:
         why.append("a card set to `confirmed` or `reproduced` at HIGH or CRITICAL needs a `reviews` entry from another model "
                    "family than every family its `sources` name (SWARM.md, \"Acceptance rules\"); a card with no recorded family "
-                   "counts as unknown: record the finder's family in a `sources` entry's `who`, and the reader's family in a "
+                   "counts as unknown: record the finder's family in a `sources` entry's `who` (or its session's row in "
+                   "`review/families.tsv`), and the reader's family in a "
                    "`reviews` entry's `who` as `verify_card.py --stamp \"agent ID, model family\"` writes it: " + ", ".join(unread[:10]))
     return why
 
@@ -769,6 +992,7 @@ def run(n: int, dry: bool) -> int:
     why = blockers(author, pr["draft"], {x["name"] for x in pr.get("labels") or []}, files, new, old,
                    workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8")), queue(), lanes_held(repo, author), pr["changed_files"],
                    lambda p: first_author(repo, p), lists=published("HEAD", head))
+    why += set_aside_check(files, new, head, "HEAD")
     if len(files) <= MAX_FILES and (odd := odd_modes(head, files)):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
     if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # GitHub runs no check
@@ -859,6 +1083,7 @@ def local(login: str | None, ref: str | None) -> int:
                        + ("" if login else "; whether you are listed (--as LOGIN)"))
     why = blockers(login or "", False, set(), files, new, old, workers(git("show", f"{ref}:.github/swarm-workers")) if login else {""},
                    queue(ref), held, finder=finder, lists=published(ref, "HEAD"))
+    why += set_aside_check(files, new, "HEAD", ref)
     if odd := odd_modes("HEAD", files):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
     for what, cmd in (("tools/build.py", [sys.executable, str(ROOT / "tools" / "build.py")]),
@@ -1042,6 +1267,26 @@ def selftest() -> int:
         ("a confirmed HIGH card re-rated MEDIUM with only its sources' family in reviews", [f("modified", "findings/a.md")],
          {"findings/a.md": medium_claude}, {"findings/a.md": same_family}, None),
     ]
+    # a source that names only its session takes the family of the sessions table; a typed family wins over it
+    session_src = example.replace("  who: hand classification (Claude Opus agents reading verified source and bytecode)\n",
+                                  "  who: someone:T-1 (a scan)\n")
+    assert session_src != example, "selftest is out of date: the example card's source who line"
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n", encoding="utf-8")
+        table = sessions(Path(d) / "families.tsv")
+    for name, got, want in [
+        ("the sessions table read", table, {"someone:T-1": "zhipu"}),
+        ("a source with no family and a row", source_families(session_src, table), {"zhipu"}),
+        ("a source with a typed family and a row", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-1, Claude"), table),
+         {"anthropic"}),
+        ("a source with no family and no row", source_families(session_src, {}), set()),
+        ("a source whose agent ID only starts with a row's", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-10"), table),
+         set()),
+    ]:
+        if got != want:
+            wrong.append(f"{name}: {got}, not {want}")
+    cases.append(("a HIGH card confirmed from a session in neither its sources nor the sessions table", [f("added", "findings/a.md")],
+                  {"findings/a.md": stamped(session_src, "someone, DeepSeek", ok_, "test")}, {}, "counts as unknown"))
     for fam in ("Kimi", "MiniMax", "Meta", "Mistral", "Nemotron"):
         cases.append((f"a HIGH card confirmed with a review from {fam}", [f("added", "findings/a.md")],
                       {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, None))
@@ -1051,6 +1296,73 @@ def selftest() -> int:
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    # a row set aside as unreviewed (studies/eip-8151-impact/results/not-reviewed.tsv): a card, a triage entry, a copies
+    # list or a row of its code family settled as a card names it, and the same pull request must take the row off the
+    # list and requeue it in its lane (AGENTS.md, "A finding")
+    sa_addr = "0x" + "ab" * 20
+    sa_key = f"signed-shortcut-lost|{sa_addr}"
+    sa_family = "f0" * 16
+    other_family = "e1" * 16  # a family with no set-aside row: the family rule cannot mask the address rule
+    sa_list = f"address\tissue\tset_aside\n{sa_addr}\tsigned-shortcut-lost\t2026-12-10\n"
+    sa_state = ("key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n"
+                f"{sa_key}\t4\t1\tsettled\treader-10\tunreviewed\t2026-12-10T00:00:00Z\tSet aside unreviewed.\n")
+    sa_ledger = "at\tkey\twho\tstep\toutcome\tdetail\n"
+    sa_old = {SET_ASIDE: sa_list, "review/state/reader-10.tsv": sa_state, "review/ledger/reader-10.tsv": sa_ledger}
+    sa_rows = set_aside_rows(sa_list)
+    sa_families = {sa_family: {sa_key}}
+    other_key = f"signed-shortcut-lost|0x{'cd' * 20}"
+    sa_keys = {sa_key: sa_family, other_key: sa_family}
+    sa_entry = alone.replace("0x" + "1" * 40, sa_addr)  # a discovery's triage entry naming the set-aside address
+    assert sa_entry != alone and sa_addr in sa_entry, "selftest is out of date: the example card's address"
+    sa_requeue = sa_ledger + f"2026-12-25T10:00:00Z\t{sa_key}\treader-10\trequeue\t\tSet aside no more.\n"
+    sa_state_gone = "key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n"
+    sa_list_gone = "address\tissue\tset_aside\n"
+    sa_proxy = alone.replace("  proxy_of:\n", f"  proxy_of: {sa_addr}\n")
+    assert sa_proxy != alone and sa_addr in sa_proxy, "selftest is out of date: the example card's proxy_of line"
+    sa_note = alone + "\n### Checks\n" + sa_addr.upper() + "\n"
+    sa_word = alone + "\n### Checks\n0x" + "0" * 24 + sa_addr[2:] + "\n"
+    sa_other_card = sa_state + f"{other_key}\t4\t2\tsettled\treader-10\tkept\t2026-12-25T10:00:00Z\tA card.\n"
+    def sa_check(changed, old=sa_old, fams=sa_families, kfams=sa_keys):
+        old_state = {p: old.get(p, "") for p in changed if STATE_FILE.match(p)}
+        named = set_aside_named(changed, old_state, sa_rows, fams, kfams)
+        return set_aside_why(named, changed, old)
+    for name, changed, old, fams, kfams, expect in [
+        ("a triage entry naming a set-aside address", {"triage/x.md": sa_entry}, sa_old, sa_families, sa_keys,
+         "set aside as unreviewed"),
+        ("the same with its row requeued", {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone,
+                                            "review/state/reader-10.tsv": sa_state_gone,
+                                            "review/ledger/reader-10.tsv": sa_requeue}, sa_old, sa_families, sa_keys, None),
+        ("a triage entry naming it through proxy_of", {"triage/x.md": sa_proxy}, sa_old, sa_families, sa_keys,
+         "set aside as unreviewed"),
+        ("an unrelated triage entry", {"triage/x.md": alone}, sa_old, sa_families, sa_keys, None),
+        ("a set-aside address only in a Checks note, upper case", {"triage/x.md": sa_note}, sa_old, sa_families, sa_keys,
+         "set aside as unreviewed"),
+        ("a set-aside address inside a 32-byte storage word", {"triage/x.md": sa_word}, sa_old, sa_families, sa_keys,
+         "set aside as unreviewed"),
+        ("a new copies list of a set-aside row's family", {f"results/copies/{sa_family}.txt": "0x" + "cd" * 20 + "\n"},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside address only in an added copies list", {f"results/copies/{other_family}.txt": sa_addr + "\n"},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside row requeued in only one of the three files", {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside row requeued in only two of the three files",
+         {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone, "review/state/reader-10.tsv": sa_state_gone},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside row still on the list with its state and ledger steps done",
+         {"triage/x.md": sa_entry, "review/state/reader-10.tsv": sa_state_gone, "review/ledger/reader-10.tsv": sa_requeue},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a set-aside row's settled line still in its lane with the list and ledger steps done",
+         {"triage/x.md": sa_entry, SET_ASIDE: sa_list_gone, "review/ledger/reader-10.tsv": sa_requeue},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+        ("a row of a set-aside row's family settled as a card", {"review/state/reader-10.tsv": sa_other_card},
+         sa_old, sa_families, sa_keys, "set aside as unreviewed"),
+    ]:
+        why = sa_check(changed, old, fams, kfams)
+        if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+            wrong.append(f"{name}: {why}")
+        wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    if set_aside_named({"triage/x.md": sa_entry}, {}, sa_rows, sa_families, sa_keys) != {sa_key: {"triage/x.md"}}:
+        wrong.append("set_aside_named() does not name the set-aside row a triage entry names")
     # a card that names its family's published list, with its count, claims nothing new; any other change does
     unlisted = "\n  copies: 1\n  family:\n"
     assert card.count(unlisted) == 1, "selftest is out of date: the example card's copies and family lines"

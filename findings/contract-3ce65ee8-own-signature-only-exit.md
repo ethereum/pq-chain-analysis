@@ -4,8 +4,7 @@ format: 2
 title: EverBridge's claims pay only on the user's signature, when the vault pays at all
 status: candidate
 severity: INFORMATIONAL
-justification: The vault refuses the bridge, so no claim pays; the signature rule would fail for an account with
-  code.
+justification: 'The bridge admin sends each claim and earns nothing, so a user with real code cannot vouch in it and is not paid.'
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -222,12 +221,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The admin-sent claim recovers against the named user (sig probe); the vault holds no RISE (vault-empty) and refuses the bridge (vault-guard), so no claim pays: liveness, not funds-locked"
   claims: "b9a8ee768616c4b85a2f975e8d73eeb3b408249a29b87b49ef0619d2912ffb62"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The bridge admin sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "8c38cb05efc70da96681663ae7af14dba36e887ee8e82cf0a5367bbe22323c87"
 related: []
 ---
 
 ## What happens
 
-The bridge admin submits each payout claim; the code pays the named user only on that user's own signature. At the block the vault refuses the bridge's payout calls and holds no token, so no claim pays; its live admin can restore it, and then an account with real code could not be paid.
+The bridge admin submits each payout claim and earns nothing by it; the code pays the named user only on that user's own signature. At the block the vault refuses the bridge's calls and holds no token. If the admin restores it, an account with real code could not be paid.
 
 ## Evidence
 
@@ -239,13 +244,11 @@ The bridge admin submits each payout claim; the code pays the named user only on
 
 ### Mechanism
 
-transferInByEverBridge (selector 0xc1a2d670) requires msg.sender to equal the address stored in slot 7 (set by setBridgeAdmin; at the pinned block 0x0dd4a86077dc53d5e4eae6332cb3c5576da51281); other callers revert with custom error 0xf0193aaa. It then checks the amount against the named token's stored minimum and maximum, reverting 'Amount is outside of the allowed range.'. It then abi-encodes a message that includes the chain id and this contract's address, hashes it, wraps it in the EIP-191 personal-message prefix (the constant is at code offset 0x1f5d), and recovers the signer with a staticcall to precompile 1 that forwards all remaining gas (code offset 0x1fee). Right after the recovery it masks and compares the recovered address with a user address from the call and reverts with custom error 0x383990ce(user, 0, transferId) on mismatch (error constant 0x1c1cc867 at code offset 0x13f9; the same comparison appears in the native-coin path at 0x20d3). Only then does it check the per-user nonce mapping (the processedNonces getter, slot 3), reverting 'transfer already processed', marks the nonce, and pays out with a transfer call on the vault 0x7D92730C33032e2770966C4912b3c9917995dC4E, which the RISE token itself names as its EverBridge vault; the recorded claim at block 25,877,601 moved the vault's RISE to the user. nativeTransferInByEverBridge, the only other user-reachable function that pays out, carries the same recovery and comparison; every other function is owner-gated.
+transferInByEverBridge (selector 0xc1a2d670) requires msg.sender to equal the address stored in slot 7 (set by setBridgeAdmin; at the pinned block 0x0dd4a86077dc53d5e4eae6332cb3c5576da51281); other callers revert with custom error 0xf0193aaa. It then checks the amount against the named token's stored minimum and maximum, reverting 'Amount is outside of the allowed range.'. It then abi-encodes a message that includes the chain id and this contract's address, hashes it, wraps it in the EIP-191 personal-message prefix (the constant is at code offset 0x1f5d), and recovers the signer with a staticcall to precompile 1 that forwards all remaining gas (code offset 0x1fee). Right after the recovery it masks and compares the recovered address with a user address from the call and reverts with custom error 0x383990ce(user, 0, transferId) on mismatch (error constant 0x1c1cc867 at code offset 0x13f9; the same comparison appears in the native-coin path at 0x20d3). Only then does it check the per-user nonce mapping (the processedNonces getter, slot 3), reverting 'transfer already processed', marks the nonce, and pays out with a transfer call on the vault 0x7D92730C33032e2770966C4912b3c9917995dC4E, which the RISE token itself names as its EverBridge vault; the recorded claim at block 25,877,601 moved the vault's RISE to the user. nativeTransferInByEverBridge, the only other user-reachable function that pays out, carries the same recovery and comparison; every other function is owner-gated. Only the bridge admin can send transferInByEverBridge, and the code pays only the named user, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: No ERC-1271 path: the final isValidSignature selector (0x1626ba7e) appears nowhere in the runtime code and no code asks a signer's contract.
-- Ruled out: A fixed-gas failure: the recovery forwards all remaining gas; warming the signer would not change the outcome.
 - Ruled out: The signer-mismatch comparison sits between the recovery and the replay guard, so the reverts observed with a foreign signature come from the signature comparison, not the nonce check.
 - Ruled out: The owner's token-moving functions do not pay a named user: pulling tokens from the vault reverts because the vault answers to a different admin (0xCD3cC9adB7c3B76c2a69F0A0703aaC77c24F6035), and the other owner functions only change settings or move tokens between this contract and the vault.
 - Ruled out: In the recorded claim both address arguments carried the same user, who was also paid.
@@ -257,3 +260,4 @@ transferInByEverBridge (selector 0xc1a2d670) requires msg.sender to equal the ad
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: impact set to liveness, as the reader's note said (#4623).
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the bridge admin sends the call and earns nothing, so it stays no-vouch.

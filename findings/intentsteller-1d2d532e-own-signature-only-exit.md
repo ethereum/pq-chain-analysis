@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw is requiresAuth and recovers ECDSA==user with no ERC-1271 path; vault.exit pays via the asset token; shares transferable, not paused; no other card."
   claims: "39054687bda997d1a6dee4c928a26bf4d7cdd58f4629b4722430d3443d251f72"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An authorized solver sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "1bc229dd289da80654c67a2bb2c6607467c61030876136cf0f8933532a5eef7d"
 related: []
 ---
 
@@ -235,7 +241,7 @@ An authorized solver submits a user's signed withdrawal to this vault teller; th
 
 ### Mechanism
 
-withdraw (IntentsTeller.sol 507-513) is requiresAuth: Auth.isAuthorized (Auth.sol 24-36) admits only msg.sender == owner or authority.canCall(msg.sender, this, msg.sig); withdraw reverts UNAUTHORIZED from any other caller, while the owner's call passes the gate. _verifySignedMessage (638-670) hashes the EIP-712 intent fields (not user or rate), recovers with ECDSA.recover (654) and reverts IntentsTeller__InvalidSignature unless signer == user (656-658); no ERC-1271 call exists. _erc20Withdraw (580-604) checks allowWithdraws, verifies the signature (588) and calls vault.exit(user, asset, assetsOut, user, amountIn) (602); BoringVault.exit (94-105) burns the user's shares and calls asset.safeTransfer(user, assetsOut), the asset token, not the user's account. Under EIP-8151 ecrecover returns no address for a signer with real code (an EIP-7702 delegation still recovers), so ECDSA.recover reverts. The amended vouch needs the signer's code to run first; the operator's withdraw call never runs the user's code before the check, and the user cannot send withdraw itself (requiresAuth) - unfixed: no-vouch. At the block: not paused; assetData[USDC] allows deposits and withdraws; permissionedTransfers false; the vault holds 10 USDC and has issued shares. Share transfers are ERC20 transfers gated by beforeTransfer (428-439), reverting only for denied accounts, a running one-day lock or permissioned mode, so a holder who can still make calls can move shares to a fresh account and exit there.
+withdraw (IntentsTeller.sol 507-513) is requiresAuth: Auth.isAuthorized (Auth.sol 24-36) admits only msg.sender == owner or authority.canCall(msg.sender, this, msg.sig); withdraw reverts UNAUTHORIZED from any other caller, while the owner's call passes the gate. _verifySignedMessage (638-670) hashes the EIP-712 intent fields (not user or rate), recovers with ECDSA.recover (654) and reverts IntentsTeller__InvalidSignature unless signer == user (656-658); no ERC-1271 call exists. _erc20Withdraw (580-604) checks allowWithdraws, verifies the signature (588) and calls vault.exit(user, asset, assetsOut, user, amountIn) (602); BoringVault.exit (94-105) burns the user's shares and calls asset.safeTransfer(user, assetsOut), the asset token, not the user's account. Under EIP-8151 ecrecover returns no address for a signer with real code (an EIP-7702 delegation still recovers), so ECDSA.recover reverts. Only an authorized solver can send withdraw. The vault pays the user and the solver nothing, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. At the block: not paused; assetData[USDC] allows deposits and withdraws; permissionedTransfers false; the vault holds 10 USDC and has issued shares. Share transfers are ERC20 transfers gated by beforeTransfer (428-439), reverting only for denied accounts, a running one-day lock or permissioned mode, so a holder who can still make calls can move shares to a fresh account and exit there.
 
 ### Checks
 
@@ -245,7 +251,6 @@ withdraw (IntentsTeller.sol 507-513) is requiresAuth: Auth.isAuthorized (Auth.so
 - Ruled out: The signer sending the checking call itself (the covered case): withdraw is requiresAuth, so the user cannot send it.
 - Ruled out: The amended text covering the card: the signer is the user who loses the shares, the operator sends withdraw, and nothing runs the user's code before the check - unfixed: no-vouch.
 - Ruled out: Funds locked: shares are transferable ERC20; permissionedTransfers is false and beforeTransfer (428-439) blocks only denied accounts, a running lock or permissioned mode, so a holder who can call can move shares to a fresh account - liveness.
-- Ruled out: A fixed gas amount: ECDSA.tryRecover calls the ecrecover builtin (ECDSA.sol 148) with all remaining gas.
 - Ruled out: The path closed: isPaused false, assetData[USDC] allows deposits and withdraws, and the owner is a live EOA.
 - Ruled out: A failure with nobody migrating: no real transaction is in the study's tables and the recovery is not gas-capped.
 
@@ -253,3 +258,4 @@ withdraw (IntentsTeller.sol 507-513) is requiresAuth: Auth.isAuthorized (Auth.so
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: an authorized solver sends the call and is paid nothing, so it stays no-vouch.

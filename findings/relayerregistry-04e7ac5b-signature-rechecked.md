@@ -274,3 +274,4 @@ slashLate (RelayerRegistry.sol 181) is open to anyone. It recovers the signer of
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26707600; found by the #5339 PQ-15 scan of code created in blocks 26,439,000 to 26,707,600.
 - 2026-12-25: MEDIUM kept on confirmation (#5375). The claimant misses a reward of 2,000 EPH and the bounty pool 18,000; neither has money in the registry. slashCensored and the governance slash need no signature. The advice no longer asks for a signer setter: a relayer could use one to void its own receipts.
+- 2026-12-26: #5638: at block 26,714,000 the two relayers still have 1,000,000 EPH each at stake; their one signer is still a delegation, which recovers.

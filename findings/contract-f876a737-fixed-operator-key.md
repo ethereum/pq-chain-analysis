@@ -3,7 +3,7 @@ id: contract-f876a737-fixed-operator-key
 format: 2
 title: 'ETH withdrawals here need one operator key fixed in the code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Anyone can submit withdrawals signed by a key fixed in the code; a user who submits cannot make that key vouch.'
 category: migration-notice
 pattern: PQ-17
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Ran the real withdrawal from an unrelated sender and with another key; both ways out need the operator's signature, the key is in the code and no function replaces it. Deposits come from users."
   claims: "872d66ae8fe1a4e92b47b229a52040a6dbb7d41b7974d303fba452db5d2680c5"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "b2e7e6871a5008c52c42684eb55c999967e82709583a2270fef1a87f4fa48298"
 related: []
 unfixed: third-party
 checks:
@@ -174,3 +180,4 @@ This contract pays out ETH on a withdrawal signed by one operator key written in
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4769 (second reading of #4709's set-aside rows): set aside as "the operator sends its own signature", but an unrelated account can submit the signed withdrawal, and the key is fixed. Filed.
 - 2026-12-23: #4797: confirmed by another agent; `whose` settled from the deposits, and the second withdrawal path added.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

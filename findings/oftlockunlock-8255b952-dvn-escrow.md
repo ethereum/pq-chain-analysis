@@ -3,7 +3,7 @@ id: oftlockunlock-8255b952-dvn-escrow
 format: 2
 title: "WETH adapter releases its escrow on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures release the escrow; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 34.8346 WETH to the payee; adapter 34.8346 -> 0. The inbound limit, capacity and quorum match the card."
   claims: "ae0f0683d9391d877a0fe52f86b007950880736a9d1f05ef4da59d06babb1b8d"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate Safe 0x0f575355 calls setConfig on the endpoint while another account's call reverts; one delivered message moves 34.8346 WETH to the payee. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "1e3b64df2596c66d7dc78b7858b10aee995067e7fa877a46626bcef7b2e1e1bc"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers]
 ---
 
@@ -169,7 +175,7 @@ This adapter holds 34.83 WETH that users sent to other chains, and pays it out o
 
 ### Mechanism
 
-An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30313 these are the required 589dedbd, a4fe5a5b and 1 of 373a6e5c, 38027580. Each is a verifier with a card of its own that shows its ECDSA signers. The inbound limit for endpoint 30313 is 36 WETH per 10,800 seconds, and nothing is in flight at the block, so the whole balance can be released; the rate limiter is not globally disabled. Rated LOW (R1/R2, the owner, 2026-12-25): the application's own owner can set other verifiers with one setting; one team's Safe counts as one owner. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
+An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30313 these are the required 589dedbd, a4fe5a5b and 1 of 373a6e5c, 38027580. Each is a verifier with a card of its own that shows its ECDSA signers. The inbound limit for endpoint 30313 is 36 WETH per 10,800 seconds, and nothing is in flight at the block, so the whole balance can be released; the rate limiter is not globally disabled. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own owner can set other verifiers with one setting; one team's Safe counts as one owner, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -188,3 +194,4 @@ An OFT adapter locks the token when a user sends it and transfers it out of its 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; one release and the switch of verifiers simulated.
 - 2026-12-25: confirmed on a second reading (#5348): the release re-simulated with balances before and after; verifiers, config owner and limits re-read at block 26,700,000. LOW kept under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

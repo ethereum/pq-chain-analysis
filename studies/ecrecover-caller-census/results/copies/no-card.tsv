@@ -1,2 +1,10 @@
 family	address	why
 0x25b206f1d7c269e5ae8503953030c7a0c98c2193f217a09e00e13b88bcc71ff1	0xf1fadee45fdde3058cf3d142ff586aa447741783	check holdings gives FAIL: 41999999999580 here, and the card's what rest on it; an earlier token named test, same owner, whose holdings differ from the card's 1,000,000
+0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x5262e49b2bc2a8eebc92fc3750d1b5eddbded8878241f0ae422b2a5cd134844d	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x6d83a9c223a43d22361847298918d873e571e6da24a5bd5db281cc79da426e2b	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x81c372c9bd8d4a7bf8edcf91cc585bdf42679a163d5ab0d32a13f18a2481958c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xe74a3102569a48bef91c1e38ac99cc35a099e605f05278c25c600e37c2bb588a	0xdc371da5eb0b7ed0d3a41ff67a25f2ff11cdc2ea	check deposit-log gives FAIL: 0 logs in blocks 8,580,066 to 8,580,066 here, and the card's what rest on it
