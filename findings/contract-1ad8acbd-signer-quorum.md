@@ -80,6 +80,27 @@ checks:
   - evidence-3
   - justification
   - action
+- id: "bridge-usdc"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"]
+  is: 125015807603
+  says: "the bridge holds 125,015.81 USDC at the block"
+  for: [what, evidence-3, justification, whose, notes]
+- id: "bridge-wbtc"
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"]
+  is: 3955266166
+  says: "the bridge holds 39.55 WBTC at the block"
+  for: [what, evidence-3, justification, whose, notes]
+- id: "bridge-eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"]
+  is: 98761565923043233513
+  says: "the bridge holds 98.76 ETH at the block"
+  for: [what, evidence-3, justification, whose, notes]
 - id: "setverifier-owner"
   call: "0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26"
   fn: "setVerifier(address,uint256,bytes[],bytes[])()"
@@ -239,7 +260,7 @@ A bridge asks this contract whether a transfer is approved. All four stored sign
 
 - The [bytecode](https://etherscan.io/address/0x1ad8acbdb3670c72645b54a7df55dcf70bce057a#code) recovers each signature with ECDSA and compares it with the stored signer at the same position.
 - A [real transfer](https://etherscan.io/tx/0x7c78e377da14206382f15a178fae47c529b9849357c65fdff967bf0d13724f7a) through the [bridge](https://etherscan.io/address/0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26) carries four signatures checked here.
-- The [bridge](https://etherscan.io/address/0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26) holds 39.55 WBTC, 171,904 USDT, 98.76 ETH and 125,022 USDC, and only the same signers can change its verifier.
+- The [bridge](https://etherscan.io/address/0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26) holds 39.55 WBTC, 171,904 USDT, 98.76 ETH and 125,016 USDC, and only the same signers can change its verifier.
 
 ## Reviewer notes
 
@@ -265,3 +286,4 @@ Unverified code, read from the disassembly. setSigners(address[],uint256,bytes[]
 
 - 2026-12-24: confirmed by a second reader: the signers, the bridge verifier, its USDT and its setVerifier read at the block; the USDT amount corrected to the block (171,903, not 255,098) and a sentence about the migration notice removed; MEDIUM kept (exposure rubric, step 3: the signers sign in a new verifier).
 - 2026-12-25: value 0 (held) to 2,357,395 (escrow): what forged signatures release, for #5321; the release simulated. MEDIUM kept under R1/R2: the bridge's own signers can name a new verifier, which must first be built.
+- 2026-12-26: the USDC balance corrected to the card's block: 125,016, not 125,022, which was the balance 67 blocks earlier, where the release was simulated.
