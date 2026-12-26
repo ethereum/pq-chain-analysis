@@ -2,7 +2,7 @@
 id: burnminttokenpool-fceef7bd-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint Save our shit on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -141,7 +141,7 @@ checks:
   is: "delegation"
   says: "the owner is an account with delegated code"
   for: [evidence-3, notes]
-- id: "setrouter"
+- id: "setrouter-src"
   source: "0xfceef7bd8f46e99d9e38942447b91c6de81cf500"
   file: "BurnMintTokenPool.sol"
   line: 1285
@@ -160,12 +160,53 @@ checks:
   is: 673000000000000000000000000
   says: "the maximum supply of the token is 673,000,000"
   for: [what, notes]
+- id: "setrouter"
+  call: "0xfceef7bd8f46e99d9e38942447b91c6de81cf500"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x59f44895cd4088817eb5f5cf913d23b81a76974d"
+  is: "0x"
+  says: "called by the owner, a change of router succeeds"
+  for: [evidence-3, action, justification, notes]
+- id: "setrouter-stranger"
+  call: "0xfceef7bd8f46e99d9e38942447b91c6de81cf500"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0xfceef7bd8f46e99d9e38942447b91c6de81cf500"
+  data: "0xcf7401f30000000000000000000000000000000000000000000000009d70576d8e253bcf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x59f44895cd4088817eb5f5cf913d23b81a76974d"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0xfceef7bd8f46e99d9e38942447b91c6de81cf500"
+  data: "0xcf7401f30000000000000000000000000000000000000000000000009d70576d8e253bcf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "membership"
+  source: "0x7bce1a3297604cafa601f05799b6ed98e8c01b7f"
+  file: "contracts/ccvs/components/SignatureQuorumValidator.sol"
+  line: 95
+  has: "if (!cfg.signers.contains(signer)) revert UnauthorizedSigner();"
+  says: "each recovered signer must be a configured signer"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: delegated-code owner, mint 669,099,819 SOS from the 9-of-15 committee off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
+  claims: "ebee3f6dc420fd07e360a704c110b087266d5b10ff41a1c87292be4402c03737"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

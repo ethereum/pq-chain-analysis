@@ -2,7 +2,7 @@
 id: burnminttokenpoolandproxy-51808658-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint Magpie locked DLP on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -137,7 +137,7 @@ checks:
   is: 3
   says: "the owner is a Safe that acts on 3 signatures"
   for: [evidence-3, notes]
-- id: "setrouter"
+- id: "setrouter-src"
   source: "0x5180865890246278544ea457342b46665c196a97"
   file: "src/v0.8/ccip/pools/TokenPool.sol"
   line: 133
@@ -150,12 +150,66 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "the account that may change the limits besides the owner: none"
   for: [notes]
+- id: "setrouter"
+  call: "0x5180865890246278544ea457342b46665c196a97"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0xf433c2a2d6facecdd9edd7b8ce9ceaab96f41866"
+  is: "0x"
+  says: "called by the owner, a change of router succeeds"
+  for: [evidence-3, action, justification, notes]
+- id: "setrouter-stranger"
+  call: "0x5180865890246278544ea457342b46665c196a97"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0x5180865890246278544ea457342b46665c196a97"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xf433c2a2d6facecdd9edd7b8ce9ceaab96f41866"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0x5180865890246278544ea457342b46665c196a97"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "safe-owners"
+  call: "0xf433c2a2d6facecdd9edd7b8ce9ceaab96f41866"
+  fn: "getOwners()(address[])"
+  is: ["0x1fea50c1fcead0b583f02f55044f229543d3533a", "0xdbab20bfb67497df4f506d6f57fe5a91a7be70dc", "0x49c7602d0366cb07377a036601228e0b9150a9b2", "0x4c626bf3e7a01867658dac228ba0750f24fd8b39", "0xdc7c4497848a47ad631633dfdceafc6a075ee09b", "0x5ee1f0cc33f0a9b4eb7e153a497243b09a578ce7", "0xc26afb02a918940760b0da79cc10ede68962500f"]
+  says: "the owner Safe has 7 owners and acts on 3 signatures"
+  for: [evidence-3, notes]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-7 Safe owner, mint 416,000 mDLP from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
+  claims: "e195a310db0e785cf782d9b85ad2ba5dcedd290a3efebd0c12d2fab2f06c82be"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
