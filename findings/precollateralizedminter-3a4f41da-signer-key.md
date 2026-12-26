@@ -2,7 +2,7 @@
 id: precollateralizedminter-3a4f41da-signer-key
 format: 2
 title: One forgeable signing key can mint USDf without limit
-status: candidate
+status: confirmed
 severity: LOW
 justification: One forged key mints unlimited USDf; the admin Safe can revoke that key or this minter in one call.
 category: quantum-exposure
@@ -164,7 +164,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 66 requires an ECDSA-recovered MINTER_ROLE holder, line 69 mints signed amount; 1bn USDf mint passes with a test key, refused without; USDf supply 1.464B at 0.9958 feed is about $1.46B."
+  claims: "03df900b387bfdec4af6785daeeda77371640434b5ed73711260906677e0f148"
 related:
 - precollateralizedminter-3a4f41da-rotate-signer-before-migrating
 ---

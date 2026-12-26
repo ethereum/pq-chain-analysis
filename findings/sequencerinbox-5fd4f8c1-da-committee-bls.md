@@ -2,7 +2,7 @@
 id: sequencerinbox-5fd4f8c1-da-committee-bls
 format: 2
 title: GEN chain's batch data rests on a one-member BLS committee quantum can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged BLS key and the batch poster's hide the chain's data; a fix needs new node software and a new keyset.
 category: classical-exposure
@@ -225,7 +225,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Keyset 0xc2c008db is live with one member and one signature (log); inbox gate checks only the registered keyset (line 634); forged vote accepted from the poster only; real vote verifies via 0x0f."
+  claims: "10c55f139fbd81d38589518ae8b9ccdc8a42d6391135b459ed98ef92a192e9fb"
 related:
 - sequencerinbox-85ec1b91-da-committee-bls
 - onestepproverhostio-ddad5e59-fault-proof-blob-opening

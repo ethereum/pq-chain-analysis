@@ -2,7 +2,7 @@
 id: optimismportal2-17bfafa9-fault-proof-blob-opening
 format: 2
 title: "Zircuit's portal pays out if a forged blob opening wins a dispute"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged blob opening can win a dispute; the owner's Safe can set another game, but a blob-free one must be built."
 category: classical-exposure
@@ -228,7 +228,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Zircuit portal games read PreimageOracle KZG openings (:351); lockbox holds 746 ETH, bridge 2.83B ZRC, 187 weETH; Safe 4/11 is challenger, guardian and factory owner"
+  claims: "8334c7d1aa7bffa9634d16bf6d1a207003699ff639eef1f34f477af4711654e4"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---

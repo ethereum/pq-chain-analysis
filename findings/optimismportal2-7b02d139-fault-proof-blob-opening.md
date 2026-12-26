@@ -2,7 +2,7 @@
 id: optimismportal2-7b02d139-fault-proof-blob-opening
 format: 2
 title: "Boba's portal pays out if a forged blob opening wins a dispute"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged blob opening can win a dispute; the owner's Safe can set another game, but a blob-free one must be built."
 category: classical-exposure
@@ -215,7 +215,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Boba portal games read PreimageOracle KZG openings (:351); portal holds 1,164 ETH, bridge 733,721 USDC, 6.9 WBTC, 134,708 DAI; Safe 2/7 owns the factory and is guardian"
+  claims: "0e5a925622d239d23e81c212ae48045ed0e6287c3922e3707ec3ec750367489e"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---

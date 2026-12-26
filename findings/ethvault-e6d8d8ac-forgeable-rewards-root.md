@@ -2,7 +2,7 @@
 id: ethvault-e6d8d8ac-forgeable-rewards-root
 format: 2
 title: "StakeWise's EthVault pays exits on a rewards root forged oracle keys can set"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged oracle keys drain it; the vault's admin can upgrade it once a new Keeper exists."
 category: quantum-exposure
@@ -54,7 +54,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same Keeper path: 6 of 11 ECDSA oracles set the root, vault moves _totalAssets (VaultState 166/176), exits paid in ETH (VaultEnterExit 96); vault holds 1,141.19 ETH, admin upgrades."
+  claims: "85792b07ff0790d52fe8f073e1c9a4144d28a1539cc14d435f2b2a46c30f86a1"
 related:
 - keeper-6b581546-forgeable-rewards-root
 - ethvault-e6d8d8ac-stored-bls-key

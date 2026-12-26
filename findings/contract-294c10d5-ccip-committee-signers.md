@@ -2,7 +2,7 @@
 id: contract-294c10d5-ccip-committee-signers
 format: 2
 title: A lockbox's USDat can be paid out on CCIP messages a forged committee signs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Nine forged keys release the USDat a lane at a time; the fix is a new verifier contract for CCIP's lanes.
 category: quantum-exposure
@@ -166,7 +166,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pool-to-lockbox withdraw, off-ramp listing, 9-of-15 ecrecover committee, 58.04M USDat balance and refill (304.7/s vs 1.1M cap, 3 lanes, read on node) hold."
+  claims: "dcbeecfbeb3cbce5d1e53aa0ddf7c36e314b90cb0f01620e2ddd33123558d2b1"
 related:
 - committeeverifier-7bce1a32-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
