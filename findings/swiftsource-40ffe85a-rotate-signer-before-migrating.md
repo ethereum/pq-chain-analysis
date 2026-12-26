@@ -293,12 +293,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock verifies with the core and pays users' deposits (247); refund-core reads the refund verifier as the same core, set only by a guardian message (449)"
   claims: "340d786ed9344418ed617904f635e94c8518ac823d2919df1f7324fc05204f76"
-- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 24 checks and header facts re-ran ok: the unlock verifier is the fixed Wormhole core; the guardian can set a refund verifier with a signed message, and a fast refund pays the depositor, so HIGH."
-  claims: "485ca5e7489f7cb18b0fe06edcdc98e47d0308d9aa9481d1f4253846c3eed969"
 related:
 - swiftsource-40ffe85a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

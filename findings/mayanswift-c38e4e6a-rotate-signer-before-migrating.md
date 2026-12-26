@@ -272,12 +272,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock and refund both verify with the immutable core (MayanSwift.sol 28, 575, 631); unlock (525) pays users' order amounts; no upgrade selectors or admin sweep"
   claims: "93f85906c811691c4e604d57cddf26e077df4318ae0d0a62c3dbab46e05878f2"
-- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 22 checks and header facts re-ran ok: fixed Wormhole core verifier, no upgrade or setRefundVerifier; the guardian cannot change it, and refunds also ask the core, so CRITICAL."
-  claims: "543b4437727c783583923c97e5db96bbdc3a9431b34713482e1d2d58f5ad9b8f"
 related:
 - mayanswift-c38e4e6a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
