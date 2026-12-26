@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 0.70353 XAUt to the payee; adapter 0.70353 -> 0. The admin Safe can switch verifiers and the operator role; the inbound bucket is disabled."
   claims: "64534688b4b53709f826cdf664f826cd0646903971739fecf3e10aa973878af4"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: admin Safe 0xd990bbbd calls grantRole for role 2 while another account's call reverts; its execute call sets the verifiers. One setting switches verifiers and the operator role, per the owner's 2026-12-26 rule."
+  claims: "b0e601f41a83ddd9e68365caa9181d873c07b03605ab19bfd16ca7bac0adbeb5"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 

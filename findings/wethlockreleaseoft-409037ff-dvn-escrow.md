@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message pays 0.772724 ETH to the payee; adapter WETH 0.772724 -> 0. The admin Safe can switch verifiers and the operator role; the inbound bucket is disabled."
   claims: "9f7f91d44e7fb930bcfdc97eeb710344e37edd08180fed769007c5f1ef4d7106"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: admin Safe 0xd990bbbd calls grantRole for role 2 while another account's call reverts; its execute call sets the verifiers. One setting switches verifiers and the operator role, per the owner's 2026-12-26 rule."
+  claims: "e6102b0bffc45b8fbb6b0c2a786db7985ca29650df54b9dbb2405b89e6b3ec03"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
