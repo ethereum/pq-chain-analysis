@@ -319,8 +319,8 @@ Read at block 26,614,000: the token's verified source (FToken.sol), the bridge's
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26614000; judgment written from the verified source and the reads above.
-- 2026-12-12: #2148: re-read at block 26614000; re-rated MEDIUM to LOW (rubric step 3, lead's ruling 1 on #1838): one known Safe replaces the minter with one setting (`setMinter`, `grantRole`). Dropped the dollar figure and the BTC price check from the card; removed the unchecked claim that the Safe upgrades the bridge.
-- 2026-12-12: #2148 (reviewer reject, unproven): added the storage check tying bridge 0xbee335bb to FireBridge 0xc5e2f85c; backed the UUPS, BridgeStorage, MINT_ROLE-constant and revokeRole claims with checks; found and carded a second single-key mint path, confirmCrosschainRequest/CROSSCHAIN_ROLE (a different EOA, 0x3160b530), fixed by the same Safe.
+- 2026-12-12: MEDIUM to LOW (#2148, step 3): one known Safe replaces the minter with one setting.
+- 2026-12-12: after a rejected check (#2148), more checks added, and the second mint path, `confirmCrosschainRequest`, found and carded.
 - 2026-12-26: the Safe's calls and a pool quote added; on a fork at block 26,700,000 the cross-chain key minted 458 FBTC, and was refused once the Safe revoked it (#5330). LOW kept.
 - 2026-12-26: corrected after a second reading: the deposit-mint key only confirms a whitelisted user's request, so it does not mint freely; the cross-chain key does.
 
