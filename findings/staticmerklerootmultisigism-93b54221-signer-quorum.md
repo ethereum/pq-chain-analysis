@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-93b54221-signer-quorum
 format: 2
 title: "Hyperlane module for Elysium trusts two of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Two forged keys pass any message; the route's own owner can switch it to another module."
+severity: MEDIUM
+justification: "Two forged keys pass any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -184,7 +184,7 @@ This Hyperlane module decides whether a message from Elysium is genuine: two of 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC). Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. An aggregation module wants one of two: this module or 0x0614cb43, with the same validators and the same threshold, so two validator keys are enough for the route. Rated LOW (step 3 with R1/R2, the owner, 2026-12-25): the route has one owner, 0x3965ac3d, who can point it at another module.
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC). Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. An aggregation module wants one of two: this module or 0x0614cb43, with the same validators and the same threshold, so two validator keys are enough for the route. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route has one owner, 0x3965ac3d, who can point it at another module. But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -203,3 +203,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: LOW kept (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
 - 2026-12-25: confirmed (#5249): checks re-run at the block; the rating stands under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

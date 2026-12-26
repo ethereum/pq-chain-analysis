@@ -3,8 +3,8 @@ id: boursemessageidmultisigism-fa51bda8-signer-quorum
 format: 2
 title: "Bourse's Hyperlane module trusts one ECDSA validator key"
 status: confirmed
-severity: LOW
-justification: "One forged key passes any message; one owner can switch both tokens to another module with a setting."
+severity: MEDIUM
+justification: "One forged key passes any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -190,7 +190,7 @@ This Hyperlane module decides whether a message to two Bourse tokens is genuine:
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants the stored validator 0x343518d9. The constructor sets validator and threshold; the setter is for the owner, and the owner is address 0. Two tokens name the module: 0x84bac179 for messages from Polygon, Arbitrum and chain 343, and 0xf7b64f88 (WBOURSE) for messages from chain 343. Both mint what an accepted message says. The tokens have no price here, so value.usd is 0. No second module can pass these messages. Rated LOW (exposure rubric, step 3): both tokens answer to one owner, the account 0x343d6a58, who can name another module by a setter call.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants the stored validator 0x343518d9. The constructor sets validator and threshold; the setter is for the owner, and the owner is address 0. Two tokens name the module: 0x84bac179 for messages from Polygon, Arbitrum and chain 343, and 0xf7b64f88 (WBOURSE) for messages from chain 343. Both mint what an accepted message says. The tokens have no price here, so value.usd is 0. No second module can pass these messages. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): both tokens answer to one owner, the account 0x343d6a58, who can name another module by a setter call. But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -208,3 +208,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.
