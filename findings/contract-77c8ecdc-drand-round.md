@@ -174,7 +174,7 @@ checks:
   says: there is no upgrading proxy entry point
   for: [action, justification, evidence-3]
 sources:
-- who: "parithosh:01a257ba-645f, Claude"
+- who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
