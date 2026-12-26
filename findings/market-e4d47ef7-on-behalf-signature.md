@@ -476,7 +476,7 @@ checks:
   for:
   - notes
 sources:
-- who: parithosh:01a25a43-beea
+- who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported

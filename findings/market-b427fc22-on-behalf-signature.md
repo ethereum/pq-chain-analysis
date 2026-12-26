@@ -476,7 +476,7 @@ checks:
   - what
   - notes
 sources:
-- who: parithosh:01a25a43-beea
+- who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
@@ -528,4 +528,4 @@ withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the c
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
 - 2026-12-17: re-rated MEDIUM to HIGH for #3240 (step 2): nobody can change the verification or route existing escrows, and borrowers' own collateral stays forgeable after they migrate. value.basis set to escrow.
-- 2026-12-26: #5330: the harm run for each borrower; the card now gives what a forger reaches at once. HIGH stands. Which amount value.usd should carry is asked on #209.
+- 2026-12-26: #5330: the harm run for each borrower; the card now gives what a forger reaches at once. HIGH stands. value.usd stays what the escrows hold (the lead, #209, 2026-12-26).
