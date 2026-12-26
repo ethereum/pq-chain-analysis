@@ -134,6 +134,14 @@ checks:
   says: the census records 830 recoveries on this code, the last at block 4,951,081
   for:
   - notes
+- id: "rate"
+  call: "0xbd18a4335aef9c1bff9ca2f7166ae8b9c5420a7b"
+  fn: "gasPrice()(uint8)"
+  is: 0
+  says: "the gas charge is 0 at the block"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -165,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims are backed by the source checks at the block; the contract holds no funds and the only signed path is the one the card describes, sent by another party, so the signer cannot vouch under the amended EIP-8151."
   claims: "51fdd34ca1313d30be6dc32464e4c020eb1aa26a87de530b24e5295018326410"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An authorized casino account sends the call and is paid nothing: the gas charge is 0, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "cbc456a85cc39a97a1f7889e1fecdd0bf919ae5d864441d94b62f5280987f57c"
 related: []
 ---
 
@@ -182,7 +196,7 @@ casinoProxy plays a move only on the player's ECDSA signature, sent by an author
 
 ### Mechanism
 
-move (casinoProxy.sol 331-337) is onlyAuthorized (189-192: authorized[msg.sender]) and isAlive; it recovers player = ecrecover(keccak256(data), v, r, s) (333), requires withdrawAfter[player] == 0 || now < withdrawAfter[player] (334), checks the player is the first address in data (335, 344-356) and calls the game (336). authorizeCasino (288-292) and deauthorizeCasino (300-305) recover the player from the player's signature and require player == playerAddress; only authorizeCasino sets authorizedByUser, so a player with real code cannot authorize a casino. withdrawFor (245-254) is onlyAuthorized and recovers the player from the withdrawal signature; a player can instead call requestWithdrawal (102-104) and withdraw (118-126) directly. No ERC-1271 selector is in the runtime code. The authorized casino address sends move and the code never calls the player before the check, so the player's code cannot run first to vouch. The owner can authorize addresses and set the game address. The contract holds 0 ETH and no priced tokens at the block. The census records 830 recoveries on this code, the last at block 4,951,081.
+move (casinoProxy.sol 331-337) is onlyAuthorized (189-192: authorized[msg.sender]) and isAlive; it recovers player = ecrecover(keccak256(data), v, r, s) (333), requires withdrawAfter[player] == 0 || now < withdrawAfter[player] (334), checks the player is the first address in data (335, 344-356) and calls the game (336). authorizeCasino (288-292) and deauthorizeCasino (300-305) recover the player from the player's signature and require player == playerAddress; only authorizeCasino sets authorizedByUser, so a player with real code cannot authorize a casino. withdrawFor (245-254) is onlyAuthorized and recovers the player from the withdrawal signature; a player can instead call requestWithdrawal (102-104) and withdraw (118-126) directly. No ERC-1271 selector is in the runtime code. Only an authorized casino account can send these calls. The gas cost they charge is 0 at the block, and whether a move wins or loses is open, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The owner can authorize addresses and set the game address. The contract holds 0 ETH and no priced tokens at the block. The census records 830 recoveries on this code, the last at block 4,951,081.
 
 ### Checks
 
@@ -199,3 +213,4 @@ move (casinoProxy.sol 331-337) is onlyAuthorized (189-192: authorized[msg.sender
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: an authorized casino account sends the call and is paid nothing: the gas charge is 0, so it stays no-vouch.
