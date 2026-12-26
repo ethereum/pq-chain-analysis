@@ -3,8 +3,8 @@ id: commitstore-607c0979-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP commit store accepts roots signed by 6 forgeable keys"
 status: confirmed
-severity: MEDIUM
-justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
+severity: LOW
+justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Move commit verification to a post-quantum scheme, or lower the inbound limits of the pools this lane releases from."
+action: "Take this off-ramp off the CCIP Router: the newer lane already serves this chain."
 evidence_level: executed
 checks:
 - id: ecrecover
@@ -305,6 +305,33 @@ checks:
   is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000"
   says: "on the off-ramp's word the pool pays 55,000 LINK to an account it names"
   for: [what, evidence-3, justification, notes, whose]
+- id: "close-lane"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "applyRampUpdates((uint64,address)[],(uint64,address)[],(uint64,address)[])()"
+  args: [[], [["17912061998839310979", "0x109c666a021214c96a7ab7cde7e987f4e7dcd9fe"]], []]
+  from: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  is: ""
+  says: "one call by the router's owner takes this off-ramp off the router"
+  for: [justification, action, notes]
+- id: "close-owner"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "owner()(address)"
+  is: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  says: "the router's owner is CCIP's timelock"
+  for: [justification, action, notes]
+- id: "newer-lane"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["17912061998839310979", "0x408428bca0e24a25ac8baac1b70f64af257717c3"]
+  is: true
+  says: "the router also lists off-ramp 0x408428bc for this chain"
+  for: [justification, notes]
+- id: "newer-version"
+  call: "0x408428bca0e24a25ac8baac1b70f64af257717c3"
+  fn: "typeAndVersion()(string)"
+  is: "OffRamp 2.0.0"
+  says: "that off-ramp is the newer version"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -343,7 +370,7 @@ This CommitStore takes message roots for CCIP's Plume lane, in reports that 6 of
 
 ### Mechanism
 
-Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the curse and stores the root with a timestamp, then requires a configured transmitter as msg.sender (line 237) and exactly f+1 signatures (line 228; the commit store uses OCR2Base(false)), each recovered with ecrecover (line 256) to a distinct configured signer. At the block f = 5 and n = 16, so 6 signer keys and 1 transmitter key, 7 in all, commit any root. CommitStore.verify returns a root's timestamp only if isBlessed, but the risk network behind proxy 0x411de17f is RMN 2.1.0, whose isBlessed is pure and returns true: the blessing adds no key. The off-ramp 0x109c666a (EVM2EVMOffRamp 1.5.0) executes a committed message manually for anyone once 3,600 seconds have passed (line 337), so no execution key is needed; it calls the pool the token admin registry names, and the pool checks only that the Router lists the off-ramp. Its own aggregate rate limit is off. All 65 commit stores behind the Router's 1.2 and 1.5 off-ramps share these 16 signers and 16 transmitters, so the same 7 keys open every such lane. The owner, timelock 0x44835bbb (three-hour delay), can set new signers and transmitters, but every report is still checked with ECDSA: the fix is new verification code from Chainlink.
+Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the curse and stores the root with a timestamp, then requires a configured transmitter as msg.sender (line 237) and exactly f+1 signatures (line 228; the commit store uses OCR2Base(false)), each recovered with ecrecover (line 256) to a distinct configured signer. At the block f = 5 and n = 16, so 6 signer keys and 1 transmitter key, 7 in all, commit any root. CommitStore.verify returns a root's timestamp only if isBlessed, but the risk network behind proxy 0x411de17f is RMN 2.1.0, whose isBlessed is pure and returns true: the blessing adds no key. The off-ramp 0x109c666a (EVM2EVMOffRamp 1.5.0) executes a committed message manually for anyone once 3,600 seconds have passed (line 337), so no execution key is needed; it calls the pool the token admin registry names, and the pool checks only that the Router lists the off-ramp. Its own aggregate rate limit is off. All 65 commit stores behind the Router's 1.2 and 1.5 off-ramps share these 16 signers and 16 transmitters, so the same 7 keys open every such lane. The owner, timelock 0x44835bbb (three-hour delay), can only set other ECDSA signers.
 
 ### Checks
 
@@ -352,11 +379,12 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 - At block 26,700,000, by those limits, forged messages on this lane pay $9.2 million at once and $20.0 million in the first 24 hours: for each pool, its balance, or its limit plus a day's refill if that is less.
 - The same money is on the holders' own cards (36a72ed0, 1b7492c3) and on those of the other lanes: several stores draw on the same pools, so neither the value nor these amounts may be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
-- Rated MEDIUM: the fix needs new verification code, not a setting.
+- Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off; 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
+- 2026-12-14: confirmed MEDIUM by a second reader.
 - 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
 - 2026-12-26: payout per lane stated (at once and in a day); a whole forged report run on a fork.
+- 2026-12-26: MEDIUM to LOW (#5421): one router setting closes the lane.
