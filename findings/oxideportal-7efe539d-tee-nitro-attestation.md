@@ -3,8 +3,8 @@ id: oxideportal-7efe539d-tee-nitro-attestation
 format: 2
 title: Oxide's L1 bridge trusts AWS Nitro to admit the key that pays withdrawals
 status: confirmed
-severity: MEDIUM
-justification: The Nitro trust root is immutable here; only a new portal that users move to can change it.
+severity: CRITICAL
+justification: A forged attestation admits a key that takes the pool; nobody can change the check, and users get out only on such keys.
 category: quantum-exposure
 pattern: PQ-32
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a portal that does not trust AWS Nitro attestation, and have depositors withdraw through it instead of this one.
+action: Deploy a portal that does not trust AWS Nitro attestation, move new deposits there, and have users withdraw from this one.
 evidence_level: source
 checks:
 - id: "project-oxide"
@@ -120,8 +120,82 @@ checks:
   has: "ICertManager public immutable TEE_CERT_MANAGER; INitroValidator public immutable TEE_NITRO_VALIDATOR;"
   says: "the certificate cache and the attestation validator are immutables, set once at deployment"
   for: [justification, action, notes]
+- id: "withdraw-needs-key"
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
+  file: "src/core/OxidePortal.sol"
+  line: 319
+  has: "_validateWithdrawalTeeSignature(archiveRoot, _args.withdrawalId, messageHash, _args.teeSignature);"
+  says: "every withdrawal needs an admitted key's signature"
+  for: [evidence-2, justification, notes]
+- id: "refund-notes-needs-key"
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
+  file: "src/core/OxidePortal.sol"
+  line: 439
+  has: "_assertTeeActive(signer);"
+  says: "the refund of private balances after a freeze needs an admitted key too"
+  for: [evidence-3, justification, notes]
+- id: "refund-deposit-needs-key"
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
+  file: "src/core/OxidePortal.sol"
+  line: 493
+  has: "_assertTeeActive(signer);"
+  says: "the refund of an unspent deposit after a freeze needs an admitted key too"
+  for: [evidence-3, justification, notes]
+- id: "refund-unprocessed-needs-key"
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
+  file: "src/core/OxidePortal.sol"
+  line: 551
+  has: "_validateUnprocessedDepositRefundTeeSignature(publicInputs, _args.teeSignature);"
+  says: "the refund of an unprocessed deposit after a freeze needs one too"
+  for: [evidence-3, justification, notes]
+- id: "keys-stay"
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
+  file: "src/core/OxidePortal.sol"
+  line: 740
+  has: "the allow-list is append-only"
+  says: "an admitted key can't be removed"
+  for: [justification, notes]
+- id: "epoch-verifier"
+  call: "0x91ff8bbd8ebb07893010d50a48a1609e5ebd8e34"
+  fn: "getEpochProofVerifier()(address)"
+  is: "0x098f47c00f4df22a8030746eb11378236c24b4bc"
+  says: "the rollup checks its epoch proofs with this verifier"
+  for: [notes]
+- id: "bn254-epoch"
+  bytecode: "0x098f47c00f4df22a8030746eb11378236c24b4bc"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: "the rollup's proof verifier works over BN254"
+  for: [notes]
+- id: "bn254-refund-notes"
+  bytecode: "0xc8c299ab5f3ddc8000f3850c12393743ae5c55a8"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: "the private-balance refund verifier works over BN254"
+  for: [notes]
+- id: "bn254-refund-deposit"
+  bytecode: "0x3040af09419ee04c37108369baa9493c3f23971b"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: "the deposit refund verifier works over BN254"
+  for: [notes]
+- id: "bn254-refund-unprocessed"
+  bytecode: "0x162896663da6631e40ca989aa45fdef2e0d714cb"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: "the unprocessed-deposit refund verifier works over BN254"
+  for: [notes]
+- id: "pool"
+  call: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
+  fn: "POOL()(address)"
+  is: "0x6fe48c7670ae067f8feda62100c8726ecff5b635"
+  says: "the reward pool, the only account that may call release"
+  for: [notes]
+- id: "pool-tips"
+  source: "0x6fe48c7670ae067f8feda62100c8726ecff5b635"
+  file: "src/periphery/Pool.sol"
+  line: 406
+  has: "_portal.release(_totalTip, _recipient);"
+  says: "the pool calls release only for tips on processed withdrawals and claims"
+  for: [notes]
 sources:
-- who: "casparschwa:T-01a25f50-1b78-7271-be26-94dccc8332eb"
+- who: "casparschwa:T-01a25f50-1b78-7271-be26-94dccc8332eb, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -143,12 +217,15 @@ This bridge pays withdrawals only on a TEE key admitted through an AWS Nitro att
 
 - [CertManager](https://etherscan.io/address/0xdfe52fd98aa0cc8ce7778a2b00ac7b7dc9595875#code) chains every certificate to a pinned AWS root with ECDSA P-384, and [NitroValidator](https://etherscan.io/address/0x0119bc52a09ac6e7998378badc16d0e9a866be56#code) checks the enclave's attestation the same way.
 - [Withdrawals](https://etherscan.io/address/0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6#code) recover the signer of a TEE signature and require it to be an admitted key before releasing funds.
+- After a [freeze](https://etherscan.io/address/0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6#code), every refund needs an admitted key's signature as well, so users have no way out without one.
 
 ## Reviewer notes
 
 ### Mechanism
 
 registerTee (TEERegistrationLib.sol:193) asks the NitroValidator 0x0119bc52 to parse the CBOR attestation, chain its certificates through the CertManager 0xdfe52fd9 up to AWS's pinned root (all ECDSA over NIST P-384) and check the document's COSE signature the same way. Once the owner has approved the enclave measurement (PCR0), the attested key becomes a TEE binding. Withdrawals recover an ECDSA signer and require it to be bound (_assertTeeActive, OxidePortal.sol:749). TEE_CERT_MANAGER and TEE_NITRO_VALIDATOR are immutables. A quantum computer that recovers AWS's root or an intermediate P-384 key signs an attestation naming its own key, with any measurement the portal approved, and then signs withdrawals.
+
+Rated CRITICAL (exposure rubric, step 2; the owner's R1 of 2026-12-25). Its owner can only approve more enclave measurements and freeze the portal, and nobody can remove an admitted key or replace a verifier. Every payout needs an admitted key's signature: withdraw (line 319) and each refund after a freeze (lines 439, 493, 551). Withdrawals also need the rollup's proof and refunds a zero-knowledge proof, both over BN254, which a quantum computer forges too. The reward pool, fixed at deployment, calls release only for tips on withdrawals and claims that passed the same signature check.
 
 ### Checks
 
@@ -161,8 +238,10 @@ registerTee (TEERegistrationLib.sol:193) asks the NitroValidator 0x0119bc52 to p
 
 - Same code as the confirmed card oxideportal-df410ad4-tee-nitro-attestation; this is another OxidePortal deployment, found by the scan of #1140 (P-384 constants in runtime code, then the contracts that embed the CertManager and NitroValidator addresses).
 - The owner at the block is 0x8c5ee3f90ca6d24ed2e2c1817f0caee89e521601 (owner check); the certificate cache and the validator are immutables (immutable-trust), so no owner action replaces them.
+- Run on a fork at block 26,700,000: every state-changing function, called with sample arguments as the owner address, the reward pool and a stranger. The portal held nothing, so the run shows only which calls are refused.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: judgment written for issue #1140.
+- 2026-12-26: MEDIUM to CRITICAL (#5330, step 2): a new portal that users move to is not a fix when they can leave only on keys that can be forged (R1); exits run on a fork.
