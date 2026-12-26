@@ -257,6 +257,12 @@ checks:
   says: Centrifuge's own deployment file names this address as its multiAdapter
   for:
   - project
+- id: root-delay
+  call: '0x7ed48c31f2fdc40d37407cbabf0870b2b688368f'
+  fn: delay()(uint256)
+  is: 172800
+  says: Centrifuge's Root makes a new admin wait two days
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -305,6 +311,7 @@ handle (line 177) finds the session named in the first two bytes of the message 
 - The fund's manager in the Hub is 0x7bf090b9, a plain key; the Hub's setAdapters is open to it if the fund's policy allows. The Hub has no blockSession for a fund: an account named as adapter manager has to call it, or Root.
 - Value: no Centrifuge share is in tools/tokens.json, so value.usd is 0. JAAA's supply is 334,127,525 shares at block 26,700,000.
 - Other funds, the same forgery run: 9,000,000 shares a message from chains 2, 3, 5 and 6 for JTRSY, 2 and 10 for ACRDX, 5 for HYB, 2 and 10 for deHYB, 10 for deCRDX; 900,000 from the smaller chains.
+- Root's delay is two days: an account that isn't an admin of Root yet has to be scheduled that long ahead before it can act through Root.
 - Rated MEDIUM: new adapters must be deployed first, then one team installs them.
 - Each of the five LayerZero verifiers (required 0x373a6e5c and 0x589dedbd; optional 0x06559ee3, 0x3a4636e9 and 0xa59ba433) has its own card, which shows its ECDSA check.
 
@@ -312,4 +319,4 @@ handle (line 177) finds the session named in the first two bytes of the message 
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged transfer run with both adapters.
-- 2026-12-26: finder: the cards of the five verifiers named.
+- 2026-12-26: finder: the cards of the five verifiers and Root's two-day delay named.
