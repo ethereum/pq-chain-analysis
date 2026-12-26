@@ -81,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: fulfillment is accepted only from the configured coordinator, the word's weighted target selects the listing the buyer's fee settles against, the owner re-points the coordinator by the VRF_COORDINATOR setting, and the held ETH is buyers' escrowed acquisition fees. The word is fixed by key and request, so a recovered key predicts, not chooses. LOW fits the rubric: the fix is one known operator changing a setting to a post-quantum coordinator. Header facts re-read clean."
   claims: "9dcd092cf71575d1e0e5bd4cc1fe54c99a0c5aed9c0912249a695e1c3c10143e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chainlink word accepted from the coordinator only (FWA.sol:1480), target = word % totalWeight (1657); setAddr(VRF_COORDINATOR) onlyOwner (2318-2325); no ERC-1271 path involved."
+  claims: "1c501b2201ba2ecb4d058d8d6a183360c0da265120a1aa9c09ad8a6ebb81750f"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 

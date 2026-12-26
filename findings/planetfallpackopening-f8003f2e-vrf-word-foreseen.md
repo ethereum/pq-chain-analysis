@@ -81,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the v2 coordinator is fixed at construction, each opening's word is stored and seeds the off-chain pack distribution, the owner can change the proving key and subscription by settings, and the verified source names the Parallel Planetfall collection it opens packs for. The word is fixed by key and request, so a recovered key learns each opening's result before it lands. LOW fits the rubric: one known operator changes a setting to a post-quantum key. The contract holds nothing at the block, so whose stays empty. Header facts re-read clean."
   claims: "0b3179b10626cd29d09e090d175ae4b1d59ae84e7f2a4ee117bf7b0719f3952e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coordinator fixed at construction (PlanetfallPackOpening.sol:104); word stored per opening (259); only setKeyHash/setSubscriptionId onlyOwner (379-389), so a new contract is the fix; value $0."
+  claims: "d168d8f6762fe96c4eb85fdc989972724af58bd05f013382df13c06bfa7414f3"
 related: [vrfcoordinatorv2-271682de-vrf-secp256k1]
 ---
 

@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26600000: vault oracle 0x83b3b768 routes WETH/USD to the Chainlink adapter, OCR2Aggregator.sol:665,677 checks f+1 ECDSA sigs; governor Safe 0x060db084 threshold 1"
   claims: "30433b23e65a2305545ab742fc570445ff6fdf9935c3d806161448dcb34030e6"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show eWETH-2 values debt via the router's ETH/USD OCR feed (ECDSA f+1) before a borrow pays from cash; the Safe can switch feeds; sibling vault cards are other addresses."
+  claims: "360d4fa3b025a72c8b36ad8dcceb9a0e7adb06571d514ca2694a4e32c078f1bd"
 related: []
 ---
 

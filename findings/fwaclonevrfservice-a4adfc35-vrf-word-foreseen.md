@@ -72,6 +72,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the service caches the coordinator's word per request and delivers it to the asking pool, and the factory rotates the approved gas lane for a coordinator migration, with owner() reading one known holder. The word is fixed by key and request, so a recovered key predicts, not chooses, and can deliver early. LOW fits the rubric: the fix is the known operator changing a setting to a post-quantum lane. whose=operator holds up: the outstanding accounting runs between the operator's own factory, service and clone pools, and no end user claims the balance directly. Header facts re-read clean."
   claims: "75ed6ca736f07de33514652a830d72cdfc1e76f20248eef161bc994a69f0a579"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coordinator-only fulfilment stores the word (FWACloneVRFService.sol:487); setVrfKeyHash onlyFactory (660-673) requires the same coordinator, so no PQ source can be named; no dollar claim beyond header."
+  claims: "7a1a8811cb96a4cafbda5e7b841451bb6742677322e21697de18761de873e9a9"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 

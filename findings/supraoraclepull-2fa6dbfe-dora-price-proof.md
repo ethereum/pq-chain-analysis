@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The active pull checks fresh roots through the configured BLS verifier; its owner can replace the verifier by changing one setting."
   claims: "6261531642fdaef28528a6edc37672bda6366b02facc7a0af765ecc0dba512f8"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pull's requireRootVerified staticcalls the BN254 BLS verifier (SupraOraclePull_V2.sol:126,469-476); owner (EOA) repoints it via updateSupraSValueVerifier (456); packData stores fresh prices; no dollar figure."
+  claims: "de9f06e3c7e52904f66d525b9ae869c5b9f07f6841c15865cf927d91ec42889e"
 related: [suprasvaluefeedverifier-658408aa-dora-committee-bls]
 ---
 

@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26600000: vault oracle router 0x83b3b768 -> Chainlink adapter -> OCR2 aggregator with f+1 ecrecover signatures; router governor Safe 0x060db084 (v1.4.1, threshold 1)."
   claims: "ce78cad971efac66eb86ebb1296ae0790f943e9497e2e18316230d37d3e8040c"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show eUSDC-2 pays borrows from cash after checkLiquidity, valuing eWETH-2 collateral via the router's ETH/USD OCR feed (ECDSA f+1); sibling vault cards are other addresses."
+  claims: "f39fe229a875d18bd7e1394c2a423b2e2fbb588edae201eca0f8f1591e4ec8d1"
 related: []
 ---
 
