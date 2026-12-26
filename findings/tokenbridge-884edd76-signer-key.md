@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw pays on one listed ECDSA signer with no pause; signers add signers and the contract cannot be upgraded, so the fix is a new deployment: MEDIUM fits. Test-key and holding checks pass."
   claims: "1b3a17123e723948a1fc35ed107e838c98e31f104ee09539da3f1ceae60e7e9a"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (46-47) pays on one listed signer's ecrecover; addSigner onlySigner, renounce removes caller only; owner has only withdrawETH; two signers' handover route is the fix"
+  claims: "f8b8143728c480e8842726a849e01b3a95b7225cf27ddf36c8b77dc6586ab5bc"
 related:
 - tokenbridge-884edd76-rotate-signer-before-migrating
 ---
