@@ -3,8 +3,8 @@ id: contract-dc324f45-signer-quorum
 format: 2
 title: "Hyperlane module for chain 3501 trusts one ECDSA validator key"
 status: confirmed
-severity: LOW
-justification: "One forged key passes any message; the route's owner can switch it to another module with a setting."
+severity: MEDIUM
+justification: "One forged key passes any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -200,7 +200,7 @@ This Hyperlane module decides whether a message from chain 3501 is genuine: its 
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module by naming it directly. The route holds no priced token; it holds a token with no price here: 10,226.08 JFIN. An aggregation module wants one of two: this module or 0x97add996, with the same validators and the same threshold, so one validator key is enough for the route. The route transfers its token JFIN to the recipient on a passing message. Rated LOW (exposure rubric, step 3): the route's own owner, 0x124f5438467d5d685bf3c54ecf13b1a535062f72, can name another module for it with one setter call (setInterchainSecurityModule on 0x29ebf8d8b218ec47b9935b9ea77fb00899f8ab5e).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module by naming it directly. The route holds no priced token; it holds a token with no price here: 10,226.08 JFIN. An aggregation module wants one of two: this module or 0x97add996, with the same validators and the same threshold, so one validator key is enough for the route. The route transfers its token JFIN to the recipient on a passing message. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route's own owner, 0x124f5438467d5d685bf3c54ecf13b1a535062f72, can name another module for it with one setter call (setInterchainSecurityModule on 0x29ebf8d8b218ec47b9935b9ea77fb00899f8ab5e). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -220,3 +220,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 - 2026-12-25: MEDIUM to LOW (step 3): the route's own owner, 0x124f5438467d5d685bf3c54ecf13b1a535062f72, can switch it to another module with a setting.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
 - 2026-12-25: stands under the owner's answers of 2026-12-25: one owner, no route left unfixed.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

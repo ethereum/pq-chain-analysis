@@ -3,8 +3,8 @@ id: contract-c6af1195-signer-quorum
 format: 2
 title: "Hyperlane module for chain 14508 trusts four of seven ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -317,7 +317,7 @@ This Hyperlane module checks messages from chain 14508: four of its seven valida
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow. 1 of them holds a token with no price here: 1 USDC. An aggregation module wants one of two: this module or 0xa3c30a49, with the same validators and the same threshold, so four keys are enough for the route. The value also counts what routes release from elsewhere: 0x3e911cb1 takes tokens from the vault 0xfe81d1d1 (10.16 USDC). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xde94dd12, controls (set on the routing module 0x172c88d6).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module. Value basis escrow. 1 of them holds a token with no price here: 1 USDC. An aggregation module wants one of two: this module or 0xa3c30a49, with the same validators and the same threshold, so four keys are enough for the route. The value also counts what routes release from elsewhere: 0x3e911cb1 takes tokens from the vault 0xfe81d1d1 (10.16 USDC). Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0xde94dd12, controls (set on the routing module 0x172c88d6). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -335,3 +335,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-a9008ae3-signer-quorum
 format: 2
 title: "Hyperlane module for Dymension trusts six of nine ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Six forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Six forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -249,7 +249,7 @@ This Hyperlane module decides whether a message from Dymension is genuine: six o
 
 ### Mechanism
 
-verify(metadata, message) recovers six signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4e19c3e5 0.0085 ETH). 2 of them mint a token on a message, which no price here counts: DYM, KAS. No second module can pass the same messages, so the threshold that counts for the route is six. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x97e4720c, controls (setInterchainSecurityModule on its 3 routes).
+verify(metadata, message) recovers six signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x4e19c3e5 0.0085 ETH). 2 of them mint a token on a message, which no price here counts: DYM, KAS. No second module can pass the same messages, so the threshold that counts for the route is six. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0x97e4720c, controls (setInterchainSecurityModule on its 3 routes). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -267,3 +267,4 @@ verify(metadata, message) recovers six signatures over the message's checkpoint 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-fcb5e07c-signer-quorum
 format: 2
 title: "Hyperlane module for six chains trusts two of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Two forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -386,7 +386,7 @@ This Hyperlane module checks messages from six chains: two of its three validato
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x8918b018 4.84 USDC; 0x7a1e0263 3 USDT). 1 of them mints a token on a message, which no price here counts: CENT. No second module can pass the same messages, so the threshold that counts for the route is two. The value also counts what routes release from elsewhere: 0x7a1e0263 takes tokens from the vault 0x04da4b99 (621.40 USDT); 0xaccd04ac takes tokens from the vault 0xb1ea329f (0.29 WETH). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x64f6c20e, controls (setInterchainSecurityModule on its 5 routes).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 5 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x8918b018 4.84 USDC; 0x7a1e0263 3 USDT). 1 of them mints a token on a message, which no price here counts: CENT. No second module can pass the same messages, so the threshold that counts for the route is two. The value also counts what routes release from elsewhere: 0x7a1e0263 takes tokens from the vault 0x04da4b99 (621.40 USDT); 0xaccd04ac takes tokens from the vault 0xb1ea329f (0.29 WETH). Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0x64f6c20e, controls (setInterchainSecurityModule on its 5 routes). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -404,3 +404,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.
