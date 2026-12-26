@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: two of three validators fixed in code; the route holds 1.89 USDT and follows its Mailbox's default, which the Mailbox's owner switches in one call, refused to another account."
   claims: "63d9591f7e601dcb584c9200cc826842f4727137ba3f743cd33b61471c23efd0"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0x8c9f5c27, controls (setDefaultIsm on the Mailbox)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "2b327568d41663b80b92503fe114ff2dccd86397b400656b555dc3065150738d"
 related: []
 ---
 

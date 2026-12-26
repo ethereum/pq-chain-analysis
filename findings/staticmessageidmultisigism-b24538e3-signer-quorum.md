@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 4 of 6 validators fixed in code; the largest route holds 0.0028 ETH; one owner runs both routes and names another module in one call, refused to another account."
   claims: "c44f808e52fcd5d00a8e2278bc7e2633375f9219c7741e832fbc5b4dd5953052"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (all these routes have one owner, 0xe584b655, who can point them at another module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "4a5a41f8f6e95fcc9976ca3b9127cb3ecc12a2a42ed074072471cf4b24671a76"
 related: []
 ---
 

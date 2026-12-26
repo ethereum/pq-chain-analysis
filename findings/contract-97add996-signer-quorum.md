@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 1 validator with threshold 1; route 0x29ebf8d8 holds 10,226.08 JFIN, paid out by a made-up message; the route's owner switches it with setInterchainSecurityModule."
   claims: "3927b9c1e03f36e311f6e6e62deb0fe9475cc8a0ff55490cd666253f0d713ef0"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (the route's own owner, 0x124f5438, can name another module for it with one setter call (setInterchainSecurityModule on 0x29ebf8d8)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "2f73ba1eb2d006236e1434c4719f8badbc95ea259d7e8a4475f8b1c9f8d3ba9c"
 related: []
 ---
 

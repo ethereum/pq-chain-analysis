@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: all checks hold. The module fixes 2 of 3 validators in code, the path resolves to it, and owner 0xd91389a4 controls the Mailbox default and route setter (LOW)."
   claims: "c4d902c5c878a3dd4406da036a6af06d1f3ef162a7cd4da2b77bd001e9bc52cf"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0xd91389a4, controls (setDefaultIsm on the Mailbox and setInterchainSecurityModule on 0x2b8db104), also for the routes that name their own module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "34144fcbada96356376b28844763865c863a92a4628149f661371b333d43821e"
 related:
 - contract-d631656e-fixed-signer
 ---

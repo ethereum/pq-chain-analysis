@@ -253,6 +253,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 2 of 3 validators in code, the path resolves to it via 0xb4700630, and owner 0x776b950d can switch it (step 3, LOW)."
   claims: "ef44d006825d5c8ab4c800a0a41f93a6af100a61bebc23d5acc11c88c9722de6"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0x776b950d, controls (set on the routing module 0xb4700630), also for the routes that name their own module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "a42f44d785db1fd14324ab3dbef69d0db139353ebd82b0bbe4bee72c85a368ba"
 related:
 - contract-be068ca2-fixed-signer
 ---

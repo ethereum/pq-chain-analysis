@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 4 of 7 validators fixed in code; the route draws 10.16 USDC from a vault; the owner of its Mailbox's routing module switches it in one call, refused to another account."
   claims: "2eb1989442a4c49905a3ec09642a48da158b39b8ffe6bc074f627292cdbf0127"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0xde94dd12, controls (set on the routing module 0x172c88d6)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "f5b23b233161253c6273812c68b82774759fd9970e4a4284da4c286b66d45fad"
 related: []
 ---
 
