@@ -169,6 +169,34 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for apxUSD
   for:
   - project
+- id: limit
+  call: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
+  data: '0xaf58d59f000000000000000000000000000000000000000000000000dda641cfe44aff82'
+  is: '0x0000000000000000000000000000000000000000000422ca8b0a00a425000000000000000000000000000000000000000000000000000000000000006b18cd6b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000422ca8b0a00a425000000000000000000000000000000000000000000000000000003231cdb3dd2377b42'
+  says: "its inbound limit for that chain lets out 5,000,000 apxUSD now and refills 5,000,000 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '15971525489660198786'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 15971525489660198786"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x0e9ca42bc60be25f9a67f52173067cc0bb405bb5'
+  data: '0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000dda641cfe44aff82000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000422ca8b0a00a42500000000000000000000000000000098a878b1cd98131b271883b390f68d2c906746650000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002000000000000000000000000049b577e70fd22b482aaa94c3799f41f3443c24b200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x0000000000000000000000000000000000000000000422ca8b0a00a425000000'
+  says: "on the off-ramp's word the pool pays 5,000,000 apxUSD to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -193,7 +221,7 @@ related:
 
 ## What happens
 
-This pool holds the apxUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the apxUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 5 million at once and 5 million more a day.
 
 ## Evidence
 
@@ -217,10 +245,11 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $17,927,713
 - The pool holds 20,061,224 apxUSD (the balance check), priced by tools/tokens.json's apxUSD entry (#2076).
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 4 the router lists an off-ramp for: 2,000,000, 2,000,000 (on 2 chains); 5,000,000, 5,000,000; 100,000, 100,000. The pool holds 20,061,224 apxUSD; the release on the widest lane, 15971525489660198786, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-12: value re-run at the block with tokens.json's apxUSD entry (#2076): $17,927,713, was 0.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

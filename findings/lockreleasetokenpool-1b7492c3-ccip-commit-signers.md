@@ -103,6 +103,44 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for LINK
   for:
   - project
+- id: held
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  is: 322941629512078212897353
+  says: "the pool holds 322,942 LINK"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000055c67227e8c0b329'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b1a4663000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "its inbound limit for that chain is off"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '6180753054346818345'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 6180753054346818345"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000055c67227e8c0b329000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000004462b3689f26ab869a49000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000003201a20d2a33820c0dac8bc93c4819755c2a8c7f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x000000000000000000000000000000000000000000004462b3689f26ab869a49'
+  says: "on the off-ramp's word the pool pays 322,942 LINK to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -127,7 +165,7 @@ related:
 
 ## What happens
 
-This pool holds the LINK that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the LINK that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. One such message can take everything: 5 of its 57 lanes have no limit.
 
 ## Evidence
 
@@ -149,11 +187,13 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - owner() at block 26,598,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify/Blockscout for 0x1b7492c3bd23a4adb448710e4275ff14a5288932: verified, name LockReleaseTokenPool
 - value at block 26,598,000: 0.00 ETH + 1 priced token = $2,407,653
-- Value: the header's $2,407,653 counts priced tokens held; the pool's LINK is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
+- Value: the header's $2,407,653 counts priced tokens held; the pool's LINK is the value at risk.
 - The off-ramp's own cards cover its commit check (same pattern, MEDIUM); this card covers what the pool pays out on it. No card or review row on this address before.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
+- Inbound limits by source chain (most at once, a day), read at the block on the 57 the router lists an off-ramp for: 55,000, 1,319,155 (on 38 chains); 50,000, 1,199,232 (on 6 chains); 50,000, 400,032 (on 5 chains); no limit (on 5 chains); 5e-05, 0.001; 5e-06, 0.0001; and 1 other settings. The pool holds 322,942 LINK; the release on the widest lane, 6180753054346818345, was simulated.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

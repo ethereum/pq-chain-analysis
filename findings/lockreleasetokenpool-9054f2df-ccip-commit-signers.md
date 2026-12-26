@@ -169,6 +169,23 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for OVER
   for:
   - project
+- id: limit
+  call: '0x9054f2df5f2ac59b39a175c27a00165989d17d2b'
+  data: '0xaf58d59f000000000000000000000000000000000000000000000000dda641cfe44aff82'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "its inbound limit for that chain is off"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x9054f2df5f2ac59b39a175c27a00165989d17d2b'
+  data: '0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000dda641cfe44aff82000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000001f3020e3a34635670f271c00000000000000000000000090ce5720c17587d28e4af120ae2d313b3bad17220000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ad897dd53328d86282a3a822c15201d669201aa800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x6b4b6359dd5b47cdb030e5921456d2a0625a9ebd'
+  is: '0x0000000000000000000000000000000000000000001f3020e3a34635670f271c'
+  says: "on the off-ramp's word the pool pays 37,703,981 OVER to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -187,7 +204,7 @@ related:
 
 ## What happens
 
-This pool holds the OVER CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the OVER CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. One such message can take everything: none of its lanes has a limit.
 
 ## Evidence
 
@@ -211,9 +228,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The header's $0 counts priced tokens only: the pool holds 37,703,981 OVER (the balance check), which tools/tokens.json does not price.
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 3 the router lists an off-ramp for: no limit (on 3 chains). The pool holds 37,703,981 OVER; the release on the widest lane, 15971525489660198786, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

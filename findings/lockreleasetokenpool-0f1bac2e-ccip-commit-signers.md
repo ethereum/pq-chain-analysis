@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x0f1bac2ea0311130da778c1ca287204338739f73#code
   proxy_of:
   copies: 1
@@ -169,6 +169,42 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for apyUSD
   for:
   - project
+- id: limit
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000001bab8fb6197c9e7'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db40000000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000001a784379d99db40000000000000000000000000000000000000000000000000000001413ebe18ba7c962f'
+  says: "its inbound limit for that chain lets out 2,000,000 apyUSD now and refills 2,000,000 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '124615329519749607'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 124615329519749607"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000001bab8fb6197c9e7000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000001a784379d99db4000000000000000000000000000000038eeb52f0771140d10c4e9a9a72349a329fe8a6a0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020efbaede44d5c399bd504057723ca4cadc96b39961258a7504cc494c6266304bf00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db40000000'
+  says: "on the off-ramp's word the pool pays 2,000,000 apyUSD to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.6.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.6.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -193,7 +229,7 @@ related:
 
 ## What happens
 
-This pool holds the apyUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the apyUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 2 million at once and 2 million more a day.
 
 ## Evidence
 
@@ -213,14 +249,15 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0xf9862efc1704ac05e687f66e5cd8c130e5663ce2
-- Sourcify/Blockscout for 0x0f1bac2ea0311130da778c1ca287204338739f73: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x0f1bac2ea0311130da778c1ca287204338739f73: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $7,805,147
 - The pool holds 5,935,349 apyUSD (the balance check), priced by tools/tokens.json's apyUSD entry (#2076).
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 4 the router lists an off-ramp for: 1,600,000, 1,600,000 (on 2 chains); 2,000,000, 2,000,000; 100,000, 100,000. The pool holds 5,935,349 apyUSD; the release on the widest lane, 124615329519749607, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-12: value re-run at the block with tokens.json's apyUSD entry (#2076): $7,805,147, was 0.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

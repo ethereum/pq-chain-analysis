@@ -125,6 +125,33 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x7616113782aadab041d7b10d474f8a0c04eff258'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x42513d6ccbec49786afc349622aa803bfbb746d5'
+  is: 317893064371323916383785827
+  says: "the pool holds 317,893,064 VEE"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x42513d6ccbec49786afc349622aa803bfbb746d5'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b1aa46b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "its inbound limit for that chain is off"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x42513d6ccbec49786afc349622aa803bfbb746d5'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000106f4798cebcf863ec993630000000000000000000000007616113782aadab041d7b10d474f8a0c04eff2580000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000007087061a8885dcf0691ca09746aa5671ef9b4fdb00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x00000000000000000000000000000000000000000106f4798cebcf863ec99363'
+  says: "on the off-ramp's word the pool pays 317,893,064 VEE to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -143,7 +170,7 @@ related:
 
 ## What happens
 
-This pool holds the VEE that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the VEE that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. One such message can take everything: its lane has no limit.
 
 ## Evidence
 
@@ -165,9 +192,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - owner() at block 26,600,000: 0x2cf2f73a7966894f5cda2a67a282f071831b596d
 - Sourcify/Blockscout for 0x42513d6ccbec49786afc349622aa803bfbb746d5: verified, name LockReleaseTokenPool
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: no limit. The pool holds 317,893,064 VEE; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

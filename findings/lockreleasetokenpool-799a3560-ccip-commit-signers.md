@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x799a356069ca6d91bbe5d0407de625a969874ae4#code
   proxy_of:
   copies: 1
@@ -125,6 +125,41 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x25f8087ead173b73d6e8b84329989a8eea16cf73'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x799a356069ca6d91bbe5d0407de625a969874ae4'
+  is: 26447702706450934342356445
+  says: "the pool holds 26,447,703 YGG"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x799a356069ca6d91bbe5d0407de625a969874ae4'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db42000000000000000000000000000000000000000000000000000000000000006b1aa46b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000001a784379d99db42000000000000000000000000000000000000000000000000000001413e924e5d384000'
+  says: "its inbound limit for that chain lets out 2,000,000 YGG now and refills 1,999,996 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x799a356069ca6d91bbe5d0407de625a969874ae4'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000001a784379d99db4200000000000000000000000000000025f8087ead173b73d6e8b84329989a8eea16cf730000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000002b200ca34f70d39464a0881bc45fc5fb858b3d5f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db42000000'
+  says: "on the off-ramp's word the pool pays 2,000,000 YGG to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x799a356069ca6d91bbe5d0407de625a969874ae4'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -143,7 +178,7 @@ related:
 
 ## What happens
 
-This pool holds the YGG that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the YGG that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. The limit lets out 2 million at once and 2 million more a day.
 
 ## Evidence
 
@@ -163,11 +198,12 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0x799a356069ca6d91bbe5d0407de625a969874ae4: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x799a356069ca6d91bbe5d0407de625a969874ae4: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 2,000,000, 1,999,996. The pool holds 26,447,703 YGG; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

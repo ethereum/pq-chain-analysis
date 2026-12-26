@@ -103,6 +103,51 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for WLFI
   for:
   - project
+- id: held
+  call: '0xda5e1988097297dcdc1f90d4dfe7909e847cbef6'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0xc785d05961b3c537cac11f1d496876a255f6d650'
+  is: 1269514659023114456379702547
+  says: "the pool holds 1,269,514,659 WLFI"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0xc785d05961b3c537cac11f1d496876a255f6d650'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000009d70576d8e253bcf'
+  is: '0x000000000000000000000000000000000000000001c6f307be4c469000000000000000000000000000000000000000000000000000000000000000006b1a46630000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000001c6f307be4c46900000000000000000000000000000000000000000000000000000015915d5771370200000'
+  says: "its inbound limit for that chain lets out 550,000,000 WLFI now and refills 549,996,480 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '11344663589394136015'
+  - '0x7afe7088aff57173565f4b034167643aa8b9171c'
+  is: true
+  says: "the router lists off-ramp 0x7afe7088 for that chain, 11344663589394136015"
+  for:
+  - what
+  - notes
+- id: store-widest
+  call: '0x7afe7088aff57173565f4b034167643aa8b9171c'
+  data: '0x06285c69'
+  is: '0x00000000000000000000000087c55d48df6ef7b08153ab079e76bfecbb793d7500000000000000000000000000000000000000000000000045849994fc9c7b150000000000000000000000000000000000000000000000009d70576d8e253bcf0000000000000000000000000bf40b034872d0b364f3dcec04c7434a4da1c8d90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000411de17f12d1a34ecc7f45f49844626267c75e81'
+  says: "that off-ramp's commit store is 0x87c55d48, which has its own card"
+  for:
+  - notes
+- id: pays
+  call: '0xc785d05961b3c537cac11f1d496876a255f6d650'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000009d70576d8e253bcf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000001c6f307be4c469000000000000000000000000000000000da5e1988097297dcdc1f90d4dfe7909e847cbef60000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a92261171d09aea90bbf86c75a7322519f014c7800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x7afe7088aff57173565f4b034167643aa8b9171c'
+  is: '0x000000000000000000000000000000000000000001c6f307be4c469000000000'
+  says: "on the off-ramp's word the pool pays 550,000,000 WLFI to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -128,7 +173,7 @@ related:
 
 ## What happens
 
-This pool holds the WLFI that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the WLFI that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 550 million at once and 550 million more a day.
 
 ## Evidence
 
@@ -150,11 +195,13 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - owner() at block 26,598,000: 0x5be9a4959308a0d0c7bc0870e319314d8d957dbb
 - Sourcify/Blockscout for 0xc785d05961b3c537cac11f1d496876a255f6d650: verified, name LockReleaseTokenPool
 - value at block 26,598,000: 0.00 ETH + 1 priced token = $9,611,165
-- Value: the header's $9,611,165 counts priced tokens held; the pool's WLFI is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
+- Value: the header's $9,611,165 counts priced tokens held; the pool's WLFI is the value at risk.
 - The off-ramp's own cards cover its commit check (same pattern, MEDIUM); this card covers what the pool pays out on it. No card or review row on this address before.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
+- Inbound limits by source chain (most at once, a day), read at the block on the 2 the router lists an off-ramp for: 0.0006, 0.0005; 550,000,000, 549,996,480. The pool holds 1,269,514,659 WLFI; the release on the widest lane, 11344663589394136015, was simulated. Off-ramp 0x7afe7088 takes its roots from commit store 0x87c55d48, which checks ECDSA signatures (its own card).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

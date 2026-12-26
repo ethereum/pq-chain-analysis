@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xf33341f2ce329b5dbca7f9a0986cff40d050440a#code
   proxy_of:
   copies: 1
@@ -125,6 +125,41 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0xbb0e17ef65f82ab018d8edd776e8dd940327b28b'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0xf33341f2ce329b5dbca7f9a0986cff40d050440a'
+  is: 90568520602307354796749835
+  says: "the pool holds 90,568,521 AXS"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0xf33341f2ce329b5dbca7f9a0986cff40d050440a'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x00000000000000000000000000000000000000000009195731e2ce3680000000000000000000000000000000000000000000000000000000000000006b1aa46b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000009195731e2ce3680000000000000000000000000000000000000000000000000000006e6d91587ff01c000'
+  says: "its inbound limit for that chain lets out 11,000,000 AXS now and refills 11,000,000 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0xf33341f2ce329b5dbca7f9a0986cff40d050440a'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000009195731e2ce3680000000000000000000000000000000bb0e17ef65f82ab018d8edd776e8dd940327b28b0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000554652e7f10fb8aa3e12226213c6826f98b09cf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x00000000000000000000000000000000000000000009195731e2ce3680000000'
+  says: "on the off-ramp's word the pool pays 11,000,000 AXS to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0xf33341f2ce329b5dbca7f9a0986cff40d050440a'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -143,7 +178,7 @@ related:
 
 ## What happens
 
-This pool holds the AXS that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the AXS that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. The limit lets out 11 million at once and 11 million more a day.
 
 ## Evidence
 
@@ -163,11 +198,12 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0xf33341f2ce329b5dbca7f9a0986cff40d050440a: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0xf33341f2ce329b5dbca7f9a0986cff40d050440a: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 11,000,000, 11,000,000. The pool holds 90,568,521 AXS; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

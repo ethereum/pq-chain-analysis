@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x41993c7228221403723b37d9f0b5f162c2902aa8#code
   proxy_of:
   copies: 1
@@ -152,6 +152,31 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for BGB
   for:
   - project
+- id: limit
+  call: '0x41993c7228221403723b37d9f0b5f162c2902aa8'
+  data: '0xaf58d59f000000000000000000000000000000000000000000000000fc1496dd437b0726'
+  is: '0x00000000000000000000000000000000000000000000e8ef1e96ae3897800000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000e8ef1e96ae38978000000000000000000000000000000000000000000000000000109070fb184d420000'
+  says: "its inbound limit for that chain lets out 1,100,000 BGB now and refills 26,400,038 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x41993c7228221403723b37d9f0b5f162c2902aa8'
+  data: '0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000fc1496dd437b0726000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000e8ef1e96ae389780000000000000000000000000000054d2252757e1672eead234d27b1270728ff905810000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002000000000000000000000000027d3e7164a9263010d57626ac37371e3bd91c77000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x00000000000000000000000000000000000000000000e8ef1e96ae3897800000'
+  says: "on the off-ramp's word the pool pays 1,100,000 BGB to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x41993c7228221403723b37d9f0b5f162c2902aa8'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -170,7 +195,7 @@ related:
 
 ## What happens
 
-This pool holds the BGB that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. The off-ramp accepts messages committed on ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the BGB that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The limit lets out 1.1 million at once and 26.4 million more a day.
 
 ## Evidence
 
@@ -190,13 +215,14 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0xbe760c1f66180c27f676de0d0c6e6ec825e01c18
-- Sourcify/Blockscout for 0x41993c7228221403723b37d9f0b5f162c2902aa8: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x41993c7228221403723b37d9f0b5f162c2902aa8: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The header's $0 counts priced tokens only: the pool holds 22,736,605 BGB (the balance check), which tools/tokens.json does not price.
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 1,100,000, 26,400,038. The pool holds 22,736,605 BGB; the release on the widest lane, 18164309074156128038, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x43f47a434dadd5a122c42e49378365cca949fa54#code
   proxy_of:
   copies: 1
@@ -169,6 +169,31 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for savETH
   for:
   - project
+- id: limit
+  call: '0x43f47a434dadd5a122c42e49378365cca949fa54'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000004036c1ecb31a5d36'
+  is: '0x0000000000000000000000000000000000000000000000888752a9ec484dd000000000000000000000000000000000000000000000000000000000006b18cd6b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000888752a9ec484dd00000000000000000000000000000000000000000000000000000678f39c5892077'
+  says: "its inbound limit for that chain lets out 2,519 savETH now and refills 2,519 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x43f47a434dadd5a122c42e49378365cca949fa54'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000004036c1ecb31a5d36000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000005c45728fc27d8401fd000000000000000000000000da06ee2dacf9245aa80072a4407debdea0d7e3410000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002000000000000000000000000010cbdedfd636c777977d621d344791a288528ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x418dcbcf229897d0ccf1b8b464db06c23879fbb4'
+  is: '0x00000000000000000000000000000000000000000000005c45728fc27d8401fd'
+  says: "on the off-ramp's word the pool pays 1,702 savETH to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x43f47a434dadd5a122c42e49378365cca949fa54'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -187,7 +212,7 @@ related:
 
 ## What happens
 
-This pool holds the savETH CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the savETH CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. One such message can take all of it: the widest limit is above what the pool holds.
 
 ## Evidence
 
@@ -207,13 +232,14 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0xd4d23209aae8630bf386b7393763a5b7865e57cb
-- Sourcify/Blockscout for 0x43f47a434dadd5a122c42e49378365cca949fa54: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x43f47a434dadd5a122c42e49378365cca949fa54: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The header's $0 counts priced tokens only: the pool holds 1,702 savETH (the balance check), which tools/tokens.json does not price.
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 3 the router lists an off-ramp for: 2,519, 2,519 (on 3 chains). The pool holds 1,702 savETH; the release on the widest lane, 4627098889531055414, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

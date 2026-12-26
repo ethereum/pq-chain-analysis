@@ -125,6 +125,33 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x95b4b8cad3567b5d7ef7399c2ae1d7070692ab0d'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
+  is: 964239498430148153214056433
+  says: "the pool holds 964,239,498 APRS"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x00000000000000000000000000000000000000000018d0bf423c03d900000000000000000000000000000000000000000000000000000000000000006b1aa46b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000018d0bf423c03d900000000000000000000000000000000000000000000000000000012d2ad0f3ce9a40000'
+  says: "its inbound limit for that chain lets out 30,000,000 APRS now and refills 29,999,998 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000018d0bf423c03d90000000000000000000000000000000095b4b8cad3567b5d7ef7399c2ae1d7070692ab0d0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e2712a0c09dfb8031857adb8d73eb04997d271ba00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x00000000000000000000000000000000000000000018d0bf423c03d900000000'
+  says: "on the off-ramp's word the pool pays 30,000,000 APRS to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -143,7 +170,7 @@ related:
 
 ## What happens
 
-This pool holds the APRS that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the APRS that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The limit lets out 30 million at once and 30 million more a day.
 
 ## Evidence
 
@@ -165,9 +192,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify/Blockscout for 0x5882d12bbf902ee88d5fcf8793113ae85ffe97b1: verified, name LockReleaseTokenPool
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 30,000,000, 29,999,998. The pool holds 964,239,498 APRS; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

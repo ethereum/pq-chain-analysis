@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c#code
   proxy_of:
   copies: 1
@@ -169,6 +169,31 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for FLUID
   for:
   - project
+- id: limit
+  call: '0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000044ae84d8e9a37444'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db42000000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000001a784379d99db42000000000000000000000000000000000000000000000000000001413ebe18ba7c97b4'
+  says: "its inbound limit for that chain lets out 2,000,000 FLUID now and refills 2,000,000 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000001a784379d99db420000000000000000000000000000006f40d4a6237c257fff2db00fa0510deeecd303eb0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000002d29d728c48c3f75e221d28d844e2bdfe5656bfc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xdf615ef8d4c64d0ed8fd7824bbed2f6a10245ac9'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db42000000'
+  says: "on the off-ramp's word the pool pays 2,000,000 FLUID to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -187,7 +212,7 @@ related:
 
 ## What happens
 
-This pool holds the FLUID CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the FLUID CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 2 million at once and 2 million more a day.
 
 ## Evidence
 
@@ -207,13 +232,14 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e
-- Sourcify/Blockscout for 0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The header's $0 counts priced tokens only: the pool holds 3,504,785 FLUID (the balance check), which tools/tokens.json does not price.
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 5 the router lists an off-ramp for: 2,000,000, 2,000,000 (on 2 chains); 0.0005, 0.0005; 500,000, 499,997; 2,000, 2,000. The pool holds 3,504,785 FLUID; the release on the widest lane, 4949039107694359620, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

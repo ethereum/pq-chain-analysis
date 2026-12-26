@@ -4,7 +4,7 @@ format: 2
 title: CCIP's PT-sUSDE pool releases PT-sUSDE on quantum-forgeable commit signatures
 status: confirmed
 severity: MEDIUM
-justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
+justification: "Forged commit signatures release the pool's tokens once its limit is raised; the fix needs new commit verification."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x04790065826123136eb50d9df1276f98376a6e91#code
   proxy_of:
   copies: 1
@@ -152,6 +152,31 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for PTsUSDE
   for:
   - project
+- id: limit
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000001bab8fb6197c9e7'
+  is: '0x0000000000000000000000000000000000000000000000000004928509d37000000000000000000000000000000000000000000000000000000000006b18cd6b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000004928509d370000000000000000000000000000000000000000000000000000000000377dc60ee'
+  says: "its inbound limit for that chain lets out 0.001 PT-sUSDE-5FEB2026 now and refills 0.001 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000001bab8fb6197c9e7000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000004928509d37000000000000000000000000000e8483517077afa11a9b07f849cee2552f040d7b20000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020062cdddebdc046e2df1fa1065e512a9f2536d959bfab7df1d264ef55aa5a696800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x0000000000000000000000000000000000000000000000000004928509d37000'
+  says: "on the off-ramp's word the pool pays 0.001 PT-sUSDE-5FEB2026 to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -170,7 +195,7 @@ related:
 
 ## What happens
 
-This pool holds the PT-sUSDE-5FEB2026 that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. The off-ramp accepts messages committed on ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the PT-sUSDE-5FEB2026 that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The limit lets out only 0.001 a day; its owner can raise it.
 
 ## Evidence
 
@@ -190,13 +215,14 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0x04790065826123136eb50d9df1276f98376a6e91: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x04790065826123136eb50d9df1276f98376a6e91: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The header's $0 counts priced tokens only: the pool holds 1,110,809 PT-sUSDE-5FEB2026 (the balance check), which tools/tokens.json does not price.
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 0.001, 0.001. The pool holds 1,110,809 PT-sUSDE-5FEB2026; the release on the widest lane, 124615329519749607, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

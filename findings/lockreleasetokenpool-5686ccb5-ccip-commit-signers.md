@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c#code
   proxy_of:
   copies: 1
@@ -125,6 +125,41 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x540dde0739eefaf90d0ca05aca90513ce89e7e79'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c'
+  is: 31824033133520951899409
+  says: "the pool holds 31,824 LUAUSD"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x000000000000000000000000000000000000000000000c5e6995fa8e86800000000000000000000000000000000000000000000000000000000000006b1aa46b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000c5e6995fa8e868000000000000000000000000000000000000000000000000000000961c84f887ab600'
+  says: "its inbound limit for that chain lets out 58,410 LUAUSD now and refills 58,410 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000006bd2f2dd3fbc1bef511000000000000000000000000540dde0739eefaf90d0ca05aca90513ce89e7e790000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e6712a2b96780986342e2c3c0accdce58fc7ac3800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x0000000000000000000000000000000000000000000006bd2f2dd3fbc1bef511'
+  says: "on the off-ramp's word the pool pays 31,824 LUAUSD to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -143,7 +178,7 @@ related:
 
 ## What happens
 
-This pool holds the LUAUSD that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the LUAUSD that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. One such message can take all of it: the widest limit is above what the pool holds.
 
 ## Evidence
 
@@ -163,11 +198,12 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x5686ccb55ee86beb1e8a1cf7c769930f3a5e521c: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 58,410, 58,410. The pool holds 31,824 LUAUSD; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
