@@ -178,6 +178,13 @@ sources:
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - securitizebridge-f1213b7f-rotate-signer-before-migrating
+reviews:
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the core bridge answering verified, executeVAAv1 mints 1,000,000 VBILL to a new account, and the real core bridge refuses the same call; issueTokens has no cap."
+  claims: "aab09b0b7f1599fb2a22b7afe1816266d709a494e6876eb9deba8e6248762c67"
 ---
 
 ## What happens
