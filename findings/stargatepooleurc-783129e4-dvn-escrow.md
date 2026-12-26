@@ -24,7 +24,7 @@ contract:
   admin: '0xbe634b030feaab661300667eaf82510a3a025413'
 value:
   usd: 4952271
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -279,9 +279,28 @@ checks:
   call: '0x783129e4d7ba0af0c896c239e57c06df379aae8c'
   fn: treasuryFee()(uint64)
   is: 0
-  says: no fee is accrued in this balance; it is all liquidity providers' deposits
+  says: Stargate's own part of the pool, its accrued fee, is zero
   for:
+  - whose
   - notes
+- id: tvl
+  call: '0x783129e4d7ba0af0c896c239e57c06df379aae8c'
+  fn: tvl()(uint256)
+  is: 2000000
+  says: liquidity providers have only 2 EURC in the pool; the rest came in with transfers to other chains
+  for:
+  - what
+  - whose
+  - notes
+- id: send-in
+  source: '0x783129e4d7ba0af0c896c239e57c06df379aae8c'
+  file: src/StargateBase.sol
+  line: 259
+  has: '_inflowAndCharge(_sendParam);'
+  says: a transfer to another chain first takes the sender's tokens into the pool
+  for:
+  - what
+  - whose
 - id: project
   ref: https://github.com/stargate-protocol/stargate-v2/blob/e435c0113893430051af4bda39dfee8be4f03b3a/packages/stg-evm-v2/src/StargatePool.sol
   says: the contract is Stargate's pool
@@ -314,7 +333,7 @@ related:
 
 ## What happens
 
-This pool holds liquidity providers' EURC and pays it out on messages Stargate's messaging contract hands it. A message from the eid 30102 pathway is delivered only when three DVNs, all keyed to ECDSA, attest it: four forged keys take the balance the pool tracks.
+This pool holds EURC that users sent to other chains and pays it out on messages Stargate's messaging contract hands it. A message from the eid 30102 pathway is delivered only when three DVNs, all keyed to ECDSA, attest it: four forged keys take the balance the pool tracks.
 
 ## Evidence
 
@@ -360,3 +379,4 @@ verify post-quantum signatures needs those DVNs to exist first: several parties,
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26625004; judgment written for issue #2504.
 - 2026-12-14: second reading for #2533 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path, caps, DVN configs and owner re-read; 'at block' dropped from Evidence.
 - 2026-12-26: value recounted with the prices of #5500.
+- 2026-12-26: whose: users. Liquidity providers hold only 2 EURC of the pool and its accrued fee is zero, so the first sentence no longer says the EURC is theirs.
