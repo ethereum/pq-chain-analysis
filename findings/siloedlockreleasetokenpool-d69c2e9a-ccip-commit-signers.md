@@ -226,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: EOA owner, release 3.06 WBTC from the 9-of-15 committee off-ramp, router and rate-limit setter calls, owner counts, value $147,584 and checks re-read; code verified."
   claims: "616f07579cb82c5a6b48a0e399f66a1cc40bc38b56d506eb202a1e98b44a640c"
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: EOA owner, release 3.06 WBTC from the 9-of-15 committee off-ramp, router and rate-limit setter calls, owner counts, value $147,584 and checks re-read; code verified."
+  claims: "56186b32b68edb9d33aeaae8f3b50e70957cbb78e8ad7fd8d4380541d77046aa"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -256,7 +262,7 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x1b75defbc33b258dad7cae37fc8c983d46fbca26
 - Sourcify for 0xd69c2e9aafa500f66275740750ce43c16302aa74: verified, name SiloedLockReleaseTokenPool
-- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; the lock box holds 3.06 WBTC, $147,584, by basis `escrow`
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens in the pool = $0; the lock box holds 3.06 WBTC, $147,584, by basis `escrow`
 - Inbound limits by source chain (now, a day): 42, 42; 5.50, 5.50.
 - Who sets the limits: the owner.
 
