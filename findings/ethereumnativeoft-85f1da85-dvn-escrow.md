@@ -3,7 +3,7 @@ id: ethereumnativeoft-85f1da85-dvn-escrow
 format: 2
 title: "Bridged ETH leaves this contract on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures release all the ETH; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: nonblockingLzReceive from the contract pays all 11.24 ETH and one wei more is refused; ReceiveUln301 needs 1 plus 1 of 3; the owner Safe sets other verifiers"
   claims: "b14ff69a714d03c22a03db24a76b01eb86ae589e8c95e4deb5b95f888950f1d1"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: owner Safe 0x45f16a36 calls setConfig on the token while another account's call reverts; the step that message starts pays the whole balance to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "4c8fdc54fa9850127bb05e2f9271e2cccc4cc8c7a2a497bb15e624b7c609fb13"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -142,7 +148,7 @@ This contract holds 11.24 ETH that users sent to another chain and pays it out w
 
 ### Mechanism
 
-A LayerZero v1 token (NativeOFTWithFee): deposited ETH stays here while its wrapped form is on chain 198. lzReceive, which only the v1 endpoint may call, catches a failure and keeps the message for a retry, so the release check calls the inner step nonblockingLzReceive from the contract itself. The library is ReceiveUln301; for chain 198 it needs 589dedbd and 1 of 38027580, a4fe5a5b, a59ba433. Each has a card of its own. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+A LayerZero v1 token (NativeOFTWithFee): deposited ETH stays here while its wrapped form is on chain 198. lzReceive, which only the v1 endpoint may call, catches a failure and keeps the message for a retry, so the release check calls the inner step nonblockingLzReceive from the contract itself. The library is ReceiveUln301; for chain 198 it needs 589dedbd and 1 of 38027580, a4fe5a5b, a59ba433. Each has a card of its own. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -159,3 +165,4 @@ A LayerZero v1 token (NativeOFTWithFee): deposited ETH stays here while its wrap
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

@@ -210,14 +210,15 @@ def etherscan_key() -> str:
 
 def etherscan_twin(address: str) -> tuple[bool | None, str]:
     """(True, name) when Etherscan has the source verified at this address, (False, twin) when only as a Similar Match
-    of `twin`, (None, "") without a key or a usable answer. The URL carries the key: no error text is kept."""
+    of `twin`, (None, "") without a key or when it has no source, (None, "no answer") when it gave no usable answer.
+    The URL carries the key: no error text is kept."""
     key = etherscan_key()
     if not key:
         return None, ""
     try:
         status, body = http_get(f"{ETHERSCAN}module=contract&action=getsourcecode&address={address}&apikey={key}")
     except Exception:  # noqa: BLE001 - a network error: no answer
-        return None, ""
+        return None, "no answer"
     if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
             and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict):
         item = body["result"][0]
@@ -227,7 +228,7 @@ def etherscan_twin(address: str) -> tuple[bool | None, str]:
         if twin and twin.lower() != address.lower():
             return False, twin.lower()
         return True, item.get("ContractName") or ""
-    return None, ""
+    return None, "no answer"
 
 
 def blockscout_v1(address: str) -> tuple[bool | None, str]:
@@ -306,7 +307,8 @@ def verification(address: str) -> tuple[bool, str]:
     negative, including when Blockscout answers not verified. Unsettled reads retry, then raise: an outage or malformed
     source is never evidence of unverified code. ANSWERED records which sites settled it.
     Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
-    address (#2688); the twin goes into TWINS."""
+    address (#2688); the twin goes into TWINS. While Sourcify gives no answer (a rate limit), a Similar Match, or an
+    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513)."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
@@ -323,15 +325,18 @@ def verification(address: str) -> tuple[bool, str]:
                 failed.append(f"Sourcify HTTP {status}" + (", no match" if status == 200 else ""))
         except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
             failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
-        if not failed:  # Sourcify has no match: Etherscan tells this address's own source from a twin's
-            here, name = etherscan_twin(address)
-            if here is True:
-                ANSWERED[key] = "Etherscan"
-                return True, name
-            if here is False:
-                TWINS[key] = name
-                ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
-                return False, ""
+        here, name = etherscan_twin(address)  # tells this address's own source from a twin's
+        if here is True:
+            ANSWERED[key] = "Etherscan"
+            return True, name
+        if here is False and not failed:  # Sourcify has no match
+            TWINS[key] = name
+            ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
+            return False, ""
+        if failed and (here is False or name):
+            failed.append(f"Etherscan shows only a Similar Match of {name}" if here is False else "Etherscan gave no answer")
+            why = "; ".join(failed)
+            continue
         try:
             status, body = http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
             if status == 200 and body and body.get("is_verified"):

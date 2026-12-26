@@ -3,7 +3,7 @@ id: mintrich20nftcontract-ecc73858-fixed-signer
 format: 2
 title: MintRich token's reward fees lock if its fixed rewards signer takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimers submit a signature of a key fixed in the code and cannot make its account vouch; the clone is fixed.
 category: migration-notice
 pattern: PQ-17
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xecc73858b6518fda6f1352deaf2ace5551259c7b#code
   proxy_of: "0x8daaebb56a513bf51b87749a69f8a9fe8c5a34f7"
-  copies: 1
-  family:
+  copies: 25
+  family: f156689abcea35e180b070976a99163a
   upgradeable: "no"
   admin:
 value:
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer is a constant. With a test key in the code a claim through the router pays; with the real code it reverts. 0.00074 ETH unclaimed. The ETH belongs to fee claimers and token sellers. Claimers send and lose."
   claims: "7d0dcaec4ef72651234802f78e14bb51077c6c02900f4a22baa9703ace0b4bab"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "4433b7d0c3fd6932e1c78295b088f380566af274bbce7766426c1abd85bbb27b"
 related:
 - mintrich20nftcontract-0c0c75cc-fixed-signer
 ---
@@ -219,3 +225,4 @@ EIP-1167 clone of 0x8daaebb56a513bf51b87749a69f8a9fe8c5a34f7, the code of the ca
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of mintrich20nftcontract-0c0c75cc-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5109), who read the code, the router and the fee pool, and ran a claim with a test key in the code at the block.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
