@@ -156,7 +156,7 @@ checks:
   for:
   - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
