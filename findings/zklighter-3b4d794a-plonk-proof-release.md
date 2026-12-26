@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyBatch and the desert exit both use gnark PLONK verifiers over BLS12-381; executeBatches credits withdrawals paid from this escrow; upgrade via gatekeeper with council-cuttable notice"
   claims: "26fe665641473ef433b8645cf3ec832cc58ade2708cdcbe788f0e6d8e93a3dea"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In my own fork run a false batch paid out all 135.8 million LIT. Value and rating unchanged; quote and pool depth agree with the study's price files."
+  claims: "4fa35acf033fad09f09ddfca774304e35deb9da80685e369ac20609567835504"
 related:
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening

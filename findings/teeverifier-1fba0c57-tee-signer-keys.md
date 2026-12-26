@@ -403,6 +403,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A registered stand-in key's signature alone opens the game for a false root, an accepted game pays the portal's ETH and the bridge's tokens, and an unregistered key is refused."
   claims: "dcf490e76c2ad1fe84ac49957d388363bb5f15110b4da23f01ea61dfe1ffea20"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the bridge's ICNT, VIRTUAL and MORPHO at block 26,700,000 are as stated, and quotes and pool depths agree with the study's price files. Value and rating unchanged."
+  claims: "d931a96f7da2e8cad4aae46ee8104ff130c56ce529af405cab358c5bb61462c4"
 related: [teeproverregistry-1af2a7e5-tee-prover-nitro-attestation]
 ---
 

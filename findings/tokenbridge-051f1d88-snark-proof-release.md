@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: completeBridging accepts only LineaRollup delivering from the L2 bridge (TokenBridgeBase 336-337) and pays from its balance (364); roots come from finalizeBlocks after a 0x08 verifier"
   claims: "e9c2e1e8062004437c4d457c5d6fd3883ef13f95f03e3bdb3c6cf680c17fdb7f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In my own fork run a false root released all 69.2 billion LINEA at once. Value and rating unchanged; quote and pool depth agree with the study's price files."
+  claims: "58d1cd5e22944221c02a2855e9565a034dcf3c2949dd9a3a03d67a10b997f6d6"
 related:
 - plonkverifierfull-0b3943f4-bn254-plonk-proof
 - plonkverifierfull-1d930e3f-plonk-verifier-bn254

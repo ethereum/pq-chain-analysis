@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
   claims: "ab10c99643b1c34db7496cc42b14b661d764c5ed876f2221e38f2e0deb044f6b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the portal holds 75,832,576 HSK at block 26,700,000. Value and rating unchanged; the quote and the pool depth agree with the study's price files."
+  claims: "c1ea660ba8521cd0e2f2bc7f89597a1bfd579d53e25275dbc5995d18c1cbf3c5"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 

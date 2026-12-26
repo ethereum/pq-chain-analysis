@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitBatch verifies SP1 through the gateway's unfrozen route to a BN254 Plonk verifier, then the outbox pays from this vault (unlimited allowance); submitter, bucket and pause only delay"
   claims: "6da8cbdb722eebf0f0e08aefbe99a0183fe4d100f97894891d217e56c601a991"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The outbox's fixed prices are above the market: DRV 0.373 against 0.327, kHYPE 90 against 70.9, HYPE 87.7 against 69.3. Value and rating unchanged."
+  claims: "e9cd7a0779d2386e9d6af9d371ceaf0bfdb44e91187f79f02e2437028460b015"
 related:
 - sp1verifier-c3c6ddda-sp1-verifier
 ---

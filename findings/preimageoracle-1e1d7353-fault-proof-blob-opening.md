@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: op-node data_source.go:70-119 reads blobs from the batcher's account after Ecotone with no option to refuse them; PreimageOracle stores y once 0x0a accepts; the three chains' amounts sum to $642,119,335."
   claims: "444f1f21f7db4bb8dcf1433dd5f246718a82bbd57f0d6409b50ca99c20984335"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the bridge's WLD and PT at block 26,700,000 are as stated. Value and rating unchanged; the removed notes repeated other parts of the card. Quotes and pool depths agree with the study's price files."
+  claims: "6c13263e6b4bbdf4bb2d58657a02742d30bbbd360531423c63066545eac9d193"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
