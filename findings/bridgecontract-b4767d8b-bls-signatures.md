@@ -4,7 +4,7 @@ format: 2
 title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
 status: confirmed
 severity: MEDIUM
-justification: A recovered group key signs withdrawals and mints; the contract cannot change, so users move to a new one.
+justification: "Once opened, forged group keys pay out and mint; unopened, its owner can still pay out behind a one-time key."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
-  name: "BridgeContract"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781#code
   proxy_of:
   copies: 1
@@ -30,8 +30,8 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum signatures and move the funds; new BLS group keys do not help.
-evidence_level: source
+action: "Don't open the bridge with a BLS group key; pay out what it holds behind an owner contract with a post-quantum check."
+evidence_level: executed
 checks:
 - id: withdraw
   source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
@@ -98,6 +98,72 @@ checks:
   is: 0
   says: no WGNK has been minted at the block
   for: [notes]
+- id: "owner-hands-over"
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  fn: "transferOwnership(address)()"
+  args: ["0xca11bde05977b3631167028862be2a173976ca11"]
+  from: "0xc0ef863b1c566f82da3cd2dd083c6716963452bf"
+  is: []
+  at: 26700000
+  says: "the owner can hand its role to a contract"
+  for:
+  - justification
+  - action
+  - notes
+- id: "owner-key-set"
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: "BridgeContract.sol"
+  lines: [1346, 1349]
+  has: ") external onlyOwner onlyAdminControl {"
+  says: "while the bridge is closed, only the owner installs a group key"
+  for:
+  - justification
+  - action
+  - notes
+- id: "owner-opens"
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: "BridgeContract.sol"
+  line: 1381
+  has: "function resetToNormalOperation() external onlyOwner onlyAdminControl {"
+  says: "only the owner opens it again"
+  for:
+  - justification
+  - action
+  - notes
+- id: "state-now"
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  fn: "getCurrentState()(uint8)"
+  is: 0
+  at: 26716000
+  says: "the bridge is closed: it was never opened"
+  for: [justification, action, notes]
+- id: "latest-epoch"
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  fn: "epochMeta()(uint64,uint64,uint8,uint120)"
+  is: [0, 1778695103, 0, 0]
+  at: 26716000
+  says: "no group key was ever set"
+  for: [justification, action, notes]
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2e90895877ee49d74ca89296b3890e5380ada107/gonka-bridges/README.md"
+  says: "the route on a fork: set a key, wait 30 days closed, pay in one transaction; that key then refused"
+  for: [justification, action, notes]
+- id: "epoch-1-refused"
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  data: "0x969731f6000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000024aa2b2f08f0a91260805272dc51051c6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb80000000000000000000000000000000013e02b6052719f607dacd3a088274f65596bd0d09920b61ab5da61bbdc7f5049334cf11213945d57e5ac7d055d042b7e000000000000000000000000000000000ce5d527727d6e118cc9cdc6da2e351aadfd9baa8cbdd3a76d429a695160d12c923ac9cc3baca289e193548608b82801000000000000000000000000000000000606c4a02ea734cc32acd2b02bc28b99cb3e287e85a763af267492ab572e99ab3f370d275cec1da1aaa9075ff05f79be00000000000000000000000000000000000000000000000000000000000000801111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x2745ed2e"
+  at: 26716000
+  says: "while the bridge has no key, nobody can submit a first epoch (BridgeNotOperational)"
+  for: [justification, action, notes]
+- id: "epoch-2-refused"
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  data: "0x969731f6000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000024aa2b2f08f0a91260805272dc51051c6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb80000000000000000000000000000000013e02b6052719f607dacd3a088274f65596bd0d09920b61ab5da61bbdc7f5049334cf11213945d57e5ac7d055d042b7e000000000000000000000000000000000ce5d527727d6e118cc9cdc6da2e351aadfd9baa8cbdd3a76d429a695160d12c923ac9cc3baca289e193548608b82801000000000000000000000000000000000606c4a02ea734cc32acd2b02bc28b99cb3e287e85a763af267492ab572e99ab3f370d275cec1da1aaa9075ff05f79be00000000000000000000000000000000000000000000000000000000000000801111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x2745ed2e"
+  at: 26716000
+  says: "nor a later one, so nobody can block the owner's route"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -121,7 +187,7 @@ and mints of anything.
 
 ## Evidence
 
-- In the [verified source](https://eth.blockscout.com/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781?tab=contract), withdraw and mintWithSignature run `_verifyBLSSignature` against the epoch's group key, then pay or mint to the signed recipient.
+- In the [source](https://eth.blockscout.com/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781?tab=contract), withdraw and mintWithSignature run `_verifyBLSSignature` against the epoch's group key, then pay or mint to the signed recipient.
 
 ## Reviewer notes
 
@@ -130,8 +196,9 @@ and mints of anything.
 withdraw (BridgeContract.sol 1449-1511) checks the epoch, the request id and the group's BLS signature over the
 command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the same way. submitGroupKey accepts the next
 epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
-a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. Rated MEDIUM: a new
-deployment users move to; it holds nothing at the block.
+a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. It still takes ETH in. Rated MEDIUM (step 3; the owner's census session, 2026-12-26; the one-time-signer route, the owner, 2026-12-26): the owner can fix it.
+
+The fix: the bridge was never opened and holds no key, so nothing can be forged yet. The owner hands its role to a contract with a post-quantum check of its own. That contract sets a made-up group key, waits 30 days with the bridge closed, then reopens, pays and closes in one transaction. Run on a fork from block 26,716,000: a user was paid, and the key was refused before and after. This ends if the owner opens the bridge with the network's key: it then can't be closed within 30 days of an epoch, and the key of any stored epoch pays out.
 
 ### Checks
 
@@ -143,3 +210,6 @@ deployment users move to; it holds nothing at the block.
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
 - 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
+- 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.
+- 2026-12-26: the census reader doubted the owner's route (#5633). Run again from the owner's real position, no time skipped: the bridge never opened, so the owner can start at will. MEDIUM kept.
+- 2026-12-26: check added that an epoch is refused while the bridge has no key (the owner's census session, #5633); MEDIUM stands.
