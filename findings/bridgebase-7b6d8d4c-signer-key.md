@@ -3,8 +3,8 @@ id: bridgebase-7b6d8d4c-signer-key
 format: 2
 title: "CELA bridge pays withdrawals on its admin's fixed ECDSA key"
 status: confirmed
-severity: MEDIUM
-justification: "One forged key takes the CELA held; no upgrade or setter, but the admin still signs and can empty it."
+severity: CRITICAL
+justification: "One forged key takes the CELA held; nothing can replace that key, and users get out only on its signature."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Withdraw the tokens with the admin's own signature and move to a bridge with a post-quantum check."
+action: "Move to a bridge with a post-quantum check; until then, sign the tokens out to the users they belong to."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -110,6 +110,13 @@ checks:
   says: "the admin account has sent 17 transactions, so its public key is on chain"
   for:
   - notes
+- id: "no-own-exit"
+  source: "0x7b6d8d4c9ccb2417b66184a03239447c80b28871"
+  file: "BridgeBase.sol"
+  lines: [132, 136]
+  has: "verifySign(txID, msg.sender, amount, sign);"
+  says: "every withdrawal, the admin's own included, first needs that signature"
+  for: [what, evidence-2, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -134,7 +141,7 @@ related:
 
 ## What happens
 
-This bridge pays CELA to whoever brings the admin's signature, checked with ECDSA. The admin key is set once. A quantum attacker who derives it can take all the CELA the contract holds.
+This bridge pays CELA to whoever brings the admin's signature, checked with ECDSA. The admin key is set once and nothing can replace it. A quantum attacker who derives it can take all the CELA the contract holds. Users have no other way to get theirs out.
 
 ## Evidence
 
@@ -145,7 +152,7 @@ This bridge pays CELA to whoever brings the admin's signature, checked with ECDS
 
 ### Mechanism
 
-verifySign (lines 119-122) hashes (txId, to, amount), prefixes the EIP-191 personal-sign prefix, recovers the signer with ecrecover and requires it to equal the stored admin. withdraw (lines 132-137) pays the caller after the check and has no pause or other guard, so the path is live. The admin account has sent transactions, so its public key is known. Rated MEDIUM (exposure rubric, step 3): the admin can sign one withdrawal of everything to itself and move users to a new contract.
+verifySign (lines 119-122) hashes (txId, to, amount), prefixes the EIP-191 personal-sign prefix, recovers the signer with ecrecover and requires it to equal the stored admin. withdraw (lines 132-137) pays the caller after the check and has no pause or other guard, so the path is live. The admin account has sent transactions, so its public key is known. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the contract has five functions, of which only deposit and withdraw change anything; there is no owner function, setter, pause or upgrade. A withdrawal of everything that the admin signs is an ordinary payout and not a fix.
 
 ### Checks
 
@@ -156,8 +163,10 @@ verifySign (lines 119-122) hashes (txId, to, amount), prefixes the EIP-191 perso
 - Sourcify for 0x7b6d8d4c9ccb2417b66184a03239447c80b28871: verified, name BridgeBase
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+- Run on a fork at block 26,700,000: a withdrawal without the admin's signature was refused, also from the admin; with a test key as admin, one signed withdrawal took everything but the last unit, which withdraw always keeps.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader; the admin's transactions read and the unguarded withdraw noted.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).
