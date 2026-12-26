@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowBySig recovers the signer with ecrecover, never asks ERC-1271, and an allowed manager can withdraw from the owner's account"
   claims: "6b6b86591f81a46a4653e666c16420d2bc05bb826fa0de12470674bbd88a0094"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowBySig recovers via ecrecover (CometExt.sol:223), requires owner==signatory and sets isAllowed (228), which withdrawFrom (1178) needs; no 1271 call; PQ-19 card is a different issue."
+  claims: "f54773c46588ea55fa8836e8cae1003ae2caa263754a775036bec0b0011dab1f"
 related: []
 ---
 
