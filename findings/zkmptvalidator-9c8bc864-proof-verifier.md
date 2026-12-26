@@ -3,8 +3,8 @@ id: zkmptvalidator-9c8bc864-proof-verifier
 format: 2
 title: "zkBridge receipt validator accepts Groth16 proofs a quantum computer forges"
 status: candidate
-severity: LOW
-justification: "The oracle's owner Safe can point it at another validator with setZKMptValidator: one known operator changes a setting."
+severity: MEDIUM
+justification: 'The oracle''s Safe can switch validators, but only to one that checks post-quantum proofs, which must be built first.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -138,7 +138,7 @@ This validator checks Groth16 proofs over BN254 that a receipt and log sit in a 
 
 ### Mechanism
 
-validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, hashes the inputs into one and requires verifyProof (ZKMptVerifier, pairing at 135). The zkBridge oracle 0xe014fe8c (implementation 0x161d3815) calls it in updateFpHash and batchUpdateFpHash (68-84) and calls the ultra-light node's updateHash (129) with the proven receipt and log hashes, which LayerZero applications then accept. A forged proof records a false receipt. The oracle's owner, a 3-of-5 Gnosis Safe, can swap the validator with setZKMptValidator (209): LOW, one known operator changing a setting.
+validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, hashes the inputs into one and requires verifyProof (ZKMptVerifier, pairing at 135). The zkBridge oracle 0xe014fe8c (implementation 0x161d3815) calls it in updateFpHash and batchUpdateFpHash (68-84) and calls the ultra-light node's updateHash (129) with the proven receipt and log hashes, which LayerZero applications then accept. A forged proof records a false receipt. The oracle's owner, a 3-of-5 Gnosis Safe, can swap the validator with setZKMptValidator (209): MEDIUM, because a validator with post-quantum proofs has to be built first.
 
 ### Checks
 
@@ -163,3 +163,4 @@ validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, 
 ### Questions
 
 - Which LayerZero applications still name this oracle, and what they hold: its last proof traced is from February 2024.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

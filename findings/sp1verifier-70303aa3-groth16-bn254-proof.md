@@ -3,9 +3,8 @@ id: sp1verifier-70303aa3-groth16-bn254-proof
 format: 2
 title: Bridge host trusts a Groth16 BN254 proof a quantum computer can forge
 status: candidate
-severity: LOW
-justification: A forged proof passes any update; the host manager's Safe or governance points the host at a new
-  client, a setting.
+severity: MEDIUM
+justification: 'A forged proof passes any update; the host can switch only once a client with a post-quantum route is built.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -334,3 +333,4 @@ SP1Verifier.verifyProof (SP1VerifierGroth16.sol 51-81) checks the selector, exit
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at IntentGatewayV2's escrow (was 0, held).
+- 2026-12-26: MEDIUM: needs a new client (#209).

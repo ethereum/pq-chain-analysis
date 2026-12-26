@@ -3,9 +3,8 @@ id: contract-b5ebd94b-snark-verifier
 format: 2
 title: A pool's Groth16 withdraw verifier trusts a setup a quantum computer could break
 status: candidate
-severity: LOW
-justification: BN254 proofs are forgeable with the trapdoor; the 2-of-3 Safe can set each pool's withdraw maximum
-  to 0.
+severity: MEDIUM
+justification: 'Forged proofs take the pool''s tokens. A withdraw maximum of 0 locks users out too, so the fix is an upgrade.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -229,7 +228,7 @@ This unverified withdraw verifier checks Groth16 proofs on the BN254 curve for p
 
 ### Mechanism
 
-Unverified. The verifier carries gnark's compressProof selector and calls precompiles 0x07 (ecmul), 0x06 (ecadd) and 0x08 (pairing): a Groth16 check on BN254. It is the withdraw verifier of pool proxy 0x428c850b (transfer verifier 0xfd5d3ea5), an EIP-1967 transparent proxy whose implementation 0xf176dd06 embeds both verifier addresses. A CRQC recovers the setup trapdoor from the public parameters, so false proofs verify and the pool's holdings can be taken. The verifier is fixed in the implementation's code, but withdraw (0xba6fa552) reverts with 0xd2728317 when the amount exceeds the pool's withdraw maximum, read before the verifier call; the owner Safe sets that maximum per pool with 0x1d264224 (setting it to 0 succeeds from the Safe). The lasting fix is an upgrade: the ProxyAdmin 0xb5161775 (upgradeAndCall) is owned by a 2-of-3 Safe 0xf3162043. Rated LOW: one known operator closes the path by a setting; its owners' ECDSA keys could reopen it.
+Unverified. The verifier carries gnark's compressProof selector and calls precompiles 0x07 (ecmul), 0x06 (ecadd) and 0x08 (pairing): a Groth16 check on BN254. It is the withdraw verifier of pool proxy 0x428c850b (transfer verifier 0xfd5d3ea5), an EIP-1967 transparent proxy whose implementation 0xf176dd06 embeds both verifier addresses. A CRQC recovers the setup trapdoor from the public parameters, so false proofs verify and the pool's holdings can be taken. The verifier is fixed in the implementation's code, but withdraw (0xba6fa552) reverts with 0xd2728317 when the amount exceeds the pool's withdraw maximum, read before the verifier call; the owner Safe sets that maximum per pool with 0x1d264224 (setting it to 0 succeeds from the Safe). The lasting fix is an upgrade: the ProxyAdmin 0xb5161775 (upgradeAndCall) is owned by a 2-of-3 Safe 0xf3162043. Setting the maximum to 0 also stops honest withdrawals, so it closes the pool and isn't a fix.
 
 ### Checks
 
@@ -244,3 +243,4 @@ Unverified. The verifier carries gnark's compressProof selector and calls precom
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the pool's escrow (was 0, held).
+- 2026-12-26: LOW to MEDIUM: the setting closes the pool with users' funds inside, which AGENTS.md doesn't count as a fix.

@@ -3,8 +3,8 @@ id: chainjump-73f27b7e-sp1-proof
 format: 2
 title: 'ETH-to-XMR swaps pay solvers on quantum-forgeable SP1 payment proofs'
 status: confirmed
-severity: LOW
-justification: 'A forged payment proof pays a solver a swap''s ETH; the SP1 gateway''s owner can freeze the route it uses.'
+severity: MEDIUM
+justification: 'A forged payment proof pays a solver a swap''s ETH; the verifier is fixed, so only a new deployment fixes it.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Deploy a successor that checks payment proofs with a post-quantum verifier; until then, users can wait for expiry.'
+action: 'Move swaps to a deployment on a post-quantum proof system, and let open swaps expire.'
 evidence_level: source
 checks:
 - id: gateway-freeze
@@ -181,7 +181,7 @@ Users lock ETH here for a swap to Monero; the winning solver gets it once an SP1
 
 ### Mechanism
 
-createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.sol 203-241) checks the swap is awarded and in its window, builds the public values from the swap and the claimed Monero output, requires the proof's first four bytes to be the v6.1.0 selector (18, 224-226), calls the gateway (229) and pays the winner principal plus bond (240). With a forged proof, an attacker that wins an auction takes the ETH without paying XMR. SP1_VERIFIER and PROGRAM_VKEY are immutable (39-40), and the source says a new proof system needs a new deployment (16-17). The gateway's owner can freeze route 0x4388a21c; settle then always reverts and each swap returns to its user at expiry (244-259). One known operator: LOW.
+createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.sol 203-241) checks the swap is awarded and in its window, builds the public values from the swap and the claimed Monero output, requires the proof's first four bytes to be the v6.1.0 selector (18, 224-226), calls the gateway (229) and pays the winner principal plus bond (240). With a forged proof, an attacker that wins an auction takes the ETH without paying XMR. SP1_VERIFIER and PROGRAM_VKEY are immutable (39-40), and the source says a new proof system needs a new deployment (16-17). The gateway's owner can freeze route 0x4388a21c; settle then always reverts and each swap returns to its user at expiry (244-259). Succinct isn't this contract's administration, so that isn't its fix; users move to a new deployment: MEDIUM.
 
 ### Checks
 
@@ -200,3 +200,4 @@ createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
 - 2026-12-09: basis set to escrow (was held); the contract holds no ETH at this block, so usd stays 0.
+- 2026-12-26: LOW to MEDIUM: Succinct isn't this contract's administration, so its freeze isn't a fix (AGENTS.md); the verifier is fixed, and an open swap returns to its user at expiry.

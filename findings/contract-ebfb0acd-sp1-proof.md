@@ -3,8 +3,8 @@ id: contract-ebfb0acd-sp1-proof
 format: 2
 title: A bridge mints a wrapped token on SP1 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: "A forged proof could mint the bridged token; Succinct, the gateway's owner, can freeze the route it uses."
+severity: MEDIUM
+justification: 'The bridge''s verifier and minter can''t be changed; minting is paused, and only a new bridge users move to fixes it.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this contract cannot change its verifier."
+action: 'Keep minting paused, and move the token to a new bridge that checks a post-quantum proof.'
 evidence_level: bytecode
 checks:
 - id: selector
@@ -80,6 +80,36 @@ checks:
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
   says: only the gateway's owner can freeze a route, which stops every proof through it
   for: [justification, action]
+- id: receipt-verifier
+  call: '0xca88fc8f873e2b59c1e1b3c86578aa36090469a7'
+  fn: receiptVerifier()(address)
+  is: '0xebfb0acdd6be20a8bf9544ea3d489bec0be1b91f'
+  says: 'the controller trusts this contract as its receipt verifier'
+  for: [what, justification, action, notes]
+- id: mint-paused
+  call: '0xca88fc8f873e2b59c1e1b3c86578aa36090469a7'
+  fn: mintPaused()(bool)
+  is: true
+  says: 'minting is paused at the block'
+  for: [what, justification, action, notes]
+- id: controller-locked
+  call: '0x8804b6f3a842acf291e57235efda1812e515174b'
+  data: '0x20db81d6'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the token has locked its controller for good'
+  for: [justification, notes]
+- id: supply
+  call: '0x8804b6f3a842acf291e57235efda1812e515174b'
+  fn: totalSupply()(uint256)
+  is: '565585238'
+  says: 'the wrapped token has a supply of 565.59'
+  for: [notes]
+- id: governance
+  call: '0xca88fc8f873e2b59c1e1b3c86578aa36090469a7'
+  fn: governance()(address)
+  is: '0xc750c9293bf1916a28958045ef396f2b1c398603'
+  says: 'one account governs the controller and can pause or resume minting'
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -97,9 +127,7 @@ related: []
 
 ## What happens
 
-This contract mints or releases the wrapped token 8804b6…174b it names, for the controller ca88…69a7, on SP1 proofs it
-checks through Succinct's gateway, whose v6.1.0 route is Groth16 over BN254. A quantum computer could forge such a
-proof, and Succinct, the gateway's owner, can freeze the route.
+This contract checks SP1 proofs for a token bridge. On a valid one, the bridge's controller mints the wrapped token 0x8804…174b. The proofs are Groth16 over BN254, so a quantum computer could forge one. Minting is paused at the block; one account can resume it.
 
 ## Evidence
 
@@ -125,7 +153,7 @@ freezeRoute, both onlyOwner).
 - owner() and admin() at the block: no answer; no owner function in the dispatcher.
 - Not verified on Sourcify or Blockscout; value at the block: 0.00 ETH + 0 priced tokens = $0.
 - 2 transactions to it, the last at block 26106306.
-- The fix does not need this contract: the gateway's owner can freeze route 0x4388a21c, which stops every v6.1.0 proof.
+- Succinct can freeze route 0x4388a21c, which stops every v6.1.0 proof, but it doesn't administer this bridge, so that isn't the bridge's fix. The controller holds this contract's address in its code, and the token can't change its controller any more (controller-locked).
 
 ### History
 
@@ -134,3 +162,4 @@ freezeRoute, both onlyOwner).
 - 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2.
 - 2026-12-09: fifth reading for #850: the wrapped token and controller name the purpose, no CALL runs on the proof path,
   and the gateway's owner can freeze the route; confirmed LOW.
+- 2026-12-26: LOW to MEDIUM: Succinct's freeze isn't this bridge's fix, and nothing in the bridge can switch the verifier.

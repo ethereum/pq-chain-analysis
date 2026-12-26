@@ -3,8 +3,8 @@ id: contract-42d75517-lightec-zkbtc-plonk
 format: 2
 title: Lightec zkBTC deposit verifier accepts PLONK proofs a quantum attacker can forge
 status: candidate
-severity: LOW
-justification: One live deployer key can repoint the bridge to a new transaction verifier with a single call.
+severity: MEDIUM
+justification: 'A forged proof mints unbacked zkBTC; the deployer can switch only once a post-quantum verifier is built.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -247,3 +247,4 @@ zkBTCBridge 0xf90966fd uses txVerifier 0x1f0f891f, whose depositVerifier() is th
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
