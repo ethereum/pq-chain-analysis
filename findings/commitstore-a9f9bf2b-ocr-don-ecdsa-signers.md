@@ -323,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
   claims: "7e33e38df7ee7fc284a7a586c8439f1057034d2676ecd6bcd66a5a3f15e4a891"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover f+1 (f=5,n=16), always-true RMN, and GHO pool limit 5M now + 1,000 GHO/s (86.4M/day) against 128.6M held give $5.0M/$91M/$129M."
+  claims: "0b18b75c5be600ec2ec1e4fcdd9cfbb256f026d16997b62624d21acebeb57c31"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 - commitstore-a9f9bf2b-rotate-signer-before-migrating

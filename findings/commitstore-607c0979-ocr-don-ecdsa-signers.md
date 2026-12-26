@@ -350,6 +350,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
   claims: "b8b2248f76b3f9f19f3907a771fbf3c7c71374c9313c0eb292cc93ce1bea6f9e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover f+1 (f=5,n=16), always-true RMN and pool limits all re-read ok; $9.2M/$20M/$23M match USD1 and LINK limits at the Chainlink LINK price ($7.89)."
+  claims: "66a872f3961afec6193838c36ef4f16392ee888eb755f0d22bfa84e6bc02d157"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 - commitstore-607c0979-rotate-signer-before-migrating

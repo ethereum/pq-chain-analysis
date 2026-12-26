@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignatures ECDSA-recovers validators up to 2/3 of bonded stake (Staking.sol:451-461); slash pays collectors, bounded by MaxSlashFactor 1e-6; not paused; immutable"
   claims: "9d9e8c05ff91c6eae673f47e17ce5adfafc1ef95a235ed0a5ef082e04cb60150"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: slash (Staking.sol 327-386) needs ECDSA quorum, caps slashFactor at MaxSlashFactor=1 (1e-6) and pays the request's collectors; 1.8B CELR held, drainToken whenPaused."
+  claims: "70cda6dca9e725af9455c5594f3b4f1f3facf0476e24248182beb6ec3d78eae0"
 related:
 - staking-8a4b4c2a-rotate-signer-before-migrating
 ---

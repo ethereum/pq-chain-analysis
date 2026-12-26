@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks and receive-path source establish ECDSA DVN quorums plus an exposed active operator key can satisfy both release gates, within the inbound limit; no duplicate is listed."
   claims: "b2ca6f6a260900258d756953c0f23efe8c2e85f46ef944568548c8bd4948577e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bucket capacity 400,000 USDC, refillPerBlock 55.555555 (LibRateLimiter.sol) = 400k/day; ULN needs 1 required + 1-of-2 ECDSA DVNs plus operator EOA attestation; 7.14M USDC held."
+  claims: "1d6207f95973f768490b021f7bc88e3dc7c0ba17962c9a24deab7a17530272a9"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-38027580-dvn-ecdsa-signers
