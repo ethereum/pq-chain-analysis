@@ -1,8 +1,8 @@
 ---
 id: arbitrableaddresslist-916deab8-stipend-locked-payout
 format: 2
-title: "Kleros address list refunds deposits by a send that anyone can trigger"
-status: candidate
+title: "Kleros address list refunds deposits by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -101,13 +101,25 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ace5-238a-7116-a7e4-46e449a59d89, Ergo"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFeesAndRewards and executeRequest are public, clear the contribution, then pay the stored beneficiary with an unchecked send; the push checks show a coded payee receives nothing."
+  claims: "b41fbc01dbd6d89b19ef1586334af91e2ce8342ef29fb87c69aa072d0676b279"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The payout is a send in a call another party can make, the claim is cleared before it, and every check re-reads at the block; the card now names no family, with copies 1."
+  claims: "d452236b4679fd30b4b3a1e28a655e09b15884aafbb6c64275295ddd89b29c4e"
 related: []
 ---
 
 ## What happens
 
-This Kleros list takes a deposit from people who ask to add or remove an address, and pays it back with send in a call anyone can make. It clears the claim first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
+This Kleros list takes a deposit from people who ask to add or remove an address, and pays it back with send in a call someone else can make. It clears the claim first, so if the user's account has code that can't take the 2,300-gas stipend, the ETH stays here and can't be claimed again.
 
 ## Evidence
 
@@ -118,7 +130,7 @@ This Kleros list takes a deposit from people who ask to add or remove an address
 
 ### Mechanism
 
-withdrawFeesAndRewards (line 597) is public for any beneficiary: it computes the reward from round.contributions, clears them (615-616, or 623 for a ruling) and pays with _beneficiary.send(reward) (627), ignoring the result. executeRequest (668) resolves an unchallenged request and calls it for the requester. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call first, but so can anyone else. The governor's functions change parameters only; no function sends ETH elsewhere. The list holds nothing now and still takes requests, so the next deposit is at stake.
+withdrawFeesAndRewards (line 597) is public for any beneficiary: it computes the reward from round.contributions, clears them (615-616, or 623 for a ruling) and pays with _beneficiary.send(reward) (627), ignoring the result. executeRequest (668) resolves an unchallenged request and calls it for the requester. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. A user can call first, but so can anyone else. The governor's functions change parameters only; no function sends ETH elsewhere. The list holds no ETH now and still takes requests, so the next deposit is at stake.
 
 ### Checks
 
@@ -136,3 +148,4 @@ withdrawFeesAndRewards (line 597) is public for any beneficiary: it computes the
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40, for the Kleros address lists (the lead's ruling on #209, 21:04: one card per code).
+- 2026-12-26: confirmed (#5489): withdrawFeesAndRewards and executeRequest re-read in the verified source: both pay a stored user by an unchecked send that a caller other than the payee can trigger, and the claim is cleared first. INFORMATIONAL under R3: only the payee that takes code loses.
