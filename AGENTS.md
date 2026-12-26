@@ -304,6 +304,18 @@ that the system accepts. The fix ends the blob path: it is `MEDIUM` where that t
 fast upgrade included (an upgrade, not a setting), and `LOW` only where one known operator's setting ends it. (The
 owner, 2026-12-26.)
 
+**A setting with nothing to switch to.** A setting is a fix only when it can switch to a verification that cannot be
+forged. While no post-quantum verifier exists to switch to, a LayerZero application or a Wormhole NTT manager whose own
+owner switches verifiers by one setting is `MEDIUM`: its fix is a new deployment plus the setting. (The owner,
+2026-12-26.)
+
+**The one-time-signer route.** An admin whose only power is to install ECDSA signers can still make a fix: it hands
+control to a new contract with its own post-quantum check, which approves a fresh signer for one payout in the same
+transaction, so no key a forger could recover is ever usable. That ends the forgery and keeps the funds recoverable,
+done by the contract's own administration through a new deployment (R1), so the card is `MEDIUM` where a run shows the
+route, and names it. The `CRITICAL` row's admin "who can only replace or remove keys of the same kind" is one whose
+swaps leave the forgery open. (The owner, 2026-12-26.)
+
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
 Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
@@ -333,8 +345,9 @@ upgrade in a core the contract trusts (Wormhole's). The signers are the ones who
 own vote is not an outside update that users can count on. With no other update path, the card is `CRITICAL`. A
 contract that its own team can upgrade or reconfigure is rated by the `HIGH` row, as before. (The owner, 2026-12-25.)
 An upgrade is an update path even when only those same signers can vote for it: an upgrade can change the
-verification, while a key replacement swaps keys of the same kind. Such a contract is rated by the `HIGH` row. (The
-owner, 2026-12-26.)
+verification, while a key replacement swaps keys of the same kind. Such a contract is rated by the `HIGH` row, and so
+is one whose upgrade is a governance decision that reaches it only as a message those signers carry. (The owner,
+2026-12-26.)
 
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
