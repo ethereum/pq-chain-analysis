@@ -3,8 +3,8 @@ id: pegnetbridgepool-0e07ddfd-signer-key
 format: 2
 title: "PegNet pool pays out on its fixed owner's ECDSA key"
 status: confirmed
-severity: MEDIUM
-justification: "One forged key takes the PEG and pUSD held; the owner can sign the tokens out to their holders first."
+severity: CRITICAL
+justification: "One forged key takes the PEG and pUSD held; nobody can replace that key, and holders get out only on its signature."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -162,6 +162,20 @@ checks:
   for:
   - notes
   - justification
+- id: repoint
+  source: "0x0e07ddfd23c5fa254f55437519dbda2aa176fef8"
+  file: PegNetBridgePool.sol
+  lines: [96, 98]
+  has: 'tokenOfPegNet = ERC20Interface(_tokenPegNetAddr);'
+  says: 'the owner can repoint the pool to other tokens, which moves none of those it holds'
+  for: [evidence-3, justification, notes]
+- id: shutdown
+  source: "0x0e07ddfd23c5fa254f55437519dbda2aa176fef8"
+  file: PegNetBridgePool.sol
+  lines: [52, 53]
+  has: 'selfdestruct(payable(msg.sender));'
+  says: 'shutdown sends the pool''s ETH to the owner, not its tokens'
+  for: [evidence-3, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -180,18 +194,19 @@ related:
 
 ## What happens
 
-This pool pays PEG and pUSD to users who bring its owner's ECDSA signature. The owner is set at deployment and can't change. A quantum attacker who derives that key can take all the tokens the pool holds.
+This pool pays PEG and pUSD to users who bring its owner's ECDSA signature. The owner is set at deployment and can't change. A quantum attacker who derives that key can take all the tokens the pool holds. Holders have no other way to get them out.
 
 ## Evidence
 
 - [getBridgeAmount](https://etherscan.io/address/0x0e07ddfd23c5fa254f55437519dbda2aa176fef8#code) reverts unless the signature, over the caller and the amount, recovers to the owner.
 - [This payout](https://etherscan.io/tx/0x6bcf52d6b8893c69b48072e7f5d599ca4bdca90009825787f887c3449738ba0a) of December 2021 sent PEG to a user who submitted the owner's signature.
+- The owner's two other functions, [setPegNetToken and shutdown](https://etherscan.io/address/0x0e07ddfd23c5fa254f55437519dbda2aa176fef8#code), repoint the pool and send out its ETH. Neither moves the tokens or replaces the key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token type and this address, recovers the signer with ecrecover (83) and requires it to equal owner (31). owner is set to the deployer when the contract is created (20) and is written nowhere else; the address is not a proxy. The owner is an account without code; nonces are single use; there is no pause or date. The latest payout found is of 21 December 2021 (a lead from XATU), so whether the team still signs was not established. Rated MEDIUM (exposure rubric, step 3): the owner can sign the tokens out; nothing else moves them. At the block the pool holds about 4.64 million PEG and 90,195 pUSD; the owner is a key account that has sent three transactions, so it is presumed live, and getBridgeAmount pays whoever brings its signature, the owner included, so the owner alone can move the tokens out.
+getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token type and this address, recovers the signer with ecrecover (83) and requires it to equal owner (31). owner is set to the deployer when the contract is created (20) and is written nowhere else; the address is not a proxy. The owner is an account without code; nonces are single use; there is no pause or date. The latest payout found is of 21 December 2021 (a lead from XATU), so whether the team still signs was not established. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the code and its key are fixed, setPegNetToken (96) and shutdown (52) move no tokens, and holders get out only on the same key's signature. A payout that key signs, even of the whole pool, is not a fix. At the block the pool holds about 4.64 million PEG and 90,195 pUSD; the owner is a key account that has sent three transactions, so it is presumed live and can still sign the holders' tokens out before a forgery.
 
 ### Checks
 
@@ -201,6 +216,7 @@ getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token 
 - owner() at block 26,700,000: 0xebef9cedbe4883a3679bf524d09dcd8fe2f58033
 - Sourcify for 0x0e07ddfd23c5fa254f55437519dbda2aa176fef8: verified, name PegNetBridgePool
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Run at block 26,700,000: setPegNetToken and shutdown, called by the owner, moved no PEG and no pUSD; another caller was refused, and so was a payout with another key's signature.
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
@@ -209,3 +225,4 @@ getBridgeAmount (lines 24-49) hashes msg.sender, the amount, a nonce, the token 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the tokens held, the fixed owner and its account read at the block; MEDIUM kept (exposure rubric, step 3: the code cannot change, and the owner signs the tokens out).
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).
