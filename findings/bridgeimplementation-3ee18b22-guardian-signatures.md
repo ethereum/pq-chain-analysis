@@ -3,8 +3,8 @@ id: bridgeimplementation-3ee18b22-guardian-signatures
 format: 2
 title: Wormhole's token bridge pays out on guardian keys a quantum computer could forge
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian signatures release every locked token and can upgrade the bridge; the fix needs a guardian vote.
+severity: HIGH
+justification: "Forged guardian keys release every locked token; only 13 of the 19 guardians together can sign the fix."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -106,6 +106,25 @@ checks:
   says: Wormhole's own SDK lists this address as the Ethereum token bridge
   for:
   - project
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
+- id: "fix-current-set"
+  source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  file: "contracts/Governance.sol"
+  line: 198
+  has: "getCurrentGuardianSetIndex()"
+  says: "a governance message counts only when the current guardians signed it"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -156,9 +175,10 @@ completeTransfer and its variants (_completeTransfer, line 495) call wormhole().
 - Header facts: the EIP-1967 admin slot is empty; the upgrade is the governance function, backed by the upgrade check.
 - Value: the header's $230,541,078 counts ETH and priced tokens; unpriced tokens are not counted.
 - The core bridge has its own card (guardian signatures, same pattern); this card covers what the token bridge pays out on it. The PQ-18 card on this address is a different issue.
-- Rated MEDIUM as the core bridge: a fix needs the guardians to agree on new keys and a governance upgrade (several parties).
+- Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.

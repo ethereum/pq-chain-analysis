@@ -3,9 +3,8 @@ id: contract-74f09cb3-pyth-wormhole-receiver
 format: 2
 title: Pyth Lazer Wormhole receiver trusts a 19-key ECDSA guardian quorum
 status: candidate
-severity: MEDIUM
-justification: 'MEDIUM: this code cannot change; the executor must be upgraded to another receiver by a guardian-signed
-  message.'
+severity: HIGH
+justification: "Its code cannot change; its executor moves to another receiver only on a message 13 of 19 guardians sign."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -239,7 +238,7 @@ This proxy verifies Wormhole messages by recovering guardian ECDSA signatures an
 
 ### Mechanism
 
-The ERC1967 proxy (admin slot zero) delegates to 0x87047526 (ReceiverImplementation.sol, verified on Etherscan). parseAndVerifyVM (0xc0fd8bde) parses a VAA: gates before the signature check are the version byte (1), the guardian set index read from the VAA, which must exist and be the current set (7) or an unexpired older one (sets 0-6 expired before the block), signature indexes ascending, and a quorum ('no quorum'). It then ecrecovers each signature and compares it with the set's keys. submitNewGuardianSet (0x6606b4e0) installs a new set only from a VAA signed by the current set and emitted by the governance chain 1 and contract 0x...04. Neither proxy nor implementation has upgradeTo, upgradeToAndCall or submitContractUpgrade, so the ECDSA scheme cannot change here. The executor 0xccd7e24e stores this receiver (slot 0xfb), owns itself (UUPS upgradeTo) and owns PythLazer 0xacea761c, which can upgrade and add trusted signers; so a forged VAA takes PythLazer, and the executor can only be repointed by a VAA this receiver accepts.
+The ERC1967 proxy (admin slot zero) delegates to 0x87047526 (ReceiverImplementation.sol, verified on Etherscan). parseAndVerifyVM (0xc0fd8bde) parses a VAA: gates before the signature check are the version byte (1), the guardian set index read from the VAA, which must exist and be the current set (7) or an unexpired older one (sets 0-6 expired before the block), signature indexes ascending, and a quorum ('no quorum'). It then ecrecovers each signature and compares it with the set's keys. submitNewGuardianSet (0x6606b4e0) installs a new set only from a VAA signed by the current set and emitted by the governance chain 1 and contract 0x...04. Neither proxy nor implementation has upgradeTo, upgradeToAndCall or submitContractUpgrade, so the ECDSA scheme cannot change here. The executor 0xccd7e24e stores this receiver (slot 0xfb), owns itself (UUPS upgradeTo) and owns PythLazer 0xacea761c, which can upgrade and add trusted signers; so a forged VAA takes PythLazer, and the executor can only be repointed by a VAA this receiver accepts. Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many.
 
 ### Checks
 
@@ -257,3 +256,4 @@ The ERC1967 proxy (admin slot zero) delegates to 0x87047526 (ReceiverImplementat
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: the implementation's code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.
