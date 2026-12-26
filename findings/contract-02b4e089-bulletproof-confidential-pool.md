@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecAdd/ecMul with no ecPairing and the proof revert strings settle the BN254 claims; the admin cannot change the proofs, so only a redeploy fixes it."
   claims: "0f1f693ebf907d80057b62b1f60da6a10275b8c859421c225261c99c7250aea7"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode has one ecAdd and one ecMul STATICCALL, none to ecPairing, ETH-only (no transferFrom/transfer selectors), immutable with an EOA admin; no dollar figure beyond header $14 (0.01 ETH)."
+  claims: "1d788db32fcb44cbc81e4146d7b3cad8b701cda119f298dd1d282127f88306b0"
 related: []
 ---
 

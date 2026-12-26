@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same-code proves the byte-identical copy with its own unsigned releaser; owner-renounced and reserves settle the rest; every claim is check-backed and no other finding covers the address."
   claims: "84b1575965b8f081600b66b20be10d4e0e6090565d89d58987d0666a99ab482f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release/relayRelease pay only for the single EOA releaser (ecrecover, SignedRelease.sol 120); setReleaser is once-only and the owner is renounced (tx 0x5295d5cb); reserves 0, cap 1 WETH read ok."
+  claims: "bcae5e084bef464bbf7db0cb6f5e86264edb6f24f633145726e726697e0dd89f"
 related:
 - contract-d44b683d-operator-release-key
 ---
