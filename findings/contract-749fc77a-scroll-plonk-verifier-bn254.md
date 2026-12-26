@@ -589,6 +589,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Version 9 still resolves to a wrapper on this verifier; with a false root stored the messenger pays its 9,534.06 ETH and a gateway its USDT, and against the real roots neither pays."
   claims: "920e0a8be7ebdcfe31948392b0af8d0f1e04ab68e2b6d2731627e0ab24fb5b97"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show version 9 routes to this BN254 verifier, ScrollChain stores the withdraw root after verifyBundleProof, the messenger/gateways pay against it; no other card covers it."
+  claims: "94349d1e259ef13723c876bf9dcfdf24336de3397589a1d190c6bd84bd1d8ce5"
 related:
 - contract-39854df3-scroll-plonk-verifier-bn254
 - openvmhalo2verifier-0d2a59fd-plonk-verifier-bn254

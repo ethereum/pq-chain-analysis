@@ -687,6 +687,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifiers(0) is this address at the block; roots it accepts pay LineaRollup ETH and TokenBridge tokens; repo valuer sums both to 45,801,180 USD, matching value.usd"
   claims: "89a3a1c8d6b5d1da79e7e237e76685bdcd27087958828ad038d971d0454f7e93"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show Linea finalizeBlocks calls this BN254 PLONK verifier (setup points fixed in code), roots then release ETH and bridge tokens; a Safe can only unset it; no other card covers it."
+  claims: "a635237152ece45f241cbfbdcaffa6e008ba0c9298fb49d06d1e7b87f724e51e"
 related: []
 ---
 
