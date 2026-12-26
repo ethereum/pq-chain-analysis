@@ -1,0 +1,10 @@
+lib 0xc02ab410f0734efa3f14628780e6e695156024c2 config (300, 3, 0, 0, ('0x554833698ae0fb22ecc90b01222903fd62ca4b47', '0x589dedbd617e0cbcb916a9223f4d1300c294236b', '0xbb9a16db6fba266960fa95840af6801fe9db82fc'), ()) nonce 22 held 3026.4622990000003 peer 0000000000000000000000004f24535e67ebbdb274a1a7aa3e33339e05f0e46d
+BEFORE, all three forged (['ok', 'ok', 'ok'], 'commit', 'ok', 'receive', 'ok', 'paid', 3026.4622990000003)
+two of three (['ok', 'ok'], 'commit', "refused: {'code': 3, 'message': 'execution reverted: custom error 0x4c3118d4', 'data': '0x", 'receive', "refused: {'code': 3, 'message': 'execution reverted: custom error 0xc09b6350: 000000000000", 'paid', 0.0)
+stranger refused: {'code': 3, 'message': 'execution reverted: custom error 0xc4c52593', '
+SETTING drop bb9a ok ('0x554833698ae0fb22ecc90b01222903fd62ca4b47', '0x589dedbd617e0cbcb916a9223f4d1300c294236b')
+forged by the other two (['ok', 'ok'], 'commit', 'ok', 'receive', 'ok', 'paid', 3026.4622990000003)
+SETTING a hash-based verifier instead ok ('0xc848975b544d7a374099158033aa69fe69322642',)
+all three forged (['ok', 'ok', 'ok'], 'commit', "refused: {'code': 3, 'message': 'execution reverted: custom error 0x4c3118d4', 'data': '0x", 'receive', "refused: {'code': 3, 'message': 'execution reverted: custom error 0xc09b6350: 000000000000", 'paid', 0.0)
+hash-signed, user paid (['ok'], 'commit', 'ok', 'receive', 'ok', 'paid', 1.0)
+back True

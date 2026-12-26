@@ -1,0 +1,31 @@
+== contract-a461d036-signer-quorum mailbox 0xbc9de608366cb445db704894ecd15e6f1581ab67 holds 155000201.471 limit 1000000.0 root ('0xa461d0360830599d3b68e4b6fe3d5b3b694ff54c', 0) owner 0x73d7297753f47414a436c1b4123c5113917a496d 0x73d7297753f47414a436c1b4123c5113917a496d
+path [('0xa461d036', 'multisig', 4, 2, 3)]
+real validators refused: {'code': 3, 'message': 'execution reverted: !threshold', 'data': '0x08c379a00000000000000000000000000000000000
+BEFORE forged, one day limit: ok 1000000.0
+forged for the rest:  ok claim booked 154000201.47100002
+owner setDefaultIsm ok
+a claim booked before the switch, next day: ok 2000000.0
+  with the bridge paused: refused: {'code': 3, 'message': 'execution reverted: custom error 0xd93c0665', 'data': '0xd93c0665'}
+stranger setDefaultIsm refused: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000
+AFTER owner setDefaultIsm ok
+same forged message refused: {'code': 3, 'message': 'execution reverted: Mailbox: ISM verification failed', 'data': '0x08c379a0000000000000
+rebuilt forged message refused: {'code': 3, 'message': 'execution reverted: Mailbox: ISM verification failed', 'data': '0x08c379a0000000000000 [('0x8e8149e6', 'pq', 6)]
+user message with a hash-based signature ok 500000.0
+forged from Polygon refused: {'code': 3, 'message': 'execution reverted: Mailbox: ISM verification failed', 'data': '0x08c379a0000000000000
+owner key alone, after the switch: back to the old module ok then forged ok 0.0
+== contract-d333998d-signer-quorum mailbox 0x599899e6b3b1362ba2460d125756a738ec1592d6 holds 52888401.613158196 limit 20000000.0 root ('0x0973ca0311c5603460d486ac3e37180c6e92a213', 0) owner 0x73d7297753f47414a436c1b4123c5113917a496d 0x73d7297753f47414a436c1b4123c5113917a496d
+path [('0xd333998d', 'multisig', 4, 2, 3)]
+real validators refused: {'code': 3, 'message': 'execution reverted: !threshold', 'data': '0x08c379a00000000000000000000000000000000000
+BEFORE forged, one day limit: ok 20000000.0
+forged for the rest:  ok claim booked 32888401.613158196
+owner setDefaultIsm ok
+a claim booked before the switch, next day: ok 40000000.0
+  with the bridge paused: refused: {'code': 3, 'message': 'execution reverted: custom error 0xd93c0665', 'data': '0xd93c0665'}
+stranger setDefaultIsm refused: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000
+AFTER owner setDefaultIsm ok
+same forged message refused: {'code': 3, 'message': 'execution reverted: Mailbox: ISM verification failed', 'data': '0x08c379a0000000000000
+rebuilt forged message refused: {'code': 3, 'message': 'execution reverted: Mailbox: ISM verification failed', 'data': '0x08c379a0000000000000 [('0x8e8149e6', 'pq', 6)]
+user message with a hash-based signature ok 10000000.0
+forged from Polygon refused: {'code': 3, 'message': 'execution reverted: Mailbox: ISM verification failed', 'data': '0x08c379a0000000000000
+owner key alone, after the switch: back to the old module ok then forged ok 0.0
+back True
