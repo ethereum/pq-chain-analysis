@@ -1,0 +1,32 @@
+last finalized 521913 slot 157
+misc slot 161 0x0000000000000000000000016b2cf4cf000000000007f6b9000000000007f6b9 last committed 521913
+provers ['0x6f9d816c4ec365fe8fc6898c785be0e2d51bec2c']
+verifiers {7: '0xc084a6de8b0f2742396572d6f110ec87ca9329ba', 8: '0xa8d4702aa5c09af5dd1323e1842a43789021f485', 9: '0x4af7f3abd780fbd319c4356a219100a45f85ddb5', 10: '0xb15417122fb6e853d84e498517268d33d7301e74', 11: '0x0000000000000000000000000000000000000000'} 
+plonk {7: '0x39854df30b3482ef546f68b8981fae5a2c426ea4', 8: '0x39854df30b3482ef546f68b8981fae5a2c426ea4', 9: '0x749fc77a1a131632a8b88e8703e489557660c75e', 10: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'}
+messenger ETH 7234.072976627676 USDT 3439093.769156
+real v9 verifier refused: {'code': 3, 'message': 'execution reverted: custom error 0x439cc0cd', 'data': '0x439cc0cd'}
+BEFORE v 7 ok
+   claims: ETH ok USDT ok | paid 7234.072976627676 3439093.769156
+BEFORE v 8 ok
+BEFORE v 9 ok
+   claims: ETH ok USDT ok | paid 7234.072976627676 3439093.769156
+BEFORE v 10 ok
+   claims: ETH ok USDT ok | paid 7234.072976627676 3439093.769156
+reject code 0x60006000fd
+stranger refused: {'code': 3, 'message': 'execution reverted: AccessControl: account 0x44
+SETTING reject (7, 8) ['ok', 'ok']
+  forged v 7 refused: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+  forged v 8 refused: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+  forged v 9 ok
+  forged v 10 ok
+   claims: ETH ok USDT ok | paid 7234.072976627676 3439093.769156
+SETTING reject (9,) ['ok']
+  forged v 7 refused: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+  forged v 8 refused: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+  forged v 9 refused: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+  forged v 10 ok
+   claims: ETH ok USDT ok | paid 7234.072976627676 3439093.769156
+forged first ok
+['ok', 'ok', 'ok']
+   claims: ETH ok USDT ok | paid 7234.072976627676 3439093.769156
+back True

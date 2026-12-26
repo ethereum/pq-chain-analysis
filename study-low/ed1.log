@@ -1,0 +1,15 @@
+admin 0x1ed014aec47fae44c9e55bac7662c0b78ae61798 levels 0000000000000000000000000000000000000000 ETH in contract 15126.957670615044
+victim deposits 10 ETH ok
+forger deposits 1000 wei ok
+forger DAI 1000000000000000000
+approve/deposit ok ok
+wrong key refused: {'code': -32003, 'message': 'EVM error InvalidJump'}
+BEFORE forged order ok forger ETH credit 10.0 withdraw ok 110.0
+stranger setting refused: {'code': -32003, 'message': 'EVM error InvalidJump'}
+SETTING admin points levels at the contract itself ok
+AFTER forged order refused: {'code': -32003, 'message': 'EVM error InvalidFEOpcode'}
+victim withdraws ok 20.0
+token withdraw ok
+admin gives up role ok then undo refused: {'code': -32003, 'message': 'EVM error InvalidJump'}
+other admin settings: fee take max? 0.003 stranger trades posted on chain unaffected
+back True

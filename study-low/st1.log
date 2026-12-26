@@ -1,0 +1,5 @@
+wallet that needs a hash-based signature: permit refused: {'code': 3, 'message': 'execution reverted: INVALID_SIGNATURE', 'data': '0x08c379a0000000000000000000 0
+wallet that approved the hash beforehand: permit ok 1000000000000000000
+approve by the first wallet ok 1000000000000000000
+invented signature for an account without code refused: {'code': 3, 'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a000000000000
+back True

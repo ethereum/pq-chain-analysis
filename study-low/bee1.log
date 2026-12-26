@@ -1,0 +1,11 @@
+owner 0x97f7d4093e5bdd0776e2ca90c90124c5e16ca569 signer e9f191c09679a745a1d7a7f20658681b18d9a31a holds {'WETH': 1543.3659901503559, 'USDC': 1667765.534647, 'USDT': 4806684.815354} allow {'WETH': True, 'USDC': True, 'USDT': True}
+real signer, forged sig refused: {'code': 3, 'message': 'execution reverted: custom error 0xb0669cbc', 'data': '0x
+test key planted as signer
+BEFORE forged permit WETH ok 1543.3659901503559
+BEFORE forged permit USDC ok 1667765.534647
+BEFORE forged permit USDT ok 4806684.815354
+stranger refused: {'code': 3, 'message': 'execution reverted: Ownable: caller i | SETTING owner names a hash-based signer ok f9ee71f54f2009fd180c480e44a5176adcaba5ea
+AFTER forged ECDSA refused: {'code': 3, 'message': 'execution reverted: custom error 0xb0669cbc', 'data': '0x
+hash-signed ['ok']
+owner withdraws anyway ok 1.0
+back True

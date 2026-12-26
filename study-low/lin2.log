@@ -1,0 +1,32 @@
+last real finalization to L2 block 32977804
+rollup ETH 19718.937050934837 limit 10000.0 period s 86400 used 113.9334420535145
+remote bridge 0x353012dc4a9a6cf55c941badc267f82004a8ceb9
+USDT held 6645760352565
+wstETH held 607937711418287490301
+WBTC held 2596590312
+real verifier, replayed proof refused: {'code': 3, 'message': 'execution reverted: custom  | not operator refused: {'code': 3, 'message': 'execution reverted: AccessControl: account 0x444444444444
+BEFORE forged, type 0: ok
+   claim ETH 10,000 ok
+   claim USDT ok
+   claim wstETH ok
+   claim WBTC ok
+   receiver ETH 10000.0 [('USDT', 6645760352565), ('wstETH', 607937711418287490301), ('WBTC', 2596590312)]
+   more ETH same day refused: {'code': 3, 'message': 'execution reverted: custom error 0xa74c1c5f', 'data': '0xa74c1c5f'}
+   next day ok 19718.937050934837
+type 1: ok
+stranger unset refused: {'code': 3, 'message': 'execution reverted: AccessC
+SETTING Safe unsets type 0 ok
+  forged type 0 refused: {'code': 3, 'message': 'execution reverted: custom error 0x69ed70ab', ' | type 1 ok
+  unsets type 1 ok
+  forged refused: {'code': 3, 'message': 'execution reverted: custom error 0x69ed70ab', ' refused: {'code': 3, 'message': 'execution reverted: custom error 0x69ed70ab', '
+forged first ok
+then both unset; claims on the root already recorded:
+   claim ETH 10,000 ok
+   claim USDT ok
+   claim wstETH ok
+   claim WBTC ok
+   receiver ETH 10000.0 [('USDT', 6645760352565), ('wstETH', 607937711418287490301), ('WBTC', 2596590312)]
+reject contract 0x600060005260206000f3
+Safe directly refused: {'code': 3, 'message': 'execution reverted: AccessControl: ac | timelock ['ok', 'ok'] minDelay 0x0000000000000000000000000000000000000000000000000000000000000000
+  forged refused: {'code': 3, 'message': 'execution reverted: custom error 0x09bde339', ' refused: {'code': 3, 'message': 'execution reverted: custom error 0x09bde339', '
+back True
