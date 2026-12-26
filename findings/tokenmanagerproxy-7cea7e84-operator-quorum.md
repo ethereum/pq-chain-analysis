@@ -3,8 +3,8 @@ id: tokenmanagerproxy-7cea7e84-operator-quorum
 format: 2
 title: Axelar DRAGONX token manager pays out on forgeable operator keys
 status: confirmed
-severity: MEDIUM
-justification: Forged Axelar operator signatures release the locked tokens; the fix is an upgrade through Axelar's governance.
+severity: HIGH
+justification: "Forged Axelar operator keys release the tokens; any fix must pass on the same 31 operators' signatures."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -15,7 +15,7 @@ contract:
   name: "TokenManagerProxy"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x7cea7e8433ce951ef776c5e2cffe995f574dabd2#code
   proxy_of:
   copies: 1
@@ -202,6 +202,63 @@ checks:
   for:
   - what
   - notes
+- id: op-set
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26599508
+  to: 26599508
+  has: '0x00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000460000000000000000000000000000000000000000000000000000000000000e357000000000000000000000000000000000000000000000000000000000000001f'
+  says: the operator set stored at block 26,599,508 has 31 members and a threshold of 58,199
+  for:
+  - justification
+  - notes
+- id: op-set-current
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26599509
+  count: 0
+  says: no other set was stored up to the finding's block, so those 31 operators sign the batches
+  for:
+  - justification
+  - notes
+- id: gw-governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: only AxelarServiceGovernance can upgrade the gateway to another auth module
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-by-operators
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/executable/AxelarExecutable.sol
+  line: 46
+  has: if (!gateway().validateContractCall(commandId, sourceChain, sourceAddress, payloadHash))
+  says: a governance proposal reaches Ethereum only as a call the gateway approved, in a batch the operators signed
+  for:
+  - justification
+  - notes
+- id: gov-operator
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 79
+  - 82
+  has: 'if (!operatorApprovals[proposalHash]) revert NotApproved();'
+  says: the governance's own operator account runs only proposals approved that way
+  for:
+  - justification
+  - notes
+- id: twin
+  source: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  file: TokenManagerProxy.sol
+  line: 17
+  has: contract TokenManagerProxy is BaseProxy, ITokenManagerProxy {
+  says: the same code is verified as TokenManagerProxy at 0xf7333a9d; the two differ only in the values set at deployment
+  for:
+  - name
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -245,9 +302,11 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found through the token service's InterchainTransferReceived logs in ten 1,000-block windows between blocks 25,789,001 and 26,600,000; tokenManagerAddress(tokenId) names this address.
 - The verifier itself is carded (axelarauthweighted-3d3c73e9); this entry covers a contract holding money behind it, as the gateway's entry does.
-- Rated MEDIUM like the gateway: the fix is an upgrade that Axelar's governance approves, after the operators move to post-quantum keys.
+- Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 31 operators and at least 20 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
+- Verified at the twin 0xf7333a9d, not here: the 1,065 bytes differ only in immutable values.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.
+- 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 31.

@@ -3,8 +3,8 @@ id: axelarauthweighted-3d3c73e9-operator-quorum
 format: 2
 title: Forged operator signatures release the tokens locked in Axelar's gateway
 status: confirmed
-severity: MEDIUM
-justification: Forged operator keys pay out the gateway's tokens; the fix needs a governance upgrade of the gateway.
+severity: HIGH
+justification: "Forged operator keys pay out the gateway's tokens; any fix must pass on the same 32 operators' signatures."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -374,6 +374,54 @@ checks:
   is: "0x"
   says: "a message the adaptor passes on pays 31 ETH at once"
   for: [notes]
+- id: op-set
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26699848
+  to: 26699848
+  has: '0x00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000480000000000000000000000000000000000000000000000000000000000000df080000000000000000000000000000000000000000000000000000000000000020'
+  says: the operator set stored at block 26,699,848 has 32 members and a threshold of 57,096
+  for:
+  - justification
+  - notes
+- id: op-set-current
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26699849
+  count: 0
+  says: no other set was stored up to the finding's block, so those 32 operators sign the batches
+  for:
+  - justification
+  - notes
+- id: gw-governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: only AxelarServiceGovernance can upgrade the gateway to another auth module
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-by-operators
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/executable/AxelarExecutable.sol
+  line: 46
+  has: if (!gateway().validateContractCall(commandId, sourceChain, sourceAddress, payloadHash))
+  says: a governance proposal reaches Ethereum only as a call the gateway approved, in a batch the operators signed
+  for:
+  - justification
+  - notes
+- id: gov-operator
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 79
+  - 82
+  has: 'if (!operatorApprovals[proposalHash]) revert NotApproved();'
+  says: the governance's own operator account runs only proposals approved that way
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -438,9 +486,11 @@ AxelarGateway.execute (implementation 0x16c22cbd, line 512) hashes the batch and
 - Holders were searched among the 232 destinations of the gateway's approvals and the token service's managers of priced tokens. Two managers (7e218154, 4f9f9add; $87,798) are left out: their flow limit is 1 unit. Applications that keep money in other contracts are not counted.
 - Ruled out: an ERC-1271 path (lines 91-119 have none), a pause of execute, and operator rotation as a fix: it installs ECDSA keys, and old sets stay valid for 16 epochs. Governance proposals also arrive through batches the operators sign.
 - EIP-8151: replay 0x8bf3257a passes alone; replay 0x738f34c2 reverts with real code at its signer, a separate notice.
+- Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 32 operators and at least 19 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: value moved from $0 to what a forged batch could release (`escrow`), read at block 26,700,000; releases simulated.
+- 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 32.

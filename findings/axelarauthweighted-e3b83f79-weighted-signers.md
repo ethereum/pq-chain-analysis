@@ -3,8 +3,8 @@ id: axelarauthweighted-e3b83f79-weighted-signers
 format: 2
 title: Axelar auth module trusts operator ECDSA keys a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: "Unused today; if governance brings it back, forged operator keys pay out the gateway, and only governance can fix it."
+severity: HIGH
+justification: "Unused today; if governance brings it back, forged keys pay out the gateway. Only 32 operators can pass a fix."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -100,6 +100,54 @@ checks:
   is: "0x4f4495243837681061c4743b74b3eedf548d56a5"
   says: "the gateway still owns this module"
   for: [notes]
+- id: op-set
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26699848
+  to: 26699848
+  has: '0x00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000480000000000000000000000000000000000000000000000000000000000000df080000000000000000000000000000000000000000000000000000000000000020'
+  says: the operator set stored at block 26,699,848 has 32 members and a threshold of 57,096
+  for:
+  - justification
+  - notes
+- id: op-set-current
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26699849
+  count: 0
+  says: no other set was stored up to the finding's block, so those 32 operators sign the batches
+  for:
+  - justification
+  - notes
+- id: gw-governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: only AxelarServiceGovernance can upgrade the gateway to another auth module
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-by-operators
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/executable/AxelarExecutable.sol
+  line: 46
+  has: if (!gateway().validateContractCall(commandId, sourceChain, sourceAddress, payloadHash))
+  says: a governance proposal reaches Ethereum only as a call the gateway approved, in a batch the operators signed
+  for:
+  - justification
+  - notes
+- id: gov-operator
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 79
+  - 82
+  has: 'if (!operatorApprovals[proposalHash]) revert NotApproved();'
+  says: the governance's own operator account runs only proposals approved that way
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -145,9 +193,11 @@ validateProof (line 30) decodes operators, weights, threshold and signatures. It
 - Dormant: the gateway's authModule() is 0x3d3c73e9 since tx 0x412a5698 (block 26,395,170), so nothing asks this module now and it guards no money. It isn't closed: the upgrade back was simulated from governance 0x7acbae6c, and refused from another account.
 - Ruled out: The module holds no funds itself.
 - Ruled out: Rotating ECDSA operators does not remove the exposure.
+- Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 32 operators and at least 19 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: marked dormant (the lead, #209, 2026-12-25): the gateway left this module, and governance can bring it back; both read at block 26,700,000.
+- 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 32.
