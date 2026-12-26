@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at ArmoreumCustomDVN.sol 226-227; all three applications require it alone and answer to 0x69009068, whose setConfig without it passes"
   claims: "7fd995c945cfbf8f2a49187e17c86f9c67de3e9c90e5313f8d83111be8de0fc2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Single ECDSA signer equals the owner/controller of 3 applications; the owner can drop this verifier by setConfig (checked, other refused), but only for another ECDSA verifier: MEDIUM follows."
+  claims: "2ea5aa3ead216c0d9a9e3e7c7068963ea01098bf7161f73a0f8602a49e7142fc"
 related: [contract-d96a211b-rotate-signer-before-migrating]
 ---
 

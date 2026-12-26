@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1; JTEST requires it alone and mints on delivery; CYBER adapter receives through 0x1ccbf0db with no peer; owner's setConfig without it passes"
   claims: "433dec61606f58b75722dff5ace2e50389e19314b9bb79968f70edeba995afda"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier is JTEST's only verifier (forge simulated); JTEST's owner, also the signer, can drop it (checked, other refused); only ECDSA verifiers exist to switch to, so MEDIUM follows."
+  claims: "d84574658840d48d6b050796560ce8a9dacc60307d56b971da81297d4ae6d129"
 related: []
 ---
 

@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code hash as the cited verified verifier, quorum 1, the forge pair, SYLV's five required verifiers, payout-d95e, and the owner's setConfig settle every claim"
   claims: "26a8e3f7c7b419cdf9c37e9153f9905818a0e2f23701b9c047e23fffa218d16c"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier (quorum 1, forge simulated); SYLV's owner can drop it by setConfig (checked); the other verifiers SYLV can name are ECDSA too, so MEDIUM follows under the DVN-kind ruling."
+  claims: "fff9618aac36f35af22a1bdb15ae0384637630f66a57825887d7ad53bb90890d"
 related: []
 ---
 

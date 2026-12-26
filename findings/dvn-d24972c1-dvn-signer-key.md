@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1; 0xe3acdf22 requires it alone under 0xc13b65f7; MOFT lists it as optional but its required verifiers meet the threshold"
   claims: "94be4bf8aca99a71ef948f66050db385f3cc712be77d066f4da5054712dd8e26"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the one application's owner can drop this sole required verifier (drop passes, other refused) but only to ECDSA ones; app unverified, no token named"
+  claims: "045e7228b0b8895deb2cf80a054e03e028e3d13e7db928d0d1b5c53ed40dfe23"
 related: []
 ---
 

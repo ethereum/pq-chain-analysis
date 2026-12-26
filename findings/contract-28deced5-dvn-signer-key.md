@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code hash as the cited verifier, quorum 1, the forge pair, EURR's settings, payout-8b4e, the counters' owner and balances, and the owner's setConfig settle every claim"
   claims: "d908ee36b77016beb8de3fbbc2b8198c553e6ae7a71f8a5dfb88278a82278ad1"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier (key public via tx 0x5eb1f2c5), EURR needs it plus 2 of 3 others; the adapter's owner can drop it (checked, other refused); no post-quantum verifier exists, so MEDIUM follows."
+  claims: "3710b34c01845de3bf8245a3eb593c19bfaf295dd28c0e8ca33adf7c3afc148b"
 related: []
 ---
 

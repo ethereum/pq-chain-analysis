@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code hash as the cited verifier, quorum 1, the forge pair, GMI's 3-of-5 optional setting, payout-c827, and the 3-of-6 Safe's setConfig settle every claim"
   claims: "439a8a9606d8d6812b4387945352ca25289ca4136afa87c1f8ce56707d7431f3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier (ApeDVN, key public via tx 0x7d6c0fa0), GMI needs 3 of 5 verifiers; the adapter's owner can drop it (checked, other refused); only ECDSA verifiers to switch to, so MEDIUM follows."
+  claims: "f2cdf1c703bcb793526bc556b399022785c2e6ad9e00a5bdaa4bbe8e6b324c54"
 related: []
 ---
 

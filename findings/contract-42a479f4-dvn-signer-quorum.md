@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 of 3 signers; USDTX, USDCX and JOCX require it alone; Multicall3 run mints and burns for all held USDT and USDC; both Safes' owners and thresholds read"
   claims: "39a0b7ec94098f3ed84e039131bfffb33bb81665bb5367f05d3d6da9b23b500e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 signer verifier is the sole verifier of USDTX, USDCX, JOCX; two 2-of-3 Safes share the owners meeting both thresholds, one team; no post-quantum verifier to switch to, so MEDIUM follows."
+  claims: "ebd375528bde4bb68645dc4a7c1bc29b72bdac2a273421c55b134f0a39b4bd7f"
 related: [contract-42a479f4-rotate-signer-before-migrating, contract-42a479f4-sender-gas-limits]
 ---
 
