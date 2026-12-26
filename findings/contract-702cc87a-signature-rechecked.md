@@ -256,6 +256,73 @@ checks:
   says: plasma block 60002 was recorded on 2020-03-24
   for:
   - what
+- id: usdt-now
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0x702cc87a631423c69f9a178e8bfcd65aff75a299']
+  is: '200000'
+  at: 26714000
+  says: the vault holds 0.2 USDT
+  for:
+  - notes
+- id: exit1-now
+  call: '0xe687bb4e7e0e1530ee131c4326689e94f84f9cb7'
+  data: '0x0ca5b676000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000002643f18994e5e4dbe950628915db49ba72555'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000001402462f60008fe289d1ec7e67aecf24c00891630801e947a4a4b0ba8a9977a2e8dbf61497e80000000000000000000000004522fb44c2ab359e76ecc75c22c9409690f1224100000000000000000000000000000000000000000000000000000000000027100000000000000000000000000000000000000000000000000031bced02db0000'
+  at: 26714000
+  says: unpaid exit 1 is exitable, to 0x4522fb44, 0.01 USDT
+  for:
+  - notes
+- id: exit2-now
+  call: '0xe687bb4e7e0e1530ee131c4326689e94f84f9cb7'
+  data: '0x0ca5b676000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000001ab2fcd9bbdbbb066854be4835ba3f21f4a6c'
+  is: '0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000014eb1ad47000bc88f3a6c775a51b2b816165083eb77e96b421bba5173d6f75366751f2fbdf140000000000000000000000004522fb44c2ab359e76ecc75c22c9409690f1224100000000000000000000000000000000000000000000000000000000000027100000000000000000000000000000000000000000000000000031bced02db0000'
+  at: 26714000
+  says: unpaid exit 2 is exitable, to 0x4522fb44, 0.01 USDT
+  for:
+  - notes
+- id: exit3-now
+  call: '0xe687bb4e7e0e1530ee131c4326689e94f84f9cb7'
+  data: '0x0ca5b676000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000043aff8fb267c3db7e90ac2599d87526f4586a6'
+  is: '0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000015d3ef798000c76af0219b5e7b72fdfc78a0793c70e71c9fe6c7fa667139122f18ff7e0da9200000000000000000000000004522fb44c2ab359e76ecc75c22c9409690f12241000000000000000000000000000000000000000000000000000000000001d4c00000000000000000000000000000000000000000000000000031bced02db0000'
+  at: 26714000
+  says: unpaid exit 3 is exitable, to 0x4522fb44, 0.12 USDT
+  for:
+  - notes
+- id: process-now
+  call: '0x1f2dad5a792b64c9ca4461d53af7fe179dcf3835'
+  data: '0xd9aa4b240000000000000000000000000000000000000000000000000000000000000002000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003'
+  from: '0x000000000000000000000000000000000000dead'
+  is: '0x'
+  at: 26714000
+  says: processing the three queued USDT exits succeeds for any caller
+  for:
+  - notes
+- id: exiter-now
+  code: '0x4522fb44c2ab359e76ecc75c22c9409690f12241'
+  is: delegation
+  at: 26714000
+  says: the exiter is an EIP-7702 delegated account
+  for:
+  - notes
+- id: cat-now
+  call: '0x1234567461d3f8db7496581774bd869c83d51c93'
+  fn: balanceOf(address)(uint256)
+  args: ['0x702cc87a631423c69f9a178e8bfcd65aff75a299']
+  is: '50000000000000000000'
+  at: 26714000
+  says: the vault holds 50 CAT
+  for:
+  - notes
+- id: oth-now
+  call: '0x0dbe3759358c174d5df5b3decb9a4393ea2e6559'
+  fn: balanceOf(address)(uint256)
+  args: ['0x702cc87a631423c69f9a178e8bfcd65aff75a299']
+  is: '40100'
+  at: 26714000
+  says: the vault holds 401 OTH
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -288,6 +355,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. ERC-20 vault (vault 2) of the plasma framework 0x1f2dad5a, paid out only by the framework's exit game. A spent output's exit is stopped by a challenge"
   claims: "db35b5247b0c53f410e6f94940244427daac058495daefc94daca7fc0c1ba407"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only stake facts added: three unpaid exits of 0.14 USDT to a delegated account, CAT and OTH balances; all re-ran. Card text unchanged: the exiter's own signature is the only challenge."
+  claims: "a38d7b41a2c48c545441b0b27ec720cb01b66b520847b69953dec07084dc9bbb"
 related: []
 ---
 
@@ -312,10 +385,12 @@ The framework 0x1f2d…3835 registers exit game 1 (0xe687…9cb7) and this addre
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 or a code-size branch in the condition: its bytecode carries only the ecrecover call and the 'Tx is not signed correctly' guard, the same as the verified OMG condition source.
 - Ruled out: an owner sweep on the vault: its six selectors are deposit, withdraw (exit game only), and four deposit-verifier functions; none moves tokens.
-- Ruled out: tokens beyond USDT: OMG, DAI, USDC, WETH, WBTC, LINK and BNB balances are zero and the ETH balance is zero at the block; other tokens were not listed, so the card does not claim it holds nothing else.
+- Ruled out: tokens beyond USDT: OMG, DAI, USDC, WETH, WBTC, LINK and BNB balances are zero and the ETH balance is zero at the block; its deposit events name only USDT, CAT and OTH.
 - Ruled out: the recovery runs in the spending condition, not in this vault; the condition holds no funds, and the same root issue on the ETH vault has its own card (contract-f1002a2b-signature-rechecked).
+- Stake (block 26,714,000): of the 0.2 USDT, 0.14 is owed to 0x4522…2241 through three exits queued since 2019, which anyone can process. That account is an EIP-7702 delegation, and the payout needs no signature. The vault also holds 50 CAT and 401 OTH, with no exit queued; who owns what has not exited is recorded only on the plasma chain.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-24: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: #5638: added who has something at stake; the vault's two other tokens, from its deposit events, replace the sentence that they were not listed.
