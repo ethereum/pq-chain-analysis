@@ -207,6 +207,13 @@ related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
+reviews:
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All five peers are zero at the block; the owner Safe zeroed four at block 26,275,601 and one at 25,904,329, and lzReceive reverts NoPeer, so nothing is released until the owner sets a peer."
+  claims: "8e5481b399cc1b0f72232b821d795db255cd3c47b6230fe1ebcb1b98faf2dba0"
 ---
 
 ## What happens
