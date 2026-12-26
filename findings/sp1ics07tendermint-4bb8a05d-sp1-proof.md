@@ -412,6 +412,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the immutable gateway routes to the BN254 verifier, a verified packet releases the escrow, and one Safe (4 of 7) behind a 3-day timelock, or the gateway's owner, can close the path."
   claims: "63a5590e4067ba9429dc019ea9858a47b36fa831897e93ce790d9844340b6a0e"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show an immutable SP1 gateway to a BN254 Groth16 verifier, a forged proof paying the escrow before the pause, a Safe resume; the PQ-27 card is a different issue."
+  claims: "f3be70127d9d4553d3a04038a968520e448f4ee72d0f52d7affdde697f071e85"
 related: []
 ---
 
