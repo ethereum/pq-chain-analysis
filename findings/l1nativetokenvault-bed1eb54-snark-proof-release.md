@@ -56,6 +56,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. My fork runs gave the same: forged proofs and operator keys paid out chains 325, 388 and 2741, the last only with a member's approval. Sophon has no validator; Era wants a second, hash-based proof."
   claims: "52b2dd6e92252af8391021df81baf615663d4e5d2f380b3e7b1db2b477e2dc2a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 1,261 USDC for all the vault's GRVT. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "78fdfc50ca4b9572ad70958909eae514da56686206a2a5bcb0d65cd30d852b68"
 related:
 - dualverifier-5d5d33b1-bn254-batch-proof
 - eraverifierfflonk-870c0a2b-plonk-fflonk-verifier
@@ -316,6 +322,14 @@ checks:
   is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
   says: "chain 232 checks proofs with this dual verifier"
   for: [what, justification, notes]
+- id: sell-grvt
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0xad29f2723fcdbcf665f210f25e06f97477e417cf", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 10000, "24666624485265000000000000", 0]
+  at: 26700000
+  is: "1260845389"
+  says: "Uniswap v3's 1% pool 0xdbea57f758e428c34895fb8eade62d704f4ee844 would pay 1,261 USDC for all of the GRVT"
+  for: [notes]
 - id: grvt-held
   call: "0xad29f2723fcdbcf665f210f25e06f97477e417cf"
   fn: "balanceOf(address)(uint256)"
@@ -473,7 +487,7 @@ A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, 
 - Executed: with a false message accepted, the vault pays all of chain 2741's recorded ETH and refuses one wei more; the real batches refuse the same withdrawal.
 - The vault's value is all it holds. The verifiers' cards count parts of the same money: eramultiproofverifier-ab9048c5 Era's $77,969,378, dualverifier-5d5d33b1 the five chains' $9,572,244. Don't add them up.
 - The 16 other chains name eight other verifiers and hold little.
-- Unpriced tokens stay out of the value, and Ethereum's pools could take little of them (DexScreener, 2026-12-26). Chain 325 has 24.7 million GRVT (DefiLlama's quote: $3.2 million; pools: $13,000), chain 388 has 60.0 million zkCRO ($2.3 million; no pool).
+- Unpriced tokens stay out of the value: the vault holds 24.7 million GRVT and 60.0 million zkCRO. Uniswap's pool 0xdbea57f7 would have paid 1,261 USDC for all of the GRVT; other pools aren't counted.
 
 ### History
 
