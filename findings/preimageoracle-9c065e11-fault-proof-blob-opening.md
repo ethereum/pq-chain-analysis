@@ -3,8 +3,8 @@ id: preimageoracle-9c065e11-fault-proof-blob-opening
 format: 2
 title: Cyber and Funki fault proofs accept KZG-checked blob values if blobs are used
 status: confirmed
-severity: LOW
-justification: Their batchers post calldata, so no blob is read today; a batcher setting keeps it so, with no contract change.
+severity: MEDIUM
+justification: "The batcher posts no blob, but its stolen key can, and the chain reads it; only a new fault-proof program ends that."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: Keep each chain's batcher posting calldata, not type-3 blob transactions, while the KZG setup is pre-quantum.
+action: "Ship a node and fault-proof program that read no blob, and set the new prestate on the games, before KZG can be broken."
 evidence_level: source
 checks:
 - id: loader
@@ -161,6 +161,34 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "Lisk's factory names no permissioned game implementation at the block"
   for: [notes]
+- id: blob-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L122-L146"
+  says: "the rollup node reads every blob its batcher's account sends to the batch inbox, whatever the chain usually posts"
+  for: [what, justification, action, notes]
+- id: batcher-gate
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L93-L119"
+  says: "a batch counts when the batcher's account signed it, and transaction types newer than blobs are ignored"
+  for: [justification, notes]
+- id: ecotone-only
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L70-L78"
+  says: "blobs are read from the Ecotone upgrade on; the node has no option to refuse them"
+  for: [justification, action, notes]
+- id: switch-test
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
+  says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
+  for: [notes]
+- id: ecotone-cyber
+  call: "0x5d1f4bbaf6d484fa9d5d9705f92de6063bff6055"
+  fn: "scalar()(uint256)"
+  is: 452312848583266388373324160190187140051835877600158453279131187535205629953
+  says: "Cyber's fee settings use the Ecotone format (first byte 1)"
+  for: [notes]
+- id: ecotone-funki
+  call: "0xd39a6cccfa23cb741bb530497e42ec337f1215a8"
+  fn: "scalar()(uint256)"
+  is: 452312848583266388373324160190187140051835877600158453279131187535205629953
+  says: "Funki's fee settings use the Ecotone format (first byte 1)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -173,14 +201,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage read by Cyber's and Funki's respected permissioned game VM 0x5fe0; both create games and post calldata batches just before the block"
   claims: "07f76fd8ddb96c0b5999ccfc8824d4d7431185ae58caca7c77e1d77b3fd4e312"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok at the card's block (ref checks are written records). Keeping honest batches in calldata is not a fix while a stolen poster key can post a blob (the owner, 2026-12-26): the rollup node reads every blob the batcher's account sends after Ecotone, with no option to refuse them, and setBatcherHash stops every batch, so ending the blob path takes a new fault-proof program and prestate set by the chain's administration. No run shows that withdrawals settle with the poster removed. MEDIUM holds by the blob-path rule, and the batch poster's key is named as a guard."
+  claims: "28b562166331a3cf5a7b28ab86fba5b3a0d06e666184dd73f5635d25481d23a6"
 related: [preimageoracle-9c065e11-fault-proof-precompile]
 ---
 
 ## What happens
 
-The fault proofs of OP Stack chains Cyber and Funki would read L1 blob data from this contract, which stores a value
-once the KZG point-evaluation check accepts it. Their batchers post calldata, so no blob is read today; with blobs, a
-holder of the setup's secret could store a false value.
+The fault proofs of Cyber and Funki read L1 blob data from this contract, which stores a value once the KZG precompile accepts its opening. Their batchers post no blob, but a stolen batcher key can add one, and whoever holds the setup's secret can then store a false value for it.
 
 ## Evidence
 
@@ -195,14 +227,13 @@ holder of the setup's secret could store a false value.
 The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5
 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the
 opening (commitment, z, y, proof); nothing else checks y. The VM's step reads the stored value through `readPreimage`,
-and the game's last step settles on it. With the ceremony's secret an opening for any y verifies. Batches sent as
-calldata are read by keccak preimages instead, so this path matters only while a chain's batcher posts blobs.
+and the game's last step settles on it. With the ceremony's secret an opening for any y verifies.
 
 Cyber (chain 7560): factory 0xacc6...10e0, portal 0x1d59...4c99, SystemConfig 0x5d1f...6055, batcher 0x2f8f...040f: 2,291
 batches in the 90 days to the block, all type 2. Funki (chain 33979): factory 0xc371...0c98, portal 0x5c9c...cf22,
 SystemConfig 0xd39a...15a8, batcher 0xe840...1208: 2,277 batches, all type 2 (XATU). Skate (chain 5050, factory
 0xed24...3db1) also runs this VM, but its factory created no game after block 25,995,722 and its batcher's last batch
-(calldata) was at block 25,995,828.
+(calldata) was at block 25,995,828. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch. These chains' calldata is an alt-DA commitment; a blob holding ordinary frames is read all the same.
 
 ### Checks
 
@@ -210,10 +241,12 @@ SystemConfig 0xd39a...15a8, batcher 0xe840...1208: 2,277 batches, all type 2 (XA
 study's consumers list), each `gameImpls(t)`, its `vm()` and the VM's `oracle()`. Lisk's factory 0x0cf7...282c, whose game used this oracle at block 26,438,999, names no
 permissioned game implementation at the block.
 - Batch transaction types from XATU's transaction table; the linked batches are among them.
-- Rating: no blob is read today and each chain's single known batcher keeps it so by a setting. LOW.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
+- Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). A test written for this card passes a blob batch from the batcher through an alt-DA chain's data source unchanged. No chain's own node was run.
 
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract (lead from #417).
 - 2026-12-09: second reading: re-read both chains' game/VM/oracle chains and recent batches (all type 2), and that
-each factory still creates games; rated LOW at step 1 for both.
+each factory still creates games; rated LOW, because no blob is posted.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.

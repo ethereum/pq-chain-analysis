@@ -3,7 +3,7 @@ id: contract-efc496d4-rotate-signer-before-migrating
 format: 2
 title: Vault payouts wait on the operator's validators vouching or signing new keys
 status: candidate
-severity: HIGH
+severity: CRITICAL
 justification: Deposited funds leave only on validator signatures; depositors cannot make the validators' accounts
   vouch.
 category: migration-notice
@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 21 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (setValidators), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "7e2fa38478c10be638c8c44d282bbd6a510578a89724f220584e9b562b56e977"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 21 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (setValidators); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "657853ae0e5fe08c0d0ea0dde4dcf362a4be8f9e3daac1e27aec840b07366bb6"
 related: []
 ---
 
@@ -271,7 +277,6 @@ Unverified code, read from a decompilation, its revert strings and calls at the 
 
 ### Questions
 
-- Whose money is the 0.0094 ETH: settled by the depositors check (five distinct depositors, none a validator).
 - Which team runs this vault? Nothing on chain or in a verified source names it.
 - No release or rotation by the validators has been read in a transaction; a logs read of the vault's release events would show the signed path has succeeded.
 
@@ -280,4 +285,5 @@ Unverified code, read from a decompilation, its revert strings and calls at the 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: rewritten from re-run checks.
 - 2026-12-19: reworked for the second reader: five depositors, none a validator (`whose: users`); a non-validator's release probe reverts at the signature check.
-- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25): a signer quorum replaces keys.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading): a signer quorum replaces keys.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer on R4.
