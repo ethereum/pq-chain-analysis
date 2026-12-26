@@ -3,9 +3,8 @@ id: simplemultisig-0aa8799e-wallets-fixed-signers
 format: 2
 title: Two-of-three fixed-owner wallet locks once two owners move to real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Only the fixed executor sends execute, so owners' accounts cannot run first to vouch; the owners
-  and executor are fixed.
+severity: CRITICAL
+justification: "Two owners' real code locks the third owner's funds; the owners and executor are fixed, so no update exists."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -246,18 +245,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The bytecode and the executor/non-executor probes show only the fixed executor can send execute, so the owners' accounts cannot run first to vouch; the only SSTORE is the nonce window, and every check re-ran at the block."
   claims: "1a781d9f9020a5a6411c0a90277b30adb8d200d21df566b1809cd97363c5a891"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-24
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The executor sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
-  claims: "c1d0ccc5712074a8ff5c268bc6f79a40df6e0fc64ed17853d51dd87aee34bb0e"
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "32cad0d79997eeef4f557d6416b83bd326af3f0e5893598483727eb8215957ae"
 related: []
 ---
 
 ## What happens
 
-This wallet runs a call only when two of its three fixed owners sign with ECDSA and its executor sends it. Only the executor can send execute, so an owner's account code cannot run first to vouch. Once two owners take real code, nothing can leave. A 7702 delegation still recovers.
+This wallet runs a call only when two of its three fixed owners sign with ECDSA and its executor sends it. Only the executor can send execute, so an owner's account code cannot run first to vouch. Once two owners take real code, the third owner's funds lock. A 7702 delegation still recovers.
 
 ## Evidence
 
@@ -269,7 +268,9 @@ This wallet runs a call only when two of its three fixed owners sign with ECDSA 
 
 ### Mechanism
 
-Unverified bytecode, read from the disassembly; no explorer serves this contract's source. The dispatcher has eight selectors; execute is 0xfeae6b39. execute requires msg.sender to equal the address in slot 4 (the executor), checks the nonce window, then for two signatures calls ecrecover (precompile 1, all remaining gas) and requires each recovered address to exceed the previous one and be flagged in the owner mapping at slot 3, then calls the destination with the value (CALL with GAS). The only SSTORE writes the nonce window at slot 5, so the owners, threshold and executor are fixed after construction. Only the fixed executor can send execute, and the wallet pays it nothing for that, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. An owner with an EIP-7702 delegation still recovers.
+Unverified bytecode, read from the disassembly; no explorer serves this contract's source. The dispatcher has eight selectors; execute is 0xfeae6b39. execute requires msg.sender to equal the address in slot 4 (the executor), checks the nonce window, then for two signatures calls ecrecover (precompile 1, all remaining gas) and requires each recovered address to exceed the previous one and be flagged in the owner mapping at slot 3, then calls the destination with the value (CALL with GAS). The only SSTORE writes the nonce window at slot 5, so the owners, threshold and executor are fixed after construction. The executor is not an owner, and only it can send execute, so an owner's account code cannot run first in that transaction to vouch. An owner with an EIP-7702 delegation still recovers.
+
+Rated CRITICAL (R3/R4, the owner, 2026-12-25): two owners' real code locks the third owner's funds, and the fixed code has no update path.
 
 ### Checks
 
@@ -287,4 +288,5 @@ Unverified bytecode, read from the disassembly; no explorer serves this contract
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted under the amended EIP-8151: only the fixed executor sends the call that checks the owners' signatures, so their accounts cannot run first to vouch; the card stays with unfixed: no-vouch, judged from bytecode and on-chain checks because no explorer serves the source.
-- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: the executor sends the call and is paid nothing, so it stays no-vouch.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25): two owners' real code locks the third owner's funds; no update path exists.
+

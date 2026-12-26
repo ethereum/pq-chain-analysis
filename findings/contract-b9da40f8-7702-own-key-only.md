@@ -223,3 +223,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0xb096cfe487
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-19: #3625: second reading from the bytecode and calls at the block: both payable entries require the fixed relayer and a signature recovering the account before their CALLs or SSTOREs; the other selectors are views; no stored key or ERC-1271; only the fixed relayer can submit, and if it stops the signed entries cannot be submitted while the account is an EOA; as real code the account recovers nothing and cannot send, which settles the replay question.
+- 2026-12-24: copies 3 -> 3 (#3670).

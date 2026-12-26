@@ -151,3 +151,4 @@ The code is an unverified FoMo3D-long fork (buyXid, buyXaddr, reLoadXaddr, potSw
 ### History
 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; at 26,699,774, the number refused is not established.

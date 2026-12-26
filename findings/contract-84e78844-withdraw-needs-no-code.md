@@ -214,3 +214,4 @@ The code is an unverified order-and-invite game (order, enableInvite, getInviteI
 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
 - 2026-12-20: #3976: second reading from the runtime bytecode at block 26,664,000: the pot payouts accept any of three fixed operator accounts, not one; the balance equals the community pot, so `whose` is the operator's and no player claim holds ETH.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

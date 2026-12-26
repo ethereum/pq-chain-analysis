@@ -263,3 +263,4 @@ At the block, 61 accounts have a stake, 1.402 trillion SHIBA in all; 3 of them h
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 61 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0x3be2a0727eb9dc377b62e5853f60d952667a1fea, 0x515f7f172287452141614616cf6d31147508ebfa, 0x7f8aebab87a784b51421dba5f6d6826690bd3c1f.

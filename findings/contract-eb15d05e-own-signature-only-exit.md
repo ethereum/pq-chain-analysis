@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The arbitrator sends the call and chooses the outcome, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "3ec674be8cd97a1db7c03ee77f5c63184d74c454b479a8e5a43019f6f05af037"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "528e5f7d2a1ae62dba96f73be698cd4ac63f90218dbfdb26c95ad2f9c0add0a6"
 related: []
 ---
 
@@ -313,4 +319,5 @@ The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalG
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: project name removed, nothing re-runnable (#4199).
-- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: the arbitrator sends the call and chooses the outcome, so it stays no-vouch.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: stays no-vouch, the arbitrator chooses the outcome.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.

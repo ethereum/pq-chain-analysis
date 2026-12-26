@@ -4,8 +4,7 @@ format: 2
 title: Relayed token transfers stop for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Fails only for a user with real code, who cannot send the call and vouch; the token's own transfer
-  still works.
+justification: "Breaks only if the signer moves to real code; the allowed sender of proxyTransfer earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -121,10 +120,33 @@ checks:
   - 308
   - 309
   has: c.transferFrom(from, to, value);
-  says: after the check, the signer's tokens go to the recipient, and a fee to an address the sender gives
+  says: after the check, paidProxyTransfer moves the signer's tokens to the recipient and a fee to recepient
   for:
   - evidence-3
+  - justification
   - whose
+- id: no-fee
+  source: '0x8638b2ec23d4119e462803c097b20237d33c46ac'
+  file: contracts/Proxy.sol
+  lines:
+  - 100
+  - 225
+  has: c.transferFrom(from, to, value);
+  says: the three proxyTransfer variants move only the holder's tokens and pay the sender nothing
+  for:
+  - justification
+  - what
+- id: paid-fee
+  source: '0x8638b2ec23d4119e462803c097b20237d33c46ac'
+  file: contracts/Proxy.sol
+  lines:
+  - 227
+  - 359
+  has: c.transferFrom(from, recepient, fee);
+  says: the three paidProxyTransfer variants pay a fee to recepient, an address the caller names
+  for:
+  - justification
+  - what
 - id: ozrec
   source: '0x8638b2ec23d4119e462803c097b20237d33c46ac'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
@@ -280,12 +302,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. The newest of one owner's five token relays: a user signs a transfer, only a listed sender can send it, and the token's own transfer does the same: PQ-"
   claims: "ac61438d41f04beef9c6cd0a70848562c912bdaf254b2797d0be7f087b963334"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; proxyTransfer pays its sender nothing, so no-vouch stays for that path.; checks re-ran on the node at the block"
+  claims: "b042593733a618cbfa253a87f3480dd38b786e71bc50094f8e43a8532d40d333"
 related: []
 ---
 
 ## What happens
 
-Users sign token transfers, and accounts on a sender list can submit them; this is open. Once a user's account takes real code, its signature is refused. Users who are not on the list cannot send the call themselves to vouch. They can still transfer on the token directly.
+Users sign token transfers, and accounts on a sender list can submit them. The allowed sender of proxyTransfer earns nothing, so no-vouch stays for that path; paidProxyTransfer pays a fee to an address the sender names. Users not on the list cannot send the call; direct transfers still work.
 
 ## Evidence
 
@@ -297,20 +325,22 @@ Users sign token transfers, and accounts on a sender list can submit them; this 
 
 ### Mechanism
 
-proxyTransfer (three variants, lines 100-225) and paidProxyTransfer (three variants, lines 227-359) first require the caller in _senders. Each hashes the token, the holder, the recipient, the amount, the deadline and the holder's token balance (and the fee in the paid variants), recovers the signer with OpenZeppelin ECDSA and requires it to equal the holder named in the call; then it calls transferFrom on the token with the allowance the holder gave this contract. The two permit variants also pass the holder's permit signature to the token, which does its own check. When the recovery returns nothing, ECDSA reverts with ECDSAInvalidSignature. The holder loses the relayed transfer; the allowed sender submits the call, so the holder's own code does not run before the check. An allowed sender that signs for its own tokens can send its own call and vouch in it. The owner's account, which has no code, is one such sender at the block.
+proxyTransfer (three variants, lines 100-225) and paidProxyTransfer (three variants, lines 227-359) first require the caller in _senders. Each hashes the token, the holder, the recipient, the amount, the deadline and the holder's token balance (and the fee in the paid variants), recovers the signer with OpenZeppelin ECDSA and requires it to equal the holder named in the call; then it calls transferFrom on the token with the allowance the holder gave this contract. The two permit variants also pass the holder's permit signature to the token, which does its own check. When the recovery returns nothing, ECDSA reverts with ECDSAInvalidSignature. The holder loses the relayed transfer; the allowed sender submits the call. The three proxyTransfer variants pay the sender nothing (only the holder's transfer moves; check no-fee), so under the owner's sender ruling the allowed sender is a set party that loses nothing if the check fails and no-vouch stays for that path. The three paidProxyTransfer variants send a fee to recepient, an address the caller gives (check paid-fee), so the sender can take the fee there; the card stays no-vouch for the unpaid path. An allowed sender that signs for its own tokens can send its own call and vouch; the owner's account (no code) is one such sender at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 path: its selector is absent from the code, and each function compares only the ECDSA result.
-- Ruled out: A user that sends the signed call itself: refused unless the user is on the sender list. The owner could add it with grantSenderRole, which would also let it submit other users' signed transfers; the user cited is not on the list at the block.
-- Ruled out: A closed path: the owner's account is an allowed sender at the block, and a simulated signed transfer of zero DAI from it succeeds. The transaction cited is from May 2024; use since then was not established.
-- Ruled out: Locked funds: the tokens stay in the user's own account until the transfer, and a direct transfer on the token needs no signature checked here. The user then sends its own transaction instead of a relayed one.
+- Ruled out: An ERC-1271 path: its selector is absent and each function compares only the ECDSA result.
+- Ruled out: A user that sends the signed call itself: refused unless on the sender list. The owner could add it with grantSenderRole, which would also let it submit other users' transfers; the user cited is not on the list.
+- Ruled out: A closed path: the owner's account is an allowed sender at the block, and a simulated zero-DAI signed transfer from it succeeds. The cited transaction is from May 2024; later use was not established.
+- Ruled out: Locked funds: the tokens stay in the user's account until the transfer, and a direct transfer needs no signature here; the user sends its own transaction instead.
 - Ruled out: A signature relied on earlier and checked later: the signature is checked in the call that uses it.
 - Ruled out: A fixed gas amount: the recovery is Solidity's ecrecover in OpenZeppelin ECDSA, which passes the remaining gas.
+- Stays no-vouch: the three proxyTransfer variants pay the sender nothing (check no-fee); the paid variants pay recepient, an address the caller names (check paid-fee).
 - Ruled out: An upgrade: the code has no delegate call and no upgrade function, so another way to check signatures needs a new contract.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: proxyTransfer pays its sender nothing, so no-vouch stays for that path; paidProxyTransfer pays a fee to an address the caller names.

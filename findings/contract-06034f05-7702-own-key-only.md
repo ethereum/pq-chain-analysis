@@ -14,8 +14,8 @@ contract:
   address: '0x06034f058ce90e715326dad2b7d8c10d876ac96e'
   code: bytecode
   code_url: https://etherscan.io/address/0x06034f058ce90e715326dad2b7d8c10d876ac96e#code
-  copies: 10
-  family: bcf64c6151abee21902a4b3252487d80
+  copies: 9
+  family: '0xabc819d277f82e2e5174c9fcdcbc1445ebe40daaeb90c8f059e01a7e89c4dc91'
 value:
   usd: 0
   whose: users
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three signed entry points each recover and compare with ADDRESS; no 1271, no stored key; delegation and balance checks re-run ok; no duplicate."
   claims: "7b12e4ef847570d93f647975582ea20261bfb4d9bc736e0f10aed24dd82bf1cb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 9, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "7ea3b7adfd22a5f06f90c92426996f8c62c1f132b7860844369c352e360cba18"
 related: []
 ---
 
@@ -212,7 +218,7 @@ The account's code is a 23-byte EIP-7702 delegation to 0x543acb4b..., unverified
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 9 accounts delegate to this code.
 - Ruled out: an ERC-1271 path for a signer with code: neither the final (0x1626ba7e) nor the legacy (0x20c13b0b) isValidSignature selector is in the logic's bytecode.
 - Ruled out: a gas amount fixed in code: the recovery STATICCALL passes GAS (all remaining gas), so nothing fails under EIP-8151 with nobody migrating.
 - Ruled out: a stored or replaceable key: the only storage slot used is slot 0, the signed-batch counter; the code has no DELEGATECALL and no upgrade selector.
@@ -226,3 +232,4 @@ The account's code is a 23-byte EIP-7702 delegation to 0x543acb4b..., unverified
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; both questions settled as scope notes (see Checks).
+- 2026-12-24: copies 10 -> 9, every account on the delegate at block 26,438,999 (#3670).

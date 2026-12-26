@@ -12,13 +12,13 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xcb3ae1fcb86d208d688da935a463aecff8eaeb41"
-  name:
+  name: LastIsMe
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xcb3ae1fcb86d208d688da935a463aecff8eaeb41#code
   proxy_of:
-  copies: 8
+  copies: 13
   family: '0x8c638826bd18c2ca0262dde0e392c0e75d34da466799d3ccb2555306e008a03e'
   upgradeable: "no"
   admin: "0x7ac328ebda09d27098e2c40d18bb9c39cb95bc34"
@@ -80,6 +80,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket pays the stored winner by unchecked send and rolls the jackpot into the next round; checks pass at block 26,660,000."
   claims: "425bd03838c7c385c7394613f29ee3679a298988f2279544b98d401b061a9503"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "dcfa83308b059693ea2420344bef3fe833f9f0749e2f4e7fc59c4c65b4e15146"
 related: []
 ---
 
@@ -109,3 +115,4 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

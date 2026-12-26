@@ -153,3 +153,4 @@ At the block: balance 0.0053 ETH; 1,014 tickets sold so far. Dormant until enoug
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
 - 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

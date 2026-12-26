@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x0ff6395d08dd3d2b4a90ffb4601dcf517fcd8d42#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 34
+  family: "0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2"
   upgradeable: "no"
   admin:
 value:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wording corrected; checks re-ran and passed: the pool is empty yet accepts a 0.05 ETH share, the payout pays a plain payee 0.0769 ETH while a coded one gets nothing, and the code hash matches the confirmed card's."
   claims: "d03808a0f15c8dbe08ba64f7c085ef374c77496606aee7086bcd34c594762eea"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "071049c2ab46f95f30a1a0b5dd8fefe3a1ec875ebfd36dada352baf90d1bb8d4"
 related: []
 ---
 
@@ -166,3 +172,4 @@ Dormant: nobody is owed anything until someone buys a share, which is open to an
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
 - 2026-12-23: wording corrected.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

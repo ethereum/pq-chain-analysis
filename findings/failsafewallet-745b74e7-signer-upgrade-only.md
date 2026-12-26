@@ -3,8 +3,8 @@ id: failsafewallet-745b74e7-signer-upgrade-only
 format: 2
 title: FailSafe wallet withdrawals stop if its fleet keys move to real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if a fleet key takes real code; its key list changes only by an upgrade.
+severity: HIGH
+justification: "If the fleet keys' accounts take real code, the user's tokens stay locked unless the live admin upgrades the wallet."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -246,7 +246,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -271,6 +271,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: wrappedWithdraw recovers a fleet key and checks it against opsRoot (171-179), pays the sender (185); setRoot is the orchestrator's and runs only at deployment (194-195)."
   claims: "89a8c423b1b07dfbd4e26a18eb89ed3a0970e8b06df38d2b65de48d777444ea7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the user loses; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "4ac07286108e8e19d05920edef3b80df581b768a69664c31679df6c68b7c3391"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the user's USDC locks; the live beacon owner can upgrade to replace the key list; checks re-ran at the block."
+  claims: "4ac07286108e8e19d05920edef3b80df581b768a69664c31679df6c68b7c3391"
 related: []
 ---
 
@@ -300,3 +312,4 @@ wrappedWithdraw (FailSafeWallet.sol 149-190) has no caller check. It asks the or
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): the user loses; only the live admin's upgrade prevents it.

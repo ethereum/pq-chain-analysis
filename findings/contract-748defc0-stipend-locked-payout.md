@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x748defc02aa6221ae4db129bbe7e6a97537a6f45"
-  name:
+  name: Lottery
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x748defc02aa6221ae4db129bbe7e6a97537a6f45#code
   proxy_of:
   copies: 2
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xd76e0e16 have the parent's code hash at block 26,660,000 (other-copies); the draw and 5 ETH stipend send still pass."
   claims: "e449b6910492c82994f4aa05d11c457a3f101855d98af5f48cf2ef2478677584"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "d3e9689906652175b2057d4ef409a147e5580a9847b94a739f2fc448c95a9954"
 related: []
 ---
 
@@ -150,3 +156,4 @@ At the block: no ticket; the balance is the reserve and no player's.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; rebased on the runtime code (entry, draw, the 5 ETH stipend-only send at 0x2f5, the clear), replacing Etherscan line numbers.
 - 2026-12-23: #4478: `copies` is 2: 0xd76e0e16 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

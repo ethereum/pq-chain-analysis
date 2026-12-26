@@ -15,8 +15,8 @@ contract:
   address: '0x26d423644c9ad4bd3aeb1a85626f70d601ce738f'
   code: verified
   code_url: https://etherscan.io/address/0x2d3848608caaf5343b8844fde162398fc6fd6210#code
-  copies: 3
-  family: d3886a2c0ca2cad5c9d88222784c81ad
+  copies: 2
+  family: '0x20a9fc8683997b4b20101ce58cce437ea74f68f63cf3bfc7207598f0e8df94ff'
 value:
   usd: 5
   whose: users
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol lines 70-97, nonce slot 1 at the block, and tx 0x47e3 (sponsor 0x24db calls signed execute moving 1 USDT) back every claim."
   claims: "6981ee0e080146ef3bec50b3acc396c5881d7ac85117dca894dcdfa6cad8c686"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "e000092b920aba704176f4ae53de3b98fd3928ef2616b351d9513f9f20ddb0ed"
 related: []
 ---
 
@@ -197,7 +203,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to BatchCal
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: erc1271 or stored key: the logic stores only a nonce and has no isValidSignature; the recovered address is compared with address(this) only (line 83).
 - Ruled out: direct path for another party: execute(calls) reverts InvalidAuthority for a caller other than the account; a signature that recovers another address reverts InvalidSignature.
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, which forwards all gas; nothing fails under EIP-8151 while the delegation stays.
@@ -208,3 +214,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to BatchCal
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

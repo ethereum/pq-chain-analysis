@@ -15,8 +15,8 @@ contract:
   address: '0x058e5f7b00621b549d7dc2b4d7600b616b41634c'
   code: verified
   code_url: https://etherscan.io/address/0x5af42746a8af42d8a4708df238c53f1f71abf0e0#code
-  copies: 68
-  family: 320de000f5780982fc093942017f06d8
+  copies: 67
+  family: '0xf8ce7caa731ce6c59a351313c4091ff0b53ee0d09bdc991c4b4553398758579a'
 value:
   usd: 1
   whose: users
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the account's ValidatorAdded logs from its delegation (block 24,174,559) to the block are none (vadd), so only its own key signs; _verifySignature requires signer == address(this). All 8 checks re-ran ok on the node at block 26,438,999."
   claims: "37c694969c7b83f28102de7b01b38edc383dbbefa5f7209e34c80a88862eb9f5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 67, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "203d75664a0ffcf0b5e93835d0059fc255bd49e81c1d10ec9cc5718c985184d5"
 related: []
 ---
 
@@ -157,7 +163,7 @@ The account 0x058e…634c holds an EIP-7702 designator to 0x5af4…f0e0 (Delegat
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 68 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 67 accounts delegate to this code.
 - Ruled out: a path that works while delegated: the address is a delegation (0xef0100…), which EIP-8151 exempts, so today's signatures keep working.
 - Ruled out: a validator enabled on the account: no ValidatorAdded log from the account since its delegation at block 24,174,559 (vadd), so only its own key signs.
 
@@ -167,3 +173,4 @@ The account 0x058e…634c holds an EIP-7702 designator to 0x5af4…f0e0 (Delegat
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: the account's ValidatorAdded logs from its delegation (block 24,174,559) to the block are none (vadd): no validator is enabled, so its funds lock.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 68 -> 67, every account on the delegate at block 26,438,999 (#3670).

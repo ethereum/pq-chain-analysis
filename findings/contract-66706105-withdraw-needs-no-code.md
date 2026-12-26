@@ -239,3 +239,4 @@ At the block, 7,162 accounts are owed ETH, 735.795096854994556638 ETH in all: 5,
 - 2026-12-23: #4717: player totals and payable count corrected from the contract's state at block 26660000.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 - 2026-12-23: #4734: recounted from the game's own view over every address its batch credits and storage name: 7,162 accounts owed 735.795 ETH, not 5,720 owed 466.837; 2 with code, not 1.
+- 2026-12-24: #5097: at 26,690,000, 7162 accounts; at 26,699,774, 2 have EIP-7702 delegations: 0x06ef4eed036d21e97c6694755ed267e891d1446a, 0xdcef2f177efb6f3b7fc434b8b3fc63b960b8b64d.

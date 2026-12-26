@@ -155,3 +155,4 @@ At the block: balance 0.672 ETH. The last draw that paid winners was in block 6,
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4544: the question answered: the whole balance is the bids of the open round. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.

@@ -140,12 +140,13 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.project` | slug | The team that has to act; only from verified source, the chain or the team |
 | `contract.label` | text | The explorer's public tag: a lead for outreach, never a name |
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
-| `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
+| `contract.code_url` | link | `verified` and `bytecode`: the Etherscan, Routescan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
-| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them |
+| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them. For a PQ-20 card: the accounts that delegate to exactly its delegate at `block`. A count with no list stands in `counted.tsv` and needs a check |
+| `contract.family` | slug or 0x hash | The study's family id, or a 0x code hash. For PQ-20: the keccak-256 of `0xef0100` + the delegate |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
-| `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
+| `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices; a token the owner pegs is valued at its peg, and the card says so |
 | `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). When both have a part at `block`, the operator's (its cut of the open pot plus what its own accounts are owed) decides: under 1% `users`, over 99% `operator`, between `mixed`; when players' vaults claim the whole balance, only the operator's own accounts count (the owner, 2026-12-23). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it may stay empty |
 | `value.basis` | `held`, `market-cap`, `escrow` | `held`: what it holds; `market-cap`: the supply of a token whose permit is affected, an upper bound; `escrow`: what a forged message could release elsewhere |
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
@@ -188,7 +189,7 @@ result it must give, a line on what it shows (`says`), and the parts of the card
 | `bytecode: "0x…"` | `has` (hex), `absent` | A byte sequence in the runtime code |
 | `selector: "0x…"` | `fn`, `absent` | A function's selector in the runtime code |
 | `storage: "0x…"` | `slot`, `is` | A storage slot |
-| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
+| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `value` (the wei it sends; `from` needs that balance at the block); `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
 | `source: "0x…"` | `file`, `line` or `lines: [first, last]`, `has` | Text at those lines of the verified source |
 | `tx: "0x…"` | `to`, `ok` | A transaction and its outcome |
 | `nonce: "0x…"` | `is` or `min` | An account's transaction count |
@@ -216,9 +217,9 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 
 ### Code
 
-Code is linked, never pasted: verified code on Etherscan or Sourcify (`verified`), with the Evidence pointing at the
-line; decompiled code that someone used to judge the finding, added under `code/` as `code/README.md` says
-(`decompiled`); otherwise the explorer's bytecode page (`bytecode`).
+Code is linked, never pasted: verified code on Etherscan, Routescan or Sourcify (`verified`), with the Evidence
+pointing at the line; decompiled code that someone used to judge the finding, added under `code/` as `code/README.md`
+says (`decompiled`); otherwise the explorer's bytecode page (`bytecode`).
 
 ## Stating a fact
 
@@ -270,7 +271,7 @@ someone else is judged like any other contract.
 
 | Rating | Rule |
 |---|---|
-| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, or by breaking a commitment built on such a curve, **and** no fix can be counted on: the verification cannot be changed (immutable, no admin) and its users cannot all move |
+| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, or by breaking a commitment built on such a curve, **and** no fix can be counted on: nobody who administers the contract can change the verification to a scheme that cannot be forged (immutable, no admin, or an admin who can only replace or remove keys of the same kind), and its users cannot all take their funds out without the forgeable keys (the owner, 2026-12-25) |
 | HIGH | No fix without a protocol change can be counted on, and funds can be taken or stuck: pooled funds whose fix needs an owner nobody can reach or many independent parties; or users' own funds that stay forgeable after they migrate their account, in a contract that cannot change; or a dependency on KZG blobs that neither an existing path nor an upgrade can replace |
 | MEDIUM | Fixable without a protocol change, but the fix is a contract upgrade, a governance vote, a new deployment that users move to, owners migrating their accounts, or several parties acting. Also: post-quantum users are locked out of a core function with no alternative |
 | LOW | An alternative path already exists and nothing can be taken through the check; or one known operator changes a setting; or the check guards only an auxiliary feature through which nothing can be taken |
@@ -282,11 +283,47 @@ record it in History. A re-rating keeps the old rating in History with the step 
 multisig changing a setting is one known operator (LOW). A wallet is rated as one wallet: a family of wallets is
 never rated as a whole.
 
+**A fix**, in steps 2 and 3, ends the forgery and leaves the funds recoverable by their users. It is made by the
+contract's own administration: its owner, admin or governance, the owner of a contract that trusts it, or whoever its
+code names for a migration or rescue function that moves the whole pool to a new contract. Three things are not a fix
+and do not lower a rating: the forgeable signers signing an ordinary payout of the pool; a switch that only closes the
+contract and leaves funds stuck, here or on another chain; and an action by a party outside that administration, such
+as the admin of shared infrastructure on the path. The card names each as something that could be done. It counts
+from the day the party that would act says it will (step 5): the rating is then MEDIUM for one team or a few parties
+and HIGH for many independent parties. That a key is presumed live says it can sign, not that its holders will. (The
+owner, 2026-12-25.)
+
+**Many and several.** Wherever a fix needs independent owners or parties, "many" means more than ten of them, or owners
+nobody can list (a permissionless factory's creators). Up to ten is "several", or "a few". Several accounts of one team
+count as one owner. **A mixed module**, a security module whose routes differ in who can fix them, is rated by most of
+its routes, not by its worst part. Most is counted by the number of routes, not by value, since value never changes a
+rating. The card names each route that nobody can fix, with its amount. (The owner, 2026-12-25.)
+
+**Blob paths (PQ-8).** Keeping honest batches in calldata is not a fix while a forged key can still post a blob batch
+that the system accepts. The fix ends the blob path: it is `MEDIUM` where that takes an upgrade, a security council's
+fast upgrade included (an upgrade, not a setting), and `LOW` only where one known operator's setting ends it. (The
+owner, 2026-12-26.)
+
+**A setting with nothing to switch to.** A setting is a fix only when it can switch to a verification that cannot be
+forged. While no post-quantum verifier exists to switch to, a LayerZero application or a Wormhole NTT manager whose own
+owner switches verifiers by one setting is `MEDIUM`: its fix is a new deployment plus the setting. (The owner,
+2026-12-26.)
+
+**The one-time-signer route.** An admin whose only power is to install ECDSA signers can still make a fix: it hands
+control to a new contract with its own post-quantum check, which approves a fresh signer for one payout in the same
+transaction, so no key a forger could recover is ever usable. That ends the forgery and keeps the funds recoverable,
+done by the contract's own administration through a new deployment (R1), so the card is `MEDIUM` where a run shows the
+route, and names it. The `CRITICAL` row's admin "who can only replace or remove keys of the same kind" is one whose
+swaps leave the forgery open. (The owner, 2026-12-26.)
+
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
 Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
 a key holder to move its own account to code is the same as that holder no longer signing, which any holder can
-already do; it is a migration notice, `INFORMATIONAL`, whatever it would lock. The ratings below apply to what the
+already do; it is a migration notice, `INFORMATIONAL` whatever it would lock of that holder's own. When someone other
+than that holder would lose funds or have them locked for good, and the amended text does not cover the card (it says
+`unfixed`, or its pattern is PQ-41), the card keeps its pattern and is rated by the `CRITICAL` and `HIGH` rows below
+(the owner, 2026-12-25). The ratings below apply to what the
 change breaks with nobody acting (a gas cost), and to a signature another party already holds and acted on, which the
 contract checks later on chain, so that its signer can void it by migrating (a payment voucher, a channel balance
 proof, a DKG result, a fraud proof), or to a key revealed on chain that whoever learned it can void the same way (a
@@ -296,17 +333,29 @@ patterns", picks the pattern.
 
 | Rating | Rule |
 |---|---|
-| CRITICAL | No update path, and people who did nothing lose funds: a wrong verdict pays or punishes someone, or a party that relied on a signature loses |
-| HIGH | No update path, and funds are locked: nothing gets them out |
+| CRITICAL | No update path, and people who did nothing lose funds or have them locked for good: a wrong verdict pays or punishes someone, a party that relied on a signature loses, or nothing gets the funds out (the owner, 2026-12-25) |
+| HIGH | People who did nothing would lose funds or have them locked for good, and only an update prevents it: an upgrade or a setting by a live admin or owner, or new software the team must ship first (the owner, 2026-12-25) |
 | MEDIUM | No update path, and only the operator's own money is at stake; or the affected function dies but nothing is locked (an owner, admin, disband or rescue path still moves the money, or the contract holds none by design) |
-| LOW | A simple update fixes it (a live admin or owner upgrade, a setting, a sender's gas limit), or the same act stays open to the affected party by another path |
-| INFORMATIONAL | Breaks only if a key holder moves its own account to code. The finding says what to do first (rotate the key, upgrade, move the funds out, exit, enter); `impact` says what happens if the holder migrates unprepared |
+| LOW | A simple update fixes it (a live admin or owner upgrade, a setting, a sender's gas limit) and no funds are lost or locked for good without it, or the same act stays open to the affected party by another path (the owner, 2026-12-25) |
+| INFORMATIONAL | Breaks only if a key holder moves its own account to code, and only that holder loses by it. The finding says what to do first (rotate the key, upgrade, move the funds out, exit, enter); `impact` says what happens if the holder migrates unprepared (the owner, 2026-12-25) |
+
+**Signers who replace their own keys.** A key replacement or a new signer set that only the signers whose migration
+does the harm can make, by their own vote, is not an update by a live admin or owner. That includes a guardian-set
+upgrade in a core the contract trusts (Wormhole's). The signers are the ones whose migration causes the loss, so their
+own vote is not an outside update that users can count on. With no other update path, the card is `CRITICAL`. A
+contract that its own team can upgrade or reconfigure is rated by the `HIGH` row, as before. (The owner, 2026-12-25.)
+An upgrade is an update path even when only those same signers can vote for it: an upgrade can change the
+verification, while a key replacement swaps keys of the same kind. Such a contract is rated by the `HIGH` row, and so
+is one whose upgrade is a governance decision that reaches it only as a message those signers carry. (The owner,
+2026-12-26.)
 
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
-`LOW`. The `HIGH` and `MEDIUM` rows above do not apply to it. Under the amended text this rating applies only to a
-card that says `unfixed` (a wrong verdict): an amount of 3,000 gas or more passes once the signer is warm, so a
-function that only stops is covered ("The amended text", below).
+`HIGH` when funds would be lost or locked without the update, else `LOW`. The `MEDIUM` row does not apply to it.
+Under the amended text this rating applies only to a card that says `unfixed`: a wrong verdict, or a function whose
+only sender is not the one who loses (an oracle's callback), so that nobody who loses can warm the signer. An amount
+of 3,000 gas or more passes once the signer is warm, so a function that stops for its own sender is covered ("The
+amended text", below). (The owner, 2026-12-25.)
 
 **The amended text** (ethereum/EIPs at `aa898f9d7fb96663cb153d90f97319749a0bffa0`; the study's replays and most cards
 were made against `8194528a`) changes two things, and no contract:
@@ -367,8 +416,15 @@ card names receive code that cannot take the stipend even when warm (code that w
 holder's own withdrawal runs the holder's code first, or warms it with an access list, and a wallet that only
 forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
 
+**A holder beside its verifier.** A contract that holds funds and releases them on a verifier's word (a portal, a
+vault, a token pool, a route) gets a card of its own when its own team must act: its own owner can switch the
+verifier, or it holds guards the verifier's card does not describe (a proposer or validator key, a challenge window, a
+guardian). Where the holder's administration is the verifier's own system, the verifier's card carries the holder's
+funds as `value.basis: escrow` and names the holder. (The owner, 2026-12-26.)
+
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
-retired copy) is not affected there; each copy in use is its own finding. A removal that rests on the address not being
+retired copy) is not affected there; each copy in use is its own finding. Except PQ-20: the delegate's one card stands
+for every account on it (the owner, 2026-12-23). A removal that rests on the address not being
 in use, or on its own state (a key unset, a sale ended), says nothing of the other addresses that run the same code: it
 names the live ones (the study's family members, or `tools/copies.py`'s list) and adds one row, for the live one that
 holds the most, or says that none is live (`review/README.md`, step 5 of the loop; #4064). What an address holds and whether anything

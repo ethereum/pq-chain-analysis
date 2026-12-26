@@ -163,3 +163,4 @@ At the block: 5 participants, payoutIdx 1. Participant 1 (0xf9214ca8) already ha
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-23: #4478: `copies` is 2: 0x1e95852c runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

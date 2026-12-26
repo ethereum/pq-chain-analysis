@@ -19,7 +19,7 @@ contract:
   project:                         # slug; only from verified source, the chain or the team
   label:                           # the explorer's public tag: a lead, never a name
   code:                            # verified | decompiled | bytecode
-  code_url:                        # verified or bytecode: the Etherscan or Sourcify page; decompiled: code/<code hash>.sol
+  code_url:                        # verified or bytecode: the Etherscan, Routescan or Sourcify page; decompiled: code/<code hash>.sol
   proxy_of:                        # the implementation, when this address is a proxy
   copies: 1                        # addresses running the same code
   family:                          # the code family, when copies is above 1

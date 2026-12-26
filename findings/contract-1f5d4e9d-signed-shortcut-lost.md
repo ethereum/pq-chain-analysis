@@ -142,6 +142,25 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: entrypoint-used
+  bytecode: '0x1f5d4e9daff79b077db41dc28656176e423404a7'
+  has: '433709009b8330fda32311df1c2afa402ed8d009'
+  says: "the code names EntryPoint v0.9"
+  for: [what]
+- id: handleops-refused
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  reverts_with: '0xab143c06'
+  says: "EntryPoint v0.9 refuses a bundle sent by a caller with code (Multicall3)"
+  for: [what]
+- id: handleops-plain
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  is: '0x'
+  says: "the same bundle from an account without code runs"
+  for: [what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -178,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
   claims: "264d8f98ec1a3850588927ecd4e2699717ed30251bcd97da056acc055607acea"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: still no-vouch: the signer's own wallet can't send the operation and vouch first, as the card's checks and text now say"
+  claims: "57acb58bb6cf41c077837e02fe378367900601d29ca510eb14c86d1834dcd502"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs a call when its entry point brings an operation signed by the stored owner, or when the owner calls it directly. If the owner's account takes real code, its signed operations fail and its direct calls still work; no vouch can be set in the bundler's validation.
+This ERC-4337 account runs an operation signed by its stored owner, or a direct call of the owner. If the owner's account takes real code, its signed operations fail: EntryPoint v0.9 refuses a sender with code, so the owner's wallet can't send them and vouch first. Its direct calls still work.
 
 ## Evidence
 
@@ -211,3 +236,4 @@ Unverified code, read from the bytecode. validateUserOp (0x19822f7c) is callable
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5004: still `no-vouch`: the entry point refuses a sender with code.

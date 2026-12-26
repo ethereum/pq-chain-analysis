@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x87dc58542dbda22af93f122f289969b3cf7609b6#code
   proxy_of: null
-  copies: 4
-  family: '0x1663def5164b0b888e53f104ac0c2676c05f743b9ca801d4d2025b4df61fa82c'
+  copies: 9
+  family: '0x3ff200e5ae2821671243a381114d3e3a60d7ad289d36ed8ecc3c4b4dcc971cac'
   upgradeable: null
   admin: null
 value:
@@ -167,3 +167,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x87dc58542dbda22a
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 8 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every admin path is dead code through the delegated account; the one reachable path still needs the account's own signature.
+- 2026-12-24: copies 4 -> 9, every account on the delegate at block 26,438,999 (#3670).

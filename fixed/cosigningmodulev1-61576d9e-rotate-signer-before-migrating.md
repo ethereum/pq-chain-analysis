@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner signs its own operation and can send handleOps itself on EntryPoint v0.7, so its wallet vouches first: covered."
   claims: "3da98a74e0f25aa7b080059f98d929641bcbc35bf675224795345d3fa0782ad2"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "21e7dc5345b402a55fac3c2430d328310ce5997c3566f7bb65ab67c6f47a3419"
 related: []
 ---
 
@@ -312,3 +318,4 @@ checkUserOpSignature (lines 78-88) takes a 130-byte co-signature or a 65-byte sl
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3445: kept with unfixed: no-vouch; the key is recovered in user-operation validation.
 - 2026-12-24: #5010: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.

@@ -1,10 +1,10 @@
 ---
 id: nftexchangev5-a379df90-entry-by-own-signature-only
 format: 2
-title: NFT sellers and bidders whose accounts take real code lose signed orders
+title: NFT sellers and bidders with real code need a vouching wallet for signed orders
 status: confirmed
 severity: INFORMATIONAL
-justification: Hits only accounts that move to real code; they can still buy a listing or accept an offer directly.
+justification: "Breaks only if the signer moves to real code; the owner's auction path earns 0 at the block, so no-vouch stays."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,8 +25,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: no-vouch
-action: Tell users with real code to buy listings or accept signed offers themselves; their own signed listings
-  and bids fail.
+action: Tell users with real code to buy listings or accept signed offers themselves; their own signed listings and bids fail.
 evidence_level: source
 checks:
 - id: ecr
@@ -137,6 +136,7 @@ checks:
   says: the seller can send the call that ends an auction
   for:
   - evidence-2
+  - justification
   - what
 - id: auction-owner
   source: '0xafa384c15d07fb662f75fe528c44bca05cf019a5'
@@ -146,6 +146,7 @@ checks:
   says: otherwise the exchange owner sends it
   for:
   - evidence-2
+  - justification
   - what
 - id: exchange-match
   source: '0xafa384c15d07fb662f75fe528c44bca05cf019a5'
@@ -173,6 +174,44 @@ checks:
   says: a direct purchase pays the seller in the same call
   for:
   - notes
+- id: buyer-pays
+  source: '0xafa384c15d07fb662f75fe528c44bca05cf019a5'
+  file: NftExchangeV5.sol
+  line: 2836
+  has: require(msg.value >= totalPriceWei, INSUFFICIENT_ETH_BALANCE);
+  says: the buyer who sends a direct purchase pays the price in the call
+  for:
+  - justification
+  - what
+- id: offer-pays-seller
+  source: '0xafa384c15d07fb662f75fe528c44bca05cf019a5'
+  file: NftExchangeV5.sol
+  lines:
+  - 3248
+  - 3254
+  has: params.seller
+  says: the seller who sends an accepted offer or auction end receives the buyer's WETH
+  for:
+  - justification
+  - what
+- id: exchange-rate
+  call: '0xa379df90722bfb813c956839d334077a85261bf5'
+  fn: exchangeRateNumerator()(uint16)
+  args: []
+  is: '0'
+  says: the exchange fee rate is 0 at the block, so the owner who sends an auction end earns nothing
+  for:
+  - justification
+  - what
+- id: exchange-fee
+  source: '0xafa384c15d07fb662f75fe528c44bca05cf019a5'
+  file: NftExchangeV5.sol
+  line: 3225
+  has: uint256 weiToExchange = (totalPriceWei * exchangeRateNumerator) / EXCHANGE_RATE_DENOMINATOR;
+  says: the owner's exchange fee is the price times exchangeRateNumerator / 1000
+  for:
+  - justification
+  - what
 - id: owner
   call: '0xa379df90722bfb813c956839d334077a85261bf5'
   fn: owner()(address)
@@ -251,12 +290,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Listings and bids must recover to their signer (2385-2386, 2443-2444, 2505-2506) while the other party or the owner sends (2394, 2452, 2515-2517); no function lists or bids directly."
   claims: "6f100f974bc7331d83aa39b1205205fcf43db8f8c64a4498199060578560ba49"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner's auction-end path earns 0 at the block (exchangeRateNumerator 0), so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "8455ab66cd6a3c8b31202ca6764ff5a5a4acbccaf1e9749a732b62bec7730665"
 related: []
 ---
 
 ## What happens
 
-This NFT exchange fills a signed listing when the buyer sends the order, and a signed bid when the seller or the exchange owner does. Its last order found is from April 2024. If the signer's account has real code, the order fails, and the signer cannot vouch in a call someone else sends.
+This NFT exchange fills a signed listing when the buyer sends the order, and a signed bid when the seller sends. The buyer pays, the seller receives the payment, and the owner may also end an auction but earns 0 at the block, so no-vouch stays for that path. The last order found is from April 2024.
 
 ## Evidence
 
@@ -267,19 +312,22 @@ This NFT exchange fills a signed listing when the buyer sends the order, and a s
 
 ### Mechanism
 
-placeOrderV3 (lines 2356-2570) first requires an exchange voucher that recovers to owner() (2372-2373). BUY_NOW recovers the seller voucher, compares it with the named seller (2385-2386) and requires msg.sender == buyer (2394). ACCEPT_BUY_NOW_OFFER recovers the buyer voucher (2443-2444) and requires msg.sender == seller (2452). CONCLUDE_AUCTION recovers the buyer voucher (2505-2506); the seller sends (2515), or the owner sends and the seller voucher is recovered too (2517-2520). All recoveries go through ECDSAUpgradeable.recover, which reverts on an empty answer (1495-1497, 1428-1432). No function lists a token or places a bid by a direct call. So a user with real code loses its own signed listing or bid, and keeps the side it sends itself: buying a signed listing, or accepting a signed offer. Under the amended text the signer's wallet can vouch only in a transaction that runs its code first; the counterparty or the owner sends these calls, so the card says no-vouch. Dormant, not closed: every order also needs a voucher signed by the owner, who has sent no transaction since May 2024 but can sign again at any time.
+placeOrderV3 (lines 2356-2570) first requires an exchange voucher that recovers to owner() (2372-2373). BUY_NOW recovers the seller voucher, compares it with the named seller (2385-2386) and requires msg.sender == buyer (2394). ACCEPT_BUY_NOW_OFFER recovers the buyer voucher (2443-2444) and requires msg.sender == seller (2452). CONCLUDE_AUCTION recovers the buyer voucher (2505-2506); the seller sends (2515), or the owner sends and the seller voucher is recovered too (2517-2520). All recoveries go through ECDSAUpgradeable.recover, which reverts on an empty answer (1495-1497, 1428-1432). No function lists a token or places a bid by a direct call. A user with real code loses its own signed listing or bid, and keeps the side it sends itself: buying a listed token or accepting a signed offer. The buyer who sends BUY_NOW pays the price (line 2836) and receives the token; the seller who sends ACCEPT_BUY_NOW_OFFER or CONCLUDE_AUCTION receives the buyer's WETH (lines 3248-3254); so either loses the deal or earns by the call and can call the signer's wallet first. The owner may also send CONCLUDE_AUCTION (line 2517) and receives the exchange fee weiToExchange, but exchangeRateNumerator is 0 at the block (check exchange-rate), so that sender earns 0 and no-vouch stays for that path. Dormant, not closed: every order also needs a voucher signed by the owner, who has sent nothing since May 2024 but can sign again.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size path for signers: the three _verify functions (lines 2612-2641) call only ECDSA recover.
-- Ruled out: a closed path: placeOrderV3 has no pause; the owner whose voucher each order needs is a plain account with no code and 232 transactions sent at the block.
-- Ruled out: the owner's key as this card's issue: each order also needs the owner's signature, but transferOwnership (line 1820) replaces that key by a direct call. It is a separate notice, covered by that call.
-- Ruled out: locked funds: listed tokens are not escrowed; a sale moves them from the seller at the fill (lines 2870, 2893, 2914).
-- Ruled out: a 2,300-gas lock: a direct purchase pays the seller with transfer (line 2966) in the same call, so a seller that cannot take it makes the purchase revert and nothing stays behind.
+- Ruled out: an ERC-1271 path: the three _verify functions (lines 2612-2641) call only ECDSA recover.
+- Ruled out: a closed path: placeOrderV3 has no pause; the owner whose voucher each order needs has no code and 232 transactions at the block.
+- Ruled out: the owner's key as this card's issue: each order also needs the owner's signature, but transferOwnership (line 1820) replaces it by a direct call: a separate notice.
+- Ruled out: locked funds: listed tokens are not escrowed; a sale moves them from the seller at the fill (2870, 2893, 2914).
+- Ruled out: a 2,300-gas lock: a direct purchase pays the seller with transfer (line 2966) in the same call, so a seller that cannot take it reverts the purchase.
+- Covered paths: the buyer of BUY_NOW pays (check buyer-pays); the seller of an accepted offer receives WETH (check offer-pays-seller).
+- Stays no-vouch: the owner may send CONCLUDE_AUCTION but the exchange fee rate is 0 at the block (checks auction-owner, exchange-rate, exchange-fee).
 - Ruled out: a fixed gas amount: ecrecover is called from Solidity with the remaining gas (line 1495).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the buyer pays and the seller receives the payment, but the owner's auction-end path earns 0 at the block (exchangeRateNumerator 0), so no-vouch stays.

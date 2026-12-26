@@ -16,8 +16,7 @@ contract:
   name: EIP7702Executor
   code: verified
   code_url: https://etherscan.io/address/0xd4a652a21a8a1eb0931628c4a2a1d36fb641a05c#code
-  copies: 2
-  family: ecf99141eeffad17cddc9b8cee13b691
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -145,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "09f3f5f08dfed0d3a0abbc3bc5c2fe8e7d888fbd475daf35331bc0bfde6846c2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "68202d740d7acd599823e9ff8eeb13b6f709c25db10db700a57b66d244ad75cb"
 related: []
 ---
 
@@ -165,7 +170,7 @@ The account's code is an EIP-7702 delegation to EIP7702Executor (immutable, no a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: the code has no isValidSignature (selector absent), so a signer with real code is never asked.
 - Ruled out: unused-implementation: the address is an account, not the implementation; it has delegated since block 26032133 and its executor nonce is 1 (one signed transfer).
 - Ruled out: direct-path: execute is the only function that moves funds; no owner or direct call does the same (lines 59-117).
@@ -177,3 +182,4 @@ The account's code is an EIP-7702 delegation to EIP7702Executor (immutable, no a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

@@ -173,3 +173,4 @@ At the block: balance 2.3524 ETH. wallet1 has an EIP-7702 delegation to 0x63c0c1
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; whose users -> operator: royalties split as a 5% dev fee to the wallet the code calls the dev wallet and the rest to the second wallet are fees (new checks devwallet, devfee); the deployer and 1.2 ETH sentences and their tx check dropped (#4338 ruling 2).
+- 2026-12-24: #5097: at 26,690,000, 2 accounts are owed or hold value; at 26,699,774, 1 has an EIP-7702 delegation: 0x38201568a7fece8da2248461810a9d42faccf313.

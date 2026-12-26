@@ -12,13 +12,13 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xaf396dce15cb9e834ff9187f34f589db22c849a8"
-  name:
+  name: LastIsMe
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xaf396dce15cb9e834ff9187f34f589db22c849a8#code
   proxy_of:
-  copies: 8
+  copies: 13
   family: "0x8c638826bd18c2ca0262dde0e392c0e75d34da466799d3ccb2555306e008a03e"
   upgradeable: "no"
   admin: "0x7ac328ebda09d27098e2c40d18bb9c39cb95bc34"
@@ -86,6 +86,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
   claims: "c555f26db9952448b9a44bd1b0bcc1612a8e43775138d3db9868aa1371834833"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "5eaaeeed79ffb26f8fd4af88a7d6e452f1e9c402cb45e64e86c5cad13201f3ed"
 related: []
 ---
 
@@ -117,3 +123,4 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: copies 1 -> 8, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

@@ -179,3 +179,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0xf4ad74f2bf
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the signed entries run at the logic's own address and compare the signer with the account argument, and only isValidSignature reaches the check at 0x2579; checks for the home gate, the signer comparison and the account entry's CALLER gate; `copies` (4) is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies 4 -> 4 (#3670).

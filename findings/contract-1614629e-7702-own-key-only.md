@@ -14,8 +14,8 @@ contract:
   address: '0x1614629e72db308e6243171e17dfe5a25992faef'
   code: decompiled
   code_url: code/0xf87f3413e9d39f7b298e84d4fa9c43c69f4d7f2a7b2e15d3f8f3f5171b48dcfa.sol
-  copies: 4
-  family: 34280e0f9f99bbde8bf266060440ab42
+  copies: 3
+  family: '0xbcf23ccc220ea53b289e008241cfa28e40cf90e98f54b5f8dd73f3322f428c44'
 value:
   usd: 0
   whose: users
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Its two open questions (key holder, earlier delegate) stay open and do not bear on impact."
   claims: "2bdcd9d5e8d33eb28c7f51cedc4fb309a709a5fc7f27ad00589b9f9213cbee82"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "435c82a9e5b33cb663e046dbd77eb3b35b1faee70ec7cc9e7ca937434fee9b25"
 related: []
 ---
 
@@ -178,7 +184,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unv
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 route for a key with code: both ERC-1271 selectors are absent; the dispatcher holds six selectors, accepts plain ether, and reverts on an unknown selector.
 - Ruled out: a stored signer beside the account's key: the only storage is the per-account counter mapping; both reads guard the check and both writes follow it.
 - Ruled out: fixed-gas-recovery: both recovery staticcalls push the GAS opcode, not a constant, so no fixed 3,000-gas call fails.
@@ -195,6 +201,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unv
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-11: reviewed again; checks re-run.
 - 2026-12-20: impact liveness (#3895).
+- 2026-12-24: copies 4 -> 3 (#3670).

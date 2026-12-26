@@ -175,3 +175,4 @@ At the block: balance 1.6172 ETH. The simulated bet is 0.1 ETH from 0x4f8397904a
 - 2026-12-22: #4578: re-rated funds-loss on the lead's ruling (14:55 on #4578): a refused refund is freed for the house to withdraw (lines 461 and 194); the count of open bets is cut to the bet the push runs back.
 - 2026-12-22: #4578: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-23: #4546: `copies` is 12, and the family has a list; three stopped copies have no card.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

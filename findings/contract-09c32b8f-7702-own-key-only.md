@@ -14,8 +14,8 @@ contract:
   address: '0x09c32b8fc0a94a1eed424499a42180e29667beee'
   code: decompiled
   code_url: code/0x6320de26ca4b3b978b1181791ca02b86e88ecc709969764032dc1468155c61b7.sol
-  copies: 15
-  family: ae9dbbc2af7a25c1a9cafec323e0fcb9
+  copies: 14
+  family: '0xa4ad29405ee5530270510e52b148d3e0528ed2b0d3cba5a5d4e19f445ecce15c'
 value:
   usd: 0
   whose: users
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "d15855bf10f11ef92d9bd7d135f81bcd91da3785d10eeef73e3ef6f3d3c290b2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 14, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "344dc39038c785793ec11610b12753e3092c4cab47d6ff313fe9249885cfb02e"
 related: []
 ---
 
@@ -162,7 +168,7 @@ The account's code is an EIP-7702 delegation to 0x9577f05d (unverified, 5,857 by
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 15 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 14 accounts delegate to this code.
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to precompile 1 forwards GAS (bytecode 60015afa).
 - Ruled out: a stored key or ERC-1271 path beside the account's own key: the recovered address is compared only with ADDRESS; no SLOAD of a signer feeds the comparison.
 - Ruled out: a direct call that does the same: the only CALLER check is cancelNonce (CALLER == ADDRESS), which only marks a nonce used and calls nothing.
@@ -173,3 +179,4 @@ The account's code is an EIP-7702 delegation to 0x9577f05d (unverified, 5,857 by
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 15 -> 14, every account on the delegate at block 26,438,999 (#3670).

@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xf6182584102f62aa16de80ba7af3755784989891#code
   proxy_of:
   copies: 3
-  family: '0x48a67878fd67cd984ece86ae7ea5d43751082b702ad41b1d5828cfe0d0da6414'
+  family: '0xe621751c734c1f7592a98400d98b54f60d521af35301e609ec0bff6542d7b42a'
   upgradeable:
   admin:
 value:
@@ -155,3 +155,4 @@ The account's code is the EIP-7702 indicator to StealthSeller (verified, immutab
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block.
+- 2026-12-24: copies stay 3, every account on the delegate at block 26,590,000 (#3670).

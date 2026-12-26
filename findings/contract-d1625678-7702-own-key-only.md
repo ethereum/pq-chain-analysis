@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xd1625678f9c04acc04e0004136a44f4ffa40456b#code
   proxy_of: null
-  copies: 7
+  copies: 11
   family: '0xd325fc8969cf25b1b1e96d9ba34ac3d09a2d7005858e40400f36a6b7e47c34d3'
   upgradeable: null
   admin: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The delegate's bytecode, read at 26,668,129, gates every value-moving path on the account's own call, the EntryPoint running its own-key check, or a recovery equal to the account."
   claims: "17747a5f7052b5aa27fcf6e35795e4b5ba277fe8c3994fba20e6a0b9e65e3e72"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 11, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1c58bfb78b413c25b656616ccacab80a0b29dec6fd756d6d482efd89cad62f5e"
 related: []
 checks:
 - id: deleg
@@ -190,7 +196,7 @@ In the bytecode, validateUserOp runs only when the caller is the EntryPoint v0.7
 
 - value.usd rounds to 0; the account still holds 0.00002 ETH and 0.03 USDC.
 - At block 26,668,129: the account's code is an EIP-7702 delegation to 0x4caeaa1509795fe3fad3300bf2ac791e7985bc85; the delegate's runtime code is 4,367 bytes. The account has nonce 1 and holds 0.00002 ETH and 1 priced token.
-- Accounts on this delegate: 7: 6 from public Xatu type-4 authorizations since 2026-10-20 (latest authorization per authority), plus the study's family-richest account, which delegates here. 2 of the accounts read already have a card, an entry or a row and are left as they are.
+- Accounts on this delegate: 11 at the list's block, by XATU's code changes, each read on the node. The first count was 7: 6 from public Xatu type-4 authorizations since 2026-10-20 (latest authorization per authority), plus the study's family-richest account, which delegates here. 2 of the accounts read already have a card, an entry or a row and are left as they are.
 - The logic is read as own-key-only: the account card circle-singleowner7702account-07052f21-7702-own-key-only and reader-69 read the same code: validateUserOp compares with the account itself, and execute runs only for the EntryPoint or the account.
 - Public Xatu's authorization columns start on 2026-10-20; accounts that delegated earlier and still hold the delegation are not in this count.
 
@@ -198,3 +204,4 @@ In the bytecode, validateUserOp runs only when the caller is the EntryPoint v0.7
 
 - 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic was first read from #3733's decompiled code and the earlier account cards of the same code, and was then confirmed from the bytecode, where the decompile inverts the delegate-address guard and the EntryPoint caller check.
 - 2026-12-20: #3864: second reading from the runtime bytecode of the delegate at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: the decompile inverts the delegate-address and EntryPoint guards; three bytecode checks back the bytecode's direction; `copies` is the finder's count and stays unconfirmed until its list is published.
+- 2026-12-24: copies 7 -> 11, every account on the delegate at block 26,438,999 (#3670).

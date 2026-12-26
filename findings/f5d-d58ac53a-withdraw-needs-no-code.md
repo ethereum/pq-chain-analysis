@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xd58ac53abd1e9a67b8096f5bd3653ebc49bf9f84#code
   proxy_of:
   copies: 2
-  family: "0x76f6e3bb635c1e03d1e37bba257be28c10ae2e09d017a1a3839865a49b66da41"
+  family: '0x76f6e3bb635c1e03d1e37bba257be28c10ae2e09d017a1a3839865a49b66da41'
   upgradeable: "no"
   admin:
 value:
@@ -205,3 +205,4 @@ withdraw (lines 503-505) carries isHuman, which reads extcodesize of the caller 
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3741: PlayerBook is a constant of the code with no setter and the game has no owner, so no function can move a player's vault to a new address.
+- 2026-12-24: copies list published (#3670).

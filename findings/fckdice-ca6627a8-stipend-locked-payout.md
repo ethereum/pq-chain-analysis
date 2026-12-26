@@ -259,3 +259,4 @@ At the block: no ETH, an empty jackpot and no open bet. The game is dormant, not
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4546: filed as a dormant copy of fckdice-27356720 on the lead's ruling (#209, 16:32): it still takes bets.
 - 2026-12-23: #4886: confirmed against fckdice-27356720 and fckdice-a63f3308: the same runtime code; at 30M gas a test-key bet is accepted, and a refund pays a plain payee but not a coded one.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

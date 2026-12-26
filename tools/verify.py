@@ -234,7 +234,8 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
             name, ins, outs = split_fn(c["fn"])
             in_t = parse(ins).components if ins != "()" else []  # eth_abi refuses an empty tuple
             data = nf.sel(name + ins) + encode([t.to_type_str() for t in in_t], [to_py(t, v) for t, v in zip(in_t, c.get("args") or [])]).hex()
-        tx = {"to": target, "data": "0x" + data, **({"from": hexaddr(c["from"])} if c.get("from") else {})}
+        tx = {"to": target, "data": "0x" + data, **({"from": hexaddr(c["from"])} if c.get("from") else {}),
+              **({"value": hex(int(str(c["value"])))} if c.get("value") is not None else {})}
         try:  # `override`: eth_call's third parameter, so the call runs against replaced code or storage (a hypothetical)
             raw = bytes.fromhex(nf.rpc("eth_call", [tx, at] + ([c["override"]] if c.get("override") else []))[2:])
         except RuntimeError as e:
@@ -672,6 +673,14 @@ def selftest() -> int:
             got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"], **more}, 1, {})[0]
             if got != OK or [m for m, _ in seen] != ["eth_call"] or len(seen[0][1]) != n or (n == 3 and seen[0][1][2] != stub):
                 wrong.append(f"call check {more}: {got}, request {seen}, expected {n} parameters ending in the override")
+        # `value` reaches the node as the wei the call sends, only with a `from` that pays it
+        payer = "0x" + "66" * 20
+        for more, want, sent in (({"from": payer, "value": 10**18}, OK, "0xde0b6b3a7640000"), ({"from": payer}, OK, None), ({"value": 1}, FAIL, None),
+                                 ({"from": payer, "value": "1 ether"}, FAIL, None)):
+            seen.clear()
+            got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"], **more}, 1, {})[0]
+            if got != want or (seen[0][1][0].get("value") if seen else None) != sent:
+                wrong.append(f"call check {more}: {got}, request {seen}, expected {want} with value {sent}")
         got = run_check({"id": "x", "call": vault, "fn": "rate()(uint256)", "is": 2, "says": "the rate", "for": ["what"],
                          "override": {"0x" + "55" * 20: {"code": "6000"}}}, 1, {})[0]
         if got != FAIL:  # malformed (the code is not 0x hex): fails before any request

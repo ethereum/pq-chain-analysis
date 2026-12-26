@@ -15,8 +15,8 @@ contract:
   address: '0x2762ff898bd0e2388c0b154e032efa9118ed298b'
   code: verified
   code_url: https://etherscan.io/address/0x3f5e1e40769bc9194d9cd4f480f1e613ed3478bc#code
-  copies: 14
-  family: 56bee1ba346484da39ba5b16396b34db
+  copies: 5
+  family: '0xf1ba337f0b2bdab5aaf204c4abaf6e729059950bf967e049c32f920d559cde90'
 value:
   usd: 4
   whose: users
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source line 45 (_checkSignature) compares ECDSA.recover to address(this); deleg shows a 23-byte delegation to it; usdt-bal reads 4 USDT; diff-own/diff-other show own-key only."
   claims: "72f206d04602ee94db75185ee819c7147bc68b5e3b5d564e661a5f7b471e86df"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "5c82a2c5676822d3fdff49f7499a6011a6ad92e5d8eed7bf3e0916edc7f7fcec"
 related: []
 ---
 
@@ -170,7 +176,7 @@ recover (Simple7702Account.sol line 45) compares the recovered address with addr
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 14 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 path for signers with code: recover shows the only comparison is with address(this).
 - Ruled out: this card covers this address alone; its other copies were not read.
 - Ruled out: exec shows the call route also accepts the account itself or the entry point; whether real code could originate that call was not read.
@@ -179,3 +185,4 @@ recover (Simple7702Account.sol line 45) compares the recovered address with addr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 14 -> 5, every account on the delegate at block 26,438,999 (#3670).

@@ -23,7 +23,7 @@ contract:
   upgradeable: 'yes'
   admin: "0x7176665e336e8692e9b265ab6290934c93f99ccf"
 value:
-  usd: 0
+  usd: 1272244
   whose: users
   basis: held
 activity:
@@ -279,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isPaused false, threshold 1 with one Wormhole transceiver; HubPortal._mintOrUnlock transfers M; gset-keys and quorum show 13 of 19 ECDSA guardians"
   claims: "6c17c924ac02e7f9119526a1247e2628310a874d94fb13a33db489132d78c115"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the value changed: the portal holds 1,272,244.44 M at the block (balance check), counted at M's $1 peg by the owner's ruling; every other claim and check is as before."
+  claims: "385133d3c95ef94e6e3e3cc90c08287a46bdf3afc723987f3e9153691722731f"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -307,7 +313,7 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and delivers th
 - executeMsg is whenNotPaused; isPaused() is false at the block, so the release path is open (check paused).
 - Sourcify/Blockscout for 0x83ae82bd4054e815fb7b189c39d9ce670369ea16: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0x697e272e6cfea154e2dfdfec8d99d5ef9213d731: verified, name HubPortal
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,600,000: 0.00 ETH + 1 priced token = $1,272,244, the M counted at its $1 peg
 - Found as an emitter of Wormhole messages on Ethereum in six 1,000-block windows of the core bridge's logs, between blocks 26,149,001 and 26,600,000; its transceiver's nttManager() names this address.
 - The verifier itself is carded (wormhole-98f3c9e6); this entry covers a contract holding money behind it.
 - Rated MEDIUM like the LayerZero lockbox adapters: the owner's setting is the fix, but it needs a post-quantum verifier that does not exist yet.
@@ -316,3 +322,4 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and delivers th
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: checked for #1403 against verified source; added the reads of the guards, the guardian set and the names noted in Checks.
+- 2026-12-25: value 0 to 1,272,244: M counted at its $1 peg (the owner, 2026-12-25).

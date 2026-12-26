@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x3ae8b3ae07cb09f4ca2b6250eec03d016017755e#code
   proxy_of:
-  copies: 2
+  copies: 3
   family: "0xbfe1b9a62af4eac520cced50443da2264dc94f7c11641f68eac46f2651d8b4cd"
   upgradeable: "no"
   admin: "0xbdee88814d925fa25e70c8f06093033701dd1e45"
@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: enter() queues and pays the head by unchecked send; participant 4 has an EIP-7702 delegation and receives 1.8 ETH on a third party's entry, while with code that needs more than 2,300 gas the call still succeeds and nothing reaches it; balance 3.9 ETH, pool 0.1 ETH, fees 1.81 ETH. The only change is the header copies 1 -> 2 with family 0xbfe1b9a6 and the matching Reviewer-notes line and History entry."
   claims: "8f0435d3871ad95fbab716b0f33d863c70c121b3fd7638793a3c77fb0aaad86b"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "084dd5ec455ee3f6f814d3635d3b62766fbd4c0132c28b26493dec3601621ceb"
 related:
 - contract-fd2487cc-stipend-locked-payout
 ---
@@ -150,3 +156,4 @@ At the block: payoutIdx 4, pool counter 0.1 ETH, 1.81 ETH of fees for the owner,
 - 2026-12-22: #4338: filed as a candidate under PQ-40: it runs the code of contract-fd2487cc.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; at 26,699,774, 1 has an EIP-7702 delegation: 0xbc3cddc867a4e0bd357ceaebfb272620b1777070.

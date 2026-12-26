@@ -4,8 +4,7 @@ format: 2
 title: Feral File token holders with real code lose transfers sent on their signature
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder's account takes real code (an EIP-7702 delegation works); direct transfers
-  remain.
+justification: Breaks only if a holder's account takes real code; the owner or a trustee sends and earns nothing.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -17,7 +16,8 @@ contract:
   project: feral-file
   code: verified
   code_url: https://etherscan.io/address/0xc4f0ee96676d3de800b9725eb628de1c5a0cbea1#code
-  copies: 1
+  copies: 2
+  family: '0xd899707e7847337e6b2c5b2a07c9b5d1d4e3feef4aa9c71a866dd720efc3ef7a'
   admin: '0x1d05cf6c6beb0c869851bfdb9510d4e44e855ad6'
 value:
   usd: 0
@@ -266,6 +266,17 @@ checks:
   for:
   - justification
   - what
+- id: no-fee
+  source: '0xc4f0ee96676d3de800b9725eb628de1c5a0cbea1'
+  file: FeralfileExhibitionV3_2.sol
+  lines:
+  - 2589
+  - 2594
+  has: _safeTransfer(
+  says: the request moves the token from the signer to the recipient and pays the sender nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -293,12 +304,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A Feral File exhibition: the holder signs a transfer, only the owner or a trustee sends it, and transferFrom does the same directly: PQ-19, INFORMATION"
   claims: "c8594f263803aeaccb2df1337dc051c4f3598d314c9c3b8c68d00c8cdf2e4079"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if a holder's account takes real code; the owner or a trustee sends and earns nothing.; checks re-ran on the node at the block"
+  claims: "abec9ecf054615aec69cea89bc27ddfa2412e4af89bbda6161e14e09ce2d6f2f"
 related: []
 ---
 
 ## What happens
 
-The contract's owner or a trustee can move a token on its holder's signature. Once the holder's account takes real code, that request fails; a holder who is neither cannot send it, so cannot vouch for the signature. The path is open, and holders can still transfer directly.
+The contract's owner or a trustee can move a token on its holder's signature and earns nothing. Once the holder's account takes real code, that request fails; a holder who is neither cannot send it, so cannot vouch. The path is open, and holders can still transfer directly.
 
 ## Evidence
 
@@ -310,11 +327,11 @@ The contract's owner or a trustee can move a token on its holder's signature. On
 
 ### Mechanism
 
-authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner() or in the trustees mapping, which the owner alone fills with addTrustee (lines 726-737). For each request, _authorizedTransfer (lines 2551-2595) checks that the token exists, that `from` is its owner or approved, and that the request has not expired. isValidRequest then recovers the signer with ECDSA.recover and compares it with `from` (lines 2524-2538). _safeTransfer then requires `from` to own the token. When ecrecover returns nothing, ECDSA.recover reverts with 'ECDSA: invalid signature', and the whole batch reverts with it. The signer is the holder, who loses the relayed transfer. A holder who is neither owner nor trustee does not send the call, so its account's code does not run first to vouch. A holder who is a trustee can send its own request: one trustee holds 326 of the 600 tokens at the block. transferFrom and safeTransferFrom remain: they accept the holder as caller, and the operator filter is skipped when the caller is the holder.
+authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner() or in the trustees mapping, which the owner alone fills with addTrustee (lines 726-737). For each request, _authorizedTransfer (lines 2551-2595) checks that the token exists, that `from` is its owner or approved, and that the request has not expired. isValidRequest then recovers the signer with ECDSA.recover and compares it with `from` (lines 2524-2538). _safeTransfer then requires `from` to own the token. When ecrecover returns nothing, ECDSA.recover reverts with 'ECDSA: invalid signature', and the whole batch reverts with it. The signer is the holder, who loses the relayed transfer. A holder who is neither owner nor trustee does not send the call, so its account's code does not run first to vouch. A holder who is a trustee can send its own request: one trustee holds 326 of the 600 tokens at the block. transferFrom and safeTransferFrom remain: they accept the holder as caller, and the operator filter is skipped when the caller is the holder. The owner or a trustee sends the call and earns nothing: the request moves the token from the signer to the recipient only (check no-fee); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for holders with code: isValidRequest compares the ECDSA result with the holder and has no other branch (lines 2524-2538).
 - Ruled out: a holder sending the signed call: a current holder's call reverts at the block, and so does a real signed request sent by its own signer one block before a trustee used it. The exception is a holder who is a trustee or the contract's owner; the trustee checked here holds 326 tokens.
 - Ruled out: a closed path: 600 tokens exist, a trustee passes the caller check at the block, and the function has no pause or end date.
@@ -322,8 +339,10 @@ authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner
 - Ruled out: a signature relied on earlier and checked later: the request is checked in the same call that moves the token.
 - Ruled out: a fixed gas amount: the recovery uses Solidity's ecrecover, which forwards the remaining gas (line 2150).
 - Ruled out: a full list of trustees is not known: addTrustee emits no event. One trustee is confirmed by a read.
+- Sender ruling: the owner or a trustee sends authorizedTransfer and earns nothing (check no-fee); a holder outside that group does not send it.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the owner or a trustee sends and earns nothing; stays no-vouch; 2 addresses run this code at the block.

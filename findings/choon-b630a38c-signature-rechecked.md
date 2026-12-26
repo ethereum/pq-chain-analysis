@@ -3,7 +3,7 @@ id: choon-b630a38c-signature-rechecked
 format: 2
 title: Voucher payees lose NOTES if the voucher signer's account takes real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: Voucher payees lose their NOTES if the signer's account takes real code; the admin can replace the
   key first.
 category: voided-by-migration
@@ -341,6 +341,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: remit pays only when ecrecover (all gas, Choon.sol 272) returns choonAuthority (242-243); the payee cannot make that key's code vouch; the admin multisig can setAuthority"
   claims: "693dd970a89fa0747cc912f671a71ee4eba4ea8b4333e96c88264e234caca721"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "21ecdb020a8e653ccb20e069ccd819e4034250057b80646dd8123779ed4ec176"
 related: []
 ---
 
@@ -360,6 +366,8 @@ Choon pays artists' NOTES vouchers its authority key signs with ECDSA. If its ac
 
 remit (Choon.sol line 227) requires verifyBalanceProof, which hashes the prefix, receiver and balance and recovers the signer in ecverify with ecrecover (line 272), rejecting a zero address (line 275); it returns true only when the signer equals choonAuthority (line 243), read from slot 1. setAuthority (line 212) writes choonAuthority, and onlyAdmin (line 190) requires msg.sender to be admin, read from slot 2: the contract 0x7d7e227c80d14fd82d22998bd76e38fec9487c9a, a 2-of-3 multisig (getOwners returns three EOAs with nonces 7, 267 and 17; required returns 2; submitTransaction and executeTransaction selectors are in its code). active (slot 4) is 1, and the NOTES token at slot 0 has activated() true and activeGroup[Choon] true, so remit's transfer succeeds. The source says a state channel distributes signed vouchers to artists who cash them here (lines 160-163); payees hold vouchers off-chain until remit. Under EIP-8151 ecrecover returns no address for an account with real code, so any voucher the signer's key signed fails and a payee holding one loses it unless it redeems first; setAuthority can install a new key whose vouchers work, and a 7702 delegation still recovers.
 
+Rated HIGH (R4, the owner, 2026-12-25): voucher payees lose their NOTES without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -368,7 +376,6 @@ remit (Choon.sol line 227) requires verifyBalanceProof, which hashes the prefix,
 - Ruled out: The key is set and is not a contract: slot 1 holds 0xb55256d522b142e36e2bc7b13637f0dca40b87c5 and its account has no code.
 - Ruled out: The signed path is open at the block: active (slot 4) is 1, the NOTES token's activated() and activeGroup[Choon] are true, and the contract holds 1,764,927.44 NOTES.
 - Ruled out: This address is in use: no proxy slots or DELEGATECALL, and it is active and holds the NOTES.
-- Ruled out: PQ-15 rather than PQ-17: a payee holds the voucher off-chain until redemption and the signer cannot cancel it (setAuthority and shutdown are onlyAdmin, held by the separate 2-of-3 multisig), so choosing-between step 2 makes it PQ-15. The admin's setting (setAuthority) can replace the key, so LOW; payees lose their vouchers.
 - Ruled out: No fixed gas amount: ecverify calls ecrecover directly (line 272) with the gas Solidity forwards, so this is not a fixed-gas finding.
 
 ### History
@@ -376,3 +383,5 @@ remit (Choon.sol line 227) requires verifyBalanceProof, which hashes the prefix,
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): voucher payees lose their NOTES without the update.
+

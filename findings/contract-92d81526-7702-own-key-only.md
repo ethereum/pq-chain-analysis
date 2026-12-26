@@ -304,3 +304,4 @@ The delegate (4,248 bytes, no verified source) has two batch entry points. execu
 
 - 2026-12-19: found by the own-key-only class of delegate code and read on #3659; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: #3687: confirmed on a second reading from the delegate's bytecode and calls at the block: every value-moving path accepts only a recovery equal to the account or the account's own call; the only other selector is nonce(); ETH and the 13 priced token balances are checks; copies counted by the designator.
+- 2026-12-24: copies stay 35, every account on the delegate at block 26,663,900 (#3670).

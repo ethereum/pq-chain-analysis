@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x72f116ef557fadff18aec2c5c64fd264d0390dcc#code
   proxy_of:
-  copies: 5
-  family: '0x5017d984b4b0cf30027c2b0f93daf01f4607fb4f1a77692aac37f01656aadf22'
+  copies: 4
+  family: '0x0c24dc69e7b5cd46df4aae890f458ab6cb36f79fa1adf7d0a3b8cf27cc604fe5'
   upgradeable:
   admin:
 value:
@@ -137,3 +137,4 @@ The address is an EOA delegating to unverified 0x72f116ef. Its 0x39b86cf8, 0x653
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): re-read every claim at block 26,590,000 from the delegate's disassembly; the signature gates and self-call guards hold as claimed.
+- 2026-12-24: copies 5 -> 4, every account on the delegate at block 26,590,000 (#3670); 1 left out, in another delegate's list.

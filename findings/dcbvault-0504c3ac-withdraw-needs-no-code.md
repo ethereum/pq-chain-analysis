@@ -561,8 +561,7 @@ At the block, 38 accounts have a stake in 5 pools; 7 of them have code, all of i
 - Read at the block: the master contract's pools and implementation, the vault's stakes, what the master contract holds, the ProxyAdmin's owner and that owner's code and nonce.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, rescue paths and the proxy's owner added. The counts of 38 stakers and 7 with code stand.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 38 accounts; at 26,699,774, 7 have EIP-7702 delegations: 0xa038df4fadf1948929fad6ec44650a73f47b31c4, 0x089127f0b4d933d2beaf54267ea8bded85744899, 0x6bfa14a589a4213677cca49205537f3aa091a1b4, 0x880e14298dd46418806f7b5e12b92aa9873bb5d4, 0xa5b7b4eb029295159d9b3df038b343a2169032d3, 0xad629e74ba0f553816e32df476d4422668708fd9, 0xc0682d80cb3c6bc921f3f4672f814b6b4d476a70.

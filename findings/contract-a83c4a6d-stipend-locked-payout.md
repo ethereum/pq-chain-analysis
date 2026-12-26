@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa83c4a6d0418074655bdbe74fed8435c46c19f66"
-  name:
+  name: fairandeasy
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa83c4a6d0418074655bdbe74fed8435c46c19f66#code
   proxy_of:
   copies: 1
@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the push pays entrant 19 0.627 ETH with no code and nothing once its code writes storage; payoutIdx 19 and 0.0101 ETH at the block."
   claims: "f55647b8e34eb024bb5e2b71081ae88a2e0bc99d9575cd4d4cd607093a945273"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "24d152043a4cc3331c627f2bae30ad5cd6339414c26c35d88a4abcdf96a88f34"
 related: []
 ---
 
@@ -140,3 +146,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
 - 2026-12-22: #4537: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 8 accounts are owed or hold value; at 26,699,774, 3 have code or an EIP-7702 delegation: 0xc9af344830d68f599ff244212bc6179416894d9c (contract), 0xdebfbb0719657648324df3777ac78e194c48dbe6 (contract), 0xa6e2e910515e6cf485462eeb6e454df33c60cb0e.

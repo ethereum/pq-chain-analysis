@@ -14,8 +14,8 @@ contract:
   address: '0x780d5819fe00baa1f2fa4ac47e2dcee67c42e184'
   code: bytecode
   code_url: https://etherscan.io/address/0x780d5819fe00baa1f2fa4ac47e2dcee67c42e184#code
-  copies: 6
-  family: 75cc6d7494ff5b4fa7b117359032d2a1
+  copies: 8
+  family: '0xe30810dcae34a534cdfc614fd14457cba2b2063956f5859eb7c13692f75554a0'
 value:
   usd: 5
   whose: users
@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers each signature with ECDSA and keeps it only when it returns the account's own address. All 18 checks re-ran ok on the node at block 26,438,999."
   claims: "2b4a98a488421793a012b9e53eff151f9e229fdeb619777a1407dd476212ec9a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 8, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "863e33d4eb2cbb31606538a77ed1ddf33ac1e776bed64df2d0716eb17d723f92"
 related: []
 ---
 
@@ -230,7 +236,7 @@ The address is an EOA whose code is the EIP-7702 designator to 2,915 bytes of un
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 8 accounts delegate to this code at block 26,590,000.
 - Ruled out: an ERC-1271 route for a key with real code: both isValidSignature selectors are absent from the logic.
 - Ruled out: a stored owner or signer beside the account's key: the dispatcher's eight selectors hold two executors and five views, the code has two SSTOREs, both the nonce mapping, and no owner() selector.
 - Ruled out: a fixed gas amount: the ecrecover call forwards all remaining gas (PUSH1 1, GAS, STATICCALL), so no 3,000-gas call fails.
@@ -242,5 +248,6 @@ The address is an EOA whose code is the EIP-7702 designator to 2,915 bytes of un
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-11: reviewed again; checks re-run.
+- 2026-12-24: copies 6 -> 8 (#3670).

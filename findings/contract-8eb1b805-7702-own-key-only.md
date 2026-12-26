@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x027f5eed8c0f8b9d8e68f60dc437175af7b52ff9#code
   proxy_of: null
-  copies: 1318
-  family: '0x40a52e05e531ccbd31910d302ad9cb6f90efac0abcd3980523de27fe8c296dbe'
+  copies: 38935
+  family: '0xd6f86410b326078dca81ac49c8926a8122c2dd7eb2c600b38e092365dcfc97ca'
   upgradeable: null
   admin: null
 value:
@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
   claims: "e9b91986350394a69bdbef1a6d5a90a2331c8a95c5704bc28ba302f1a53b61ff"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1,318 to 38,935) and family (now keyed by the delegate) changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "b9102dd01b7e426a81104b7963aab6255183da2cee924bc328668a15f3611fba"
 related: []
 ---
 
@@ -145,7 +151,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x027f5eed8c0f8b9d
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1,318 new accounts delegating to 0x027f5eed8c0f8b9d8e68f60dc437175af7b52ff9; type-4 authorizations since 2026-10-20 show 3179 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1,318 new accounts delegating to 0x027f5eed8c0f8b9d8e68f60dc437175af7b52ff9; XATU's code changes show 38,935 accounts on it at the block.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Every entry point read: in the delegate's dispatcher only 0x3f707e6b and 0x6171d1c9 write; a stranger's execute(calls) reverts Invalid authority (auth) and execute(calls, signature) with another signature reverts (sig). The rest are views or token callbacks.
 
@@ -154,3 +160,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x027f5eed8c0f8b9d
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 20 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the open question is settled in Checks.
+- 2026-12-24: copies 1,318 -> 38,935, every account on the delegate at block 26,590,000 (#3670).

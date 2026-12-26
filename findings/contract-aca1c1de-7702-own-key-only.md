@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x0000000015a9b5001fe0e565890040726bbacfac#code
   proxy_of: null
-  copies: 1
-  family: '0xbf496471077f0a9deeec4121c413f4c1368b31289957be2c3fc79972f974336d'
+  copies: 10
+  family: '0xe4f7253226d2967d487ffd3241218d826ab30fc5a6b66207a92b4c6170b896d0'
   upgradeable: null
   admin: null
 value:
@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
   claims: "067de6bba38e741c4f8f5f1ea670d8e1f2400c83196788aa6f23a79cae30f085"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 10) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "2bef0a552ae72174ef1b87dd956759fe8fd7d8ffd5e2cd3fe78af32b9e81a2dc"
 related: []
 ---
 
@@ -130,7 +136,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000000015a9b500
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x0000000015a9b5001fe0e565890040726bbacfac; type-4 authorizations since 2026-10-20 show 1 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x0000000015a9b5001fe0e565890040726bbacfac; XATU's code changes show 10 accounts on it at the block.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Every entry point read: in the delegate's dispatcher only 0x0868fb69 writes (0x04622c2e, 0x1dd5654f, 0x9e4e7318, 0xce03fdab and 0xf698da25 are views), and a stranger's call with another signature reverts InvalidUserSignature (signed-stranger).
 
@@ -139,3 +145,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000000015a9b500
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 57 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the open question is settled in Checks.
+- 2026-12-24: copies 1 -> 10, every account on the delegate at block 26,590,000 (#3670).

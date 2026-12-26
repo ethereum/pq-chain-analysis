@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xad9cca330a131cd3bf3886db21d734ec60ab3076#code
   proxy_of: null
-  copies: 340
-  family: '0xf3462ea6acaf3e31c41dfca2bca4404412ccdf1251a030b134122ae0d439dcb3'
+  copies: 10123
+  family: '0xc08e5ab7caaea8939a82af0e655ca1098d111efbf89bd84d0a71b4a18afd77a4'
   upgradeable: null
   admin: null
 value:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed execute requires recovery == address(this) (BatchCallAndSponsor.sol:63-64), unsigned execute only self-call (line 76); no other function; delegation and 26,182 USDC confirmed"
   claims: "27be70d56b85064a552533168f80398fc398a9c7d26e134bf6549b3d9f399819"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (340 to 10,123) and family (now keyed by the delegate) changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "f90976cd4ceec0bba8022ecc01a677237e94c275af93b1a6e32c74788d93a8e7"
 related: []
 ---
 
@@ -155,7 +161,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 340 new accounts delegating to 0xad9cca330a131cd3bf3886db21d734ec60ab3076; type-4 authorizations since 2026-10-20 show 885 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 340 new accounts delegating to 0xad9cca330a131cd3bf3886db21d734ec60ab3076; XATU's code changes show 10,123 accounts on it at the block.
 - Ruled out: another key, owner or module: the logic keeps only a nonce and compares the recovered address with address(this) only.
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA forwards all gas to the precompile.
 - Ruled out (#722): another key or owner: the logic stores only a nonce and has no fallback.
@@ -165,3 +171,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 83 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): both execute paths need a recovery equal to address(this) or the account itself; the account holds ETH and USDC.
+- 2026-12-24: copies 340 -> 10,123, every account on the delegate at block 26,590,000 (#3670).

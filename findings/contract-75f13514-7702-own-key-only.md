@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x75f13514a72a7bbb03ccebf8a2423ceef2e7a988#code
   proxy_of:
   copies: 50
-  family: '0x69b285fe5021a877bf7d354b771eb54320ef0f54b64eaddb08c4e9c44dde7c02'
+  family: '0x3e2a98bfbbf26e93652cd46e492845063897bbe4deb8bb8da5daa9bbd4436bc5'
   upgradeable:
   admin:
 value:
@@ -224,5 +224,6 @@ The proxy verifies no signature of the account: no isValidSignature selector and
 
 ### History
 
-- 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): the proxy checks no signature of the account (no ERC-1271 selector in its implementation, no ecrecover call in its body); it acts on its OWNER 0xac94d63d…, and no sender is allowlisted at the block (senderCount 0). Candidate: the finder's own check cannot confirm (another participant must).
+- 2026-12-10: scaffolded at block 26590000.
+- 2026-12-14: answered (parithosh:01a25f3a-cd7a, Zhipu GLM): the proxy checks no signature of the account (no ERC-1271 selector in its implementation, no ecrecover call in its body); it acts on its OWNER 0xac94d63d…, and no sender is allowlisted at the block (senderCount 0). Candidate: the finder's own check cannot confirm (another participant must).
+- 2026-12-24: copies 50 -> 50 (#3670).

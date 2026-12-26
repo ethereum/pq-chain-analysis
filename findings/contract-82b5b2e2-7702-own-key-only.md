@@ -14,8 +14,8 @@ contract:
   address: '0x82b5b2e26268166bfa9106cc43ed9b283d89bf8e'
   code: decompiled
   code_url: code/0x1a6a18670d1bc1749ef55b0e78c09ef5ac93277d0aede05a994f41da9ac4d1ae.sol
-  copies: 497
-  family: 8bf693fcbfb120d5df6a5db3b3369d44
+  copies: 496
+  family: '0x30f573f76cd42d3e913b711684a9ad918cf5a5fc7664922a591b2c9e9d3b9cbb'
 value:
   usd: 4049
   whose: users
@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic compares each recovered signer with the account's own address; only the entry point may run its calls. All 16 checks re-ran ok on the node at block 26,438,999."
   claims: "db9a74812fe3412439b45904cfe210faf14bdba3a2cc92edd0bc73139ef10c37"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 496, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "42bdb877aee2c13f177a47825fd2509deef290ee043ab2d4a92e8a98ab6d0851"
 related: []
 ---
 
@@ -207,7 +213,7 @@ The address is an EOA (nonce 49) whose code is the EIP-7702 indicator to unverif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 497 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 496 accounts delegate to this code.
 - Ruled out: fixed-gas-recovery: the recovery is PUSH1 1, GAS, STATICCALL (all remaining gas), check allgas.
 - Ruled out: an alternative key or ERC-1271 path: the verifier 0x82ea...e4dc is an extra condition (AND) on user operations, not an alternative; the own-address check runs after it on every path. That verifier recovers a fixed signer 0x5e02...4cdd (no code, nonce 0, presumed live) with its owner at zero, so nobody can change it: a separate row for the verifier contract, checks verif, vsigner, vowner.
 - Ruled out: direct-path: execute reverts with the entry-point error for any other caller, the account itself included (check noexec); the logic stores nothing (no SSTORE or SLOAD in the disassembly).
@@ -220,3 +226,4 @@ The address is an EOA (nonce 49) whose code is the EIP-7702 indicator to unverif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 497 -> 496, every account on the delegate at block 26,438,999 (#3670).

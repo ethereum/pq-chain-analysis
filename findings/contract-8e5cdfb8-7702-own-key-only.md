@@ -14,8 +14,8 @@ contract:
   address: '0x8e5cdfb89a8176f1314a66e419d5eba00f7848ff'
   code: decompiled
   code_url: code/0x446fe12cfe2db5ccbe5a5449fa9fc4703fba25d541a9bff71ade18f65d844f22.sol
-  copies: 7
-  family: 0a19e7a115828575326f0b96e1948cdd
+  copies: 6
+  family: '0x5f8ebb2bd0da0572a2f9bb1b71096518bf0ef5017b7aa8db825a77af16bad076'
   admin: '0x4f5adfbd24d69339fb797af2f07e0f810d2c16a8'
 value:
   usd: 2
@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code recovers the signer and reverts with InvalidSignature unless it is the account itself. All 13 checks re-ran ok on the node at block 26,438,999."
   claims: "6735413708dd26aa2334e751f7e7848858b3492b9960195f8644de9e62955466"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "245cc5fb3514ae2301525ddf108d088c799561c72fe4887b9651da1d64d51084"
 related: []
 ---
 
@@ -177,7 +183,7 @@ The account (nonce 13, an EOA) holds an EIP-7702 delegation to unverified logic 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the code has no isValidSignature selector and compares the recovered address only with ADDRESS.
 - Ruled out: a party that can replace the key or act for the account: the owner 0x4f5adfbd only edits the allow-list of logic contracts; the nonce writer accepts only the account itself; the key holder can still send its own transactions while the account is a delegated EOA.
 - Ruled out: a break with nobody migrating: the recovery forwards all gas; a replay of a real signed call through a copy of this code (account 0xe19aa6eb) succeeds under EIP-8151 and reverts only once that account holds the logic as real code.
@@ -188,3 +194,4 @@ The account (nonce 13, an EOA) holds an EIP-7702 delegation to unverified logic 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 7 -> 6, every account on the delegate at block 26,438,999 (#3670).

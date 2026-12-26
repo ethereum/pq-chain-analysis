@@ -15,8 +15,8 @@ contract:
   address: '0x019760458a3f203157b41731d12a732daae2984a'
   code: bytecode
   code_url: https://etherscan.io/address/0x019760458a3f203157b41731d12a732daae2984a#code
-  copies: 51
-  family: 262897c0d4d5f69b9d6bfb7bb005facc
+  copies: 50
+  family: '0xca3c7131d29dfd7d8f281d67905670fd53e7881ac1b0d917d638c75054488a26'
 value:
   usd: 0
   basis: held
@@ -188,6 +188,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account is an EIP-7702 delegation to 0x5e0e959a1a1975a41ad2a7a47a86138408e52020. All 14 checks re-ran ok on the node at block 26,438,999."
   claims: "c07452fcc5eebc0c099948f25fb746237db1e6a8facdd0cc0fe632578926656b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ownsig bytes require the recovered address to equal ADDRESS; ercreject (foreign signature, nonce 7) reverts 0x8baa579f; execgate and notauth show only the stored factory executes."
+  claims: "3b10e39c83a440aac0b691dbffcc377058d53ac1438d185b9fd0d79a16ade2fa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The account's 7702 delegate requires the recovered signer to equal ADDRESS (ownsig), a foreign signature reverts (ercreject), no 1271 path; only the stored factory executes"
+  claims: "6e17a8849518fadc8efda281f2dc4fc5ca73efab29829e3643478756a8a81c36"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 30 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "25e596bb4527d03c92d151b88632595c64d84e2e70c692fd67f9ad4143d5032a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 50, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "38a81378ca7bac8506a8c5d0d36cbf6868b80c257de59575fb375e9569143b98"
 related: []
 ---
 
@@ -209,12 +233,12 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 51 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 50 accounts delegate to this code (its copies list).
 - Ruled out: another key or an ERC-1271 path: the code has no isValidSignature selector and no stored signer; a factory change at the current nonce (7) with a future deadline and a foreign signature reverts InvalidSignature.
 - Ruled out: funds-locked: not claimed. execute is open to the stored factory with no signature from the account (a call from 0x0265abb4be4e1c4ffb527e0221f7a3deb43f2d94 succeeds), so this logic does not lock what the account holds.
 - Ruled out: fixed-gas-recovery: the precompile gets all gas (GAS then STATICCALL), so EIP-8151's higher price cannot make the call fail; the dossier holds no replay of this account's transactions.
 - Ruled out: breaks-by-itself: the account's code is a delegation, which EIP-8151 still recovers, and the dossier replays no real transaction of it, so nothing fails on activation.
-- Ruled out: unused-implementation: this address is the account in use (nonce 2, factory counter 7), not the delegate 0x5e0e959a; the delegate and the other 50 addresses that run its code are their own rows.
+- Ruled out: unused-implementation: this address is the account in use (nonce 2, factory counter 7), not the delegate 0x5e0e959a; the delegate and the other addresses that run its code are their own rows.
 - Ruled out: the factory's own code: not read for this card beyond the gate on execute; what the factory does with the power the account gave it belongs to its own row.
 
 ### History
@@ -222,3 +246,5 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 51 -> 50, all accounts on the delegate at the block; keyed by it (#3670).
