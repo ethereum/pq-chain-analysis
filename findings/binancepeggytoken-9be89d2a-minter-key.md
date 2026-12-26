@@ -4,7 +4,7 @@ format: 2
 title: Binance's BBTC mints from one owner EOA a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: One EOA owner can mint and has not finished minting; the owner can transfer ownership, so one key moves the mint.
+justification: One EOA owner mints without a cap; it and the proxy admin, also an EOA, can each move to a post-quantum account.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade the token to a mint that verifies post-quantum signatures, or move ownership to a PQ account; the owner EOA mints today.
+action: Move the token's ownership and its proxy admin role to accounts with post-quantum authorisation; both are plain keys today.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -264,6 +264,27 @@ checks:
   has: 'function transferOwnership(address _newOwner) public onlyOwner {'
   says: the owner can hand ownership, and with it the mint, to any account
   for: [justification]
+- id: sell-supply
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x9be89d2a4cd102d8fecc6bf9da793be995c22541", "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", 3000, "290000000000", 0]
+  is: "64995720"
+  says: "Uniswap v3's pool 0x83b486a0ca1c32f642e54b6f031ad346067f82b9 would pay 0.65 WBTC for as many BBTC as exist"
+  for: [evidence-3, notes]
+- id: admin-moves
+  call: "0x9be89d2a4cd102d8fecc6bf9da793be995c22541"
+  data: "0x8f283970000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x6a0b3611214d5001fa5efae91b7222a316c12b52"
+  is: "0x"
+  says: "the proxy admin can hand its role to another account"
+  for: [action, notes]
+- id: owner-hands-over
+  call: "0x9be89d2a4cd102d8fecc6bf9da793be995c22541"
+  data: "0xf2fde38b000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xd183f2bbf8b28d9fec8367cb06fe72b88778c86b"
+  is: "0x"
+  says: "the owner can start handing the token over; the new owner then claims it"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
@@ -293,7 +314,7 @@ BBTC is Binance's wrapped BTC. Its mint accepts calls only from the owner, and t
 
 - [mint](https://etherscan.io/address/0x9f344834752cb3a8c54c3ddcd41da4042b10d0b9#code) requires `msg.sender == owner` and `mintingFinished` is false.
 - [The owner](https://etherscan.io/address/0x9be89d2a4cd102d8fecc6bf9da793be995c22541) is 0xd183f2bbf8b28d9fec8367cb06fe72b88778c86b, an account with no code; the proxy admin is also an EOA.
-- [BBTC](https://etherscan.io/token/0x9be89d2a4cd102d8fecc6bf9da793be995c22541) has 2,900 tokens outstanding, an upper bound of about $136M at the block's BTC price, not funds held.
+- [BBTC](https://etherscan.io/token/0x9be89d2a4cd102d8fecc6bf9da793be995c22541) has 2,900 tokens outstanding, about $136M at the block's BTC price. For that many forged ones, Uniswap's [largest pool](https://etherscan.io/address/0x83b486a0ca1c32f642e54b6f031ad346067f82b9) would pay 0.65 WBTC.
 
 ## Reviewer notes
 
@@ -308,9 +329,12 @@ BBTC is a ZeppelinOS AdminUpgradeabilityProxy at 0x9be89d2a whose implementation
 - Ruled out: a closed mint. mintingFinished() is false and there is no other guard on mint beyond the owner and the flag.
 - The value is the token's whole supply at the block's BTC/USD price (2,900 BBTC, $46,864.95 per BTC). The contract itself holds 0.6443588 BBTC of its own token, 158.64 USDC, 0.00052141 cbBTC, 0.00001 USDT, 458.23532589 WLFI, 1.0 HEX and ten more airdropped tokens the study's transfer scan shows arrived, and no ETH.
 - Ruled out: another exit for the contract's balances. reclaimToken (lines 643-645) lets the owner sweep any token it holds to itself.
+- What a forger can sell: Lending markets, Uniswap v4 and other venues aren't counted.
+- LOW assumes that key moves to an account with post-quantum authorisation before an attack (the lead, #1838). A forger who already has it can undo a new minter.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the owner and admin calls, and the supply.
 - 2026-12-11: confirmed by parithosh:01a25b38-d1bd; corrected the holdings sentence (the contract holds 158.64 USDC and other priced dust, not nothing) and backed it with balanceOf reads of every token the transfer scan shows received, the ETH balance, and the exit (reclaimToken).
 - 2026-12-11: re-rated MEDIUM to LOW per the lead's ruling on #1838: step 3, one known operator changing a setting — the owner's transferOwnership moves the mint (precedent tectonicvalidator-78fdede8).
+- 2026-12-26: the second key and a pool quote added (#5330); rating and value unchanged.
