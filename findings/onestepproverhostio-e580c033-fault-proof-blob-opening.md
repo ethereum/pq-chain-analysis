@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; chain 2911 stopped posting, nothing pending; the Safe's setIsBatchPoster passes, and I simulated a forced-in message asserted and confirmed without the poster: LOW"
   claims: "5b38670959eaaaa154d42a7dea5a179ffc2a27c56daab2674509d0fc5c0d21de"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; chain 2911 stopped posting, nothing pending; the Safe's setIsBatchPoster passes, and I simulated a forced-in message asserted and confirmed without the poster; the card says no node is shown to run: LOW"
+  claims: "d60c3b0db19a49a14acbb15e32699f7a5177849844efbcd3f829cec1f85a29dd"
 related: []
 ---
 
@@ -228,7 +234,7 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - Found as a copy of 0xaf3d2a6b's code (init_code_hash), walked at block 26,700,000 from entry to challenge manager to rollup, which the bridge's rollup() names.
 - Batches: the inbox's SequencerBatchDelivered logs show only calldata (data-location byte 0) after its first batch (1, the separate-event kind); none since block 23,992,948.
 - Value: the prover holds $0; the bridge's ETH and native token are read in holdings.
-- Rating: LOW (the owner's blob-path rule, 2026-12-26; the lead's test for stopped chains, #209, 2026-12-25). The chain has posted no batch since block 23,992,948 and none of its 2,757 assertions waits. Simulated at the block: the owner removes the poster; a user's message is forced in after the delay, asserted by a new validator and confirmed 45,818 blocks later with its send root in the outbox; a blob from the old poster is refused.
+- Rating: LOW (the owner's blob-path rule, 2026-12-26; the lead's test for stopped chains, #209, 2026-12-25). The chain has posted no batch since block 23,992,948 and none of its 2,757 assertions waits. Simulated at the block: the owner removes the poster; a user's message is forced in after the delay, asserted by a new validator and confirmed 45,818 blocks later with its send root in the outbox; a blob from the old poster is refused. The state root in the run was made up: it shows that the contracts let a withdrawal root through, not that anyone runs a node for this chain.
 - No token has ever entered the chain's three token gateways (0x9e795a6b, 0xa3ce2558, 0x86b6e73a).
 
 ### History
