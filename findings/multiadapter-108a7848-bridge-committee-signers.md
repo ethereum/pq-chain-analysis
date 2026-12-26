@@ -306,8 +306,10 @@ handle (line 177) finds the session named in the first two bytes of the message 
 - Value: no Centrifuge share is in tools/tokens.json, so value.usd is 0. JAAA's supply is 334,127,525 shares at block 26,700,000.
 - Other funds, the same forgery run: 9,000,000 shares a message from chains 2, 3, 5 and 6 for JTRSY, 2 and 10 for ACRDX, 5 for HYB, 2 and 10 for deHYB, 10 for deCRDX; 900,000 from the smaller chains.
 - Rated MEDIUM: new adapters must be deployed first, then one team installs them.
+- Each of the five LayerZero verifiers (required 0x373a6e5c and 0x589dedbd; optional 0x06559ee3, 0x3a4636e9 and 0xa59ba433) has its own card, which shows its ECDSA check.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged transfer run with both adapters.
+- 2026-12-26: finder: the cards of the five verifiers named.

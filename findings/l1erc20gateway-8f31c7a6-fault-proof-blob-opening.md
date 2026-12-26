@@ -142,6 +142,9 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [notes]
+- {"id": "safe-zircuit", "call": "0x3a317fcee068868be7628efb233170df2dd5b71d", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Zircuit's proxy admin", "for": ["notes"]}
+- {"id": "safe-mode", "call": "0x470d87b1dae09a454a43d1fd772a561a03276ab7", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Mode's proxy admin", "for": ["notes"]}
+- {"id": "safe-zora", "call": "0xd4ef175b9e72caee9f1fe7660a6ec19009903b49", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Zora's proxy admin", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -191,3 +194,4 @@ A dispute over a posted state ends in a one-step proof. A step that reads blob d
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

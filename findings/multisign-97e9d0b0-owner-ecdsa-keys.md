@@ -232,6 +232,8 @@ checks:
   for:
   - project
   - what
+- {"id": "admin-signers", "call": "0x66fc2d9e4897cf3886a340a4cabc23cca2ac6a0e", "fn": "signers()(address[])", "is": ["0x07808a134bd2bc8714993a6a4314449ea289df37", "0x0ed0c62aebe31fde32531ee8f8660900a184aad9", "0x1e88672935a5aec6222d4cdcf1a1e210eda7361a", "0x2abbee8057bbb0c3a3aa02e7b6a976359c120e26", "0x42d887d2198c171308e465fd77293f1507b5e4bd", "0x46eb68d9ea5f69cd56b062898ae0b393fc4ccaf6", "0x7bb2161de41fa3232b58c724196e34b2c4ea8a3b", "0xa50b04d5ca1f13b40a2f240190917aea87f5c700", "0xd8e1af528960ed42c29bd9d3aa01b241235d2078", "0xdb1a4212d48ced9b35533455ee49f99fcfb89ec2", "0xea23cc32e2eb009a0623c5faf8070bb32445fdc9"], "says": "the admin multisig has 11 signers", "for": ["notes"]}
+- {"id": "ntt-minter", "call": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xf0887ba65ee2024ea881d91b74c2450ef19e1557f03bed3ea9f16b037cbe2dc9", "0x2a71afb11f4633a2681eaa19a01c47990f67e938"], "is": true, "says": "the NttManager 0x2a71afb1 holds RLUSD's minter role too", "for": ["notes"]}
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-25
@@ -277,10 +279,11 @@ execute (MultiSign.sol) requires executor == msg.sender, hashes the destination,
 - The two-key simulation writes isSigner and weights (mapping slots 3 and 4) for two test keys with an override and signs a real EIP-712 digest at nonce 920.
 - RLUSD has another minter, the NttManager 0x2a71afb1, which has its own card.
 - Ruled out: an ERC-1271 path; only recovered addresses count.
-- Rated LOW: one known operator, Ripple, moves the minter role in one call, and an account that has moved to post-quantum keys can hold it directly, so no new contract has to come first. The admin that would do it is another ECDSA multisig (7 of 11), itself forgeable, so it has to act first.
+- Rated LOW: one known operator, Ripple, moves the minter role in one call, and an account that has moved to post-quantum keys can hold it directly, so no new contract has to come first. The admin that would do it is another ECDSA multisig (a weight of 7, 11 signers), itself forgeable, so it has to act first.
 - Value: this multisig holds nothing, so value.usd is 0. At stake is every holder's RLUSD: a supply of 2,407,516,743 at block 26,700,000, about $2.41 billion.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the mint executed with two test keys.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

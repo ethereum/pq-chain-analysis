@@ -151,6 +151,9 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ed6415ecd00cd83fff28dc0e0096bcb6a1b3a454/own-switch/README.md"
   says: "the record of the fork run, with its script and output"
   for: [evidence-2, evidence-3, notes]
+- {"id": "respected-type", "call": "0xbeb5fc579115071764c7423a4f12edde41f106ed", "fn": "respectedGameType()(uint32)", "is": 9, "says": "OP Mainnet's portal settles on games of type 9", "for": ["notes"]}
+- {"id": "open-game", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "gameType()(uint32)", "is": 9, "says": "a recent game of that type", "for": ["notes"]}
+- {"id": "no-proposer", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "proposer()(address)", "reverts": true, "says": "it has no proposer role: anyone may post a state", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -199,3 +202,4 @@ OP Mainnet's portal settles withdrawals on dispute games of type 9, open to anyo
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

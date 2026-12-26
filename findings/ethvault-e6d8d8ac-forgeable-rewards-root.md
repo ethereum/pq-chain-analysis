@@ -49,6 +49,7 @@ checks:
 - {"id": "held", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe6d8d8ac54461b1c5ed15740eee322043f696c08"], "is": 1141191532770733891738, "says": "the ETH the vault holds at the block", "for": ["whose", "evidence-3", "notes"]}
 - {"id": "author", "source": "0x6b5815467da09daa7dc83db21c9239d98bb487b5", "file": "contracts/keeper/Keeper.sol", "line": 16, "has": "@author StakeWise", "says": "the verified Keeper names StakeWise", "for": ["project"]}
 - {"id": "unclaimed", "call": "0xe6d8d8ac54461b1c5ed15740eee322043f696c08", "data": "0x3e1655d3", "is": "0x00000000000000000000000000000000000000000000005bcc7cbe9a599ddbc200000000000000000000000000000000000000000000003d14f1bc756c67d4b600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002065da2e536ee9aae648", "says": "most of that ETH is set aside for earlier exits", "for": ["notes"]}
+- {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run: 100 ETH in, 114.45 ETH out at once, the rest of the exit queued", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -100,3 +101,4 @@ updateRewards on the Keeper stores a root signed by six oracles. updateState on 
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the two-root attack executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

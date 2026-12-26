@@ -223,6 +223,8 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/00b41231c9acb24d26a25d96691d6dd7fccce1e3/portal-payout/README.md"
   says: "the record of the fork run, with its script and output"
   for: [what, evidence-1, evidence-3, justification, notes]
+- {"id": "safe-mode", "call": "0x470d87b1dae09a454a43d1fd772a561a03276ab7", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Mode's proxy admin", "for": ["notes"]}
+- {"id": "safe-zora", "call": "0xd4ef175b9e72caee9f1fe7660a6ec19009903b49", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Zora's proxy admin", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -272,3 +274,4 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

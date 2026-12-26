@@ -266,8 +266,9 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 - The dispute itself was not played: the run left the false state unanswered. World Chain, Mode, Zora and BOB were read together; Mode's and Zora's games name the program hash 0xdead, so no opening decides them.
 - Guards, run: another account can't post a state. The guardian (0xc91482a9) blacklisting the game stops the withdrawal. Setting another game afterwards doesn't.
 - Rated MEDIUM like its siblings: only a new program ends the blob path. Blobs can't be refused by a setting.
-- Value: ETH and priced tokens of its lockbox and of the bridge 0x3f6ce1b3, as escrow. BOB's oracle card counts the same money.
+- Value: ETH and priced tokens of its lockbox and of the bridge 0x3f6ce1b3, as escrow. The stablecoins are USDT and DAI, counted at $1 each. BOB's oracle card counts the same money.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-26: finder: the basis of the stablecoin count stated.

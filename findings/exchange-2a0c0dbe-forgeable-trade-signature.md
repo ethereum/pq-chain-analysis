@@ -43,6 +43,8 @@ checks:
 - {"id": "sender", "call": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "fn": "admins(address)(bool)", "args": ["0xa7a7899d944fe658c4b0a1803bab2f490bd3849e"], "is": true, "says": "the account that sent the last trades is still an admin", "for": ["notes"]}
 - {"id": "wait", "call": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "fn": "inactivityReleasePeriod()(uint256)", "is": 240, "says": "a user withdraws after 240 idle blocks", "for": ["notes"]}
 - {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208"], "is": 15492688834846810330987, "says": "the exchange holds 15,492 ETH", "for": ["whose", "evidence-3"]}
+- {"id": "owner-code", "code": "0x6b770f1a6bff9151f437f2eab907fff132dd86a5", "is": "empty", "says": "the owner has no code", "for": ["notes", "action"]}
+- {"id": "admin-code", "code": "0xa7a7899d944fe658c4b0a1803bab2f490bd3849e", "is": "empty", "says": "the admin has no code", "for": ["notes", "action"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -92,3 +94,4 @@ trade recovers the maker (line 164) and the taker (166). The attacker is the tak
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the forged trade executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

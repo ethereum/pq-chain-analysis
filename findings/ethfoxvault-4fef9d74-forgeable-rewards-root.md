@@ -49,6 +49,7 @@ checks:
 - {"id": "held", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x4fef9d741011476750a243ac70b9789a63dd47df"], "is": 48729899338773590109375, "says": "the ETH the vault holds at the block", "for": ["whose", "evidence-3", "notes"]}
 - {"id": "author", "source": "0x6b5815467da09daa7dc83db21c9239d98bb487b5", "file": "contracts/keeper/Keeper.sol", "line": 16, "has": "@author StakeWise", "says": "the verified Keeper names StakeWise", "for": ["project"]}
 - {"id": "admin-safe", "call": "0xfd8100aa60f851e0eb585c7c893b8ef6a7f88788", "fn": "getThreshold()(uint256)", "is": 3, "says": "the admin is a Safe that acts on three signatures", "for": ["notes"]}
+- {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run: two forged roots turn 100 ETH into 33,928 ETH", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-25
@@ -99,3 +100,4 @@ updateRewards on the Keeper stores a root signed by six oracles. updateState on 
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the two-root attack executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

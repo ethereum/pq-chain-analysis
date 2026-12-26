@@ -51,6 +51,7 @@ checks:
 - {"id": "admin", "call": "0x3d9819210a31b4961b30ef54be2aed79b9c9cd3b", "fn": "admin()(address)", "is": "0x6d903f6003cca6255d85cca4d3b5e5146dc33925", "says": "the admin is Compound's timelock", "for": ["justification", "action"]}
 - {"id": "set", "source": "0xbafe01ff935c7305907c33bf824352ee5979b526", "file": "contracts/Comptroller.sol", "line": 834, "has": "oracle = newOracle;", "says": "the admin can set another oracle", "for": ["justification", "action"]}
 - {"id": "team", "source": "0xbafe01ff935c7305907c33bf824352ee5979b526", "file": "contracts/Comptroller.sol", "line": 13, "has": "@author Compound", "says": "the verified comptroller names Compound", "for": ["project"]}
+- {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run: forged prices liquidate the ten largest accounts", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -99,3 +100,4 @@ liquidateBorrowAllowed needs a shortfall (line 497), which getHypotheticalAccoun
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the liquidation executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

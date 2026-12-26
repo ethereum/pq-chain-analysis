@@ -334,6 +334,9 @@ checks:
   for:
   - project
   - what
+- {"id": "cirbtc-limit", "call": "0xa1db0fda2d1bfebe2e5701fe73b252bc2b25700e", "fn": "rateLimit()(uint256)", "is": "13500000000", "says": "cirBTC's token manager lets 135 cirBTC through per window", "for": ["notes"]}
+- {"id": "cirbtc-window", "call": "0xa1db0fda2d1bfebe2e5701fe73b252bc2b25700e", "fn": "rateLimitWindow()(uint256)", "is": 21600, "says": "the window is six hours", "for": ["notes"]}
+- {"id": "cirbtc-allowance", "call": "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e", "fn": "minterAllowance(address)(uint256)", "args": ["0xa1db0fda2d1bfebe2e5701fe73b252bc2b25700e"], "is": "48958251975", "says": "cirBTC lets this token manager mint 489.58 cirBTC in all until Circle raises it", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -379,9 +382,10 @@ receiveMessage on 0x81d40f21 verifies the attestation (Attestable.sol 227-261) a
 - Who can stop the EURC path, each run and followed by the forged message, which then mints nothing: pause() or systemPause() on the service by 0x0335894695dff4c58e59c950bcb317f488ef3ac4; pause() on the token manager by 0x6a63f402f105bc9e0fbbc6c8fec7de1c8a68ea99; setRateLimit(0) there by its operator 0x4cad66a227aa28277f91e7fa2142e03dd652f94d; removeMinter() on EURC's master minter 0x02398771 by 0xdc557ac8 or 0x81535aaf; removeTrustedDomain(26) by the service's operator 0xae7ca7e1 for that chain only. All are plain keys. pauseTokens and setRateLimits on the service revert for EURC.
 - None of these is a fix: each only closes the path, and holders on the other chains could not bring EURC back by this route. Rated MEDIUM: an upgrade.
 - Value: the 1,742.25 WETH locked in the token manager 0x8b86d0a9, at $1,559.36 (escrow). EURC and cirBTC are not in tools/tokens.json, so they are not in it: 4.31 million EURC per six hours and 31,018,440 in all before Circle must raise the allowance; 135 cirBTC per six hours and 489.58 in all.
-- The service lists 52 tokens. The others hold or can mint little: XTEN minted 1,000,000 in the same test, and the rest hold dust.
+- The value counts only the WETH held. The service also serves other tokens, which these checks leave out.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged mints and stop calls run with test keys.
+- 2026-12-26: finder: checks added, and a count of other tokens dropped.
