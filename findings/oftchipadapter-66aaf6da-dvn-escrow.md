@@ -3,7 +3,7 @@ id: oftchipadapter-66aaf6da-dvn-escrow
 format: 2
 title: "weETH adapter releases its escrow on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures release the escrow; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. one delivered message moves 1.180794 weETH to the payee; adapter 1.180794 -> 0. The verifier quorum, config owner and escrow match the card."
   claims: "cf35d107c43260b5ba4687b70c774e22f183d605f136dd2893829b407c3d444c"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0xaa383f83 calls setConfig on the endpoint while another account's call reverts; one delivered message moves 1.180794 weETH to the payee. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "6d46bc84aca802bb2c6cda0141e92f44e474a55fc3d1b87ceb5c4184d168f1ec"
 related: [dvn-589dedbd-ecdsa-signer-quorum, verifiernetwork-d56e4eab-dvn-ecdsa-signers]
 ---
 
@@ -149,7 +155,7 @@ This adapter holds 1.18 weETH that users sent to other chains, and pays it out o
 
 ### Mechanism
 
-An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30112 these are the required 589dedbd, d56e4eab. Each is a verifier with a card of its own that shows its ECDSA signers. No credit controller is set, and the send pause gates only _debit, so a delivered message pays without another guard. Rated LOW (R1/R2, the owner, 2026-12-25): the application's own owner can set other verifiers with one setting; one team's Safe counts as one owner. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
+An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30112 these are the required 589dedbd, d56e4eab. Each is a verifier with a card of its own that shows its ECDSA signers. No credit controller is set, and the send pause gates only _debit, so a delivered message pays without another guard. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own owner can set other verifiers with one setting; one team's Safe counts as one owner, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -167,3 +173,4 @@ An OFT adapter locks the token when a user sends it and transfers it out of its 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; one release and the switch of verifiers simulated.
 - 2026-12-25: confirmed on a second reading (#5348): the release re-simulated with balances before and after; verifiers, config owner and limits re-read at block 26,700,000. LOW kept under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.
