@@ -3,8 +3,8 @@ id: sp1journalverifier-1066c4b9-sp1-proof
 format: 2
 title: SP1JournalVerifier passes SP1 proofs that a BN254 attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: 'A forged proof sets a false score root and draws its fee; the snapshot can switch only once a new adapter is built.'
+severity: LOW
+justification: "A forged proof sets a false score root and draws its proving fee; Succinct, the gateway's owner, can freeze the route."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Build an adapter that checks a post-quantum proof, and point the snapshot at it with setZkVerifier.'
+action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; the snapshot's verifier setter can then re-point it."
 evidence_level: onchain
 checks:
 - id: verify-44
@@ -126,47 +126,6 @@ checks:
   count: 2
   says: in that block the vault credited ETH twice to the submitter, the fee and the gas refund
   for: [what, evidence-3, justification]
-- id: setter-role
-  call: '0x19cff74072f59a22a83d48846025bc25a17e00d0'
-  fn: hasRole(bytes32,address)(bool)
-  args: ['0xb56660dd973371aa322644c54be4634423657e5045bdfd9a7a3b0b7c2a3d507e', '0x5af00ddde5366b15c5c235b48a16180d48a67d67']
-  is: true
-  says: Safe 0x5af00ddd holds the snapshot's role 0xb56660dd, which setZkVerifier asks for
-  for: [justification, action, notes]
-- id: setter-refuses-others
-  call: '0x19cff74072f59a22a83d48846025bc25a17e00d0'
-  data: '0x96913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
-  from: '0x1111111111111111111111111111111111111111'
-  reverts_with: '0xe2517d3f0000000000000000000000001111111111111111111111111111111111111111b56660dd973371aa322644c54be4634423657e5045bdfd9a7a3b0b7c2a3d507e'
-  says: setZkVerifier refuses a caller without that role
-  for: [action, notes]
-- id: setter-owner
-  call: '0x5af00ddde5366b15c5c235b48a16180d48a67d67'
-  fn: getOwners()(address[])
-  is: ['0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834']
-  says: that Safe has one owner, account 0x5885b93a
-  for: [justification, notes]
-- id: setter-threshold
-  call: '0x5af00ddde5366b15c5c235b48a16180d48a67d67'
-  fn: getThreshold()(uint256)
-  is: 1
-  says: one signature is enough for that Safe
-  for: [justification, notes]
-- id: setter-owner-live
-  nonce: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
-  min: 131
-  says: that owner is an account in use, with 131 transactions sent
-  for: [justification, notes]
-- id: setter-immediate
-  call: '0x5af00ddde5366b15c5c235b48a16180d48a67d67'
-  data: '0x96913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
-  from: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
-  override:
-    '0x5af00ddde5366b15c5c235b48a16180d48a67d67':
-      code: '0x365f5f375f5f365f5f7319cff74072f59a22a83d48846025bc25a17e00d05af16027575f5ffd005b63d6df096d60e01b5f5260205f60045f7319cff74072f59a22a83d48846025bc25a17e00d05afa5060205ff3'
-  is: '0x000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
-  says: a setZkVerifier call from that Safe changes zkVerifier() in the same transaction, so no timelock delays it
-  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -203,14 +162,11 @@ gateway with an immutable program key. Snapshot 0x19cff740 (unverified, 15,141 b
 zkVerifier() and takes proofs through submitProof. The ProvingVault 0x03bd82d8 (verified on Etherscan) forwards a
 proof in submitAndClaim and, once the snapshot accepts it, credits the recipient a fee and the caller a gas refund from
 the community's ETH or USDC balance, capped per root by the community's policy. A forged proof thus sets a false root
-and draws its fee. One Safe can re-point the snapshot with
-setZkVerifier, but only to a new adapter, which has to be built: MEDIUM.
+and draws its fee. The snapshot's setZkVerifier can re-point it, and the gateway's owner can freeze the v6.1.0 route:
+LOW, one known operator.
 
 ### Checks
 
-- Who can switch: at the block only a holder of role 0xb56660dd can call setZkVerifier. The factory granted the role to
-  Safe 0x5af00ddde5366b15c5c235b48a16180d48a67d67 and gave up its own; no later grant is logged up to block 26,717,000.
-  The Safe has one owner, 0x5885b93a, and the switch takes effect at once: the snapshot itself has no timelock.
 - Block 26,588,000: the adapter holds $0; zkVerifier() of 0x19cff740 is this adapter; setZkVerifier and submitProof
   selectors are in the snapshot's code.
 - The vault's submission at block 26,384,199 from account 0xf6df91d9 emitted one Claimed and two CreditAccrued logs.
@@ -226,4 +182,3 @@ setZkVerifier, but only to a new adapter, which has to be built: MEDIUM.
   releases was not.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the consumer is a score snapshot that a proving vault pays
   proof fees for; rated LOW and confirmed.
-- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

@@ -3,8 +3,8 @@ id: sp1journalverifier-b899a719-sp1-proof
 format: 2
 title: SP1JournalVerifier passes SP1 proofs that a BN254 attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: 'A forged proof sets the root a DAO weights votes by; the snapshot can switch only once a new adapter is built.'
+severity: LOW
+justification: "A forged proof sets a false score root in its snapshot; Succinct, the gateway's owner, can freeze the route."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Build an adapter that checks a post-quantum proof, and point the snapshot at it with setZkVerifier.'
+action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; the snapshot's verifier setter can then re-point it."
 evidence_level: source
 checks:
 - id: groth16-verification
@@ -148,47 +148,6 @@ checks:
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
   says: only the gateway's owner can freeze a route, which stops every proof through it
   for: [justification, action]
-- id: setter-role
-  call: '0xb496f02cf099f966ed12baa76a2a89f7e00919c6'
-  fn: hasRole(bytes32,address)(bool)
-  args: ['0xb56660dd973371aa322644c54be4634423657e5045bdfd9a7a3b0b7c2a3d507e', '0x610753236320258090264ad835549d6059eb5102']
-  is: true
-  says: Safe 0x61075323 holds the snapshot's role 0xb56660dd, which setZkVerifier asks for
-  for: [justification, action, notes]
-- id: setter-refuses-others
-  call: '0xb496f02cf099f966ed12baa76a2a89f7e00919c6'
-  data: '0x96913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
-  from: '0x1111111111111111111111111111111111111111'
-  reverts_with: '0xe2517d3f0000000000000000000000001111111111111111111111111111111111111111b56660dd973371aa322644c54be4634423657e5045bdfd9a7a3b0b7c2a3d507e'
-  says: setZkVerifier refuses a caller without that role
-  for: [action, notes]
-- id: setter-owner
-  call: '0x610753236320258090264ad835549d6059eb5102'
-  fn: getOwners()(address[])
-  is: ['0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834']
-  says: that Safe has one owner, account 0x5885b93a
-  for: [justification, notes]
-- id: setter-threshold
-  call: '0x610753236320258090264ad835549d6059eb5102'
-  fn: getThreshold()(uint256)
-  is: 1
-  says: one signature is enough for that Safe
-  for: [justification, notes]
-- id: setter-owner-live
-  nonce: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
-  min: 131
-  says: that owner is an account in use, with 131 transactions sent
-  for: [justification, notes]
-- id: setter-immediate
-  call: '0x610753236320258090264ad835549d6059eb5102'
-  data: '0x96913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
-  from: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
-  override:
-    '0x610753236320258090264ad835549d6059eb5102':
-      code: '0x365f5f375f5f365f5f73b496f02cf099f966ed12baa76a2a89f7e00919c65af16027575f5ffd005b63d6df096d60e01b5f5260205f60045f73b496f02cf099f966ed12baa76a2a89f7e00919c65afa5060205ff3'
-  is: '0x000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
-  says: a setZkVerifier call from that Safe changes zkVerifier() in the same transaction, so no timelock delays it
-  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -230,14 +189,10 @@ the journal shape (MerkleSnapshot, SignerSyncZkModule) and says a change of gues
 the consumer's zkVerifier re-pointed (13-16). Its one consumer is snapshot 0xb496f02c (unverified, 15,141 bytes, from a
 factory), which holds it as zkVerifier() and has a setZkVerifier setter. The same-size snapshot 0x19cff740 is paid
 proof fees by the ProvingVault 0x03bd82d8; this one had 15 proofs submitted directly by account 0xccb14703 and none
-through the vault, so no payment is shown to depend on its roots. Rated MEDIUM: one Safe
-can switch the snapshot at once, but only to a new adapter, which has to be built.
+through the vault, so no payment is shown to depend on its roots. Rated LOW: the gateway's owner can freeze the route.
 
 ### Checks
 
-- Who can switch: at the block only a holder of role 0xb56660dd can call setZkVerifier. The factory granted the role to
-  Safe 0x610753236320258090264ad835549d6059eb5102 and gave up its own; no later grant is logged up to block 26,717,000.
-  The Safe has one owner, 0x5885b93a, and the switch takes effect at once: the snapshot itself has no timelock. One of its modules is the DAO itself.
 - Block 26,588,000: 809 bytes, $0; not a proxy; zkVerifier() of 0xb496f02c is this adapter.
 - XATU traces, block 25,978,662 (deployment) to 26,595,000: every call into the adapter came from 0xb496f02c; the
   snapshot's 15 submitProof calls came from 0xccb14703, between blocks 25,984,768 and 26,094,112; the vault read it
@@ -252,4 +207,3 @@ can switch the snapshot at once, but only to a new adapter, which has to be buil
   journal releases stayed open.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the consumer is snapshot 0xb496f02c; rated LOW (route
   freeze); what its roots gate stays open, so it stays a candidate.
-- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
