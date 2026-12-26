@@ -263,6 +263,12 @@ checks:
   is: empty
   says: "the reporter is an account without code"
   for: [what, notes]
+- id: "bascule-used"
+  tx: "0xc28bff1b40a743568277b37a803e98528bf6c30e567a888e30526e90005c9671"
+  to: "0xc3ecfe771564e3f28cfb7a9b203f4d10279338ed"
+  ok: true
+  says: "the reporter sent a report with the signer's signature in block 26,699,203, so both public keys are on chain"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -281,7 +287,7 @@ related:
 
 ## What happens
 
-Lombard mints LBTC only on proofs that nine of 12 validators sign with ECDSA. Nine forged keys mint 300 LBTC, about $14.5 million, every three hours through its bridge. Mints for Bitcoin deposits also need a second contract's approval, so an attacker must forge two more keys for those.
+Lombard mints LBTC only on proofs that nine of 12 validators sign with ECDSA. Nine forged keys mint 300 LBTC, about $14.5 million, every three hours through its bridge. Mints for Bitcoin deposits also need a report signed and sent with two more ECDSA keys, which a forger can derive too.
 
 ## Evidence
 
@@ -304,7 +310,7 @@ _checkProof (165-242) reads the epoch's set, recovers each 64-byte signature wit
 - Sourcify for 0xed43b662a6a69d3b2cdd651763435507e920ebe5: verified, name Consortium
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - the mailbox 0x964677f337d6528d659b1892d0045b8b27183fc0 asks this consortium and delivers messages such as an LBTC mint; LBTC has 3,519.536875 tokens (8 decimals) at the block, about $169,753,324 (value.basis market-cap, whose users)
-- On a fork, nine test keys minted 300 LBTC through the bridge, and 300 more after three hours. Through the asset router they minted nothing without a report; with the reporter's and the signer's keys too, 400 LBTC, that path's limit per six hours.
+- On a fork, nine test keys minted 300 LBTC through the bridge, and 300 more after three hours. Through the asset router they minted nothing without a report; with the reporter's and the signer's keys too, 400 LBTC, that path's limit per six hours. Both are ECDSA keys whose signatures are on chain, so they are two more keys to forge and no barrier.
 - Ruled out: a sender check: checkProof is open to any account.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
