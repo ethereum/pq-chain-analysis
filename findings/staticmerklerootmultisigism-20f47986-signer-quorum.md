@@ -348,6 +348,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 4 of 6 validators fixed in code; the USDT lockbox release runs at the block; M0's portal allows 0G only what was bridged there; four owners each switch their routes."
   claims: "da6c7197870da11858c88c7e922c68c37533da5d7e5111b39684bb66322949d2"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The timelock's PROPOSER_ROLE event is one at block 22,949,273 and the Safe holds the role, so the two count as one owner and four becomes three; MEDIUM and the other checks hold."
+  claims: "8c04f18af15ab3466c6aadbc1640dc4d7583a2b48da6635b22a0f8395fa8b4fc"
 related: []
 ---
 

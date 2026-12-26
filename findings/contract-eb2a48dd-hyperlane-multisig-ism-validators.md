@@ -534,6 +534,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 59 routes from Base were read with 59 different owners, each able to name another module, so no few parties can fix it; M0's portal pays 160.9 million M on a message this module passes."
   claims: "b53159e291df7dc7d4043a18cab4b0eda693d2a74c0a0b2e6354e31756166d31"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The timelock's PROPOSER_ROLE event is one at block 22,949,273 and the Safe holds the role, so the two count as one owner and 61 becomes 60; HIGH stands and the other checks hold."
+  claims: "4b597db4e73c26ca9046ef1a98e8d2b17c85242daa85594c9a5ee8eed4884774"
 related: []
 ---
 
