@@ -210,11 +210,11 @@ checks:
   - justification
   - notes
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-- who: "skylenet:T-01a2745a-9d12-759f-8d6d-741ffcc26b7a"
+- who: "skylenet:T-01a2745a-9d12-759f-8d6d-741ffcc26b7a, DeepSeek"
   date: 2026-12-14
   by: ai-assisted
   verdict: reported
