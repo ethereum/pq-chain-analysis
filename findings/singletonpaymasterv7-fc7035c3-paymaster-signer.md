@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery and signer membership authorize sponsorship; pinned reads confirm an exposed enabled signer and 0.0807 ETH in the EntryPoint deposit, with no duplicate listed."
   claims: "38cc6efd81da28196177bce0c217f50777e78da3ff20ebba6de66d2ecd9bea5f"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SingletonPaymasterV7.sol:170-172 recovers ECDSA and sponsors if the signer is enabled; signer 0x1e2dd8cd is enabled and exposed (964 txs); the EntryPoint deposit is 0.0807 ETH."
+  claims: "33490bf66df36645d8aaf3d9ecf278b30d67636d7c79f524e6a8643c478524d7"
 related: []
 ---
 

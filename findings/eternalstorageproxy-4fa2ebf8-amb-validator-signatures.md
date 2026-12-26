@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed-release through executeSignatures pays 108,504.50 USDC from the token vault and reverts unlisted; the three vaults' bridgeContract reads and valcount 2 settle it"
   claims: "683af31ac0fa85cc5178a83d523941e3a96ea1071ab57a79fdb1fc0d6d436fc4"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ForeignAMB.sol:156-157 ecrecover must be a listed validator, 2 required of 2 listed; test keys make the vault pay 108,504 USDC and revert unlisted; owner is a 4-sig wallet."
+  claims: "ff18163aa42b97a83baf2eadb0bafc776fb3a35605aae57974af8678e6b3a88c"
 related: []
 ---
 

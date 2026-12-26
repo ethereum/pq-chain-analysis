@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed-release through executeSignatures pays 43,187.18 USDC from the vault and reverts unlisted; valcount 4, required 2, valup and valup-key show one plain key over the list"
   claims: "a61d64b3f60713000a450e2c537644258e5dd8edfc630a0935f3125171dd8f7b"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Message.sol:123-124 ecrecover must be a listed validator, 2 of 4 required; test keys make the vault pay 43,187 USDC and revert unlisted; validator list upgrader is a plain key."
+  claims: "93ffcf63bfa277eb34567b5977640b49aeb5389a5e922f3e8ce99552453e689e"
 related: []
 ---
 

@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyMessage recovers with ecrecover (Utils.sol 25) and counts stored validators to threshold 2 (181-198), from a listed executor (159); global set applies at chainId 2; owner is a 3-of-4 Safe"
   claims: "a041c25051653280d60d4f18b641918897609ad33a1a390c3c45326834984db1"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ConnectionV3.sol:181-198 counts ecrecover signers in the 2-validator set (threshold 2), executor-gated; SpokeAssetManager asks it before paying; owner is a 3-of-4 Safe."
+  claims: "ae67be119dc7547628df7803842b560f0c42b2b4cdade84c15a4739292852653"
 related:
 - connectionv3-4555ac13-rotate-signer-before-migrating
 ---
