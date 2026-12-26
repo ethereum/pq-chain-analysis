@@ -1,0 +1,35 @@
+== GEN poster 0xa341190e685b5cf170317443774c8f3c94ed45ba owner 0xa08998dec8a01fc8ea41463b921d54496ef8212b keysets ['c2c008db'] valid [1]
+BEFORE invented committee vote ('ok', 1) | calldata ('ok', 1) | vote, unknown keyset refused: {'code': 3, 'message': 'execution reverted: custom  | other sender refused: {'code': 3, 'message': 'execution reverted: custom error 0x2d
+withdrawal before ok 1000000000000000 native token 0x4242424228c275c5b44e24c53f081e9246025a2f
+stranger refused: {'code': 3, 'message': 'execution reverted: custom error 0x23295f0e: 000000000000
+SETTING owner invalidates ['ok']
+AFTER vote [("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: c2c008db9d0d25ca30d60080f5ebd3d114dbccd95", 0)] | calldata ('ok', 1) | withdrawal ok 1000000000000000
+back True
+== Plume poster 0x74a0d46ba4f69cab77a459f8b12dc531c7dabf3c owner 0xd688dabdbb14d673898689135a23a174560c8c04 keysets ['c2c008db'] valid [1]
+BEFORE invented committee vote ('ok', 1) | calldata ('ok', 1) | vote, unknown keyset refused: {'code': 3, 'message': 'execution reverted: custom  | other sender refused: {'code': 3, 'message': 'execution reverted: custom error 0x2d
+withdrawal before ok 1000000000000000 native token 0x4c1746a800d224393fe2470c70a35717ed4ea5f1
+stranger refused: {'code': 3, 'message': 'execution reverted: custom error 0x23295f0e: 000000000000
+SETTING owner invalidates ['ok']
+AFTER vote [("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: c2c008db9d0d25ca30d60080f5ebd3d114dbccd95", 0)] | calldata ('ok', 1) | withdrawal ok 1000000000000000
+back True
+== Reya poster 0x312f51c032ea949b824381acb7b3f2c712593802 owner 0x07390626b8bc2c04b1d93c7d246a0629198d7868 keysets ['c2c008db', '327553d6', '2c2820f1'] valid [1, 1, 0]
+BEFORE invented committee vote ('ok', 1) | calldata ('ok', 1) | vote, unknown keyset refused: {'code': 3, 'message': 'execution reverted: custom  | other sender refused: {'code': 3, 'message': 'execution reverted: custom error 0x2d
+withdrawal before ok 1000000000000000 native token None
+stranger refused: {'code': 3, 'message': 'execution reverted: custom error 0x23295f0e: 000000000000
+SETTING owner invalidates ['ok', 'ok', "refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 2c"]
+AFTER vote [("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: c2c008db9d0d25ca30d60080f5ebd3d114dbccd95", 0), ("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 327553d670221748afdebbd9f69c2155af3a7d250", 0), ("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 2c2820f1a06487e6cc4c5c011b9132e65ad7c5dfb", 0)] | calldata ('ok', 1) | withdrawal ok 1000000000000000
+back True
+== LaserNet poster 0xc7ef93fe91d4658bb422b11c5f8ae17ae3b86d36 owner 0x0f8cf337d5a0a45e61559f6ab1999ff8aa0eacd5 keysets ['c2c008db'] valid [1]
+BEFORE invented committee vote ('ok', 1) | calldata ('ok', 1) | vote, unknown keyset refused: {'code': 3, 'message': 'execution reverted: custom  | other sender refused: {'code': 3, 'message': 'execution reverted: custom error 0x2d
+withdrawal before ok 1000000000000000 native token 0x84ca8bc7997272c7cfb4d0cd3d55cd942b3c9419
+stranger refused: {'code': 3, 'message': 'execution reverted: custom error 0x23295f0e: 000000000000
+SETTING owner invalidates ['ok']
+AFTER vote [("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: c2c008db9d0d25ca30d60080f5ebd3d114dbccd95", 0)] | calldata ('ok', 1) | withdrawal ok 1000000000000000
+back True
+== SX poster 0x2ea9bb3d1022b8e63366ae3ea48ada4e2cd2ac46 owner 0x44ec40d86b4643bd5110ed07be188f8473ad2d3a keysets ['a7521277', '8bfaa6ed', '93dc1c06', '867fdd6e'] valid [1, 0, 0, 0]
+BEFORE invented committee vote ('ok', 1) | calldata ('ok', 1) | vote, unknown keyset refused: {'code': 3, 'message': 'execution reverted: custom  | other sender refused: {'code': 3, 'message': 'execution reverted: custom error 0x2d
+withdrawal before ok 1000000000000000 native token 0xbe9f61555f50dd6167f2772e9cf7519790d96624
+stranger refused: {'code': 3, 'message': 'execution reverted: custom error 0x23295f0e: 000000000000
+SETTING owner invalidates ['ok', "refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 8b", "refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 93", "refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 86"]
+AFTER vote [("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: a75212779a97c6923f914d96c5391390063dc940f", 0), ("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 8bfaa6edfb3fb8dd2c079cbbe46f53094d4045275", 0), ("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 93dc1c065c25c17737b556a379a2375453a388429", 0), ("refused: {'code': 3, 'message': 'execution reverted: custom error 0x00f20c5d: 867fdd6e9e43a27957c683b4029d41ac90b55d0b7", 0)] | calldata ('ok', 1) | withdrawal ok 1000000000000000
+back True
