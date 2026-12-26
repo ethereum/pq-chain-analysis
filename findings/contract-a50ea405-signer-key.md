@@ -2,7 +2,7 @@
 id: contract-a50ea405-signer-key
 format: 2
 title: "Yield gateway pays users' USDT on one role key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key redirects users' payouts; the proxy's admin can upgrade the contract."
 category: quantum-exposure
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Upgrade the gateway to check a post-quantum signature on redeems and claims."
-evidence_level: bytecode
+evidence_level: executed
 checks:
 - id: "proxy-impl"
   storage: "0xa50ea405a1cd1296ab545279ec17181694dd9468"
@@ -166,12 +166,33 @@ checks:
   has: "5db90d77"
   says: "the code contains the unstake function 0x5db90d77"
   for: [whose]
+- id: "sig-pass"
+  call: "0xa50ea405a1cd1296ab545279ec17181694dd9468"
+  from: "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+  data: "0x364cdf060000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000f423f0000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000417f47ccffd986e4a257948da72c888e9081693fea00050f0dd995b897ffdcfa66423c4c6313fadb5953f4a061972699cca64b06aefcefcbfcc27c82ff9024a67d1b00000000000000000000000000000000000000000000000000000000000000"
+  override: {"0xa50ea405a1cd1296ab545279ec17181694dd9468": {"stateDiff": {"0x8e43a7e44acf214f0aa5a85f56ab8dda611790b5d2937443d3c9aa627e604bcc": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}
+  reverts_with: "YG-16: no redeem"
+  says: "0x364cdf06 signed by a test key given SIGNER_ROLE passes the signature check and reverts only because no redeem exists for the dummy id"
+  for: [what, evidence-1, notes]
+- id: "sig-refused"
+  call: "0xa50ea405a1cd1296ab545279ec17181694dd9468"
+  from: "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+  data: "0x364cdf060000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000f423f0000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000417f47ccffd986e4a257948da72c888e9081693fea00050f0dd995b897ffdcfa66423c4c6313fadb5953f4a061972699cca64b06aefcefcbfcc27c82ff9024a67d1b00000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "YG-21: invalid signature"
+  says: "the same call reverts 'YG-21: invalid signature' while the test key lacks SIGNER_ROLE"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5242, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified all proxy, role, and archive-node checks at block 26,700,000; confirmed 256-byte EIP-191 digest from tx 0x21bb8121 and simulated 0x364cdf06 passing signature verification with a test SIGNER_ROLE key. MEDIUM holds."
+  claims: "04eafbbb342b07ae978ad517eb9a60aacbeceb1393fdb7a020c80f11c5c54bac"
 related:
 - contract-a50ea405-rotate-signer-before-migrating
 ---
@@ -206,3 +227,4 @@ The proxy runs unverified code at 0x17b58c50. 0x9aae1c01 requests a vault redeem
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at block 26,700,000 by siriusthemaster:reader-5242 (#5242); verified 256-byte EIP-191 digest from 0x21bb8121 and simulated 0x364cdf06 with a test SIGNER_ROLE key.

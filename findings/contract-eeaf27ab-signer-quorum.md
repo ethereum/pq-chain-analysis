@@ -2,7 +2,7 @@
 id: contract-eeaf27ab-signer-quorum
 format: 2
 title: "USDT pool's signed withdrawals rest on keys an attacker can derive"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged keys take the pool's USDT; the admin can take the upgrade role and replace the code."
 category: quantum-exposure
@@ -24,14 +24,14 @@ contract:
   admin: "0x5b8db861c219edb3173ee62571e6a6b66cd7b8f1"
 value:
   usd: 2
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
 action: "Upgrade the pool to check post-quantum signatures and to call it from a post-quantum account."
-evidence_level: bytecode
+evidence_level: executed
 checks:
 - id: "val0"
   call: "0xeeaf27ab9c201fd299a2be4ac266707ef91a5b55"
@@ -168,12 +168,35 @@ checks:
   ok: true
   says: "the pool's first USDT, 10 USDT in block 24,733,756, came by a plain transfer from 0xfd3ab35c"
   for: [notes]
+- id: "last-in"
+  tx: "0x3ff0cee0481a20dae49876c25835b0f848ff9db22e16d9ce480deac4705fe309"
+  to: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  says: "all 8 USDT inflows (66 USDT, last 50 USDT here) came from operator 0xfd3ab35c, so the 2 USDT left is the operator's"
+  for: [whose, notes]
+- id: "bridge-impl"
+  storage: "0x0d17fabaf8f220158d0a8e5958c9c5739ea95ba8"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000a37c24740d76d8edbfd6290bf20b6c98e23a9ebb"
+  says: "at the block, BRIDGE_ROLE contract 0x0d17faba runs upgraded code 0xa37c2474 (replacing the earlier relay-only code)"
+  for: [notes]
+- id: "bridge-paused"
+  call: "0x0d17fabaf8f220158d0a8e5958c9c5739ea95ba8"
+  fn: "paused()(bool)"
+  is: true
+  says: "0x0d17faba is paused at the block, while 0xeeaf27ab's own 2-of-3 validator withdrawByAdmin remains live"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5242, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified all proxy, role, and archive-node checks at block 26,700,000; confirmed all USDT inflows came from operator 0xfd3ab35c (whose: operator) and that BRIDGE_ROLE contract 0x0d17faba runs upgraded code 0xa37c2474 and is paused while 0xeeaf27ab withdrawByAdmin remains live. MEDIUM holds."
+  claims: "d87ca4d3f3b1d02e0bf784e20e53568ad5d955513e0855e6faa4c47fedaadff9"
 related:
 - contract-eeaf27ab-rotate-signer-before-migrating
 ---
@@ -204,11 +227,7 @@ The proxy runs unverified code at 0xa7a35b25. withdrawByAdmin, the signed deposi
 - Ruled out: a withdrawal by anyone with two validator signatures: the caller needs ADMIN_ROLE.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
-### Questions
-
-- Whose are the 2 USDT? Every transfer in, from block 24,733,756, came from one account, 0xfd3ab35c, by a plain transfer, and the payouts went back to it; it holds no role on the pool.
-- What does 0x0d17faba, which holds BRIDGE_ROLE and paid USDT out, check before it calls the pool? It may be a second signed path or a key with no signature.
-
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at block 26,700,000 by siriusthemaster:reader-5242 (#5242); set whose to operator (all USDT inflows came from operator 0xfd3ab35c) and verified 0x0d17faba runs 0xa37c2474 and is paused at the block.

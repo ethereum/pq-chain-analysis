@@ -2,7 +2,7 @@
 id: vault-3a316f69-signer-key
 format: 2
 title: "Bridge releases deposits on one fixed key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key releases what it holds; the code is fixed, but the operator still signs releases."
 category: quantum-exposure
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5242, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified all 8 Etherscan source and archive-node checks at block 26,700,000 for immutable OPERATOR ECDSA signature release and users deposits. MEDIUM holds."
+  claims: "2d619eade6e9f07c9f60556906b827f4076f148e3194820d1b0b7c60ae8ce9fd"
 related:
 - contract-3a316f69-fixed-operator-key
 ---
@@ -125,3 +131,4 @@ claimWithdrawal (Vault.sol 224) takes a burn hash, a token (zero for ETH), an am
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: confirmed at block 26,700,000 by siriusthemaster:reader-5242 (#5242); verified all 8 Etherscan source and archive-node checks.
