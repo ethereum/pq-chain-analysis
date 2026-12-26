@@ -4,7 +4,7 @@ format: 2
 title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
 status: confirmed
 severity: MEDIUM
-justification: "Forging the group key pays out and mints; the owner can close it and approve each payout with a one-time key."
+justification: "Once opened, forged group keys pay out and mint; unopened, its owner can still pay out behind a one-time key."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,8 +30,8 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Close the bridge, then have an owner contract with a post-quantum check open it for one payout at a time."
-evidence_level: bytecode
+action: "Don't open the bridge with a BLS group key; pay out what it holds behind an owner contract with a post-quantum check."
+evidence_level: executed
 checks:
 - id: withdraw
   source: "0x75c7aa3f81533b870cabf97d00330f448f0c719a"
@@ -130,6 +130,24 @@ checks:
   - justification
   - action
   - notes
+- id: "state-now"
+  call: "0x75c7aa3f81533b870cabf97d00330f448f0c719a"
+  fn: "getCurrentState()(uint8)"
+  is: 0
+  at: 26716000
+  says: "the bridge is closed: it was never opened"
+  for: [justification, action, notes]
+- id: "latest-epoch"
+  call: "0x75c7aa3f81533b870cabf97d00330f448f0c719a"
+  fn: "epochMeta()(uint64,uint64,uint8,uint120)"
+  is: [0, 1778695211, 0, 0]
+  at: 26716000
+  says: "no group key was ever set"
+  for: [justification, action, notes]
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2e90895877ee49d74ca89296b3890e5380ada107/gonka-bridges/README.md"
+  says: "the route on a fork: set a key, wait 30 days closed, pay in one transaction; that key then refused"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -164,7 +182,7 @@ command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the 
 epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
 a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. It still takes ETH in. Rated MEDIUM (step 3; the owner's census session, 2026-12-26; the one-time-signer route, the owner, 2026-12-26): the owner can fix it.
 
-The fix: anyone can close the bridge once no new key came for 30 days, or it was never opened. Then the owner hands its role to a contract with a post-quantum check of its own. For each payout that contract installs a made-up group key, opens, pays and closes in one transaction. Run on a fork at block 26,700,000: 1 ETH sent in was paid out that way, and a stranger's use of the same key before and after was refused. The first payout needs 30 days without a new key.
+The fix: the bridge was never opened and holds no key, so nothing can be forged yet. The owner hands its role to a contract with a post-quantum check of its own. That contract sets a made-up group key, waits 30 days with the bridge closed, then reopens, pays and closes in one transaction. Run on a fork from block 26,716,000: a user was paid, and the key was refused before and after. This ends if the owner opens the bridge with the network's key: it then can't be closed within 30 days of an epoch, and the key of any stored epoch pays out.
 
 ### Checks
 
@@ -177,3 +195,4 @@ The fix: anyone can close the bridge once no new key came for 30 days, or it was
 - 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
 - 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
 - 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.
+- 2026-12-26: the census reader doubted the owner's route (#5633). Run again from the owner's real position, no time skipped: the bridge never opened, so the owner can start at will. MEDIUM kept.

@@ -4,7 +4,7 @@ format: 2
 title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
 status: confirmed
 severity: MEDIUM
-justification: "Forging the group key pays out and mints; the owner can close it and approve each payout with a one-time key."
+justification: "Forging a group key pays out and mints; idle since May, it can be closed and paid out behind a one-time key."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,8 +30,8 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Close the bridge, then have an owner contract with a post-quantum check open it for one payout at a time."
-evidence_level: bytecode
+action: "Close the bridge now, while no epoch comes in, and pay out behind an owner contract with a post-quantum check."
+evidence_level: executed
 checks:
 - id: withdraw
   source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
@@ -130,6 +130,54 @@ checks:
   - justification
   - action
   - notes
+- id: "state-now"
+  call: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  fn: "getCurrentState()(uint8)"
+  is: 1
+  at: 26716000
+  says: "the bridge is open"
+  for: [justification, action, notes]
+- id: "latest-epoch"
+  call: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  fn: "epochMeta()(uint64,uint64,uint8,uint120)"
+  is: [262, 1778697383, 1, 0]
+  at: 26716000
+  says: "its latest key is of epoch 262, set in May 2026"
+  for: [justification, action, notes]
+- id: "idle-30-days"
+  call: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  fn: "isTimeoutReached()(bool)"
+  is: true
+  at: 26716000
+  says: "no epoch came in the 30 days before the block"
+  for: [justification, action, notes]
+- id: "owner-closes-now"
+  call: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  fn: "checkAndHandleTimeout()()"
+  args: []
+  from: "0xc0ef863b1c566f82da3cd2dd083c6716963452bf"
+  is: []
+  at: 26716000
+  says: "so the owner, like anyone, can close the bridge at once"
+  for: [justification, action, notes]
+- id: "close-needs-idle"
+  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  file: "BridgeContract.sol"
+  lines: [1606, 1607]
+  has: "if (block.timestamp - epochMeta.submissionTimestamp <= TIMEOUT_DURATION) {"
+  says: "within 30 days of an epoch nobody can close it"
+  for: [justification, action, notes]
+- id: "any-stored-epoch"
+  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  file: "BridgeContract.sol"
+  line: 1453
+  has: "GroupKey memory groupKeyStruct = epochGroupKeys[cmd.epochId];"
+  says: "while open, withdraw takes the key of any stored epoch, not only the latest"
+  for: [notes, what]
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2e90895877ee49d74ca89296b3890e5380ada107/gonka-bridges/README.md"
+  says: "the route on a fork: close, wait 30 days closed, pay in one transaction; old keys then refused"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -164,7 +212,7 @@ command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the 
 epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
 a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. It still takes ETH in. Rated MEDIUM (step 3; the owner's census session, 2026-12-26; the one-time-signer route, the owner, 2026-12-26): the owner can fix it.
 
-The fix: anyone can close the bridge once no new key came for 30 days, or it was never opened. Then the owner hands its role to a contract with a post-quantum check of its own. For each payout that contract installs a made-up group key, opens, pays and closes in one transaction. Run on a fork at block 26,700,000: 1 ETH sent in was paid out that way, and a stranger's use of the same key before and after was refused. The first payout needs 30 days without a new key.
+The fix, for as long as the bridge stays idle: its latest epoch dates from May 2026, so the 30-day timeout has passed and anyone can close it. Closed, it refuses every stored key. The owner then hands its role to a contract with a post-quantum check of its own. That contract sets a made-up group key, keeps the bridge closed for 30 days, then reopens, pays and closes in one transaction. Run on a fork from block 26,716,000: a user was paid, and the older epoch's key and the new one were refused afterwards. Two limits. Without the 30-day wait the bridge can't close again, and an older epoch's key works on what is left. And one new epoch, which whoever holds the latest key can submit, stops the owner from closing it for 30 days, so an owner of a bridge in use can't start this at will.
 
 ### Checks
 
@@ -177,3 +225,4 @@ The fix: anyone can close the bridge once no new key came for 30 days, or it was
 - 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
 - 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
 - 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.
+- 2026-12-26: the census reader doubted the owner's route (#5633). Run again from the owner's real position, no time skipped: the owner can close the bridge today, and only while no epoch comes in. MEDIUM kept on that.
