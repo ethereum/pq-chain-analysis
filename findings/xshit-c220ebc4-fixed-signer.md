@@ -2,10 +2,9 @@
 id: xshit-c220ebc4-fixed-signer
 format: 2
 title: XSHIT mint stops for good if its relayer's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the relayer's account takes real code; the key is fixed and buyers cannot make it
-  vouch.
+justification: "The relayer key is fixed and buyers cannot make it vouch; who loses the locked reserve is an open question."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -154,6 +153,15 @@ checks:
   says: the contract holds no ETH
   for:
   - evidence-2
+- id: team
+  call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  fn: TEAM()(address)
+  is: '0x4ea4aaa89ba09965710c4301bd84501cd2ea45c1'
+  says: the team address that each mint's payment goes to, another address than the relayer
+  for:
+  - whose
+  - justification
+  - notes
 - id: relayer
   call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
   fn: RELAYER()(address)
@@ -219,7 +227,7 @@ related: []
 
 ## What happens
 
-Buyers get XSHIT for 0.00111 ETH a batch only with a voucher signed by a relayer key set at deployment, which nothing can replace. If that account takes real code, every voucher fails and buyers cannot make it vouch. 3 of 21,000 batches are sold; the operator's own unsold reserve stays locked here.
+Buyers get XSHIT for 0.00111 ETH a batch only with a voucher signed by a relayer key set at deployment, which nothing can replace. If that account takes real code, every voucher fails and buyers cannot make it vouch. 3 of 21,000 batches are sold; the unsold reserve, whose sales pay the team, locks.
 
 ## Evidence
 
@@ -242,9 +250,15 @@ mint(tweetId, signature) checks the price (0.00111 ETH), the global cap of 21,00
 - Ruled out: a closed sale: totalMints is 3 of 21,000 and nothing pauses mint, so the path is open.
 - Ruled out: another exit for the reserve: no owner or sweep function exists; ERC20 transfers move only the caller's balance.
 - Ruled out: ETH held: the contract forwards each payment to TEAM and holds 0 ETH.
+- Who loses: buyers who are refused pay nothing; the unsold reserve leaves only through mint, whose payments go to TEAM 0x4ea4...45c1. RELAYER 0x32c9...82b2 is another address, and no check ties the key to the team.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-26: #5535: a buyer who sends the price with a signature from another key is refused and pays nothing, so only the operator's own unsold reserve locks; INFORMATIONAL and funds-locked stand.
+- 2026-12-26: #5535: back to candidate: no check ties the relayer key to the team that the sales pay, so who loses is a question.
+
+### Questions
+
+- Does the team behind TEAM 0x4ea4...45c1 hold the relayer key 0x32c9...82b2? If so, only the holder loses and the card stays INFORMATIONAL; if not, the team loses its unsold reserve with no update path, and the card is CRITICAL.

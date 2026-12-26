@@ -3,8 +3,8 @@ id: reviewerdistributor-b7d2580d-fixed-signer
 format: 2
 title: "Reviewers are not paid if the fixed TEE signer's account takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: "Breaks only if the TEE signer's account takes real code; the owner can still set it and the contract holds no tokens."
+severity: CRITICAL
+justification: "Once set, nothing replaces the TEE signer or rescues tokens; if its account takes real code, reviewers' tokens lock."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: "liveness"
+impact: funds-locked
 unfixed: third-party
 action: "Set the TEE signer only on an EOA account, or deploy a distributor whose payout check accepts ERC-1271."
 evidence_level: source
@@ -324,7 +324,7 @@ related: []
 
 ## What happens
 
-Reviewers register with a signature from one trusted key the owner sets once; later that key signs whether the paper was accepted, and each reviewer gets a token. The key is not set yet and no tokens are held. If its account takes real code, both steps fail; the owner can still set a fresh signer.
+Reviewers register with a signature from one key the owner sets once; that key later signs whether the paper was accepted, and each reviewer gets a token. The key is not set and nothing is held yet. Once set, nothing replaces it: if its account takes real code, the funded tokens lock.
 
 ## Evidence
 
@@ -336,7 +336,7 @@ Reviewers register with a signature from one trusted key the owner sets once; la
 
 ### Mechanism
 
-The constructor (51-75) sets immutable collection, owner, N and the windows. initializeTeeSigner (77-85) lets the owner set teeSigner once (teeSigner must be zero at 80; zero rejected at 81). register (129-145) requires not distributed, a TEE signer, before registrationEnd, isFullyFunded (216-221), slotIndex < N, not already registered, then ECDSA.tryRecover(registrationDigest(msg.sender), r, vs) at 136-137 and requires err == NoError and signer == teeSigner at 138; it adds msg.sender to recipients (141-143). isAccepted (114-119) and isRejected (121-126) call ECDSA.tryRecover and require NoError and signer == teeSigner. payout (148-190) requires not distributed, a TEE signer, the payout window and isFullyFunded (157); if payoutTokenId == 0 it picks 1 for isAccepted, 2 for isRejected, and reverts InvalidSignature otherwise (159-166); then sets distributed = true and sends one token to each registered recipient with collection.safeTransferFrom (171-187). With real code at teeSigner, tryRecover fails, isAccepted and isRejected return false, payout reverts InvalidSignature at 165, and register reverts InvalidSignature at 138-139. No rescue, upgrade or setter after initializeTeeSigner (18-23).
+The constructor (51-75) sets immutable collection, owner, N and the windows. initializeTeeSigner (77-85) lets the owner set teeSigner once (80). register (129-145) requires a TEE signer, the registration window and isFullyFunded (216-221), then ECDSA.tryRecover over the caller's digest must return teeSigner (136-139). payout (148-190) requires the payout window and isFullyFunded (157), picks token 1 or 2 from isAccepted or isRejected (114-126) and reverts InvalidSignature otherwise (159-166), then sends one token to each registered recipient (171-187). With real code at teeSigner, tryRecover fails and both register and payout revert. No rescue, upgrade or later setter exists.
 
 ### Checks
 
@@ -347,7 +347,7 @@ The constructor (51-75) sets immutable collection, owner, N and the windows. ini
 - Ruled out: update path; no rescue or upgrade, only initializeTeeSigner once, immutable collection and windows.
 - Ruled out: PQ-15; payout and register each check a signature in the call that uses it, and no payout signature is published before it. A migrating signer does no more than one that never signs: a notice about a fixed key.
 - Ruled out: fixed gas; tryRecover forwards all gas.
-- Who loses (R4, the owner, 2026-12-26): nobody's money is locked; the contract holds no tokens and the owner can still set the TEE signer once, so the function dies but nothing is locked: liveness, INFORMATIONAL.
+- Who loses (R3): registration needs both token ids funded to N first, and payout sends them to the registered reviewers. initializeTeeSigner refuses once a signer is set (line 80), and no rescue or upgrade function exists, so once the signer's account takes real code the funded tokens lock for good with no update path. That no tokens are held at the block does not change the rating.
 - Related: reviewerdistributor-d58db8d9-fixed-signer is the same distributor without isFullyFunded; its teeSigner() is 0xfd718d7f94db102fff0056733ead3280c42dbd6c and it holds five of each token.
 
 ### History
@@ -355,3 +355,4 @@ The constructor (51-75) sets immutable collection, owner, N and the windows. ini
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
 - 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17: no party relies on a payout signature before the call that checks it.
 - 2026-12-26: #5535: `impact` was funds-locked; no tokens are held and the owner can still set the signer, so liveness and INFORMATIONAL stay (R4: the function dies, nothing locked).
+- 2026-12-26: #5535: INFORMATIONAL to CRITICAL (R3): the signer is set only once and nothing rescues the funded tokens, so reviewers' tokens lock with no update path; impact liveness to funds-locked.
