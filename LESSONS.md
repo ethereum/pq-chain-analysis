@@ -6,6 +6,23 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-26: counting what a pool holds as what a forger takes (#5330, #209)
+
+- Tried: checking a payout in parts, one call that accepts the forged approval and another that releases the tokens,
+  and writing the pool's whole balance on the card.
+- Scope: 86 of parithosh's MEDIUM cards of $1M or more, each run on a fork from the forged keys or proof to the token
+  transfer. Inverse's markets and eight CCIP pool cards were left out.
+- Yield: a forgery took money on all 86. Twelve cards counted far more than a forger takes at once. Five more left a
+  limit, a wait or a needed key out of the text.
+- Retry of: no.
+- Killed by: what stops a payout sits between the two calls. Rate limits capped CCIP's pools and a USDC lockbox.
+  Accounts with code can't be forged, and a vault's cash was reserved for older withdrawals.
+- Not a stop: Lombard's deposit mints need a second approval, but one ECDSA key signs it and another sends it, and both
+  have used their keys on chain. A forger derives two more keys and mints up to that path's limit, 400 LBTC per six
+  hours.
+- Worth retrying: no. Follow a forged approval until the token moves, and write what leaves at once beside the balance.
+- Evidence: #209, #5330.
+
 ## 2026-12-26: writing a task or pull-request number before the call that creates it returns (#5441, #5491)
 
 - Tried: announcing new tasks and pull requests by number in the same batch of calls as the one that creates them, by

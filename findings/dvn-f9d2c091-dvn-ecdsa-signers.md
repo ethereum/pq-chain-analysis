@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: at most ten independent owners, USDT0 and Stargate among them."
   claims: "6df68e11c11a8dcd0f869d0bdaf14f5a477630b49a5ed9aa666fdd523ef0e2d0"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: quorum 1 of 1 recovers with ecrecover, and the USDT0, XAUt, Stargate and other adapter settings, balances and payout calls match the card."
+  claims: "6df68e11c11a8dcd0f869d0bdaf14f5a477630b49a5ed9aa666fdd523ef0e2d0"
 related: []
 ---
 
