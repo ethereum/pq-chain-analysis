@@ -4,7 +4,7 @@ format: 2
 title: Wormhole-named token bridge pays out reserves on one signer's ECDSA key
 status: confirmed
 severity: MEDIUM
-justification: One forged signer key pays out the token reserve; no upgrade, so a new contract is the fix.
+justification: One forged signer key takes the whole reserve; an owner contract with a post-quantum check can prevent it.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum receipt signatures and have the signer pay the reserve out to it through receipts.
+action: Hand ownership to a contract that checks a post-quantum signature and approves a one-time signer for each payout.
 evidence_level: source
 checks:
 - id: recover
@@ -64,7 +64,7 @@ checks:
   file: project:/contracts/Wormhole.sol
   line: 113
   has: IERC20(tokenAddr).transfer(_msgSender(), receiptAmount);
-  says: a signed receipt pays the reserve token to the caller
+  says: a signed receipt pays the reserve token to the caller; it is the only transfer out
   for:
   - what
   - evidence-2
@@ -133,8 +133,26 @@ checks:
   for:
   - action
   - notes
+- id: handover
+  call: '0x6e838e10e3377576be7290dab0b1dd1f6528562f'
+  fn: transferOwnership(address)()
+  args:
+  - '0xca11bde05977b3631167028862be2a173976ca11'
+  from: '0x68ea31abdc938fa8ee3d32631280aaa81b43a060'
+  is: ''
+  says: the owner can hand its role to a contract
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-key
+  nonce: '0x68ea31abdc938fa8ee3d32631280aaa81b43a060'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -162,7 +180,9 @@ This bridge holds a reserve of the SMRF token that users deposit to cross chains
 
 ### Mechanism
 
-claim (Wormhole.sol 92-116, when live) requires the reserve to cover the amount and the receipt delay (0) to have passed, builds the receipt id from amount, time, caller and bridge ids, refuses a used receipt, and requires verifyReceiptID (152-154: ECDSA over the eth-signed id, equal to signerAddr); then it transfers the token to the caller (113). deposit (118-) takes users' tokens in. setSigner (80), setDelay and flipPaused (84-90) are onlyOwner, and no owner function moves the token: only claim does, so a pause locks the reserve. At the block the bridge is not paused and its token is SMRF; the contract inherits Ownable and ReentrancyGuard, with no upgrade. It is not Wormhole's own bridge. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new contract, funded by signed receipts.
+claim (Wormhole.sol 92-116, when live) requires the reserve to cover the amount and the receipt delay (0) to have passed, builds the receipt id from amount, time, caller and bridge ids, refuses a used receipt, and requires verifyReceiptID (152-154: ECDSA over the eth-signed id, equal to signerAddr); then it transfers the token to the caller (113). deposit (118-) takes users' tokens in. setSigner (80), setDelay and flipPaused (84-90) are onlyOwner, and no owner function moves the token: only claim does, so a pause locks the reserve. At the block the bridge is not paused and its token is SMRF; the contract inherits Ownable and ReentrancyGuard, with no upgrade. It is not Wormhole's own bridge. Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
+
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: in one transaction it set a made-up signer, took the reserve, passed it on and cleared the signer. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0x68ea31ab is a key-held account with 41 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
@@ -173,8 +193,10 @@ claim (Wormhole.sol 92-116, when live) requires the reserve to cover the amount 
 - Sourcify/Blockscout for 0x6e838e10e3377576be7290dab0b1dd1f6528562f: verified, name Wormhole
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Project left empty: no check names the team; the name Wormhole is the contract's own and not that project's.
+- Run on a fork at block 26,700,000: the owner's and a stranger's calls moved nothing. With a test key as signer, one signature took the whole SMRF reserve; the same signature was refused before that key was the signer.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked by a second reader (task #1578): token named, pause read, action corrected (no owner withdrawal); MEDIUM kept, confirmed.
+- 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.

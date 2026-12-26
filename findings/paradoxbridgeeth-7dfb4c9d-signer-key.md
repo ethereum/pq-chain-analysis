@@ -4,7 +4,7 @@ format: 2
 title: Paradox bridge releases locked PRDX on one signer's ECDSA signature
 status: confirmed
 severity: MEDIUM
-justification: One forged signer key releases the 524,870 PRDX the bridge holds; no upgrade, so a new bridge users move to is the fix.
+justification: One forged key takes the 524,870 PRDX held; an owner contract with a post-quantum check can prevent it.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Pay the locked PRDX out through signed claims, close this bridge, and move to one that checks post-quantum signatures.
+action: Hand ownership to a contract that checks a post-quantum signature and approves a one-time signer for each payout.
 evidence_level: source
 checks:
 - id: recover
@@ -57,7 +57,7 @@ checks:
   file: contracts/Bridge/ParadoxBridgeETH.sol
   line: 143
   has: require(paradox.transfer(_sender, _amount));
-  says: a claim the signer signed pays out the locked token
+  says: a claim the signer signed pays out the locked token; nothing else pays out what is held
   for:
   - what
   - evidence-2
@@ -195,8 +195,26 @@ checks:
   says: the owner sent 400,000 PRDX to the bridge by a plain transfer, beside users' deposits
   for:
   - whose
+- id: handover
+  call: '0x7dfb4c9d74c1f95d6270aecb3f8e114c75e4a667'
+  fn: transferOwnership(address)()
+  args:
+  - '0xca11bde05977b3631167028862be2a173976ca11'
+  from: '0x03db7c6aa9e0bdbfb85355097369c8fe2c8810dc'
+  is: ''
+  says: the owner can hand its role to a contract
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-key
+  nonce: '0x03db7c6aa9e0bdbfb85355097369c8fe2c8810dc'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -230,7 +248,9 @@ Users lock the Paradox token (PRDX) here to bridge it, and the open bridge relea
 
 ### Mechanism
 
-claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) checks the signature with verify (189-208): the message hash of sender, chains, amount and nonce, recovered with ECDSA, must equal bridgeSigner (206), and then pays out the token (143). deposit (63-80) locks users' tokens. updateBridgeSigner (148) is onlyOwner; the contract inherits only Ownable. At the block it holds 524,870.88 PRDX (balanceOf on paradox(), 18 decimals) and no ETH; PRDX is not priced, so value.usd is 0. The PRDX came from users' deposits and a 400,000 PRDX plain transfer from the owner (whose: mixed). The bridge is open, so claim can run. The signer 0xcff39325 is a codeless key set in the constructor (57), still the signer at the last claim (block 19,117,251); its claim signatures in calldata reveal its public key. The owner 0x03db7c6a, a live EOA, can replace it (148) and close the bridge (157); the other owner functions set the fee, fee wallet and chains (153-168). The fix is to pay the PRDX out by signed claims and move to a new bridge. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) checks the signature with verify (189-208): the message hash of sender, chains, amount and nonce, recovered with ECDSA, must equal bridgeSigner (206), and then pays out the token (143). deposit (63-80) locks users' tokens. updateBridgeSigner (148) is onlyOwner; the contract inherits only Ownable. At the block it holds 524,870.88 PRDX (balanceOf on paradox(), 18 decimals) and no ETH; PRDX is not priced, so value.usd is 0. The PRDX came from users' deposits and a 400,000 PRDX plain transfer from the owner (whose: mixed). The bridge is open, so claim can run. The signer 0xcff39325 is a codeless key set in the constructor (57), still the signer at the last claim (block 19,117,251); its claim signatures in calldata reveal its public key. The owner 0x03db7c6a, a live EOA, can replace it (148) and close the bridge (157); the other owner functions set the fee, fee wallet and chains (153-168). Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
+
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: behind a hash-based one-time signature, it set a made-up signer, paid out all the PRDX and cleared the signer, in one transaction. It helps only while the owner still controls its key: 0x03db7c6a is a key-held account with 52 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
@@ -242,8 +262,10 @@ claim (ParadoxBridgeETH.sol 113-146, when the bridge is open) checks the signatu
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Project left empty: no check names the team.
 - Explorer token list (Blockscout) and token transfers: PRDX is the only token the bridge received; balances read with call checks.
+- Run on a fork at block 26,700,000: the owner's and a stranger's calls moved nothing. With a test key as signer, one signature took all 524,870.88 PRDX; the same signature was refused before that key was the signer.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
-- 2026-12-11: second reading (#1836) answered the open question (what the bridge holds beyond priced tokens, the signer's key and who can rotate it): 524,870.88 PRDX, users' and the owner's; signer 0xcff39325 with signatures on chain; the live owner rotates it. Whose corrected to mixed, title token to PRDX, action reworded; MEDIUM kept, confirmed.
+- 2026-12-11: second reading (#1836) holdings, signer and owner read; whose corrected to mixed; confirmed.
+- 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.

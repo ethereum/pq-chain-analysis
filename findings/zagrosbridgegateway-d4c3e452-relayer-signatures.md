@@ -4,7 +4,7 @@ format: 2
 title: Paused Zagros gateway unlocks tokens on two relayers' ECDSA signatures
 status: confirmed
 severity: MEDIUM
-justification: Two forged relayer keys unlock locked tokens once unpaused; no upgrade, so a new gateway is the fix.
+justification: Two forged relayer keys take the tokens once unpaused; an owner contract with a post-quantum check can prevent it.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the gateway paused and deploy one that checks post-quantum relayer signatures.
+action: Hand ownership to a contract that checks a post-quantum signature and approves a one-time signer for each payout.
 evidence_level: source
 checks:
 - id: recover
@@ -74,7 +74,7 @@ checks:
   file: contracts/ZagrosBridgeGateway.sol
   line: 314
   has: IERC20(_token).safeTransfer(_recipient, _amount);
-  says: a signed claim unlocks the token to the recipient
+  says: a signed claim unlocks the token to the recipient; it is the contract's only transfer out
   for:
   - what
   - evidence-2
@@ -139,8 +139,26 @@ checks:
   says: the owner is a live account that has sent transactions
   for:
   - notes
+- id: handover
+  call: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  fn: transferOwnership(address)()
+  args:
+  - '0xca11bde05977b3631167028862be2a173976ca11'
+  from: '0x00000005668becb40d7eaafdae73ed6347932d49'
+  is: ''
+  says: the owner can hand its role to a contract
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-key
+  nonce: '0x00000005668becb40d7eaafdae73ed6347932d49'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -168,7 +186,9 @@ Users lock tokens in this gateway, and claimTokens unlocks them to a recipient w
 
 ### Mechanism
 
-claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supported token, an unprocessed source hash and at least requiredSignatures (2) signatures (291), each recovered with OpenZeppelin ECDSA (300), ascending, a relayer (302) active past its activation delay; then it sends the token to the recipient (314). lockTokens takes users' tokens in (243). The gateway is paused, so the path is dormant; unpause (206), setRelayer (169) and setRequiredSignatures are onlyOwner, and no owner function moves locked tokens, so users get them back only through a signed claim once unpaused. Six relayers are registered, and the owner 0x00000005 is a live account (nonce 106). The contract inherits ReentrancyGuard, Ownable, Pausable and EIP712, with no upgrade. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new gateway.
+claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supported token, an unprocessed source hash and at least requiredSignatures (2) signatures (291), each recovered with OpenZeppelin ECDSA (300), ascending, a relayer (302) active past its activation delay; then it sends the token to the recipient (314). lockTokens takes users' tokens in (243). The gateway is paused, so the path is dormant; unpause (206), setRelayer (169) and setRequiredSignatures are onlyOwner, and no owner function moves locked tokens, so users get them back only through a signed claim once unpaused. Six relayers are registered, and the owner 0x00000005 is a live account (nonce 106). The contract inherits ReentrancyGuard, Ownable, Pausable and EIP712, with no upgrade. Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
+
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: it registered two made-up relayers and, a day later, unpaused, paid the whole balance out, paused and removed them. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0x00000005 is a key-held account with 106 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
@@ -180,8 +200,10 @@ claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supporte
 - Sourcify/Blockscout for 0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25: verified, name ZagrosBridgeGateway
 - value at block 26,600,000: 0.00 ETH + 1 priced token = $1
 - Project left empty: no check names the team.
+- Run on a fork at block 26,700,000: the owner's and a stranger's calls moved nothing, paused or not. With test keys as relayers past their activation delay, two signatures took the whole balance; one signature, unlisted keys, or a paused gateway were refused.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked by a second reader (task #1578): relayer count and owner liveness read; MEDIUM kept, confirmed.
+- 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.

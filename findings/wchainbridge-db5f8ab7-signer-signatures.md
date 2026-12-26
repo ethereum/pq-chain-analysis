@@ -4,7 +4,7 @@ format: 2
 title: WChain bridge mints wrapped WCO on three of four signers' ECDSA keys
 status: confirmed
 severity: MEDIUM
-justification: Three forged signer keys mint unbacked wrapped WCO; no upgrade, so a new token and bridge holders move to is the fix.
+justification: Three forged keys mint unlimited unbacked WCO; an owner contract with a post-quantum check can prevent it.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a new wrapped token and bridge that check post-quantum signatures, and move holders to them.
+action: Hand ownership to a contract that checks a post-quantum signature and approves a one-time signer for each payout.
 evidence_level: source
 checks:
 - id: recover
@@ -140,8 +140,43 @@ checks:
   for:
   - action
   - notes
+- id: burn-quorum
+  source: '0xdb5f8ab72a9dd68cbc19da1fca783052e50fa53d'
+  file: contracts/Bridge.sol
+  line: 176
+  has: if (valid_count > (_signers.length() * 2) / 3) {
+  says: burning to bridge back needs the same signer quorum as minting
+  for:
+  - what
+  - justification
+  - notes
+- id: circulating
+  call: '0xc79574dff58e51d012da4bd2fb9e4b0806f6b374'
+  fn: totalSupply()(uint256)
+  is: '8000000000000000000'
+  says: 8 WCO (18 decimals) are in circulation at the block
+  for:
+  - notes
+- id: handover
+  call: '0xdb5f8ab72a9dd68cbc19da1fca783052e50fa53d'
+  fn: transferOwnership(address)()
+  args:
+  - '0xca11bde05977b3631167028862be2a173976ca11'
+  from: '0xaa2def7cc11187e7673f592ff6057cc5f71dbbb1'
+  is: ''
+  says: the owner can hand its role to a contract
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-key
+  nonce: '0xaa2def7cc11187e7673f592ff6057cc5f71dbbb1'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -157,7 +192,7 @@ related: []
 
 ## What happens
 
-This bridge mints wrapped WCO to a caller when more than two thirds of its signers, three of four, sign the mint with ECDSA; holders burn it here, also with the quorum, to bridge back. A quantum attacker who derives three signer keys can mint any amount of wrapped WCO to itself and bridge it back.
+This bridge mints wrapped WCO to a caller when more than two thirds of its signers, three of four, sign the mint with ECDSA; holders burn it here, on the same signatures. The bridge holds no pool. A quantum attacker with three signer keys can mint unbacked WCO without limit, diluting every holder.
 
 ## Evidence
 
@@ -169,7 +204,9 @@ This bridge mints wrapped WCO to a caller when more than two thirds of its signe
 
 ### Mechanism
 
-mint (Bridge.sol 187-205) requires more than (2n/3) signatures, the next nonce for the caller, then getValidSignerCount (88-): each (v,r,s) recovered with ecrecover (92), counted once if a stored signer (93); with more than 2n/3 valid (196) it mints wco_token to msg.sender (201). burn (167-185) needs the same quorum and burns. Four signers are stored, so three are needed; the wrapped token accepts mint from the bridge. addSigner and removeSigner (151-160) are onlyOwner; the contract inherits only Ownable2Step. The wrapped token's owner is immutable and is this bridge, so minting cannot move to another bridge; the owner can stop minting only by removing signers, which also stops burn. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new token and bridge that holders move to.
+mint (Bridge.sol 187-205) requires more than (2n/3) signatures, the next nonce for the caller, then getValidSignerCount (88-): each (v,r,s) recovered with ecrecover (92), counted once if a stored signer (93); with more than 2n/3 valid (196) it mints wco_token to msg.sender (201). burn (167-185) needs the same quorum and burns. Four signers are stored, so three are needed; the wrapped token accepts mint from the bridge. addSigner and removeSigner (151-160) are onlyOwner; the contract inherits only Ownable2Step. The wrapped token's owner is immutable and is this bridge, so minting cannot move to another bridge; the owner can stop minting only by removing signers, which also stops burn. Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
+
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: in one transaction it replaced the four signers by made-up ones, minted WCO, burned some of it and removed them. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0xaa2def7c is a key-held account with 18 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
@@ -180,8 +217,10 @@ mint (Bridge.sol 187-205) requires more than (2n/3) signatures, the next nonce f
 - Sourcify/Blockscout for 0xdb5f8ab72a9dd68cbc19da1fca783052e50fa53d: verified, name WChainBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Project left empty: no check names the team.
+- Run on a fork at block 26,700,000: with test keys as signers, three signatures minted 10^12 WCO to the caller; two keys, or keys that are not signers, were refused. With every signer removed, burn failed with and without signatures.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked by a second reader (task #1578): action corrected (the wrapped token's owner is immutable, so the fix is a new token and bridge); MEDIUM kept, confirmed.
+- 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.

@@ -4,7 +4,7 @@ format: 2
 title: QubitsBridge releases locked tokens on two attesters' ECDSA signatures
 status: confirmed
 severity: MEDIUM
-justification: Two forged attester keys release the locked tokens; no upgrade, so a new bridge users move to is the fix.
+justification: Two forged attester keys take the locked tokens; an owner contract with a post-quantum check can prevent it.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum attester signatures and have the attesters release the locked tokens to it.
+action: Hand ownership to a contract that checks a post-quantum signature and approves a one-time signer for each payout.
 evidence_level: source
 checks:
 - id: recover
@@ -65,7 +65,7 @@ checks:
   file: src/QubitsBridge.sol
   line: 99
   has: bits.safeTransfer(r.to, r.amount);
-  says: a signed batch sends the locked token to each recipient
+  says: a signed batch sends the locked token to each recipient; it is the only transfer out
   for:
   - what
   - evidence-2
@@ -105,8 +105,26 @@ checks:
   for:
   - evidence-3
   - justification
+- id: handover
+  call: '0x71c1020abf460342a3d5b6a96c719b95d1dfee40'
+  fn: transferOwnership(address)()
+  args:
+  - '0xca11bde05977b3631167028862be2a173976ca11'
+  from: '0x5cc95f47da9606bdd023adaf821b72262bf98942'
+  is: ''
+  says: the owner can hand its role to a contract
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-key
+  nonce: '0x5cc95f47da9606bdd023adaf821b72262bf98942'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -134,7 +152,9 @@ Users lock a token here to bridge it, and the bridge releases it on a batch that
 
 ### Mechanism
 
-release (QubitsBridge.sol 83-102, any caller, whenNotPaused) hashes the batch, requires threshold (2) signatures, each recovered with ECDSA (88), a stored attester (89) and ascending; then for each unreleased id it sends the token to r.to (99). lock (73-78) takes users' tokens in. setAttesters (124) is onlyOwner, and no owner function moves the locked token: only a signed release does; the contract inherits Ownable2Step and Pausable, with no upgrade. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new bridge.
+release (QubitsBridge.sol 83-102, any caller, whenNotPaused) hashes the batch, requires threshold (2) signatures, each recovered with ECDSA (88), a stored attester (89) and ascending; then for each unreleased id it sends the token to r.to (99). lock (73-78) takes users' tokens in. setAttesters (124) is onlyOwner, and no owner function moves the locked token: only a signed release does; the contract inherits Ownable2Step and Pausable, with no upgrade. Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
+
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: in one transaction it set a made-up attester, paid the whole balance out and cleared the attester. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0x5cc95f47 is a key-held account with 88 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
@@ -145,8 +165,10 @@ release (QubitsBridge.sol 83-102, any caller, whenNotPaused) hashes the batch, r
 - Sourcify/Blockscout for 0x71c1020abf460342a3d5b6a96c719b95d1dfee40: verified, name QubitsBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Project left empty: no check names the team.
+- Run on a fork at block 26,700,000: the owner's and a stranger's calls moved nothing, paused or not. With test keys as attesters, two signatures took the whole balance; one signature, or keys that are not attesters, were refused.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked by a second reader (task #1578): action corrected (no owner withdrawal: only attester-signed releases move the token); MEDIUM kept, confirmed.
+- 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.
