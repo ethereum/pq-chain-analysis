@@ -219,7 +219,7 @@ checks:
   says: a depositor may ask to exit
   for: [notes]
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported

@@ -195,7 +195,7 @@ checks:
   says: 'Only a passed attestation records a key, and nothing removes one.'
   for: [justification, notes]
 sources:
-- who: "parithosh:01a257b2-46d3"
+- who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
