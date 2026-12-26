@@ -3,8 +3,8 @@ id: dvn-276e6b11-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges approvals that count for the ZERO token; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges approvals that count for the ZERO token; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -193,7 +193,7 @@ LayerZero's own registry calls this verifier Switchboard. An administrator submi
 
 ZERO is an OFT that mints on delivery; a message for 1,000,000 ZERO passes. For endpoints 30102 and 30110 it requires LayerZero Labs (0x589dedbd) and two of P2P (0x06559ee3), MIM (0x0ae4e6a9), this verifier, Horizen (0x38027580) and Gitcoin (0x38179d3b). So three verifiers must be forged together. It also stands on the optional list of MOFT (0x2ed93041, supply 0), where its approval is never needed: the verifiers MOFT requires are on that list too and already meet its threshold of one.
 
-Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
+Rated MEDIUM (exposure rubric, step 3): one owner can drop this verifier from the only application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -210,3 +210,4 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5267.
 - 2026-12-25: confirmed for #5282: the applications rebuilt from every receive setting that names this verifier and re-read at the block; each payout or mint run with balance or supply reads around it. Rating unchanged.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

@@ -3,8 +3,8 @@ id: dvn-cc9da5b1-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of ten approvals the LA token needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of ten approvals the LA token needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -155,7 +155,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exa
 
 LayerZero's registry calls this verifier Ubisoft and marks it deprecated. LA requires LayerZero Labs, Twinstake and Google, plus seven of its optional list.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -174,3 +174,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302; MOFT (0x2ed93041) does not list this verifier, so the sentence naming it is removed.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

@@ -3,8 +3,8 @@ id: dvn-4cf40b43-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The keys alone forge messages to three empty adapters; one owner can drop this verifier."
+severity: MEDIUM
+justification: 'The keys alone forge messages to three empty adapters; one owner can switch once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -240,7 +240,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 176) checks MultiSig.verifySignatures: exa
 
 The adapters are 0x426882f0 (USDC), 0x605b8621 (WBTC) and 0xa8768fae (WETH), each for endpoints 30110 and 30401. They release what users lock in them. All three were empty at the block.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -259,3 +259,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

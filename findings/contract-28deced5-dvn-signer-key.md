@@ -3,8 +3,8 @@ id: contract-28deced5-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of three approvals EURR needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of three approvals EURR needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -215,7 +215,7 @@ LayerZero's own registry calls this verifier Bridge. An administrator submits ap
 
 EURR's adapter (BridgeStablecoin_OFT) mints and burns; it holds nothing. For endpoints 30168 and 30109 it requires this verifier plus two of LayerZero Labs (0x589dedbd), Fidelity (0xc61af570) and Google (0xd56e4eab). EURR's supply is 1,682,514.81 EURR; a message for 1,000,000 EURR mints it. Three message counters (OmniCounter: 0x6ffbda7c, 0xe29c97d5, 0xf2f02319), all owned by 0x39f86ece, list this verifier as well; they only count messages and hold no token, so nothing can be taken through them. The second accepts this verifier alone.
 
-Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that guards value by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
+Rated MEDIUM (exposure rubric, step 3): one owner can drop this verifier from the only application that guards value by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -232,3 +232,4 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5267.
 - 2026-12-25: confirmed for #5282: the applications rebuilt from every receive setting that names this verifier and re-read at the block; each payout or mint run with balance or supply reads around it. Rating unchanged.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

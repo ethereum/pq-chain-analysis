@@ -3,8 +3,8 @@ id: contract-0cea5a94-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of five approvals the SYLV token needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of five approvals SYLV needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -189,7 +189,7 @@ LayerZero's own registry calls this verifier Nodit. An administrator submits app
 
 SYLV is an OFT that mints on delivery; a message for 1,000,000 SYLV passes. For endpoint 30102 it requires this verifier, Ondo (0x241c66a9), LayerZero Labs (0x589dedbd), Chainlink CCIP (0x771d10d0) and Canary (0xa4fe5a5b). No other application on Ethereum lists this verifier.
 
-Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
+Rated MEDIUM (exposure rubric, step 3): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -207,3 +207,4 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5267.
 - 2026-12-25: confirmed for #5282: the applications rebuilt from every receive setting that names this verifier and re-read at the block; each payout or mint run with balance or supply reads around it. Rating unchanged.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet (the owner, #209).

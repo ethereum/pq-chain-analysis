@@ -3,8 +3,8 @@ id: armoreumcustomdvn-d96a211b-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges approvals for three applications of the same owner, who can drop the verifier with one call."
+severity: MEDIUM
+justification: 'The key forges approvals for three applications; their owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -131,7 +131,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Th
 
 verifyPacket (lines 190-234) is open only to the operator contract 0x4beff2f7 and needs a route the owner has switched on; all routes were off when the migration notice was written. The signer, the owner of the verifier and the controller of the applications 0x12ed7508, 0x000185b9 and 0xc4f3fe37 are one account, 0x69009068. So the key opens everything here, with or without the signature check.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -150,3 +150,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
