@@ -3,8 +3,8 @@ id: contract-c398a26b-sp1-proof
 format: 2
 title: A USDC vault pays out on SP1 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: 'A forged proof could release the vault''s USDC; the SP1 gateway''s owner can freeze the route this verifier uses.'
+severity: CRITICAL
+justification: 'A forged proof takes the vault''s USDC; the vault''s verifier can''t change, and deposits leave only on such a proof.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Ask Succinct to add a post-quantum route and freeze 0x4388a21c, or point the vault at a post-quantum verifier.'
+action: 'Stop taking deposits, pay out what is owed, and move to a vault whose verifier checks a post-quantum proof.'
 evidence_level: trace
 checks:
 - id: selector
@@ -110,6 +110,23 @@ checks:
   is: '0xcafef00d348adbd57c37d1b77e0619c6244c6878'
   says: the gateway's owner, a Safe
   for: [justification, notes]
+- id: vault-one-exit
+  bytecode: '0xe7a432a28b20621a70e845c7f202004cf98e7a2c'
+  has: 63a9059cbb
+  says: 'the vault code holds the USDC transfer call that pays a deposit out'
+  for: [notes]
+- id: vault-no-setter
+  selector: '0xe7a432a28b20621a70e845c7f202004cf98e7a2c'
+  fn: setFinalityVerifier(address)
+  absent: true
+  says: 'the vault has no function to name another verifier'
+  for: [justification, notes]
+- id: vault-no-upgrade
+  storage: '0xe7a432a28b20621a70e845c7f202004cf98e7a2c'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the vault is not an upgradeable proxy'
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -138,7 +155,7 @@ This unverified contract is the finality verifier of a USDC vault: the vault pay
 
 ### Mechanism
 
-In transaction 0x710747c5 the vault 0xe7a432a2 (unverified) calls this contract (0x54b83fbf), which calls the gateway's verifyProof with a v6.1.0 proof (selector 0x4388a21c); the vault then transfers USDC out. The decompiled code holds the gateway and USDC as constants, so the gateway cannot change here. The vault's finalityVerifier is this contract and it holds 452.61 USDC, all owed to depositors (totalObligations). Who may call the vault's release, and whether its owner can repoint finalityVerifier, is not read; the gateway's owner, a Safe, can freeze the route this contract's proofs use. One known operator: LOW.
+In transaction 0x710747c5 the vault 0xe7a432a2 (unverified) calls this contract (0x54b83fbf), which calls the gateway's verifyProof with a v6.1.0 proof (selector 0x4388a21c); the vault then transfers USDC out. The decompiled code holds the gateway and USDC as constants, so the gateway cannot change here. The vault's finalityVerifier is this contract and it holds 452.61 USDC, all owed to depositors (totalObligations). The vault's code has no DELEGATECALL. Its bytecode has one USDC transfer out, and it comes after its one call to this contract; the owner's functions in the decompiled code only pause the vault and hand over its ownership. So depositors have no way out but a proof. Succinct can freeze the route, but it doesn't administer the vault, and a freeze leaves the deposits stuck: CRITICAL.
 
 ### Checks
 
@@ -158,3 +175,4 @@ In transaction 0x710747c5 the vault 0xe7a432a2 (unverified) calls this contract 
 - 2026-12-09: linked to the USDC vault by transaction 0x710747c5 (Xatu traces, then its call tree on an archive node) and the vault's finalityVerifier.
 - 2026-12-09: valued at the vault's USDC (escrow, was 0 held): what a forged proof could release elsewhere.
 - 2026-12-09: rated LOW (step 2): the gateway is fixed in its code and its owner can freeze the route.
+- 2026-12-26: LOW to CRITICAL: Succinct's freeze isn't the vault's fix (AGENTS.md, the owner, 2026-12-25), and nothing in the vault can switch the verifier.

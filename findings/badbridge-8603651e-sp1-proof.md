@@ -3,8 +3,8 @@ id: badbridge-8603651e-sp1-proof
 format: 2
 title: BadBridge mints bridged NFTs on SP1 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: 'A forged membership proof mints an escrowed NFT to the wrong owner; the SP1 gateway''s owner can freeze the route.'
+severity: CRITICAL
+justification: 'A forged proof mints escrowed NFTs to anyone; the bridge, its client and their verifier are fixed, and no admin exists.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Ask Succinct to add a post-quantum route and freeze the Groth16 ones; BadBridge cannot change its verifier itself.'
+action: 'Stop bridging in, and move the NFTs to a bridge whose client checks a post-quantum proof.'
 evidence_level: source
 checks:
 - id: groth16-verification
@@ -173,7 +173,7 @@ Anyone can submit BadBridge a batch of Cosmos Hub escrow entries with an SP1 mem
 
 ### Mechanism
 
-submitBatch (BadBridge.sol 136-161) checks the light client is not frozen, anchors the consensus state, requires the membership program's key, calls client.VERIFIER().verifyProof (146) and records each entry's recipient, first proof wins (155); claim mints the NFT to that recipient (168). A forged proof against a real consensus root names any recipient for an unclaimed token. BadBridge has no owner (49), its client is immutable (79) and so is the client's verifier, the gateway (client 40). The gateway's owner, a Safe, can freeze the BN254 routes and add a post-quantum one (gateway 37, 54); the program key stays the same, so the bridge works again once proofs come on the new route. One known operator: LOW.
+submitBatch (BadBridge.sol 136-161) checks the light client is not frozen, anchors the consensus state, requires the membership program's key, calls client.VERIFIER().verifyProof (146) and records each entry's recipient, first proof wins (155); claim mints the NFT to that recipient (168). A forged proof against a real consensus root names any recipient for an unclaimed token. BadBridge has no owner (49), its client is immutable (79) and so is the client's verifier, the gateway (client 40). Succinct can freeze the BN254 routes and add another (gateway 37, 54), but it doesn't administer this bridge, so that isn't its fix: CRITICAL, as on badbridge-496f8d31, whose client and verifier are the same.
 
 ### Checks
 
@@ -190,3 +190,4 @@ submitBatch (BadBridge.sol 136-161) checks the light client is not frozen, ancho
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: its light client has its own entry in #364 (sp1ics07tendermint-4bb8a05d-sp1-proof); name it in related once on main.
 - 2026-12-09: rated LOW (step 2): BadBridge and its client cannot change their verifier, and the gateway's owner can freeze the route a forged proof uses. That settles the earlier question on NFTs minted ahead of their owner, which no longer decides the rating.
+- 2026-12-26: LOW to CRITICAL: Succinct's freeze isn't this bridge's fix (AGENTS.md, the owner, 2026-12-25).
