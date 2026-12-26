@@ -508,5 +508,6 @@ executeReadPreImage takes a blob hash (argumentData 2): the KZG proof's first wo
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 as a candidate, LOW.
-- 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; chain 1024's blob batches are 348, not 407. LOW to MEDIUM: a blob path that only an upgrade closes.
+- 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; chain 1024: 348 blob batches, not 407. LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, several owners would have to act and one rollup is paused. Guards corrected.
+- 2026-12-26: MEDIUM kept (the owner, 2026-12-26).

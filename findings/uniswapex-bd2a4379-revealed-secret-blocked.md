@@ -16,7 +16,8 @@ contract:
   name: UniswapEX
   code: verified
   code_url: https://etherscan.io/address/0xbd2a43799b83d9d0ff56b85d4c140bce3d1d1c6c#code
-  copies: 1
+  copies: 2
+  family: "0xe74a3102569a48bef91c1e38ac99cc35a099e605f05278c25c600e37c2bb588a"
   upgradeable: 'no'
 value:
   usd: 3445
