@@ -3,7 +3,7 @@ id: amlokprojectwallet-1a667f41-fixed-signer
 format: 2
 title: Project owner's USDC locks if the platform signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The owner submits a platform signature and loses; the key is fixed and only the platform's account can vouch.
 category: migration-notice
 pattern: PQ-17
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x1a667f41798b37a732e20214a988c0e0595c58bd#code
   proxy_of: "0x152e97bd9c8d5091db049aea84ec0d8bf416ce6c"
-  copies: 1
-  family:
+  copies: 24
+  family: 0d40925510b7f31240a9edb9fed1b3eb
   upgradeable: "no"
   admin: "0xd74f26ec25d5ccda30b808beba2b22c6dcf05a2f"
 value:
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Clone with no upgrade; the owner sends withdrawal and is paid the USDC, only on the platform key's signature; the key is set once in initialize; whose is users: the owner's own USDC"
   claims: "83125debd103af7b188dfd4cb6bc3edfba521562a8b4565f8621eebb03379295"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "fc22e0b095932c8b4affc3d6198dc39760d060853a224a1bbbe410bf223fd76b"
 related:
 - amlokprojectwallet-f4565a4e-fixed-signer
 ---
@@ -169,3 +175,4 @@ Same code as the card amlokprojectwallet-f4565a4e-fixed-signer; its reading of t
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of amlokprojectwallet-f4565a4e-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): whose filled.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their four owners would each have to switch verifiers."
   claims: "060df0514d1ded9b45becd7f709189ec4740a4c92c71e78d4d5d3f3e1880c011"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: two signers with quorum 2 recover with ECDSA, a real verification succeeded, and the applications' settings and owners match the card."
+  claims: "060df0514d1ded9b45becd7f709189ec4740a4c92c71e78d4d5d3f3e1880c011"
 related: []
 ---
 
