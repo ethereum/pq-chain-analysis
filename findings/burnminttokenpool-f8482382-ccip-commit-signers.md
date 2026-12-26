@@ -2,7 +2,7 @@
 id: burnminttokenpool-f8482382-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint w2025 on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -140,12 +140,53 @@ checks:
   is: "BurnMintTokenPool 1.5.1"
   says: "the contract calls itself BurnMintTokenPool 1.5.1"
   for: [name, notes]
+- id: "setrouter-stranger"
+  call: "0xf84823822e55ca7ca087adf188a7b3fc60e1b3bd"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0xf84823822e55ca7ca087adf188a7b3fc60e1b3bd"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000055c67227e8c0b329000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8b81420441ac3933c58d1190c8499c2f89eb1263"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0xf84823822e55ca7ca087adf188a7b3fc60e1b3bd"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000055c67227e8c0b329000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: delegated-code owner, mint 36,774,892,746 w2025 from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code bytecode."
+  claims: "66af050d163288c39c921b4fd84a50e74f0d202e7124d217e996442a731fede4"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

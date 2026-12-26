@@ -2,7 +2,7 @@
 id: burnmintwithexternalmintertokenpool-2362dfb4-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint USDx on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -129,12 +129,65 @@ checks:
   is: "BurnMintWithExternalMinterTokenPool 2.0.0"
   says: "the contract calls itself BurnMintWithExternalMinterTokenPool 2.0.0"
   for: [name, notes]
+- id: "setrouter-stranger"
+  call: "0x2362dfb465485b6f0d50cac01696c98dde23e73b"
+  data: "0xae39a257000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0x2362dfb465485b6f0d50cac01696c98dde23e73b"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000029dbbd42639f12960000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2519892273dcded24e7397fe5fdf91a47bcbaf26"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0x2362dfb465485b6f0d50cac01696c98dde23e73b"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000029dbbd42639f12960000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "limitadmin"
+  call: "0x2362dfb465485b6f0d50cac01696c98dde23e73b"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0x2519892273dcded24e7397fe5fdf91a47bcbaf26", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is the owner Safe"
+  for: [notes]
+- id: "safe-owners"
+  call: "0x2519892273dcded24e7397fe5fdf91a47bcbaf26"
+  fn: "getOwners()(address[])"
+  is: ["0xab65a42fe74f005efac7b95581d0ab7cf4efc4d0"]
+  says: "the owner Safe has 1 owners and acts on 1 signatures"
+  for: [evidence-3, notes]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 1-of-1 Safe owner, mint 0.10 USDx from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code bytecode."
+  claims: "2d99aad9fecbece34cdf428698a26455fc89d5c8607083ea5424c4e77458751e"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
