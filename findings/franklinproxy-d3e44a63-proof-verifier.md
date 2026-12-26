@@ -3,8 +3,8 @@ id: franklinproxy-d3e44a63-proof-verifier
 format: 2
 title: Franklin prototype rollup accepts BN254 proofs a quantum computer could forge
 status: confirmed
-severity: MEDIUM
-justification: One key and a forged proof drain the ETH held; the verifier is fixed in code, so a redeploy fixes it.
+severity: CRITICAL
+justification: One key and forged proofs drain the ETH held; nobody can change the check, and depositors have no other way out.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: Stop accepting deposits; a redeploy needs a hash-based verifier, and the operator should verify the committed batches so users can exit.
+action: Stop accepting deposits; the operator should prove the committed blocks, so that depositors can exit while that is still safe.
 evidence_level: source
 checks:
 - id: verify
@@ -121,19 +121,19 @@ checks:
   file: Exitor.sol
   line: 746
   has: "only accounts that are registered and not pending exit can exit"
-  says: a user may start an exit only from an account a verified block registered
+  says: a user may ask to exit from an account that a first deposit registered
   for: [what, notes]
 - id: no-verified-deposit
   call: "0xd3e44a63f0367daf14f3631b868325d302bd7b27"
   fn: "lastVerifiedDepositBatch()(uint256)"
   is: 0
-  says: no deposit batch was ever verified, so no account was registered and none can start an exit
+  says: no deposit batch was ever verified, so the rollup credits no depositor yet
   for: [what, justification, action, notes]
 - id: committed-deposits
   call: "0xd3e44a63f0367daf14f3631b868325d302bd7b27"
   fn: "lastCommittedDepositBatch()(uint256)"
   is: 10
-  says: ten deposit batches were committed, so the cancel path closed behind the depositors
+  says: ten deposit batches were committed, one per deposit, so none can be cancelled
   for: [what, notes]
 - id: deposit-count
   call: "0xd3e44a63f0367daf14f3631b868325d302bd7b27"
@@ -183,6 +183,41 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: the ZeppelinOS admin slot is empty
   for: [notes]
+- id: exit-queues
+  source: "0xa756079526e2fb008290b93d65e297ade6fe5e03"
+  file: Exitor.sol
+  lines: [747, 750]
+  has: 'account.state = uint8(AccountState.PENDING_EXIT);'
+  says: 'exit only queues a request; it pays nothing'
+  for: [what, evidence-3, justification, notes]
+- id: exit-pays-after-proof
+  source: "0xa756079526e2fb008290b93d65e297ade6fe5e03"
+  file: Exitor.sol
+  line: 1028
+  has: 'if (currentHead > lastVerifiedBlockNumber) {'
+  says: 'a queued exit is paid only once its block is proved'
+  for: [what, evidence-3, justification, notes]
+- id: exit-commit-gated
+  source: "0xa756079526e2fb008290b93d65e297ade6fe5e03"
+  file: Exitor.sol
+  lines: [826, 834]
+  has: 'operator_only'
+  says: 'only an operator commits an exit block'
+  for: [what, evidence-3, notes]
+- id: cancel-refused
+  call: "0xd3e44a63f0367daf14f3631b868325d302bd7b27"
+  data: "0x3d561602"
+  from: "0x66a030eed9a890edb638cd94272459b547495256"
+  reverts_with: "trying to cancel an empty deposit"
+  says: a depositor cannot cancel a deposit
+  for: [evidence-3, notes]
+- id: exit-allowed
+  call: "0xd3e44a63f0367daf14f3631b868325d302bd7b27"
+  data: "0xe9fad8ee"
+  from: "0x66a030eed9a890edb638cd94272459b547495256"
+  is: "0x"
+  says: a depositor may ask to exit
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -200,27 +235,30 @@ related: []
 
 ## What happens
 
-This early Matter Labs rollup accepts deposit, transfer and exit blocks on Groth16 proofs over BN254. Only its one
-operator may commit and prove a block, and no batch was ever verified, so no user can exit. A forged proof from that
-key drains the 0.091 ETH it holds.
+This early Matter Labs rollup accepts deposit, transfer and exit blocks on Groth16 proofs over BN254. Only its one operator may commit and prove blocks. An attacker with that key and forged proofs pays itself the 0.091 ETH it holds. Users can't leave without both, and nobody can change the check.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0xd3e44a63f0367daf14f3631b868325d302bd7b27#code), verifyProof checks each block with a Groth16 verifier over BN254, and exit delegates to the exitor module.
 - [Transactor.sol](https://etherscan.io/address/0x4db8e56adc756a892b39ff718d37a6093e7eaf50#code) gates every commit and proof on `operators`, which the proxy writes once, and this build has no `selfdestruct` to fall back on.
+- In the [exitor module](https://etherscan.io/address/0xa756079526e2fb008290b93d65e297ade6fe5e03#code), exit only queues a request. It pays after the operator has committed and proved its block; there is no timeout and no exit with a user's own proof.
 
 ## Reviewer notes
 
 ### Mechanism
 
-FranklinProxy delegates deposit, transfer and exit to modules fixed in its constructor (depositor 0x897e2F9E, transactor 0x4db8E56a, exitor 0xa7560795) and verifies each block with Verify (Groth16, pairing precompile 0x08) against verification keys in code. `operators` is written once in the constructor (line 393) with the deployer 0xD1E101F6 and no function in the proxy or in any module adds another, so exactly one address may commit or prove a block: the transactor's commitTransferBlock and verifyTransferBlock (Transactor.sol 726-753) and the exitor's commitExitBlock and verifyExitBlock (Exitor.sol 826-870) are operator_only. This build has no `testCreator` and no killThisTestContract, so unlike its sibling copies (franklinproxy-36f3a888, -4a89f998, -7390e3a0) the operator has no unconditional way to take the ETH: the forged proof is the only route. Nobody else can submit a block, and an EOA's key is recoverable by a quantum attacker, so one forged proof from that key pays a false exit. The state is inert: ten deposit batches were committed and none verified (`lastVerifiedDepositBatch` 0, `lastVerifiedBlockNumber` 0), so no account is REGISTERED and `exit()` reverts for everyone (Exitor.sol 746); the batch-cancel path needs an uncommitted batch (Depositor.sol 818). Answers to the open questions: only the one deploying operator may commit and prove blocks, and users cannot exit what they hold here at all — neither today nor after the operator migrates.
+FranklinProxy delegates deposit, transfer and exit to modules fixed in its constructor (depositor 0x897e2F9E, transactor 0x4db8E56a, exitor 0xa7560795) and verifies each block with Verify (Groth16, pairing precompile 0x08) against verification keys in code. `operators` is written once in the constructor (line 393) with the deployer 0xD1E101F6 and no function in the proxy or in any module adds another, so exactly one address may commit or prove a block: the transactor's commitTransferBlock and verifyTransferBlock (Transactor.sol 726-753) and the exitor's commitExitBlock and verifyExitBlock (Exitor.sol 826-870) are operator_only. This build has no `testCreator` and no killThisTestContract, so unlike its sibling copies (franklinproxy-36f3a888, -4a89f998, -7390e3a0) the operator has no unconditional way to take the ETH: the forged proof is the only route. Nobody else can submit a block, and an EOA's key is recoverable by a quantum attacker, so one forged proof from that key pays a false exit. The state is inert: ten deposit batches were committed and none verified (`lastVerifiedDepositBatch` 0, `lastVerifiedBlockNumber` 0), so no exit pays. A first deposit registers an account, and exit (Exitor.sol 726) queues its request, but only the operator commits and proves the exit block. A batch is one deposit, so cancelDeposit looks at the next, empty batch and always reverts. `stopped` and a block's deadline are never acted on.
+
+Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the operator set, the modules and the verification keys are fixed, no function moves the pool without proofs, and depositors' only way out rests on the forgeable operator key and proofs.
 
 ### Checks
 
 - Block 26,588,000, re-read on the node: operators(0xD1E101F6) true, that account has no code and nonce 168; testCreator() reverts and the killThisTestContract selector is absent; the six proxy slots are empty; stopped() is false; last committed block 81, last verified 0.
+- Run on a fork at block 26,700,000: each of the ten depositors could ask to exit but not cancel, commit or prove, and got nothing, also ten years later. Played by the operator with only the pairing's answer replaced, 82 forged proofs paid a false exit of the whole 0.091 ETH; with the real pairing, or from another account, they were refused.
 - value at the block: 0.091 ETH = $131, users' deposits.
 
 ### History
 
 - 2026-12-08: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-10: answered the open questions for #918. Rated MEDIUM, not the LOW of its three sibling copies: this build has no selfdestruct to the operator, so the forged proof protects 0.091 ETH the operator cannot already take, and the verifier cannot be repointed here, which leaves a redeploy as the fix.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).

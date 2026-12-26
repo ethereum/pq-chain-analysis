@@ -3,8 +3,8 @@ id: oxideportal-2ebfee28-tee-nitro-attestation
 format: 2
 title: 'Oxide bridge pays withdrawals on keys admitted by AWS Nitro attestation'
 status: confirmed
-severity: MEDIUM
-justification: 'TEE keys from a P-384 attestation sign every payout; nothing here can change them, so only a new portal fixes it'
+severity: CRITICAL
+justification: 'Every way out needs a TEE key and a BN254 proof, both forgeable, and nobody can change either check.'
 category: quantum-exposure
 pattern: PQ-32
 study:
@@ -137,6 +137,63 @@ checks:
   is: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
   says: 'The portal escrows depositors'' sUSDS.'
   for: [whose, notes]
+- id: refund-deposits
+  source: "0x2ebfee284babf94869fac44bc85edb3c34e536d8"
+  file: src/core/OxidePortal.sol
+  lines: [293, 296]
+  has: 'FROZEN_DEPOSITS_REFUND_VERIFIER.verify(_args.proof, publicInputs)'
+  says: 'A frozen-deposit refund needs the TEE signature and a ZK proof too.'
+  for: [what, evidence-3, justification, notes]
+- id: refund-unprocessed
+  source: "0x2ebfee284babf94869fac44bc85edb3c34e536d8"
+  file: src/core/OxidePortal.sol
+  lines: [341, 346]
+  has: '_validateUnprocessedDepositRefundTeeSignature(publicInputs, _args.teeSignature);'
+  says: 'So does the refund of a deposit the rollup never took in.'
+  for: [what, evidence-3, justification, notes]
+- id: freeze-gate
+  source: "0x2ebfee284babf94869fac44bc85edb3c34e536d8"
+  file: src/core/OxidePortal.sol
+  line: 177
+  has: 'require(address(canonicalRollup) != address(ROLLUP), Errors.OxidePortal__RollupStillCanonical());'
+  says: 'The portal freezes only once Aztec has made another rollup its current one; no waiting time opens it.'
+  for: [evidence-3, notes]
+- id: refund-frozen-only
+  source: "0x2ebfee284babf94869fac44bc85edb3c34e536d8"
+  file: src/core/OxidePortal.sol
+  line: 208
+  has: 'require($frozen, Errors.OxidePortal__NotFrozen());'
+  says: 'Refunds open only after that freeze.'
+  for: [evidence-3, notes]
+- id: freeze-now
+  call: "0x2ebfee284babf94869fac44bc85edb3c34e536d8"
+  data: "0x62a5af3b"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: 'Today the portal cannot be frozen, so no refund is open.'
+  for: [notes]
+- id: refund-bn254-notes
+  bytecode: "0x880f3c8356a930522896a7c539157d4c87f95377"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: 'This refund verifier embeds the BN254 field modulus.'
+  for: [what, justification, notes]
+- id: refund-bn254-deposits
+  bytecode: "0xa460c3130d1701a94f76d1122362c0d127f1c6a3"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: 'This refund verifier embeds the BN254 field modulus.'
+  for: [what, justification, notes]
+- id: refund-bn254-unprocessed
+  bytecode: "0xf15780eb45c49a7cb4fb0bf178d3daf0f1d68c8a"
+  has: "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47"
+  says: 'This refund verifier embeds the BN254 field modulus.'
+  for: [what, justification, notes]
+- id: tee-record
+  source: "0x8b705c3519169f29850d156574ec377b686bd9cd"
+  file: src/core/TeeRegistry.sol
+  lines: [130, 132]
+  has: '$teeKeys[tee] = _keys;'
+  says: 'Only a passed attestation records a key, and nothing removes one.'
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-10
@@ -155,30 +212,34 @@ related:
 
 ## What happens
 
-This bridge escrows depositors' sUSDS and pays a withdrawal or refund only with a signature from a TEE key admitted through an AWS Nitro attestation, checked with P-384 ECDSA against a pinned root. A quantum attacker forging that chain can admit its own key. Nothing here can change that root.
+This bridge escrows depositors' sUSDS. Every withdrawal or refund needs a signature from a TEE key that AWS's P-384 attestation admitted, and a proof over BN254. A quantum attacker can forge both and take it all. Nobody can change either check, and depositors have no other way out.
 
 ## Evidence
 
 - [registerTee](https://etherscan.io/address/0x8b705c3519169f29850d156574ec377b686bd9cd#code) admits a key once [NitroValidator](https://etherscan.io/address/0x13114c5c847a414d20755dbc2ecbe00cc98039df#code) and [CertManager](https://etherscan.io/address/0xe3dddf3d4b624f49b4ceb81807338cca14f5dd86#code) check its attestation with P-384 ECDSA.
 - [withdraw](https://etherscan.io/address/0x2ebfee284babf94869fac44bc85edb3c34e536d8#code) pays only on a signature from an admitted key, beside a message in a proven rollup checkpoint.
+- If Aztec moves to a new rollup, anyone can [freeze](https://etherscan.io/address/0x2ebfee284babf94869fac44bc85edb3c34e536d8#code) the portal. The three refunds that then open need a TEE key's signature and a proof as well.
 
 ## Reviewer notes
 
 ### Mechanism
 
-TeeRegistry.registerTee (lines 106-122) calls TEERegistrationLib.validateAttestation, which has NitroValidator parse the attestation document, chain its certificates through CertManager to AWS's pinned root (CertManager.sol line 20) and check every signature with ECDSA384Jacobian (P-384). The PCR0 must equal the registry's immutable PCR0_HASH; the key is then recorded and sent to L2. The portal's withdraw (lines 127-158) requires the message in a proven checkpoint (OUTBOX.consume) and a secp256k1 signature from a registered TEE key (lines 459-471); refunds after a freeze need a registered key's signature and a ZK proof, and the prover-claim path the same signature. So the TEE key is one of two factors on each path; the other is the rollup's or the refund circuit's proof. The checkpoint a withdrawal proves against is advanced by the rollup's epoch proof, which the verifier at 0x09ae3b… checks; that verifier embeds the BN254 field modulus, so a quantum computer forges the checkpoint proof too, and the TEE key is then the only remaining check on a withdrawal. A quantum attacker who recovers an AWS P-384 key can attest a key of its own, and with the other proof forged drain the escrow up to the transaction and rate caps. The portal and the registry have no owner and hold their trust roots as immutables; this portal family differs from the older one (per-portal bindings, whose owner where set approves the measurement) by its shared TeeRegistry.
+TeeRegistry.registerTee (lines 106-122) calls TEERegistrationLib.validateAttestation, which has NitroValidator parse the attestation document, chain its certificates through CertManager to AWS's pinned root (CertManager.sol line 20) and check every signature with ECDSA384Jacobian (P-384). The PCR0 must equal the registry's immutable PCR0_HASH; the key is then recorded and sent to L2. The portal's withdraw (lines 127-158) requires the message in a proven checkpoint (OUTBOX.consume) and a secp256k1 signature from a registered TEE key (lines 459-471); refunds after a freeze need a registered key's signature and a ZK proof, and the prover-claim path the same signature. So the TEE key is one of two factors on each path; the other is the rollup's or the refund circuit's proof. The rollup's epoch proof and the three refund proofs are checked by verifiers over BN254, so a quantum computer forges them too. One payout is at most 5,166 tokens; no rate cap holds on payouts.
+
+Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): neither the portal nor the registry has an owner, a setter or an upgrade, and nobody can remove a TEE key. No timeout or escape pays without the two forgeable parts: a withdrawal needs both, and so does each refund after a freeze.
 
 ### Checks
 
 - eth_getCode at block 26,598,000: 15,648 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no upgradeTo, upgradeToAndCall or upgrade selector; the contract inherits no upgrade logic
 - owner() and admin() at block 26,598,000: no answer
 - Sourcify/Blockscout for 0x2ebfee284babf94869fac44bc85edb3c34e536d8: verified, name OxidePortal
 - value at block 26,598,000: 0.00 ETH + 1 priced token = $15,950
-- Found by a trace scan of callers of the Nitro certificate cache and validator (task #1224); the three portals that use this registry were not among the OxidePortal copies #1140 filed.
+- Run on a fork at block 26,700,000 on the DAI portal, which has the same code: with a planted TEE key and a planted rollup message, 18 withdrawals emptied it; either one missing was refused. After a new rollup and a freeze, all three refunds were refused without a registered TEE key or without a valid proof, also ten years later, and paid once both were planted.
+- Found by a trace scan of callers of the Nitro certificate cache and validator (task #1224).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: confirmed at block 26,598,000; the open question resolved: the rollup's epoch proof verifier embeds the BN254 field modulus, so the checkpoint proof is forgeable too.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).
