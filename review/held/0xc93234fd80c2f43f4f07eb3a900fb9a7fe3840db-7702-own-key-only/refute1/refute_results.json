@@ -1,0 +1,44 @@
+[
+ {
+  "id": "real-code",
+  "says": "the address holds 14,672 bytes of real code, not a delegation",
+  "status": "ok",
+  "found": "contract, 14,672 bytes"
+ },
+ {
+  "id": "one-recover",
+  "says": "the code calls the ecrecover precompile at address 1",
+  "status": "ok",
+  "found": "present in 14,672 bytes"
+ },
+ {
+  "id": "self-only",
+  "says": "the recovered address must be non-zero and equal to this address, else revert 0x5cd5d233",
+  "status": "ok",
+  "found": "present in 14,672 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 14,672 bytes"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "former-delegator-moved",
+  "says": "the one account that once delegated here now delegates to another address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x65d364a9e2e053385c4db7c8e7ccc05a256dac79"
+ },
+ {
+  "id": "other-delegate-differs",
+  "says": "that other delegate runs different code (15,607 bytes, not 14,672)",
+  "status": "ok",
+  "found": "contract, 15,607 bytes"
+ }
+]

@@ -1,0 +1,48 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The code's only signature recovery is in a signed initializer that accepts only the running account's own key and only when that account is an EIP-7702 delegation to this code. At this address, the delegate itself, the code is real (15,043 bytes, not a 23-byte delegation), the initializers are disabled for good (the initializer slot holds the maximum version) and the signed call reverts with InvalidInitialization. Nobody relies on a signature here; the notice belongs to accounts that delegate to this code, and none does at the block.",
+  "checks": [
+   "code",
+   "recover-self",
+   "self-delegation",
+   "init-disabled",
+   "init-reverts"
+  ],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [],
+ "questions": [],
+ "results": [
+  {
+   "id": "code",
+   "says": "the address holds 15,043 bytes of real code, not an EIP-7702 delegation",
+   "status": "ok",
+   "found": "contract, 15,043 bytes"
+  },
+  {
+   "id": "recover-self",
+   "says": "the code calls ecrecover and reverts unless the recovered address is nonzero and equals the address the code runs at",
+   "status": "ok",
+   "found": "present in 15,043 bytes"
+  },
+  {
+   "id": "self-delegation",
+   "says": "the signed initializer first requires the running account's code to be 23 bytes starting with 0xef, an EIP-7702 delegation",
+   "status": "ok",
+   "found": "present in 15,043 bytes"
+  },
+  {
+   "id": "init-disabled",
+   "says": "the initializers of this address are disabled for good (version set to the maximum)",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+  },
+  {
+   "id": "init-reverts",
+   "says": "the signed initializer called at this address reverts with InvalidInitialization before any signature is read",
+   "status": "ok",
+   "found": "reverted (eth_call: {'data': '0xf92ee8a9', 'code': 3, 'message': 'execution reverted'})"
+  }
+ ]
+}

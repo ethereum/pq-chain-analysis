@@ -1,0 +1,50 @@
+[
+ {
+  "id": "code",
+  "says": "6,756 bytes of real code, not a delegation",
+  "status": "ok",
+  "found": "contract, 6,756 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the address has nonce 1",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "isvalid",
+  "says": "the code has the ERC-1271 check",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "slot0",
+  "says": "slot 0 (the execute nonce in the decompiled code) is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot1",
+  "says": "slot 1 (the tenant in the decompiled code) is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "registry-no-ref",
+  "says": "the registry this code calls does not hold this address in its code",
+  "status": "ok",
+  "found": "absent in 3,188 bytes"
+ },
+ {
+  "id": "registry-no-1271",
+  "says": "the registry has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 3,188 bytes"
+ }
+]

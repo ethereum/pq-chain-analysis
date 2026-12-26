@@ -1,0 +1,41 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the account logic itself, deployed as real code, not an account that delegates to it. Its signed path recovers a 65-byte signature over an EIP-712 digest and accepts it only when the recovered address equals this address, which holds real code and has no key, so no signature is accepted here today and nothing changes under EIP-8151. It holds no ETH. The reader's read of the full history of code changes to the block finds no account that delegates to it and no other contract with the same code, so the code is not in use anywhere.",
+  "checks": [
+   "code",
+   "recover",
+   "self",
+   "eth"
+  ],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [],
+ "questions": [],
+ "results": [
+  {
+   "id": "code",
+   "says": "the address holds real contract code, not an EIP-7702 delegation",
+   "status": "ok",
+   "found": "contract, 14,672 bytes"
+  },
+  {
+   "id": "recover",
+   "says": "the code calls the ecrecover precompile (address 1) with all remaining gas",
+   "status": "ok",
+   "found": "present in 14,672 bytes"
+  },
+  {
+   "id": "self",
+   "says": "the recovered address must be non-zero and equal to this account's own address, else it reverts with 0x5cd5d233",
+   "status": "ok",
+   "found": "present in 14,672 bytes"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH at the block",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

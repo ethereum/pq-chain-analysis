@@ -1,0 +1,38 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds real code, the delegate itself, not a delegation",
+  "status": "ok",
+  "found": "contract, 4,831 bytes"
+ },
+ {
+  "id": "self",
+  "says": "the recovered signer is compared with ADDRESS and the call reverts when they differ",
+  "status": "ok",
+  "found": "present in 4,831 bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the signer is recovered by a STATICCALL to precompile 1",
+  "status": "ok",
+  "found": "present in 4,831 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 4,831 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce",
+  "says": "a plain deployed contract that has created nothing",
+  "status": "ok",
+  "found": "1"
+ }
+]

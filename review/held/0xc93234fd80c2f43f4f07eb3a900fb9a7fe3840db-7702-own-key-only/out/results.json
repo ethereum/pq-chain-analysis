@@ -1,0 +1,26 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds real contract code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 14,672 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the code calls the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 14,672 bytes"
+ },
+ {
+  "id": "self",
+  "says": "the recovered address must be non-zero and equal to this account's own address, else it reverts with 0x5cd5d233",
+  "status": "ok",
+  "found": "present in 14,672 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

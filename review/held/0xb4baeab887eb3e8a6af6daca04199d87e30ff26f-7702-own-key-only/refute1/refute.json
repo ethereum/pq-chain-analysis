@@ -1,0 +1,169 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal: no card. The author says this address is EIP-7702 delegate code that checks only the signature of the account it runs in, and that no account runs it.",
+  "how_bad": "Not affected, per the author.",
+  "whose_money": "None: the address holds no ETH and no priced token.",
+  "what_can_the_team_do": "Nothing needed, per the author."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The code compares every recovered signer with address(this), which at this address is a contract with no key; the address holds nothing, its signed state never ran (slots 0 and 1 zero), and per the dossier and the XATU read no proxy, copy or 7702 account runs this code.",
+   "checks": [
+    "code",
+    "eth",
+    "slot0",
+    "isvalid"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "eth_getCode at 26,438,999 gives 6,756 bytes of contract code, not a 0xef0100 delegation; nonce 1; no ETH",
+   "checks": [
+    "code",
+    "nonce",
+    "eth"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "The decompiled 0x1626ba7e, b80c4cc3 and 74b506ec paths recover a 65-byte signature (low-s check) and compare it with address(this); every other state-changing entry requires msg.sender == address(this). Nothing compares a recovered address with a stored key.",
+   "checks": [
+    "isvalid"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "At this address address(this) is a contract with no key, so no signature can ever pass here and nothing relies on one. Slots 0 and 1 (the decompiler's nonce and tenant) are zero: the signed execute and tenant setup never ran at this address.",
+   "checks": [
+    "slot0",
+    "slot1"
+   ]
+  },
+  {
+   "part": "rests_on",
+   "holds": true,
+   "why": "The removal rests on not-in-use and names no live address. The dossier lists no copies, no dependents and no scan leads; the XATU code-diff read to block 26,438,999 (given in the brief) finds no account delegating to it. The registry it calls (0x5db21aea\u2026) does not hold this address in its code.",
+   "checks": [
+    "registry-no-ref"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no window, no recovered, no replays), and slot 0, the execute nonce, is zero: no signed execute ever passed here.",
+   "checks": [
+    "slot0"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The only external calls in the decompiled code are staticcalls to the hard-coded registry 0x5db21aea\u2026 (relayer and tenant lookups), balanceOf on a token argument, and value transfers in self-only functions; the signature recovery itself compares with address(this). The registry code does not embed this address.",
+   "checks": [
+    "registry-no-ref"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "Dependents are empty in the dossier, and the registry this code calls neither holds this address nor has the ERC-1271 selector; no contract asks this address to vouch.",
+   "checks": [
+    "registry-no-ref",
+    "registry-no-1271"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty: no proxy in the study's table points at this address. The XATU read (given in the brief) finds no EIP-7702 delegation to it from Pectra to block 26,438,999."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "The deciding reads (code is 6,756 bytes of real code, no ETH, nonce 1, state slots unset) were re-read at block 26,438,999 and say what the author says.",
+   "checks": [
+    "code",
+    "eth",
+    "nonce",
+    "slot0"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "Any account could delegate to this code later; such an account would sign with its own key, which is a holder's own signature (a notice covered by the vouch), not something this address loses. At this address nothing can be opened: no key exists for address(this), and the self-only functions need msg.sender == this.",
+   "checks": [
+    "code"
+   ]
+  },
+  "live-copies": {
+   "result": "tried-holds",
+   "note": "The removal names no live address. The dossier's copies, dependents and scan are all empty, the row's family has copies: 1 (this address), and the XATU read given in the brief finds no account delegating to it.",
+   "checks": [
+    "code"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f",
+   "is": "contract",
+   "bytes": 6756,
+   "says": "6,756 bytes of real code, not a delegation"
+  },
+  {
+   "id": "nonce",
+   "nonce": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f",
+   "is": 1,
+   "says": "the address has nonce 1"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "isvalid",
+   "selector": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "says": "the code has the ERC-1271 check"
+  },
+  {
+   "id": "slot0",
+   "storage": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 0 (the execute nonce in the decompiled code) is zero"
+  },
+  {
+   "id": "slot1",
+   "storage": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f",
+   "slot": "0x1",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 1 (the tenant in the decompiled code) is zero"
+  },
+  {
+   "id": "registry-no-ref",
+   "bytecode": "0x5db21aea794414f956f4661b3f4ac30f8868ab2f",
+   "has": "b4baeab887eb3e8a6af6daca04199d87e30ff26f",
+   "absent": true,
+   "says": "the registry this code calls does not hold this address in its code"
+  },
+  {
+   "id": "registry-no-1271",
+   "bytecode": "0x5db21aea794414f956f4661b3f4ac30f8868ab2f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the registry has no ERC-1271 selector"
+  }
+ ]
+}

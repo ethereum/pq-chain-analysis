@@ -1,0 +1,29 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal has no card: nothing is claimed wrong; the author says this delegate code is used by no account.",
+  "how_bad": "Not affected: the author proposes no finding, so no rating applies.",
+  "whose_money": "None: the address holds no ETH and no priced token, and no account runs its code.",
+  "what_can_the_team_do": "Nothing is asked of a team: a removal names no action."
+ },
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The code at the address is 6,756 bytes of real code (not 0xef0100), nonce 1, no ETH. The decompiled isValidSignature and the signed functions (b80c4cc3, 74b506ec) compare the recovered address with address(this); at this CREATE-deployed address no key exists, and a signature by an arbitrary key is refused (0xffffffff). The runtime has no DELEGATECALL opcode (disassembly), the dossier lists no copies, dependents or scan leads, and XATU's code diffs from Pectra to block 26,438,999 hold no delegation to it and its traces no delegate-call to it, so no live address runs this code.", "checks": ["code-real", "sig-refused", "nonce-1", "eth-0"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier's scan is empty (no scan.window, scan.recovered or replays); at this address a recovery could only be compared with the code's own address, which has no key, and an arbitrary signature is refused.", "checks": ["sig-refused"]},
+  "unnamed-call": {"result": "tried-holds", "note": "cast disassemble of the runtime at block 26,438,999: 2 CALL, 4 STATICCALL (precompile, 0x5db21aea... and token balanceOf), no DELEGATECALL and no CREATE; no upgrade selector.", "checks": ["no-upgrade", "code-real"]},
+  "other-contract": {"result": "tried-holds", "note": "The dossier's dependents list is empty; a contract that asked this address's isValidSignature would get 0xffffffff for any key's signature, so nothing can rely on a signature of it.", "checks": ["sig-refused"]},
+  "proxies": {"result": "tried-holds", "note": "The dossier's scan.implementation_of is empty: no proxy in the study's table points at this address; the brief's XATU read adds no delegate-call to it and no 7702 delegation to it up to block 26,438,999."},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26,438,999 through the gateway: code is real (6,756 bytes, not a delegation indicator), nonce 1, ETH 0, matching what the author states.", "checks": ["code-real", "nonce-1", "eth-0"]},
+  "reopened": {"result": "does-not-apply", "note": "Nothing closed or unset is claimed; the removal rests on no account using this delegate at the block. Its one-time setter (e4a3d22f) needs msg.sender == address(this) and its slot is empty, but that is state of an unused address. A later delegation by some account would be a new row, judged then (one card per address in use)."},
+  "live-copies": {"result": "tried-holds", "note": "The author says it rests on not-in-use and names no live address. The dossier's copies, dependents and scan are empty, and the brief's XATU code-diff table holds no EIP-7702 delegation to this address from Pectra to block 26,438,999 and its traces no delegate-call to it, so 'none' is right.", "checks": ["code-real"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code-real", "code": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "is": "contract", "bytes": 6756, "says": "the address holds 6,756 bytes of real code, not an EIP-7702 delegation"},
+  {"id": "sig-refused", "call": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "fn": "isValidSignature(bytes32,bytes)(bytes4)", "args": ["0x1111111111111111111111111111111111111111111111111111111111111111", "0x52b3774c49bda26d458c0eed1e3fdb146c8c331c24bd508f6ce1effa20aec38158309bc5daaaa9ae7e6ac4087d3ae7972796ebfa6f5af696a1e1b105bab1dfa91c"], "is": "0xffffffff", "says": "a valid signature by an arbitrary key is refused: the code accepts only its own address, which has no key"},
+  {"id": "nonce-1", "nonce": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "is": 1, "says": "the contract has deployed nothing"},
+  {"id": "eth-0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xb4baeab887eb3e8a6af6daca04199d87e30ff26f"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "no-upgrade", "selector": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "fn": "upgradeToAndCall(address,bytes)", "absent": true, "says": "the code has no upgrade entry"}
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is EIP-7702 delegate code at its own address (6,756 bytes of real code, not a delegation), not an account that runs it. It holds no ETH. Its signature check (isValidSignature) compares a signature with the account the code runs in; here that account is the code itself, which has no key, so nothing relies on a signature of this address. Per the reader's read of XATU code diffs to block 26,438,999, no account delegates to it and no other contract shares its code hash, so the code is not in use anywhere.",
+  "checks": ["code", "isvalid", "eth", "nonce"],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [],
+ "ruled_out": [
+  "an account using this code as its EIP-7702 delegate: the reader found none at block 26,438,999 in XATU code diffs (feedback.md); the dossier lists no copies, dependents, signers or use.",
+  "funds at stake at this address: no ETH (Multicall3 getEthBalance is 0) and zero balance in each of the 60 priced tokens per the scaffold."
+ ],
+ "checks": [
+  {"id": "code", "code": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "is": "contract", "bytes": 6756, "says": "the address holds 6,756 bytes of real contract code, not an EIP-7702 delegation"},
+  {"id": "isvalid", "selector": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "fn": "isValidSignature(bytes32,bytes)", "says": "the code exposes the ERC-1271 signature check used as account logic"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xb4baeab887eb3e8a6af6daca04199d87e30ff26f"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "nonce", "nonce": "0xb4baeab887eb3e8a6af6daca04199d87e30ff26f", "is": 1, "says": "the contract's nonce is 1: it has deployed nothing and is not an account that sends transactions"}
+ ]
+}

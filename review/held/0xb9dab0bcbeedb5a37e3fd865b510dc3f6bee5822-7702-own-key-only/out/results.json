@@ -1,0 +1,32 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 4,831 bytes of real code (not a delegation): it is the delegate code itself",
+  "status": "ok",
+  "found": "contract, 4,831 bytes"
+ },
+ {
+  "id": "self",
+  "says": "the signed function compares the recovered signer with ADDRESS (the running account) and reverts when they differ",
+  "status": "ok",
+  "found": "present in 4,831 bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the signer is recovered by a STATICCALL to the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 4,831 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce",
+  "says": "the contract's nonce is 1: it has created nothing and is a plain deployed contract",
+  "status": "ok",
+  "found": "1"
+ }
+]

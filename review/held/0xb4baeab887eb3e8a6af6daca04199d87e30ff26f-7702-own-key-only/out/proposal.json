@@ -1,0 +1,41 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is EIP-7702 delegate code at its own address (6,756 bytes of real code, not a delegation), not an account that runs it. It holds no ETH. Its signature check (isValidSignature) compares a signature with the account the code runs in; here that account is the code itself, which has no key, so nothing relies on a signature of this address. Per the reader's read of XATU code diffs to block 26,438,999, no account delegates to it and no other contract shares its code hash, so the code is not in use anywhere.",
+  "checks": [
+   "code",
+   "isvalid",
+   "eth",
+   "nonce"
+  ],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [],
+ "questions": null,
+ "results": [
+  {
+   "id": "code",
+   "says": "the address holds 6,756 bytes of real contract code, not an EIP-7702 delegation",
+   "status": "ok",
+   "found": "contract, 6,756 bytes"
+  },
+  {
+   "id": "isvalid",
+   "says": "the code exposes the ERC-1271 signature check used as account logic",
+   "status": "ok",
+   "found": "0x1626ba7e present"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "nonce",
+   "says": "the contract's nonce is 1: it has deployed nothing and is not an account that sends transactions",
+   "status": "ok",
+   "found": "1"
+  }
+ ]
+}

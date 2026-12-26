@@ -1,0 +1,26 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 6,756 bytes of real contract code, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 6,756 bytes"
+ },
+ {
+  "id": "isvalid",
+  "says": "the code exposes the ERC-1271 signature check used as account logic",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce",
+  "says": "the contract's nonce is 1: it has deployed nothing and is not an account that sends transactions",
+  "status": "ok",
+  "found": "1"
+ }
+]
