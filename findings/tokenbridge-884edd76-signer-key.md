@@ -3,8 +3,8 @@ id: tokenbridge-884edd76-signer-key
 format: 2
 title: "TokenBridge pays withdrawals on any one listed signer's ECDSA key"
 status: confirmed
-severity: CRITICAL
-justification: "One forged key takes the tokens held; nobody can change the check, and users get out only on a listed key's signature."
+severity: MEDIUM
+justification: "One forged key takes the tokens held; both listed signers can hand the list to a contract with a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move to a bridge that checks a post-quantum signature, and empty this one first."
+action: "Have both listed signers hand the signer list to a contract that checks a post-quantum signature for each payout."
 evidence_level: source
 checks:
 - id: "recover"
@@ -133,6 +133,10 @@ checks:
   has: "IERC20(token).safeTransfer(msg.sender, amount);"
   says: "tokens leave only here, right after the signature check"
   for: [what, evidence-3, justification, notes]
+- id: route-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md"
+  says: "the record of the fork run, with the contract that takes over, its script and its output"
+  for: [justification, action, evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -157,19 +161,19 @@ related:
 
 ## What happens
 
-This bridge pays a withdrawal when one of the two keys on its signer list has signed it with ECDSA. A quantum attacker who derives one of those keys can take the tokens the bridge holds. Nobody can change that check, and users have no other way to get their tokens out.
+This bridge pays a withdrawal when one of the two keys on its signer list has signed it with ECDSA. A quantum attacker who derives one of those keys can take the tokens the bridge holds. The code can't change, but both signers together can hand the list to a contract with another check.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code) recovers the signature with ECDSA and accepts only an address in the signer set it keeps.
 - [addSigner](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code) lets a signer add another; a signer can only remove itself, and the owner has no say.
-- The owner's one function, [withdrawETH](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code), sends out ETH only. Tokens leave only through withdraw.
+- In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md) both [signers](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code) handed the list to a contract that needs a hash-based signature for each payout, and it withdrew all the MINTYS. The owner can't start this.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount, chains and source transaction, refuses a hash already paid, and requires isSigner(ecrecover(...)) (line 46), then transfers the token to the caller. No pause guards it. addSigner (SignerRole.sol line 61) is onlySigner; renounceSigner removes only the caller. The owner can only take the contract's ETH (withdrawETH). The signers are the deployer, a key with nonce 1, and a key that has sent no transaction. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the code can't be upgraded, signers can only add other ECDSA keys, and users get tokens out only on a listed key's signature. A withdrawal of everything that a signer signs is an ordinary payout and not a fix.
+withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount, chains and source transaction, refuses a hash already paid, and requires isSigner(ecrecover(...)) (line 46), then transfers the token to the caller. No pause guards it. addSigner (SignerRole.sol line 61) is onlySigner; renounceSigner removes only the caller. The owner can only take the contract's ETH (withdrawETH). The signers are the deployer, a key with nonce 1, and a key that has sent no transaction. Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26; the lead's ruling on #5479). A withdrawal of everything that a signer signs is an ordinary payout and not a fix. Handing over the list is one: one signer adds the new contract, then both remove themselves. The contract then lists a throwaway key, withdraws and drops it in one transaction. Both signers must act, before their own ECDSA keys can be derived.
 
 ### Checks
 
@@ -182,9 +186,10 @@ withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount,
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
 - Re-checked at block 26,700,000: a test key written into the signer mapping (slot 1) withdraws 1 MINTYS, and the real set refuses it. The bridge holds 1,340 MINTYS and 4.75 CRYB, both unpriced; its last token transfer was at block 14,967,530.
 - Run on a fork at block 26,700,000: the owner's and the signers' functions moved no token; a user without a listed signature was refused; with a test key on the list, one withdrawal took all 1,340 MINTYS.
+- The handover was run at the same block: two batches took all the MINTYS out, a changed receiver was refused, and no throwaway key stayed on the list. The token charges a transfer fee, so the receiver got less than was withdrawn.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at MEDIUM; corrected who adds signers (the signers, not the owner), rewrote the mechanism and added the test-key, signer and holding checks.
-- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).
+- 2026-12-26: read for #5330: MEDIUM kept, because the signers can hand their list to a contract with another check (the lead, #5479).
