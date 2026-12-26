@@ -425,6 +425,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x64351fc9810adad17a690e4e1717df5e7e085160"
+  fn: "totalSupply()(uint256)"
+  is: "11814536770381794750670"
+  at: 26700000
+  says: "11,815 msETH exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0xa4c567c662349bec3d0fb94c4e7f85ba95e208e4"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [0, 1, "11814536770381794750670"]
+  is: "353020176789769783490"
+  at: 26700000
+  says: "this Curve pool would pay 353.0 WETH for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -463,7 +478,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Etherscan for 0x622fb379188e4b4b531b3b1d7e0183c329753a3b: verified, name ProxyOFT
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and calls from the executor's own address, which stands for its admin's key. Every other contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 11,815 msETH. Its 3 DEX pools on Ethereum held $7,164,128 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 11,815 msETH. Curve's WETH pool 0xa4c567c6 would have paid 353.0 WETH for that many. Other pools aren't counted.
 - The largest message that pays at once was found by bisection.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The owner sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes with a peer, not simulated: endpoints 184, 329, 383.
