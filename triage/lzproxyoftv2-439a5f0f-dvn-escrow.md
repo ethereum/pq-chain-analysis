@@ -472,7 +472,7 @@ The attacker's signatures pass each verifier's quorum check: quorumChangeAdmin m
 - Sourcify for 0x439a5f0f5e8d149dda9a0ca367d4a8e4d6f83c10: verified, name LzProxyOFTV2
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and runs the steps from the executor's operator account; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 99,910,073 MIM, $1,602,667 at DefiLlama's quote on 2026-12-26. Its 1 DEX pool on Ethereum held $2,965 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 99,910,073 MIM.
 - One message for the whole balance pays. Block 26,700,000.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). LayerZero and the verifiers' operators are outside parties.
 - Other routes, not simulated: LayerZero V1 chains 106, 109, 110, 111, 112, 167, 177, 183, 184, 243.

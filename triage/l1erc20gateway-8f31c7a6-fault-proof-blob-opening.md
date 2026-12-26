@@ -177,7 +177,7 @@ A dispute over a posted state ends in a one-step proof. A step that reads blob d
 - Sourcify for 0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02: verified, name L1ERC20Gateway
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $20
 - The dispute was not played: the check records a false root in the outbox, as a confirmed false state would.
-- HPP has no approved price, so value.usd leaves it out: about $1.8 million at DefiLlama's quote; DexScreener showed no pool on Ethereum.
+- HPP has no approved price, so value.usd leaves out the 689,713,424.69 HPP.
 - The money is not counted twice: onestepproverhostio-ddad5e59 counts nothing for this chain.
 - Rated MEDIUM like its siblings (#5409): only a new prover ends the blob path, and no setting refuses only blobs.
 - The same Safe (0x4a496227, 4 of 11) acts for Zircuit, Mode and Zora too: one group of signers has to make the fix on each.

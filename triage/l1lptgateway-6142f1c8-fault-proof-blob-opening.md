@@ -193,7 +193,7 @@ Arbitrum One's disputes end in a one-step proof. A step that reads blob data acc
 - Sourcify for 0x6142f1c8bbf02e6a6bd074e8d564c9a5420a0676: verified, name L1LPTGateway
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The false state itself was not forged here: the check records a false root in the outbox, as a confirmed false state would.
-- LPT has no approved price, so value.usd leaves it out: the escrow's 4,833,074.26 LPT are about $3.5 million at DefiLlama's quote. Minting also dilutes every holder of the 24.9 million LPT on Ethereum. DexScreener showed about $19,000 of LPT liquidity there.
+- LPT has no approved price, so value.usd leaves it out: the escrow holds 4,833,074.26 LPT. Minting also dilutes every holder of the 24.9 million LPT on Ethereum.
 - The money is not counted twice: onestepproverhostio-a07cd154 doesn't count it.
 - Holder rule: Livepeer can fix its own bridge without the chain, so it has its own card (#5394).
 - Rated MEDIUM: Livepeer's own governor can point the minter and the escrow at a new gateway, but the new check has to be built, on both chains.

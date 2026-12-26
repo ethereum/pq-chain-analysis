@@ -261,6 +261,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x0b2b2b2076d95dda7817e785989fe353fe955ef9"
+  fn: "totalSupply()(uint256)"
+  is: "74794994307795000000000000"
+  at: 26700000
+  says: "74,794,994 sUSDai exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0x1fce0b50c48a7bf67022a82dec9c26e02683bf52"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [1, 0, "74794994307795000000000000"]
+  is: "73770988597677840670572"
+  at: 26700000
+  says: "this Curve pool would pay 73,771 frxUSD for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -298,7 +313,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0xffb20098fd7b8e84762eea4609f299d101427f24: verified, name OAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 74,794,994 sUSDai, $84,776,374 at DefiLlama's quote on 2026-12-26. Its 1 DEX pool on Ethereum held $207,721 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 74,794,994 sUSDai. Curve's frxUSD pool 0x1fce0b50 would have paid 73,771 frxUSD for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - It is the only route read.
