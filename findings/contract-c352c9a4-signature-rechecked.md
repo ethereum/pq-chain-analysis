@@ -2,7 +2,7 @@
 id: contract-c352c9a4-signature-rechecked
 format: 2
 title: Celer ledger peers moving to real code can void co-signed channel states
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A peer that relied on a co-signed state loses what it was paid, and nobody can change the ledger."
 category: voided-by-migration
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have peers snapshot or settle their channels' latest co-signed states before EIP-8151 activates."
+action: "Open no channels through this ledger: none is open today, and nobody can change its signature check."
 evidence_level: bytecode
 checks:
 - id: library
@@ -135,24 +135,40 @@ checks:
   for:
   - what
   - justification
+- id: no-channels
+  call: '0x639c326f68f0f90be71214b696c0a5d483930b71'
+  fn: walletNum()(uint256)
+  is: '0'
+  says: the channel wallet has never created a channel
+  for:
+  - what
+  - evidence-2
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same library checks at LedgerChannel 1609 and 2386; no upgrade path; the relying peer can't make the other's code vouch; walletNum is 0, so no channel exists"
+  claims: "176a7840f70bad29b8ae2db3cf6603012603cd0b8099c8cfe900b026e86be7f1"
 related: []
 ---
 
 ## What happens
 
-A Celer ledger settles a dispute on the last simplex states both peers signed. A peer can put an old co-signed state on chain in its own call; the answer is a newer state, which needs that peer's signature too. If it takes real code, the answer fails and the old balances are paid.
+A Celer ledger settles a dispute on the last states both peers signed. A peer can put an old one on chain in its own call; the answer, a newer state, needs that peer's signature too. If it takes real code, the answer fails and the old balances are paid. No channel was ever opened here.
 
 ## Evidence
 
 - [intendSettle](code/0e923b9870bcd13cb30937931a5bf4633963fefa268c1edee8158ebbe787c430.sol) needs both peers' signatures for every non-empty state; confirmSettle pays after the deadline.
-- [The channel wallet](https://etherscan.io/address/0x639C326F68F0F90BE71214B696c0a5d483930B71) holds no ETH; the ledger's owner can only set balance limits and cannot upgrade it.
+- [The channel wallet](https://etherscan.io/address/0x639C326F68F0F90BE71214B696c0a5d483930B71) has no channel and no ETH; the ledger's owner can only set balance limits and cannot upgrade it.
 
 ## Reviewer notes
 
@@ -165,9 +181,10 @@ intendSettle delegates to the LedgerOperation library, where _checkCoSignatures 
 - Header facts: this address alone, at block 26,660,000; the LedgerOperation library is fixed in the code.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by the owner: it can only set balance limits and transfer ownership; there is no upgrade function.
-- The channel wallet 0x639C326F68F0F90BE71214B696c0a5d483930B71 holds no ETH at the block; the issue applies to channels opened through this ledger.
+- The channel wallet 0x639C326F68F0F90BE71214B696c0a5d483930B71 has created no channel (walletNum) and holds no ETH at the block, and an index of mainnet transfers shows no ERC-20 token ever reaching it or the ledger. Anyone can still open a channel here. The live ledger, 0x4f7f56d5, has its own card.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judged for discover task #3788.
+- 2026-12-26: #3916: confirmed by another reader. It now says that no channel was ever opened; rated CRITICAL as the live ledger is: no update path, and the peer that relied on a state loses.
