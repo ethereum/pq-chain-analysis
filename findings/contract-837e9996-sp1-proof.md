@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle (Chainjump.sol 229-240) pays the winner on a gateway proof; the route 0x4388a21c goes to the BN254 Groth16 verifier, and the gateway owner (a 2-of-N Safe) can freeze it, so PQ-7 and LOW hold."
   claims: "d99ba2f718301f129af6c1ef59705e45c13be021b7d81caba889178b8521d66a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: SP1_VERIFIER is immutable, no owner or upgrade path, so the fix is a new deployment; unsettled swaps refund at expiry; Succinct's freeze is not this contract's own fix."
+  claims: "773f9270812a1a4c0fc8260936c20c3c80b1190ac84242dc0146068340b3fbca"
 related: []
 ---
 

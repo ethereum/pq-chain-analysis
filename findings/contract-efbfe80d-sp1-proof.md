@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks settle: settle pays the winner only after the gateway's verifyProof (Chainjump.sol:229,240) and route 0x4388a21c is the unfrozen v6.1.0 Groth16 BN254 verifier, so PQ-7 fits."
   claims: "c7e54ee576c363103fb7396ffb4566d869c74934afc0f711d01696cab3466a66"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: SP1_VERIFIER is immutable and the code has no owner or upgrade path, so the fix is a new deployment; unsettled swaps refund at expiry; 0 ETH held now; rated by design."
+  claims: "cf4284944639251cfbc54a9f392045a8f5b29b1fc2271d70b400fe5c4e8aae66"
 related: []
 ---
 

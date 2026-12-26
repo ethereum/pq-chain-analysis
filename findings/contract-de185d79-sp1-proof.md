@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all checks ok and the tx trace shows submitBatch verifying an SP1 Groth16/BN254 proof via the router's client before Proven/claim mints; no duplicate filed"
   claims: "8dab9ddd23866c5c02625d4aee9e836d5a0046ab04dbc57235e1fa08ffe833cf"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the router's timelock (3 days) can migrate cosmoshub-0, but only to a client nobody has built; the gateway owner's freeze is not the bridge's own fix; decompiled test bridge."
+  claims: "c80e7ef7cfbb213e8317cf79e0d08ab569a88c699ffc6881fde9ee45a3b16e03"
 related: []
 ---
 

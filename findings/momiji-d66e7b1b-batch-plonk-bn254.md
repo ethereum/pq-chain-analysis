@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team is read on chain: the token this contract mints, XFT, answers name() with Offshift at the block; the batch, cap, owner and supply checks re-run too."
   claims: "6688fd02ec1d6d41077e818b079fc6b9e00a3cf753e0f89e271a4bee2bb045c5"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: updateCircuits (state.sol:159, onlyOwner; owner is a code-less key) sets a new verifier; a forged BN254 batch mints XFT up to 0.5%/day: a setting naming a verifier kind, MEDIUM."
+  claims: "7eaca99538cfbf76b2826d42951575ea4aac09f0ac25a6c5581528f3073eae2e"
 related: []
 ---
 

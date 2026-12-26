@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The escrow's claim re-runs as a call to this contract, then sha256 over a DarkCoin message, then ecrecover whose result must match an address the proof-attested record names; the escrow's code holds no such constant and its deposits record no signer, so a proof forger supplies its own key. The gateway owner's freeze is one setting, which is LOW."
   claims: "d3489d5e0e88aacc1cc89e06b4754805cf8a272e84bdc7eb157d65ee6a852435"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: escrow 0x2f7042d5 holds this verifier in its code (no setting); Succinct's freeze isn't its fix; the fix is a new escrow, and the escrow has refund(uint256), so users can exit."
+  claims: "96569161e69c977918fb52e5773840c029b464f34a8b00fe6a2e171ed2e7b671"
 related: []
 ---
 

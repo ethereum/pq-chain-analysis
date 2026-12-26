@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: wv-const: pool 0x428c850b's WITHDRAW_VERIFIER is this address; repo valuer on the pool gives 156.62 USD, rounding to 157"
   claims: "8f28e89dbaff1ee4308959f4c84c21f72f7e7184a767d2da8be247ed29a7a5af"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: verifier is a constant in the pool implementation; ProxyAdmin owner is a live 2-of-3 Safe that can upgrade, but a post-quantum verifier must be built first; max=0 only closes the pool."
+  claims: "0c7cd9122ed7980c5ab36b8b868c582ed329c1fb5a52a3d684995908c12fd6b1"
 related: []
 ---
 

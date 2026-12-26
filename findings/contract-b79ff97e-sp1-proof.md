@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridge-purpose and controller name the Optimism-style bridge minting 0xee4c\u20269be5, and gateway-owner shows Succinct alone can freeze the v6.1.0 route it uses."
   claims: "52abbd2496541f215453ca59ffcfae0453583207c183b1fa3cd11ac259d5ce5e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: no admin, controller locked for good, minting paused with one account able to resume; fix is a new bridge users move to; Succinct's freeze isn't this bridge's fix."
+  claims: "8170098a9cff57a1017d865f7271ceb7c105857cf03f5ecb35b157f2a837be5c"
 related: []
 ---
 

@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyTx (SeiZkMtValidator.sol:17-27) needs a Groth16 proof on pairing 0x08; the oracle maps eid 30280 to it, verify (175-190) then calls the receive library (233)"
   claims: "d2061cbb7afca72bc6438ce06a41601eb3d3a6c3a60ff56b772b184ed2153224"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validator is the oracle's Sei verifier (configured, verifyTx pairing); oracle owner Safe sets setZkValidator and holds 3 of 5 (I read 5 owners): a setting naming a verifier kind, MEDIUM."
+  claims: "2dc05d58be71b20d84478f529e65db6d5dddd0ae8438d3751e55af36d2b43408"
 related: []
 ---
 

@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All claims settled: settle pays the winner only after the gateway's Groth16/BN254 proof check (229, 240); route 0x4388a21c unfrozen; SP1_VERIFIER immutable; no duplicate filed."
   claims: "5a9eecace07439cd24539cd2e135c48b10b0d23d1b91372f316bc1e8de9c2c1b"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: verifier and vkey immutable (Chainjump.sol:39), only a new deployment fixes it; Succinct's route freeze is not this contract's administration; holds 0 ETH now, rated by design"
+  claims: "d8aa34e33508dea7f3692f32ff5d62bce0f2d138b070b1c9b3e3ade94bbf6785"
 related: []
 ---
 

@@ -124,6 +124,12 @@ reviews:
   note: 're-rated: Quantum exposure (PQ-7): a pool holding 29.13 DAI checks Groth16 proofs on BN254; the EOA owning
     the proxy admin can pause the proxy, stopping every proof-gated withdrawal: one known operator closes the forgeable
     path by a setting, LOW. Re-rated MEDIUM to LOW. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: pool is upgradeable, admin owner is one EOA; I confirmed on node its upgrade(proxy,impl) passes from the owner and reverts from a stranger; a pause is no fix; verifier needs new code."
+  claims: "edb7c068b9b1ee94b0a6814be713a6af83d2ed55808d913abdca37e9320c8e1a"
 related: []
 ---
 

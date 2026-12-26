@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Nullmask.sol:1223-1252 gates payouts on the stored Honk verifier's BN254 pairing; setVerifiers and the pinned controller checks establish admin replacement."
   claims: "5e25336d7d041795fe77ebd8bbd02a2dacb47297e84e9b0e44a0948f1a0d592f"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setVerifiers (Nullmask.sol:967) is callable by the 2-of-3 admin Safe and replaces the BN254 verifiers: a setting naming a verifier kind, MEDIUM; value.usd $39,614 = 18.76 ETH + 12,673 USDT at feeds."
+  claims: "27a55133333813f88cc5799ed254732f41b9bdad5efe14fb883b5ae7e6ac93d8"
 related: []
 ---
 
