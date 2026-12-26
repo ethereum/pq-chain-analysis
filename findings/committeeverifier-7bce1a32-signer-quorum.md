@@ -990,6 +990,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover quorum of registered signers, the resolver that names this verifier for the off-ramp's lanes, and each pool's release simulated from that off-ramp settle every claim"
   claims: "7f7b23b8b22325b84b0f0c0c56611be3a53a5c2167d9e34a32a07edcfd4d0b6a"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover threshold quorum, router lists it, pools release on its word; pool value recomputed from feeds and syrup convertToAssets rates at the block: pools $960.6M"
+  claims: "df906253fff511added49614a338e22cd7a3d5deac6dd53b82f5c7359b2d704b"
 related:
 - committeeverifier-7bce1a32-rotate-signer-before-migrating
 ---
