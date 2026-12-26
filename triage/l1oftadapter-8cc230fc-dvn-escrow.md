@@ -237,6 +237,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: floor-price
+  call: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  fn: "getFloorPrice()(uint256)"
+  is: "920000000000000000"
+  at: 26700000
+  says: "the floor price is 0.92 USD0"
+  for: [notes]
+- id: floor-takes
+  call: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  data: "0xd3e1ece2000000000000000000000000000000000000000000001d296a4a921a5b665000"
+  from: "0x8cc230fc8d736bf3fbe911a17c6c59d522f85ff4"
+  is: "0x"
+  at: 26700000
+  says: "the token contract takes the whole balance back at that price"
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -273,7 +288,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x8cc230fc8d736bf3fbe911a17c6c59d522f85ff4: verified, name L1OFTAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 137,713 bUSD0, $134,523 at DefiLlama's quote on 2026-12-26. Its 1 DEX pool on Ethereum held $3,532,083 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 137,713 bUSD0. The token contract takes the whole balance back at its floor price of 0.92 USD0 each, 126,696 USD0.
 - One message for the whole balance pays.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - It is the only route read.

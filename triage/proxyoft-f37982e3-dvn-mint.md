@@ -425,6 +425,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0xab5eb14c09d416f0ac63661e57edb7aecdb9befa"
+  fn: "totalSupply()(uint256)"
+  is: "32607847286784364550474794"
+  at: 26700000
+  says: "32,607,847 msUSD exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0x9a9e2e70919c75d80aaaa1d483c46cdbb8ac4d1b"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [1, 0, "32607847286784364550474794"]
+  is: "524469945532825799320249"
+  at: 26700000
+  says: "this Curve pool would pay 524,470 frxUSD for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -463,7 +478,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Etherscan for 0x622fb379188e4b4b531b3b1d7e0183c329753a3b: verified, name ProxyOFT
 - value at block 26,700,000: 0.01 ETH + 0 priced tokens = $16
 - The simulation adds test keys to each verifier's signers and calls from the executor's own address, which stands for its admin's key. Every other contract runs its real code.
-- value.usd is a stray balance of another token; msUSD has no approved price. Supply: 32,607,847 msUSD. DexScreener lists no pool for it on Ethereum.
+- value.usd is a stray balance of another token; msUSD has no approved price. Supply: 32,607,847 msUSD. Curve's frxUSD pool 0x9a9e2e70 would have paid 524,470 frxUSD for that many. Other pools aren't counted.
 - The largest message that pays at once was found by bisection.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The owner sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes with a peer, not simulated: endpoints 184, 329, 383.

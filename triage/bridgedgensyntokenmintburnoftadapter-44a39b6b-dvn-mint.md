@@ -297,6 +297,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x4d7078ddd6ccfed2f85db5b7d3ff16828d378d48"
+  fn: "totalSupply()(uint256)"
+  is: "417547794004059000000000000"
+  at: 26700000
+  says: "417,547,794 AI exist on Ethereum"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -335,7 +342,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x44a39b6b0f544f7f1b0624d312eccd995433a3e4: verified, name BridgedGensynTokenMintBurnOFTAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 417,547,794 AI, $5,019,308 at DefiLlama's quote on 2026-12-26. Its 2 DEX pools on Ethereum held $175,489 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 417,547,794 AI.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30412.

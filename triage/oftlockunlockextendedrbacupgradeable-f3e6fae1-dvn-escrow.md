@@ -304,6 +304,14 @@ checks:
   for:
   - evidence-3
   - notes
+- id: sell-token
+  call: "0x96bca2cea58a8e08e7da5c9d68b8acbb28419d1d"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [1, 0, "19127782423151"]
+  is: "73253350201181450276"
+  at: 26700000
+  says: "this Curve pool would pay 73.3 frxUSD for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -341,12 +349,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x66c236f6903ebd1133316b62890fe9afd70df2d5: verified, name OFTLockUnlockExtendedRBACUpgradeable
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 19,127,782 USPC, $19,945,597 at DefiLlama's quote on 2026-12-26. DexScreener lists no pool for it on Ethereum.
-- The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
-- Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
-- Other routes, settings read but not simulated: endpoints 30390.
-- The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 19,127,782 USPC, $19,945,597 at DefiLlama's quote on 2026-12-26. DexScreener lists no pool for it on Ethereum.
+- The token has no approved price, so value.usd is 0. Held: 19,127,782 USPC. Curve's frxUSD pool 0x96bca2ce would have paid 73.3 frxUSD for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30390.

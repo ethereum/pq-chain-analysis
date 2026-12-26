@@ -225,6 +225,20 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x0f2d719407fdbeff09d87557abb7232601fd9f29"
+  fn: "totalSupply()(uint256)"
+  is: "235573607501419153202811113"
+  at: 26700000
+  says: "235,573,608 SYN exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f"
+  data: "0xd06ca61f000000000000000000000000000000000000000000c2dca6da06ac102b7710e9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000f2d719407fdbeff09d87557abb7232601fd9f29000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000c2dca6da06ac102b7710e9000000000000000000000000000000000000000000000001249de30607390fce"
+  at: 26700000
+  says: "SushiSwap's pool would pay 21.1 WETH for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -261,7 +275,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x50000064684a225e32216c4fc4f17b3206000005: verified, name SynapseOFTAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 235,573,608 SYN, $18,104,287 at DefiLlama's quote on 2026-12-26. Its 2 DEX pools on Ethereum held $66,599 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 235,573,608 SYN. SushiSwap's WETH pool 0x4a86c01d would have paid 21.1 WETH for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - It is the only route read.
