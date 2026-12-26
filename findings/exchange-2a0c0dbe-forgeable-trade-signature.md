@@ -2,7 +2,7 @@
 id: exchange-2a0c0dbe-forgeable-trade-signature
 format: 2
 title: "IDEX v1 sells users' deposits on trade signatures a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged user and admin keys drain deposits; users can withdraw, or the owner can drop the admins and move its account."
 category: quantum-exposure
@@ -48,7 +48,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: trade ecrecovers maker (164) and taker (166), admin-only sender (89), trade price from the order (177); owner and admin read as plain accounts on node; 15,492.69 ETH held; withdraw needs no signature."
+  claims: "edb0310992a7515c2ad108abd09b8eeb921166539a6aeaf2020c1df3bdbf9db8"
 related:
 - exchange-2a0c0dbe-signed-shortcut-lost
 ---

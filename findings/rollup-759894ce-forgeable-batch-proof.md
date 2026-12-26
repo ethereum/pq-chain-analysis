@@ -2,7 +2,7 @@
 id: rollup-759894ce-forgeable-batch-proof
 format: 2
 title: "Morph's bridge pays out on validity proofs a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof releases bridged funds; Morph's owner Safe can name another verifier once one exists."
 category: classical-exposure
@@ -57,7 +57,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: commitBatchWithProof is permissionless after the 7-day stall (line 400, 604800), finalizes on _verifyProof alone (421-424), BN254 PLONK verifier, messenger pays on the root; $9,391,979 matches feeds."
+  claims: "c00f303589d88e950052898f349a9f392469437aed496098ae19d1e3328475f5"
 related: []
 ---
 

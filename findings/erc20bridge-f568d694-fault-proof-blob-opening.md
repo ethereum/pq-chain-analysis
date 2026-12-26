@@ -2,7 +2,7 @@
 id: erc20bridge-f568d694-fault-proof-blob-opening
 format: 2
 title: "Chain 6301's bridge loses its DUAL if a forged blob opening wins a dispute"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged blob opening can win a dispute; the owner's Safe can set another prover, but a blob-free one must be built."
 category: classical-exposure
@@ -147,7 +147,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chain 6301 one-step prover accepts KZG proof (OneStepProverHostIo.sol:196); bridge holds 2.86B DUAL and safeTransfers on outbox execution; Safe 2/2 can name another prover"
+  claims: "756550ebab85a8b59222790f8361d734e9f3e64b9a3ecdded717ab5829f04409"
 related:
 - onestepproverhostio-e1aafafb-fault-proof-blob-opening
 ---

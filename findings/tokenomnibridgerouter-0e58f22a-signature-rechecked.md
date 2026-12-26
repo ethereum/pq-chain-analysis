@@ -281,3 +281,4 @@ recover (TokenOmnibridgeBase.sol 442) parses the message, requires the bridge to
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26707600; found by the #5339 PQ-15 scan of code created in blocks 26,439,000 to 26,707,600.
 - 2026-12-25: re-rated HIGH to MEDIUM on confirmation (#5375): one migrated validator doesn't stop recover for good, because its caller may pass five fresh signatures by the others, and the owner can release the tokens; impact set from funds-locked to liveness.
+- 2026-12-26: #5638: to block 26,714,000 no token transfer has reached the router and it holds no ETH, so no recipient is waiting; none of the eight validators has code.

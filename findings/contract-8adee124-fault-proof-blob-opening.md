@@ -2,7 +2,7 @@
 id: contract-8adee124-fault-proof-blob-opening
 format: 2
 title: "BOB's portal pays out if a forged blob opening wins a dispute"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged blob opening can win a dispute; the owner's Safe can set another game, but a blob-free one must be built."
 category: classical-exposure
@@ -228,7 +228,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Portal respects game type 1; game VM reads the PreimageOracle, which keeps blob values on the KZG precompile (351); proposer is an EOA, the Safe is sole challenger; 480.19 ETH and 9.34 WBTC read."
+  claims: "e4359952948045c47bcf05154e0c3bb8e28a27a9b1869ecc971907097c8aca62"
 related:
 - preimageoracle-70a3e311-fault-proof-blob-opening
 ---
