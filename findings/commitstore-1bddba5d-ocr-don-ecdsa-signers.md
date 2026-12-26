@@ -457,7 +457,7 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 - Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools this lane reaches hold, $179,344,048, by basis `escrow`.
 - What each pool holds and pays on this lane: GHO 128,634,224, 5,000,000 now and 86,400,000 a day; USD1 20,902,662, 8,800,000 now and 8,743,680 a day; apxUSD 20,038,002, 2,000,000 now and 2,000,000 a day; apyUSD 5,175,120, 1,600,000 now and 1,600,000 a day; LINK 317,697, no limit; rETH 43, 1,800 now and 500 a day. Each release was simulated from the off-ramp.
-- By those limits, forged messages on this lane pay $20.7 million at once and $120.1 million in the first 24 hours: for each pool, its balance, or its limit plus a day's refill if that is less.
+- At block 26,700,000, by those limits, forged messages on this lane pay $20.7 million at once and $120.1 million in the first 24 hours: for each pool, its balance, or its limit plus a day's refill if that is less.
 - The same money is on the holders' own cards (06179f7c, 36a72ed0, 0e9ca42b, 0f1bac2e, 1b7492c3, 3a2ea8ba) and on those of the other lanes: several stores draw on the same pools, so neither the value nor these amounts may be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
 - Rated MEDIUM: the fix needs new verification code, not a setting.
