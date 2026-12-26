@@ -235,6 +235,12 @@ reviews:
     ECDSA key; the ROLE_ADMIN holder 0xAD1B7C3A (a live EOA) can revoke ROLE_SIGNER with one revokeRole call (checked
     at the block), closing the forgeable path by a setting: LOW (previously settled MEDIUM because the admin upgrades).
     Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. Unpaused and upgraded since the first reading; a real swap runs, an altered signature and a stranger are refused, and one admin can revoke the signer. LOW stands, team unknown."
+  claims: "4bf67ad53f15217255e1ac66fcbeeeb7252af11d429961f79d30fecd05447a53"
 related: []
 ---
 
