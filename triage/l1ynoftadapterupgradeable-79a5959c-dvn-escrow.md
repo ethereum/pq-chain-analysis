@@ -237,6 +237,29 @@ checks:
   for:
   - evidence-3
   - notes
+- id: share-asset
+  call: "0x657d9aba1dbb59e53f9f3ecaa878447dcfc96dcb"
+  fn: "asset()(address)"
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  at: 26700000
+  says: "the token is a vault on WETH"
+  for: [notes]
+- id: share-worth
+  call: "0x657d9aba1dbb59e53f9f3ecaa878447dcfc96dcb"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: ["69525040000000000000"]
+  is: "76686004742217858683"
+  at: 26700000
+  says: "it counts the balance as 76.69 WETH"
+  for: [notes]
+- id: share-pays
+  call: "0x657d9aba1dbb59e53f9f3ecaa878447dcfc96dcb"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x79a5959cc1cbe4d08e7800bd16759d82e64169a1"]
+  is: "0"
+  at: 26700000
+  says: "and lets this address withdraw nothing now"
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -273,7 +296,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x09564be5e4933586dc89b2a2ac5790c6ba636003: verified, name L1YnOFTAdapterUpgradeable
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 70 ynETHx, $121,989 at DefiLlama's quote on 2026-12-26. Its 1 DEX pool on Ethereum held $428,860 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 70 ynETHx. They are shares worth 76.69 WETH at their vault's own rate, but it could pay out none of it at the block.
 - One message for the whole balance pays.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30339, 30102, 30362, 30243, 30181, 30329, 30111, 30369, 30255, 30184, 30214, 30290.

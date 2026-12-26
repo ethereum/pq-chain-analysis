@@ -250,7 +250,7 @@ AxelarGateway.execute validates a batch with AxelarAuthWeighted, which recovers 
 - Sourcify for 0xd7756ef16bb257cb5c84ed8103d221d619b1b44f: verified, name TokenManagerProxy
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation replaces only the auth module's operator set: five test keys of weight 1 with a threshold of 3. The real set is not that size; its size and threshold are on the auth module's card. Every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 22,070,782,823,145 AI. Its 2 DEX pools on Ethereum held $50,677 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 22,070,782,823,145 AI.
 - The verifier itself has a card (axelarauthweighted-3d3c73e9); this entry covers a contract that mints behind it.
 - Rated MEDIUM like the token managers that hold tokens: the fix is an upgrade that Axelar's governance approves, after the operators move to post-quantum keys.
 

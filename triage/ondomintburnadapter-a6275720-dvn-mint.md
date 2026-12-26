@@ -297,6 +297,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x96f6ef951840721adbf46ac996b59e0235cb985c"
+  fn: "totalSupply()(uint256)"
+  is: "1090792938648108583391423474"
+  at: 26700000
+  says: "1,090,792,939 USDY exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x96f6ef951840721adbf46ac996b59e0235cb985c", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 100, "1090792938648108583391423474", 0]
+  is: "383950936"
+  at: 26700000
+  says: "Uniswap v3's pool 0xb5c58439bb259a1f221a029fb82ce97f256648d7 would pay 384.0 USDC for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -335,7 +350,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0xa6275720b3fb1efe3e6ef2b5bf2293148852307d: verified, name OndoMintBurnAdapter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $2
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- value.usd is a stray balance of another token; USDY has no approved price. Supply: 1,090,792,939 USDY, $1,262,579,980 at DefiLlama's quote on 2026-12-26.
+- value.usd is a stray balance of another token; USDY has no approved price. Supply: 1,090,792,939 USDY. Uniswap's pool 0xb5c58439 would have paid 384.0 USDC for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30280, 30110, 30181, 30102, 30600, 30168.

@@ -3,7 +3,7 @@ id: mintrich20nftcontract-276ecf70-fixed-signer
 format: 2
 title: MintRich token's reward fees lock if its fixed rewards signer takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimers submit a signature of a key fixed in the code and cannot make its account vouch; the clone is fixed.
 category: migration-notice
 pattern: PQ-17
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer is a constant. With a test key in the code a claim through the router pays; with the real code it reverts. 0.0208 ETH unclaimed. The ETH belongs to fee claimers and token sellers. Claimers send and lose."
   claims: "a21e5464e07a72fdf4a02a2de281d479d46af6cced50d55647748f36d0456aa6"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "e8055fc867a5bd8da69141d409dcd7b54e488a033369eb9611512921e0048ce8"
 related:
 - mintrich20nftcontract-0c0c75cc-fixed-signer
 ---
@@ -219,3 +225,4 @@ EIP-1167 clone of 0x8daaebb56a513bf51b87749a69f8a9fe8c5a34f7, the code of the ca
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of mintrich20nftcontract-0c0c75cc-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5109), who read the code, the router and the fee pool, and ran a claim with a test key in the code at the block.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

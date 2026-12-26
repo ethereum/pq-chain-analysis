@@ -137,6 +137,28 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
   says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
   for: [notes]
+- id: unpriced-hsk
+  call: "0xe7c6bf469e97eeb0bfb74c8dbff5bd47d4c1c98a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe7aa79b59cac06f9706d896a047feb9d3bda8bd3"]
+  at: 26700000
+  is: "75832576323768558000170362"
+  says: "at block 26,700,000 it holds 75,832,576.32 HSK"
+  for: [notes]
+- id: sell-hsk
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000e7c6bf469e97eeb0bfb74c8dbff5bd47d4c1c98a00000000000000000000000000000000000000000000000000000000000061a800000000000000000000000000000000000000000000000000000000000001f40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017293b0a9e69fd9c00000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  is: "0x000000000000000000000000000000000000000000000000000000003a1eeeae000000000000000000000000000000000000000000000000000000000001da7d"
+  says: "Uniswap v4's 2.5% USDC pool would pay 975 USDC for 28 million HSK"
+  for: [notes]
+- id: sell-hsk-all
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000e7c6bf469e97eeb0bfb74c8dbff5bd47d4c1c98a00000000000000000000000000000000000000000000000000000000000061a800000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003eba2c332422b4150a657a00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  reverts: true
+  says: "and it cannot take all of the portal's HSK"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -191,6 +213,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
   claims: "ab10c99643b1c34db7496cc42b14b661d764c5ed876f2221e38f2e0deb044f6b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the portal holds 75,832,576 HSK at block 26,700,000. Value and rating unchanged; the quote and the pool depth agree with the study's price files."
+  claims: "c1ea660ba8521cd0e2f2bc7f89597a1bfd579d53e25275dbc5995d18c1cbf3c5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The v4 quoter pays 975 USDC for 28 million HSK and refuses all 75.8 million. The amount matches the balance check. Rest unchanged since my last reading."
+  claims: "f4e5303a76004cac6155a2f0b331eecc1610e0fcfae670d2f94992ce160a6975"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 
@@ -212,20 +246,18 @@ The fault-proof program rebuilds each blob of a batcher transaction from 4,096 f
 
 ### Checks
 
-Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract.
-
 - Chain read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): HashKey Chain's game uses this oracle, names a proposer (permissioned, not open to anyone).
 - Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Dispute window: a blob the chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
-- Team: the superchain-registry lists this address as chain 177's PreimageOracle; its refs back `project`. No
-  source line or call names a team.
 - Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
+- HashKey Chain's portal also holds 75.8 million HSK, which has no approved price and is not in the value. Uniswap v4's 2.5% USDC pool would have paid 975 USDC for 28 million and couldn't take all of it; other pools aren't counted.
 
 ### History
 
 - 2026-12-09: `contract.project` emptied for #926 (no source line names the team); 2026-12-10: restored to `hashkey`, which
   the Superchain Registry refs `project-registry` and `project-chain` back (#934's brief allowed no `ref`).
-- 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
+- 2026-12-09: reported (KZG openings in fault proofs).
 - 2026-12-09: team name checked for #582.
 - 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

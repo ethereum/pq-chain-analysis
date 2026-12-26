@@ -471,7 +471,7 @@ The attacker's signatures pass each verifier's quorum check: quorumChangeAdmin m
 - Sourcify for 0xc675c1c4ed7f5fb632af004b5a5438eb425076fd: verified, name ProxySUPER
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and runs the steps from the executor's operator account; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 7,178,077 SUPER, $715,390 at DefiLlama's quote on 2026-12-26. Its 13 DEX pools on Ethereum held $2,171,317 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 7,178,077 SUPER.
 - One message for the whole balance pays. Block 26,700,000.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). LayerZero and the verifiers' operators are outside parties.
 - It is the only route found among 30 chains asked.

@@ -261,7 +261,7 @@ receiveMessage on the transceiver calls parseAndVerifyVM on Wormhole's core brid
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation replaces the first 13 of the 19 guardian keys with test keys and nothing else; every contract runs its real code. Without the test keys the message pays nothing.
 - The check of the fix puts a script in place of the owner's code. It adds a stand-in second transceiver, sets the threshold to 2, and delivers the same forged message, which then pays nothing.
-- The token has no approved price, so value.usd is 0. Held: 244.46 DETH, $403,108 at DefiLlama's quote on 2026-12-26. DexScreener lists no pool for it on Ethereum.
+- The token has no approved price, so value.usd is 0. Held: 244.46 DETH.
 - One message for the whole balance pays.
 - The owner can also pause the manager. That closes the route and fixes nothing.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The manager's own owner makes both settings. No post-quantum transceiver exists today. The guardians are an outside party.

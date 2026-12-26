@@ -260,6 +260,20 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x6c3ea9036406852006290770bedfcaba0e23a0e8"
+  fn: "totalSupply()(uint256)"
+  is: "1510271217988772"
+  at: 26700000
+  says: "1,510,271,218 PYUSD exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000006c3ea9036406852006290770bedfcaba0e23a0e8000000000000000000000000dc035d45d973e3ec169d2276ddab16f1e407384f000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000055d956b7674a400000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000226f4f7da87260375538b300000000000000000000000000000000000000000000000000000000008233bb"
+  at: 26700000
+  says: "Uniswap v4's USDS pool would pay 41,629,127 USDS for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -297,7 +311,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0xa2c323fe5a74adffad2bf3e007e36bb029606444: verified, name OFTWrapper
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The application holds none of the token, so value.usd is 0. Supply: 1,510,271,218 PYUSD, $1,509,432,789 at DefiLlama's quote on 2026-12-26. Its 18 DEX pools on Ethereum held $157,841,448 in all (DexScreener, 2026-12-26).
+- The application holds none of the token, so value.usd is 0. Supply: 1,510,271,218 PYUSD. Uniswap v4's USDS pool would have paid 41,629,127 USDS for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30396, 30274, 30600, 30109, 30168, 30339.

@@ -197,7 +197,7 @@ The Mailbox 0xc005dc82 delivers a message once the recipient's module accepts it
 - Sourcify and Etherscan (a Similar Match only) for 0x4ac88805a3272686a4f492b499143063346851f1: not verified; Etherscan shows only a Similar Match of 0xe5c0c26ac7826905a9867ead0109d6396648199d, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation puts four test keys in place of four validators in the module's own code and changes nothing else.
-- The token has no approved price, so value.usd is 0. Held at block 26,700,000: 227,553,820 SPA, $319,137 at DefiLlama's quote on 2026-12-26. Its 3 DEX pools on Ethereum held $1,027 in all (DexScreener, 2026-12-26). One message takes all of it.
+- The token has no approved price, so value.usd is 0. Held at block 26,700,000: 227,553,820 SPA. One message takes all of it.
 - The route also accepts messages from Arbitrum, through another committee; the same run with its keys released all the SPA too.
 - Rated MEDIUM: the setting alone only swaps one ECDSA committee for another, so a module that checks post-quantum signatures has to be deployed first, as on the other Hyperlane routes.
 
