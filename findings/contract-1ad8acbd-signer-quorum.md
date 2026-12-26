@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode read: four signer keys all required, bridge holds 171,903 USDT at the block (amount corrected), only the signers replace the verifier; MEDIUM per step 3."
   claims: "42d8edf2c6f123d16c3f8a7fb07abcd6b00b8a3abfbab40d954cfc815bc09ac7"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode ecrecovers 4 EOA signers (all required); bridge uses it, no owner/withdraw/upgrade; release pays all 4 assets, refused reverts; USDC now 125,015.81; $2.36M matches feeds at block."
+  claims: "df6dc1a9826721b6d37bd790a0bc81e1cbabd640fa00d3a561be65efad487fca"
 related:
 - contract-1ad8acbd-rotate-signer-before-migrating
 ---
