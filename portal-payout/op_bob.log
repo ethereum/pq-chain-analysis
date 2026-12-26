@@ -1,0 +1,16 @@
+== BOB ETH held by 0xbfbe28646a1d7847be1b79fbcf0222dd5402b688 480.19192540246496
+   WBTC 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 held 934127025 recorded 934127020
+   DAI 0x6b175474e89094c44da98b954eedeac495271d0f held 6951902166267178674903 recorded 6951902166267178674903
+   rETH 0xae78736cd615f374d3085123a210448e74fc6393 held 1929487494068609481 recorded 1929487494068609481
+   USDT 0xdac17f958d2ee523a2206206994597c13d831ec7 held 129562661985 recorded 129562631628
+stranger proposes refused: {'code': 3, 'message': 'execution reverted: custom error 0xd386ef3e', 'data': '0xd386ef3e'}
+proposer posts the false root ok
+game 0xef411f60687f2f83ab2934876d710d4fefc085f7
+prove ['ok', 'ok', 'ok', 'ok', 'ok']
+resolve at once refused: {'code': 3, 'message': 'execution reverted: custom error 0xf2440b53', 'data': '0x
+after the clock: ok ok status 2
+withdraw now refused: {'code': 3, 'message': 'execution reverted: custom error 0xd9bc01be', 'data': '0xd9bc01be'}
+GUARD guardian blacklists the game ok | stranger refused: {'code': 3, 'message': 'executi | then withdraw refused: {'code': 3, 'message': 'execution reverted: custom error 0x332a57f8', 'data': '0x332a57f8'}
+GUARD owner sets another game program for type 1 ok | stranger refused: {'code': 3, 'message': 'executi | then withdraw ok
+8 days later ['ok', 'ok', 'ok', 'ok', 'ok'] receiver ETH 480.19192540246496 [('WBTC', 934127020, 'of', 934127025), ('DAI', 6951902166267178674903, 'of', 6951902166267178674903), ('rETH', 1929487494068609481, 'of', 1929487494068609481), ('USDT', 129562631628, 'of', 129562661985)]
+back True
