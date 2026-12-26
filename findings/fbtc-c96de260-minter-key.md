@@ -75,6 +75,20 @@ checks:
   has: FToken(fbtc).mint(abi.decode(r.dstAddress, (address)), _amount);
   says: the confirmation mints the request's amount to the requester
   for: [what, evidence-1]
+- id: mint-request-user
+  source: '0xc5e2f85cb57350d3ae918d8b038f891f8ed6f6e5'
+  file: contracts/FireBridge.sol
+  lines: [241, 247]
+  has: onlyActiveQualifiedUser
+  says: only a whitelisted, unlocked user can make the mint request that the deposit-mint key confirms
+  for: [what, notes]
+- id: mint-request-to
+  source: '0xc5e2f85cb57350d3ae918d8b038f891f8ed6f6e5'
+  file: contracts/FireBridge.sol
+  line: 269
+  has: "dstAddress: abi.encode(msg.sender),"
+  says: a mint request always pays the user who made it
+  for: [what, notes]
 - id: bridge-set-minter
   source: '0xc5e2f85cb57350d3ae918d8b038f891f8ed6f6e5'
   file: contracts/FireBridge.sol
@@ -233,6 +247,34 @@ checks:
   is: 0
   says: the EIP-1967 implementation slot is empty, so no proxy runs the token at another address
   for: [notes]
+- id: safe-revokes
+  call: "0x80b534d4bb3d809fbda809dcb26d3f220634aed7"
+  data: "0xd547741f335f63726f7373636861696e00000000000000000000000000000000000000000000000000000000000000003160b5308d7d7485fb4a1385c1062cd919c2c35d"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the cross-chain role from its holder"
+  for: [justification, action, notes]
+- id: safe-grants
+  call: "0x80b534d4bb3d809fbda809dcb26d3f220634aed7"
+  data: "0x2f2ff15d335f63726f7373636861696e00000000000000000000000000000000000000000000000000000000000000006161616161616161616161616161616161616161"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "and give it to another account"
+  for: [justification, action, notes]
+- id: stranger-grants
+  call: "0x80b534d4bb3d809fbda809dcb26d3f220634aed7"
+  data: "0x2f2ff15d335f63726f7373636861696e00000000000000000000000000000000000000000000000000000000000000006161616161616161616161616161616161616161"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: sell-supply
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0xc96de26018a54d51c097160568752c4e3bd6c364", "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", 3000, "45863245792", 0]
+  is: 3002246099
+  says: "Uniswap v3's 0.3% pool would pay 30.02 WBTC for as many FBTC as exist"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26a97-2c6f-7080-a150-76f0457e366f, DeepSeek"
   date: 2026-12-12
@@ -245,26 +287,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both confirm paths are onlyMinter whenNotPaused with no cap (FireBridge.sol 393-417, 468-508); FBTCMinter gates each to one EOA role holder; bridge unpaused; Safe 5-of-8 owns setMinter/grantRole."
   claims: "722273e826c5e1281c09261d6d3ab45c739f94562eb19c2fe533021774acf74c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the cross-chain key mints any amount; the deposit-mint key only confirms a whitelisted user's own request; one Safe replaces both: LOW. This reader proposed the What happens wording"
+  claims: "5b097dfd332983363d37c10f65ae7ec9b393d2a13130ada13af414599cd426ac"
 related: []
 ---
 
 ## What happens
 
-FBTC mints when its bridge confirms a request, through two single-account roles: a deposit-mint key and a cross-chain-mint key, each with no amount cap. A quantum attacker who derives either key mints freely. The bridge owner, a 5-of-8 Safe, can replace either.
+FBTC mints when its bridge confirms a request. Whoever derives the cross-chain key mints any amount to any address. The deposit-mint key only confirms requests of whitelisted users, so a forger needs one of their keys too. A 5-of-8 Safe can replace both keys.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xc96de26018a54d51c097160568752c4e3bd6c364#code) takes only the bridge; its code (0xc5e2f85c) confirms a deposit or cross-chain mint, each gated to one role.
 - Each role has one holder: [MINT_ROLE](https://etherscan.io/address/0x53fea0c9350b4393581d5d5d6c343e5b6c3f31f3) and CROSSCHAIN_ROLE 0x3160b5308d7d7485fb4a1385c1062cd919c2c35d, both EOAs with no code.
-- [FBTC](https://etherscan.io/token/0xc96de26018a54d51c097160568752c4e3bd6c364) has 458.63 tokens outstanding: an upper bound on what a forged mint dilutes, not funds held.
+- [FBTC](https://etherscan.io/token/0xc96de26018a54d51c097160568752c4e3bd6c364) has 458.63 tokens outstanding, which the value counts. For that many forged ones, Uniswap's 0.3% WBTC pool would pay 30.02 WBTC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The FBTC token at 0xc96de260 is a standalone contract (verified FToken); its mint and burn are open only to `bridge` (FToken.sol 49-53), set by the owner with `setBridge` (line 43). At the block the bridge is 0xbee335bb, whose EIP-1967 implementation slot reads FireBridge 0xc5e2f85c, UUPS-upgradeable by its owner (BaseOwnableUpgradeable.sol 28-30). `confirmMintRequest` (FireBridge.sol 393-417) is `onlyMinter whenNotPaused` and mints a confirmed BTC deposit's amount with no cap; `confirmCrosschainRequest` (FireBridge.sol 468-508) is the same gate and mints an arbitrary amount with no deposit check. `minter` is one address (BridgeStorage.sol 8), set by the bridge owner with `setMinter` (FireBridge.sol 177); at the block it is FBTCMinter 0x80b534d4, which gates each path to its own role: `confirmMintRequest` needs MINT_ROLE (FBTCMinter.sol 34-35), `confirmCrosschainRequest` needs CROSSCHAIN_ROLE (FBTCMinter.sol 46-49). Each role has one EOA (MINT_ROLE 0x53fea0c9; CROSSCHAIN_ROLE 0x3160b530), granted and revoked by the minter's owner (RoleBasedAccessControl.sol 35, 39), the same 0xd5bc4bc0 Safe as the token and bridge owner: a 5-of-8 Safe. Either EOA key mints today, and the fix for either is a setting by that Safe.
-
-The token also carries UUPS upgrade functions (same base contract) but nothing delegates to it: its own EIP-1967 slot is empty, so calling them would not change the code that runs when it is called directly.
+The FBTC token at 0xc96de260 is a standalone contract (verified FToken); its mint and burn are open only to `bridge` (FToken.sol 49-53), set by the owner with `setBridge` (line 43). At the block the bridge is 0xbee335bb, whose EIP-1967 implementation slot reads FireBridge 0xc5e2f85c, UUPS-upgradeable by its owner (BaseOwnableUpgradeable.sol 28-30). `confirmMintRequest` (FireBridge.sol 393-417) is `onlyMinter whenNotPaused` and mints a pending request's amount, with no cap, to the user who made it; only a whitelisted user can make one (`addMintRequest`, lines 241-281, `onlyActiveQualifiedUser`); `confirmCrosschainRequest` (FireBridge.sol 468-508) is the same gate and mints an arbitrary amount with no deposit check. `minter` is one address (BridgeStorage.sol 8), set by the bridge owner with `setMinter` (FireBridge.sol 177); at the block it is FBTCMinter 0x80b534d4, which gates each path to its own role: `confirmMintRequest` needs MINT_ROLE (FBTCMinter.sol 34-35), `confirmCrosschainRequest` needs CROSSCHAIN_ROLE (FBTCMinter.sol 46-49). Each role has one EOA (MINT_ROLE 0x53fea0c9; CROSSCHAIN_ROLE 0x3160b530), granted and revoked by the minter's owner (RoleBasedAccessControl.sol 35, 39), the same 0xd5bc4bc0 Safe as the token and bridge owner: a 5-of-8 Safe. The cross-chain key alone mints today; the deposit-mint key also needs a request from a whitelisted user. The fix for either is a setting by that Safe.
 
 ### Checks
 
@@ -273,8 +319,10 @@ Read at block 26,614,000: the token's verified source (FToken.sol), the bridge's
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26614000; judgment written from the verified source and the reads above.
-- 2026-12-12: #2148: re-read at block 26614000; re-rated MEDIUM to LOW (rubric step 3, lead's ruling 1 on #1838): one known Safe replaces the minter with one setting (`setMinter`, `grantRole`). Dropped the dollar figure and the BTC price check from the card; removed the unchecked claim that the Safe upgrades the bridge.
-- 2026-12-12: #2148 (reviewer reject, unproven): added the storage check tying bridge 0xbee335bb to FireBridge 0xc5e2f85c; backed the UUPS, BridgeStorage, MINT_ROLE-constant and revokeRole claims with checks; found and carded a second single-key mint path, confirmCrosschainRequest/CROSSCHAIN_ROLE (a different EOA, 0x3160b530), fixed by the same Safe.
+- 2026-12-12: MEDIUM to LOW (#2148, step 3): one known Safe replaces the minter with one setting.
+- 2026-12-12: after a rejected check (#2148), more checks added, and the second mint path, `confirmCrosschainRequest`, found and carded.
+- 2026-12-26: the Safe's calls and a pool quote added; on a fork at block 26,700,000 the cross-chain key minted 458 FBTC, and was refused once the Safe revoked it (#5330). LOW kept.
+- 2026-12-26: corrected after a second reading: the deposit-mint key only confirms a whitelisted user's request, so it does not mint freely; the cross-chain key does.
 
 ### Questions
 
