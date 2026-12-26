@@ -305,8 +305,9 @@ checks:
   topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
   topics: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
   from: 22949273
+  to: 22949273
   count: 1
-  says: "the timelock that owns the route 0x88ac0fc4 has named one proposer"
+  says: "the timelock that owns the route 0x88ac0fc4 named one proposer when it was set up"
   for: [justification, notes]
 - id: "proposer"
   call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
