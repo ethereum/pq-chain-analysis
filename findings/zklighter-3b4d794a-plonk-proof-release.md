@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In my own fork run a false batch paid out all 135.8 million LIT. Value and rating unchanged; quote and pool depth agree with the study's price files."
   claims: "4fa35acf033fad09f09ddfca774304e35deb9da80685e369ac20609567835504"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 115.5 WETH for all the contract's LIT. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "6ac8684233cd0efec6b5d9ced342b79f1a516b6d794ff54b10eafde57104ea1b"
 related:
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening

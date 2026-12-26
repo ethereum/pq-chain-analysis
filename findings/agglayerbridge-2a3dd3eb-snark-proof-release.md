@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. At block 26,700,000 each vault would pay the bridge's vbUSDC, vbUSDT, vbWBTC and vbETH out in full; LUMIA has no pool on Ethereum. Value and rating unchanged."
   claims: "0f0494600a14d3dfcd14873c5d0615f64e1f119ada01ce3aabb2ff72076853b2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The vault payouts in full are checked at block 26,700,000; the web quotes are gone and the value is unchanged. Rest unchanged since my last reading."
+  claims: "f9467f510c1049359b513ca538241c84ef73333c56644d131078ce6541b38dff"
 related:
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof
 - fflonkverifier-0775e113-fflonk-verifier

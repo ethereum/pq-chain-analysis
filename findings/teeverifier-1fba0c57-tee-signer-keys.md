@@ -417,6 +417,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the bridge's ICNT, VIRTUAL and MORPHO at block 26,700,000 are as stated, and quotes and pool depths agree with the study's price files. Value and rating unchanged."
   claims: "d931a96f7da2e8cad4aae46ee8104ff130c56ce529af405cab358c5bb61462c4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 24.2 WETH for all the bridge's VIRTUAL. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "86118d9d248917a52474d2272ca4053cb9f96df5b212d3cea703eb4b5153489c"
 related: [teeproverregistry-1af2a7e5-tee-prover-nitro-attestation]
 ---
 

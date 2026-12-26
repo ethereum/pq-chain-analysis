@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the portal holds 75,832,576 HSK at block 26,700,000. Value and rating unchanged; the quote and the pool depth agree with the study's price files."
   claims: "c1ea660ba8521cd0e2f2bc7f89597a1bfd579d53e25275dbc5995d18c1cbf3c5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The v4 quoter pays 975 USDC for 28 million HSK and refuses all 75.8 million. The amount matches the balance check. Rest unchanged since my last reading."
+  claims: "f4e5303a76004cac6155a2f0b331eecc1610e0fcfae670d2f94992ce160a6975"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 

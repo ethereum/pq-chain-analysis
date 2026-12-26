@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok; the bridge's WLD and PT at block 26,700,000 are as stated. Value and rating unchanged; the removed notes repeated other parts of the card. Quotes and pool depths agree with the study's price files."
   claims: "6c13263e6b4bbdf4bb2d58657a02742d30bbbd360531423c63066545eac9d193"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 42.0 WETH for all the bridge's WLD. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "b08e300d7a3c24a1cb120af1ee2caeb9a3dabbf94110f2b9a790e16d2dbc6617"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
