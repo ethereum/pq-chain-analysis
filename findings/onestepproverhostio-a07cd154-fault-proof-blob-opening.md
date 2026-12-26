@@ -244,6 +244,30 @@ checks:
   says: from another Arbitrum sender it is refused
   for:
   - notes
+- id: unpriced-apex
+  call: "0x52a8845df664d76c69d2eea607cd793565af42b8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa3a7b6f88361f48403514059f1f16c8e78d60eec"]
+  at: 26700000
+  is: "243612102885656674943951361"
+  says: "at block 26,700,000 it holds 243,612,102.89 APEX"
+  for: [notes]
+- id: unpriced-magic
+  call: "0xb0c7a3ba49c7a6eaba6cd4a96c55a1391070ac9a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa3a7b6f88361f48403514059f1f16c8e78d60eec"]
+  at: 26700000
+  is: "321082601344472357022406722"
+  says: "at block 26,700,000 it holds 321,082,601.34 MAGIC"
+  for: [notes]
+- id: unpriced-pendle
+  call: "0x808507121b80c02388fad14726482e061b8da827"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa3a7b6f88361f48403514059f1f16c8e78d60eec"]
+  at: 26700000
+  is: "15476411321070033573206836"
+  says: "at block 26,700,000 it holds 15,476,411.32 PENDLE"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -322,16 +346,15 @@ Arbitrum One and Nova's fraud proofs read L1 blob data here. A word is accepted 
 - Value: One's `Bridge` held $1,402,047,097; One's `L1ERC20Gateway` held $626,988,114; Nova's `Bridge` held $7,348,710; Nova's `L1ERC20Gateway` held $287,792. One's custom gateway for USDC held 47,263,184 ($47,251,214). Sum $2,083,922,926. Not counted: the escrows of Sky `0xa10c7ce4`, Lido `0x0f25c1dc` and The Graph `0x36aff700`, which have their own cards.
 - `proverHostIo()` names this contract, chained from each rollup: One's `rollup -> challengeManager -> oneStepProofEntry -> proverHostIo`; Nova's chain reaches the same `oneStepProofEntry` and the same `proverHostIo`. Both chains share one deployment.
 - One lets anyone validate; Nova only whitelisted validators.
-- One's and Nova's sequencer inboxes each took a type-3 batch from an authorized poster before the block (3 and 1 blobs).
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
 - Dispute window: a blob the chain itself posted stays open to a forged opening, with no poster's key needed, until its window closes.
-- Team: Offchain Labs lists this address as Arbitrum One's proverHostIo (OffchainLabs/nitro-contracts, scripts/files/arb1DeployedContracts.json line 13 at b60e33f4), and line 1 of the source is copyright Offchain Labs.
+- Not in the value, as unpriced: One's gateways also hold APEX, MAGIC, PENDLE and others; $109.2 million in quotes. A thief could sell little: Ethereum's pools held $232,000, $15,000 and $485,000 of the three, against quotes of $30.8, $23.7 and $14.8 million (DexScreener, 2026-12-26; DefiLlama at block 26,700,000).
 
 ### History
 
 - 2026-12-09: reported (KZG openings of blob preimages in Arbitrum's interactive fraud proofs).
 - 2026-12-09: second reading (#338): notes corrected on z, which the offset fixes; LOW unchanged.
-- 2026-12-09: team name checked for #582.
 - 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.
 - 2026-12-26: value from $2,036,671,712 to $2,689,828,922: four custom gateways added.
 - 2026-12-26: value to $2,083,922,926 for #5394: Sky and Lido have their own cards.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.
