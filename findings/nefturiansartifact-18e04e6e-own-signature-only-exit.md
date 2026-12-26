@@ -480,6 +480,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SIGNER_ROLE-sent claimArtifact recovers ECDSA holder with no ERC-1271 path; path dormant but reopenable; no other card."
   claims: "edb1d577b505343f495e834be4d9ddbc30c02472faff414020cd08750bed58ad"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A signer-role holder sends the call and gets back one gas unit's price only, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "2fcd933e221e83b27d1e24ed65f3f3b8e51e865aa01f6d02d89c37af1149325c"
 related: []
 ---
 
@@ -497,7 +503,7 @@ claimArtifact turns a holder's eggs into artifacts on their own ECDSA signature;
 
 ### Mechanism
 
-NefturiansArtifact is an ERC-1155 whose parent is the Nefturians contract 0x6ff7b79ddd9e490bc0bbce64a1dc37e37a6e2d71 (slot 12). claimArtifact (NefturiansArtifact.sol 271-288) requires nefturians.hasRole(SIGNER_ROLE, msg.sender) (277), recovers caller = ECDSALibrary.recover(abi.encodePacked(userSeed), signature) (278), requires balanceOf(caller, 0) >= quantity (279) and stakes[caller] >= tx.gasprice (280), burns the recovered address's eggs (281) and mints an artifact to it via distributeReward (282-285). ECDSALibrary.recover (ECDSALibrary.sol 114-117, 161-190) calls ecrecover (184) and reverts 'ECDSA: invalid signature' when it returns nothing (185-187, 28); no ERC-1271 path exists. Under EIP-8151 real code at the recovered address returns nothing, so the holder's signature reverts; the SIGNER_ROLE sender's claim never calls the holder's account first, so no vouch forms (unfixed no-vouch). At the block it holds 0 ETH, so all stakes (only stake() 232-234 credits them) are 0; generalCount is 1 and countByRarity[0..3] are 0 (addRareItem 161-173 is the only writer), so distributeReward reverts NA02; 1027 eggs exist and it holds none. The parent's owner is the 2-of-4 Safe 0x9Ba52109EdA0B6aFB60f0c98265a7457d1b47763 (nonce 64), holding DEFAULT_ADMIN_ROLE, MINTER_ROLE and SIGNER_ROLE, so it can call addRareItem and stake() is public, reopening the path; the artifact's own owner() is an EOA without parent roles.
+NefturiansArtifact is an ERC-1155 whose parent is the Nefturians contract 0x6ff7b79ddd9e490bc0bbce64a1dc37e37a6e2d71 (slot 12). claimArtifact (NefturiansArtifact.sol 271-288) requires nefturians.hasRole(SIGNER_ROLE, msg.sender) (277), recovers caller = ECDSALibrary.recover(abi.encodePacked(userSeed), signature) (278), requires balanceOf(caller, 0) >= quantity (279) and stakes[caller] >= tx.gasprice (280), burns the recovered address's eggs (281) and mints an artifact to it via distributeReward (282-285). ECDSALibrary.recover (ECDSALibrary.sol 114-117, 161-190) calls ecrecover (184) and reverts 'ECDSA: invalid signature' when it returns nothing (185-187, 28); no ERC-1271 path exists. Only a holder of the signer role can send claimArtifact. It is sent back tx.gasprice, the price of one unit of gas, which pays for nothing, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. At the block it holds 0 ETH, so all stakes (only stake() 232-234 credits them) are 0; generalCount is 1 and countByRarity[0..3] are 0 (addRareItem 161-173 is the only writer), so distributeReward reverts NA02; 1027 eggs exist and it holds none. The parent's owner is the 2-of-4 Safe 0x9Ba52109EdA0B6aFB60f0c98265a7457d1b47763 (nonce 64), holding DEFAULT_ADMIN_ROLE, MINTER_ROLE and SIGNER_ROLE, so it can call addRareItem and stake() is public, reopening the path; the artifact's own owner() is an EOA without parent roles.
 
 ### Checks
 
@@ -505,7 +511,6 @@ NefturiansArtifact is an ERC-1155 whose parent is the Nefturians contract 0x6ff7
 - Ruled out: An ERC-1271 path: no isValidSignature selector in the runtime code; only ECDSALibrary.recover (278, 184).
 - Ruled out: A direct path: claimArtifact reverts AC0 for a non-SIGNER_ROLE caller; useArtifact burns eggs without minting (329-333); safeTransferFrom only moves them.
 - Ruled out: A stored signer key: claimArtifact uses the recovered address as the holder; mintWithSignature (195-202) checks a SIGNER_ROLE key on the parent, a separate issue.
-- Ruled out: A fixed gas cap or a failure with nobody migrating: ecrecover is the builtin with all gas left (184); the dossier has no replay or recovery leads.
 - Ruled out: Covered by the amended text: the holder loses, a SIGNER_ROLE holder sends the claim, and nothing calls the holder's account before the recovery - unfixed no-vouch.
 - Ruled out: The path closed for good: dormant at the block, but the parent owner Safe holds MINTER_ROLE and SIGNER_ROLE and can call addRareItem; stake() is public.
 - Ruled out: Funds locked: eggs are transferable (ERC1155.sol 117-129) and unstake() returns a stake directly (239-244) - liveness; the check is in the same call that uses it.
@@ -515,3 +520,4 @@ NefturiansArtifact is an ERC-1155 whose parent is the Nefturians contract 0x6ff7
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: a signer-role holder sends the call and gets back one gas unit's price only, so it stays no-vouch.
