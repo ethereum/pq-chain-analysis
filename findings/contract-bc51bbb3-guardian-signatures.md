@@ -380,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Decompiled verifyAndConsumeMessage has the fixed Wormhole core verify a message; the yield contract fixes this verifier in code, releases USDC on the message, and refuses a position owner without one."
   claims: "d8aa67804e08cab139bea460275380b988628f65e14119908fa859f53448d6f5"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With 13 test guardian keys, the yield contract withdraws its 1,212,750-unit deposit with a 1,212,749 fee; other owner, recipient, token or chain reverts, and the real keys refuse."
+  claims: "1c6e18ad69dbeef2514abc63082904bd6a98d89281b49f85817a5549c868548b"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-bc51bbb3-rotate-signer-before-migrating
