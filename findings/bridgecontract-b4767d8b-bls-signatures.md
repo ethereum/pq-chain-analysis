@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and mintWithSignature check the epoch group's BLS12-381 signature (BridgeContract.sol:1480) before paying or minting; not a proxy, and the four copies hold 0 ETH and 0 WGNK."
   claims: "972d54706d3fab407b1d623c5d7cdd397b22e8463372b49f279e7e169429d9d4"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Never opened: state 0, no epoch, 0 ETH and 0 supply (node, 26588000 and 26716000). submitGroupKey needs NORMAL (line 1406), only the owner opens, so nothing blocks the owner route; MEDIUM follows."
+  claims: "083ec54b2f57e417f2a4ad14656a8d3f73cbb707c7746dbaa935e1d07747028c"
 related: []
 ---
 
