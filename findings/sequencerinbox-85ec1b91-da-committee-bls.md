@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the live keyset, its decoded one-of-one threshold, the owner-only set and invalidate paths and the December batch re-read at the block settle every claim"
   claims: "d49feae33d54d2886dccecaddeda28edbc419688c672dbc9c6c2089bbafb3c16"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show a live 1-of-1 BLS keyset on Plume's inbox gated by NoSuchKeyset, an ECDSA poster, and owner invalidation; the LaserNet card is a different address."
+  claims: "f3e16fdab4a4924f1c9951604f52d27ccca943f5dcc695c600280f8b330fa4e5"
 ---
 
 ## What happens
