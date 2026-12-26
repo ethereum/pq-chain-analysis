@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Binance Smart Chain trusts four of six ECDSA validator keys"
 status: confirmed
 severity: MEDIUM
-justification: "Four forged keys pass any message; its routes have two owners, who would each have to name another module."
+justification: "Four forged keys pass any message; its routes have two owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -116,8 +116,6 @@ checks:
   is: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
   says: "the owner of the route, a contract"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0xd40819044ccc8e70b1631bfd7e587c966c7cb49d"
@@ -126,49 +124,6 @@ checks:
   says: "the second module, with the same validators and a threshold of four"
   for:
   - evidence-3
-- id: "sw-1"
-  call: "0x25c147bd61bdab6ce5a1ae4939d2765092e0e2f8"
-  data: "0x0e72cc06000000000000000000000000122aeee6f2118bebdb1f862b9b7eaaf72444f016"
-  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
-  is: "0x"
-  says: "the owner of the route 0x25c147bd names another module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0x25c147bd61bdab6ce5a1ae4939d2765092e0e2f8"
-  data: "0x0e72cc06000000000000000000000000122aeee6f2118bebdb1f862b9b7eaaf72444f016"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-2"
-  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
-  data: "0x4c0a2ffc0000000000000000000000000000000000000000000000000000000000000038000000000000000000000000122aeee6f2118bebdb1f862b9b7eaaf72444f016"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the routing module 0xff641195 names another module there for Binance Smart Chain in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-ism"
-  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
-  says: "the route 0x6e34d5f4 names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000000380000000000000000000000005ba9779f70c27c5f415b4e6aca24eb598151c5b5000000010000000000000000000000006e34d5f4e90ac603e4d832282a4696219e742480000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000162c202229268970f06480beed0e8a82725a5b60000000000000000000000000ff641195ef1a21784cc2346cce932ca3192a6a78"
-  says: "for a message from Binance Smart Chain to it, 0xf5b0e5db passes the check on to 0xff641195"
-  for:
-  - notes
 - id: timelock-delay
   call: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
   fn: getMinDelay()(uint256)
@@ -262,8 +217,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-cb0407ec-other
   call: '0xcb0407ec7004e9017ead0975d2358c7acb862a08'
@@ -272,6 +225,44 @@ checks:
   reverts: true
   says: another account cannot change it
   for:
+  - notes
+- id: "sw-1"
+  call: "0x25c147bd61bdab6ce5a1ae4939d2765092e0e2f8"
+  data: "0x0e72cc06000000000000000000000000122aeee6f2118bebdb1f862b9b7eaaf72444f016"
+  from: "0xa72f2eac9e63fa5789dd46871dcce70459e63a9c"
+  is: "0x"
+  says: "the owner of the route 0x25c147bd names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x25c147bd61bdab6ce5a1ae4939d2765092e0e2f8"
+  data: "0x0e72cc06000000000000000000000000122aeee6f2118bebdb1f862b9b7eaaf72444f016"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0x0e72cc06000000000000000000000000122aeee6f2118bebdb1f862b9b7eaaf72444f016"
+  from: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  is: "0x"
+  says: "the owner of the route 0x6e34d5f4 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000025c147bd61bdab6ce5a1ae4939d2765092e0e2f80000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000006e34d5f4e90ac603e4d832282a4696219e7424800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a72f2eac9e63fa5789dd46871dcce70459e63a9c000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000dbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  says: "who controls one route of each owner: 2 reads, no two owners the same"
+  for:
+  - justification
+  - action
   - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -302,7 +293,7 @@ This Hyperlane module decides whether a message from Binance Smart Chain is genu
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. 1 of them holds a token with no price here: 13.05 PROM. An aggregation module wants one of two: this module or 0xd4081904, with the same validators and the same threshold, so four keys are enough for the route named above. Rated MEDIUM (exposure rubric, step 3): no single owner can switch every route. Two owners would each have to act: 0x562dfaac (set on the routing module 0xff641195), 0xa72f2eac (setInterchainSecurityModule on 0x25c147bd).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module, 2 through a module of their own. They hold no priced token. 1 of them holds a token with no price here: 13.05 PROM. An aggregation module wants one of two: this module or 0xd4081904, with the same validators and the same threshold, so four keys are enough for the route named above. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Two independent owners would each have to act: 0xa72f2eac, 0xdbf7e43f.
 
 ### Checks
 
@@ -319,3 +310,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: MEDIUM kept (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.

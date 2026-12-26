@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-ab5c9a57-signer-quorum
 format: 2
 title: "Hyperlane module for Celo trusts three of five ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Three forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Three forged keys pass any message; most of its routes are Eco orders, whose makers can take the money back."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -124,8 +124,6 @@ checks:
   is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
   says: "the owner of the Mailbox, who sets its default module, a Safe that needs six signatures"
   for:
-  - justification
-  - action
   - notes
 - id: "twin"
   call: "0xd92ef12e4c97194dbd4d37ced21bb367e18401af"
@@ -252,53 +250,12 @@ checks:
   says: "0x2f0239b5 wants one of its two modules, 0xab5c9a57 among them"
   for:
   - notes
-- id: "sw-1"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000ab5c9a5704f9d542caa5c972813a51f85f9931c6"
-  from: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
-  is: "0x"
-  says: "the owner of the Mailbox names another default module in one call"
-  for:
-  - justification
-  - action
-  - notes
-- id: "sw-other"
-  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  data: "0xf794687a000000000000000000000000ab5c9a5704f9d542caa5c972813a51f85f9931c6"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  says: "another account cannot"
-  for:
-  - justification
-  - notes
-- id: "sw-ism"
-  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
-  fn: "interchainSecurityModule()(address)"
-  is: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  says: "the route 0x8a60e4ac names its own module"
-  for:
-  - notes
-- id: "sw-path-1"
-  call: "0xa4854a28039ea176fbe80158ab400e717c36539c"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec00000000000000000000000078a2d1891e7d1259695b4795e04285c478e068e6000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a8c33f47ae6f5acb49617549262b3e58773132c4000000000000000000000000fa294fda77d3b1f196eed7ae79120400d631205c"
-  says: "for a message from Celo to it, 0xa4854a28 passes the check on to 0xa8c33f47"
-  for:
-  - notes
-- id: "sw-path-2"
-  call: "0xa8c33f47ae6f5acb49617549262b3e58773132c4"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000a4ec00000000000000000000000078a2d1891e7d1259695b4795e04285c478e068e6000000010000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a4356000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
-  says: "for a message from Celo to it, 0xa8c33f47 passes the check on to 0x9890de74, the Mailbox's default module"
-  for:
-  - notes
 - id: safe-threshold
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
   fn: getThreshold()(uint256)
   is: '6'
   says: the owner is a Safe that needs six signatures
   for:
-  - justification
   - notes
 - id: safe-version
   call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
@@ -358,8 +315,6 @@ checks:
   is: 0x
   says: the routing module's owner can switch the route to another module with one call
   for:
-  - justification
-  - action
   - notes
 - id: setter-5777ee08-other
   call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
@@ -369,6 +324,76 @@ checks:
   says: another account cannot change it
   for:
   - notes
+- id: "sw-1"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc06000000000000000000000000ab5c9a5704f9d542caa5c972813a51f85f9931c6"
+  from: "0xe584b655a6d3d818998670f73c9c0702b66498e2"
+  is: "0x"
+  says: "the owner of the route 0x7dac480d names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x7dac480d20f322d2ef108a59a465ccb5749371c4"
+  data: "0x0e72cc06000000000000000000000000ab5c9a5704f9d542caa5c972813a51f85f9931c6"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-2"
+  call: "0x37372b68c9a69fb35d40010cfe154a4dd86e753e"
+  data: "0x0e72cc06000000000000000000000000ab5c9a5704f9d542caa5c972813a51f85f9931c6"
+  from: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  is: "0x"
+  says: "the owner of the route 0x37372b68 names another module for it in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-owners"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002600000000000000000000000007dac480d20f322d2ef108a59a465ccb5749371c40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000037372b68c9a69fb35d40010cfe154a4dd86e753e0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca80000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000fd5cb210313f186fa40ebc1b3c0571443a9175730000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e584b655a6d3d818998670f73c9c0702b66498e2000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a7eccdb9be08178f896c26b7bbd8c3d4e844d9ba000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000469f45d05f8c3b3ce40d1640ffe66b795b1d2d220000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000008fe3a2a5ae6baa201c26fc7830eb713f33d6b313"
+  says: "who controls one route of each owner: 4 reads; the timelock 0x469f45d0 acts for the group of the Safe 0x3965ac3d"
+  for:
+  - justification
+  - action
+  - notes
+- id: "eco-refund"
+  call: "0x399dbd5df04f83103f77a58cba2b7c4d3cdede97"
+  data: "0x308adade000000000000000000000000000000000000000000000000000000000000261186e0e6658a997f6a55ab895d884898a3722bfa587c2e0eb7a595521fd620b4fd00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000069a33c85000000000000000000000000b62c5b10ee7c494bf8dd4daa1c64b256a27710e5000000000000000000000000926ee8cf1ab25c0538a24ca933eda71a67b2bc69000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000c5787"
+  from: "0x2222222222222222222222222222222222222222"
+  is: "0x"
+  says: "an order past its deadline: anyone can have Eco's portal send its reward back, with no message"
+  for:
+  - notes
+- id: "team"
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: "isOwner(address)(bool)"
+  args: ["0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"]
+  is: true
+  says: "the account 0xa7eccdb9 signs for the Safe 0x3965ac3d, so the two count as one owner"
+  for:
+  - notes
+- id: "one-proposer"
+  logs: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  from: 22949273
+  to: 22949273
+  count: 1
+  says: "the timelock that owns the route 0x88ac0fc4 named one proposer when it was set up"
+  for: [justification, notes]
+- id: "proposer"
+  call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"]
+  is: true
+  says: "that proposer is the Safe 0x3965ac3d, so the two count as one owner"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -398,14 +423,12 @@ This Hyperlane module checks messages from Celo: three of its five validators mu
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 19 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xd92ef12e, with the same validators and the same threshold, so three keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x562dfaac, controls (setDefaultIsm on the Mailbox), also for the routes that name their own module.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover, in the listed order. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever used Ethereum's Mailboxes; each one's module was followed at the block through routing and aggregation modules. 19 of them reach this module, 2 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Interchain accounts follow the default module too; they aren't counted. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xd92ef12e, with the same validators and the same threshold, so three keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): most of its routes (11 of 19) let users take their money back without a message, and no single owner can switch every route. Three independent owners would each have to act: 0xa7eccdb9 (5 routes), 0xe584b655 (2 routes), 0x8fe3a2a5. Accounts that share a Safe signer count as one, and so does a timelock with the only Safe that can propose to it (0x469f45d0 with 0x3965ac3d, the group of 0xa7eccdb9). Nobody can change the module of Eco's 11 order contracts here, but once an order's deadline passes with no proof, anyone can send its reward back to its maker, with no message. A forged proof before that takes the reward; about $106 was open over all of Eco's at the block. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 342 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0xab5c9a5704f9d542caa5c972813a51f85f9931c6: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a caller check: any account can deliver a message.
@@ -416,3 +439,5 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
+- 2026-12-26: #5330: four owners to three: the timelock 0x469f45d0 and the Safe 0x3965ac3d, its proposer, are one party.
