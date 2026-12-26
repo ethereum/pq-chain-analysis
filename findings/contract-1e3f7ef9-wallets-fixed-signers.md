@@ -303,5 +303,4 @@ Who the executor is: 0xe70df3d9 deployed this wallet (the creation address of it
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
 - 2026-12-22: #3439: the lead kept unfixed third-party (00:59 UTC); the executor's deployment and the sibling wallet added as checks.
 - 2026-12-26: #5535: Part B: the wallet's ETH is the owners' own; INFORMATIONAL, funds-locked and unfixed third-party stand.
-- 2026-12-26: census reader on #5648: only the fixed executor, a set party, sends the owners' signature, so the reason is no-vouch, by the owner's ruling of 2026-12-23 (AGENTS.md), not third-party.
-- 2026-12-26: census reader on #5648: no check shows who funded the wallet, so the claim that its ETH is the owners' own moved to Questions.
+- 2026-12-26: census reader (#5648): unfixed no-vouch (a set executor sends; rulings of 2026-12-23); who funded the ETH moved to Questions.
