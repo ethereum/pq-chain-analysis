@@ -322,6 +322,12 @@ patterns", picks the pattern.
 | LOW | A simple update fixes it (a live admin or owner upgrade, a setting, a sender's gas limit) and no funds are lost or locked for good without it, or the same act stays open to the affected party by another path (the owner, 2026-12-25) |
 | INFORMATIONAL | Breaks only if a key holder moves its own account to code, and only that holder loses by it. The finding says what to do first (rotate the key, upgrade, move the funds out, exit, enter); `impact` says what happens if the holder migrates unprepared (the owner, 2026-12-25) |
 
+**Signers who replace their own keys.** A key replacement or a new signer set that only the signers whose migration
+does the harm can make, by their own vote, is not an update by a live admin or owner. That includes a guardian-set
+upgrade in a core the contract trusts (Wormhole's). The signers are the ones whose migration causes the loss, so their
+own vote is not an outside update that users can count on. With no other update path, the card is `CRITICAL`. A
+contract that its own team can upgrade or reconfigure is rated by the `HIGH` row, as before. (The owner, 2026-12-25.)
+
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
 `HIGH` when funds would be lost or locked without the update, else `LOW`. The `MEDIUM` row does not apply to it.
