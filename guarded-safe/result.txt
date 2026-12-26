@@ -1,0 +1,16 @@
+Run of guarded-safe/run.py at block 26,588,000: ETH_RPC_URL=<archive node> uv run --with pyrevm --with eth-abi --with eth-utils --with pycryptodome python guarded-safe/run.py
+
+## 0x19cff74072f59a22a83d48846025bc25a17e00d0 verifier 1066c4b970a7f5c5dda047b61d2cb18eb2ed2e20
+ owner execTransaction: ('REVERT', 'Revert { gas_used: 50966, output: 0x733c785e0000000000000000000000005885b93aabed8fa8bc56e2ab6cc38127ec77e834 }') 1066c4b970a7f5c5dda047b61d2cb18eb2ed2e20
+ stranger schedules: ('REVERT', 'Revert { gas_used: 25150, output: 0xb26c8f470000000000000000000000001111111111111111111111111111111111111111 }')
+ owner schedules: ('ok', 'e563461151c4f47358af76a0a0d9af992b057a232372dae2c79e60adc4ac9e04')
+ readyAt 1209600 nonce 0001
+ execute early: ('REVERT', 'Revert { gas_used: 24161, output: 0x89280b9ee563461151c4f47358af76a0a0d9af992b057a232372dae2c79e60adc4ac9e04000000000000000000000000000000000000000000000000000000006b2ae43f }')
+ execute after 14 days: ('ok', '') 397a5f7f3dbd538f23de225b51f532c34448da9b
+## 0xb496f02cf099f966ed12baa76a2a89f7e00919c6 verifier b899a7196d65f5f8700e88f6173b76b5663d8e98
+ owner execTransaction: ('REVERT', 'Revert { gas_used: 50978, output: 0x733c785e0000000000000000000000005885b93aabed8fa8bc56e2ab6cc38127ec77e834 }') b899a7196d65f5f8700e88f6173b76b5663d8e98
+ stranger schedules: ('REVERT', 'Revert { gas_used: 25162, output: 0xb26c8f470000000000000000000000001111111111111111111111111111111111111111 }')
+ owner schedules: ('ok', '57405a4dafc83b2ecb407af70c259e018a5f7deda4e856b0d50ab438f7b72944')
+ readyAt 1209600 nonce 0001
+ execute early: ('REVERT', 'Revert { gas_used: 24173, output: 0x89280b9e57405a4dafc83b2ecb407af70c259e018a5f7deda4e856b0d50ab438f7b72944000000000000000000000000000000000000000000000000000000006b2ae43f }')
+ execute after 14 days: ('ok', '') 397a5f7f3dbd538f23de225b51f532c34448da9b
