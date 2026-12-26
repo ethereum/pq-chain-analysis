@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only a note was added: at block 26,700,000 chain 324 names verifier 0xab9048c5, which wants both of its proofs; both reads re-ran, and the rest of the card is unchanged."
   claims: "e5148195dccda698a35b8fa2e43e6c2b6443b8cc707d28bc6784f5343f706deb"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. My fork runs gave the same: forged proofs and operator keys paid out chains 325, 388 and 2741, the last only with a member's approval. Sophon has no validator; Era wants a second, hash-based proof."
+  claims: "52b2dd6e92252af8391021df81baf615663d4e5d2f380b3e7b1db2b477e2dc2a"
 related:
 - dualverifier-5d5d33b1-bn254-batch-proof
 - eraverifierfflonk-870c0a2b-plonk-fflonk-verifier
