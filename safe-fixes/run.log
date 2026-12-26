@@ -1,0 +1,26 @@
+Ran 4 tests for test/S.t.sol:SafeFix
+[PASS] test_carbon() (gas: 653577)
+Logs:
+guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+execTransaction one approval short: 0
+guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+execTransaction with the threshold's approvals: 1
+gateway runs the new code: 1
+[PASS] test_immutable_adaptor() (gas: 527782)
+Logs:
+guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+execTransaction with the threshold's approvals: 1
+adaptor runs the new code: 1
+[PASS] test_immutable_bridge() (gas: 746415)
+Logs:
+guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+execTransaction one approval short: 0
+guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+execTransaction with the threshold's approvals: 1
+bridge runs the new code: 1
+[PASS] test_q_manager() (gas: 407659)
+Logs:
+guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+execTransaction with the threshold's approvals: 1
+the manager obeyed the Safe: 1
+Ran 1 test suite in 605.24ms (546.36ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
