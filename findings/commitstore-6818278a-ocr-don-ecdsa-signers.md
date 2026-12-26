@@ -2,7 +2,7 @@
 id: commitstore-6818278a-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Botanix lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
 category: quantum-exposure
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only this off-ramp for Botanix, no newer one; f+1=6 of 16 ecrecover, RMN blesses all; card says no tested pool pays on the lane, so exposure is stated as potential"
+  claims: "581302a3ebcc9b471e931941c2ac132ed955dc47d3def5799612c1c00e83bf94"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

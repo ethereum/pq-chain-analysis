@@ -2,7 +2,7 @@
 id: commitstore-83f3da5a-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older OP Mainnet lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -301,7 +301,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: router isOffRamp true for this OP Mainnet off-ramp; newer OffRamp 2.0.0 0x408428bc also listed and enabled for the chain; f+1=6 of 16 ecrecover, RMN always true; timelock owns router"
+  claims: "d979df188416ac3e561abae3f488938f80e926facf7110260b28e1f218ada981"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

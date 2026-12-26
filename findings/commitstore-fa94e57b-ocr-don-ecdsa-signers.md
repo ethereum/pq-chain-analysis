@@ -2,7 +2,7 @@
 id: commitstore-fa94e57b-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Astar lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -274,7 +274,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Astar lane: router lists old off-ramp 0x33276152 and enabled OffRamp 2.0.0 for the chain; 6-of-16 ecrecover; LINK pool $2.51M at the LINK/USD feed (limit 50k now, 400k a day); SHIB limit off."
+  claims: "cc8a4debaa3efd40b4a7d9c3b98edcaebc20bd34653f0741ffe5353230874fd0"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

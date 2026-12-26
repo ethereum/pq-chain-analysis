@@ -2,7 +2,7 @@
 id: commitstore-10d5611d-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Sei lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -274,7 +274,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sei lane: 6 of 16 ecrecover signers, RMN always blesses; router lists old off-ramp and newer 0x408428bc (2.0.0), read on node; $2,549,731 = 317,697 LINK + 27.24 WETH at the feeds."
+  claims: "3ca772882db30fba535b207d3fdd4372261c553d85364aab8ab5bb24d0e70eeb"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

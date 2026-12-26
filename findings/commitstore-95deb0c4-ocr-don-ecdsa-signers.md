@@ -2,7 +2,7 @@
 id: commitstore-95deb0c4-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Celo lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -274,7 +274,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Celo lane: ECDSA 6-of-16, RMN always true; router lists old off-ramp and newer 0x408428bc (OffRamp 2.0.0) for the selector; $2.5M = LINK 2,507,247 + SHIB 494 at feeds."
+  claims: "e9ee3871c6d3fbd99460fa796db7e75ebdb70931ed828e21915b75f1bd0dc21c"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

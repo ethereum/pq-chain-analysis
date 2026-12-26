@@ -2,7 +2,7 @@
 id: commitstore-dcf6f209-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Shibarium lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Shibarium lane: router lists old off-ramp 0x8b3eeed4 and enabled OffRamp 2.0.0 for the chain; 6-of-16 ecrecover; LINK pool 317,697 LINK x feed = $2.51M, limit 55k now, 1.3M a day."
+  claims: "eb8be05dd1815c72f1adbf029efb0805c974ecf6875b9dd96ad9cca1dfcb44e0"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

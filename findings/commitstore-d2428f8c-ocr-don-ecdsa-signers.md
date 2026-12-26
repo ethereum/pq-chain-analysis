@@ -2,7 +2,7 @@
 id: commitstore-d2428f8c-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older BOB lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -274,7 +274,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BOB lane: router lists old off-ramp 0xde81f162 and enabled OffRamp 2.0.0 for the chain; 6-of-16 ecrecover commit, RMN blesses all; LINK pool holds $2.5M (feed-priced, limit 55k/1.3M a day)."
+  claims: "e09eb63456869f43c4b0ee360bdc5eb477b37237596b3f9ff713bd869214aa77"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

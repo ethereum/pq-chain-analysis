@@ -2,7 +2,7 @@
 id: commitstore-6fe6f73f-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Soneium lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: router isOffRamp true for this Soneium off-ramp; newer OffRamp 2.0.0 0x408428bc also listed and enabled for the chain; f+1=6 of 16 ecrecover, RMN always true; timelock owns router"
+  claims: "eed7698764d2b4116d3298b07897284dca009a6fd45a1dfd13a2f54260fba1a3"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

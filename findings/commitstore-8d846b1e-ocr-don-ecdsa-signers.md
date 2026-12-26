@@ -2,7 +2,7 @@
 id: commitstore-8d846b1e-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Mint lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
 category: quantum-exposure
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only this off-ramp for Mint, no newer one; f+1=6 of 16 ecrecover, RMN blesses all; card says no tested pool pays on the lane, so exposure is stated as potential"
+  claims: "b898f625d10f53e8e677f1c97bba1db0812f966bfd3798ae7ed71f10f1006cb9"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

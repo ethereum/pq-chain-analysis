@@ -2,7 +2,7 @@
 id: commitstore-3cb2a81b-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's oldest Blast lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -213,7 +213,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Blast lane: 6 of 16 ecrecover signers, RMN always blesses; router lists old off-ramp and newer 0xf4468e56 (EVM2EVMOffRamp 1.5.0), read on node; its one pool holds 0 LINK (read on node), so $0."
+  claims: "aad73124dc7d1604a17d3e90e125d40d5d9f9a812fcd4592f62b2300c8958514"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

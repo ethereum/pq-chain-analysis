@@ -2,7 +2,7 @@
 id: commitstore-52275dc1-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Blast lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only this 1.5.0 off-ramp plus an older 1.2.0 (0x1a904dbb) for Blast, no newer one; f+1=6 of 16 ecrecover, RMN blesses all; SHIB pool pays 152.75M, no limit"
+  claims: "14130b34b731037401951059111d7214aa358af70c7235f18bb0f8fbb2ddbd7a"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

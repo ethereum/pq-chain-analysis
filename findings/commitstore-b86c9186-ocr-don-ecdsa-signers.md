@@ -2,7 +2,7 @@
 id: commitstore-b86c9186-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Tron lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
 category: quantum-exposure
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Tron lane: ECDSA 6-of-16, RMN always true; router lists no newer off-ramp (isOffRamp 0x408428bc = 0), so MEDIUM stands."
+  claims: "aa05614eae89ee46a0afc6adbd7fb87d0f96bab87d9a17da1dbed8eb52900efb"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

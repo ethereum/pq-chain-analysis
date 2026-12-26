@@ -2,7 +2,7 @@
 id: commitstore-f7b343a1-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Arbitrum lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -379,7 +379,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum lane: router lists old off-ramp 0xdf615ef8 and enabled OffRamp 2.0.0; GHO 128.6M + WETH box 2,624 + SHIB = $132.7M at feeds, GHO limit 5M now, 86.4M a day."
+  claims: "249cdb7b27afcca8e532d54d5f7d22323a762970afff4c6da7c2203608487aa0"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

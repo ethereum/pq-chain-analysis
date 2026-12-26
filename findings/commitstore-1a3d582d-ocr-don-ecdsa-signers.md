@@ -2,7 +2,7 @@
 id: commitstore-1a3d582d-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Polygon zkEVM lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
 category: quantum-exposure
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM, no newer lane: router lists the old Polygon zkEVM off-ramp 0x0ab48c50 and I found it the chain's only off-ramp in getOffRamps (166 pairs); same ecrecover 6-of-16 and always-blessing RMN."
+  claims: "85b5ab83b9218a5f3c85cbe3c304f82bd1d1e7fc6e2fbf8390ab54f82901c778"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

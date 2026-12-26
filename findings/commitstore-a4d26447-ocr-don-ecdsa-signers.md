@@ -2,7 +2,7 @@
 id: commitstore-a4d26447-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's oldest ZKsync Era lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -213,7 +213,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ZKsync lane: ECDSA 6-of-16, RMN always true; router lists old off-ramp and newer 0x408428bc (OffRamp 2.0.0) for the selector; off-ramp lists only LINK; its pool holds 0 LINK, so no pool pays."
+  claims: "50cb2de9e9acba8757bf6559abecd7cf763632808abd72f807c6476afa1176d4"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

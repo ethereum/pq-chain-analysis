@@ -2,7 +2,7 @@
 id: commitstore-fe73bccc-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Rootstock lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Rootstock lane: router lists old off-ramp 0x34eec7ec and enabled OffRamp 2.0.0 for the chain; 6-of-16 ecrecover; LINK pool 317,697 LINK = $2.51M at the feed, limit 55k now, 1.3M a day."
+  claims: "ed89afc7a47f327188b563afc004d60e756274cf6170b18dec3eea61b2cf38c3"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
