@@ -6,6 +6,21 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-26: counting what a pool holds as what a forger takes (#5330, #209)
+
+- Tried: checking a payout in parts, one call that accepts the forged approval and another that releases the tokens,
+  and writing the pool's whole balance on the card.
+- Scope: 86 of parithosh's MEDIUM cards of $1M or more, each run on a fork from the forged keys or proof to the token
+  transfer. Inverse's markets and eight CCIP pool cards were left out.
+- Yield: a forgery took money on all 86. Twelve cards counted far more than a forger takes at once. Five more left a
+  limit, a wait or a needed key out of the text.
+- Retry of: no.
+- Killed by: what stops a payout sits between the two calls. Rate limits capped CCIP's pools and a USDC lockbox.
+  Lombard's deposit mints need a second approval signed by another key. Accounts with code can't be forged, and a
+  vault's cash was reserved for older withdrawals.
+- Worth retrying: no. Follow a forged approval until the token moves, and write what leaves at once beside the balance.
+- Evidence: #209, #5330.
+
 ## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
 
 - Tried: three readings of the CRITICAL row, applied by the lead. If the forgeable signers can pay the pool out, the
