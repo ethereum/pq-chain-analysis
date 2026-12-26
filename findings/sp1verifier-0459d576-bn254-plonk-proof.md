@@ -493,6 +493,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: With any proof accepted here, Polygon's route 8 settles a false exit root and the bridge pays its ETH, USDC, USDT and WBTC; with the real verifier it is refused."
   claims: "b9b93f0f49b017c75d3caa0043b424f8637493d2ac0d70bd2451ac84f6c8ae82"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show gateway routes 4 and 8 and Lido route to this SP1 BN254 PLONK verifier (fixed setup), a forged proof settles a false exit root; freeze leaves route 0xe; no duplicate."
+  claims: "5ea0fabad90e7d266b193701f128dcfeaffd50a71a28f188714d9ce338ddd03f"
 related:
 - sp1verifier-c3c6ddda-sp1-verifier
 ---
