@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the live keyset, its decoded one-of-one threshold, the owner-only set and invalidate paths and the December batch re-read at the block settle every claim"
   claims: "955b7eaf7e87f12704b2ad0140e7c5c975fc2c34f018a933cf75f1414a30c587"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show a live 1-of-1 BLS keyset on Reya's inbox gated by NoSuchKeyset, an ECDSA poster, and owner invalidation of both keysets; no other card covers this address."
+  claims: "58ca768ce0bda3f88febc78c8f007549d9e84e1bce2cba3e927dcd28349644c1"
 ---
 
 ## What happens

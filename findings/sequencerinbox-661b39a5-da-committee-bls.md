@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the live keyset, its decoded one-of-one threshold, the owner-only set and invalidate paths and the December batch re-read at the block settle every claim"
   claims: "3dc6a5bd1c289c7eabb5c026caae1363ebd290a32800712aeef1f2b52a0bec9b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show a live 1-of-1 BLS keyset on the inbox (das-gate line 634), the poster is an ECDSA key, and the owner can invalidate it; sibling inbox cards are other addresses."
+  claims: "a7248314641894ed45c6a559c6f3c32c4aee908c1bc754cf16dd092496656c6b"
 ---
 
 ## What happens
