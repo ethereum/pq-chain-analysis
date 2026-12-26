@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Fraxtal trusts three of four ECDSA validator keys"
 status: confirmed
 severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have five owners, who would each have to switch to another module."
+justification: "Three forged keys pass any message; its routes have four owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 17350256
+  usd: 17349882
   whose: users
   basis: "escrow"
 activity:
@@ -256,6 +256,13 @@ checks:
   says: "0xdf49e296 wants one of its two modules, 0xb40c52cc among them"
   for:
   - notes
+- id: "renzo-refuses"
+  call: "0xdbd0609c918154c1fabda5ee74d8e0aef95eea9c"
+  data: "0x56d5d47500000000000000000000000000000000000000000000000000000000000000fc000000000000000000000000365dc37679f21b3ef629158ca962f05bac7f02360000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000ab00000000000000000000000000000000000000000000000000038d7ea4c68000"
+  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  reverts: true
+  says: "0xdbd0609c refuses a message the Mailbox delivers from its own router, so its ETH can't leave this way"
+  for: [notes]
 - id: "sw-1"
   call: "0xdbd0609c918154c1fabda5ee74d8e0aef95eea9c"
   data: "0x0e72cc06000000000000000000000000b40c52ccd1f4dd19b681afecbe28e79ac541e313"
@@ -289,7 +296,7 @@ checks:
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000320000000000000000000000000dbd0609c918154c1fabda5ee74d8e0aef95eea9c0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000007dac480d20f322d2ef108a59a465ccb5749371c40000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca80000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000008a60e4ac11c2fac40dc936e048e05145547a43560000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000fd5cb210313f186fa40ebc1b3c0571443a9175730000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000d1e6626310fd54eceb5b9a51da2ec329d6d4b68a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e584b655a6d3d818998670f73c9c0702b66498e2000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000469f45d05f8c3b3ce40d1640ffe66b795b1d2d22000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a7eccdb9be08178f896c26b7bbd8c3d4e844d9ba0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000008fe3a2a5ae6baa201c26fc7830eb713f33d6b313"
-  says: "who controls one route of each owner: 5 reads, no two owners the same"
+  says: "who controls one route of each owner: 5 reads; the timelock 0x469f45d0 acts for the group of the Safe 0x3965ac3d"
   for:
   - justification
   - action
@@ -302,6 +309,21 @@ checks:
   says: "Renzo's old route 0x0b386cae may mint nothing"
   for:
   - notes
+- id: "one-proposer"
+  logs: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  from: 22949273
+  count: 1
+  says: "the timelock that owns the route 0x88ac0fc4 has named one proposer"
+  for: [justification, notes]
+- id: "proposer"
+  call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"]
+  is: true
+  says: "that proposer is the Safe 0x3965ac3d, so the two count as one owner"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -331,7 +353,7 @@ This Hyperlane module checks messages from Fraxtal: three of its four validators
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 10 of them reach this module, 6 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xdbd0609c 0.2397 ETH; 0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. The card of 0x3787ccca counts the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0x3787ccca, with the same validators and the same threshold, so three validator keys are enough for the largest route. 4 of the route and chain pairs also want a second committee (0x675d4117, 0x7499dbb1); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x7499dbb1, so it takes four keys in all. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Five independent owners would each have to act: 0xa9421c6f (3 routes), 0xd1e66263 (2 routes), 0xe584b655 (2 routes), 0x469f45d0, 0x8fe3a2a5. Accounts that share a Safe signer count as one. Nobody can fix Renzo's old route 0x0b386cae: the owner is address 1. The amount is $0, since its mint limit is 0. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. Routes: every address that ever used Ethereum's Mailboxes, its module followed at the block for each chain it has a router for. 10 of them reach this module, 6 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Interchain accounts follow the default module too; they aren't counted. 0xdbd0609c holds 0.2397 ETH, but it refuses every message, so that isn't counted. Don't add this value to others: other modules' cards count the same routes. The card of 0x3787ccca counts the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0x3787ccca, with the same validators and the same threshold, so three validator keys are enough for the largest route. 4 of the route and chain pairs also want a second committee (0x675d4117, 0x7499dbb1); there four keys are needed in all. The value also counts what routes release from elsewhere: 0xc59336d8 takes tokens from the lockbox 0xc8140da3 (10,109.02 ezETH, at most 1,000 at a time, a limit that refills); 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). The first of these also wants a second committee, 0x7499dbb1, so it takes four keys in all. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Four independent owners would each have to act: 0xa9421c6f (4 routes), 0xd1e66263 (2 routes), 0xe584b655 (2 routes), 0x8fe3a2a5. Accounts that share a Safe signer count as one, and so does a timelock with the only Safe that can propose to it (0x469f45d0 with 0x3965ac3d, the group of 0xa9421c6f). Nobody can fix Renzo's old route 0x0b386cae: the owner is address 1. The amount is $0, since its mint limit is 0. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -339,11 +361,11 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - Etherscan for 0xb40c52ccd1f4dd19b681afecbe28e79ac541e313: verified, name StaticMessageIdMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: a caller check: any account can deliver a message.
-- Ruled out: a setter: the validators are part of the code.
+- Ruled out: a caller check and a setter.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-25: MEDIUM to LOW (step 3).
 - 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
+- 2026-12-26: #5330: five owners to four: the timelock 0x469f45d0 and the Safe 0x3965ac3d, its only proposer, are one party. 0xdbd0609c's 0.2397 ETH no longer counts: it refuses every message.
