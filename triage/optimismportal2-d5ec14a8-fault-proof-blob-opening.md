@@ -203,6 +203,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/f3621754418692616c6b6964759b8d8fa43aad7f/portal-payout/README.md"
   says: "the record of the fork run, with its script and output"
   for: [what, evidence-1, evidence-3, justification, notes]
+- id: sell-wld
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x163f8c2467924be0ae7b5347228cabf260318753", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "824115172523343539147169760", 0]
+  at: 26700000
+  is: "42017703241255680909"
+  says: "Uniswap v3's 1% pool 0x841820459769cd629b10a36fd12e603938cc2679 would pay 42.0 WETH for all of that WLD"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -240,7 +248,7 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 - The dispute itself was not played: the run left the false state unanswered. World Chain, Mode, Zora and BOB were read together; Mode's and Zora's games name the program hash 0xdead, so no opening decides them.
 - Guards, run: another account can't post a state. The guardian (0x09f7150d) blacklisting the game stops the withdrawal. Setting another game afterwards doesn't.
 - Rated MEDIUM like its siblings: only a new program ends the blob path. Blobs can't be refused by a setting.
-- Value: ETH and priced tokens of the portal and of the bridge 0x470458c9, as escrow. WLD has no approved price, so value.usd leaves it out. A thief could sell little of the 824,115,172.52 WLD on Ethereum: pools held about $217,000, against a quote of $219.8 million. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
+- Value: ETH and priced tokens of the portal and of the bridge 0x470458c9, as escrow. WLD has no approved price, so value.usd leaves out 824,115,172.52 WLD. Uniswap's pool 0x84182045 would have paid 42.0 WETH for all of it; other pools aren't counted.
 
 ### History
 

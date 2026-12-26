@@ -205,6 +205,14 @@ checks:
   is: empty
   says: the operator is a plain ECDSA account
   for: [what, justification]
+- id: sell-linea
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x1789e0043623282d5dcc7f213d703c6d8bafbb04", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "69228131836498681979778850567", 0]
+  at: 26700000
+  is: "6706321771603966904"
+  says: "Uniswap v3's 1% pool 0x7bd14d4230cca852e40d45537f58988314cfcbf1 would pay 6.7 WETH for all of that LINEA"
+  for: [notes]
 - id: unpriced-linea
   call: "0x1789e0043623282d5dcc7f213d703c6d8bafbb04"
   fn: "balanceOf(address)(uint256)"
@@ -236,7 +244,7 @@ A withdrawal from Linea reaches this bridge as an L2 message: claimMessageWithPr
 - Every read is at block 26,628,000: messageService and remoteSender, LineaRollup's implementation slot, verifiers(0) and verifiers(1) and their 0x08 pairing call bytes, the setter and operator roles, the timelock's delay and proposer, the Safe's threshold, the operator's code.
 - The scaffold values the bridge at $9,215,682 in 17 priced tokens, no ETH.
 - Not read: the remote sender's code on L2 (another chain).
-- A thief could sell little of the LINEA: Ethereum's pools held about $46,000. The bridge's 69.2 billion were quoted at $115.6 million and stay out of the value, having no approved price. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
+- The bridge's 69.2 billion LINEA have no approved price and are not in the value. Uniswap's pool 0x7bd14d42 would have paid 6.7 WETH for all of them; other pools aren't counted.
 
 ### History
 

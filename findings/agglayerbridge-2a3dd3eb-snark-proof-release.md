@@ -295,7 +295,7 @@ claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), wh
 - Every read is at block 26,628,000: the bridge's emergency state, exit root manager and rollup manager, the manager's implementation slot, the data of rollups 8, 13 and 15, the pairing call bytes, the aggregator role and its code, the timelock's roles and delay.
 - The scaffold values the bridge at $18,459,519: 2,983.97 ETH and 37 priced tokens.
 - Not read: which chains' pessimistic routes reach this bridge through the gateway (carded LOW).
-- The vault tokens are shares that redeem for USDC, USDT, WBTC and ETH, so a thief could turn them into about $13.9 million: at block 26,700,000 each vault would have paid the bridge's shares in full. LUMIA had no pool on Ethereum; the bridge's 169.3 million were quoted at $5.6 million. None has an approved price, so all stay out of the value. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
+- The vault tokens are shares: at block 26,700,000 each vault would have paid the bridge's in full. They and the bridge's 169.3 million LUMIA have no approved price, so all stay out of the value.
 
 ### History
 

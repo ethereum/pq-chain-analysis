@@ -248,6 +248,13 @@ checks:
   is: "215031538029851986128128"
   says: "at block 26,700,000 it holds 215,031.54 HYPE"
   for: [evidence-3, notes]
+- id: sell-drv
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b1d1eae60eea9525032a6dcb4c1ce336a1de71be0000000000000000000000000000000000000000000000000000000000003a98000000000000000000000000000000000000000000000000000000000000012c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055f999c42174609462001a00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  is: "0x0000000000000000000000000000000000000000000000035f6a790f68529c6c00000000000000000000000000000000000000000000000000000000000b316b"
+  says: "Uniswap v4's 1.5% ETH pool would pay 62.2 ETH for all of that DRV"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -278,7 +285,7 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 - The [outbox](https://etherscan.io/address/0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418#code) pays each proven withdrawal from the [vault](https://etherscan.io/address/0x5d6d9d01a79625d5175d68a4b7eb1ff390438245#code), which lets it spend without limit.
 - The [VerifiableApp](https://etherscan.io/address/0x3d35ca539242a2b5f7a08340f8b96006edeb91cb#code) checks each batch with SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code), built on BN254.
-- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price and little or no market on Ethereum.
+- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price.
 
 ## Reviewer notes
 
@@ -296,7 +303,7 @@ VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gatewa
 - value at block 26,641,000: 0.00 ETH + 11 priced tokens = $101,020,426
 - The batch transaction's calldata was decoded with cast against the submitBatch ABI; its proof bytes start with 0x5a093a2f and its one withdrawal names the USDC asset label 0x57b03e14.
 - The global bucket is the fallback for a recipient with no bucket of its own; per-recipient buckets were not enumerated.
-- A thief could sell little of these on Ethereum: pools held about $1.1 million of DRV and none of kHYPE or HYPE. They were quoted at $34.0 million, $26.4 million and $14.9 million (HYPE at its price on its own chain) and stay out of the value. The outbox also counts them against its $2 million limit at prices fixed by its owner, above the market. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
+- DRV, kHYPE and HYPE stay out of the value. Uniswap v4's 1.5% ETH pool would have paid 62.2 ETH for all of the DRV; other pools aren't counted.
 
 ### History
 

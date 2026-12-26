@@ -385,6 +385,14 @@ checks:
   is: "26011639894628925908932500"
   says: "at block 26,700,000 it holds 26,011,639.89 MORPHO"
   for: [notes]
+- id: sell-virtual
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x44ff8620b8ca30902395a7bd3f2407e1a091bf73", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "498174230501052458710503232", 0]
+  at: 26700000
+  is: "24181556311920449444"
+  says: "Uniswap v3's 1% pool 0x95a45a87dd4d3a1803039072f37e075f37b23d75 would pay 24.2 WETH for all of that VIRTUAL"
+  for: [notes]
 sources:
 - who: "casparschwa:T-01a25f50-1b78-7271-be26-94dccc8332eb"
   date: 2026-12-10
@@ -438,7 +446,7 @@ What can stop it in those five days, each run at block 26,700,000: the guardian 
 
 - Two signers are registered at the block: 0x14e5a75e (tx 0x955d14e2, whose calldata carries its public key) and 0xb50d2734; both image hashes equal game type 621's TEE_IMAGE_HASH.
 - Who can fix it: the verifier and its registry address are immutable (immutable-registry), so the fix is a new game type 621 implementation set by the factory's owner, the live 2-of-n Safe 0x7bb41c30. Rated MEDIUM (R1/R2, the owner, 2026-12-25): the factory's owner, part of Base's own administration, can end the forgery and leave the funds where they are, but needs a new verifier first. Deregistering signers or blacklisting games only stops proofs.
-- The bridge's tokens without an approved price are not in the value. A thief could sell little of them on Ethereum: pools held about $420,000 of MORPHO, $200,000 of VIRTUAL and none of ICNT, against quotes of $38.6, $159.5 and $234.7 million. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
+- The bridge's 26.0 million MORPHO, 498.2 million VIRTUAL and 679.0 million ICNT have no approved price and are not in the value. Uniswap's pool 0x95a45a87 would have paid 24.2 WETH for all of the VIRTUAL; other pools aren't counted.
 
 ### History
 

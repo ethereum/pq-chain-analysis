@@ -209,6 +209,14 @@ checks:
   is: "152000000000000000000000000"
   says: "at block 26,700,000 it holds 152,000,000.00 PT"
   for: [notes]
+- id: sell-wld
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x163f8c2467924be0ae7b5347228cabf260318753", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "514370607362811734154857740", 0]
+  at: 26700000
+  is: "42017703008517118273"
+  says: "Uniswap v3's 1% pool 0x841820459769cd629b10a36fd12e603938cc2679 would pay 42.0 WETH for all of that WLD"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -301,7 +309,7 @@ The fault-proof program rebuilds each blob of a batcher transaction from 4,096 f
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Dispute window: a blob a chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
 - Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
-- Not in the value, without an approved price: OP Mainnet's bridge holds WLD and PT. A thief could sell little: Ethereum's pools held $217,000 of WLD and none of PT, against quotes of $137.2 and $41.9 million (DexScreener, 2026-12-26; DefiLlama at block 26,700,000).
+- Not in the value, without an approved price: OP Mainnet's bridge holds 514.4 million WLD and 152.0 million PT. Uniswap's pool 0x84182045 would have paid 42.0 WETH for all of the WLD; other pools aren't counted.
 
 ### History
 
