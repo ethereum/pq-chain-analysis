@@ -1,5 +1,5 @@
 at	key	who	step	outcome	detail
-2026-12-10T00:36:25Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	take		
+2026-12-10T00:36:25Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	take		Not settled here; released unsettled.
 2026-12-10T00:36:25Z	entry-by-own-signature-only|0x7a1dc1805f079a07ffd03845d3ec5b51ec8f9370	reader-35	take		
 2026-12-10T00:36:25Z	rotate-signer-before-migrating|0x0000000000e0e3aac70baed78daec3b5be005343	reader-35	take		
 2026-12-10T00:36:25Z	rotate-signer-before-migrating|0x00000404734b3926572a2f004680a4e496e7da09	reader-35	take		
@@ -648,9 +648,13 @@ at	key	who	step	outcome	detail
 2026-12-10T04:05:11Z	signed-shortcut-lost|0x6b419b281491473da2948b23fcb42f80e4ef2529	reader-35	file	re-rated	findings/strategicreserve-6b419b28-signed-shortcut-lost.md
 2026-12-10T04:05:11Z	signed-shortcut-lost|0x9c2ca573009f181eac634c4d6e44a0977c24f335	reader-35	file	re-rated	findings/ripestrategy-9c2ca573-signed-shortcut-lost.md
 2026-12-10T04:05:11Z	signed-shortcut-lost|0xd494938d0524edadfc239adc2c233e50550fa152	reader-35	file	re-rated	findings/dinngoproxy-d494938d-signed-shortcut-lost.md
-2026-12-10T07:56:17Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	release		
+2026-12-10T07:56:17Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	release		Not settled here; released unsettled.
 2026-12-10T07:56:17Z	rotate-signer-before-migrating|0x2199b0a9495e155f796ac4dafd1655a4f0a744ae	reader-35	release		
 2026-12-10T07:56:17Z	rotate-signer-before-migrating|0x8076879faa8d1c62b657ce7b3153ec889b33c78b	reader-35	release		
 2026-12-10T07:56:17Z	signed-shortcut-lost|0x957234d2293907702ecb6854bd64bb76385871f2	reader-35	release		
 2026-12-10T07:56:17Z	signed-shortcut-lost|0xd8a63f007400d994a78fe2482e04c0ff5e3a4897	reader-35	release		
 2026-12-10T07:56:57Z	rotate-signer-before-migrating|0xa3da04e279192ecd3844bd36094cbee4fbe10a7e	reader-35	release		
+2026-12-26T18:30:54Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	take		Not settled here; released unsettled.
+2026-12-26T18:36:12Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	a-a25d1f5d	author	question	Not settled here; released unsettled.
+2026-12-26T18:39:36Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	r-a25d1f5d	refuter	question	Not settled here; released unsettled.
+2026-12-26T18:40:09Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	reader	question	Not settled here; released unsettled.

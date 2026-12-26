@@ -4,7 +4,7 @@ format: 2
 title: "CCIP's older Treasure lane accepts message roots signed by 6 forgeable keys"
 status: candidate
 severity: MEDIUM
-justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
+justification: "Six forged signer keys release the tokens of any pool that joins the lane; the router lists no newer off-ramp."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -181,6 +181,48 @@ checks:
   is: [0, 1798112471, false, 0, 0]
   says: "the off-ramp's own aggregate rate limit is off"
   for: [notes]
+- id: "no-ramp-20"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["5214452172935136222", "0x408428bca0e24a25ac8baac1b70f64af257717c3"]
+  is: false
+  says: "the router does not list CCIP's 2.0 off-ramp 0x408428bc for this chain"
+  for: [justification, action, notes]
+- id: "no-ramp-16"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["5214452172935136222", "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"]
+  is: false
+  says: "the router does not list CCIP's 1.6 off-ramp 0x26d3681d for this chain"
+  for: [justification, action, notes]
+- id: "no-lane-0617"
+  call: "0x06179f7c1be40863405f374e7f5f8806c728660a"
+  fn: "isSupportedChain(uint64)(bool)"
+  args: ["5214452172935136222"]
+  is: false
+  says: "the GHO pool does not take this chain"
+  for: [what, notes]
+- id: "no-lane-36a7"
+  call: "0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"
+  fn: "isSupportedChain(uint64)(bool)"
+  args: ["5214452172935136222"]
+  is: false
+  says: "the USD1 pool does not take this chain"
+  for: [what, notes]
+- id: "no-lane-1b74"
+  call: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  fn: "isSupportedChain(uint64)(bool)"
+  args: ["5214452172935136222"]
+  is: false
+  says: "the LINK pool does not take this chain"
+  for: [what, notes]
+- id: "no-lane-8481"
+  call: "0x8481657529cdfbf4a8a6fe240bf556ccaf935f5b"
+  fn: "isSupportedChain(uint64)(bool)"
+  args: ["5214452172935136222"]
+  is: false
+  says: "the WETH pool does not take this chain"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -194,7 +236,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Treasure lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later. No pool we tested pays on this lane at the block.
+This CommitStore takes message roots for CCIP's Treasure lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later. CCIP's GHO, USD1, LINK and WETH pools do not take this lane.
 
 ## Evidence
 
@@ -212,9 +254,9 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 
 ### Checks
 
-- Value, basis escrow: $0. We tested the priced pools and the pools of #5421 that take this chain; none pays.
+- Value, basis escrow: $0. The GHO, USD1, LINK and WETH pools answer isSupportedChain with false for this chain. A read of all 600 pools of the token registry (#5421) found none that takes it; that read is not among the checks here.
 - One whole forged report was executed on a fork, on commit store 0x8705f734, which has the same code version and signers: six test keys among the signers, a listed transmitter, and an hour later 100,000 WLD paid to an account with no role. Here nothing was run.
-- Rated MEDIUM (the lead's answer of 2026-12-26, #5421): the router lists no newer off-ramp for this chain, so taking this one off would cut the chain off. The fix is new verification code.
+- Rated MEDIUM (the lead's answer of 2026-12-26, #5421): the router lists neither of CCIP's newer off-ramps (0x26d3681d, 0x408428bc) for this chain, so taking this one off would cut the chain off. The fix is new verification code.
 - eth_getCode at block 26,700,000: 13,298 bytes
 - owner() at block 26,700,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify for 0xdb156e875ef17dde70c90a1529023fff376e627c: verified, name CommitStore
@@ -223,3 +265,4 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment written by script for #5421, in the form of the nine existing commit store cards.
+- 2026-12-26: #5581: checks added for the pools and the newer off-ramps.
