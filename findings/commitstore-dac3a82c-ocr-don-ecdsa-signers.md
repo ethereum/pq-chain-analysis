@@ -439,7 +439,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Base lane, in reports that 6 of 16 signers sign with ECDSA and a transmitter sends. Forged keys let anyone run invented messages an hour later. They pay $178 million at once and $275 million in a day, from shared token pools holding $343 million.
+This CommitStore takes message roots for CCIP's Base lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $343 million pay out on them.
 
 ## Evidence
 
@@ -457,8 +457,7 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 - Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools this lane reaches hold, $343,478,536, by basis `escrow`.
 - What each pool holds and pays on this lane: USDf 165,299,948, no limit; GHO 128,634,224, 5,000,000 now and 86,400,000 a day; rsETH 12,080, 500 now and 500 a day; apxUSD 20,038,002, 5,000,000 now and 5,000,000 a day; apyUSD 5,175,120, 1,600,000 now and 1,600,000 a day; LINK 317,697, 50,000 now and 1,199,232 a day. Each release was simulated from the off-ramp.
-- At block 26,700,000, by those limits, forged messages on this lane pay $178.1 million at once and $274.7 million in the first 24 hours: for each pool, its balance, or its limit plus a day's refill if that is less.
-- The same money is on the holders' own cards (ecf61d6f, 06179f7c, 55e5a21b, 0e9ca42b, 0f1bac2e, 1b7492c3) and on those of the other lanes: several stores draw on the same pools, so neither the value nor these amounts may be added up.
+- The same money is on the holders' own cards (ecf61d6f, 06179f7c, 55e5a21b, 0e9ca42b, 0f1bac2e, 1b7492c3) and on those of the other lanes: it must not be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
 - Rated MEDIUM: the fix needs new verification code, not a setting.
 
@@ -467,4 +466,3 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
 - 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
-- 2026-12-26: payout per lane stated (at once and in a day); a whole forged report run on a fork.
