@@ -35,22 +35,22 @@ evidence_level: executed
 checks:
 - id: "payout"
   source: "0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
-  line: 46
+  file: "BurnMintTokenPool.sol"
+  line: 1941
   has: "IBurnMintERC20(address(i_token)).mint("
   says: "a delivered message mints the tokens to its receiver"
   for: [what, evidence-2, justification, whose, notes]
 - id: "validate"
   source: "0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
-  line: 39
+  file: "BurnMintTokenPool.sol"
+  line: 1932
   has: "_validateReleaseOrMint(releaseOrMintIn);"
   says: "releaseOrMint first validates the message and its caller"
   for: [what, evidence-1, notes]
 - id: "onlyramp"
   source: "0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
-  line: 230
+  file: "BurnMintTokenPool.sol"
+  line: 1354
   has: "_onlyOffRamp(releaseOrMintIn.remoteChainSelector);"
   says: "only an off-ramp the router lists for that source chain may call"
   for: [what, evidence-1, notes]
@@ -139,9 +139,9 @@ checks:
   for: [evidence-3, notes]
 - id: "setrouter"
   source: "0x645bf2fd779d204313f35b90f3b65f65e2c9ed2b"
-  file: "node_modules/chainlink/contracts/src/v0.8/ccip/pools/TokenPool.sol"
-  lines: [174, 176]
-  has: ") public onlyOwner {"
+  file: "BurnMintTokenPool.sol"
+  line: 1285
+  has: "function setRouter(address newRouter) public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
 - id: "limitadmin"
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: no source chain listed, the off-ramp's call reverts ChainNotAllowed; source lines read from the explorer's verified files; 2-of-3 Safe owner."
   claims: "78b06aa784b6329ee581f4022ce4cd08610dc21263e16fca453667dc4631248f"
+- who: "skylenet:T-01a2b33b-fa0f-725a-a1b0-d8c5caee876f, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: no source chain listed, the off-ramp's call reverts ChainNotAllowed; the cited source lines are those of the explorer's flattened file; 2-of-3 Safe owner."
+  claims: "884ad197ff088050af99dbae34ef125e02fb70dfaa545e057a77ec1effc777f1"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -206,4 +212,3 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the router, limits and owner were first read by a second script, which also sent a forged message through the off-ramp.
-- 2026-12-26: confirmed; its source checks point at the files and lines of the verified source the explorers serve for this address.
