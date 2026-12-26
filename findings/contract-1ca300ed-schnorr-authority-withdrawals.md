@@ -3,8 +3,8 @@ id: contract-1ca300ed-schnorr-authority-withdrawals
 format: 2
 title: A quantum computer could forge the keys this bridge vault trusts
 status: confirmed
-severity: MEDIUM
-justification: Withdrawals pass on operator and guardian Schnorr signatures a quantum computer could forge; a new vault can fix it.
+severity: CRITICAL
+justification: "Two forgeable keys release every deposit; nobody can change the check, and deposits are open."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move the vault to a post-quantum authority scheme in a new deployment before it holds deposits.
+action: "Take no deposits here; deploy a vault that checks post-quantum signatures and send users to it."
 evidence_level: bytecode
 checks:
 - id: gx
@@ -194,7 +194,7 @@ holds can be taken; the handover path only moves to another secp256k1 key.
   separately under task #465.
 - Found by the post-snapshot sweep of task #465 (creations holding the generator's x).
 - Fix: no `DELEGATECALL`, proxy slot or upgrade function, and every key it installs is a secp256k1 x checked by the
-  one routine above: only a new vault changes the scheme (MEDIUM, step 2). `depositNative` with 0.001 ETH from an
+  one routine above: only a new vault changes the scheme. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does. `depositNative` with 0.001 ETH from an
   unrelated sender succeeds (`eth_call`; a check cannot carry value).
 - `ecrecover` returns the nonce point's address; its EIP-8151 effect is another issue. Who runs chain 51025 is not
   established.
@@ -203,4 +203,5 @@ holds can be taken; the handover path only moves to another secp256k1 key.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
-- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the scheme settled with an own signature; ecrecover returns the nonce's address (an EIP-8151 matter for another card); only a new vault changes the scheme; `whose` set to users; MEDIUM kept.
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the scheme settled with an own signature; `whose` set to users.
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.

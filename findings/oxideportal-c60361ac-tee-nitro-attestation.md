@@ -3,8 +3,8 @@ id: oxideportal-c60361ac-tee-nitro-attestation
 format: 2
 title: Oxide's L1 bridge trusts AWS Nitro to admit the key that pays withdrawals
 status: confirmed
-severity: MEDIUM
-justification: The Nitro trust root is immutable here; only a new portal that users move to can change it.
+severity: CRITICAL
+justification: "The Nitro trust root is fixed and signs every payout; its owner can still open the portal, and nobody can fix it."
 category: quantum-exposure
 pattern: PQ-32
 study:
@@ -55,14 +55,14 @@ checks:
 - id: "root-ca"
   source: "0xafaaa111eebd49036086fee300d7e27b68410e1d"
   file: "src/core/lib/CertManager.sol"
-  line: 20
+  line: 36
   has: "bytes32 public constant ROOT_CA_CERT_HASH = 0x311d96fcd5c5e0ccf72ef548e2ea7d4c0cd53ad7c4cc49e67471aed41d61f185;"
   says: "the certificate cache pins AWS Nitro's root CA certificate"
   for: [what, evidence-1]
 - id: "cert-sig"
   source: "0xafaaa111eebd49036086fee300d7e27b68410e1d"
   file: "src/core/lib/CertManager.sol"
-  line: 281
+  line: 322
   has: "require(ECDSA384Jacobian.verify(params, hash, sig, pubKey), \"invalid sig\");"
   says: "each certificate in the chain is checked by an ECDSA P-384 signature from its issuer"
   for: [what, evidence-1]
@@ -120,6 +120,16 @@ checks:
   has: "ICertManager public immutable TEE_CERT_MANAGER; INitroValidator public immutable TEE_NITRO_VALIDATOR;"
   says: "the certificate cache and the attestation validator are immutables, set once at deployment"
   for: [justification, action, notes]
+- id: "can-open"
+  call: "0xc60361ac37cf7265e58177685e5973458fa7f4ac"
+  fn: "initialize(bytes32)()"
+  args: ["0x1111111111111111111111111111111111111111111111111111111111111111"]
+  from: "0x8c5ee3f90ca6d24ed2e2c1817f0caee89e521601"
+  is: []
+  says: "the owner can still initialize the portal at the block, which opens deposits"
+  for:
+  - justification
+  - notes
 sources:
 - who: "casparschwa:T-01a25f50-1b78-7271-be26-94dccc8332eb"
   date: 2026-12-10
@@ -148,7 +158,7 @@ This bridge pays withdrawals only on a TEE key admitted through an AWS Nitro att
 
 ### Mechanism
 
-registerTee (TEERegistrationLib.sol:193) asks the NitroValidator 0xa11aa452 to parse the CBOR attestation, chain its certificates through the CertManager 0xafaaa111 up to AWS's pinned root (all ECDSA over NIST P-384) and check the document's COSE signature the same way. Once the owner has approved the enclave measurement (PCR0), the attested key becomes a TEE binding. Withdrawals recover an ECDSA signer and require it to be bound (_assertTeeActive, OxidePortal.sol:797). TEE_CERT_MANAGER and TEE_NITRO_VALIDATOR are immutables. A quantum computer that recovers AWS's root or an intermediate P-384 key signs an attestation naming its own key, with any measurement the portal approved, and then signs withdrawals.
+registerTee (TEERegistrationLib.sol:193) asks the NitroValidator 0xa11aa452 to parse the CBOR attestation, chain its certificates through the CertManager 0xafaaa111 up to AWS's pinned root (all ECDSA over NIST P-384) and check the document's COSE signature the same way. Once the owner has approved the enclave measurement (PCR0), the attested key becomes a TEE binding. Withdrawals recover an ECDSA signer and require it to be bound (_assertTeeActive, OxidePortal.sol:797). TEE_CERT_MANAGER and TEE_NITRO_VALIDATOR are immutables. A quantum computer that recovers AWS's root or an intermediate P-384 key signs an attestation naming its own key, with any measurement the portal approved, and then signs withdrawals. The portal was never initialized, but its owner still can (check can-open), and deposits then come in. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does.
 
 ### Checks
 
@@ -166,3 +176,4 @@ registerTee (TEERegistrationLib.sol:193) asks the NitroValidator 0xa11aa452 to p
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: judgment written for issue #1140.
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.

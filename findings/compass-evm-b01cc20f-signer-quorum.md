@@ -3,8 +3,8 @@ id: compass-evm-b01cc20f-signer-quorum
 format: 2
 title: "Compass bridge pays out on forgeable signatures of two thirds of its power"
 status: confirmed
-severity: HIGH
-justification: "Forged keys take all it holds; the way out needs 15 or more of 31 validators to sign the tokens out."
+severity: CRITICAL
+justification: "Forged keys take whatever users send into it; nobody can change the check, and only validators sign payouts."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have the validators send what it holds to a bridge that checks post-quantum signatures."
+action: "Take no deposits here; send users to a bridge that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -169,7 +169,7 @@ related:
 
 ## What happens
 
-This bridge sends the tokens it holds, and makes calls, when validators with two thirds of the power sign with ECDSA. Anyone sends the call. A quantum attacker who derives those keys can take everything, and install a validator set of its own.
+This bridge sends the tokens it holds, and makes calls, when validators with two thirds of the power sign with ECDSA. Anyone sends the call. A quantum attacker who derives those keys can take any deposit, and install a validator set of its own.
 
 ## Evidence
 
@@ -180,7 +180,7 @@ This bridge sends the tokens it holds, and makes calls, when validators with two
 
 ### Mechanism
 
-check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,813,039 (6 May 2024), from a set of 31 validators; all 31 accounts have sent transactions. The validators can replace each other with update_valset; no function changes the ECDSA check. Rated HIGH (exposure rubric, step 3): the validators can sign batches of the whole balance to any address, but at least 15 of these 31 independent parties must act together; the code itself can't change.
+check_validator_signatures requires ecrecover to return the validator at each place, adds its power and needs two thirds of 2^32. submit_batch pays tokens and submit_logic_call makes a call on those signatures; update_valset installs a new set on them. None reads the caller. No owner, no pause, no proxy. The last call that needed signatures ran in block 19,813,039 (6 May 2024), from a set of 31 validators; all 31 accounts have sent transactions. The validators can replace each other with update_valset; no function changes the ECDSA check. send_token_to_paloma still takes any user's tokens in. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does. Nobody administers it, and its validators can only replace each other; a payout they sign is not a fix.
 
 ### Checks
 
@@ -198,3 +198,4 @@ check_validator_signatures requires ecrecover to return the validator at each pl
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: rated CRITICAL in the first draft, HIGH since the lead's ruling on live signers on #5187 (step 3): the way out needs many independent parties.
 - 2026-12-25: confirmed for #5284 by siriusthemaster:reader-5284 (Grok). HIGH holds: the code cannot be upgraded, and moving what it holds needs many independent validators, at least 15 of 31.
+- 2026-12-26: HIGH to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.

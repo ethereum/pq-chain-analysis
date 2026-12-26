@@ -3,8 +3,8 @@ id: vesting-df0eb812-vesting-signer
 format: 2
 title: IDO Vesting pays any amount a project signer ECDSA key signs
 status: confirmed
-severity: MEDIUM
-justification: A forged project signer claims any amount of a project's token; no update path, so the fix is a new deployment.
+severity: CRITICAL
+justification: "A forged project signer claims any amount of a project's token; no one can replace a signer or the check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -125,7 +125,7 @@ claimIDO pays the amount named in a claim signed by the project's signer key, ch
 
 ### Mechanism
 
-claimIDO(id, amount, vestingNumber, idoNumber, signature) (lines 117-130) requires the project to have a token, hashes (id, sender, amount, vestingNumber, idoNumber), checks it with _validate (ecrecover, line 146, compared at 151) and pays amount of the project token (128). TGE (61-79) sets the token when the project's signer signs a deposit. The owner registers projects with registerProject (53); no function changes a project's signer or withdraws tokens.
+claimIDO(id, amount, vestingNumber, idoNumber, signature) (lines 117-130) requires the project to have a token, hashes (id, sender, amount, vestingNumber, idoNumber), checks it with _validate (ecrecover, line 146, compared at 151) and pays amount of the project token (128). TGE (61-79) sets the token when the project's signer signs a deposit. The owner registers projects with registerProject (53); no function changes a project's signer or withdraws tokens. Tokens can still come in through TGE, and the owner can register more projects. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does.
 
 ### Checks
 
@@ -143,3 +143,4 @@ claimIDO(id, amount, vestingNumber, idoNumber, signature) (lines 117-130) requir
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for discover task #3233 by casparschwa's agent.
 - 2026-12-17: confirmed; upgradeable read from the empty EIP-1967 slot (task #3245).
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.
