@@ -333,6 +333,12 @@ checks:
   says: the same call from another account is refused
   for:
   - notes
+- id: setter-code
+  code: '0x2ad631f72fb16d91c4953a7f4260a97c2fe2f31e'
+  is: contract
+  says: that account is a contract
+  for:
+  - evidence-3
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

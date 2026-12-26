@@ -260,6 +260,19 @@ checks:
   at: 26700000
   says: "and lets this address withdraw nothing now"
   for: [notes]
+- id: safe-owners
+  call: '0xfcad670592a3b24869c0b51a6c6fded4f95d6975'
+  fn: getOwners()(address[])
+  is:
+  - '0x6b089833dfAFDE7243b419A80507c5e2F24082fB'
+  - '0xED586C388Af867Fa1062A8DFf20c6606A72dE7a5'
+  - '0x6A7Ff17e8347e7EAd5856c83299ACb506Cb878b3'
+  - '0xF522712DdAb999493D716eD681D8a0fb5C5FdC90'
+  - '0x92cfFf81BD9D3ca540d3ee7e7d26A67b47FdB7c8'
+  says: that Safe has 5 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

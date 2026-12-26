@@ -233,6 +233,20 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x84bcefd5306f1729aed590410df4f8e7ee0c6890'
+  fn: getOwners()(address[])
+  is:
+  - '0x5A03Da33EF627147c763641816d7A881A335a240'
+  - '0xc00883761d9c4a48932EB2ebFC59387faB363535'
+  - '0xBfA8aaCa2E813516fc503497b3909d318961225E'
+  - '0xAe2aEE85383986631F9B47ee878f34D2155AC076'
+  - '0x218114E721b48E934790Aebfd4e2dcA085D98D1d'
+  - '0xF4B158321400d9d8EC6599b42403D14b0d207eC7'
+  says: that Safe has 6 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

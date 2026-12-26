@@ -280,6 +280,21 @@ checks:
   at: 26700000
   says: "the token contract counts one rswETH as 1.0851 ETH"
   for: [notes]
+- id: safe-owners
+  call: '0x20fdf47509c5efc0e1101e3ce443691781c17f90'
+  fn: getOwners()(address[])
+  is:
+  - '0x900bB9F13EE4Fc5D45c9ff85e0263a99557e8b00'
+  - '0x48Be81E54d8b49eDb6182123c10dC4A7c40F449C'
+  - '0xF14E35C4F1E51BF7Ed930813eCD2e2dA1fc86072'
+  - '0xd08b294dBD8Bc760c57AbdEC26515Da626511B40'
+  - '0xb7f6C2088F2c2B0C8fb40ff64a231D333FBC9e19'
+  - '0xe75f3f38679335F6e1787d25059fD3E07B70F27d'
+  - '0x1fB72AA21FBA9045F5798Bd0c4452F0C2A474FF5'
+  says: that Safe has 7 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

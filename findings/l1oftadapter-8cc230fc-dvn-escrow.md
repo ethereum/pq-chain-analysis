@@ -252,6 +252,29 @@ checks:
   at: 26700000
   says: "the token contract takes the whole balance back at that price"
   for: [notes]
+- id: safe-owners
+  call: '0x6e9d65ec80d69b1f508560bc7aea5003db1f7fb7'
+  fn: getOwners()(address[])
+  is:
+  - '0xEBc9B8F11Da82cC17ffEC763dE7EB1daa735Bb3C'
+  - '0x72E581D9Ac8E98E7732d6E656636dB0c61702fC0'
+  - '0x8d08338c592cF18C586C43d6b567cb938614F6b8'
+  - '0x6BC737aD5213ea26a3A1Bb73431598AF2167cDBd'
+  - '0x23F3967415290fbF7EC6768F562128CdBD351BEE'
+  - '0xFe45baf0F18c207152A807c1b05926583CFE2e4b'
+  - '0x533C0b7959Eb6F042E19ca40700A7af22F69e2d8'
+  - '0x75A10A47f4FbD2E1255c35Be123e30b38abC2798'
+  - '0x118D6dCF55a0DfBC3d1052FBD41A483f8a6a68b3'
+  - '0x3b9eAF01facee23846cea722a92e853bee064d69'
+  - '0xDA1a7e2D400f09292F22d02343E9BF8445EAA71C'
+  - '0x91c5Da0CEFc781545B6B9Ad0438D1a944B6DdC52'
+  - '0x1F7F8786D8699CC4d722AEaEd5797a6d8a6815d5'
+  - '0xd0F657D3CEBB51ceEa20DFb3aF6213fa1cecd5A7'
+  - '0x2881eDdF8635e6DDe17D971fF05F934B67aa9AD1'
+  says: that Safe has 15 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

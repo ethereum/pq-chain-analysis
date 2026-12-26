@@ -225,6 +225,12 @@ checks:
   for:
   - upgradeable
   - notes
+- id: setter-code
+  code: '0x408eebb4b16f0547f47a066afac0afeeb05ff81e'
+  is: contract
+  says: that account is a contract
+  for:
+  - evidence-3
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

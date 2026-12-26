@@ -324,6 +324,20 @@ checks:
   at: 26700000
   says: "Uniswap v2 and v3 have no pool of it with WETH, USDC or USDT, at any of their four standard fees"
   for: [notes]
+- id: safe-owners
+  call: '0x94877640dd9e6f1e3cb56bf7b5665b7152601295'
+  fn: getOwners()(address[])
+  is:
+  - '0x97f60fb70003fcF9EDE0a7648F56FB44b19f8A82'
+  - '0x12eB20B24DAFaA2c832E414540256a192DAD9396'
+  - '0x895F7c37067f361f995Cea9A8282A97BCea0B470'
+  - '0x7afb1D3308d22639f1CE698a2985cbf22F96D94a'
+  - '0x5c1EA222E881d8073E0F7f7E8eb7D87E540f150b'
+  - '0xb7cc305117Fc27fB28F8DEC84F1EaE51C9572179'
+  says: that Safe has 6 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26

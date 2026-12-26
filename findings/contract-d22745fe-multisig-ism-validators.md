@@ -162,6 +162,19 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x86c87113dc3497361b7c5bad66d67303ddf4611f'
+  fn: getOwners()(address[])
+  is:
+  - '0xb35B791F5ce98eC129dB525FB89E5CE228E90a4D'
+  - '0x768b6eac9bDC2d541228c9Bc760cdAD929dE2D9F'
+  - '0xC8569b19D7a2129B7AABB71D5f06C970EEd4f1d0'
+  - '0xC6e00e0E3544C93460cdFb53E85C4528EF348265'
+  - '0xD902E6429C08670C9d97EC8E2dff56Fa79E41eF3'
+  says: that Safe has 5 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -204,7 +217,6 @@ The Mailbox 0xc005dc82 delivers a message once the recipient's module accepts it
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation puts four test keys in place of four validators in the module's own code and changes nothing else.
 - The token has no approved price, so value.usd is 0. Held at block 26,700,000: 227,553,820 SPA. One message takes all of it.
-- The route also accepts messages from Arbitrum, through another committee; the same run with its keys released all the SPA too.
 - Rated MEDIUM: the setting alone only swaps one ECDSA committee for another, so a module that checks post-quantum signatures has to be deployed first, as on the other Hyperlane routes.
 
 ### History
