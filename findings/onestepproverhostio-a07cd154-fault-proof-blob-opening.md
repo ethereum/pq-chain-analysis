@@ -336,6 +336,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The value is the old one less Sky and Lido, whose escrows their own teams can fix; the USDC gateway stays, as its admin answers to the same owner as One's bridge. Graph, Sky and Lido have cards."
   claims: "2d735f4fbde0604dc36a409cb1f6842a1630b7849c43d7e7c96e86f08851e793"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The Uniswap quoter pays 113,925 USDT for all 243.6 million APEX, the amount the balance check reads; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "26c79ddfdf85326aff7048ac569348da6c40716214729e4dfbd2b54f15347def"
 related: []
 ---
 
