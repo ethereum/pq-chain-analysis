@@ -514,14 +514,13 @@ withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the c
 
 ### Checks
 
-- eth_getCode at block 26,640,000: 15,387 bytes
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- Signed calls at the block: a withdrawal signed by a fresh test key for its own address goes through when that address's predicted escrow is given stub code; the same signature for another user reverts with INVALID_SIGNER; a signed borrow passes the signature and reverts with "Borrowing is paused".
 - Live or closed: signed withdrawals are live (no pause guards them); signed borrows are closed while borrowPaused is set, which governance can clear through pauseBorrows(false).
 - Governance is the timelock 0x926df14a23be491164dcf93f4c468a50ef659d5b with a delay of 172,800 seconds; the pause guardian 0xe3ed95e130ad9e15643f5a5f232a3dae980784cd can pause borrowing, governance alone unpauses. The market has no upgrade function.
 - Holdings at the block: the market holds 0 DOLA to lend and books 0 DOLA of debt; borrowers' DOLAwstUSR collateral (0x64273624eb57c5ca961d366cbf3968e760bf0452) sits in their escrows, not at this address.
 
 - Escrows: the 13 listed borrowers' escrows hold nothing: their balance calls succeed and sum to 0 (escrow-balances); the oracle gives no price at the block (oracle-no-price), so the escrow value is 0.
+- Still open to a borrower: deposit reverts ("pool is closed", the Convex pool behind it is shut for good), but deposit(0) creates the escrow and a plain transfer of the collateral to it counts as a deposit. On a fork at block 26,700,000 a forged signature then took 1 unit put in that way.
 - The escrow implementation 0x7d85…0602 is immutable here and has no upgrade function, so nobody can change the check or move existing escrows.
 - The governor behind the timelock counts ECDSA-signed votes, so the borrow pause rests on pre-quantum keys and is not counted on.
 
