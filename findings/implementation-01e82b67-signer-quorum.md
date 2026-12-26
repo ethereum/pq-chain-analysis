@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignatures needs three of four codeless guardians in set 0; no ERC-1967 admin, upgrades only by guardian-signed message; the token bridge uses it"
   claims: "6f44ae18bf8d27cbc5f40ef150aef9702ed7fea67c272242df3d69cda34d6b8f"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Guardian set 0 has 4 EOA keys, quorum 3, 'no quorum' in code; token bridge asks this core; forged-release pays out with 3 test keys and forged-refused reverts; set changes need guardian signatures."
+  claims: "8f9e33a6b57d224d268c79c60ebb824c36e4c31938d6272144f57b1e05c192ee"
 related:
 - contract-01e82b67-rotate-signer-before-migrating
 ---

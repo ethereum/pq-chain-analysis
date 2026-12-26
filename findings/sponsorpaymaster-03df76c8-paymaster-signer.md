@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SponsorPaymaster accepts an exposed ECDSA sponsor; pinned checks establish an exposed allowed bundler, live sponsorship and a funded deposit, with owner-authorized upgrades available."
   claims: "8471106f74cfbebb4373ec74ed12154be162b7ec95777ca988ec2e497c0412bb"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SponsorPaymaster.sol:239,258-259: allowed bundler tx.origin plus ECDSA-recovered verifying signer; both keys exposed EOAs, unpaused, deposit 3.6451 ETH; owner UUPS fix path."
+  claims: "d3cc42fab5a3121c27660a792e3f0a0f040b36cd0671c8ab8f41f3488362331c"
 related: []
 ---
 

@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: verifyProof via the immutable SP1 gateway (line 179), BN254 Groth16 route at 0x4388a21c unfrozen, rollup enables the verifier, the bridge pays on preconfirmed batches, and LOW fits (attester EOA, 4-of-N admin multisig)."
   claims: "e51c6c56a7b2d5108b6212c62d3cb1f9ed5db1b6d341ca5419441fe1a12c164b"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NitroVerifier.sol:179-181 marks a key verified on an SP1 proof via the immutable gateway whose v6.1.0 route is BN254 Groth16; rollup accepts the key and bridge pays preconfirmed batches."
+  claims: "c8c140d8be1ab3de2ef489cc1130531226d5be97159215cd0bd201ef64ad8f49"
 related:
 - nitroverifier-fdb04b67-rotate-signer-before-migrating
 ---

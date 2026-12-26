@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show ECDSA validator proofs against the stored set, the gateway trusting this client, and gateway upgrades by proven message; MEDIUM fits a governance fix."
   claims: "4273bdeaf03c6436d7946fb883fd30d67b0dfba844e2b5aca4da897ccc989152"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BeefyClient.sol:313 ECDSA.recover must equal proof.account, 334-of-500 quorum; gateway names it and upgrades by proven message; release simulated; $9.37M matches tokens.json prices at the block."
+  claims: "3a2a14e85d36b1cbf82f002e384d54dbd13de6fb3fb3a10367098a1a1ea69f3a"
 related:
 - beefyclient-bcbebc20-rotate-signer-before-migrating
 ---

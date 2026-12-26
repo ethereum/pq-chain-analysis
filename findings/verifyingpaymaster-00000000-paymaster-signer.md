@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms ECDSA-only sponsorship and owner-authorized upgrades; pinned reads and the successful trace establish exposed sponsor and allowed bundler keys and a funded, live EntryPoint path."
   claims: "42e4ece4ff879e571cb0a651f782dc1099f2eed4f2e90fe90b60b04636669d69"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol:221 requires ECDSA recovery equal verifyingSigner (exposed EOA), allowed bundler exposed, EntryPoint deposit 0.0526 ETH; sibling card is another address."
+  claims: "f7d340ded4b1559a259e1a54ae201b32144cc243701bcd3afb0ddff7569b0001"
 related: []
 ---
 

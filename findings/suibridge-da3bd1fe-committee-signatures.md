@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source ties vault payouts to 3,334 stake units of ECDSA signatures and upgrades to 5,001; pinned reads confirm the live committee, funded vault and unpaused bridge, with no duplicate."
   claims: "9f02d970c1fabc3cb251944b11cc08d787299738c828ab41fa46c1b4b76d723e"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SuiBridge.sol:61 verifies via BridgeCommittee ECDSA.tryRecover (:92), 3,334/10,000 stake; vault pays recipient; forged-release pays WBTC/WETH, USDT daily-limited as the card states."
+  claims: "015c5d40fb52157092200d54024fd60fc0219084eee0c41401d990e696fa7c40"
 related: []
 ---
 

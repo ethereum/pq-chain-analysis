@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed-release passes the check and pays 8,910 USDT once seven test keys are round-31 relays, reverts otherwise; round and need settle 7 of 9; br-owner, submitter, safe the Safe"
   claims: "61dfca671f62115958edb11beb66dff2551da2d0d399597d7e606f128fd37647"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge.sol:410 recovers relay ECDSA signatures, 7-of-9 for round 31; test-key withdrawal pays 8,910 USDT and reverts without them; real tx passes; Safe upgrade path read."
+  claims: "4e8ab4f1f39c1bdf4c4dbc160af7916e549c34f31f97f4b33eaf7f3d0b358ca8"
 related: []
 ---
 
