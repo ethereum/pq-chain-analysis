@@ -2,7 +2,7 @@
 id: ethbridge-3265bf56-fixed-signer
 format: 2
 title: ZIG bridge locks its tokens for good if its fixed signer moves to real code
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The bridged ZIG would stay stuck for good if the signer migrates; no function or upgrade can replace
   the key.
@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: convertFrom, open to anyone, requires ecrecover to equal the immutable bridgeOwner and is the only exit; the bridge holds 37,524,667 ZIG at the block"
   claims: "b6a3c50dba31d3ccec96d9d3bb657e7c294a51314310087406f01997089cdb9e"
+- who: "reader-192, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: convertFrom, open to anyone, requires ecrecover to equal the immutable bridgeOwner and is the only exit; the bridge holds 37,524,667 ZIG at the block"
+  claims: "15320fd59196380ccbcb6cb734f1aecb8e86ec230110ae404da2c9d6d5d0f9a3"
 related: []
 ---
 

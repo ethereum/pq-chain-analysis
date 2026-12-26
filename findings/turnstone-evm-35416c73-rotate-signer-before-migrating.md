@@ -2,7 +2,7 @@
 id: turnstone-evm-35416c73-rotate-signer-before-migrating
 format: 2
 title: Bridged tokens lock if a third of validators move to real code
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: If over a third of validator power takes real code, escrowed tokens lock; only those validators can
   replace keys.
@@ -319,6 +319,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify_signature compares ecrecover with each validator; update_valset needs the current set's signatures; the set of tx 0x7b0ffd6c still matches the checkpoint; no owner or proxy"
   claims: "bf0c200f252b5ac8ef1c97b33d03e1cf18715f23f58f7d64283604d93361107b"
+- who: "reader-192, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify_signature compares ecrecover with each validator; update_valset needs the current set's signatures; the set of tx 0x7b0ffd6c still matches the checkpoint; no owner or proxy"
+  claims: "b4e4d25db6514549d5c518adb72529b81298f1107aa43f4845b972db46d5464a"
 related: []
 ---
 

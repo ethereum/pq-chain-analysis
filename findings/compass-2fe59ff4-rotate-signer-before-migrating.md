@@ -2,7 +2,7 @@
 id: compass-2fe59ff4-rotate-signer-before-migrating
 format: 2
 title: Paloma's replaced bridge stops for good if its validators move to real code
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: 'Replaced but open: no owner or upgrade, so tokens sent in lock for good if over a third of validator
   power migrates.'
@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submit_batch and submit_logic_call need validators' ecrecover power of two thirds; only that set replaces itself; deposits stay open though a newer bridge has 502 events and this one none"
   claims: "85672bbe86840f055be1b6f4b3d40af36749251fb0aa514688504ee9d5832eb7"
+- who: "reader-192, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit_batch and submit_logic_call need validators' ecrecover power of two thirds; only that set replaces itself; deposits stay open though a newer bridge has 502 events and this one none"
+  claims: "52fdeb900c90c384c37f815ed2a1fed83807fad8ee852aee09db6ab017ef215f"
 related: []
 ---
 

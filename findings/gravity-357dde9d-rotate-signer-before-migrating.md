@@ -2,7 +2,7 @@
 id: gravity-357dde9d-rotate-signer-before-migrating
 format: 2
 title: Gravity bridge payouts stop if its validators' accounts take real code
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Users submit payouts; a validator with real code cannot vouch there, and only the validators sign
   a new set.
@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitBatch and updateValset need the four listed validators' ecrecover power above the threshold; losing one larger and any other falls below it; event nonce 4 is three set updates"
   claims: "bbc9b3bc1097b2d683bfb14d81dca3eeb681cc41fbc424eed1ca8f0b13476cc7"
+- who: "reader-192, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch and updateValset need the four listed validators' ecrecover power above the threshold; losing one larger and any other falls below it; event nonce 4 is three set updates"
+  claims: "bccc409cc46feb099fafecd44116d0faf717416dbe949579a9586b526848a780"
 related: []
 ---
 
