@@ -3,8 +3,8 @@ id: bridge-c578cbaf-signer-quorum
 format: 2
 title: Bridge pays relays and liquidity withdrawals on its signers' ECDSA signatures
 status: confirmed
-severity: CRITICAL
-justification: "A forged signer key empties the bridge; its check can't change, and users get out only on that key's signature."
+severity: MEDIUM
+justification: "A forged signer key empties the bridge; its owner can hand signer control to a contract with a post-quantum check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum signatures and ask liquidity providers to withdraw to it.
+action: "Hand ownership to a contract that checks a post-quantum signature and installs a signer for one payout at a time."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -209,6 +209,14 @@ checks:
   - evidence-3
   - justification
   - notes
+- id: route-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md'
+  says: the record of the fork run, with the contract that takes over, its script and its output
+  for:
+  - justification
+  - action
+  - evidence-3
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -231,19 +239,19 @@ related: []
 
 ## What happens
 
-This bridge holds liquidity providers' tokens and pays out only when signers with over two thirds of the power sign with ECDSA; today that is one key. A quantum attacker who derives it can take everything. Nobody can change the check, and providers can't withdraw without the same signature.
+This bridge holds liquidity providers' tokens and pays out only when signers with over two thirds of the power sign with ECDSA; today that is one key. A quantum attacker who derives it can take everything. Its owner can put a contract with another check in control of the signers.
 
 ## Evidence
 
 - [verifySigs](https://etherscan.io/address/0xc578cbaf5a411dfa9f0d227f97dadaa4074ad062#code) recovers each signature with ECDSA and needs two thirds of the stored signers' power plus one.
 - [relay and withdraw](https://etherscan.io/address/0xc578cbaf5a411dfa9f0d227f97dadaa4074ad062#code) then pay the token and amount in the signed message to its receiver.
-- The [bridge](https://etherscan.io/address/0xc578cbaf5a411dfa9f0d227f97dadaa4074ad062) has no upgrade; the owner or the signers can only install other ECDSA signers.
+- The [bridge](https://etherscan.io/address/0xc578cbaf5a411dfa9f0d227f97dadaa4074ad062) has no upgrade. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md) its owner handed it to a contract that needs a hash-based signature for each payout, which then paid out the whole pool.
 
 ## Reviewer notes
 
 ### Mechanism
 
-relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signers.sol), which requires the given signer and power lists to hash to ssHash, recovers each signature with OpenZeppelin ECDSA (line 98) and requires two thirds of the total power plus one. ssHash at the block is that of one signer, 0xa58988e4, power 1e22. Both then pay the token and amount named in the signed message to its receiver. updateSigners (signed by the current set) and resetSigners (owner, after a notice of 0 seconds) install new ECDSA signers; neither changes the scheme. The bridge is not paused, and its last signed withdrawal is at block 15,066,983. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25). Nobody can change the check: there is no upgrade, and its owner can only install other ECDSA signers. Providers get tokens back only through withdraw, which wants the same signature, or executeDelayedTransfer, which pays only what a signed payout queued. A payout those signers sign, even of the whole pool to a new contract, is an ordinary payout and not a fix.
+relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signers.sol), which requires the given signer and power lists to hash to ssHash, recovers each signature with OpenZeppelin ECDSA (line 98) and requires two thirds of the total power plus one. ssHash at the block is that of one signer, 0xa58988e4, power 1e22. Both then pay the token and amount named in the signed message to its receiver. updateSigners (signed by the current set) and resetSigners (owner, after a notice of 0 seconds) install new ECDSA signers; neither changes the scheme. The bridge is not paused, and its last signed withdrawal is at block 15,066,983. Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26). The code can't change and a payout the signers sign is not a fix, but the owner can hand control to a new contract that installs a throwaway signer, pays and removes it in one transaction. The owner 0x1b9dfc56 is a key account that has sent transactions, so it has to act before its own key can be derived; afterwards that key has no power.
 
 ### Checks
 
@@ -255,10 +263,10 @@ relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signer
 - value at block 26,600,000: 0.00 ETH + 3 priced tokens = $102,111
 - Guards read at block 26,600,000: delayPeriod() 0; delayThresholds() 0 and epochVolumeCaps() the maximum uint256 for WETH, USDC and USDT, so no delay and no volume cap applies.
 - Project left empty: no check names the team.
-- Run at block 26,700,000: every owner, governor and pauser function was called by its role and moved no token; a payout with no signature or one short of the quorum was refused. The owner, a key account, can install its own signer in two transactions, with no waiting time, and that signer can sign the pool out; run too.
+- Run at block 26,700,000: with no notice period, one batch goes through every second block; two paid out all USDC, USDT and WETH. A batch with the receiver changed was refused, and so was the throwaway signer's signature sent straight to the bridge. The bridge's owner, governor and pauser functions were called by their roles and moved no token; a payout with no signature or one short of the quorum was refused.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
-- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable keys).
+- 2026-12-26: read for #5330: nobody can move the pool or change the scheme, but its administration can take the one-time-signer route (the owner, 2026-12-26). MEDIUM kept.
