@@ -6,6 +6,22 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-25: PQ-25 signals in code created or first used after the scans (#5414)
+
+- Tried: the PQ-25 byte signals (the beacon-roots address in code, calls pushed at the EIP-2537 precompiles 0x0b to
+  0x11, the deposit contract and the EIP-7002 and EIP-7251 senders) in code that appeared after the PQ-25 window of
+  #5215, and in older code that woke after block 26,438,999.
+- Scope: 24,010 contracts created in blocks 26,703,338 to 26,709,109 (20,022 with code, 7,126 distinct codes); 69,859
+  older contracts first called on or after 2026-11-18 (2,955 init code hashes; 21,415,996 rows of those hashes in the
+  creation table, 7,135,588 of them without recorded code); 259 distinct matched codes, each read from verified source
+  (57) or by disassembling the matched call site (202).
+- Yield: nothing to file. The one contract that really calls the EIP-2537 precompiles is the HWY bridge's
+  ExecutorLogic `0xca706830` (its own relayer committee's keys, checked against its registry: PQ-6, not this).
+- Retry of: #5215 (Xatu creations and first calls, 2026-12-24), over the window it left.
+- Killed by: nothing.
+- Worth retrying: yes, at a later block: new code keeps appearing.
+- Evidence: #5414.
+
 ## 2026-12-25: retired fault-proof provers behind carded verifiers (zero) (#5394)
 
 - Tried: filing two verifiers found behind carded systems, the Orbit prover `0xaf3d2a6b` and the OP Stack
