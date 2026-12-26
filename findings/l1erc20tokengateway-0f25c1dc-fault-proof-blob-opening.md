@@ -2,7 +2,7 @@
 id: l1erc20tokengateway-0f25c1dc-fault-proof-blob-opening
 format: 2
 title: "Lido's Arbitrum One gateway pays out all its wstETH on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal takes the whole gateway; Lido's own governance can upgrade it, once a safe check is built."
 category: classical-exposure
@@ -155,7 +155,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum one-step prover accepts KZG blob word (OneStepProverHostIo.sol:182-192); gateway transfers on outbox sender from 48,774 wstETH; Agent admin upgrades"
+  claims: "1f1c5e2f2f3bc20f4580888fa8c032dbac9095859bb4ae9e7e9536af928c590d"
 related:
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---

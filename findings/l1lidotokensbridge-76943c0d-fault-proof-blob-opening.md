@@ -2,7 +2,7 @@
 id: l1lidotokensbridge-76943c0d-fault-proof-blob-opening
 format: 2
 title: "Lido's OP Mainnet bridge pays out all its wstETH on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal takes the whole bridge; Lido's own governance can upgrade it, once a safe check is built."
 category: classical-exposure
@@ -156,7 +156,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OP game type 9 reads PreimageOracle KZG openings (:351); bridge transfers per messenger message (L1ERC20ExtendedTokensBridge.sol:117) from 14,165 wstETH; Agent admin upgrades"
+  claims: "cfa0eb4afef3b5e6f6486619076746f091391c91280ac4ccf7f69cefdfce9e86"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---

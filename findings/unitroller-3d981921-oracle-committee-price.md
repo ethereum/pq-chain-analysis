@@ -2,7 +2,7 @@
 id: unitroller-3d981921-oracle-committee-price
 format: 2
 title: "A forged oracle price could cost Compound V2 borrowers their collateral"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged price liquidates healthy borrowers for almost nothing; Compound governance can replace the oracle."
 category: quantum-exposure
@@ -56,7 +56,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Liquidation needs a shortfall at oracle price (497, 745, 791); ETH feed reads an OCR2 aggregator that ecrecovers f+1 signatures, minAnswer 1; 9,457 ETH collateral reads on node; $25.8M matches feeds."
+  claims: "fd8d5c742547141d2b0a595675e30039c1878c9e378aaac9db127b5633e8e87e"
 related:
 - cometwithextendedassetlist-a17581a9-oracle-committee-price
 ---

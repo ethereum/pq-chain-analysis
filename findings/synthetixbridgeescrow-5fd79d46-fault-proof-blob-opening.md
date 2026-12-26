@@ -2,7 +2,7 @@
 id: synthetixbridgeescrow-5fd79d46-fault-proof-blob-opening
 format: 2
 title: "Synthetix's OP Mainnet escrow pays out all its SNX on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal empties the escrow; Synthetix's Safe can approve a new bridge, once a safe one is built."
 category: classical-exposure
@@ -144,7 +144,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OP game type 9 reads PreimageOracle KZG openings (:351); bridge pays from escrow holding 32.9M SNX (SynthetixBridgeToOptimism.sol:2267); owner Safe 4/7 can revoke and approve"
+  claims: "913b805c82c45c9d1d4d7b375fe37ee9d6ff42a95359c6490bd6290abbb070af"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---

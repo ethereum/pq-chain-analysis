@@ -2,7 +2,7 @@
 id: bridgeescrow-36aff700-fault-proof-blob-opening
 format: 2
 title: "The Graph's Arbitrum escrow pays out all its GRT on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal empties the escrow; The Graph's Safe can approve a new gateway, once a safe one is built."
 category: classical-exposure
@@ -192,7 +192,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum one-step prover accepts KZG blob word (OneStepProverHostIo.sol:182-192); gateway pays from escrow holding 2.29B GRT; governor Safe 4/7 can revoke and approve"
+  claims: "b68eceef936ea6a9f07055d81871fe2ad52c81525f671e6d6aad435b91ae1f2e"
 related:
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---

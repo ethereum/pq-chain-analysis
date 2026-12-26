@@ -2,7 +2,7 @@
 id: l1lptgateway-6142f1c8-fault-proof-blob-opening
 format: 2
 title: "Livepeer's gateway mints any amount of LPT on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal mints LPT without limit; Livepeer's governor can name a new gateway, once a safe one is built."
 category: classical-exposure
@@ -163,7 +163,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum one-step prover accepts KZG word (:182-192); gateway pays 4.83M escrowed LPT then mints uncapped (L1LPTGateway.sol:166,171; BridgeMinter.sol:118); governor 3/5 can rename gateway"
+  claims: "7cd200a1113aab1401a9f1cf7f18fa594c680bfca6e7864b6981fdbe1939f320"
 related:
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---

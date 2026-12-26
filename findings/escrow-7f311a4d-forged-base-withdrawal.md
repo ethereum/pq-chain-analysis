@@ -2,7 +2,7 @@
 id: escrow-7f311a4d-forged-base-withdrawal
 format: 2
 title: "Sky's Base escrow pays out all its USDS and sUSDS on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal empties the escrow; Sky's governance can approve a new bridge, once a safe one is built."
 category: quantum-exposure
@@ -183,7 +183,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Base game type 621 settles on one TEE ECDSA signature (TEEVerifier.sol:75, threshold 1); bridge pays from escrow holding 10.83M sUSDS and 4.13M USDS; governance approve() switches"
+  claims: "3e6a51bdb6b30845dcebb384d793f6812ecdb80891106ddccf2645948b11d51e"
 related:
 - teeverifier-1fba0c57-tee-signer-keys
 ---

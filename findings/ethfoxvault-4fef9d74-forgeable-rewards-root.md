@@ -2,7 +2,7 @@
 id: ethfoxvault-4fef9d74-forgeable-rewards-root
 format: 2
 title: "StakeWise's EthFoxVault pays exits on a rewards root forged oracle keys can set"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged oracle keys drain it; the vault's admin can upgrade it once a new Keeper exists."
 category: quantum-exposure
@@ -54,7 +54,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Keeper ECDSA-recovers oracles (KeeperOracles 99), 6 of 11 set the root, vault moves _totalAssets by it (VaultState 113/122), pays exits in ETH (VaultEnterExit 120); vault holds 48,730 ETH."
+  claims: "2776bb8d1d2bab44233e4923a756ba69bed8d2cea8dceb7930074ca8729870d0"
 related:
 - keeper-6b581546-forgeable-rewards-root
 ---

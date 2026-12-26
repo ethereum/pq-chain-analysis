@@ -2,7 +2,7 @@
 id: l1escrow-a10c7ce4-fault-proof-blob-opening
 format: 2
 title: "Sky's Arbitrum One escrow pays out all its sUSDS and DAI on forged withdrawals"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal empties the escrow; Sky's governance can approve new gateways, once safe ones are built."
 category: classical-exposure
@@ -196,7 +196,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum one-step prover accepts KZG blob word (:182-192); gateways pay from escrow holding 427M sUSDS, 10.95M DAI; governance ward approve() switches, verified by calls at the block"
+  claims: "efdc9b3505513c586d119374ec66b0e92d3077848603ac7f658d56bad87cf518"
 related:
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---

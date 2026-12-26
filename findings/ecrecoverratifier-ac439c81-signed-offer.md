@@ -2,7 +2,7 @@
 id: ecrecoverratifier-ac439c81-signed-offer
 format: 2
 title: Midnight lending offers signed with ECDSA can be forged to take a user's loans
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged offer sells a user's loans for nothing; the check can't change, so each user must revoke it.
 category: quantum-exposure
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 44-46 (ecrecover, maker or authorized signer), Midnight 386-387, forged take sells 2,483.86 USDC credit for 0, refused without authorization; $2,558 matches USDC plus cbBTC at $48.2k feed."
+  claims: "bdb5803a290bb387751d6ac208cb6d89d83de14be5a2bdd009845ead7e84adbd"
 related: []
 ---
 

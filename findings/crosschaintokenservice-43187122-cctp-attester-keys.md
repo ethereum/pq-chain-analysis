@@ -2,7 +2,7 @@
 id: crosschaintokenservice-43187122-cctp-attester-keys
 format: 2
 title: Two forgeable attester keys mint EURC and cirBTC and take a bridge's WETH
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged keys mint EURC and cirBTC and take 1,742 WETH; the fix is an upgrade by Circle's owner key.
 category: quantum-exposure
@@ -339,7 +339,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Service trusts only the CCTP messenger (line 113), threshold 2 ECDSA attesters, mints/WETH release simulated; $1,559.36 ETH/USD matches Chainlink at block, 1,742.25 WETH gives $2.72M."
+  claims: "e040de760c91b9b80b09a8c344f34cab286b6dd257c1c65c05f089a99a013429"
 related:
 - messagetransmitterv2-81d40f21-attester-keys
 ---

@@ -2,7 +2,7 @@
 id: l1escrow-46719477-fault-proof-blob-opening
 format: 2
 title: "Sky's OP Mainnet escrow pays out all its DAI and sUSDS on forged withdrawals"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal empties the escrow; Sky's governance can approve a new bridge, once a safe one is built."
 category: classical-exposure
@@ -214,7 +214,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OP game type 9 (permissionless) reads PreimageOracle KZG openings (:351); bridges pay from escrow holding 13.33M DAI, 3.95M sUSDS; governance ward approve() switches"
+  claims: "b6cc55e087d1c13001da80ec375b61945c3397a1a66ea4a7ef14d284fd7c6ca5"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
