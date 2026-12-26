@@ -3,7 +3,7 @@ id: rollupproxy-96e471b5-signature-rechecked
 format: 2
 title: Habitat rollup challenges replay signatures a migrated signer voids
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A signer with real code voids the challenge replaying its transaction; the manager can upgrade the implementation.
 category: voided-by-migration
 pattern: PQ-15
@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A challenge replays users' signed transactions and recovers each signer (recover, handler); a signer with real code makes the replay and so the challenge revert (challenge-revert), letting a fraudulent solution finalize (finalize). The live manager can upgrade the implementation (manager, upgrade, manager-path), a simple update: LOW voided-by-migration. Every check re-ran ok at block 26,672,000."
   claims: "3eab9b59217ce0bd9c57ab9f7b062f95b968261505380c72be8499b4a8928f0d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: a migrated user makes the challenge revert, so a false block stands or funds lock; only the manager's upgrade prevents it, and its caller's key is presumed live (manager-path). Every check re-ran."
+  claims: "17bb8d137acde897539768181ffe9980f19aef049bc7564bf121f6970b0ab2ef"
 related: []
 ---
 
@@ -274,6 +280,8 @@ This rollup holds users' L1 tokens. A challenge replays a block's user-signed tr
 
 `challenge()` (NutBerryCore.sol lines 387-451) checks the supplied block against its stored hash and callcodes the implementation's `onChallenge`. `_parseTransaction` in HabitatV1Challenge.sol (lines 90-97 for a transfer) builds the EIP-712 digest, calls the ecrecover precompile, and passes the recovered address as the first argument to `onTransferToken`. HabitatWallet.sol lines 124-127 requires that address's nonce and moves its tokens. Under EIP-8151 an account with real code recovers to no address, so the handler reverts; the challenge reverts at NutBerryCore.sol lines 423-431 and the offset stays where it was. If the offset is zero, `finalizeSolution` (lines 483-526) finalizes the submitted solution after the inspection period without a successful challenge, so a fraudulent solution stands. If a challenge is part-finished, its non-zero offset blocks `finalizeSolution` and the rollup's funds stay locked. The rollup manager can replace the implementation (UpgradableRollup.sol lines 18-24).
 
+Rated HIGH (R4, the owner, 2026-12-25): a fraudulent solution can finalize and funds lock without the update.
+
 ### Checks
 
 - At block 26,672,000 the proxy reports finalizedHeight 293 and pendingHeight 294, and the challenge offset is 96: a challenge is part-finished.
@@ -281,9 +289,11 @@ This rollup holds users' L1 tokens. A challenge replays a block's user-signed tr
 - Manager path: ROLLUP_MANAGER is 0xc97f…, a 170-byte proxy whose slot 0 holds 0x09afae…; that contract's allowed caller 0x26a76f4f… can run a helper through it, and the helper's upgradeRollup call returns success (the manager-path check).
 - Ruled out: a challenge succeeding without the signer's recovery: the handler requires the recovered address's nonce and moves that address's tokens.
 - Value at block 26,672,000: 0.3676 WETH and 0.01 CRV, $577.
-- The upgrade key's last outgoing transaction is 0x8620a13517da1f2c96b2f94dae27a0c3feb87c520cc9b9f90b1b179acea0621e at block 13721804 (2021-12-01); its nonce was 28 by the end of that block and is 28 at this block and at the chain tip, so it has sent nothing since. An admin is unable to act only when that is shown (zero or dead address, renounced, no way to call); nothing shows this key lost, so the upgrade path stands and the rating is LOW. The earlier question is resolved this way.
+- The upgrade key's last outgoing transaction is 0x8620a13517da1f2c96b2f94dae27a0c3feb87c520cc9b9f90b1b179acea0621e at block 13721804 (2021-12-01); its nonce was 28 by the end of that block and is 28 at this block and at the chain tip, so it has sent nothing since. An admin is unable to act only when that is shown (zero or dead address, renounced, no way to call); nothing shows this key lost, so the upgrade path stands; without it a fraudulent solution can finalize and funds lock, so HIGH under R4.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26672000; mechanism read from the verified implementation and the manager path executed with a state override.
-- 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26672000 on the archive node and reproduced; the open question about the upgrade key resolved from the nonce and last-transaction reads (2021-12-01, presumed live).
+- 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26672000 on the node and reproduced; the open question about the upgrade key resolved from the nonce and last-transaction reads (2021-12-01, presumed live).
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): a fraudulent solution can finalize and funds lock without the update.
+
