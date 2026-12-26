@@ -273,6 +273,38 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000038d7ea4c680000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000de444324c2a8000"
   says: "a delivered message mints 1,000,000 PANGEAV2: balance 0 to 1,000,000"
   for: ["what", "justification", "notes", "evidence-3", "whose"]
+- id: "admin-rotates-only"
+  source: "0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f"
+  file: "src/dvn/PangeaDVNV3.sol"
+  line: 350
+  has: "function setSigners(address[] calldata signers_, uint8 quorum_) external onlyAdmin {"
+  says: "all the admin can change in the check is the list of signer addresses and their quorum"
+  for: [justification, notes]
+- id: "one-check"
+  source: "0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f"
+  file: "src/dvn/PangeaDVNV3.sol"
+  line: 247
+  has: "if (!_quorumSigned(digest, p.signatures)) revert BadSignatures();"
+  says: "verify always runs the ECDSA check; no setting replaces it"
+  for: [justification, notes]
+- id: "no-upgrade-slot"
+  storage: "0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "it is not an upgradeable proxy: the implementation slot is empty"
+  for: [justification, notes]
+- id: "no-upgrade-call"
+  selector: "0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: "no-upgrade-to"
+  selector: "0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "nor upgradeTo"
+  for: [justification, notes]
 
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -319,7 +351,7 @@ Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25), for the bridges: th
 
 ### Checks
 
-- eth_getCode: 7,575 bytes; EIP-1967, EIP-1822 and beacon slots empty; not a proxy (no DELEGATECALL or upgrade selector)
+- 7,575 bytes of code; not a proxy (proxy slots empty, no DELEGATECALL)
 - admin(): 0x93620a4a7d45a770ff2e801eb84b03a7630ae8b6; Sourcify: verified, name PangeaDVNV3
 - value: contract holds 0 ETH + 0 priced tokens = $0; locked pools 7.154 ETH + 32 bridge coins 0.031 ETH = 7.185 ETH ($11,204 at $1,559.36/ETH; tools/tokens.json has no price for these tokens)
 - Applications: latest UlnConfigSet per application and chain in both receive libraries, re-read at the block: 138 applications, 377 rows 2 of 5, 130 rows 2 of 3, 12 requiring this verifier and LayerZero Labs; tokens counted from UlnConfigSet and DelegateSet
@@ -330,7 +362,7 @@ Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25), for the bridges: th
 
 ### History
 
-- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written for issue #5279.
-- 2026-12-25: re-rated HIGH to CRITICAL (R2, the owner, 2026-12-25): forged messages mint on two bridges and nobody can replace their verifiers.
+- 2026-12-25: scaffolded at block 26700000 and written for #5279.
+- 2026-12-25: HIGH to CRITICAL (R2, the owner): forged messages mint on two bridges and nobody can replace their verifiers.
 - 2026-12-25: confirmed by a second reader; applications recounted (138), other verifier quorums read, pool and bridge coin value measured (7.185 ETH, $11,204).
+- 2026-12-26: checks added: no upgrade path, and the admin can only change signer addresses. CRITICAL kept.
