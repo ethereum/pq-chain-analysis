@@ -291,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LOW holds: the applications that require it hold $144,022, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "dd9ec147091068729657d639854cf575d03bda475b4bbc3f091207a295cf259e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In the dropped runs no test key sits at this verifier and the Safe's setConfig comes first, yet six keys at the other four take each balance; one key short, nothing moves. MEDIUM by the rubric."
+  claims: "cdc5c7a8fe7fede65fdb05cf4ecb42f851f814228bec2bab51df16c0bb97013f"
 related: []
 ---
 
