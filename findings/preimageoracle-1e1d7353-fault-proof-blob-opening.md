@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
   claims: "24cfe27c37eb726d5c479e86e4ae46a946707381c2d9412d3bfbb0b12814cbe2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: op-node data_source.go:70-119 reads blobs from the batcher's account after Ecotone with no option to refuse them; PreimageOracle stores y once 0x0a accepts; the three chains' amounts sum to $642,119,335."
+  claims: "444f1f21f7db4bb8dcf1433dd5f246718a82bbd57f0d6409b50ca99c20984335"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
