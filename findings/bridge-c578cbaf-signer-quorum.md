@@ -3,8 +3,8 @@ id: bridge-c578cbaf-signer-quorum
 format: 2
 title: Bridge pays relays and liquidity withdrawals on its signers' ECDSA signatures
 status: confirmed
-severity: MEDIUM
-justification: A forged signer key pays out the liquidity; the fix is the signer key signing the funds out to a new contract.
+severity: CRITICAL
+justification: "A forged signer key empties the bridge; its check can't change, and users get out only on that key's signature."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -198,6 +198,17 @@ checks:
   - action
   - evidence-3
   - justification
+- id: no-exit
+  source: '0xc578cbaf5a411dfa9f0d227f97dadaa4074ad062'
+  file: contracts/Signers.sol
+  line: 114
+  has: 'revert("quorum not reached");'
+  says: without two thirds of the signing power a payout request reverts
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
@@ -220,7 +231,7 @@ related: []
 
 ## What happens
 
-This bridge holds liquidity providers' tokens and pays relays and withdrawals once signers holding two thirds of the power sign, each signature recovered with ECDSA. Its signer set is one key today. A quantum attacker who derives that key can pay the bridge's tokens to any address.
+This bridge holds liquidity providers' tokens and pays out only when signers with over two thirds of the power sign with ECDSA; today that is one key. A quantum attacker who derives it can take everything. Nobody can change the check, and providers can't withdraw without the same signature.
 
 ## Evidence
 
@@ -232,7 +243,7 @@ This bridge holds liquidity providers' tokens and pays relays and withdrawals on
 
 ### Mechanism
 
-relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signers.sol), which requires the given signer and power lists to hash to ssHash, recovers each signature with OpenZeppelin ECDSA (line 98) and requires two thirds of the total power plus one. ssHash at the block is that of one signer, 0xa58988e4, power 1e22. Both then pay the token and amount named in the signed message to its receiver. updateSigners (signed by the current set) and resetSigners (owner, after a notice of 0 seconds) install new ECDSA signers; neither changes the scheme. The bridge is not paused, and its last signed withdrawal is at block 15,066,983. Rated MEDIUM (exposure rubric, step 3): no upgrade, and resetSigners and updateSigners install only other ECDSA keys; the fix is a new contract that the signer key moves the liquidity to by signing withdrawals to it. Liquidity providers have no withdrawal without signatures.
+relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signers.sol), which requires the given signer and power lists to hash to ssHash, recovers each signature with OpenZeppelin ECDSA (line 98) and requires two thirds of the total power plus one. ssHash at the block is that of one signer, 0xa58988e4, power 1e22. Both then pay the token and amount named in the signed message to its receiver. updateSigners (signed by the current set) and resetSigners (owner, after a notice of 0 seconds) install new ECDSA signers; neither changes the scheme. The bridge is not paused, and its last signed withdrawal is at block 15,066,983. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25). Nobody can change the check: there is no upgrade, and its owner can only install other ECDSA signers. Providers get tokens back only through withdraw, which wants the same signature, or executeDelayedTransfer, which pays only what a signed payout queued. A payout those signers sign, even of the whole pool to a new contract, is an ordinary payout and not a fix.
 
 ### Checks
 
@@ -244,8 +255,10 @@ relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signer
 - value at block 26,600,000: 0.00 ETH + 3 priced tokens = $102,111
 - Guards read at block 26,600,000: delayPeriod() 0; delayThresholds() 0 and epochVolumeCaps() the maximum uint256 for WETH, USDC and USDT, so no delay and no volume cap applies.
 - Project left empty: no check names the team.
+- Run at block 26,700,000: every owner, governor and pauser function was called by its role and moved no token; a payout with no signature or one short of the quorum was refused. The owner, a key account, can install its own signer in two transactions, with no waiting time, and that signer can sign the pool out; run too.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable keys).

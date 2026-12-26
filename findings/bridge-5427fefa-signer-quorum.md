@@ -3,8 +3,8 @@ id: bridge-5427fefa-signer-quorum
 format: 2
 title: Celer cBridge pays out liquidity on signer keys a quantum computer could forge
 status: confirmed
-severity: MEDIUM
-justification: Forged signer signatures pay out the bridge's liquidity; no upgrade exists, so the fix is a new contract users move to.
+severity: CRITICAL
+justification: "Forged signer keys empty the bridge; its check can't change, and users get out only on those keys' signatures."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -104,6 +104,57 @@ checks:
   says: liquidity withdrawals are approved by the same signatures
   for:
   - what
+- id: no-proxy
+  storage: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - evidence-3
+  - justification
+- id: no-upgrade
+  selector: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: no-exit
+  source: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  file: Signers.sol
+  line: 122
+  has: 'revert("quorum not reached");'
+  says: without two thirds of the signing power a payout request reverts
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap
+  call: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  fn: epochVolumeCaps(address)(uint256)
+  args:
+  - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is: '500000000000'
+  says: the bridge pays out at most 500,000 USDC per epoch
+  for:
+  - notes
+- id: epoch
+  call: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  fn: epochLength()(uint256)
+  is: 21600
+  says: the volume cap starts afresh every 21,600 seconds, six hours
+  for:
+  - notes
+- id: notice
+  call: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  fn: noticePeriod()(uint256)
+  is: 604800
+  says: the owner must announce a new signer set 604,800 seconds, seven days, ahead
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -130,13 +181,13 @@ related:
 
 ## What happens
 
-Celer's cBridge holds liquidity providers' tokens and pays out a transfer or a withdrawal when signers holding over two thirds of the signing power sign it with ECDSA. A quantum attacker who derives enough signer keys can sign payouts that drain it.
+Celer's cBridge holds liquidity providers' tokens and pays out only when signers with over two thirds of the signing power sign with ECDSA. A quantum attacker who derives those keys can drain it. Nobody can change the check, and providers can't withdraw without the same signatures.
 
 ## Evidence
 
 - [verifySigs](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) recovers each signer's signature with ECDSA and needs over two thirds of the signing power.
 - [relay](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) then sends the signed amount to the signed receiver.
-- The contract cannot be upgraded; its [owner](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) can only install other ECDSA signers.
+- The contract cannot be upgraded; its [owner](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) can only install other ECDSA signers. Providers' [withdrawals](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) need the same signatures.
 
 ## Reviewer notes
 
@@ -155,9 +206,12 @@ relay(_relayRequest, sigs, signers, powers) checks keccak256(signers, powers) ag
 - Not upgradeable (header); the owner is 0xf380166f. Volume caps and delay thresholds per token were not read; they slow, not stop, a forged quorum.
 - Value: the header's $1,504,792 counts ETH and priced tokens; unpriced tokens are not counted.
 - Separate issues on this contract: the PQ-17 and PQ-18 cards.
-- Rated MEDIUM: no upgrade, so the fix is a new deployment users move to (a migration), not a setting.
+- Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25). Nobody can change the check: there is no upgrade, and its owner can only install other ECDSA signers. Providers get tokens back only through withdraw, which wants the same signatures, or executeDelayedTransfer, which pays only what a signed payout queued. A payout those signers sign, even of the whole pool to a new contract, is an ordinary payout and not a fix.
+- Run at block 26,700,000: every owner, governor and pauser function was called by its role and moved no token; a payout with no signature or one short of the quorum was refused. After seven days' notice, Celer's governance (four of its six voters) can install its own signers, and they can sign the pool out; run too.
+- At block 26,700,000 the set is 12 key accounts, and the five strongest are enough. Caps slow a forger: 500,000 USDC and 500,000 USDT per six hours, with payouts above 450,000 held six hours.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable keys).

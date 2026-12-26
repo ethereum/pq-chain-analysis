@@ -3,8 +3,8 @@ id: originaltokenvault-b37d31b2-signer-quorum
 format: 2
 title: Celer's first token vault pays out on keys a quantum computer could forge
 status: confirmed
-severity: MEDIUM
-justification: Forged cBridge signer signatures release the vault's tokens; no upgrade exists, so the fix is a new vault.
+severity: CRITICAL
+justification: "Forged signer keys empty the vault; its check can't change, and users get out only on those keys' signatures."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -104,6 +104,57 @@ checks:
   - evidence-2
   - justification
   - whose
+- id: no-proxy
+  storage: '0xb37d31b2a74029b5951a2778f959282e2d518595'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - evidence-3
+  - justification
+- id: no-upgrade
+  selector: '0xb37d31b2a74029b5951a2778f959282e2d518595'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: no-exit
+  source: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  file: Signers.sol
+  line: 122
+  has: 'revert("quorum not reached");'
+  says: without two thirds of the signing power a payout request reverts
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap
+  call: '0xb37d31b2a74029b5951a2778f959282e2d518595'
+  fn: epochVolumeCaps(address)(uint256)
+  args:
+  - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is: '200000000000'
+  says: the vault pays out at most 200,000 USDC per epoch
+  for:
+  - notes
+- id: epoch
+  call: '0xb37d31b2a74029b5951a2778f959282e2d518595'
+  fn: epochLength()(uint256)
+  is: 21600
+  says: the volume cap starts afresh every 21,600 seconds, six hours
+  for:
+  - notes
+- id: notice
+  call: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
+  fn: noticePeriod()(uint256)
+  is: 604800
+  says: the owner must announce a new signer set 604,800 seconds, seven days, ahead
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -129,13 +180,13 @@ related:
 
 ## What happens
 
-This vault holds tokens users lock on Ethereum to receive pegged tokens elsewhere, and releases them when Celer's signers holding over two thirds of the signing power sign a withdrawal with ECDSA. A quantum attacker who derives enough signer keys can sign withdrawals that empty it.
+This vault holds tokens users lock on Ethereum to receive pegged tokens elsewhere. It pays out only when Celer's signers with over two thirds of the power sign with ECDSA. A quantum attacker who derives those keys can empty it. Nobody can change the check, and users have no other way out.
 
 ## Evidence
 
 - The vault asks the [cBridge contract](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code), which recovers each signer's signature with ECDSA and needs over two thirds of the power.
 - [withdraw](https://etherscan.io/address/0xb37d31b2a74029b5951a2778f959282e2d518595#code) then pays the signed amount of the signed token to the signed receiver.
-- The vault cannot be upgraded; the cBridge's [owner](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) can only install other ECDSA signers.
+- The vault cannot be upgraded; the cBridge's [owner](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) can only install other ECDSA signers. Without their [signatures](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) users have no way out.
 
 ## Reviewer notes
 
@@ -153,9 +204,12 @@ OriginalTokenVault.withdraw(_request, sigs, signers, powers) calls sigsVerifier.
 - value at block 26,598,000: 0.00 ETH + 11 priced tokens = $2,763,236
 - Not upgradeable (header). Value: the header's $2,763,236 counts ETH and priced tokens; unpriced tokens are not counted.
 - No other card or review row on this address.
-- Rated MEDIUM: no upgrade, so the fix is a new deployment users move to.
+- Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25). Nobody can change the check: there is no upgrade, and the cBridge's owner can only install other ECDSA signers. Users get tokens back only through withdraw, which wants the same signatures, or executeDelayedTransfer, which pays only what a signed withdrawal queued. A payout those signers sign, even of the whole pool to a new contract, is an ordinary payout and not a fix.
+- Run at block 26,700,000: every owner, governor and pauser function was called by its role and moved no token; a payout with no signature or one short of the quorum was refused. After seven days' notice, Celer's governance (four of its six voters) can install its own signers, and they can sign the pool out; run too.
+- At block 26,700,000 the set is 12 key accounts, and the five strongest are enough. Caps slow a forger: 200,000 USDC and 200,000 USDT per six hours, with payouts above 100,000 held six hours.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable keys).
