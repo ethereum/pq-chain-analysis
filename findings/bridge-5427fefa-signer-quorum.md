@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: relay and liquidity withdrawals verify ECDSA signatures over two thirds of signer power, the owner can only reset ECDSA signers, and the contract has no upgrade path; no other card covers this issue."
   claims: "df0734423190586f2db88fbce9a8d01f5644de2f1bd15adc473fbf9f956939b0"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySigs recovers ECDSA over >2/3 power (Signers.sol 100-122), relay pays (Bridge.sol 118); no upgrade; owner-governance handover is the one-time-signer fix per 2026-12-26; no $ in claims"
+  claims: "b4b4cf3f63f0d304ab8da1fcfd257df6ea9a3f4e5919116817f14fd0ca140105"
 related:
 - bridge-5427fefa-rotate-signer-before-migrating
 - originaltokenvaultv2-7510792a-signer-quorum

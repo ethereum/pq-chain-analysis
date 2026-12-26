@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: withdraw asks the immutable cBridge verifier, which recovers ECDSA signatures over two thirds of power, then pays the signed amount; the vault has no upgrade path and no other card covers it."
   claims: "de16eee6eef34b58729557663537ad796a3713aefcb79fb95c7d67688d3f4d26"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (150,171) pays only after the cBridge's ECDSA >2/3 quorum (verifier read on chain); no upgrade; governance one-time-signer route is the fix; no $ in claims"
+  claims: "ef6945c256046db9877a62df2f09a1218548681e6146e9dcc1832d051c50ae56"
 related:
 - originaltokenvaultv2-7510792a-sender-gas-limits
 - bridge-5427fefa-signer-quorum
