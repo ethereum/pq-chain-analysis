@@ -3,8 +3,8 @@ id: forcebridge-63a99350-validator-signatures
 format: 2
 title: Force Bridge unlocks locked tokens on three of four validators' ECDSA keys
 status: confirmed
-severity: MEDIUM
-justification: Three forged validator keys unlock the bridge's tokens; there is no upgrade, so the validators must sign the funds out.
+severity: CRITICAL
+justification: Three forged validator keys take the pool; nobody can change the check, and users get out only on those signatures.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -87,6 +87,16 @@ checks:
   for:
   - evidence-3
   - notes
+- id: only-exits
+  source: '0x63a993502e74828ddba5710327afc6dc78d661b2'
+  file: contracts/ForceBridge.sol
+  line: 130
+  has: function changeValidators(
+  says: the validator list changes only here, on the current validators' signatures; there is no owner function
+  for:
+  - justification
+  - evidence-3
+  - notes
 - id: threshold
   call: '0x63a993502e74828ddba5710327afc6dc78d661b2'
   fn: multisigThreshold_()(uint256)
@@ -155,7 +165,7 @@ checks:
   for:
   - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -183,7 +193,7 @@ This bridge holds tokens users lock and unlocks them when 3 of its 4 validators 
 
 ### Mechanism
 
-unlock (lines 261-296) checks the unlock nonce, builds an EIP-712 hash of the records and calls validatorsApprove (208-259) with multisigThreshold_ (3): every 65-byte signature is recovered with ecrecover and counted once if it is in validators_ (4 addresses); then each record's token or ETH goes to its recipient. changeValidators (130-185) installs a new list when the current threshold signs it. There is no owner, admin or upgrade; unlock is the only function that moves tokens out, so the fix is the validators signing the tokens out. 1,898 unlocks have passed. Rated MEDIUM (exposure rubric, step 3): no upgrade path; the fix needs the validators to act together.
+unlock (lines 261-296) checks the unlock nonce, builds an EIP-712 hash of the records and calls validatorsApprove (208-259) with multisigThreshold_ (3): every 65-byte signature is recovered with ecrecover and counted once if it is in validators_ (4 addresses); then each record's token or ETH goes to its recipient. changeValidators (130-185) installs a new list when the current threshold signs it. There is no owner, admin or upgrade; unlock is the only function that moves tokens out, so nobody can change the scheme or move the pool, and users can't leave, without the forgeable keys. 1,898 unlocks have passed. Rated CRITICAL (exposure rubric, step 3; the owner's R1 of 2026-12-25): the validators can still sign the tokens out, but that is an ordinary payout by the forgeable signers, which is not a fix.
 
 ### Checks
 
@@ -195,8 +205,10 @@ unlock (lines 261-296) checks the unlock nonce, builds an EIP-712 hash of the re
 - value at block 26,600,000: 0.00 ETH + 9 priced tokens = $187
 - Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
 - Project left empty: no check names the team.
+- Run on a fork at block 26,700,000: every public function was called with sample arguments and nothing moved. With test keys as validators, three signatures paid out all of four held tokens; none, two keys, or keys that are not validators were refused.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked at block 26,600,000 and moved to findings.
+- 2026-12-26: MEDIUM to CRITICAL (#5330, step 2): the validators signing the tokens out no longer counts as a fix (R1); every function of the source re-read.
