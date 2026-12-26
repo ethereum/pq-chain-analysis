@@ -19,6 +19,10 @@ on:
       pr:
         description: Pull request number
         required: true
+  # tools/gate.py, after it merges a stamp pull request into another open pull request's branch: that merge is a push
+  # by GITHUB_TOKEN, which starts no workflow, so the merge job starts the parent's gate with the parent's number
+  repository_dispatch:
+    types: [gate-parent]
 
 permissions: {}
 
@@ -33,6 +37,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'repository_dispatch' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/verify') &&
       (github.event.comment.user.login == github.event.issue.user.login ||
       contains(fromJSON('["CPerezz", "parithosh", "kevaundray", "jochem-brouwer"]'), github.event.comment.user.login)))
@@ -44,7 +49,7 @@ jobs:
     steps:
       - id: pr
         env:
-          N: ${{ github.event.issue.number || inputs.pr }}
+          N: ${{ github.event.issue.number || inputs.pr || github.event.client_payload.pr }}
           SHA: ${{ github.event.workflow_run.head_sha }}
           BRANCH: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
         run: |
