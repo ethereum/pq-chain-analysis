@@ -348,7 +348,7 @@ Read at block 26,614,000: the token's verified source (FToken.sol), the bridge's
 
 ### History
 
-- 2026-12-12: scaffolded by tools/new_finding.py at block 26614000; judgment written from the verified source and the reads above.
+- 2026-12-12: scaffolded by tools/new_finding.py at block 26614000.
 - 2026-12-12: MEDIUM to LOW (#2148, step 3): one known Safe replaces the minter with one setting.
 - 2026-12-12: after a rejected check (#2148), the second mint path was found and carded.
 - 2026-12-26: the Safe's calls and a pool quote added; on a fork at block 26,700,000 the cross-chain key minted 458 FBTC, and was refused once the Safe revoked it (#5330). LOW kept.
