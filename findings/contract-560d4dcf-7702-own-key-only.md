@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 347
+  usd: 803
   whose: users
   basis: held
 activity:
@@ -135,6 +135,13 @@ checks:
   says: 'an account with real code cannot send transactions'
   for:
   - what
+- id: bal-eurc
+  call: '0x1abaea1f7c830bd89acc67ec4af516284b1bc33c'
+  fn: balanceOf(address)(uint256)
+  args: ['0x560d4dcf38276f6af3592e43e5ab152df29db6e1']
+  is: 426080235
+  says: the account holds 426.08 EURC
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
@@ -147,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks addr/own show the signed transfer needs recovery == ADDRESS, erc1271/own1271 the same for ERC-1271; deleg, nonce, bal, bal-usdt, bal-usdc back the holdings."
   claims: "521b481ab1b8dd91732701fadd904be10dcfb7bbe5ce9445b1399263421b8999"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-20 own-key checks hold in the delegate's bytecode (addr, own, own1271); value text $803 = 0.00997 ETH + USDT + USDC + 426.08 EURC at the block's Chainlink feeds ($802.55)"
+  claims: "6fe9b840f20e1474f29b995049e23262a067af0aee0a12e8f51bada8d590ba2f"
 related: []
 ---
 
@@ -170,10 +183,9 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x9ca17ae960
 
 - eth_getCode at block 26,650,000: 23 bytes (an EIP-7702 delegation to 0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc)
 - the delegate 0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read
-- owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0x560d4dcf38276f6af3592e43e5ab152df29db6e1: not verified
 - Sourcify/Blockscout/Routescan for 0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc: not verified
-- value at block 26,650,000: 0.01 ETH + 2 priced tokens = $347; balanceOf reads 300.84 USDT and 32.55 USDC, the other priced tokens 0. Tokens outside that list were not read.
+- value at block 26,650,000: the priced tokens and 0.01 ETH = $803; balanceOf reads 300.84 USDT and 32.55 USDC, and 426.08 EURC (check bal-eurc). Tokens outside that list were not read.
 - Bytecode read: ADDRESS pushed at pc 0x134c and 0x15a0, compared at 0x139f; ERC-1271 compares with ADDRESS at 0x4c4-0x4c5; no SSTORE.
 - Exits: the code's only CALLs are at 0x920 and 0xaf4 (the registry) and 0x16a2 (the token transfer, value 0); it has no DELEGATECALL, CREATE or SELFDESTRUCT and no owner or admin entry, so no other key moves what it holds.
 - Ruled out: another key: the registry only decides who may submit and keeps nonces and deadlines; the delegate takes only booleans and a nonce-consume call from it, and no answer from it replaces the signature. The registry's own code was not read.
@@ -184,3 +196,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x9ca17ae960
 - 2026-12-18: drafted at block 26650000 from the #3423 delegate scan.
 - 2026-12-18: #3550: second reading (bytecode): every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: balance checks for the two priced tokens it holds (USDT, USDC), which back what locks, and the exits read from the code (no owner, admin or other value-moving call); `copies` (9) is the finder's scan count and stays unconfirmed until its list is published.
 - 2026-12-24: copies 9 -> 9 (#3670).
+- 2026-12-26: value recounted with the prices of #5500.

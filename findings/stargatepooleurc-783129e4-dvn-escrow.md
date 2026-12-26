@@ -23,8 +23,8 @@ contract:
   upgradeable: 'no'
   admin: '0xbe634b030feaab661300667eaf82510a3a025413'
 value:
-  usd: 0
-  whose: null
+  usd: 4952271
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -279,9 +279,28 @@ checks:
   call: '0x783129e4d7ba0af0c896c239e57c06df379aae8c'
   fn: treasuryFee()(uint64)
   is: 0
-  says: no fee is accrued in this balance; it is all liquidity providers' deposits
+  says: Stargate's own part of the pool, its accrued fee, is zero
   for:
+  - whose
   - notes
+- id: tvl
+  call: '0x783129e4d7ba0af0c896c239e57c06df379aae8c'
+  fn: tvl()(uint256)
+  is: 2000000
+  says: liquidity providers have only 2 EURC in the pool; the rest came in with transfers to other chains
+  for:
+  - what
+  - whose
+  - notes
+- id: send-in
+  source: '0x783129e4d7ba0af0c896c239e57c06df379aae8c'
+  file: src/StargateBase.sol
+  line: 259
+  has: '_inflowAndCharge(_sendParam);'
+  says: a transfer to another chain first takes the sender's tokens into the pool
+  for:
+  - what
+  - whose
 - id: project
   ref: https://github.com/stargate-protocol/stargate-v2/blob/e435c0113893430051af4bda39dfee8be4f03b3a/packages/stg-evm-v2/src/StargatePool.sol
   says: the contract is Stargate's pool
@@ -299,6 +318,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TokenMessaging routes its asset id to the pool, which pays the amount a packet names up to poolBalance; eid 30102 needs 3 ECDSA DVNs (quorums 2,1,1); owner multisig can repoint."
   claims: "b273907fe9a745eea0ea83ab9179051f8e7834fd1967eb196246c2412b00580e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pool pays only TokenMessaging (StargateBase.sol:327), eid 30102 needs 3 ECDSA DVNs at quorums 2+1+1 = 4 keys; holds 4,596,953.7 EURC; value $4,952,271 recomputed at block 26625004 (EURC feed)."
+  claims: "ca71b7dad47d406e2c30a3910bf1bc60845d46efedb415b6cf2b8e67015e841b"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: held and pool-balance read 4,596,953.7 EURC; three ECDSA DVNs gate eid 30102; whose users backed by treasury-fee 0, tvl 2 EURC and send-in: the rest came in with users' transfers"
+  claims: "e9576702ecbe68f8db84f266a0843d0c82121e365009574bd0d05a296745f165"
 related:
 - tokenmessaging-6d6620ef-dvn-escrow
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -308,7 +339,7 @@ related:
 
 ## What happens
 
-This pool holds liquidity providers' EURC and pays it out on messages Stargate's messaging contract hands it. A message from the eid 30102 pathway is delivered only when three DVNs, all keyed to ECDSA, attest it: four forged keys take the balance the pool tracks.
+This pool holds EURC that users sent to other chains and pays it out on messages Stargate's messaging contract hands it. A message from the eid 30102 pathway is delivered only when three DVNs, all keyed to ECDSA, attest it: four forged keys take the balance the pool tracks.
 
 ## Evidence
 
@@ -344,12 +375,14 @@ verify post-quantum signatures needs those DVNs to exist first: several parties,
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,625,004: 0xbe634b030feaab661300667eaf82510a3a025413
 - Sourcify/Blockscout/Routescan for 0x783129e4d7ba0af0c896c239e57c06df379aae8c: verified, name StargatePoolEURC
-- value at block 26,625,004: 0.00 ETH + 0 priced tokens = $0; the pool holds 4,596,953.7 EURC and tracks 4,596,953.7 EURC
+- value at block 26,625,004: 0.00 ETH + 1 priced token = $4,952,271; the pool holds 4,596,953.7 EURC and tracks 4,596,953.7 EURC
 - the DVN config read here is the messaging contract's, not the pool's: the pool pays whoever TokenMessaging names
 - the pool's status is 1 at the block (status); TokenMessaging has no pause of its own
-- value.usd counts only the tokens tools/tokens.json prices, and none prices EURC
+- value.usd is the pool's EURC at Chainlink's EURC / USD price at the block
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26625004; judgment written for issue #2504.
 - 2026-12-14: second reading for #2533 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path, caps, DVN configs and owner re-read; 'at block' dropped from Evidence.
+- 2026-12-26: value recounted with the prices of #5500.
+- 2026-12-26: whose: users. Liquidity providers hold only 2 EURC of the pool and its accrued fee is zero, so the first sentence no longer says the EURC is theirs.

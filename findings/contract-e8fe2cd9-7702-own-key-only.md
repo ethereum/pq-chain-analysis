@@ -18,10 +18,10 @@ contract:
   copies: 3
   family: '0xda0d3a5e5bf553d56ad81bd446509e3d867ee5c8b125fb6287a6b1188ba92e86'
 value:
-  usd: 0
+  usd: 18
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code.
 evidence_level: bytecode
 checks:
@@ -227,6 +227,13 @@ checks:
   says: the account's sessions entry for the test session key is empty at the block
   for:
   - notes
+- id: bal-eurc
+  call: '0x1abaea1f7c830bd89acc67ec4af516284b1bc33c'
+  fn: balanceOf(address)(uint256)
+  args: ['0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0']
+  is: 16737400
+  says: the account holds 16.74 EURC
+  for: [evidence-3, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -274,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies is 3, each account read on the node, and Etherscan now has the logic's source; the checks of the own-key path re-ran. Judgment unchanged; it stays a candidate."
   claims: "46bec44ed29f0802381636946e16b199c0610c4dedec932722b853c1389127de"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate's user path requires own ADDRESS via ecrecover (cmp, own, other), no ERC-1271; text '$18' = 16.74 EURC x $1.0999 = $18.41 at block 26,438,999"
+  claims: "fd0ff238dc69c290952389f2b50b222c858f3c93b3e3517816b2f6e0d9f9a637"
 related: []
 ---
 
@@ -285,7 +298,7 @@ This account runs account logic through an EIP-7702 delegation that keeps workin
 
 - The [delegate](https://etherscan.io/address/0x4f412153555552962841a5f48342ba0a02bb8e70#code) requires the running address as signer on its user-signed path; another key reverts 0x0c619f1c.
 - The [delegate](https://etherscan.io/address/0x4f412153555552962841a5f48342ba0a02bb8e70#code) has executeWithSessionSig (0x23775288) for a session key the account enabled; a test account with one runs such a call.
-- The [account](https://etherscan.io/address/0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0#code) delegates to this logic, has nonce 1 and holds no ETH.
+- The [account](https://etherscan.io/address/0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0#code) delegates to this logic, has nonce 1 and holds 16.74 EURC and no ETH.
 
 ## Reviewer notes
 
@@ -299,10 +312,9 @@ The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f4121535555
 - Ruled out: Fixed gas: the precompile gets GAS (60015afa), not a fixed amount.
 - Ruled out: Stored key or ERC-1271 on the user-signed path: recovery is compared with ADDRESS (306001600160a01b0390911603), no 0x1626ba7e selector, and another key reverts 0x0c619f1c even with ERC-1271 (other, stub); executeWithSessionSig is separate (sess, sesssel).
 - Ruled out: Direct path: executeWithUserSig requires isSponsor[msg.sender] (a non-sponsor reverts 0x9aadde31); setSponsorWithSig, enableSessionWithSig and disableSessionWithSig compare with ADDRESS; owner slot 4 is 0, so setExecutor and setFeeCollector cannot be called; executeWithSessionSig (0x23775288) runs a session key's calls (sess, sesssel).
-- Ruled out: Holdings: 0 ETH (bal) and 0 of the 54 priced tokens; other tokens only logs would show, so liveness.
+- Ruled out: Holdings: 0 ETH (bal) and 16.74 EURC (bal-eurc), worth $18, so funds-locked; other tokens only logs would show.
 - Ruled out: Amended text: only the account's own code can vouch; this logic never writes the vouch slot (no TSTORE); PQ-20 has no Fixed-by line.
 - Ruled out: Replay: no replay on record; own/other/stub are calls at the block with the delegate code at a test address.
-- Ruled out: Copies: the dossier listed none.
 
 ### Questions
 
@@ -311,5 +323,5 @@ The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f4121535555
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-21: reviewed again, rewritten.
 - 2026-12-24: copies 1 -> 3 (#3670).
+- 2026-12-26: counts 16.74 EURC (#5500), so funds-locked, not liveness.

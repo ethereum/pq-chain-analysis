@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
 value:
-  usd: 0
+  usd: 2410722
   whose: users
   basis: held
 activity:
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks establish escrow, peer and four DVNs; verified quorumChangeAdmin/execute, ReceiveUlnBase and OFTAdapter._credit connect forged ECDSA quorums to escrow release."
   claims: "55ce6a3ea90cf74e4840783cfab1647d7ef63709c9cea0cf8c485149fa8da23c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EURC adapter holds 2,220,815.85 EURC; Optimism path needs 4 ECDSA multisig DVNs (MultiSig.sol:91,104); delegate can setConfig (EndpointV2.sol:356); $2,410,722 recomputed at block 26588000 (EURC feed 1.086)."
+  claims: "1760d5020d92317e3d3a955a3fb90af75df4d1f912a92a86fd2d389a024ebbb0"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -140,7 +146,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,000: 0x2aca71020de61bb532008049e1bd41e451ae8adc
 - Sourcify/Blockscout for 0xdcb612005417dc906ff72c87df732e5a90d49e11: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0x4d131385ff701b73e8f7a2475aaffa1962321fec: verified, name OFTAdapterUpgradeable
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,588,000: 0.00 ETH + 1 priced token (EURC) = $2,410,722
 - Config read for eid 30111 only; owner() is 0x2aca71020de61bb532008049e1bd41e451ae8adc.
 
 ### History
@@ -148,3 +154,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-26: value recounted with the prices of #5500.

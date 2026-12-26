@@ -18,7 +18,7 @@ contract:
   upgradeable: 'no'
   admin: '0xf6e22abb52013aab032c496e5edd313d1b533323'
 value:
-  usd: 1013
+  usd: 1040
   whose: operator
   basis: held
 activity:
@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored verifying signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "4d2f2fc9d6248124d5e5c2a32707db05bee9b234f5770b3e0b3a16a27905e64a"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp compares the recovered address with stored signer slot 2; replays show real code fails and a delegation passes; no-vouch holds since check runs in bundler validation"
+  claims: "a1f441865dc9566373e372c8571a3e9ee0a172a2fd9cb4097bf513436dc4c142"
 related: []
 ---
 
@@ -297,3 +303,4 @@ Unverified; read from bytecode, decompiler as a lead. validatePaymasterUserOp (0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-26: value recounted with the prices of #5500.

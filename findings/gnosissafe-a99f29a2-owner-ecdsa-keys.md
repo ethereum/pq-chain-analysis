@@ -20,7 +20,7 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 9025892
+  usd: 10404193
   whose: users
   basis: held
 activity:
@@ -582,6 +582,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: five owner signatures are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "803045abe259b74bbae32e487aac624df5fbd25ca219385963c5f4fed505d50e"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkNSignatures recovers 5 of 9 ECDSA owners (GnosisSafe.sol 256-301), legacy 1271 only; text $10,404,193 matches 9 tokens' feeds+syrupUSDC rate at block 26,438,999 ($10,404,192.76)"
+  claims: "a4b0b6963a7aef729945de56541b3eef4f8a4c57a09683b3be5a6139f929e9d0"
 related: []
 ---
 
@@ -608,10 +614,10 @@ execTransaction (GnosisSafe.sol 1.3.0, line 145) calls checkSignatures, which ne
 - Ruled out: a guard that could vet transactions: the guard slot is empty at the block.
 - Ruled out: a direct path without ECDSA: approveHash and sending the transaction still need the owner's own ECDSA key; no post-quantum path exists today.
 - Ruled out: the wrong code: slot 0 holds the 1.3.0 singleton 0xd9db270c...9552 and VERSION() answers 1.3.0.
-- Ruled out: the old row's $42.4M: this address holds $9,025,892 (139.13 ETH, 851,656.49 USDC among 8 tokens) at the block.
+- Ruled out: the old row's $42.4M: this address holds $10,404,193 (139.13 ETH, 851,656.49 USDC and other tokens) at the block.
 - Ruled out: whose funds: the Safe keeps no per-user accounting, so the funds are its owners' (check whose); who they are is not shown.
 - Ruled out: the AllowanceModule's one delegate, 0x65eca235…f649, an exposed ECDSA key: it can take the 25,242.97 USDC left of its allowance (650,000, no reset) by signature or direct call, without the owners; the module takes no contract signature, Bounded by the allowance, so the rating is unchanged.
-- Ruled out: replays: the family's three replays belong to other Safes (0x16a1d468..., 0x5b42f691..., 0xd34b6a89...), not this address; two fail under EIP-8151 alone there. No replay of this Safe's own transactions exists, so sender gas margins are not measured.
+- Ruled out: replays: the family's three replays belong to other Safes (0x16a1d468..., 0x5b42f691..., 0xd34b6a89...), not this address; two fail under EIP-8151 alone there.
 - Ruled out: EIP-8151 is not assumed here; an owner whose account takes real code loses only its off-chain ECDSA signature and keeps approveHash, a separate migration notice.
 - Ruled out: use: tx 0x9c922b14...b93b succeeded recently; 13 transactions called this Safe in the 90 days to the block.
 
@@ -620,3 +626,4 @@ execTransaction (GnosisSafe.sol 1.3.0, line 145) calls checkSignatures, which ne
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: value recounted with the prices of #5500.
