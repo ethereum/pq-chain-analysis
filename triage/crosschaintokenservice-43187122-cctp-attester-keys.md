@@ -372,10 +372,11 @@ receiveMessage on 0x81d40f21 verifies the attestation (Attestable.sol 227-261) a
 - The simulated message reuses the body of a real EURC transfer from domain 26 with another amount and receiver, and is signed over the full CCTP message by two test keys set as attesters (slots 5 and 6).
 - Who can stop the EURC path, each run and followed by the forged message, which then mints nothing: pause() or systemPause() on the service by 0x0335894695dff4c58e59c950bcb317f488ef3ac4; pause() on the token manager by 0x6a63f402f105bc9e0fbbc6c8fec7de1c8a68ea99; setRateLimit(0) there by its operator 0x4cad66a227aa28277f91e7fa2142e03dd652f94d; removeMinter() on EURC's master minter 0x02398771 by 0xdc557ac8 or 0x81535aaf; removeTrustedDomain(26) by the service's operator 0xae7ca7e1 for that chain only. All are plain keys. pauseTokens and setRateLimits on the service revert for EURC.
 - None of these is a fix: each only closes the path, and holders on the other chains could not bring EURC back by this route. Rated MEDIUM: an upgrade.
-- Value: the 1,742.25 WETH locked in the token manager 0x8b86d0a9, at $1,559.36 (escrow). EURC and cirBTC are not in tools/tokens.json, so they are not in it: 4.31 million EURC per six hours and 31,018,440 in all before Circle must raise the allowance; 135 cirBTC per six hours and 489.58 in all.
+- Value: the 1,742.25 WETH locked in the token manager 0x8b86d0a9, at $1,559.36 (escrow). It counts only what is held; what can be minted is not in it: 4.31 million EURC (about $4.6 million) per six hours and 31,018,440 in all before Circle must raise the allowance; 135 cirBTC per six hours and 489.58 in all.
 - The service lists 52 tokens. The others hold or can mint little: XTEN minted 1,000,000 in the same test, and the rest hold dust.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged mints and stop calls run with test keys.
+- 2026-12-26: EURC has a price since #5500; the value still counts only the locked WETH, and the text now says that mints are left out.

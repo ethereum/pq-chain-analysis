@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
   admin: '0xcba28b38103307ec8da98377fff9816c164f9afa'
 value:
-  usd: 2226804360
+  usd: 2406457773
   whose: users
   basis: held
 activity: {}
@@ -236,3 +236,4 @@ setAuthorizationWithSig (Morpho.sol lines 446-464) checks the deadline and consu
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: value recounted with the prices of #5500.

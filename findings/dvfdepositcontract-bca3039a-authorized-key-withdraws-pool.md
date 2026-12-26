@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x70911642e4ea509735e77cba23ce1856abed87bf"
 value:
-  usd: 1225687
+  usd: 1281636
   whose: users
   basis: held
 activity:
@@ -233,3 +233,4 @@ Users deposit with depositWithId or depositNativeWithId. withdrawV2 (129) and wi
 - 2026-12-12: #2094: second reader: emptied project (no check ties rhino-fi to this code; the source says Deversifi), dropped rhino.fi from title and text, dropped unbacked claims (pause gate, Safe version, tx role, rotated keys), op-nonce min 6449; rating MEDIUM kept.
 - 2026-12-12: #2094: second reader (rule 6): added release-live (a BridgedWithdrawal log in the 1,000 blocks before the block), holds-eth (a nonzero ETH balance at the block via Multicall3), no-pause-fn and no-paused-fn (the implementation has neither selector); stated the path is live and closed the pause-gate and liveness open items.
 - 2026-12-12: #2094: second reader: reviewer rejected 'ECDSA keys' as unproven (owner-members lists addresses, no check reads their code); added owner1-code, owner2-code, owner3-code (`code: empty` for each of the Safe's three owners, confirmed at the block) backing evidence-3, justification and notes.
+- 2026-12-26: value recounted with the prices of #5500.

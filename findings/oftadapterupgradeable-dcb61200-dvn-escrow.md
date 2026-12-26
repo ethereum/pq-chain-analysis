@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
 value:
-  usd: 0
+  usd: 2410722
   whose: users
   basis: held
 activity:
@@ -140,7 +140,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,000: 0x2aca71020de61bb532008049e1bd41e451ae8adc
 - Sourcify/Blockscout for 0xdcb612005417dc906ff72c87df732e5a90d49e11: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0x4d131385ff701b73e8f7a2475aaffa1962321fec: verified, name OFTAdapterUpgradeable
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,588,000: 0.00 ETH + 1 priced token (EURC) = $2,410,722
 - Config read for eid 30111 only; owner() is 0x2aca71020de61bb532008049e1bd41e451ae8adc.
 
 ### History
@@ -148,3 +148,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-26: value recounted with the prices of #5500.

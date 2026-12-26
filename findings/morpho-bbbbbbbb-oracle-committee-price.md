@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0xcba28b38103307ec8da98377fff9816c164f9afa"
 value:
-  usd: 1785109148
+  usd: 1878060466
   whose: users
   basis: held
 activity:
@@ -203,9 +203,10 @@ borrow (line 235) requires _isHealthy (line 258), which reads IOracle(marketPara
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0xcba28b38103307ec8da98377fff9816c164f9afa
 - Sourcify/Blockscout for 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb: verified, name Morpho
-- value at block 26,600,000: 0.00 ETH + 31 priced tokens = $1,785,109,148
+- value at block 26,600,000: the priced tokens it holds, EURC and the syrup tokens now among them = $1,878,060,466
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-26: value recounted with the prices of #5500.

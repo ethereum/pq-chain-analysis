@@ -19,7 +19,7 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 27998622
+  usd: 28367161
   whose: users
   basis: held
 activity:
@@ -137,3 +137,4 @@ execute (line 82) requires sigR.length >= threshold (line 92), allows executor =
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: value recounted with the prices of #5500.

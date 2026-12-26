@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x9008d19f58aabd9ed0d60971565aa8510560ab41#code
   copies: 1
 value:
-  usd: 4637
+  usd: 5281
   whose: users
   basis: held
 activity:
@@ -141,3 +141,4 @@ settle (onlySolver) -> recoverOrderFromTrade (GPv2Signing.sol line 111) -> recov
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by the source line where the signed order names who receives the proceeds (task #2225).
+- 2026-12-26: value recounted with the prices of #5500.

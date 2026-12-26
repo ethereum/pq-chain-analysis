@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0xa65ac80044720bc551901ffb74fd49dce29c9448"
 value:
-  usd: 0
+  usd: 949567
   whose: users
   basis: held
 activity:
@@ -136,7 +136,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967 admin slot at block 26,588,000: 0xa65ac80044720bc551901ffb74fd49dce29c9448
 - Sourcify/Blockscout for 0xa755782a71bb7ae05ce9b74646ddb52206b96a65: verified, name OptimizedTransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x9522133c663ba8c2a8a7b4f63dd2ac8dccce1505: verified, name USDGOFTAdapterUpgradeable
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,588,000: 0.00 ETH + 1 priced token (USDG) = $949,567
 - Found from XATU traces: the endpoint called lzReceive on it, and it called USDG.transfer in 237 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30367 only; owner() is 0xd3f64a0018f3eec5cff4d2e7e0bd1626baeb697d.
 
@@ -145,3 +145,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-26: value recounted with the prices of #5500.

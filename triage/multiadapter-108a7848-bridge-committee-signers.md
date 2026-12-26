@@ -277,7 +277,7 @@ Centrifuge moves shares of its JAAA fund between chains through this contract, w
 
 - The [contract](https://etherscan.io/address/0x108a78487c9a2d5fd4435b64392d806392bc0b92#code) needs both adapters. LayerZero's [verifiers](https://etherscan.io/address/0x373a6e5c0c4e89e24819f00aa37ea370917aaff4) and CCIP's [committee](https://etherscan.io/address/0x7bce1a3297604cafa601f05799b6ed98e8c01b7f#code) check ECDSA signatures.
 - In a simulation, an invented transfer from both adapters mints 9,999,000 [JAAA](https://etherscan.io/address/0x5a0f93d040de44e78f251b03c43be9cf317dcf64); from one adapter it mints nothing.
-- Centrifuge can install other adapters [here](https://etherscan.io/address/0x108a78487c9a2d5fd4435b64392d806392bc0b92#code), but the old set keeps working until it is blocked too.
+- Centrifuge can install other adapters [here](https://etherscan.io/address/0x108a78487c9a2d5fd4435b64392d806392bc0b92#code), but the old set keeps working until blockSession blocks it too.
 
 ## Reviewer notes
 
@@ -305,3 +305,4 @@ handle (line 177) finds the session named in the first two bytes of the message 
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged transfer run with both adapters.
+- 2026-12-26: the card now names blockSession, the call that blocks the old adapters.

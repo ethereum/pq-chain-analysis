@@ -19,7 +19,7 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 321
+  usd: 371
   whose: users
   basis: held
 activity:
@@ -152,3 +152,4 @@ Swap entries call BaseCore.calculateTradeFee (lines 121-132): if fee < amount*_a
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: value recounted with the prices of #5500.

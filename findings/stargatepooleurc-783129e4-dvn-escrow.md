@@ -23,7 +23,7 @@ contract:
   upgradeable: 'no'
   admin: '0xbe634b030feaab661300667eaf82510a3a025413'
 value:
-  usd: 0
+  usd: 4952271
   whose: null
   basis: held
 activity:
@@ -344,12 +344,13 @@ verify post-quantum signatures needs those DVNs to exist first: several parties,
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,625,004: 0xbe634b030feaab661300667eaf82510a3a025413
 - Sourcify/Blockscout/Routescan for 0x783129e4d7ba0af0c896c239e57c06df379aae8c: verified, name StargatePoolEURC
-- value at block 26,625,004: 0.00 ETH + 0 priced tokens = $0; the pool holds 4,596,953.7 EURC and tracks 4,596,953.7 EURC
+- value at block 26,625,004: 0.00 ETH + 1 priced token = $4,952,271; the pool holds 4,596,953.7 EURC and tracks 4,596,953.7 EURC
 - the DVN config read here is the messaging contract's, not the pool's: the pool pays whoever TokenMessaging names
 - the pool's status is 1 at the block (status); TokenMessaging has no pause of its own
-- value.usd counts only the tokens tools/tokens.json prices, and none prices EURC
+- value.usd is the pool's EURC at Chainlink's EURC / USD price at the block
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26625004; judgment written for issue #2504.
 - 2026-12-14: second reading for #2533 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path, caps, DVN configs and owner re-read; 'at block' dropped from Evidence.
+- 2026-12-26: value recounted with the prices of #5500.

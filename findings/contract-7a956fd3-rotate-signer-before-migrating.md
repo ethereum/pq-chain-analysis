@@ -18,7 +18,7 @@ contract:
   upgradeable: 'no'
   admin: '0xf6e22abb52013aab032c496e5edd313d1b533323'
 value:
-  usd: 1013
+  usd: 1040
   whose: operator
   basis: held
 activity:
@@ -297,3 +297,4 @@ Unverified; read from bytecode, decompiler as a lead. validatePaymasterUserOp (0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-26: value recounted with the prices of #5500.
