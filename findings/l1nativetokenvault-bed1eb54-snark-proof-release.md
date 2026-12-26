@@ -56,6 +56,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. My fork runs gave the same: forged proofs and operator keys paid out chains 325, 388 and 2741, the last only with a member's approval. Sophon has no validator; Era wants a second, hash-based proof."
   claims: "52b2dd6e92252af8391021df81baf615663d4e5d2f380b3e7b1db2b477e2dc2a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 1,261 USDC for all the vault's GRVT. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "78fdfc50ca4b9572ad70958909eae514da56686206a2a5bcb0d65cd30d852b68"
 related:
 - dualverifier-5d5d33b1-bn254-batch-proof
 - eraverifierfflonk-870c0a2b-plonk-fflonk-verifier
