@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart and the static call to 0x0a are present, the respected permissioned game's VM uses this oracle, and the batcher's nonce is 0; the card says no blob is read today"
   claims: "38cca5e73f2731677a8ae4339c1ea9be27312b1090bad8e06d7521b4a39643bc"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks and the header facts re-ran ok at the card's block (ref checks are written records). Keeping honest batches in calldata is not a fix while a stolen poster key can post a blob (the owner, 2026-12-26): the rollup node reads every blob the batcher's account sends after Ecotone, with no option to refuse them, and setBatcherHash stops every batch, so ending the blob path takes a new fault-proof program and prestate set by the chain's administration; its SystemConfig owner's code does not name setBatcherHash, so nobody is shown able to remove the batcher. No run shows that withdrawals settle with the poster removed. MEDIUM holds by the blob-path rule, and the batch poster's key is named as a guard."
+  claims: "dde314188fd6fd4d0fa9adceea7fcb218848da6c801036bf8d9d5bc911f7100a"
 related: [contract-d3ff9f9b-fault-proof-precompile]
 ---
 

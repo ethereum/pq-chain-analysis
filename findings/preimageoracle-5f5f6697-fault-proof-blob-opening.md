@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage (lines 291-338) read by chain 1679's respected permissioned game VM; games before the block; batcher posts type-3 blobs (tx at 26,587,988)"
   claims: "acbdc5954582e02c9bcbf9765a7d08b8f1acec373516e164ee3e8a22c8634bce"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 18 checks and the header facts re-ran ok at the card's block (ref checks are written records). Keeping honest batches in calldata is not a fix while a stolen poster key can post a blob (the owner, 2026-12-26): the rollup node reads every blob the batcher's account sends after Ecotone, with no option to refuse them, and setBatcherHash stops every batch, so ending the blob path takes a new fault-proof program and prestate set by the chain's administration. No run shows that withdrawals settle with the poster removed. MEDIUM holds by the blob-path rule, and the batch poster's key is named as a guard."
+  claims: "50ae3c7b7763e547fd15f75549ef8e07a115a511b50495f812af56a6b0ac8b3f"
 related: [preimageoracle-5f5f6697-fault-proof-precompile]
 ---
 
