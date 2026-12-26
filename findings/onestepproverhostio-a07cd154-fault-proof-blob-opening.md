@@ -322,6 +322,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SequencerInbox.sol:355 takes blobs from any batch poster and no owner setter refuses only blobs; the four custom gateways pay in full on the bridge's word, amounts and prices re-read: $653,157,210 added."
   claims: "2c0a6ea5f2aa6e7094f09a9af74722ea9405206450ffdea48fa94d3916c5b623"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The value is the old one less Sky and Lido, whose escrows their own teams can fix; the USDC gateway stays, as its admin answers to the same owner as One's bridge. Graph, Sky and Lido have cards."
+  claims: "2d735f4fbde0604dc36a409cb1f6842a1630b7849c43d7e7c96e86f08851e793"
 related: []
 ---
 
