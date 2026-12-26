@@ -3,8 +3,8 @@ id: dvn-cc35923c-dvn-ecdsa-signers
 format: 2
 title: LayerZero DVN accepts ECDSA signer quorums that a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: "Forged signatures help fake messages to four applications; the one owner can switch verifiers with one call."
+severity: MEDIUM
+justification: 'Forged signatures help fake messages to four applications; the owner can switch once a post-quantum one exists.'
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -185,3 +185,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

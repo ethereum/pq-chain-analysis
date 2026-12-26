@@ -3,8 +3,8 @@ id: contract-42a479f4-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The keys alone forge messages to three tokens; two Safes with the same two signers can drop this verifier."
+severity: MEDIUM
+justification: 'The keys alone forge messages to three tokens; no post-quantum verifier exists yet for the two Safes to switch to.'
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -268,7 +268,7 @@ Unverified code. Its functions match LayerZero's standard verifier: execute, quo
 
 The three tokens require only this verifier from endpoints 30106, 30110, 30184 and 30285. USDTX and USDCX are 1:1 wrappers of USDT and USDC: burn(uint256) pays the wrapped token out. One forged message each, run at the block, minted enough to burn for all 30,299.86 USDT and all 333.46 USDC they hold.
 
-Rated LOW (exposure rubric, step 3; #5229, 03:00): two 2-of-3 Safes control the settings, but the owners 0x0c6148cf and 0xccf7b558 sign for both, so one team can switch all three tokens.
+Rated MEDIUM (exposure rubric, step 3): two 2-of-3 Safes control the settings, but the owners 0x0c6148cf and 0xccf7b558 sign for both, so one team can switch all three tokens. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -287,3 +287,4 @@ Rated LOW (exposure rubric, step 3; #5229, 03:00): two 2-of-3 Safes control the 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302 and re-rated MEDIUM to LOW (step 3): the two Safes share the two owners that meet both thresholds.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

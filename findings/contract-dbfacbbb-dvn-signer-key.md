@@ -3,8 +3,8 @@ id: contract-dbfacbbb-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key alone forges messages to one application; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key alone forges messages to one application; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -133,7 +133,7 @@ Its functions match LayerZero's standard verifier: execute, quorumChangeAdmin, s
 
 The signer 0x81e4dacb is also the owner and controller of the only application that names this verifier. That application's code is not verified; it answers neither token() nor symbol().
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -152,3 +152,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

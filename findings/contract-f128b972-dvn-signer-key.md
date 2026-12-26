@@ -3,8 +3,8 @@ id: contract-f128b972-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key alone forges messages that mint JTEST; the owner of the token can drop this verifier."
+severity: MEDIUM
+justification: 'The key alone forges messages that mint JTEST; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -161,7 +161,7 @@ Unverified code. Its functions match LayerZero's standard verifier: execute, quo
 
 The signer 0x0e0be581 is also JTEST's owner and controller. The CYBER adapter 0xcb07992d still names it, but takes messages from Cyber through another library (0x1ccbf0db) and names no sender there.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -180,3 +180,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
