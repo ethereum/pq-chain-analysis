@@ -3,8 +3,8 @@ id: sequencerinbox-5fd4f8c1-da-committee-bls
 format: 2
 title: GEN chain's batch data rests on a one-member BLS committee quantum can forge
 status: candidate
-severity: MEDIUM
-justification: One forged BLS key and the batch poster's hide the chain's data; a fix needs new node software and a new keyset.
+severity: LOW
+justification: "A forged committee key hides the chain's data; the rollup's owner can end the committee path with one setting."
 category: classical-exposure
 pattern: PQ-6
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Invalidate this keyset with invalidateKeysetHash and post data on L1, or register a post-quantum committee.
+action: "Invalidate the keyset with invalidateKeysetHash before any attack, and make the batch poster send its data in calldata."
 evidence_level: executed
 checks:
 - id: keyset-live
@@ -220,6 +220,43 @@ checks:
   for:
   - whose
   - notes
+- id: poster
+  call: "0x5fd4f8c159162d31aebdc4c2ebe190246585d4c4"
+  fn: "isBatchPoster(address)(bool)"
+  args: ["0xa341190e685b5cf170317443774c8f3c94ed45ba"]
+  is: true
+  says: "this account posts the batches"
+  for: [what, notes]
+- id: poster-key
+  code: "0xa341190e685b5cf170317443774c8f3c94ed45ba"
+  is: "empty"
+  says: "the batch poster is an account without code, so an ECDSA key"
+  for: [what, notes]
+- id: shared-plume
+  call: "0x85ec1b9138a8b9659a51e2b51bb0861901040b59"
+  fn: "isValidKeysetHash(bytes32)(bool)"
+  args: ["0xc2c008db9d0d25ca30d60080f5ebd3d114dbccd95f2bd2df05446eae6b1acadf"]
+  is: true
+  says: "Plume's inbox accepts the same committee's keyset"
+  for: [notes]
+- id: shared-reya
+  call: "0x6ca2a628fb690bd431f4aa608655ce37c66aff9d"
+  fn: "isValidKeysetHash(bytes32)(bool)"
+  args: ["0xc2c008db9d0d25ca30d60080f5ebd3d114dbccd95f2bd2df05446eae6b1acadf"]
+  is: true
+  says: "Reya's inbox accepts the same committee's keyset"
+  for: [notes]
+- id: shared-lasernet
+  call: "0x661b39a5eb200dfcbb436d98453bdbf88da02aa1"
+  fn: "isValidKeysetHash(bytes32)(bool)"
+  args: ["0xc2c008db9d0d25ca30d60080f5ebd3d114dbccd95f2bd2df05446eae6b1acadf"]
+  is: true
+  says: "LaserNet's inbox accepts the same committee's keyset"
+  for: [notes]
+- id: keyset-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f92b59b28ca29f79a7ebf16bc7ccb555b6c09e3b/keyset-switch/README.md"
+  says: "the record of the fork run, with its script and output"
+  for: [justification, action, evidence-3, what, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-25
@@ -233,13 +270,13 @@ related:
 
 ## What happens
 
-This rollup, which uses GEN as its currency, posts its data as votes of a one-member BLS committee. With that member's key and the batch poster's, a quantum attacker can post a vote for data nobody else has. Nobody could then follow the chain, and withdrawals would stop.
+This rollup, which uses GEN as its currency, posts its data as votes of a one-member BLS committee. A quantum attacker with that member's key and the batch poster's can post a vote for data nobody has, and withdrawals would then stop. The owner can end this with one call, if it comes first.
 
 ## Evidence
 
 - The [keyset](https://etherscan.io/address/0x5fd4f8c159162d31aebdc4c2ebe190246585d4c4#events) has one member and needs one vote; a [recent batch](https://etherscan.io/tx/0x978a559ba3626847fecbc0ed6dfa3f3287c02c47e578bc273161038005d6c452) carries only such a vote.
 - That batch's vote passes [Ethereum's BLS12-381 check](https://eips.ethereum.org/EIPS/eip-2537) for the member's key, and a test key can make one the same way.
-- In a simulation, the [inbox](https://etherscan.io/address/0x6f2e7f9b5db5e4e9b5b1181d2eb0e4972500c324#code) accepts a made-up vote from the batch poster; it checks the keyset's name, not the signature.
+- In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f92b59b28ca29f79a7ebf16bc7ccb555b6c09e3b/keyset-switch/README.md), the [inbox](https://etherscan.io/address/0x5fd4f8c159162d31aebdc4c2ebe190246585d4c4#code) took a vote for invented data. After the owner's call it refused every vote, still took data in calldata, and withdrawals still paid.
 
 ## Reviewer notes
 
@@ -258,11 +295,14 @@ The batch header 0x88 marks a data-availability certificate: keyset hash, data h
 - The message (data hash, timeout, version) is hashed to the curve as Nitro does: keccak-256 as a field element through precompile 0x10; the pairing check is precompile 0x0f.
 - Plume, Reya and LaserNet registered the same keyset hash (their own cards): one forged committee key serves all four chains.
 - Ruled out: taking the escrow by the vote alone. The batch poster 0xa341190e, a plain ECDSA account, has to send the batch, and validators are on an allow-list.
-- Rated MEDIUM like the sibling cards; whether a keyset setting plus a poster switch is LOW was put to the lead. After invalidateKeysetHash the inbox refuses votes but still takes batches that carry their data (simulated); the operator must then switch its poster, whose standard software keeps making votes. SX Network ran that way for 44,801 batches in a row.
 - Value: 3,504,751,995 GEN in the bridge; GEN has no price in tools/tokens.json, so value.usd is 0.
 - The chain's fault proofs use the HostIo prover 0xddad5e59, which has its own card.
+- Fork run at block 26,700,000: before the owner's invalidateKeysetHash the inbox took a vote for invented data from the batch poster 0xa341190e; after it, NoSuchKeyset. Data in calldata still landed, and a withdrawal under a root written into the Outbox for the test still paid.
+- The guards: a forger also needs the batch poster's key, a plain ECDSA account. The owner's call must come before an attack: a vote already accepted stays in the chain's history.
+- The fallback step: the operator then has its poster send data in calldata, its own configuration. Withdrawals wait for the next such batch; nothing is stranded for good. How its node software does this was not tested.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the vote checked with the BLS precompiles and a forged batch simulated.
+- 2026-12-26: MEDIUM to LOW (the owner's census session, 2026-12-26): one operator's setting, invalidateKeysetHash, ends the committee path and strands nothing for good.

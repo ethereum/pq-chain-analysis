@@ -3,8 +3,8 @@ id: sequencerinbox-d80a805c-da-committee-bls
 format: 2
 title: "SX Network batches rest on a one-of-two BLS committee quantum can forge"
 status: confirmed
-severity: MEDIUM
-justification: BLS12-381 committee keys fall to a quantum attacker; a fix needs PQ node software and a new keyset from the owner.
+severity: LOW
+justification: "A forged committee key hides the chain's data; the rollup's owner can end the committee path with one setting."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,7 +29,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Register a post-quantum committee keyset with setValidKeyset once node software verifies PQ signatures, and invalidate the BLS keyset."
+action: "Invalidate the keyset with invalidateKeysetHash before any attack, and make the batch poster send its data in calldata."
 evidence_level: source
 primitive: bls12381
 duplicate_of:
@@ -112,6 +112,36 @@ checks:
     has: "function invalidateKeysetHash(bytes32 ksHash) external onlyRollupOwner {"
     says: the rollup owner can also invalidate a registered keyset
     for: [action]
+  - id: switch
+    call: "0xd80a805c86c14c879420ec6acb366d04d318fc0c"
+    data: "0x84420860a75212779a97c6923f914d96c5391390063dc940f0324398c52f74736ec544aa"
+    from: "0x44ec40d86b4643bd5110ed07be188f8473ad2d3a"
+    is: "0x"
+    says: "the rollup's owner can invalidate the committee's keyset at the block"
+    for: [justification, action, what, evidence-3]
+  - id: switch-other
+    call: "0xd80a805c86c14c879420ec6acb366d04d318fc0c"
+    data: "0x84420860a75212779a97c6923f914d96c5391390063dc940f0324398c52f74736ec544aa"
+    from: "0x1111111111111111111111111111111111111111"
+    reverts: true
+    says: "another account cannot"
+    for: [notes]
+  - id: poster
+    call: "0xd80a805c86c14c879420ec6acb366d04d318fc0c"
+    fn: "isBatchPoster(address)(bool)"
+    args: ["0x2ea9bb3d1022b8e63366ae3ea48ada4e2cd2ac46"]
+    is: true
+    says: "this account posts the batches"
+    for: [what, notes]
+  - id: poster-key
+    code: "0x2ea9bb3d1022b8e63366ae3ea48ada4e2cd2ac46"
+    is: "empty"
+    says: "the batch poster is an account without code, so an ECDSA key"
+    for: [what, notes]
+  - id: keyset-run
+    ref: "https://github.com/ethereum/pq-chain-analysis/blob/f92b59b28ca29f79a7ebf16bc7ccb555b6c09e3b/keyset-switch/README.md"
+    says: "the record of the fork run, with its script and output"
+    for: [justification, action, evidence-3, what, notes]
 sources:
   - who: parithosh
     date: 2026-12-12
@@ -131,13 +161,13 @@ reviews:
 
 ## What happens
 
-SX Network posts sequencer batches as data-availability attestations under a two-member BLS12-381 committee where one signature suffices. A quantum attacker forges either member's key and attests fake batch data. The inbox checks only that the batch names a registered keyset, never the signature.
+SX Network posts its batch data as votes of a two-member BLS12-381 committee; one vote suffices. A quantum attacker with either member's key and the batch poster's can post a vote for data nobody has, and withdrawals would then stop. The owner can end this with one call, if it comes first.
 
 ## Evidence
 
 - [Keyset registration](https://etherscan.io/tx/0xdd3f0d62efbf37a0169d2547ff5ae87edda463b5421f9706ce7d265cb3efa864): SetValidKeyset stores a 1-of-2 BLS committee (assumedHonest 2, numKeys 2).
 - [Live batch](https://etherscan.io/tx/0xdf95b05910381783e0193451aefdc8d8aa2d6e85a641376119da2eeeea99d76b): a batch posted 2026-12-12 carries the DAS header naming this keyset hash.
-- [Keyset gate in code](https://eth.blockscout.com/address/0xaed84b70be8117112a5aa0d93a7fbff463a03b18): the inbox requires a registered keyset hash for every DAS batch.
+- In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f92b59b28ca29f79a7ebf16bc7ccb555b6c09e3b/keyset-switch/README.md), the [inbox](https://etherscan.io/address/0xd80a805c86c14c879420ec6acb366d04d318fc0c#code) took a vote for invented data. After the owner's call it refused every vote, still took data in calldata, and withdrawals still paid.
 
 ## Reviewer notes
 
@@ -147,18 +177,15 @@ The L1 SequencerInbox (proxy 0xd80a…, implementation 0xaed84…, an older Nitr
 
 ### Checks
 
-- `call isValidKeysetHash(0xa752…44aa)` on the proxy at block 26,610,000 returns true: the committee is the live one as of the pinned block.
-- `logs SetValidKeyset` in blocks 26,344,330–26,344,430 returns 1 log whose event data contains that keyset hash: the registration is real and matches the tx.
-- `tx 0xdd3f…864` to the proxy succeeded (the registration).
-- `tx 0xdf95…76b` to the proxy succeeded: a batch posted 2026-12-12 whose calldata carries the DAS header byte 0x88, this keyset hash and a 64-byte signature — the committee is still in use.
-- `source` lines 598/751/99 of the verified implementation show the keyset gate, the owner-only registration and the owner check that names who can change the committee.
 - Ruled out: the implementation contains no pairing or BLS verification in SequencerInbox.sol — the aggregate signature is checked off-chain in node software, so forgery is not blocked by this contract.
-- The keyset bytes the `keyset-log` check returns decode as the node's `DeserializeKeyset` reads them: assumedHonest=2, numKeys=2, then two entries of u16 length 289 (a length byte, a 96-byte G1 proof of possession, a 192-byte G2 key); check `keyset-threshold` pins those bytes in the log.
 - Value basis escrow: the chain's bridge escrow, 894,573,789 SX of users' bridged funds (check `escrow-balance`). SX, the rollup's own token, is not in tools/tokens.json, so value.usd prices it at $0; the inbox holds nothing itself.
 - Who can change the committee: `rollup()` at the block is 0x36c6c69a…, owned by 0x44ec40d8…, a 2,147-byte Nitro UpgradeExecutor; the registration tx was a Safe (0xa4c325e2…, `execTransaction`) driving it with `executeCall(inbox, setValidKeyset(...))`. `invalidateKeysetHash` (line 770) is also onlyRollupOwner.
+- Fork run at block 26,700,000: before the owner's invalidateKeysetHash the inbox took a vote for invented data from the batch poster 0x2ea9bb3d; after it, NoSuchKeyset. Data in calldata still landed, and a withdrawal under a root written into the Outbox for the test still paid.
+- The guards: a forger also needs the batch poster's key, a plain ECDSA account. The owner's call must come before an attack: a vote already accepted stays in the chain's history.
+- The fallback step: the operator then has its poster send data in calldata, its own configuration. Withdrawals wait for the next such batch; nothing is stranded for good. How its node software does this was not tested.
 
 ### History
 
 - 2026-12-12: filed by parithosh (ai-assisted) from the DA-committee discover task (#2183), committee and usage read at block 26,610,000.
 - 2026-12-13: confirmed by skylenet:T-01a26cca-0a9d-77ba-84a8-8f584e8d64ea: facts re-read at the block, value re-based to the bridge escrow, an unbacked sentence removed.
-
+- 2026-12-26: MEDIUM to LOW (the owner's census session, 2026-12-26): one operator's setting, invalidateKeysetHash, ends the committee path and strands nothing for good.
