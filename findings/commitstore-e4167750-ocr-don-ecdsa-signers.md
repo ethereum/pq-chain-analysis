@@ -419,6 +419,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
   claims: "636d61d006c563773202df3b454ce01d2e53677d7ff769252fbd3f3d86511efd"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover over 6 of 16 OCR signers (CommitStore, f+1), RMN isBlessed pure true, manual execution after 3,600s; held/limit/release checks match; PQ-17 sibling is a different issue"
+  claims: "b761761ecd30fe949c64717e1d13d2ce098a07867b5f316b8378ef6c99231d10"
 related: []
 ---
 

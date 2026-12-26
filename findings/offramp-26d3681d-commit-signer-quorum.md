@@ -864,6 +864,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 commit quorum with ecrecover, blessing off on all 37 lanes, open manual execution after 3,600 s, and each pool's release simulated from this off-ramp settle every claim"
   claims: "6a63563f450e2dc540f96544a488692943c1547169b6561be2fc3e99dd355d19"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: commit needs F+1=6 distinct ecrecovered signers plus a transmitter; RMN verification disabled on all 37 lanes; router lists it; manual execution after 3,600s; releases simulated"
+  claims: "b2d5ca25007fca762f12228da1c7e6c33ad04e167dda55377d0c2cfe5c35ec96"
 related:
 - lockreleasetokenpool-a1f0caf8-ccip-commit-signers
 - fusdlockreleasetokenpool-37757748-ccip-commit-signers

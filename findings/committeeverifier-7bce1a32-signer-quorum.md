@@ -963,6 +963,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover quorum of registered signers, the resolver that names this verifier for the off-ramp's lanes, and each pool's release simulated from that off-ramp settle every claim"
   claims: "7f7b23b8b22325b84b0f0c0c56611be3a53a5c2167d9e34a32a07edcfd4d0b6a"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifier loops threshold=9 ecrecover checks against a 15-signer set, resolver names it for Base, router lists the off-ramp; owner timelock 3h; pool releases simulated"
+  claims: "54c3c30804dbdb2e8b3d4e43c00ef43ebb3283ff644e4fd74d57b176f3227afd"
 related:
 - committeeverifier-7bce1a32-rotate-signer-before-migrating
 ---
