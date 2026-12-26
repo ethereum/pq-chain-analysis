@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks settle it: Bridge.sol:92/196/201 recover a 3-of-4 ecrecover signer quorum and mint wco_token to msg.sender; token mint is bridge-only with immutable owner"
   claims: "9ecc62e7ebb341148a065610db1abaf4331695fa4edae4c70a476ddc4c937d9a"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint/burn need >2n/3 stored signers' ecrecover sigs (Bridge.sol 92-196); token owner immutable bridge; no upgrade; owner one-time-signer route is the fix per #5330"
+  claims: "fbc6f9a0b8ce1433bd52001138e38424fdeaf53703c88024b39a7b48b53a7a50"
 related: []
 ---
 

@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 relay ECDSA release confirmed in source (ecrecover 336, signer compare 313/317) and node (threshold 2, count 3); paused but owner can unpause, so dormant as the card states."
   claims: "3bba6b47b7186f21dfc5290d198fc1b19f56bd893145f7d27a93b4d508394175"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 ecrecover relay release (OpBridgeVault.sol 313-336) is dormant while paused; owner can unpause; one-time-signer route run on fork per #5330; no $ figure in claims"
+  claims: "7f7b36161d0b87cb6c2befa7ae17fe32863d306b4404734b51bc73c5aa092be5"
 related: []
 ---
 
