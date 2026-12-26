@@ -1,10 +1,10 @@
 ---
 id: entrypoint-ea3e5a86-kzg-opening
 format: 2
-title: "A forged KZG opening wins a false fraud challenge and takes a sequencer's stake"
+title: "A forged KZG opening withdraws this rollup's deposits and slashes its sequencers"
 status: confirmed
-severity: CRITICAL
-justification: "A forged KZG opening makes an honest block look fraudulent: the challenger takes half the bond and the block rolls back."
+severity: MEDIUM
+justification: "A forged KZG opening takes the deposits; the owner can move them to a new contract, but only before a forgery."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Deploy a rollup whose fraud proof does not rest on KZG openings, and move the sequencer stakes out of this contract, before a challenge."
+action: "Before any forgery, move the pool with changeYieldSource to a contract with a post-quantum check, and have sequencers exit."
 evidence_level: source
 checks:
 - id: kzg
@@ -95,21 +95,21 @@ checks:
   line: 86
   has: "function slash(address sequencer, uint256 blockNumber) internal {"
   says: slashing deactivates the sequencer and records the caller as challenger
-  for: [what, evidence-3]
+  for: [what, notes]
 - id: challenger
   source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
   file: SequencerRegistry.sol
   line: 95
   has: "sequencers[sequencer].challenger = payable(msg.sender);"
   says: the challenger is whoever sent the false challenge
-  for: [what, evidence-3]
+  for: [what, notes]
 - id: half
   source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
   file: SequencerRegistry.sol
   line: 115
   has: "(bool success,) = status.challenger.call{value: status.stakeAmount * STAKE_DIVISOR / 2}(\"\");"
   says: the challenger takes half the sequencer's stake after the window
-  for: [what, evidence-3]
+  for: [what, notes]
 - id: window
   source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
   file: SequencerRegistry.sol
@@ -193,6 +193,95 @@ checks:
   is: 0
   says: the owner set the requirement to zero on 2026-02-02
   for: [notes]
+- id: withdraw-open
+  source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
+  file: Withdraw.sol
+  line: 55
+  has: "validateSingle(l2blobhash, commitment, blobIndex, leafHash, proof);"
+  says: a withdrawal's leaf is checked against the block only by a KZG opening
+  for: [what, evidence-1, justification]
+- id: withdraw-pay
+  source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
+  file: Withdraw.sol
+  line: 64
+  has: "yieldRouter.triggerWithdraw(address(leaf.asset), leaf.amount, address(uint160(uint256(leaf.blinding))));"
+  says: the leaf names the token, the amount and the recipient
+  for: [what, evidence-1, justification]
+- id: router
+  call: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
+  fn: "yieldRouter()(address)"
+  is: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  says: the contract that holds the deposits
+  for: [what, evidence-1, notes]
+- id: router-pays
+  source: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  file: YieldRouter.sol
+  line: 89
+  has: "sources[asset].withdraw(userAmount, destination, address(this));"
+  says: the router pays the amount to the recipient from the token's vault
+  for: [what, evidence-1]
+- id: pool
+  call: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  fn: "priorBalances(address)(uint256)"
+  args: ["0x06dca2a358369ea320dfc36003cc2bcb4131c0ac"]
+  is: 1000000000000000000000000
+  says: the pool holds 1,000,000 units of one token
+  for: [evidence-1, notes]
+- id: test-token
+  call: "0x06dca2a358369ea320dfc36003cc2bcb4131c0ac"
+  fn: "name()(string)"
+  is: "PGP Testnet Token"
+  says: the token is a test token
+  for: [evidence-1, notes]
+- id: move-pool
+  source: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  file: YieldRouter.sol
+  line: 96
+  has: "function changeYieldSource(address token, IERC4626 newSource) external onlyOwner {"
+  says: the router's owner can move the pool to a vault it names
+  for: [notes, action, evidence-3]
+- id: move-ok
+  call: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  fn: "changeYieldSource(address,address)()"
+  args: ["0x06dca2a358369ea320dfc36003cc2bcb4131c0ac", "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"]
+  from: "0x2e991c2ae866b46c0ea5775ffea9d52b77ece150"
+  override:
+    "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a":
+      code: "0x6323b872dd60e01b5f52336004523060245260043560445260205f60645f5f7306dca2a358369ea320dfc36003cc2bcb4131c0ac5af160205ff3"
+  is: "0x"
+  says: the owner moves the pool to a stand-in contract that pulls the tokens it is told to deposit
+  for: [justification, action, evidence-3, notes]
+- id: move-other
+  call: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  fn: "changeYieldSource(address,address)"
+  args: ["0x06dca2a358369ea320dfc36003cc2bcb4131c0ac", "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"]
+  from: "0x00000000000000000000000000000000000000ab"
+  override:
+    "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a":
+      code: "0x6323b872dd60e01b5f52336004523060245260043560445260205f60645f5f7306dca2a358369ea320dfc36003cc2bcb4131c0ac5af160205ff3"
+  reverts: true
+  says: another account cannot
+  for: [justification, action, evidence-3, notes]
+- id: seq-exit
+  source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
+  file: SequencerRegistry.sol
+  line: 141
+  has: "(bool success,) = payable(who).call{value: status.stakeAmount * STAKE_DIVISOR}(\"\");"
+  says: a sequencer that isn't challenged gets its whole stake back
+  for: [evidence-3, notes, action]
+- id: seq-exit-refused
+  source: "0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e"
+  file: SequencerRegistry.sol
+  line: 137
+  has: "if (status.challenger != address(0)) revert AlreadyChallenged();"
+  says: a challenged one doesn't
+  for: [evidence-3, notes]
+- id: router-owner
+  call: "0x9f05b9982b18152d84ee5d354bffea49268b2096"
+  fn: "owner()(address)"
+  is: "0x2e991c2Ae866B46c0EA5775fFEa9d52B77ECE150"
+  says: the router's owner is the rollup's owner
+  for: [notes, action, evidence-3]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -210,35 +299,33 @@ related: []
 
 ## What happens
 
-This privacy rollup opens blob data with KZG point evaluations when a block is challenged, and a proven fraud slashes the sequencer and rolls the chain back. An attacker with that classical computing who knows the ceremony's trapdoor opens a blob to false values and wins a false challenge.
+This privacy rollup checks withdrawals and fraud challenges with KZG openings of its blobs. An attacker whose classical computing recovers the trapdoor can open a posted block to a withdrawal that isn't in it and take the deposits, or to a false transaction and take half a sequencer's stake.
 
 ## Evidence
 
-- In the [verified source](https://etherscan.io/address/0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e#code), BlobData opens each blob word with the point-evaluation precompile, and Withdraw pays outputs of posted blocks.
-- In TransactionChallenge.sol, [challengeTxZK](https://etherscan.io/address/0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e#code) trusts two such openings and calls slash then rollback when the opened transaction looks fraudulent.
-- In SequencerRegistry.sol, [claimChallengeReward](https://etherscan.io/address/0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e#code) pays the challenger half the slashed stake an hour after the challenge.
+- [withdraw](https://etherscan.io/address/0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e#code) in Withdraw.sol pays any leaf that opens in a confirmed block. The [deposit pool](https://etherscan.io/address/0x9f05b9982b18152d84ee5d354bffea49268b2096#code) sends the amount the leaf names, today 1,000,000 units of a test token.
+- [challengeTxZK](https://etherscan.io/address/0xea3e5a86ad844a488081e6a23f7d7f931b7cdb3e#code) in TransactionChallenge.sol trusts the same openings and calls slash, then rollback, when the opened transaction looks fraudulent.
+- [YieldRouter](https://etherscan.io/address/0x9f05b9982b18152d84ee5d354bffea49268b2096#code)'s owner can move the whole pool to a contract it names. That helps only before a forgery; an unchallenged sequencer can take its stake out itself.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Entrypoint 0xea3e5a86…db3e stores posted blocks with their blob indices; four challenge contracts prove fraud, and Withdraw pays output leaves. Both verifiers are `immutable` on Spine (35-36), set once by the constructor (36-40); no setter, no proxy, no upgrade. The owner (0x2e991c2a…, EOA nonce 20) manages first-look sequencers and requiredStake only.
+validateSingle (BlobData 160-198) checks one blob word with the point-evaluation precompile. Whoever knows the ceremony's trapdoor opens a fixed commitment to any value.
 
-validateRegionOpening (BlobData 142-151) calls validateSingle (160-176) per word, packing versioned hash, evaluation point, claimed word, commitment and proof into the 192 bytes of the point-evaluation precompile 0x0A (186), which checks the KZG proof against the ceremony's G2 point. challengeTxZK (TransactionChallenge 36-155) takes `region` and `extensionRegion`, requires their lengths to sum to 14 and the region at the transaction's memory address, opens both, decodes the transaction and checks a Groth16 proof over the opened words; if that proof fails (or the transfer registry approves the key) it calls `slash(data.sequencer, data.blockNr)` (153) and `rollback(data.blockNr, rollbackTargetBlock)` (154).
+- Withdrawals: withdraw (Withdraw.sol 31-65) wants a confirmed block, opens the leaf's hash at its place in the blob (55), refuses only a leaf with a public key (60) and has YieldRouter 0x9f05b998 pay leaf.amount to the address in leaf.blinding (64). Nothing else ties the leaf to the block, so a forger names the whole pool.
+- Challenges: challengeTxZK (TransactionChallenge 36-155) opens 14 words of a transaction and calls slash and rollback (153-154) when they look fraudulent. After 3,600 s claimChallengeReward (SequencerRegistry 108-118) sends the challenger half the stake, 10 ETH of the default 20. exit is refused once challenged.
 
-That check is a pairing against a point built from the ceremony's trapdoor, so whoever recovers it opens a fixed commitment C to any value y: with τ known, p'(X) = p(X) + c(X-τ) commits to the same point and p'(z) = y for c = (y - p(z))/(z - τ), and its quotient by (X-z) is a valid proof. The attacker thus chooses the opened words, makes an honest transaction's Groth16 inputs fail, and the challenge reaches slash and rollback; he supplies both regions, so the attack needs only the trapdoor.
-
-Damage: the sequencer is deactivated with the challenger recorded (SequencerRegistry 86-99, 95), the chain is rolled back, and after CHALLENGE_WINDOW = 3600 s claimChallengeReward (108-120) sends the challenger `stakeAmount * STAKE_DIVISOR / 2` (115): half the bond, 10 to 100 ETH at the 20-200 ETH default. The sequencer cannot withdraw first, since exit is refused once challenged and a challenge can come any time.
-
-At block 26,588,000: 7 transactions ever, the last on 2026-02-02, requiredStake 0, balance 10,000,000 wei, getCurrentBlocknumber 2. What it holds decides neither the finding nor its rating.
+The verifiers and the router are immutable; no setter, no proxy, no upgrade. The owner 0x2e991c2a manages first-look sequencers and requiredStake here, and owns the router. Rated MEDIUM (exposure rubric, step 3): the owner can move the whole pool to a new contract, and sequencers can take their own stakes out. Both help only before a forgery.
 
 ### Checks
 
-- owner() 0x2e991c2ae866b46c0ea5775ffea9d52b77ece150, EOA, nonce 20; the only owner-only functions in the 38 files are addFirstLook, removeFirstLook, updateStakeRequirement and Solady's.
-- selector scan: setTransactionZkVerifier 0xe29a0c8a and setPredictableUpdateVerifier 0xcdb7a8f7 absent from the runtime.
-- the earlier "6 calls in 2025" was wrong: 7 transactions, all on 2026-01-30 and 2026-02-02. txs_90d 0 is right.
+- Run on a fork at block 26,700,000, with only the precompile's answer replaced by success: a made-up leaf for block 1 withdraws the pool's 1,000,000 PGP Testnet Tokens to a fresh account; a made-up challenge of block 1 deactivates a sequencer that staked 20 ETH and pays the challenger 10 ETH an hour later. With the real precompile both are refused.
+- The router's owner can move the pool: changeYieldSource (96-112) to a stand-in contract moved all 1,000,000 units on the fork; another account is refused. It changes neither the check nor the stakes. On the same fork a sequencer that staked 20 ETH and wasn't challenged took all of it out with registerExit and, an hour later, exit.
+- At block 26,588,000: 7 transactions ever, the last on 2026-02-02; requiredStake 0; balance 10,000,000 wei; 2 blocks. Selector scan: setTransactionZkVerifier and setPredictableUpdateVerifier absent.
 
 ### History
 
 - 2026-12-09: filed from issue #416 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: question answered: the challenge is the false opening's payoff, slashing the sequencer and paying the challenger half the bond. Wording moved to classical computing, severity CRITICAL, confirmed at block 26,588,000.
+- 2026-12-26: #5330: both harms run on a fork; the card now says that a forged opening also withdraws the deposits. CRITICAL to MEDIUM (step 3): the owner can move the pool to a new contract, which counts as a fix (the owner, 2026-12-25), and stakes leave by the sequencers' own calls.
