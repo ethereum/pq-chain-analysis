@@ -1,0 +1,64 @@
+## Lido, Base
+   forged message: paid 24,126.70 of 24,126.70 wstETH ok
+   stranger upgrades: refused: {'code': 3, 'message': 'execution reverted: custom error 0xd6 | Lido's Agent upgrades: ok
+   forged message: paid 0.00 of 24,126.70 wstETH ok
+   Agent moves 24,126.70 of 24,126.70 wstETH ok
+## Lido, OP Mainnet
+   forged message: paid 14,165.29 of 14,165.29 wstETH ok
+   stranger upgrades: refused: {'code': 3, 'message': 'execution reverted: custom error 0xd6 | Lido's Agent upgrades: ok
+   forged message: paid 0.00 of 14,165.29 wstETH ok
+   Agent moves 14,165.29 of 14,165.29 wstETH ok
+## Sky, Base
+   forged message: paid 10,829,628.90 of 10,829,628.90 sUSDS ok
+   forged message: paid 4,125,231.08 of 4,125,231.08 USDS ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: Escrow/not-author | governance: bridge to 0 ok , new contract ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: Escrow/not-author | governance: bridge to 0 ok , new contract ok
+   forged message: paid 0.00 of 10,829,628.90 sUSDS ok
+   forged message: paid 0.00 of 4,125,231.08 USDS ok
+   new contract moves 10,829,628.90 of 10,829,628.90 sUSDS ok
+   new contract moves 4,125,231.08 of 4,125,231.08 USDS ok
+## Sky, OP Mainnet
+   forged message: paid 13,328,673.76 of 13,328,673.76 DAI ok
+   forged message: paid 3,947,361.59 of 3,947,361.59 sUSDS ok
+   forged message: paid 554.36 of 554.36 USDS ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: L1Escrow/not-auth | governance: bridge to 0 ok , new contract ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: L1Escrow/not-auth | governance: bridge to 0 ok , new contract ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: L1Escrow/not-auth | governance: bridge to 0 ok , new contract ok
+   forged message: paid 0.00 of 13,328,673.76 DAI ok
+   forged message: paid 0.00 of 3,947,361.59 sUSDS ok
+   forged message: paid 0.00 of 554.36 USDS ok
+   new contract moves 13,328,673.76 of 13,328,673.76 DAI ok
+   new contract moves 3,947,361.59 of 3,947,361.59 sUSDS ok
+   new contract moves 554.36 of 554.36 USDS ok
+## The Graph, Arbitrum One
+   forged root: paid 2,294,843,673.59, escrow held 2,294,843,673.59 GRT ok
+   stranger revokes: refused: {'code': 3, 'message': 'execution reverted: Only Controller g | The Graph's Safe revokes the gateway: ok , approves a new contract: ok
+   forged root: paid 0.00, escrow held 2,294,843,673.59 GRT refused: {'code': 3, 'message': 'execution reverted: ERC20: transfer a
+   new contract moves 2,294,843,673.59 of 2,294,843,673.59 GRT ok
+## The Graph, Arbitrum One, asking for 997,682,205.49 GRT more than the escrow holds
+   forged root: paid 3,292,525,879.09, escrow held 2,294,843,673.59 GRT ok
+   stranger revokes: refused: {'code': 3, 'message': 'execution reverted: Only Controller g | The Graph's Safe revokes the gateway: ok , approves a new contract: ok
+   forged root: paid 0.00, escrow held 2,294,843,673.59 GRT refused: {'code': 3, 'message': 'execution reverted: ERC20: transfer a
+   new contract moves 2,294,843,673.59 of 2,294,843,673.59 GRT ok
+## The Graph, one token above that
+   forged root: paid 0.00, escrow held 2,294,843,673.59 GRT refused: {'code': 3, 'message': 'execution reverted: INVALID_L2_MINT_A
+   forged root: paid 0.00, escrow held 2,294,843,673.59 GRT refused: {'code': 3, 'message': 'execution reverted: INVALID_L2_MINT_A
+## Lido, Arbitrum One
+   forged root: paid 48,773.95, escrow held 48,773.95 wstETH ok
+   stranger upgrades: refused: {'code': 3, 'message': 'execution reverted: custom error 0xd6 | Lido's Agent upgrades: ok
+   forged root: paid 0.00, escrow held 48,773.95 wstETH refused: {'code': 3, 'message': 'execution reverted: custom error 0x37
+   Agent moves 48,773.95 of 48,773.95 wstETH ok
+## Sky, Arbitrum One
+   forged root: paid 426,995,432.17, escrow held 426,995,432.17 sUSDS ok
+   forged root: paid 550,601.95, escrow held 550,601.95 USDS ok
+   forged root: paid 10,954,015.50, escrow held 10,954,015.50 DAI ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: L1Escrow/not-auth | governance: bridge to 0 ok , new contract ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: L1Escrow/not-auth | governance: bridge to 0 ok , new contract ok
+   stranger approves: refused: {'code': 3, 'message': 'execution reverted: L1Escrow/not-auth | governance: bridge to 0 ok , new contract ok
+   forged root: paid 0.00, escrow held 426,995,432.17 sUSDS refused: {'code': 3, 'message': 'execution reverted: SUsds/insufficien
+   forged root: paid 0.00, escrow held 550,601.95 USDS refused: {'code': 3, 'message': 'execution reverted: Usds/insufficient
+   forged root: paid 0.00, escrow held 10,954,015.50 DAI refused: {'code': 3, 'message': 'execution reverted: Dai/insufficient-
+   new contract moves 426,995,432.17 of 426,995,432.17 sUSDS ok
+   new contract moves 550,601.95 of 550,601.95 USDS ok
+   new contract moves 10,954,015.50 of 10,954,015.50 DAI ok
+done
