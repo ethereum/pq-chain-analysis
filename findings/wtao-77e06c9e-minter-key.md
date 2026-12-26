@@ -4,7 +4,7 @@ format: 2
 title: wTAO mints from one bridge EOA key a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: One EOA holds BRIDGE_ROLE and minted in the window; the owner can move the mint, so the fix is one operator's act.
+justification: "One key mints without a cap; the owner, another plain key, can revoke it, name a new minter and hand the token over."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Set a new bridge that verifies post-quantum signatures, revoke the EOA bridge's role, and move ownership to a PQ account.
+action: "Name a minter with post-quantum authorisation, revoke the old one, and move the owner and its admin role to such an account."
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -179,6 +179,41 @@ checks:
   has: 'public onlyOwner'
   says: the owner's reclaimToken sweeps any token's full balance and the contract's ETH to the owner
   for: [notes]
+- id: owner-names-bridge
+  call: "0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44"
+  data: "0x8dd148020000000000000000000000006161616161616161616161616161616161616161"
+  from: "0x9dd3d2a9c296378528ad3fce51aa428d301b1f48"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the owner can give the mint right to another account"
+  for: [justification, action, notes]
+- id: owner-revokes
+  call: "0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44"
+  data: "0xd547741f52ba824bfabc2bcfcdf7f0edbb486ebb05e1836c90e78047efeb949990f72e5f000000000000000000000000446314fa405387e43bd265494094b497e3854cc3"
+  from: "0x9dd3d2a9c296378528ad3fce51aa428d301b1f48"
+  is: "0x"
+  says: "and take it from the old one, which naming a new one does not do"
+  for: [justification, action, notes]
+- id: stranger-names-bridge
+  call: "0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44"
+  data: "0x8dd148020000000000000000000000006161616161616161616161616161616161616161"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: owner-hands-over
+  call: "0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44"
+  data: "0xf2fde38b0000000000000000000000006161616161616161616161616161616161616161"
+  from: "0x9dd3d2a9c296378528ad3fce51aa428d301b1f48"
+  is: "0x"
+  says: "the owner can hand the token over"
+  for: [action, notes]
+- id: sell-supply
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "115842186501523", 0]
+  is: 404009168703451781529
+  says: "Uniswap v3's 1% pool would pay 404.0 WETH for as many wTAO as exist"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
@@ -208,13 +243,13 @@ wTAO is a wrapped TAO token. Its mint, bridgedTo, accepts calls only from BRIDGE
 
 - [bridgedTo](https://etherscan.io/address/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44#code) requires BRIDGE_ROLE, and setBridge is onlyOwner.
 - [This transaction](https://etherscan.io/tx/0x0e1368bebd56db6d0a281f9446ed746cb7ddedd13b19e4783a2281709020dc9e) called the token directly and minted 12.933806 wTAO.
-- [wTAO](https://etherscan.io/token/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44) has 115,842.186501523 tokens outstanding, a market cap of about $17.2M at the block's TAO price, not funds held.
+- [wTAO](https://etherscan.io/token/0x77e06c9eccf2e797fd462a92b6d7642ef85b0a44) has 115,842.186501523 tokens outstanding, about $17.2M at the block's TAO price. For that many forged ones, Uniswap's 1% WETH pool would pay 404.0 WETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-wTAO is a plain ERC20 with AccessControl and Ownable. bridgedTo(string[],address[],uint256[]) (lines 48-60) requires hasRole(BRIDGE_ROLE, msg.sender) and calls _mint for each entry. At the block, BRIDGE_ROLE is held by 0x446314fa405387e43bd265494094b497e3854cc3, an account with no code, and owner() is 0x9dd3d2a9c296378528ad3fce51aa428d301b1f48, also without code. setBridge (lines 42-45) is onlyOwner and grants BRIDGE_ROLE to any address; the owner also holds DEFAULT_ADMIN_ROLE, so it can revoke the old bridge with revokeRole. The mint transaction 0x0e1368be called the token directly (tx.to is wTAO) and emitted a Transfer from the zero address to 0x85d57249; the guard means its caller was the bridge role holder. The token is not a proxy and has no upgrade function, so the only fix is a new bridge and a new owner, both controlled by keys today. A quantum attacker needs the bridge's public key, which is known because the address has sent transactions.
+wTAO is a plain ERC20 with AccessControl and Ownable. bridgedTo(string[],address[],uint256[]) (lines 48-60) requires hasRole(BRIDGE_ROLE, msg.sender) and calls _mint for each entry. At the block, BRIDGE_ROLE is held by 0x446314fa405387e43bd265494094b497e3854cc3, an account with no code, and owner() is 0x9dd3d2a9c296378528ad3fce51aa428d301b1f48, also without code. setBridge (lines 42-45) is onlyOwner and grants BRIDGE_ROLE to any address; the owner also holds DEFAULT_ADMIN_ROLE, so it can revoke the old bridge with revokeRole. The mint transaction 0x0e1368be called the token directly (tx.to is wTAO) and emitted a Transfer from the zero address to 0x85d57249; the guard means its caller was the bridge role holder. The token is not a proxy and has no upgrade function, so the fix is a new bridge and a new owner. setBridge leaves the old bridge its role: run on a fork at block 26,700,000, the old key still minted until the owner revoked it. A quantum attacker needs the bridge's public key, which is known because the address has sent transactions.
 
 ### Checks
 
@@ -228,3 +263,4 @@ wTAO is a plain ERC20 with AccessControl and Ownable. bridgedTo(string[],address
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the role and owner calls, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): corrected the price check (the Chainlink TAO/USD feed answers 1/16 of the market price at the block; the value keeps the market price from three market sources), and backed the holdings claim with the priced-token balances and the owner's reclaimToken sweep.
 - 2026-12-11: MEDIUM, re-rated LOW by step 3 (#1838): one known operator can move the mint (precedent tectonicvalidator-78fdede8).
+- 2026-12-26: the old key keeps its role until it is revoked, and the pool quote, added (#5330). LOW kept.
