@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A real FROST-approved operation is recorded approved and executed and the vault's claim transaction succeeded; no update path exists, so the exposure is as claimed."
   claims: "f9c483b247b9ae84f693e2ca6425ed3df7d2bc7d9dbb3b724926a3d900fcd6fb"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the notes change: the bytecode check reads 3,975 bytes and the code at block 26,590,000 is 3,975 bytes, matching the header; the corrected size and the rest of the card hold, and CRITICAL stays."
+  claims: "60e9f769647a359a24b2530be90347ccc796825909aa8338715f9b82a5fa2492"
 related: []
 ---
 
