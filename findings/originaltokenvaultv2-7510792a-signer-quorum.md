@@ -3,8 +3,8 @@ id: originaltokenvaultv2-7510792a-signer-quorum
 format: 2
 title: Celer's V2 token vault releases deposits on keys a quantum computer could forge
 status: confirmed
-severity: CRITICAL
-justification: "Forged signer keys empty the vault; its check can't change, and users get out only on those keys' signatures."
+severity: MEDIUM
+justification: "Forged signer keys empty the vault; Celer's governance can hand signer control to a contract with another check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a vault that checks post-quantum signatures and move the locked tokens and users to it.
+action: "Hand the cBridge's ownership to a contract that checks a post-quantum signature and installs a signer for one payout batch."
 evidence_level: source
 checks:
 - id: recover
@@ -139,6 +139,14 @@ checks:
   says: the owner must announce a new signer set 604,800 seconds, seven days, ahead
   for:
   - notes
+- id: route-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md'
+  says: the record of the fork run, with the contract that takes over, its script and its output
+  for:
+  - justification
+  - action
+  - evidence-3
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-10
@@ -164,13 +172,13 @@ related:
 
 ## What happens
 
-This vault holds tokens users lock on Ethereum to receive pegged tokens elsewhere. It pays out only when Celer's signers with over two thirds of the power sign with ECDSA. A quantum attacker who derives those keys can empty it. Nobody can change the check, and users have no other way out.
+This vault holds tokens users lock on Ethereum to receive pegged tokens elsewhere. It pays out only when Celer's signers with over two thirds of the power sign with ECDSA. A quantum attacker who derives those keys can empty it. Celer's governance can put another check in control of the signers.
 
 ## Evidence
 
 - The vault asks the [cBridge contract](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code), which recovers each signer's signature with ECDSA and needs over two thirds of the power.
 - [withdraw](https://etherscan.io/address/0x7510792a3b1969f9307f3845ce88e39578f2bae1#code) then pays the signed amount of the signed token to the signed receiver.
-- The vault cannot be upgraded; the cBridge's [owner](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) can only install other ECDSA signers. Without their [signatures](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) users have no way out.
+- The vault has no upgrade. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md) Celer's [governance](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) handed the cBridge to a contract that needs a hash-based signature for each batch, and it paid out the USDC.
 
 ## Reviewer notes
 
@@ -188,12 +196,12 @@ OriginalTokenVaultV2.withdraw(_request, sigs, signers, powers) calls sigsVerifie
 - value at block 26,598,000: 0.00 ETH + 3 priced tokens = $689,068
 - Not upgradeable (header). Value: the header's $689,068 counts ETH and priced tokens; unpriced tokens are not counted.
 - Separate issue on this contract: the PQ-18 card.
-- Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25). Nobody can change the check: there is no upgrade, and the cBridge's owner can only install other ECDSA signers. Users get tokens back only through withdraw, which wants the same signatures, or executeDelayedTransfer, which pays only what a signed withdrawal queued. A payout those signers sign, even of the whole pool to a new contract, is an ordinary payout and not a fix.
-- Run at block 26,700,000: every owner, governor and pauser function was called by its role and moved no token; a payout with no signature or one short of the quorum was refused. After seven days' notice, Celer's governance (four of its six voters) can install its own signers, and they can sign the pool out; run too.
+- Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26). The code can't change and a payout the signers sign is not a fix, but Celer's governance, four of its six voters, can hand the cBridge to a new contract that installs a throwaway signer, pays and removes it in one transaction. The voters' own keys are ECDSA, so they have to act before those can be derived; afterwards they have no power.
+- Run at block 26,700,000: one batch every seven days, for all three Celer pools together; after six days it was refused. Two batches paid out the pools' USDC, the only token run, with the volume caps lifted by the same contract. A changed receiver was refused, and so was the throwaway signer's signature sent straight to a vault. The ownership transfer was sent as the governance contract; its vote was not run. The contract's owner, governor and pauser functions were called by their roles and moved no token; a payout with no signature or one short of the quorum was refused.
 - At block 26,700,000 the set is 12 key accounts, and the five strongest are enough.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
-- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable keys).
+- 2026-12-26: read for #5330: nobody can move the pool or change the scheme, but its administration can take the one-time-signer route (the owner, 2026-12-26). MEDIUM kept.
