@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
   claims: "d44246c8ebff5fa49d6bb0ccd1507c08c1c4e2f1591e05683005e9870fcc60a6"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the buyer-only accuse path (0x2d60b07d) recovers two signers with all gas and refuses on a zero recovery; fork runs show the refusal; no other finding; no dollar figure."
+  claims: "0c7a9451c5f7fca645fe7fbb71697b999adad5e611bfc03889da305a10cae95b"
 related: []
 ---
 

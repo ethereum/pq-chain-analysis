@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the payout or release path is checked at the block, and the rating now follows R1/R2 (the owner, 2026-12-25): the forgeable signers paying the pool out is not a fix, and the fix the card names is the contract's own administration"
   claims: "0ad96d7da122514c157341f4d62270aaaba47909ec73572a37a8b048aa690c06"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: release() ecrecovers six of eight guardians with no proxy or upgrade; fork run at 26061447 releases 9 USDT (8.991 + 0.009 fee) on six keys and refuses five; custody 0 now, as stated."
+  claims: "294e16e167da013f1fe9c440021112f732cd82adb281b4ab8a82ea73ffaae51f"
 related:
 - contract-d6ebd21c-fixed-signer
 ---
