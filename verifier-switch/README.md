@@ -27,5 +27,5 @@ One account without code, `0x73d7297753f47414a436c1b4123c5113917a496d`, owns bot
 - The Safe names a hash-based verifier alone instead: the three forged verifiers pay nothing, and a hash-signed message
   pays its user.
 
-Run: `forge build` with `PQ.sol` in `pq/src/`, anvil forked at the block on port 8613, an archive node at the address in
+Run: `forge build` with `PQ.sol` in `pq/src/`, anvil forked at the block on port 8611 (or the port in `FP`), an archive node at the address in
 `d1.py`, then the script. `low1.py` reads the two cards from `origin/main`.
