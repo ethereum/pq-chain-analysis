@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: one validator fixed in code; the largest route holds 25,184.01 USDT; one owner sets the routing module both routes follow, and another account is refused."
   claims: "c04ec7ff647fe5cbe626f70a15837bfa47d3f90a0f7dafb9f925aa272c566a73"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0x3965ac3d, controls (set on the routing module 0xe5072fc5), also for the routes that name their own module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "f3c14e06dda7ba6865111e9b06cbfff7bea36fe84fd6a7988821f4131f6c2cfc"
 related: []
 ---
 

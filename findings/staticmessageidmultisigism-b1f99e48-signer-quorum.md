@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: two of three validators fixed in code; a route holds 1.80 LYX; one owner sets the routing modules both routes follow, and another account is refused."
   claims: "661b84632f4889e1448665baed5e11d6b67a8cb3e9bc9db7361bc82a8761e485"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0x3965ac3d, controls (set on the routing modules 0xb53fdbdb and 0xf83b63d1), also for the routes that name their own module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "b182a1250cb4e3d16049ded2e1ee0f33445f048ac609eb1a950587224109b98b"
 related: []
 ---
 

@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 2 validators with threshold 2; route 0x6e34d5f4 mints TigerOG with a zero mint limit and holds none; the route's owner switches it with setInterchainSecurityModule."
   claims: "4eacfecbae1ca4fd83dbf0db25a0f0e8964e3a47f9d90d30cf95da0b736a6275"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (the route's own owner, 0xdbf7e43f, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "72804c35741d3288380f5ffd1c4086ea32dd7a94bc5965e3bc1ff850236e563b"
 related: []
 ---
 

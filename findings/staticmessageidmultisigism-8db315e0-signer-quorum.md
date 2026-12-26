@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: one validator fixed in code; the one route holds 26.67 USDC; its owner names another module in one call, and another account is refused."
   claims: "3c7e42091977535be9d0ed56feb6e73f2ce0e2eaa7ae072b595e4325c5a35612"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0xa7eccdb9, controls (setInterchainSecurityModule on 0x9f5cf636)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "3bf98d75a16e19e6e846a6d6e433c9afc6de7ac826d2c2b0dfd2a89872f6942c"
 related: []
 ---
 
