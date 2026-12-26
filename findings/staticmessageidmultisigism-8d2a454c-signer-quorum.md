@@ -480,8 +480,9 @@ checks:
   topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
   topics: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
   from: 22949273
+  to: 22949273
   count: 1
-  says: "the timelock that owns the route 0x88ac0fc4 has named one proposer"
+  says: "the timelock that owns the route 0x88ac0fc4 named one proposer when it was set up"
   for: [justification, notes]
 - id: "proposer"
   call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
@@ -533,4 +534,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3).
 - 2026-12-25: LOW to HIGH (R1/R2, the owner, 2026-12-25).
-- 2026-12-26: #5330: 12 owners to 11: the timelock 0x469f45d0 and the Safe 0x3965ac3d, its only proposer, are one party. 0xdbd0609c's 0.2397 ETH no longer counts: it refuses every message.
+- 2026-12-26: #5330: 12 owners to 11: the timelock 0x469f45d0 and the Safe 0x3965ac3d, its proposer, are one party. 0xdbd0609c's 0.2397 ETH no longer counts: it refuses every message.
