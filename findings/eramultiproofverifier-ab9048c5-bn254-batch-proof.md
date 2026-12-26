@@ -470,6 +470,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both proofs required at the block (requiredProofSystems 3, none off); GkrWhirVerifier has no precompile call; setter only via the 4-of-7 Safe; governance cut route and payout read"
   claims: "507b151cff1f5dcb6f6d9fff8027c99acbd266835bdc825b01c47058bd16e070"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe's call switches off the second proof and names a validator on the timelock; batches wait 24 hours, governance alone changes the delay, and the Council freeze lasts 12 hours or 7 days."
+  claims: "1ba737eb357e52e62f947aee2e7f52e3dc0d414951b2a4285a44e81c3a36c8d4"
 related: [l1nativetokenvault-bed1eb54-snark-proof-release, dualverifier-5d5d33b1-bn254-batch-proof]
 ---
 
