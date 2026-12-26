@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their four owners would each have to switch verifiers."
   claims: "060df0514d1ded9b45becd7f709189ec4740a4c92c71e78d4d5d3f3e1880c011"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok at the card's block. The text changed since its last outside confirmation names the applications' owners as the fix, each backed by its own uses and owner checks: four application owners. No LayerZero verifier checks post-quantum signatures today, so each owner switching needs a new verifier first; MEDIUM holds (several owners, a new deployment)."
+  claims: "060df0514d1ded9b45becd7f709189ec4740a4c92c71e78d4d5d3f3e1880c011"
 related: []
 ---
 

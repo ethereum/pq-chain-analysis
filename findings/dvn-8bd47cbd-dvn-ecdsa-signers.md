@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $2,501,823,542, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "a2a8c94408dcfcca5a7952cab395f99e9839e2f7ea1e71ddfa24514eb274f00a"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks and the header facts re-ran ok at the card's block. The text changed since its last outside confirmation names the applications' owners as the fix, each backed by its own uses and owner checks: two application owners (Ethena and one more), with the $2.5 billion it helps release read as escrow at block 26,700,000. No LayerZero verifier checks post-quantum signatures today, so each owner switching needs a new verifier first; MEDIUM holds (several owners, a new deployment)."
+  claims: "a2a8c94408dcfcca5a7952cab395f99e9839e2f7ea1e71ddfa24514eb274f00a"
 related: []
 ---
 

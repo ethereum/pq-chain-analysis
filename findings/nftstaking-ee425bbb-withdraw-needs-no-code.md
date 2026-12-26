@@ -289,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. withdraw reverts for lack of WETH, pays once WETH is added, and refuses the staker once it has code. The rest of the card is unchanged."
   claims: "a72951dbd32866f42cf7c33e744a24a23edc5bf7f5cd00b01b8b0046dd226bfd"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 21 checks and the header facts re-ran ok at the card's block. The 12-23 correction since its last outside confirmation adds checks that show what the exit does today for an account with no code (it reverts only for lack of funds, or the other payout refuses code too), and the account census is History. Only the holder who moves its account to code loses, so INFORMATIONAL holds."
+  claims: "a72951dbd32866f42cf7c33e744a24a23edc5bf7f5cd00b01b8b0046dd226bfd"
 related: []
 ---
 

@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: at most ten independent owners, USDT0 and Stargate among them."
   claims: "6df68e11c11a8dcd0f869d0bdaf14f5a477630b49a5ed9aa666fdd523ef0e2d0"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 38 checks and the header facts re-ran ok at the card's block. The text changed since its last outside confirmation names the applications' owners as the fix, each backed by its own uses and owner checks: three accounts that can change the verifiers (USDT0, Stargate and one more). No LayerZero verifier checks post-quantum signatures today, so each owner switching needs a new verifier first; MEDIUM holds (several owners, a new deployment)."
+  claims: "6df68e11c11a8dcd0f869d0bdaf14f5a477630b49a5ed9aa666fdd523ef0e2d0"
 related: []
 ---
 

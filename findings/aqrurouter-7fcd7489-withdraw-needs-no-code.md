@@ -333,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The 29.03 aqruUsdc withdrawal reverts because the vault holds no USDC, passes with USDC added, and refuses the account once it has code."
   claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 29 checks and the header facts re-ran ok at the card's block. The 12-23 correction since its last outside confirmation adds checks that show what the exit does today for an account with no code (it reverts only for lack of funds, or the other payout refuses code too), and the account census is History. Only the holder who moves its account to code loses, so INFORMATIONAL holds."
+  claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
 related: []
 ---
 

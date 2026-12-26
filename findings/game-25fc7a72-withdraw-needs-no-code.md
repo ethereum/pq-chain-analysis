@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. Both payouts refuse a caller with code. seedRedeem owes two users 3,000 and 150,000 TC3 and pays once the contract holds TTC, which a holder can send."
   claims: "5fcc368ad4b35263a7d8aff431a0713d3177cba9e7e5a158f1b623704d40805e"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok at the card's block. The 12-23 correction since its last outside confirmation adds checks that show what the exit does today for an account with no code (it reverts only for lack of funds, or the other payout refuses code too), and the account census is History. Only the holder who moves its account to code loses, so INFORMATIONAL holds."
+  claims: "5fcc368ad4b35263a7d8aff431a0713d3177cba9e7e5a158f1b623704d40805e"
 related: []
 ---
 
