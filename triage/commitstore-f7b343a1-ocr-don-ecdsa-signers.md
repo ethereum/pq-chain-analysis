@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 132681193
+  usd: 615587799
   whose: users
   basis: escrow
 activity:
@@ -387,7 +387,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Arbitrum lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $133 million pay out on them.
+This CommitStore takes message roots for CCIP's Arbitrum lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $616 million pay out on them.
 
 ## Evidence
 
@@ -406,8 +406,8 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 ### Checks
 
 - What each pool holds and pays on this lane: GHO 128,634,224, 5,000,000 now and 86,400,000 a day; SHIB 152,751,062, no limit. Each release was simulated from the off-ramp.
-- Lock boxes: WETH 2,624 (7d562f03), 97.76 now, 2,396 a day; syrupUSDG 260,832,953 (94ba4a8d), 11,000,000 now, 263,926,080 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day. The syrup tokens have no on-chain price here and are not in the value.
-- Value, basis escrow: what the pools and lock boxes of this lane hold, $132,681,193. The same money is on the holders' own cards (06179f7c, 3ec718a2) and on those of the other lanes: it must not be added up.
+- Lock boxes: WETH 2,624 (7d562f03), 97.76 now, 2,396 a day; syrupUSDG 260,832,953 (94ba4a8d), 11,000,000 now, 263,926,080 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day. The syrup tokens are counted at vault rate: $1.0243685 per syrupUSDG and $1.1993481 per syrupUSDC.
+- Value, basis escrow: what this lane's pools and boxes hold, $615,587,799: $267,189,051 in syrupUSDG and $215,717,555 in syrupUSDC. The same money is on the holders' own cards (06179f7c, 3ec718a2) and on those of the other lanes: it must not be added up.
 - One whole forged report was executed on a fork, on commit store 0x8705f734, which has the same code version and signers: six test keys among the signers, a listed transmitter, and an hour later 100,000 WLD paid to an account with no role. Here only the payout was run, from the off-ramp.
 - Rated LOW (exposure rubric; the lead's answer of 2026-12-26, #5421): one router setting by its owner, the same timelock, takes this off-ramp off and ends the forgery through this store. It was simulated from the owner and refused from another account. Off-ramp 0x408428bc (2.0.0) serves the same chain and has its own card. Not checked: that every token of this lane also works on the newer one, or that no message is still under way here.
 - eth_getCode at block 26,700,000: 13,298 bytes
@@ -418,3 +418,4 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment written by script for #5421, in the form of the nine existing commit store cards.
+- 2026-12-26: the syrup tokens are now in the value (#5500), before $132,681,193.
