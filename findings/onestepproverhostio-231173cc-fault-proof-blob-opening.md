@@ -230,3 +230,4 @@ What a win releases (simulated): with one false send root in the outbox, one wit
 - 2026-12-25: judgment written for #5394 as a candidate, LOW.
 - 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster and the pause named as guards; LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, the rollup is paused. Guards corrected.
+- 2026-12-26: MEDIUM confirmed (the owner, 2026-12-26): calldata is no fix.
