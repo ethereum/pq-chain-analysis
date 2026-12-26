@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: execute requires at least threshold signatures, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "d822d5108d245a15dd6b38d414a74bb5a3f3c80dcc52d6de9ca110c7fdff4dee"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute ecrecovers owners against an immutable constructor set (SimpleMultiSig-v2.0.1.sol:71,75,92,119); no change function; header value.usd $28,367,161 recomputed at block 26438999 (4,269.79 ETH + 14 tokens)."
+  claims: "b2c117549636f586e0f013205e722501df3c064856c337107a4e90f5289f1b95"
 related: []
 ---
 

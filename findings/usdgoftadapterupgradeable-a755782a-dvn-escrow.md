@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 949,423 USDG; eid 30367 needs 3 required DVNs, 0 optional, each an ECDSA MultiSig DVN; no other card."
   claims: "b93a73a9c2f693b527d879ab68c65d02acb7be9ef81d1523e440678a776283b5"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDG adapter holds 949,423.10 USDG; endpoint 30367 path needs 3 required ECDSA multisig DVNs; delegate can setConfig (EndpointV2.sol:356); $949,567 recomputed at block 26588000 (USDG feed ~1.00015)."
+  claims: "d9ee796559be3867cf2efe174179487aaffeef423e37a6af4a91e33e856f8a02"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

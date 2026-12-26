@@ -415,6 +415,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pools' tokenMessaging is this contract (wired-*), unpaused (pause-*), capped by poolBalance; 3 ECDSA DVNs required on 30102 (config-30102), default 4; delegate multisig ECDSA, threshold 5."
   claims: "dfeddf73b31a1aead5344ab976ee7e7df645333333cba54684b16b466fe4e6a0"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TokenMessaging routes five pools whose payouts need its verified messages; eid 30102 needs 3 ECDSA DVNs; value $49,532,752 and EURC pool $4,435,824 recomputed at block 26590000; 37.9M tracked USDC matches poolbal-usdc."
+  claims: "e5075dbfc47fe1c11f3de6cfc12629405457cf8a20d61f10ec3e5ce7914ea6dd"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

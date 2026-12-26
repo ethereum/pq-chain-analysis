@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies is 3, each account read on the node, and Etherscan now has the logic's source; the checks of the own-key path re-ran. Judgment unchanged; it stays a candidate."
   claims: "46bec44ed29f0802381636946e16b199c0610c4dedec932722b853c1389127de"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate's user path requires own ADDRESS via ecrecover (cmp, own, other), no ERC-1271; text '$18' = 16.74 EURC x $1.0999 = $18.41 at block 26,438,999"
+  claims: "fd0ff238dc69c290952389f2b50b222c858f3c93b3e3517816b2f6e0d9f9a637"
 related: []
 ---
 
