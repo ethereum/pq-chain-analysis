@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x5bdfda33f5a1f81b6a526aeb2fc413a6523a116d'
-  code: bytecode
+  name: StaticMessageIdMultisigIsm
+  code: verified
   code_url: https://etherscan.io/address/0x5bdfda33f5a1f81b6a526aeb2fc413a6523a116d#code
   copies: 1
 value:
@@ -245,6 +246,61 @@ checks:
   - what
   - justification
   - notes
+- id: "route-ism"
+  call: "0xe0d19eb19dbefe967a41ff7b650434b1c85011fc"
+  data: "0xde523cf3"
+  is: "0x000000000000000000000000255e1b6eca490812331c1d836f37f21aa7be88c9"
+  says: "the route names its own module"
+  for:
+  - what
+  - notes
+- id: "step-1"
+  call: "0x255e1b6eca490812331c1d836f37f21aa7be88c9"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e0d19eb19dbefe967a41ff7b650434b1c85011fc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004fb30f7030876def7a0f57f816a5558a9e4ac4c6000000000000000000000000da27a1aa43333b1446d2d200ca31ce6b7ca442fe"
+  says: "0x255e1b6e wants two of its two modules, 0xda27a1aa among them"
+  for:
+  - what
+  - notes
+- id: "step-2"
+  call: "0xda27a1aa43333b1446d2d200ca31ce6b7ca442fe"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e0d19eb19dbefe967a41ff7b650434b1c85011fc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000e4e5b614046ea85ed04015756ef9cab876f4a0ef"
+  says: "for a message from Base, 0xda27a1aa hands the check to 0xe4e5b614"
+  for:
+  - what
+  - notes
+- id: "step-3"
+  call: "0xe4e5b614046ea85ed04015756ef9cab876f4a0ef"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000e0d19eb19dbefe967a41ff7b650434b1c85011fc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000005bdfda33f5a1f81b6a526aeb2fc413a6523a116d00000000000000000000000097c8e7f68a49960e0de50d4e6e808b95417a0715"
+  says: "0xe4e5b614 wants one of its two modules, 0x5bdfda33 among them"
+  for:
+  - what
+  - notes
+- id: "sw-ism"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
+  says: "the route 0x6e34d5f4 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000021050000000000000000000000002e30e4c9bdb5a45e99b9cd9c9acdf11da55f95f4000000010000000000000000000000006e34d5f4e90ac603e4d832282a4696219e742480000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000162c202229268970f06480beed0e8a82725a5b60000000000000000000000000ff641195ef1a21784cc2346cce932ca3192a6a78"
+  says: "for a message from Base to it, 0xf5b0e5db passes the check on to 0xff641195"
+  for:
+  - notes
+- id: "sw-path-2"
+  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
+  fn: "module(uint32)(address)"
+  args: [8453]
+  is: "0xe4e5b614046ea85ed04015756ef9cab876f4a0ef"
+  says: "for Base, 0xff641195 hands the check to 0xe4e5b614, which this module can satisfy"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -279,7 +335,7 @@ related: []
 
 ## What happens
 
-This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures. If 3 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. The default route no longer reaches it, but can again.
+This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures. If 3 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. Two contracts still rely on it.
 
 ## Evidence
 
@@ -289,7 +345,7 @@ This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures.
 
 ### Mechanism
 
-The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Base, so it is dormant; the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Base. Two contracts name modules of their own that still reach it. The owner of such a route can name another module. For the default route, the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -302,3 +358,4 @@ The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validat
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-26: it was called dormant, but two contracts reach it through a module of their own (#5330). The rating stays.
