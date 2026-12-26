@@ -324,6 +324,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pool pays only TokenMessaging (StargateBase.sol:327), eid 30102 needs 3 ECDSA DVNs at quorums 2+1+1 = 4 keys; holds 4,596,953.7 EURC; value $4,952,271 recomputed at block 26625004 (EURC feed)."
   claims: "ca71b7dad47d406e2c30a3910bf1bc60845d46efedb415b6cf2b8e67015e841b"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: held and pool-balance read 4,596,953.7 EURC; three ECDSA DVNs gate eid 30102; whose users backed by treasury-fee 0, tvl 2 EURC and send-in: the rest came in with users' transfers"
+  claims: "e9576702ecbe68f8db84f266a0843d0c82121e365009574bd0d05a296745f165"
 related:
 - tokenmessaging-6d6620ef-dvn-escrow
 - dvn-589dedbd-ecdsa-signer-quorum
