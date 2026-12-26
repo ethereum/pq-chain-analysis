@@ -4,7 +4,7 @@ format: 2
 title: "WUD bridge releases locked tokens on forgeable Wormhole signatures"
 status: confirmed
 severity: CRITICAL
-justification: "Forged messages release locked WUD; Wormhole's guardians can still change their keys."
+justification: "Forged messages release any WUD it locks; its owner is the dead address, so nobody can change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -95,7 +95,7 @@ checks:
   fn: "balanceOf(address)(uint256)"
   args: ["0xe75d09c28a2198770576df3163f3627874cfefe5"]
   is: 0
-  says: "the WUD in the manager's custody at the block"
+  says: "the manager holds no WUD at the block"
   for: [what, notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
@@ -182,7 +182,7 @@ related:
 
 ## What happens
 
-This manager locks WUD for other chains and pays it out when a transfer message arrives. Its only transceiver asks Wormhole's core bridge, which accepts ECDSA signatures from 13 of 19 guardians. A quantum attacker who derives 13 keys can take the WUD this manager has locked.
+This manager locks WUD for other chains and pays it out when a transfer message arrives. Its only transceiver asks Wormhole's core bridge, which accepts ECDSA signatures from 13 of 19 guardians. A quantum attacker who derives 13 keys can take any WUD it locks. It holds no WUD at the block.
 
 ## Evidence
 
@@ -213,3 +213,4 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the custody balance and the dead owner read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
 - 2026-12-25: rated by R1/R2, the owner, 2026-12-25: the guardians' key rotation is not a fix, and the dead owner leaves no administration to make one.
+- 2026-12-26: the text gives the WUD held at the block (0), and the reason names the dead owner instead of the guardians; rating unchanged.
