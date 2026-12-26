@@ -20,3 +20,16 @@ blocks 26,438,999 and 26,700,000. Mode, Zora and Metal (chains 34443, 7777777 an
 decides no dispute.
 
 `port2.py` reads each portal's roles into `port.json`. Run: `op1.py "World Chain"` or `op1.py BOB`, fork port in `FP`.
+
+## Boba and Zircuit (added for #5394)
+
+The same run on two more chains whose games read the same PreimageOracle. `port4.py` reads their roles.
+
+| Step | Boba (`op_boba.log`) | Zircuit (`op_zircuit.log`) |
+|---|---|---|
+| Another account posts a state | refused | refused |
+| The proposer's key posts a false state | accepted | accepted |
+| Settled for the proposer after the game's clock | 3.5 days | 3.5 days |
+| Withdrawal eight days later | 1,164.01 ETH, 733,721.14 USDC, 6.92 WBTC, 134,707.76 DAI | 746.31 ETH, 2,834,130,028.89 ZRC, 186.59 weETH, 113,514.12 USDT, 1.98 WBTC |
+| The guardian blacklists the game first | withdrawal refused | withdrawal refused |
+| The owner sets another game contract after the false state was posted | withdrawal still pays | withdrawal still pays |

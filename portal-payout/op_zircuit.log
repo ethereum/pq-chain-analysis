@@ -1,0 +1,16 @@
+== Zircuit ETH held by 0xe8d6969ffc224ccb695b7108cce3a0b2d1c9070e 746.307701730983
+   ZRC 0xfd418e42783382e86ae91e445406600ba144d162 held 2834130028889012661558349761 recorded 2834130028889012661558349761
+   weETH 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee held 186594484163432466923 recorded 186594484163432466923
+   USDT 0xdac17f958d2ee523a2206206994597c13d831ec7 held 113514146996 recorded 113514116421
+   WBTC 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 held 197940504 recorded 197940504
+stranger proposes refused: {'code': 3, 'message': 'execution reverted: custom error 0xd386ef3e', 'data': '0xd386ef3e'}
+proposer posts the false root ok
+game 0x5995c963a91c097431fd0e1585bc3b383cf5ea19
+prove ['ok', 'ok', 'ok', 'ok', 'ok']
+resolve at once refused: {'code': 3, 'message': 'execution reverted: custom error 0xf2440b53', 'data': '0x
+after the clock: ok ok status 2
+withdraw now refused: {'code': 3, 'message': 'execution reverted: custom error 0xd9bc01be', 'data': '0xd9bc01be'}
+GUARD guardian blacklists the game ok | stranger refused: {'code': 3, 'message': 'executi | then withdraw refused: {'code': 3, 'message': 'execution reverted: custom error 0x332a57f8', 'data': '0x332a57f8'}
+GUARD owner sets another game program for type 1 ok | stranger refused: {'code': 3, 'message': 'executi | then withdraw ok
+8 days later ['ok', 'ok', 'ok', 'ok', 'ok'] receiver ETH 746.307701730983 [('ZRC', 2834130028889012661558349761, 'of', 2834130028889012661558349761), ('weETH', 186594484163432466923, 'of', 186594484163432466923), ('USDT', 113514116421, 'of', 113514146996), ('WBTC', 197940504, 'of', 197940504)]
+back True

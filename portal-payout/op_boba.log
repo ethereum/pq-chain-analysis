@@ -1,0 +1,15 @@
+== Boba ETH held by 0x7b02d13904d8e6e0f0efaf756ab14cb0ff21ee7e 1164.008495061878
+   USDC 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 held 733721147013 recorded 733721136703
+   WBTC 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 held 691853097 recorded 691853097
+   DAI 0x6b175474e89094c44da98b954eedeac495271d0f held 134707763441096799196869 recorded 134707763441096799196869
+stranger proposes refused: {'code': 3, 'message': 'execution reverted: custom error 0xd386ef3e', 'data': '0xd386ef3e'}
+proposer posts the false root ok
+game 0x1a944f8a93ec826db2480b27a049f1d97424d029
+prove ['ok', 'ok', 'ok', 'ok']
+resolve at once refused: {'code': 3, 'message': 'execution reverted: custom error 0xf2440b53', 'data': '0x
+after the clock: ok ok status 2
+withdraw now refused: {'code': 3, 'message': 'execution reverted: custom error 0xd9bc01be', 'data': '0xd9bc01be'}
+GUARD guardian blacklists the game ok | stranger refused: {'code': 3, 'message': 'executi | then withdraw refused: {'code': 3, 'message': 'execution reverted: custom error 0x332a57f8', 'data': '0x332a57f8'}
+GUARD owner sets another game program for type 1 ok | stranger refused: {'code': 3, 'message': 'executi | then withdraw ok
+8 days later ['ok', 'ok', 'ok', 'ok'] receiver ETH 1164.008495061878 [('USDC', 733721136703, 'of', 733721147013), ('WBTC', 691853097, 'of', 691853097), ('DAI', 134707763441096799196869, 'of', 134707763441096799196869)]
+back True
