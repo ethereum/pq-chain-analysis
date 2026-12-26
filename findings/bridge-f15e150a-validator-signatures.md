@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requestWithdraw recovers two of three hot-key ECDSA signatures; a relayer finalizes after 15 minutes; no upgrade"
   claims: "97ec9581bc001bc558f840c4258eebc0efe5e213c4acb77a6306220853d290b5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finalizeWithdraw and swap, the two functions that pay out, take only relayers; the owner contract behind an admin role can change relayers; every check holds at the block"
+  claims: "c99626221aace788ea23a327e179240f4f04a08318d51dac10e7fb44387303fa"
 related: []
 ---
 

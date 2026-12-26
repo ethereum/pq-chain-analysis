@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint calls the immutable sigsVerifier, Bridge 0x5427fefa, whose Signers recover ECDSA over a two-thirds power quorum, then mints the request's token; the AELIN token caps this bridge at the maximum"
   claims: "ec92edb1e6b3398a8ab7fdacb29dc445f59cc7dae72a10870d6eb1c94bbe091b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint trusts the immutable verifier's ECDSA quorum; the owner of every token it minted can take the mint right away, read by simulated calls; checks hold"
+  claims: "1d17d080afc4d99cda23cd928b7cac912ad8c30ecca095da8578b494b0735fc4"
 related:
 - bridge-5427fefa-signer-quorum
 - originaltokenvault-b37d31b2-signer-quorum

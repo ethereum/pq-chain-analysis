@@ -358,6 +358,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint calls the immutable sigsVerifier, Bridge 0x5427fefa (ECDSA, two-thirds power), then mints; WOAS and AI let this bridge mint up to the maximum, so only epoch caps bound it"
   claims: "ecd150794e12ac84df04e1960a4b3abff9cfec7006fb64ec1b59e40e7b3704f9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint trusts the immutable verifier's ECDSA quorum; the owner or admin of every token it minted can take the mint right away, read by simulated calls; checks hold"
+  claims: "a0c8d280eac6e33ae1bc99d996c97c44a95766a9329e04074eb68244d79e391d"
 related:
 - bridge-5427fefa-signer-quorum
 - peggedtokenbridge-16365b45-signer-quorum
