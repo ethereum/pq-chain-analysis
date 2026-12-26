@@ -410,6 +410,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 4 of 6 validators for Arbitrum; 0x8d052eeb releases SOLID and holds none; the route's owner switches it with setInterchainSecurityModule."
   claims: "a3a7fac2c4a88031be617cf64ced38764e838a519dfce7e2650288295b522729"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. Seven contracts follow it: 0x2a6a1e65 alone switches the token route 0x8d052eeb, 0xa7eccdb9 its two routes, the Safe 0x12c5ab61 the router 0x9954a0d5 and the Mailbox default; the two adapters (Aave refuses both) and a test recipient have no setter, so only the Mailbox's owner moves them. Three owners: MEDIUM by R1/R2, as the ruling also says."
+  claims: "cc9117ab77c3476414de09da65d6bcffc536d0dfe607d2470cc39c882408b587"
 related: []
 ---
 

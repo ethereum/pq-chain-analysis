@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: fixed 3-of-5 ECDSA set (StaticMultisigIsm.sol:25), default ISM no longer routes Base here (base-route, now); dormant state stated; PQ-17 sibling covers migration, not forgery."
   claims: "2100f9cccc43de3b156928a25270b1d1f02302f8fd570aaef22986b72b2bb065"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. Two routes reach it through modules of their own (owners 0xaced1b5e and 0xdbf7e43f, each can switch, others are refused), so it is not dormant; the other module route 1 needs, 0x4fb30f70, is an unpaused PausableIsm, so three keys suffice. Two owners: MEDIUM."
+  claims: "9637345f8ae51b414d759640b75abacb0608edc7e88ea6529a976d28698d8182"
 related: []
 ---
 
