@@ -3,7 +3,7 @@ id: contract-c0385863-fixed-signer
 format: 2
 title: "Bridge withdrawals stop if three of its seven council keys take real code"
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: "Five of seven stored signers must sign; users can't make one vouch, and only the signers' signatures replace one."
 category: migration-notice
 pattern: PQ-17
@@ -326,6 +326,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 34 checks and header facts re-ran ok: seven council keys, threshold five, ecrecover-only verifier, twelve council operations gated by signatures, $442 held; no other card covers it."
   claims: "fef664d7806f91d39afcf3efdf1b3a9a9a43e0ab40bbc4b470c45552788e21ad"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (selector 0x47f5be0f); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "4bfd433820314f0206cac0db96caedea81d875ff83bbffce22ba1b1e597bea78"
 related: []
 ---
 
@@ -365,3 +371,4 @@ Unverified code, read from bytecode, a decompilation and calls. The withdrawal 0
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: title no longer says for good; a deposit check added; confirmed by a second reader.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (0x47f5be0f).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

@@ -16,10 +16,52 @@ and disclosure").
   limit, a wait or a needed key out of the text.
 - Retry of: no.
 - Killed by: what stops a payout sits between the two calls. Rate limits capped CCIP's pools and a USDC lockbox.
-  Lombard's deposit mints need a second approval signed by another key. Accounts with code can't be forged, and a
-  vault's cash was reserved for older withdrawals.
+  Accounts with code can't be forged, and a vault's cash was reserved for older withdrawals.
+- Not a stop: Lombard's deposit mints need a second approval, but one ECDSA key signs it and another sends it, and both
+  have used their keys on chain. A forger derives two more keys and mints up to that path's limit, 400 LBTC per six
+  hours.
 - Worth retrying: no. Follow a forged approval until the token moves, and write what leaves at once beside the balance.
 - Evidence: #209, #5330.
+
+## 2026-12-25: PQ-25 signals in code created or first used after the scans (#5414)
+
+- Tried: the PQ-25 byte signals (the beacon-roots address in code, calls pushed at the EIP-2537 precompiles 0x0b to
+  0x11, the deposit contract and the EIP-7002 and EIP-7251 senders) in code that appeared after the PQ-25 window of
+  #5215, and in older code that woke after block 26,438,999.
+- Scope: 24,010 contracts created in blocks 26,703,338 to 26,709,109 (20,022 with code, 7,126 distinct codes); 69,859
+  older contracts first called on or after 2026-11-18 (2,955 init code hashes; 21,415,996 rows of those hashes in the
+  creation table, 7,135,588 of them without recorded code); 259 distinct matched codes, each read from verified source
+  (57) or by disassembling the matched call site (202).
+- Yield: nothing to file. The one contract that really calls the EIP-2537 precompiles is the HWY bridge's
+  ExecutorLogic `0xca706830` (its own relayer committee's keys, checked against its registry: PQ-6, not this).
+- Retry of: #5215 (Xatu creations and first calls, 2026-12-24), over the window it left.
+- Killed by: nothing.
+- Worth retrying: yes, at a later block: new code keeps appearing.
+- Evidence: #5414.
+
+## 2026-12-25: retired fault-proof provers behind carded verifiers (zero) (#5394)
+
+- Tried: filing two verifiers found behind carded systems, the Orbit prover `0xaf3d2a6b` and the OP Stack
+  PreimageOracle `0xb6670785`, and every other address that runs their code (matched on `init_code_hash`), by
+  @skylenet's session.
+- Scope: at block 26,700,000, `0xaf3d2a6b` and its 13 copies (`init_code_hash` `0x7b578a95…201d`), and `0xb6670785`
+  and its 25 copies (`0x8b26e228…f875`). Each walked from the code to the contract that would trust it: prover, entry,
+  challenge manager, rollup, and the bridge's `rollup()`; or oracle, VM, game, factory and the portal.
+- Yield: zero for the two, accepted as retired by the lead (#5394, 21:27).
+  - `0xaf3d2a6b`: chain 613419's old rollup `0xfcee4185` is paused with no pending node, and its bridge names a new
+    rollup whose prover is carded (`onestepproverhostio-ddad5e59`).
+  - `0xb6670785`: its factory `0xcedfb43e` has `gameCount()` 0, and the chain's portal `0x63ca0023` proves against
+    output roots (`l2Oracle()` `0x0341bb68`).
+  - Of the 13 prover copies, 4 are carded, 7 are out of use (bridges that name other rollups or run stub code, a
+    challenge manager moved to another entry, entries nothing points at), and 2 are live: chains 2911 and 2026, filed
+    under #5394.
+  - None of the 25 PreimageOracle copies is in use: 18 sit in factories with `gameCount()` 0, 5 have VMs no game uses,
+    1 has no VM, and `0xd326e10b`'s games left factory `0xe5965ab5` at block 20,723,924.
+- Retry of: no.
+- Killed by: the code is retired where it was deployed; nothing that holds value trusts it at the block.
+- Worth retrying: only if an owner points a live rollup, factory or portal back at one of them. The walks and the
+  copy lists are on #5394 (comment 8076752780).
+- Evidence: #5394 (comments 8076752780 and 8076831113).
 
 ## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
 
