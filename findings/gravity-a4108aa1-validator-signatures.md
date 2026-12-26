@@ -3,8 +3,8 @@ id: gravity-a4108aa1-validator-signatures
 format: 2
 title: Gravity Bridge pays out on validator keys a quantum computer could forge
 status: confirmed
-severity: MEDIUM
-justification: Forged validator keys release every locked token; the fix is a new contract the validators move funds to.
+severity: CRITICAL
+justification: Forged validator keys take every locked token; nobody can change the check, and users get out only on those keys.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -133,7 +133,7 @@ checks:
   for:
   - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -162,14 +162,14 @@ Gravity Bridge pays out locked tokens, or installs a new validator set, when val
 ## Evidence
 
 - [checkValidatorSignatures](https://etherscan.io/address/0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906#code) recovers each signature with ECDSA and needs two thirds of the power before a batch pays out.
-- The [contract](https://etherscan.io/address/0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906#code) has no owner, pause or upgrade; only validator-signed batches and logic calls move tokens out, which is also how they could move to a new contract.
+- The [contract](https://etherscan.io/address/0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906#code) has no owner, pause or upgrade; only validator-signed batches and logic calls move tokens out.
 - Validators still sign [batches](https://etherscan.io/tx/0x424958f477656064f4cfb14adb2a623714699e5d82920d4e7e3fa74ee607f370) here, so their public keys are on chain.
 
 ## Reviewer notes
 
 ### Mechanism
 
-submitBatch checks the supplied valset against state_lastValsetCheckpoint, then checkValidatorSignatures over the batch hash (gravityId, "transactionBatch", amounts, destinations, fees, nonce, token, timeout) and safeTransfers the amounts to the destinations (line 427). checkValidatorSignatures sums power over signatures that verifySig accepts (plain ECDSA on the eth_sign digest, line 161) until it passes constant_powerThreshold (2,863,311,530, two thirds of 2^32). updateValset uses the same check to install a new checkpoint (line 317), so a forged quorum can take the bridge over for good. submitLogicCall (from line 452) sends any held token to a logic contract the validators sign for, which is also how the validators could move the funds to a post-quantum contract. The contract has no owner, pause or upgrade path.
+submitBatch checks the supplied valset against state_lastValsetCheckpoint, then checkValidatorSignatures over the batch hash (gravityId, "transactionBatch", amounts, destinations, fees, nonce, token, timeout) and safeTransfers the amounts to the destinations (line 427). checkValidatorSignatures sums power over signatures that verifySig accepts (plain ECDSA on the eth_sign digest, line 161) until it passes constant_powerThreshold (2,863,311,530, two thirds of 2^32). updateValset uses the same check to install a new checkpoint (line 317), so a forged quorum can take the bridge over for good. submitLogicCall (from line 452) sends any held token to a logic contract the validators sign for. The contract has no owner, pause or upgrade path.
 
 ### Checks
 
@@ -179,14 +179,14 @@ submitBatch checks the supplied valset against state_lastValsetCheckpoint, then 
 - owner() and admin() at block 26,598,000: no answer
 - Sourcify/Blockscout for 0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906: verified, name Gravity
 - value at block 26,598,000: 0.00 ETH + 20 priced tokens = $9,515
-- Read the verified source (Gravity.sol) in full for owner, pause and upgrade functions: none.
 - Ruled out: a non-ECDSA signer path: verifySig is ECDSA only.
 - In use: 250 successful transactions to it in the 90 days to the block (XATU, to_address), the last a submitBatch at block 26,593,935; state_lastValsetNonce is 3,094. Not in the header: activity counts calls of any kind, which I did not count.
-- Value: the header's $9,515 covers priced tokens only; the bridge holds 20 priced tokens and may hold unpriced ones.
-- Rated MEDIUM, not CRITICAL: the verification is immutable, but the validators can move the funds with a signed logic call, so a fix is a new deployment plus action by the Gravity Bridge chain (several parties).
+- Rated CRITICAL (exposure rubric, step 2; the owner's R1 of 2026-12-25): the verification is immutable and there is no owner. Tokens leave only by submitBatch, submitLogicCall and updateValset's reward, each on the validators' signatures. The validators can still sign the tokens out to a new contract, but that is an ordinary payout by the forgeable signers, which is not a fix.
 - Separate issues on this contract: the PQ-17 card (validators must replace keys before migrating) and the PQ-18 card (relayer gas limits).
+- Run on a fork at block 26,700,000: every public function was called with sample arguments and nothing moved. With a test validator set, a batch signed by all the power paid out all the DAI; one third of the power, or keys outside the set, were refused.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: reviewed for #1273: MEDIUM kept at step 2 (the Gravity Bridge chain is live and acts by governance, proposal 263 of 2026-09-22; no user exit skips the validators); evidence corrected.
+- 2026-12-26: MEDIUM to CRITICAL (#5330, step 2): signers paying the pool out no longer counts as a fix (R1); exits and a signed payout run on a fork.
