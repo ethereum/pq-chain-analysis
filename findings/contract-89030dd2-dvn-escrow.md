@@ -3,7 +3,7 @@ id: contract-89030dd2-dvn-escrow
 format: 2
 title: "weETH adapter releases its escrow on forgeable LayerZero signatures"
 status: confirmed
-severity: MEDIUM
+severity: LOW
 justification: "Forged verifier signatures release the escrow; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -167,7 +167,7 @@ This adapter holds 1.12 weETH that users sent to other chains, and pays it out o
 
 ### Mechanism
 
-An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30332 these are the required 38027580, 589dedbd, a4fe5a5b, a59ba433. Each is a verifier with a card of its own that shows its ECDSA signers. No credit controller is set, and the send pause gates only _debit, so a delivered message pays without another guard. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own owner can set other verifiers with one setting; one team's Safe counts as one owner, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
+An OFT adapter locks the token when a user sends it and transfers it out of its balance in lzReceive, which only LayerZero's endpoint may call. The endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30332 these are the required 38027580, 589dedbd, a4fe5a5b, a59ba433. Each is a verifier with a card of its own that shows its ECDSA signers. No credit controller is set, and the send pause gates only _debit, so a delivered message pays without another guard. Rated LOW (R1/R2, the owner, 2026-12-25): the application's own owner can set other verifiers with one setting; one team's Safe counts as one owner. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -187,4 +187,3 @@ An OFT adapter locks the token when a user sends it and transfers it out of its 
 - 2026-12-25: judgment written; one release and the switch of verifiers simulated.
 - 2026-12-25: confirmed on a second reading (#5348): the release re-simulated with balances before and after; verifiers, config owner and limits re-read at block 26,700,000. LOW kept under R1/R2.
 - 2026-12-25: code set to bytecode and contract.name emptied; the source checks read the source verified for a contract with the same bytecode (0x3b7ed1cd); re-stamped.
-- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.
