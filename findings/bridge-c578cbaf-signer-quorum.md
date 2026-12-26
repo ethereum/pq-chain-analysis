@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySigs needs two thirds of signer power plus one, one key today; relay and withdraw pay the signed receiver; no upgrade"
   claims: "48c219478601016b0e1e1ef13a56280685edff945cf7853a539cf7ac249ab5f0"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySigs (Signers.sol 92-98) needs ECDSA quorum of stored signers; ssHash equals keccak of the one signer 0xa58988e4 with power 1e22 (recomputed); relay/withdraw pay the signed token and amount; no upgrade, no delay or cap on USDT."
+  claims: "5193c7357f1f1fc2c3da6673ec417e14cf6fbc4d86d3ffc203e9c4b1c26d6761"
 related: []
 ---
 
