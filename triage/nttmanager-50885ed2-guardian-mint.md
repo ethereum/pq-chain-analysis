@@ -313,6 +313,16 @@ checks:
   says: the owner contract refuses the same call from another account
   for:
   - notes
+- id: safe-no-guard
+  storage: "0xe9b4a352497598c896842e0180c742d0bc1877e2"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the Safe has no guard that could stop the transaction
+  for: [justification, action, notes]
+- id: safe-exec
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c05e827be84094226fac3069ea4825fd6d2a0e35/safe-fixes/README.md"
+  says: "on a fork, the Safe's own execTransaction with 2 approvals orders the manager"
+  for: [justification, action, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
