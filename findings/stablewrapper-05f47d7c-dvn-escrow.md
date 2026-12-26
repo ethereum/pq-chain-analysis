@@ -3,8 +3,8 @@ id: stablewrapper-05f47d7c-dvn-escrow
 format: 2
 title: "streamBTC can be minted without backing on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
-justification: "Forged signatures mint unbacked tokens, but the reserve needs the owner's approval; one setting switches verifiers."
+severity: MEDIUM
+justification: "Forged signatures mint unbacked tokens, but the reserve needs the owner's approval; the fix is a new verifier."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint re-run mints a billion streamBTC; completeWithdrawal needs an ended epoch and only the owner ends one (StableWrapper.sol 299, 374); delegate sets verifiers"
   claims: "987e307e97b2a15ef13812610a9ee62e6208df972ed604c537fe82fe6eaff850"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0x7447b127 calls setConfig on the endpoint while another account's call reverts; one delivered message mints 1,000,000,000 streamBTC to an account it names. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "920494cd118515412cbe06f20f7a4090e6abac54ff7da21e11e821ab99124048"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -156,7 +162,7 @@ This contract backs Stream Finance's streamBTC token with 1.09 WBTC. A quantum a
 
 ### Mechanism
 
-The wrapper is a LayerZero token (OFT): lzReceive mints streamBTC to the receiver a message names. The endpoint delivers it once ReceiveUln302 has every required approval; for endpoint 30109 these are 589dedbd, a59ba433, each with a card of its own. The WBTC leaves by completeWithdrawal (line 299), for receipts of an earlier epoch. New receipts come from the vault, which burns streamBTC (line 275). Only the owner ends an epoch (line 374), and must pay in the shortfall. So a forged mint can't take the WBTC by itself: it dilutes the token, and it can be sold or staked. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. The owner's approval of each round is a second barrier. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+The wrapper is a LayerZero token (OFT): lzReceive mints streamBTC to the receiver a message names. The endpoint delivers it once ReceiveUln302 has every required approval; for endpoint 30109 these are 589dedbd, a59ba433, each with a card of its own. The WBTC leaves by completeWithdrawal (line 299), for receipts of an earlier epoch. New receipts come from the vault, which burns streamBTC (line 275). Only the owner ends an epoch (line 374), and must pay in the shortfall. So a forged mint can't take the WBTC by itself: it dilutes the token, and it can be sold or staked. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. The owner's approval of each round is a second barrier. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -173,3 +179,4 @@ The wrapper is a LayerZero token (OFT): lzReceive mints streamBTC to the receive
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

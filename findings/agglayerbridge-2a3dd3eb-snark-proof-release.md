@@ -44,6 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimAsset pays against a global exit root the manager posts only after rollup.verifier.verifyProof (AgglayerManager 1263-1266); rollups 8, 13, 15 use fflonk 0x9b9671db with a 0x08 call"
   claims: "fca48c6c7c575e2a5b8c62a192c0073be4e68ce43ffbc86c928acc88754f3c4f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. At block 26,700,000 each vault would pay the bridge's vbUSDC, vbUSDT, vbWBTC and vbETH out in full; LUMIA has no pool on Ethereum. Value and rating unchanged."
+  claims: "0f0494600a14d3dfcd14873c5d0615f64e1f119ada01ce3aabb2ff72076853b2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The vault payouts in full are checked at block 26,700,000; the web quotes are gone and the value is unchanged. Rest unchanged since my last reading."
+  claims: "f9467f510c1049359b513ca538241c84ef73333c56644d131078ce6541b38dff"
 related:
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof
 - fflonkverifier-0775e113-fflonk-verifier
@@ -194,11 +206,83 @@ checks:
   is: 259200
   says: the timelock acts after at least three days
   for: [justification]
+- id: unpriced-vbusdc
+  call: "0x53e82abbb12638f09d9e624578ccb666217a765e"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "5585081284563"
+  says: "at block 26,700,000 it holds 5,585,081.28 vbUSDC"
+  for: [what, notes]
+- id: redeem-vbusdc
+  call: "0x53e82abbb12638f09d9e624578ccb666217a765e"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "5585081284563"
+  says: "its vault would pay all of them out at once"
+  for: [notes]
+- id: unpriced-vbusdt
+  call: "0x6d4f9f9f8f0155509ecd6ac6c544ff27999845cc"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "2518949495130"
+  says: "at block 26,700,000 it holds 2,518,949.50 vbUSDT"
+  for: [what, notes]
+- id: redeem-vbusdt
+  call: "0x6d4f9f9f8f0155509ecd6ac6c544ff27999845cc"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "2518949495130"
+  says: "its vault would pay all of them out at once"
+  for: [notes]
+- id: unpriced-vbwbtc
+  call: "0x2c24b57e2ccd1f273045af6a5f632504c432374f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "7685835006"
+  says: "at block 26,700,000 it holds 76.86 vbWBTC"
+  for: [what, notes]
+- id: redeem-vbwbtc
+  call: "0x2c24b57e2ccd1f273045af6a5f632504c432374f"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "7685835006"
+  says: "its vault would pay all of them out at once"
+  for: [notes]
+- id: unpriced-vbeth
+  call: "0x2dc70fb75b88d2eb4715bc06e1595e6d97c34dff"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "1345179916070938721066"
+  says: "at block 26,700,000 it holds 1,345.18 vbETH"
+  for: [what, notes]
+- id: redeem-vbeth
+  call: "0x2dc70fb75b88d2eb4715bc06e1595e6d97c34dff"
+  fn: "maxWithdraw(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "1345179916070938721066"
+  says: "its vault would pay all of them out at once"
+  for: [notes]
+- id: unpriced-lumia
+  call: "0xd9343a049d5dbd89cd19dc6bca8c48fb3a0a42a7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  at: 26700000
+  is: "169308837355649581782860557"
+  says: "at block 26,700,000 it holds 169,308,837.36 LUMIA"
+  for: [what, notes]
 ---
 
 ## What happens
 
-This bridge holds the deposits of every chain on Polygon's rollup manager and pays a claim proven against a recorded exit root. Chains such as 31415 get a new exit root only when a BN254 fflonk proof verifies. With the setup secret and the aggregator's key, one false root releases any token here.
+This bridge holds the deposits of every chain on Polygon's rollup manager, vault tokens like vbUSDC among them, and pays claims proven against an exit root. Some chains get one only when a BN254 fflonk proof verifies. With the setup secret and the aggregator's key, a false root releases any token.
 
 ## Evidence
 
@@ -217,8 +301,10 @@ claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), wh
 - Every read is at block 26,628,000: the bridge's emergency state, exit root manager and rollup manager, the manager's implementation slot, the data of rollups 8, 13 and 15, the pairing call bytes, the aggregator role and its code, the timelock's roles and delay.
 - The scaffold values the bridge at $18,459,519: 2,983.97 ETH and 37 priced tokens.
 - Not read: which chains' pessimistic routes reach this bridge through the gateway (carded LOW).
+- The vault tokens are shares: at block 26,700,000 each vault would have paid the bridge's in full. They and the bridge's 169.3 million LUMIA have no approved price, so all stay out of the value.
 
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the fflonk verifiers are carded.
 - 2026-12-14: confirmed on #2632: rollups 13 and 15 read on the same verifier, and the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

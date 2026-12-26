@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A real FROST-approved operation is recorded approved and executed and the vault's claim transaction succeeded; no update path exists, so the exposure is as claimed."
   claims: "f9c483b247b9ae84f693e2ca6425ed3df7d2bc7d9dbb3b724926a3d900fcd6fb"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the notes change: the bytecode check reads 3,975 bytes and the code at block 26,590,000 is 3,975 bytes, matching the header; the corrected size and the rest of the card hold, and CRITICAL stays."
+  claims: "60e9f769647a359a24b2530be90347ccc796825909aa8338715f9b82a5fa2492"
 related: []
 ---
 
@@ -127,7 +133,7 @@ This contract records operations a 2-of-2 FROST group has approved, and lets the
 
 ### Mechanism
 
-`approve(sessionId, opId, executor)` (selector `0x370a2ab5`) calls the fixed FROST coordinator `0x1e7aaacb...` to check the session, then records `approvedOperations[opId] = true` with `executor` as the only address allowed to consume it. `claim(opId)` (selector `0x8bae850f`) requires `approvedOperations[opId]` true, `executedOperations[opId]` false, and `msg.sender == executor`, then sets `executedOperations[opId] = true` and emits `Event_001d1d6b(opId, msg.sender)`. At block 26,588,570 (the latest of several such approvals, deployer `0x46CbF096...` as caller) session 11 approved an operation naming the vault as executor; a transaction with method `0x6fbf4151` from the deployer to the vault (block 26,581,275) led the vault to call `claim` on an earlier-approved operation, which succeeded (both getters read true above, and the event in that transaction's logs names the vault as executor). The security of every approval rests entirely on the FROST coordinator's signature check: a quantum computer that recovers the group's secret from the aggregate public key it has published can forge a valid session result for any `sessionId`/`opId`/`executor` of the attacker's choosing, approve it here, and claim it, with no owner, upgrade function or proxy anywhere in this contract's 3,976 bytes to repoint it to a safer scheme.
+`approve(sessionId, opId, executor)` (selector `0x370a2ab5`) calls the fixed FROST coordinator `0x1e7aaacb...` to check the session, then records `approvedOperations[opId] = true` with `executor` as the only address allowed to consume it. `claim(opId)` (selector `0x8bae850f`) requires `approvedOperations[opId]` true, `executedOperations[opId]` false, and `msg.sender == executor`, then sets `executedOperations[opId] = true` and emits `Event_001d1d6b(opId, msg.sender)`. At block 26,588,570 (the latest of several such approvals, deployer `0x46CbF096...` as caller) session 11 approved an operation naming the vault as executor; a transaction with method `0x6fbf4151` from the deployer to the vault (block 26,581,275) led the vault to call `claim` on an earlier-approved operation, which succeeded (both getters read true above, and the event in that transaction's logs names the vault as executor). The security of every approval rests entirely on the FROST coordinator's signature check: a quantum computer that recovers the group's secret from the aggregate public key it has published can forge a valid session result for any `sessionId`/`opId`/`executor` of the attacker's choosing, approve it here, and claim it, with no owner, upgrade function or proxy anywhere in this contract's 3,975 bytes to repoint it to a safer scheme.
 
 ### Checks
 
@@ -139,3 +145,4 @@ This contract records operations a 2-of-2 FROST group has approved, and lets the
 
 - 2026-12-09: reported; created at block 26,574,117, in the same transaction as the vault (`0x3fF8a8cb...` as the immediate deployer via the factory), deployed after the study's snapshot (task #465).
 - 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a25bae-faff). Settled the one question: whether the coordinator's group can be replaced belongs to the coordinator's own finding; this contract cannot be repointed (no owner, upgrade function or proxy).
+- 2026-12-26: the notes' code size corrected from 3,976 to 3,975 bytes (skylenet's second reading, #5441).

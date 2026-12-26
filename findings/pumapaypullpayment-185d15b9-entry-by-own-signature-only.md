@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: registerPullPayment and deletePullPayment are isExecutor-only and require ecrecover to equal _client; the client cannot vouch; checks pass."
   claims: "7e60cde7922006279ac3f8549a02f0c61d36a91caf5b5543cea48a3234f7bb05"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An executor sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "8fdba0662f0df6a65299f078adf4206468837af4f367a5664b3d74d33c82cbac"
 related: []
 ---
 
@@ -139,7 +145,7 @@ Clients sign pull-payment registrations and cancellations. Both calls recover th
 
 ### Mechanism
 
-registerPullPayment and deletePullPayment both carry the isExecutor modifier, so only an executor address sends them. registerPullPayment stores the pull payment, then requires isValidRegistration(v, r, s, _client, _beneficiary, pullPayment), which returns ecrecover(keccak256(...), v, r, s) == _client. deletePullPayment requires isValidDeletion, which returns ecrecover(keccak256(paymentID, beneficiary), v, r, s) == _client and the payment id matches. The client signs; an executor sends the call, so a client whose account has real code cannot vouch in that transaction and both calls revert. The tokens a pull payment covers stay in the client's own wallet under its allowance. executePullPayment is the beneficiary's own call and needs no client signature.
+registerPullPayment and deletePullPayment both carry the isExecutor modifier, so only an executor address sends them. registerPullPayment stores the pull payment, then requires isValidRegistration(v, r, s, _client, _beneficiary, pullPayment), which returns ecrecover(keccak256(...), v, r, s) == _client. deletePullPayment requires isValidDeletion, which returns ecrecover(keccak256(paymentID, beneficiary), v, r, s) == _client and the payment id matches. Only an executor can send these calls, which record or delete the payment plan and pay nobody, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The tokens a pull payment covers stay in the client's own wallet under its allowance. executePullPayment is the beneficiary's own call and needs no client signature.
 
 ### Checks
 
@@ -153,3 +159,4 @@ registerPullPayment and deletePullPayment both carry the isExecutor modifier, so
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: an executor sends the call and is paid nothing, so it stays no-vouch.
