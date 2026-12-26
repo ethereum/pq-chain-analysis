@@ -2,7 +2,7 @@
 id: onestepproverhostio-251e34e4-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "No inbox setting refuses blob batches; ending the forged-opening path takes an upgrade by the chain's administration."
 category: classical-exposure
@@ -204,7 +204,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; the inbox refuses blobs only on an immutable; chain 2026's rollup is paused with three assertions waiting, so removing the poster alone does not settle withdrawals: MEDIUM"
+  claims: "162b181db12aa68769fc1e742d2be3c089eed70de964a790a995974bd1a05b42"
 related: []
 ---
 
@@ -235,9 +241,11 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - Found as a copy of 0xaf3d2a6b's code (init_code_hash), walked at block 26,700,000 from entry to challenge manager to rollup, which the bridge's rollup() names.
 - Batches: the inbox's SequencerBatchDelivered logs show only calldata (data-location byte 0) after its first batch (1, the separate-event kind); none since block 23,301,655.
 - Value: the prover holds $0; the bridge's ETH and native token are read in holdings.
-- Rating (lead, #5409, 19:48): the inbox refuses blobs only on an immutable switch, and its owner's setters replace posters, keysets, sequencers or limits: the fix is an upgrade, MEDIUM.
+- Rating: MEDIUM (the owner's blob-path rule, 2026-12-26). The inbox refuses blobs only on an immutable switch, so the fix is an upgrade. Removing the idle poster isn't enough: the rollup is paused with three assertions waiting, so withdrawals would not settle.
+- The chain's token gateway 0x6a1b2ea2 holds 0.02002 USDLR, unpriced; the other two have received no token.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 (lead, 21:27: file the live copies), as a candidate, MEDIUM by the 19:48 ruling on #5409.
+- 2026-12-26: confirmed for #5490 by a second reader: the walk, the batches and the gateways re-read; MEDIUM kept.
