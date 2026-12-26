@@ -3,8 +3,8 @@ id: onestepproverhostio-593ae406-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: The sequencer has posted only calldata (no blob in 50,000 blocks checked); its setting already keeps it so.
+severity: MEDIUM
+justification: "A stolen batch poster's key can post a blob though the chain uses calldata; only the owner's upgrade ends that."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the sequencer posting calldata, not blobs, while the KZG setup is pre-quantum.
+action: "Upgrade the sequencer inbox to refuse blob batches, or the prover to read no blob, before the KZG setup can be broken."
 evidence_level: source
 primitive: kzg
 checks:
@@ -79,12 +79,6 @@ checks:
   is: "0x7dcb571b6897d22dc4f6e75bec660b632688617b"
   says: the sequencer inbox 0x3410a45f belongs to that rollup
   for: [evidence-2, evidence-3]
-- id: whitelist
-  call: "0x7dcb571b6897d22dc4f6e75bec660b632688617b"
-  fn: validatorWhitelistDisabled()(bool)
-  is: false
-  says: "the rollup's validator whitelist is not disabled: only whitelisted validators can play a dispute"
-  for: [notes]
 - id: batch
   tx: "0xa7ae0f1a3a87e543e6c2f46411e95077241054d01f9887a4ae5df5e06fffd6a1"
   to: "0x3410a45fcd0adbf859e6d89d6e9b74b337d95f8d"
@@ -100,8 +94,41 @@ checks:
 - id: calldata-path
   selector: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
   fn: addSequencerL2BatchFromOrigin(uint256,bytes,uint256,address,uint256,uint256)
-  says: "that implementation takes a batch poster's batch as calldata: blobs can stop with no contract change"
-  for: [action, justification]
+  says: "that implementation also takes a batch as calldata, which does not stop a blob batch"
+  for: [notes]
+- id: blob-gate
+  source: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
+  file: src/bridge/SequencerInbox.sol
+  line: 415
+  has: "if (!isBatchPoster[msg.sender]) revert NotBatchPoster();"
+  says: "the same inbox code takes a batch as blobs from any batch poster"
+  for: [what, justification, action, notes]
+- id: blob-switch
+  source: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
+  file: src/bridge/SequencerInbox.sol
+  line: 126
+  has: "bool internal immutable hostChainIsArbitrum"
+  says: "the only switch that refuses blobs is fixed in the code: no setter changes it"
+  for: [justification, action, notes]
+- id: remove-poster
+  source: "0xaed84b70be8117112a5aa0d93a7fbff463a03b18"
+  file: src/bridge/SequencerInbox.sol
+  line: 742
+  has: "function setIsBatchPoster("
+  says: "a batch poster can be removed, which stops its calldata batches too"
+  for: [notes]
+- id: batch-poster
+  call: "0x3410a45fcd0adbf859e6d89d6e9b74b337d95f8d"
+  fn: "isBatchPoster(address)(bool)"
+  args: ["0xcd552d7066da507fd9870a82a319953f713d542b"]
+  is: true
+  says: "the sender of the cited batch is an authorized batch poster"
+  for: [what, notes]
+- id: poster-key
+  code: "0xcd552d7066da507fd9870a82a319953f713d542b"
+  is: empty
+  says: "that poster is an account key, not a contract"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -114,12 +141,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
   claims: "f17c8a7d1fb11defc2c84aa040cf2c9265fea05e487644d0653a234060b8025d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok at the card's block (ref checks are written records). Keeping honest batches in calldata is not a fix while a stolen poster key can post a blob (the owner, 2026-12-26): the inbox takes a blob batch from any batch poster, the only switch that refuses blobs is an immutable, and removing the poster stops calldata batches too, so ending the blob path takes the rollup owner's upgrade. No run shows that withdrawals settle with the poster removed. MEDIUM holds by the blob-path rule, and the batch poster's key is named as a guard."
+  claims: "5ef2ee5326c1a6a0e68ddc500c39e47d4fe3f5c1a0475db081e651971176fff5"
 related: []
 ---
 
 ## What happens
 
-This prover settles single steps of Arbitrum-stack chains' fraud proofs. A 32-byte word of an L1 blob is accepted once the point-evaluation precompile accepts its KZG proof; whoever holds the setup's secret can open a posted commitment to any value, and the dispute follows it.
+This prover settles steps of Arbitrum-stack fraud proofs. It accepts a 32-byte blob word once the KZG precompile accepts its proof, so the setup's secret opens a posted blob to any value. The chain posts calldata, but a stolen batch poster's key can add a blob.
 
 ## Evidence
 
@@ -131,7 +164,7 @@ This prover settles single steps of Arbitrum-stack chains' fraud proofs. A 32-by
 
 ### Mechanism
 
-executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x3410a45f, rollup 0x7dcb571b, challenge manager 0x2121b26b, entry 0x95b1e647. Its chain posts calldata: no blob batch from block 25,000,000.
+executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 235), and the value claimed at z (line 237) is written into machine memory once precompile 0x0a accepts the proof (line 199). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x3410a45f, rollup 0x7dcb571b, challenge manager 0x2121b26b, entry 0x95b1e647. Its chain posts calldata: no blob batch from block 25,000,000. Guards: a forger who needs a new blob needs a batch poster's key (SequencerInbox line 415). No setting refuses only blobs: the owner's setters (lines 733-790) cover time limits, posters, keysets, sequencers and the poster manager; the switch for blobs, hostChainIsArbitrum (line 126), is immutable; setIsBatchPoster(poster, false) stops calldata too.
 
 ### Checks
 
@@ -142,11 +175,8 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - Sourcify/Blockscout for 0x593ae406d00799dce219577eff73fc1f50ad3841: verified, name OneStepProverHostIo
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Second reading: re-read the chain entry-hostio through inbox-impl and calldata-path; re-ran the three source lines
-against the fetched verified source (same family hash as onestepproverhostio-0003a96b), matching text and line
-numbers. validatorWhitelistDisabled() on the rollup reads false. Scanned the inbox's SequencerBatchDelivered logs
-back 50,000 blocks (25 windows of 1,999, the node's per-request cap): every batch calldata, none a type-3 blob
-transaction, spacing (roughly every 1,000-3,000 blocks) matching a lower-traffic chain than onestepproverhostio-0003a96b. No blob commitment exists on this chain for a forged opening to apply to today.
+- Second reading: the inbox's SequencerBatchDelivered logs back 50,000 blocks: every batch calldata.
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
 - Not read: which organization runs this chain (not in verified source or the chain itself); it does not bear on
 the mechanism, the batch-location fact, or the rating.
 
@@ -154,7 +184,5 @@ the mechanism, the batch-location fact, or the rating.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-- 2026-12-09: second reading: confirmed the source and chain-of-calls checks; added a validatorWhitelistDisabled
-check (false); scanned 50,000 blocks of the inbox's batch log and found no blob batch, so corrected the
-justification and action from "posted blobs stay disputable" to "no blob exists today to forge". Rated LOW at the
-fix step (one known operator, the sequencer, already supports a calldata-only path with no contract change).
+- 2026-12-09: second reading: confirmed the source and chain-of-calls checks and the batch log; rated LOW, because the chain posts no blob.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.

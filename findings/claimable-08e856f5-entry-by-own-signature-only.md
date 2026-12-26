@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim is minter-only and requires ecrecover to equal the recipient; openMint is disabled; checks pass."
   claims: "734ebf5f6fe2e8b0600c8a4143473c471ddb8c2a3f24afea1c0cbbd55142b9f5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The minter sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "c61b46102358e05f03de00cc344c8c60f7fa2562928f6bd148d8a2a9f2271189"
 related: []
 ---
 
@@ -182,7 +188,7 @@ A collector signs a message that the minter uses to mint it one portrait. claim 
 
 ### Mechanism
 
-claim requires _msgSender() == minterAddress and totalSupply() < maxSupply (5,359 of 10,000 at the block). It hashes keccak256(abi.encodePacked(to)), recovers signer = data.toEthSignedMessageHash().recover(signature), which reaches ecrecover, requires to == signer, and mints one token to `to`. Storage slot 10 holds minterAddress 0x7267102670de56a21a1c0cd545e037121e84b7e4 in its low 20 bytes and openMintEnabled = false in byte 20. openMint requires openMintEnabled, so it is off at the block while the owner can enable it with setOpenMint. Only the minter sends claim, so a collector whose account has real code cannot vouch in that transaction and the mint reverts.
+claim requires _msgSender() == minterAddress and totalSupply() < maxSupply (5,359 of 10,000 at the block). It hashes keccak256(abi.encodePacked(to)), recovers signer = data.toEthSignedMessageHash().recover(signature), which reaches ecrecover, requires to == signer, and mints one token to `to`. Storage slot 10 holds minterAddress 0x7267102670de56a21a1c0cd545e037121e84b7e4 in its low 20 bytes and openMintEnabled = false in byte 20. openMint requires openMintEnabled, so it is off at the block while the owner can enable it with setOpenMint. Only the minter can send claim, which mints to the collector and pays the minter nothing, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -196,3 +202,4 @@ claim requires _msgSender() == minterAddress and totalSupply() < maxSupply (5,35
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: the minter sends the call and earns nothing, so it stays no-vouch.
