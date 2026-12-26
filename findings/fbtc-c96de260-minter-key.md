@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both confirm paths are onlyMinter whenNotPaused with no cap (FireBridge.sol 393-417, 468-508); FBTCMinter gates each to one EOA role holder; bridge unpaused; Safe 5-of-8 owns setMinter/grantRole."
   claims: "722273e826c5e1281c09261d6d3ab45c739f94562eb19c2fe533021774acf74c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the cross-chain key mints any amount; the deposit-mint key only confirms a whitelisted user's own request; one Safe replaces both: LOW. This reader proposed the What happens wording"
+  claims: "5b097dfd332983363d37c10f65ae7ec9b393d2a13130ada13af414599cd426ac"
 related: []
 ---
 
