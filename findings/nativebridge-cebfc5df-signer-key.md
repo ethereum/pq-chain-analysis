@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both refund signatures are recovered with ECDSA against owner-set lists before an order is paid back; the bridge is paused under a Safe needing three signatures and has no upgrade selector; MEDIUM: a new bridge is the fix."
   claims: "cf514b17a3e7edbf6cef131bca5287e7f17d82e0c65dd00f2465046bd67eace5"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund needs MM and backend ECDSA sigs (NativeBridge.sol 672-683, 597-602); only owner Safe (threshold 3) can pause; owner setSigner/router/externalBridge moves tokens; no $ in claims"
+  claims: "41dd4497262895ac9938912747310853221cc5c46f2fd1bc81732b1e0a752573"
 related:
 - nativebridge-cebfc5df-rotate-signer-before-migrating
 ---
