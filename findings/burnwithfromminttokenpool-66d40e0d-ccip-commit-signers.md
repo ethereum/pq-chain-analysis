@@ -8,8 +8,8 @@ justification: Forged commit signatures let an off-ramp mint USDM to any receive
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-12
-block: 26615000
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: "0x66d40e0d2819a2264b2a61f5dd578573b9dedcec"
   name: "BurnWithFromMintTokenPool"
@@ -91,9 +91,9 @@ checks:
   fn: isOffRamp(uint64,address)(bool)
   args:
   - '15971525489660198786'
-  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  - '0xdf85c8381954694e74abd07488f452b4c2cddfb3'
   is: true
-  says: the router lists the off-ramp 0x26d3681d for one of this pool's source chains
+  says: the router lists the off-ramp 0xdf85c838 for one of this pool's source chains
   for:
   - what
   - evidence-1
@@ -105,21 +105,21 @@ checks:
   for:
   - what
 - id: recover
-  source: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
-  file: src/v0.8/ccip/ocr/MultiOCR3Base.sol
-  line: 318
-  has: address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);
-  says: that off-ramp accepts commit reports on ECDSA signatures of its signers
+  source: '0x8dc27d621c41a32140e22e2a4daf1259639bae04'
+  file: src/v0.8/ccip/ocr/OCR2Base.sol
+  line: 253
+  has: address signer = ecrecover(h, uint8(rawVs[i]) + 27, rs[i], ss[i]);
+  says: the v1.2 commit store recovers each commit signature with ECDSA
   for:
   - what
   - evidence-3
   - justification
 - id: quorum
-  source: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
-  file: src/v0.8/ccip/ocr/MultiOCR3Base.sol
-  line: 288
-  has: if (rs.length != configInfo.F + 1) revert WrongNumberOfSignatures();
-  says: a commit report needs F+1 signatures, so the mint needs that many signer keys
+  source: '0x9b2eed6a1e16cb50ed4c876d2dd69468b21b7749'
+  file: src/v0.8/ccip/ocr/OCR2Base.sol
+  lines: [219, 225]
+  has: if (rs.length != expectedNumSignatures) revert WrongNumberOfSignatures();
+  says: a commit report needs F+1 signatures (expectedNumSignatures is f + 1), so the mint needs that many signer keys
   for:
   - what
   - justification
@@ -129,7 +129,7 @@ checks:
   args:
   - '0x66d40e0d2819a2264b2a61f5dd578573b9dedcec'
   is: 0
-  says: the pool holds no USDM at block 26,615,000; a message mints new tokens
+  says: the pool holds no USDM at block 26,700,000; a message mints new tokens
   for:
   - what
 - id: owner
@@ -151,10 +151,10 @@ checks:
   call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   fn: isOffRamp(uint64,address)(bool)
   args:
-  - '15971525489660198786'
-  - '0x408428bca0e24a25ac8baac1b70f64af257717c3'
+  - '4949039107694359620'
+  - '0xefc4a18af59398ff23bfe7325f2401ad44286f4d'
   is: true
-  says: the router also lists the OffRamp 2.0 at 0x408428bc for the same source chain
+  says: the router also lists the v1.2 off-ramp 0xefc4a18a for another source chain
   for:
   - what
 - id: supported
@@ -181,9 +181,89 @@ checks:
   call: "0x66d40e0d2819a2264b2a61f5dd578573b9dedcec"
   fn: getCurrentInboundRateLimiterState(uint64)((uint128,uint32,bool,uint128,uint128))
   args: ["4949039107694359620"]
-  is: [1000000000000000000000000, 1797088667, true, 1000000000000000000000000, 11600000000000000000]
+  is: [1000000000000000000000000, 1798112471, true, 1000000000000000000000000, 11600000000000000000]
   says: "the inbound limit for that chain is on: up to 1,000,000 USDM at once, refilling 11.6 USDM a second"
   for: [notes]
+- id: registry-pool
+  call: '0xb22764f98dd05c789929716d677382df22c05cb6'
+  fn: getPool(address)(address)
+  args:
+  - '0x59d9356e565ab3a36dd77763fc0d87feaf85508c'
+  is: '0x4109f7e577596432458f8d4dc2e78637428d5614'
+  says: the CCIP registry names 0x4109f7e5 as the USDM pool, not this one
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: v12-pool1
+  call: '0xdf85c8381954694e74abd07488f452b4c2cddfb3'
+  fn: getPoolByDestToken(address)(address)
+  args:
+  - '0x59d9356e565ab3a36dd77763fc0d87feaf85508c'
+  is: '0x66d40e0d2819a2264b2a61f5dd578573b9dedcec'
+  says: the v1.2 off-ramp 0xdf85c838 names this pool for USDM
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: v12-pool2
+  call: '0xefc4a18af59398ff23bfe7325f2401ad44286f4d'
+  fn: getPoolByDestToken(address)(address)
+  args:
+  - '0x59d9356e565ab3a36dd77763fc0d87feaf85508c'
+  is: '0x66d40e0d2819a2264b2a61f5dd578573b9dedcec'
+  says: the v1.2 off-ramp 0xefc4a18a names this pool for USDM
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: v12-pool3
+  call: '0x0af338f0e314c7551bce0ef516d46d855b0ee395'
+  fn: getPoolByDestToken(address)(address)
+  args:
+  - '0x59d9356e565ab3a36dd77763fc0d87feaf85508c'
+  is: '0x66d40e0d2819a2264b2a61f5dd578573b9dedcec'
+  says: the v1.2 off-ramp 0x0af338f0 names this pool for USDM
+  for:
+  - notes
+- id: v12-pool4
+  call: '0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7'
+  fn: getPoolByDestToken(address)(address)
+  args:
+  - '0x59d9356e565ab3a36dd77763fc0d87feaf85508c'
+  is: '0x66d40e0d2819a2264b2a61f5dd578573b9dedcec'
+  says: the v1.2 off-ramp 0xb095900f names this pool for USDM
+  for:
+  - notes
+- id: offramp16-registry
+  source: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  file: src/v0.8/ccip/offRamp/OffRamp.sol
+  line: 671
+  has: address localPoolAddress = ITokenAdminRegistry(i_tokenAdminRegistry).getPool(localToken);
+  says: the 1.6 off-ramp asks the token admin registry which pool to call
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: offramp20-registry
+  source: '0x408428bca0e24a25ac8baac1b70f64af257717c3'
+  file: contracts/offRamp/OffRamp.sol
+  line: 750
+  has: address pool = ITokenAdminRegistry(i_tokenAdminRegistry).getPool(localToken);
+  says: the 2.0 off-ramp asks the token admin registry which pool to call
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: v12-own-list
+  source: '0xdf85c8381954694e74abd07488f452b4c2cddfb3'
+  file: src/v0.8/ccip/offRamp/EVM2EVMOffRamp.sol
+  lines: [527, 530]
+  has: (bool success, address pool) = s_poolsByDestToken.tryGet(address(destToken));
+  says: the v1.2 off-ramp looks the pool up in its own token list
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a274d6-b48a-72a4-bf82-b93ee2046de3"
   date: 2026-12-14
@@ -210,30 +290,30 @@ related:
 
 ## What happens
 
-This pool mints USDM when an off-ramp the CCIP router lists for a source chain delivers a message. The off-ramp accepts commit reports on ECDSA signatures of its signers, so a quantum attacker who derives enough of them can mint USDM to any receiver.
+This pool mints USDM when a router-listed off-ramp delivers a message. The 1.6 and 2.0 off-ramps ask CCIP's registry, which names another pool; v1.2 off-ramps 0xdf85c838 and 0xefc4a18a keep their own list and name this pool. Quantum-forged ECDSA commit keys can mint USDM to a receiver.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x66d40e0d2819a2264b2a61f5dd578573b9dedcec#code) mints the message's amount to its receiver, and only for an off-ramp the router lists.
-- The router lists [off-ramp 0x26d3681d](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) for one of this pool's source chains.
-- That off-ramp [recovers each commit signature with ecrecover](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) to a configured signer.
+- [releaseOrMint](https://etherscan.io/address/0x66d40e0d2819a2264b2a61f5dd578573b9dedcec#code) mints the message's amount to its receiver for a router-listed off-ramp; the 1.6 and 2.0 off-ramps ask CCIP's [registry](https://etherscan.io/address/0xb22764f98dd05c789929716d677382df22c05cb6#code), which names 0x4109f7e5 for USDM.
+- The router lists [0xdf85c838](https://etherscan.io/address/0xdf85c8381954694e74abd07488f452b4c2cddfb3#code) and [0xefc4a18a](https://etherscan.io/address/0xefc4a18af59398ff23bfe7325f2401ad44286f4d#code); each v1.2 off-ramp's getPoolByDestToken names this pool for USDM.
+- Their v1.2 commit stores [0x8dc27d62](https://etherscan.io/address/0x8dc27d621c41a32140e22e2a4daf1259639bae04#code) and [0x9b2eed6a](https://etherscan.io/address/0x9b2eed6a1e16cb50ed4c876d2dd69468b21b7749#code) recover each commit signature with ecrecover to a configured signer.
 
 ## Reviewer notes
 
 ### Mechanism
 
-releaseOrMint(receiver, amount, remoteChainSelector) runs whenHealthy (the ARM proxy 0x411de17f must not be cursed) and onlyOffRamp (s_router.isOffRamp(selector, msg.sender)), consumes the inbound rate limit, then calls USDM.mint(receiver, amount) with the MINTER_ROLE it holds on USDM. The off-ramp executes messages from commit roots its OCR signers signed; MultiOCR3Base recovers each signature with ecrecover and needs F+1 distinct signers. The router lists the OffRamp 2.0 at 0x408428bc for the same source chain, which verifies messages through its CCV; either off-ramp's delivery runs the same mint. The pool's owner 0x44835bbb sets its router (setRouter, line 115) and rate limits.
+releaseOrMint(receiver, amount, remoteChainSelector) runs whenHealthy (the ARM proxy 0x411de17f must not be cursed) and onlyOffRamp (s_router.isOffRamp(selector, msg.sender)), consumes the inbound rate limit, then calls USDM.mint(receiver, amount) with the MINTER_ROLE it holds on USDM. The off-ramp executes messages from commit roots its OCR signers signed; the v1.2 commit stores 0x8dc27d62 and 0x9b2eed6a recover each signature with ecrecover (OCR2Base) and need F+1 distinct signers. Off-ramps 0x26d3681d and 0x408428bc ask CCIP's registry 0xb22764f9 in _releaseOrMintSingleToken; it names 0x4109f7e5 for USDM, not this pool, so they cannot reach it. Version 1.2 off-ramps 0xdf85c838 and 0xefc4a18a keep their own pool list and getPoolByDestToken(USDM) returns this pool. The pool's owner 0x44835bbb sets its router (setRouter, line 115) and rate limits.
 
 ### Checks
 
-- eth_getCode at block 26,615,000: 11,549 bytes
+- eth_getCode at block 26,700,000: 11,549 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,615,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
+- owner() at block 26,700,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify/Blockscout/Routescan for 0x66d40e0d2819a2264b2a61f5dd578573b9dedcec: verified, name BurnWithFromMintTokenPool
-- value at block 26,615,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The related RMN card (0xe8464c35) is RMNRemote 1.6.0; the proxy this pool reads answers 0x0b047953 (RMN 2.1.0), which has no card of its own.
-- The other source chains' off-ramps were not read.
+- The router also lists v1.2 off-ramps 0x0af338f0 and 0xb095900f; each getPoolByDestToken(USDM) returns this pool. The 1.6 and 2.0 off-ramps ask the registry, which names 0x4109f7e5 for USDM.
 - Rated MEDIUM: a forged commit report mints USDM, and the fix is new commit verification in CCIP plus a router or pool change, so several parties act.
 
 - Second reading (#2690): the source chain is supported and not cursed, USDM is not paused, and the inbound rate limiter is on (capacity 1,000,000 USDM, 11.6 USDM a second), set by the pool's owner; it bounds a forged mint per window, it does not stop one. MEDIUM holds, as for the other CCIP pool cards.
@@ -242,3 +322,4 @@ releaseOrMint(receiver, amount, remoteChainSelector) runs whenHealthy (the ARM p
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26615000.
 - 2026-12-14: confirmed by a second reader (#2690); supported chain, curse, USDM pause and rate limiter added as checks; MEDIUM kept.
+- 2026-12-26: corrected the reaching off-ramps to the v1.2 ones 0xdf85c838 and 0xefc4a18a, pointed recover and quorum at their commit stores 0x8dc27d62 and 0x9b2eed6a, and re-read every check at block 26,700,000 (#2690).
