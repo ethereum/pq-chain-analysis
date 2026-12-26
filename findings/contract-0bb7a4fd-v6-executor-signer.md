@@ -176,7 +176,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks now back it: signer constant and ecrecover gate in code, router swap passes and one changed bit is refused, holdings are dust (node, card block: 1 wei WETH, no pool); LOW by design."
+  claims: "15b8919628d1373007ad9eb416703c41973ff5e01c8fd04e967d7011d77671c1"
 related: []
 ---
 
