@@ -3,7 +3,7 @@ id: contract-fcf1e3fa-rotate-signer-before-migrating
 format: 2
 title: LOOM vault withdrawals stop if its one validator's account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users send their own validator-signed withdrawals and cannot make it vouch; only validator signatures
   change the set.
 category: migration-notice
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the payout recovers a validator signature bound to its sender: it passes for its caller and reverts 'Message not signed by a validator' for any other (caller-sends, bound-to-sender); the one stored validator also approves set changes, so users cannot make it vouch and no direct setter replaces it: unfixed third-party. Every check re-ran ok."
   claims: "c342cde5ec1fb6d7ee18d35f3fdbfdd0938a9d202fd8f004ca62108c0234a2b1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "d68f2ba29dad2ea814453e4c522e391a47ca00f99c93f6327574cc69f2bb0267"
 related: []
 ---
 
@@ -213,3 +219,4 @@ Unverified code, read from heimdall's decompile (a lead) and checked against the
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: #3445: kept with unfixed: third-party; users send their own validator-signed withdrawals.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

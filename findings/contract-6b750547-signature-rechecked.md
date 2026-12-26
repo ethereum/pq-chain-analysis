@@ -3,7 +3,7 @@ id: contract-6b750547-signature-rechecked
 format: 2
 title: Swap providers can lose a claim if the user moves to real code mid-swap
 status: candidate
-severity: LOW
+severity: HIGH
 justification: A user who takes real code mid-swap voids the release a provider claims with; the live owner can upgrade.
 category: voided-by-migration
 pattern: PQ-15
@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeSwap needs the stored user's release signature; only that user's code could vouch, which the provider cannot make it do. The payment on the other chain is a question, not a claim."
   claims: "79fe0aceddd494bdf8e8a08d6718e38baef5e1a14447929b1bc55b47ff8964ab"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "c397f2e269fd98f07ae5a66035a960071ae068600dcf551a913f2eecaed15240"
 related: []
 ---
 
@@ -277,10 +283,11 @@ Users post stablecoin swaps here; a provider claims the posted funds with the us
 
 Unverified implementation 0xcb91…c7a9 behind an EIP-1967 proxy; read from its bytecode and a decompiler's reading. postSwap(encodedSwap, r, s, v, postingValue) recovers a request signature and requires it to equal the initiator packed in postingValue (bits above 40), then stores postingValue in the posted-swap map (slot 0x6a) and pulls the tokens. executeSwap(encodedSwap, r, s, v, recipient, depositToPool) reads the posted value, recovers the release signature (EIP-191 or typed, with a TRON variant) and requires it to equal the stored initiator ('Invalid signature'), then credits the swap's amount to the bonded provider. cancelSwap(encodedSwap) works only after the swap's expiry ('Swap is still locked') and returns the posted amount. By the design, the provider has paid the recipient on the target chain against the same release before it calls executeSwap; no read on this chain shows it. Under EIP-8151 the recovery returns no address once the initiator's account has real code, so executeSwap reverts and the posted funds go back on cancel. upgradeTo and upgradeToAndCall require the caller to equal the address in slot 0x6c (shifted one byte), 0x00c8…8ede, an account with nonce 9 and no code. Supported tokens at the block: USDT and USDC.
 
+Rated HIGH (R4, the owner, 2026-12-25): the provider loses its claim without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: the earlier claim of one stored signer key replaceable only by upgrade: the recovered address is compared with the initiator of each swap (stored by postSwap, or passed to lock and release), not a stored signer; no signer setter exists.
 - Ruled out: an ERC-1271 path for initiators with code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the implementation's code.
 - Ruled out: a fixed gas amount: the recovery calls forward all gas (GAS before STATICCALL) and no PUSH2 3000 appears in the code.
 - Ruled out: a loss on the target-chain side here: if a user takes real code after a provider locks, release fails and the provider gets its funds back with unlock after the lock period.
@@ -297,3 +304,5 @@ Unverified implementation 0xcb91…c7a9 behind an EIP-1967 proxy; read from its 
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed (#3520).
 - 2026-12-22: #4646: says why the amended EIP-8151 does not help. The payment on the other chain left the shown text, as the lead asked (#3537), and is a question now: back to candidate. Rating unchanged.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the provider loses its claim without the update.
+

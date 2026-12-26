@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The farm holds less WETH than it owes the one account named; with WETH added withdraw pays it, and with code it reverts with No Contracts Allowed! emergencyWithdraw and the rest of the card are unchanged."
   claims: "ace898e2212ab3e92698bf424f8af733ef225a94e2312a0f80c57978818191a1"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: both exits refuse an account with code, the farmer's call passes without code and is refused with one byte, and the holdings match."
+  claims: "ace898e2212ab3e92698bf424f8af733ef225a94e2312a0f80c57978818191a1"
 related: []
 ---
 
@@ -262,3 +268,4 @@ At the block, 6 accounts have a stake, 0.00199878 LP tokens in all; none of them
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4825: withdraw was replayed with WETH in the farm: it is short of WETH, not broken; two sentences and five checks added.
+- 2026-12-24: #5097: at 26,690,000, 6 accounts; none has code at 26,699,774.

@@ -333,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The 29.03 aqruUsdc withdrawal reverts because the vault holds no USDC, passes with USDC added, and refuses the account once it has code."
   claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: withdraw and withdrawAll refuse an account with code, the delegated staker's call is refused and passes once cleared, and the router holds the shares stated."
+  claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
 related: []
 ---
 
@@ -363,9 +369,8 @@ At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29
 - Read at the block: the role holders, the list entry, the router's shares, the ProxyAdmin's owner and that owner's code and nonce.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, the list's role holders and the proxy's owner added. The counts of 2 depositors and 1 with code stand.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 - 2026-12-23: #4825: the withdrawals that revert were replayed with the vault's token balance raised: they pay; one sentence corrected, four checks added.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0xd5bfcba7edf6ddfdd992280eaadc5e33a2c82e69.

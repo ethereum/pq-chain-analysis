@@ -135,3 +135,4 @@ At the block: balance 0.0028 ETH; the replayed withdrawal was in block 26,106,40
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
 - 2026-12-22: #4529: reworded: the revert is at line 476.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

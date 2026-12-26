@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x3ae1f70cf6da80955936f5599d103fcf62162d10#code
   proxy_of: null
-  copies: 386
-  family: '0x9f1fbe4e826b20cc2a98b1140346aeeeccd528a64fb76fea344403c733419789'
+  copies: 8311
+  family: '0xd137e258eb425e72a0d99b59535838c177dc4d41d01e030949703f092e91e605'
   upgradeable: null
   admin: null
 value:
@@ -154,3 +154,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Reconstructed 0x3a
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 51 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 386 -> 8,311, every account on the delegate at block 26,590,000 (#3670); 1 left out, in another delegate's list.

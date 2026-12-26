@@ -15,8 +15,8 @@ contract:
   address: '0x0c37508508ac49a9f1ca1eed2303a8a3a557bebf'
   code: verified
   code_url: https://etherscan.io/address/0x00000000000f75216f9a9f23d82c287aa2446bf9#code
-  copies: 5
-  family: 174b1daf71813ce394a1a75e7a90d549
+  copies: 4
+  family: '0xd6d49957ea906dad7af2dfd4990dda59d0374d3447e5ce4d31f3e083abf4b1e3'
 value:
   usd: 4311
   whose: operator
@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers only address(this) (RelayExecutor.sol:36) and execute needs msg.sender==this (ERC7821.sol:186, PartialReverts:37); 7702 delegation confirmed on node"
   claims: "af4d981a83da26ee4db05c352d42f840f8eabfb735e9c9ad83a686e5b47b2bc4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 4, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "be4617369c43a1c3a95314dd39e7c3c3919baf76ddfeafad7ea79c3a7efb7c51"
 related: []
 ---
 
@@ -191,7 +197,7 @@ The address is an EOA whose code is the EIP-7702 indicator to RelayExecutorParti
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 4 accounts delegate to this code.
 - Ruled out: another key, owner or module: the logic has no storage and every signed path compares the recovered address with address(this) only (RelayExecutor.sol line 36).
 - Ruled out: an entry point or opData signer: execute reverts on any opData (ERC7821.sol line 190) and otherwise needs msg.sender to be the account (lines 186, and RelayExecutorPartialReverts.sol line 37).
 - Ruled out: a break with nobody migrating: the recovery uses Solady ECDSA with all gas forwarded, the account keeps its delegation, and the dossier lists no replays for this code.
@@ -201,3 +207,4 @@ The address is an EOA whose code is the EIP-7702 indicator to RelayExecutorParti
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 5 -> 4, every account on the delegate at block 26,438,999 (#3670).

@@ -289,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. withdraw reverts for lack of WETH, pays once WETH is added, and refuses the staker once it has code. The rest of the card is unchanged."
   claims: "a72951dbd32866f42cf7c33e744a24a23edc5bf7f5cd00b01b8b0046dd226bfd"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: both exits refuse an account with code, the delegated staker's call is refused and passes once cleared, and the pool's 233 NFTs and WETH balance match."
+  claims: "a72951dbd32866f42cf7c33e744a24a23edc5bf7f5cd00b01b8b0046dd226bfd"
 related: []
 ---
 
@@ -323,3 +329,4 @@ At the block, 108 accounts have 233 NFTs staked, and 8 of those accounts have co
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 - 2026-12-23: #4825: withdraw was replayed with WETH in the pool: it is short of WETH, not broken; two sentences and four checks added.
+- 2026-12-24: #5097: at 26,690,000, 108 accounts; at 26,699,774, 8 have EIP-7702 delegations: 0x07ebeb4187493edbf794ea1816d14765cdc318e8, 0x1098c4ae9a143f539f829d320eaa8189a15ce4d2, 0x365890450a328280bdaaf39967ee62fd465ece54, 0x69b2af334f3b377efb88a3fc97c789f7c62370dc, 0x6d31ddc5fba308b3f4678c5e377ae10dfec8c5e1, 0x8be38e600695c0760890686a2fc7aeca52175f5f, 0xb401953a18b321f7f6aec1229909997518404ddb, 0xf4f7f1bd0905efe61382de895ec3c1ed321b995b.

@@ -351,7 +351,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the attestation signer is the owner's code-less key, the owner-only setter and operator gate are checked, and the route flags and live attestation are read"
   claims: "403df037789a632f96765b5d5d2fc7bdcd83e4df248ab3259ce8bbcaa3cb5c65"
-related: []
+related: [armoreumcustomdvn-d96a211b-dvn-signer-key]
 ---
 
 ## What happens

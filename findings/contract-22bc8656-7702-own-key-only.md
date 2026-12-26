@@ -15,8 +15,7 @@ contract:
   address: '0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8'
   code: bytecode
   code_url: https://etherscan.io/address/0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8#code
-  copies: 2
-  family: 0199ed3573e29e4dbe653203182303c3
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -125,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0xbcdb...a149 read on node; its bytecode recovers via precompile 1 and reverts 0x8baa579f unless signer == ADDRESS in all 3 signed functions; no 1271 or direct path"
   claims: "710512d22eb923c526309e5699b5db574d9ccd78b2fc413d2e486a8b8698ed14"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "01eca0b432db6841f5737d3d8f16f204713cd53724f81a5645e725e962686d7d"
 related: []
 ---
 
@@ -145,7 +150,7 @@ The account's code is the EIP-7702 indicator to 0xbcdb...a149, unverified logic 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or second-key path: isValidSignature (0x1626ba7e) is absent and the only comparison after each recovery is with ADDRESS.
 - Ruled out: a fixed gas amount for the recovery: the code's precompile call forwards GAS, all remaining gas.
 - Ruled out: breaking with nobody migrating: the account is a delegated EOA, which EIP-8151 still recovers; the dossier lists no replays.
@@ -160,3 +165,4 @@ The account's code is the EIP-7702 indicator to 0xbcdb...a149, unverified logic 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

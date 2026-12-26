@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: c1, c2 and const show the immutable BN254 Groth16 check; pool-ragequit-proof and pool-ragequit-pays show the pool pays out on it; no other finding covers this address."
   claims: "2bff9ae543dd15e25554b226befa8fb7bfd5a2cff8d5e92e9e575b9dc705c0e2"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyProof is a constant-key BN254 Groth16 check, the pool's immutable ragequit verifier is this address, and the pool holds 1,000,000 raw USDC units."
+  claims: "2bff9ae543dd15e25554b226befa8fb7bfd5a2cff8d5e92e9e575b9dc705c0e2"
 related: []
 ---
 

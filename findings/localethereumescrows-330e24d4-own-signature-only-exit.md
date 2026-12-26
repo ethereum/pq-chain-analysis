@@ -408,6 +408,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The arbitrator sends the call and chooses the outcome; its fee does not count, as for every arbitrator, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "4c956ff72664e4f08aa489c502cf302e5a3d885f8e7ac87e8127dc2c9c2672b6"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "6c6be2830387bd64b85fa3576b8bc806afcd82b9572313c01f0634eb4caa1c57"
 related: []
 ---
 
@@ -443,3 +449,4 @@ resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbit
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: the arbitrator sends the call and chooses the outcome; its fee does not count, as for every arbitrator, so it stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.

@@ -310,6 +310,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The farm holds less WETH than it owes the one account named; with WETH added withdraw pays it, and with code it reverts with No Contracts Allowed! emergencyWithdraw and the rest of the card are unchanged."
   claims: "2b475c2668641a79d2cc88af464ea3d2d6a0a7b27556e8fa2d4bd22a78b9b7cf"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: both exits refuse an account with code, the delegated holder's call is refused and passes once cleared, and the five holders' stakes match."
+  claims: "2b475c2668641a79d2cc88af464ea3d2d6a0a7b27556e8fa2d4bd22a78b9b7cf"
 related: []
 ---
 
@@ -343,3 +349,4 @@ At the block, 29 accounts have a stake, 130 LP tokens in all; 5 of them have cod
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 - 2026-12-23: #4825: withdraw was replayed with WETH in the farm: it is short of WETH, not broken; two sentences and five checks added.
+- 2026-12-24: #5097: at 26,690,000, 29 accounts; at 26,699,774, 5 have EIP-7702 delegations: 0x5d48bbae07644efbdf837a1881e645353a0e2d8f, 0xe1a16274d48bfded0db57ff6534caa270ff1f637, 0x45a05044bd538e8fe8f09e674d77fcc3baab2afa, 0x2389b162e4d22ad91b8820da0652f6cf115f33d5, 0x766c2127e4f9c12455d6710e7fde46f4e02b7e57.

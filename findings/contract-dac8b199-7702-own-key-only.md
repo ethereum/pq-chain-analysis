@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xba823e2a017e3eb7cd18042c737784a0bf767b16#code
   proxy_of:
   copies: 3
-  family: '0x4bf112171bb3919525297525589c3f2b2c7d063e0439aab1ca312d85d0a13031'
+  family: '0x04d3a8ce5c1e6ee4406833b08f58aac1f6d2c6ee88733217e5604bb6b1b78a6b'
   upgradeable:
   admin:
 value:
@@ -138,3 +138,4 @@ The address is an EOA delegating to unverified 0xba823e2a. 0xaea6ced2 takes an o
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): disassembled the runtime (the recover helper compares only to ADDRESS; the order path writes the nonce slot and runs the order; the dispatch carries five token receive hooks — 0x0023de29 is the ERC-777 one, not ERC-1155 — plus getters and two unknown-4byte views), replay already on the card.
+- 2026-12-24: copies stay 3, every account on the delegate at block 26,590,000 (#3670).

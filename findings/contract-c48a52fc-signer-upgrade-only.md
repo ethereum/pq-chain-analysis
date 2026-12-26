@@ -17,7 +17,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xc48a52fc5c92fbd86fd90d31d77d77d56e78b1fe#code
   proxy_of: '0x9759b729ac0a196bec31c4b96cd3780020effddb'
-  copies: 1
+  copies: 8
+  family: '0x5f3fd1c23ff952bc6adbf3db90ced818565a64495e219141bb7ca9b010ff879a'
   upgradeable: 'yes'
 value:
   usd: 383
@@ -169,6 +170,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: handleops-whitelist
+  call: '0xb800ba07e7bd6f5cf7b6d5c6afe156e66156bc45'
+  data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  reverts_with: called by illegal bundler
+  says: handleOps reverts with 'called by illegal bundler' for a coded caller (Multicall3) as only whitelisted bundlers may submit
+  for:
+  - what
+  - evidence-2
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -213,6 +223,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp checks the ECDSA signer against owner slot 2, set once by Initialize (own, cmp, init, w2); upgrades need self-calls (self); handleOps admits only whitelisted bundlers (gate, flag, wl)"
   claims: "03dfdaa26fa1d3fe6cb6f87424ce934e5c4bf2e427d340f9b6bbfe48b092918d"
+- who: "skylenet:T-01a2a614-9897-77cd-a58f-2438228d0690, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp checks the ECDSA signer against owner slot 2; the custom entry point's handleOps reverts for a coded caller and the owner is not whitelisted, so no vouch can be set."
+  claims: "10002fb485366d8a11ae70d73490a9725657860fee7117158cbeb37e6c29ead9"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "10002fb485366d8a11ae70d73490a9725657860fee7117158cbeb37e6c29ead9"
 related: []
 ---
 
@@ -234,7 +256,7 @@ The address is a Safe-style minimal proxy: it delegates every call to the single
 ### Checks
 
 - Name: Routescan holds verified source for this address as SmartAccountProxy; Etherscan and Sourcify have none.
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,438,999; 8 addresses run this code.
 - Ruled out: an ERC-1271 path for an owner with code: the logic's only STATICCALL is the one to the ecrecover precompile (offset 0x211e); isValidSignature in the logic is the account's own answer and recovers the owner the same way.
 - Ruled out: a fixed gas amount: the recovery forwards all gas (GAS before STATICCALL), so nothing fails with nobody migrating.
 - Ruled out: a direct path for the owner: the execution functions are gated to the entry point or to the account itself, and no module is enabled.
@@ -245,3 +267,6 @@ The address is a Safe-style minimal proxy: it delegates every call to the single
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5003: re-judged under the owner's self-bundling ruling: its custom entry point 0xb800ba07 admits only whitelisted bundlers (unrestricted flag off, owner not listed), so the holder cannot send handleOps itself; stays no-vouch. Copies recounted at the block: 8 addresses run this proxy code.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

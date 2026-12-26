@@ -3,7 +3,7 @@ id: contract-23c5a1bc-fixed-signer
 format: 2
 title: Bridge users get no release once two validator accounts have real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Three of four fixed validators must sign; users can't vouch for them, and no function replaces one.
 category: migration-notice
 pattern: PQ-17
@@ -45,6 +45,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The release trace recovers three of the four code-fixed validators, quorum is 3, the release passes from an unrelated sender and fails when one signature digit changes; no setter replaces a validator, so users cannot vouch for them."
   claims: "047e9fc05627e39e22f23b3d596e05747826ee79479ec344db67a45b3f27781b"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "e69b071a7eb4f3d8777a7829784aa9743f104e87e8a60c4644cec26f2f8027f1"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and header facts re-ran ok, no other card covers this issue; the admin can rescue other tokens but not the bridged one, and no function replaces a validator: CRITICAL by R3/R4."
+  claims: "e69b071a7eb4f3d8777a7829784aa9743f104e87e8a60c4644cec26f2f8027f1"
 related: []
 unfixed: third-party
 checks:
@@ -236,3 +248,4 @@ The contract checks block headers of another chain (SNP_CHAIN_ID 4744). It recov
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: rechecked for #4709 and #4768 with a static search for calls to ecrecover, after the first scan had missed functions. Filed: users send what fixed validators sign.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

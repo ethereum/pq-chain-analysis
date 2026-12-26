@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xfbc128067a2fe13c11bbc6cc55f29aa1f27630da"
-  name:
+  name: Pyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xfbc128067a2fe13c11bbc6cc55f29aa1f27630da#code
   proxy_of:
   copies: 1
@@ -75,6 +75,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the deposit that fills the round pays players by unchecked send in its transaction; no owner, withdraw or selfdestruct; 3 ETH held, 31 of 36 slots filled."
   claims: "dade0d0fd7c2d37e5936e8caa603192b6209bded5e40c7befd4cad28f9cd3ad2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "7ccedc59b70b5ffbe06a6154e721c94038f608220f741c34afa8b1c7fc6436fe"
 related: []
 ---
 
@@ -104,3 +110,4 @@ Etherscan's verified source: the fallback (lines 16-43) stores each depositor of
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 36 accounts are owed or hold value; no refused account is established at 26,699,774.

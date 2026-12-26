@@ -2,6 +2,10 @@ family	address	why
 04cf3c8fd6db8947cf769ef8d03763ac	0x0bea12e1ad35505dc1e23127653805c7aab197bf	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 04cf3c8fd6db8947cf769ef8d03763ac	0x2579358bb6f2339b2b059f0e7a501831828b0a3f	the study lists it as a copy (constant delegate, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
+0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-16: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-16
+0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-17: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-17
+0x01aa73b0c0235e8d45f04139a4b4b6825ff1a92503f315d1137d06d630f1d935	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x117578264b0310837fd764212d60de881a9a869e6354a61c0e9723b6bf37c5de	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x042f85f45fabec4325ead97ea803874db363c7d5	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (16059652060179835778580750 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x11457ef2b71087d18651106f23ed59dd8ec0da6c	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (14213463657931536764587 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x1f6de4610517936610b0fb6cdc3497a7b06de970	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (17255787064975799587837513 here)
@@ -23,6 +27,53 @@ family	address	why
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xe5843f99fc7598290eff65e8ae431932e731e23a	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (19076923659781353304617060 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xee9d02cb7b1e983fe56d94bfe115879c0c50f40c	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (14089102612874245889927 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0xeed7ca84ffc64c4fd863cce5e58eceeb54ac9c83	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (100000000000000 here)
+0x16a375dfbc2d136d0399e5cf6c6fedc8a15b72ac583cb14cf1598ba6b6a9c711	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x1a9a976a2e69a5fa2fc159e5b49fe67caa7af872513e604f61e57935e16798c7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x2714d657486e17813fce7587a04d197e224e3dcf35b860667db18fe7c774af37	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x2b6ce204a8a343140778348f8b876340783140b25e0c1e774cbacd523c0b554c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x304499379596311dac46299ff59638bd9f39518129ab0881279b2ddd466b3f12	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x3b556f8c1ca399fe6d2b3921a0afb139dea6e3105a1e17a1f7babcb5f5beff75	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x3c7a0dd264bef43738968379c2155fe4029bea58ec39a3d4395c1999020e24aa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x40fcbe7cbf7641c433aaee5f8c521cec8c7beb8dd791e0e3f0bf4758f478531f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x4858cda4c484d8429a04b608d2a2f844b65ec40cac334b4cfb829bad869d5fc1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x4c4ce1a53779a78fc44bcd0e6b35beefba73892d3a814799dc2f0c48d9e4cc29	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x4f2a1cb6cfaa45711ad3a972e33c2ac9bc21c7cb25b385fb3278171b518d3154	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x5268ab666d60e05843411ec61986b2ebbb317573e083e298b4deaca6c31e8285	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x5913e38527325bf865e1c13811016c50c5855914fe3f3d273383e5f15c936ffd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x5c9bebd9565dc80822821e65b10eee76047d3c6e62031e0f117f1c785a76c4b5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x606db67621655bab4cac50ff633bd49330cb77538dad357767f9be8800fdd7d5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x67be04c4930cf2bcca6b6685ca8e085e66a7715018fe421d47f04865aa38d26f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x6ae2c4fd010fc4827fd7a387c1f916406ef5c6659806536ed38e7b89170e8e76	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x6e141af523dd2fc177cd56c7d4bc65cb4397ea0f87ed121d76a3366f4ac92e07	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x74e0476027fd74fcad56f9d9a8709e7ea952f41c2d392448b4fa664596087fb0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x7f87c17ca556c8c1787eabc5f4ce4f55ecaf023e53b94f5e651ce8bbc9828129	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x88b01f8bd8fb90301eb15681b9a2a4c25f760d41320cb4e13545b0aaf18025c0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x8b05acded0b1bc842330de9d979023174ef655eb767fea3c1644e741ecfa6f47	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x92ab3519da2853a62cfe92b444994b0041e20d58c0607da973079f09052258f7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xa4c36b3b05ae5e053da5f517e169a5c8e8cf76fc966e2e02dbfa1b4b0542632b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xa717056ec8ad3e9799394a201286eb1fe1e7ebb2357dda8844d1e430c79261df	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xacf43a11f8a8992431bcc91b598e358e1a75a9c515b0f6550c3d1be3ce83c6e2	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xb03c886633b0f2a066c08fea551f3f0e2a67e51dd5dbc68bffbceb38003c62c4	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xbd4ebedf300e5ca968e63901183fbfc8befc517f20534c2348dd47c4db7ad7b1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xbed28a91e35216b498f227577099aa857ff3e6891a09b31a767b93781c0659dc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xca3c7131d29dfd7d8f281d67905670fd53e7881ac1b0d917d638c75054488a26	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xcb259538dd699e7e146ff7252f87a4fb13dda6628655068cd797ceda30196d8c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xcbcbca0d2e88bb14ed42b4a287fb8971c57b29d1d9ee6d44cb9f843e9ef20b0f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xd364824b6d25c263c3d5c941282db301b6cb1161f09d7b3c3f75d871b1d24c17	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xf80396c63fec6cbc6b62da37639228c00c83089cac51a379f382d33f108398aa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x087e81ff4a7dfa5d40ed74b53b8e14067214092a	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x4a1958ad5a8af3629d417a72720e93ab328e082a	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x4f960aad12e33768d8df20a0798bc0a6b52cacf7	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x64b49c44f29b5f8cb366564b7fa30df41ddbc3e9	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x6efd52117258f7a11a54e0e86f62a1395f67f69c	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x8ccd733411ab0c66becb5c875547397c36afd850	check validators-empty gives FAIL: (), 0x0000000000000000000000000000000000000000 here, and the card's what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0x969be6d9388f07fa8512c347beea936277d76e55	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xa0328fcdcb1f2cc5cae10c33fb5e544356ca1fe7	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xa39a735ce4261a24315c5604a009a2cf56e02ce5	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xd82329a65a7a4a9d890804dd73601356d8e0a79b	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xf6b06263290d6627a1ce61cac5b50f612e0cd962	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xf941939d249024ba89a53a41645095741b642e63aa63064745960a1436a345b8	0xfec4c8bc1abd2f6efb4b52c36cb9f57870522a9c	check realcode-ok gives FAIL: 0xffffffff00000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xfa89a5586cdac3b61801a85b17321d0dfba3b3346aea58833261cda6782b0f16	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 1aad1a8a5155e2016b363631b90865e6	0xf4061630645f15bd1122614bcd71403c1f53a10f	check ntok gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
@@ -273,70 +324,11 @@ family	address	why
 3506ea2115157e22235a163e82b13159	0x7e227919a7da551af542e4574328ef4eeee9398c	check bank gives FAIL: 0 here, and the card's what rest on it
 3506ea2115157e22235a163e82b13159	0xd076d68cc7efb6b54a303bf3a1f01d8cf2d2a3b5	check bank gives FAIL: 0 here, and the card's what rest on it
 4379653ad3f912cf53d8c0dfc9499bed	0x2c4e730d2a181d0260fafdecff5132c74942fedb	check delay gives FAIL: 123 here, and the card's what rest on it
+4c461c57446e3e0f9cec219f328fab55	0x5b606943b36f3569e00ec4178a9f83eea8730184	check open-channel gives FAIL: 0, 0 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0x21e1caa59b38dfbea58f5955448f079042dbf142	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0x5cbf93322d5e9f0991e424d5942daf57e4d6bc50	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0xa44b11267e1ef458a41ddf05e20a7749b79b335b	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0xbd08c2be35c1aca9a6d45f53e2d1856090c9d8ff	check period gives FAIL: 100000 here, and the card's what rest on it
-65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
-7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
-7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
-85a80dc24772a7c735d678a742aedcb8	0xeb0fd129d83b4817ba7efae1809f94a6a7067334	check cbtx gives FAIL: block 6,719,178, to 0x915eeb333de7a217df33b7bc0fb0a60a here, and the card's what rest on it
-88ea0504a7301a2bfd5e1fdafb4d51ed	0x42b7c3dae45084fe3983725a70ec01ff4c05efed	check finishing gives FAIL: False here, and the card's what rest on it
-8b7c2aa5e6ebbe8fefad7851cadfd731	0x44093e02e18e5df0104bdcf27c2b52262fb4efac	check eth-main gives FAIL: 18200000000000000 here, and the card's justification rest on it
-8f8e691102c82d666b6650c33f4e0693	0x071532bc0ad190e4a35d87e05d799e5d7835f4ac	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x089e800013cda36abd78be56cc51d57e883ecce0	with this copy's own values, What happens is 302 characters
-8f8e691102c82d666b6650c33f4e0693	0x0dbf6c068e04fd053cdd0a99f0f0afebe686f87a	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x0e543aae2f82fc90ed444d0993ad5d9a9051281b	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x10098785be8819234677618567d89bd8def8a31b	with this copy's own values, What happens is 302 characters
-8f8e691102c82d666b6650c33f4e0693	0x1bd0638ac1a885bec7e07ca71394afd35d9c06e6	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x27c6744154c3e19909526a9a5f5cce01c6236fc9	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x2d885e5386a9633c0e95e31e6f791368065e12b5	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x31d0aa25c87de3bef84fb3e9e2ed3439f5fa6ce3	with this copy's own values, What happens is 301 characters
-8f8e691102c82d666b6650c33f4e0693	0x3451edcbc599bc2f2bad7fca35fce555f5303105	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x4214efb1621d973f5d7cd49669ec859f25f41025	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x61f1af0c56080b217 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x469767fee2099aa4e54af7c25041c45af6959076	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x4f6706a265753b90ea7751b71d2ef58dd52bb35c	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x56c8e7019e4f231f796cd2fce0efacc515147482	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x6229ec6530b65a6350142e9f09b0e745aa7a5a36	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x6be901d0c28a790967c23a21ca09360325c2f976	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x0727ca41efc85f75c here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x6cddee5a905e0faa18b3f6357bde8bea9625a171	with this copy's own values, What happens is 303 characters
-8f8e691102c82d666b6650c33f4e0693	0x7a113f33de4ac4ccd5ec305a3874823bfb91f67f	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x854a59245368912929d6dd8f237031c09e7244c4	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x8b5b58c0be53732169b5dcb6bc04bfa2dd3f8e4e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x8c9ac1604b4291edd17534ebd020fbf94b4cb96a	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x963f5488cf4786c2986cb4b6b2e0afbd9be853e7	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x9986ca17d4173f9f0995fff2a481e8d6d9c7427a	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0x9ae4ec11fcbdbd608f3004681fc522877c66d914	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0xba77a5912edf2085a8314ca05af8e48c94eafa6b	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0xc85aa4d51283c2062b512533f7a6ba6c2cdba746	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0xccb6f923f5062093f3ac403ee8e5d655f9736b29	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0xceff73c4f49278bc392d0f0cb2534ba71b3c814e	with this copy's own values, What happens is 301 characters
-8f8e691102c82d666b6650c33f4e0693	0xd3d2e9e4596af0229c5b2fff00d69526cf4422b4	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0xdbc2f780b051a8ff763ae4f45f080854454515c1	its text names the card's balance (0.268 ETH), which this copy holds differently
-8f8e691102c82d666b6650c33f4e0693	0xf40d30f2f895ae8199748c996d5b59c508af2a45	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
-8f8e691102c82d666b6650c33f4e0693	0xf75a81d8eda2b9d9efe65347eb43e2802d0d9f54	with this copy's own values, What happens is 301 characters
-93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
-93941d18ad05cecc9065126740fec48e	0x8350ca1577f9e62d27a54ec59328548c4c1706fc	check entries gives FAIL: 0 here, and the card's what rest on it
-93941d18ad05cecc9065126740fec48e	0xa5d894237a8af64812953b1aee9e34f70800ce94	check entries gives FAIL: 0 here, and the card's what rest on it
-a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
-ac50eb69e17fe784a3a5e80da9fdd8b9	0x7d26e660c3e348e50386bcbf30475ebe4c8b2df5	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
-adf52f5a089fe1fc3938c52c1bfafaeb	0xb0dfef33474de3411a8ba0595062af1189702166	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
-adf52f5a089fe1fc3938c52c1bfafaeb	0xc32a2cf6a927d395f4a3ebd04b6ea84337521d1d	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
-adf52f5a089fe1fc3938c52c1bfafaeb	0xfdbcaf6cc7a4b7be8f862668b4c2bd6b979b5ce0	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
-b7b87df5355d43eee49107111bc0f29b	0xe0a63766b4c41a4cc74d803fbf82413c1312625a	upgradeable None, the card 'no'
-c045c1e1c369418b5e521882db9c1273	0x9e475f8b49be49daf0571a53dda0fc9bfdbcf505	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
-cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
-d286792239233b625b9abf638fb3861f	0x13a9a366d808d874e8c853fafc5851e8559e030e	code hash 0x99363902686647eba43754fa9a4e791c96893c2b48a2f3712e566b6ea2a0222e, the decompiled code is 0x4db901cbc664ba79a4585671f19e6702233ea7c4f44cdbfa406e5126e17b9c1a
-dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
-dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
-f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
-f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
-f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	check lucky gives FAIL: 88 here, and the card's what rest on it
-fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	check endtime gives FAIL: 1497140078 here, and the card's what rest on it
-0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-16: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-16
-0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-17: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-17
-4c461c57446e3e0f9cec219f328fab55	0x5b606943b36f3569e00ec4178a9f83eea8730184	check open-channel gives FAIL: 0, 0 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0x0396e4880feb28a74b14f927bb6edcf9ddb7a275	check dai gives FAIL: 0 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0x07606a4d7091e544572bf6a3bd74afb02ae95f96	check dai gives FAIL: 118035773434912222591 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0x07f1bad3969bb1f447404ad3315ee684d4125805	check dai gives FAIL: 0 here, and the card's what rest on it
@@ -411,3 +403,64 @@ fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	chec
 58b8e695129ef8eab1cfe41710150735	0xf8375eb0f79211df5b8b5d6162a69767a352dfe7	check dai gives FAIL: 0 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0xf94c04c2e6153eca79275be4c80c7508da1a7ebe	check dai gives FAIL: 710496139902183771496 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0xfcda8d056c38eec31f45a75aa9a64abf08c8a78b	check dai gives FAIL: 0 here, and the card's what rest on it
+65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
+7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
+7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
+85a80dc24772a7c735d678a742aedcb8	0xeb0fd129d83b4817ba7efae1809f94a6a7067334	check cbtx gives FAIL: block 6,719,178, to 0x915eeb333de7a217df33b7bc0fb0a60a here, and the card's what rest on it
+88ea0504a7301a2bfd5e1fdafb4d51ed	0x42b7c3dae45084fe3983725a70ec01ff4c05efed	check finishing gives FAIL: False here, and the card's what rest on it
+8b7c2aa5e6ebbe8fefad7851cadfd731	0x44093e02e18e5df0104bdcf27c2b52262fb4efac	check eth-main gives FAIL: 18200000000000000 here, and the card's justification rest on it
+8f8e691102c82d666b6650c33f4e0693	0x071532bc0ad190e4a35d87e05d799e5d7835f4ac	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x089e800013cda36abd78be56cc51d57e883ecce0	with this copy's own values, What happens is 302 characters
+8f8e691102c82d666b6650c33f4e0693	0x0dbf6c068e04fd053cdd0a99f0f0afebe686f87a	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x0e543aae2f82fc90ed444d0993ad5d9a9051281b	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x10098785be8819234677618567d89bd8def8a31b	with this copy's own values, What happens is 302 characters
+8f8e691102c82d666b6650c33f4e0693	0x1bd0638ac1a885bec7e07ca71394afd35d9c06e6	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x27c6744154c3e19909526a9a5f5cce01c6236fc9	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x2d885e5386a9633c0e95e31e6f791368065e12b5	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x31d0aa25c87de3bef84fb3e9e2ed3439f5fa6ce3	with this copy's own values, What happens is 301 characters
+8f8e691102c82d666b6650c33f4e0693	0x3451edcbc599bc2f2bad7fca35fce555f5303105	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x4214efb1621d973f5d7cd49669ec859f25f41025	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x61f1af0c56080b217 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x469767fee2099aa4e54af7c25041c45af6959076	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x4f6706a265753b90ea7751b71d2ef58dd52bb35c	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x56c8e7019e4f231f796cd2fce0efacc515147482	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x6229ec6530b65a6350142e9f09b0e745aa7a5a36	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x6be901d0c28a790967c23a21ca09360325c2f976	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x0727ca41efc85f75c here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x6cddee5a905e0faa18b3f6357bde8bea9625a171	with this copy's own values, What happens is 303 characters
+8f8e691102c82d666b6650c33f4e0693	0x7a113f33de4ac4ccd5ec305a3874823bfb91f67f	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x854a59245368912929d6dd8f237031c09e7244c4	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x8b5b58c0be53732169b5dcb6bc04bfa2dd3f8e4e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x8c9ac1604b4291edd17534ebd020fbf94b4cb96a	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x963f5488cf4786c2986cb4b6b2e0afbd9be853e7	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x9986ca17d4173f9f0995fff2a481e8d6d9c7427a	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0x9ae4ec11fcbdbd608f3004681fc522877c66d914	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xba77a5912edf2085a8314ca05af8e48c94eafa6b	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xc85aa4d51283c2062b512533f7a6ba6c2cdba746	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xccb6f923f5062093f3ac403ee8e5d655f9736b29	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xceff73c4f49278bc392d0f0cb2534ba71b3c814e	with this copy's own values, What happens is 301 characters
+8f8e691102c82d666b6650c33f4e0693	0xd3d2e9e4596af0229c5b2fff00d69526cf4422b4	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xdbc2f780b051a8ff763ae4f45f080854454515c1	its text names the card's balance (0.268 ETH), which this copy holds differently
+8f8e691102c82d666b6650c33f4e0693	0xf40d30f2f895ae8199748c996d5b59c508af2a45	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+8f8e691102c82d666b6650c33f4e0693	0xf75a81d8eda2b9d9efe65347eb43e2802d0d9f54	with this copy's own values, What happens is 301 characters
+93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
+93941d18ad05cecc9065126740fec48e	0x8350ca1577f9e62d27a54ec59328548c4c1706fc	check entries gives FAIL: 0 here, and the card's what rest on it
+93941d18ad05cecc9065126740fec48e	0xa5d894237a8af64812953b1aee9e34f70800ce94	check entries gives FAIL: 0 here, and the card's what rest on it
+a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+ac50eb69e17fe784a3a5e80da9fdd8b9	0x7d26e660c3e348e50386bcbf30475ebe4c8b2df5	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+adf52f5a089fe1fc3938c52c1bfafaeb	0xb0dfef33474de3411a8ba0595062af1189702166	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
+adf52f5a089fe1fc3938c52c1bfafaeb	0xc32a2cf6a927d395f4a3ebd04b6ea84337521d1d	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
+adf52f5a089fe1fc3938c52c1bfafaeb	0xfdbcaf6cc7a4b7be8f862668b4c2bd6b979b5ce0	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
+b7b87df5355d43eee49107111bc0f29b	0xe0a63766b4c41a4cc74d803fbf82413c1312625a	upgradeable None, the card 'no'
+c045c1e1c369418b5e521882db9c1273	0x9e475f8b49be49daf0571a53dda0fc9bfdbcf505	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+c24b5a05c34850eed31fc7c31f4a893f	0x278decfbf2992e5e492186d97f26b9ffca29436f	its card verifyingpaymaster-278decfb-paymaster-signer is about another issue (PQ-4); no copy card of this one yet
+c24b5a05c34850eed31fc7c31f4a893f	0xb92584ff37cfc0c4e010208676d09aeccc7085b9	check tampered gives FAIL: 0x here, and the card's what, justification rest on it
+c24b5a05c34850eed31fc7c31f4a893f	0xf7a4f3af2b630fbce850f997e7dc69f8bbe57eca	check tampered gives FAIL: reverted (eth_call: {'data': '0x08c379a000000000000000 here, and the card's what, justification rest on it
+c24b5a05c34850eed31fc7c31f4a893f	0xff313783839be6717ca9bc2e8cbda05f2aaf1386	check tampered gives FAIL: 0x here, and the card's what, justification rest on it
+cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
+d286792239233b625b9abf638fb3861f	0x13a9a366d808d874e8c853fafc5851e8559e030e	code hash 0x99363902686647eba43754fa9a4e791c96893c2b48a2f3712e566b6ea2a0222e, the decompiled code is 0x4db901cbc664ba79a4585671f19e6702233ea7c4f44cdbfa406e5126e17b9c1a
+dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
+dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
+f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
+f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
+f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	check lucky gives FAIL: 88 here, and the card's what rest on it
+fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	check endtime gives FAIL: 1497140078 here, and the card's what rest on it

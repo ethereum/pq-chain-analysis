@@ -4,7 +4,7 @@ format: 2
 title: BodyHub sale signers cannot be replaced if their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, buyers lose the mint and cannot make it vouch; nothing replaces it.'
+justification: "If a sale's signer takes real code, buyers lose that sale and can't make it vouch; nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers send the key's signature and lose the mint; the three signers are set at declaration only; they cannot make the key vouch"
   claims: "4b4350024fc5dfdddfa062002d454042924b56f31fec0c6a5a5b2b2732c6a198"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three sales, one fixed signer each, no writer after deployment; buyers send the signature and lose that sale, and no direct call replaces the signer"
+  claims: "4a95dd889612c2e33dca1f2f10764cbc00b26cfc6610569923a7e49b3cdbcdb2"
 related: []
 ---
 
@@ -244,3 +250,4 @@ SWhitelistMint, whitelistMint and publicSaleMint (BodyHub.sol lines 63-94) each 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: justification corrected: each of the three sales has its own signer.

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xb2b30d39074c52a60283a26f238abff31fcb4217#code
   proxy_of:
-  copies: 2
-  family: "0x9c650e075ce6059c015fe1d66c10c628d63eeb48dc10fb80b0d53ad62bd1688e"
+  copies: 3
+  family: '0x9c650e075ce6059c015fe1d66c10c628d63eeb48dc10fb80b0d53ad62bd1688e'
   upgradeable: "no"
   admin:
 value:
@@ -218,3 +218,4 @@ withdraw (lines 505-507) carries isHuman, which reads extcodesize of the caller 
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
 - 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3653): the gate reads the caller's code, not tx.origin; listed the other ETH sends; copies 1 to 2 (0xda8d7ff0 runs the same code); added the player-with-code check.
+- 2026-12-24: copies 2 -> 3: every address with this exact code (#3670).

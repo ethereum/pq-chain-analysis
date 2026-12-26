@@ -15,8 +15,8 @@ contract:
   address: '0xdea2ed23c9548c7b3e3c9df38b040599657727ee'
   code: verified
   code_url: https://etherscan.io/address/0x438f67c2aa7ff150352295dcb190c19fb6672ad5#code
-  copies: 335
-  family: 6cd0d62306306a6aab1a2e46505aecb2
+  copies: 346
+  family: '0x4438d1261794d566fbb21191c7311e6a1f62995cdd886031dacc5a0bdf05292a'
 value:
   usd: 14095
   whose: users
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Account delegates to AuthorizedExecutor (deleg); execute's only signer check is ecrecover == address(this) (AuthorizedCallVerifier.sol:48-51), no ERC-1271 or other key; balance and nonces match"
   claims: "31129baafc894bd4936455e69098e81696608db87f1fdd5d17c1219c829a4450"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 346, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "3c516055da9b9f4be214202dbd3857a61947bf1cad79c3a381b6dfdeba28f0de"
 related: []
 ---
 
@@ -158,7 +164,7 @@ The account's code is an EIP-7702 delegation to AuthorizedExecutor (0x438f67c2).
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 335 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 346 accounts delegate to this code at block 26,590,000.
 - Ruled out: an ERC-1271 or other key: the only comparison after the recovery is with address(this) (AuthorizedCallVerifier.sol, lines 48-51).
 - Ruled out: a fixed gas amount: the contract calls ecrecover as a Solidity builtin, which forwards all gas; the family's replay 0xfe7a4c26 succeeds under EIP-8151.
 - Ruled out: other copies of this code (335 addresses) are rows of their own.
@@ -167,3 +173,4 @@ The account's code is an EIP-7702 delegation to AuthorizedExecutor (0x438f67c2).
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 335 -> 346, every account on the delegate at block 26,590,000 (#3670).

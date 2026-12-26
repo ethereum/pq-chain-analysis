@@ -16,8 +16,8 @@ contract:
   name: BatchCallAndSponsor
   code: verified
   code_url: https://etherscan.io/address/0x02cd3408575d5d479ef5f4f7d49aeff1def30e02#code
-  copies: 694
-  family: 509ba39ce71cad30eaccc66ab7e1848b
+  copies: 680
+  family: '0x21285156c5501016d879d1216e4f8ce6551a2900ebca51f243d161250832b8cc'
 value:
   usd: 0
   whose: users
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "b0dc5cfb2850936de65130f87567bf8b2bc3996cc4d7e3ae5d44afe3ce7e0319"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 680, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "42a1dee798132868e1d4567b550fa45e73033c2f756b08d954f0d8c48f8180bc"
 related: []
 ---
 
@@ -182,7 +188,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 694 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 680 accounts delegate to this code.
 - Ruled out: an ERC-1271 or other key path: the delegate's runtime code has no isValidSignature(bytes32,bytes) selector, and the source compares the recovered address with address(this) only (lines 60-61).
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA calls the precompile through Solidity's ecrecover (ECDSA.sol line 148), which forwards all gas; the family's replay (0xcf852827..., another account of the same code) succeeds under EIP-8151 alone and fails only with the logic placed as real code. Not cited: it is another account.
 - Ruled out: unused: the account was called 3 times in the 90 days before the block, including the signed batch cited (block 25,969,804), and holds ETH.
@@ -193,3 +199,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 694 -> 680, every account on the delegate at block 26,438,999 (#3670).

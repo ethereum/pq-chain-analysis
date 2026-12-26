@@ -3,7 +3,7 @@ id: olinxmessageverifier-31d4753d-rotate-signer-before-migrating
 format: 2
 title: Takers' locked payments stay locked if validators move to real code unreplaced
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Anyone delivers the validators' signatures; the set changes only with a quorum of the same keys, who
   alone vouch.
 category: migration-notice
@@ -303,6 +303,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, member, propose, install and lock-open/release/settle-close settle it: takers' locks end only via deliver, and only a quorum of the same validator keys can replace the set"
   claims: "ca9bcafadca85a79450a66e2cc1b44c59946a48875d34e80c90255fd668ef9b9"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (proposeValidators), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "af667ceac3b5aa00b59a9244667143cae0d203f6b04cd58322f3fb17bf43213d"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok: ecrecover-only three-of-four validator quorum, proposeValidators and activateValidators rotate the set, no admin; no other card covers it."
+  claims: "af667ceac3b5aa00b59a9244667143cae0d203f6b04cd58322f3fb17bf43213d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (proposeValidators, and the exchange holds this verifier as an immutable); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "fc627a25a075779367f137a18f6b7e6420b89034e286a539f8b13ddf3cb54414"
 related: []
 ---
 
@@ -328,13 +346,14 @@ verifyAndConsume (OLinxMessageVerifier.sol, lines 89-102) is open to the immutab
 - Ruled out: an ERC-1271 or code-size branch for a validator with real code: _quorum has none (lines 177-186), and ECDSA.recover ends in ecrecover (ECDSA.sol, line 157).
 - Ruled out: another way to replace the set: only proposeValidators writes pendingSigners, only the constructor and activateValidators call _install; the source has no owner, admin or upgrade, and the tool read none.
 - Ruled out: a rated issue for a signature others already relied on: the signatures are checked in the call that uses them, and a validator that migrates does no more than one that stops signing.
-- Ruled out: the gas issue: the delivery 0xcfa98c79 fails when replayed under EIP-8151 with no account changed (check gas-row); that is this address's row under sender-gas-limits. So its run with code at a signer shows nothing about the signer and is not cited. The source gives the recovery no fixed gas.
+- Ruled out: the gas issue: the delivery 0xcfa98c79 fails when replayed under EIP-8151 with no account changed (check gas-row); it is this address's sender-gas-limits row. So its run with code at a signer is not cited. The source gives the recovery no fixed gas.
 - Ruled out: a change of the set waiting at the block: pendingAt is 0 (check pending).
-- Ruled out: the four other addresses that run this code: not read; this card is this address alone.
 - Ruled out: other callers of checkApproval: none in the verified source of the exchange or of its vault's control contract; the scan counts 2 codes holding this address, the second not identified.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-12: rewritten from re-run checks.
 - 2026-12-18: #3445: kept with unfixed: third-party: takers lose; set changes need the same keys.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer on R4.

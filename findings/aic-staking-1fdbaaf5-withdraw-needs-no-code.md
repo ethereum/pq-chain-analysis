@@ -218,3 +218,4 @@ At the block, 115 accounts have 130 AIC NFTs staked, and 10 of those accounts ha
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 115 accounts; at 26,699,774, 10 have EIP-7702 delegations: 0x14053b06d0094b3004d07d89745654f7b45e23e7, 0x2fa0bd091b78d9ef6a2fa308a562deb8b5c5019b, 0x60d71d296875cfb701949cec1ea6ac1ffd2e9a62, 0x6b5e8fa4a4399ad73985da3b50a32522a81e2f00, 0x9d9fa64bd35f06c9f0e9598a7df93c31d72d14ce, 0xc941b6df1cb43025457c7e75d1795bbbac4e9587, 0xc9d0b84cc579e50c5140be56faf6aaaae6878250, 0xcf495e2cc0b1a59ea07d71e322eced8c71bafa99, 0xd605383e005688499d7befeda60b63acbcf88d17, 0xe9504835ac8a68178aaffd3145fd7e4a48683d2a.

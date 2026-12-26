@@ -8,8 +8,8 @@ justification: Forged operator keys pay out the gateway's tokens; the fix needs 
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
   name: AxelarAuthWeighted
@@ -20,15 +20,15 @@ contract:
   upgradeable: 'no'
   admin: '0x4f4495243837681061c4743b74b3eedf548d56a5'
 value:
-  usd: 0
+  usd: 78654828
   whose: users
-  basis: held
+  basis: escrow
 activity:
-  txs_90d: 852
+  txs_90d: 5752
 impact: funds-loss
 action: Upgrade the gateway through governance to an auth module that checks post-quantum signatures from the Axelar
   operators.
-evidence_level: source
+evidence_level: executed
 checks:
 - id: authmod
   call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
@@ -236,8 +236,8 @@ checks:
 - id: curepoch
   call: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
   fn: currentEpoch()(uint256)
-  is: 21
-  says: 21 operator sets have been stored
+  is: 58
+  says: 58 operator sets have been stored
   for:
   - notes
 - id: rotate
@@ -285,46 +285,6 @@ checks:
   says: a real batch reverts when its signer has real code
   for:
   - notes
-- id: bal-usdc
-  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  is: 13227593661004
-  says: the gateway holds 13,227,593.66 USDC
-  for:
-  - evidence-2
-  - whose
-- id: bal-wbtc
-  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  is: 4794818706
-  says: the gateway holds 47.948 WBTC
-  for:
-  - evidence-2
-  - whose
-- id: bal-weth
-  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  is: 908983505769109728446
-  says: the gateway holds 908.98 WETH
-  for:
-  - evidence-2
-  - whose
-- id: bal-zig
-  call: '0xb2617246d0c6c0087f18703d576831899ca94f01'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  is: 540343340541400456368555378
-  says: the gateway holds 540,343,340 ZIG
-  for:
-  - evidence-2
-  - whose
 - id: addr-usdc
   call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
   fn: tokenAddresses(string)(address)
@@ -352,87 +312,68 @@ checks:
   says: no mint limit is set for USDC
   for:
   - evidence-2
-- id: addr-wbtc
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: tokenAddresses(string)(address)
-  args:
-  - WBTC
-  is: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
-  says: the gateway's WBTC is token 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599
-  for:
-  - evidence-2
-- id: type-wbtc
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: getUint(bytes32)(uint256)
-  args:
-  - '0xfabbacfe45b9e84d45e42840c2356aafbea18aa8e9f2b1f9dc4804513c532a4f'
-  is: 2
-  says: 'WBTC is registered as External (type 2): mintToken transfers it from the gateway''s balance'
-  for:
-  - what
-- id: lim-wbtc
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: tokenMintLimit(string)(uint256)
-  args:
-  - WBTC
-  is: 0
-  says: no mint limit is set for WBTC
-  for:
-  - evidence-2
-- id: addr-weth
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: tokenAddresses(string)(address)
-  args:
-  - WETH
-  is: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  says: the gateway's WETH is token 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
-  for:
-  - evidence-2
-- id: type-weth
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: getUint(bytes32)(uint256)
-  args:
-  - '0x64d21d59258dd9b5e7de7df06e8d6b8fdb12ae113710eac1be8e5e28a34348ba'
-  is: 2
-  says: 'WETH is registered as External (type 2): mintToken transfers it from the gateway''s balance'
-  for:
-  - what
-- id: lim-weth
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: tokenMintLimit(string)(uint256)
-  args:
-  - WETH
-  is: 0
-  says: no mint limit is set for WETH
-  for:
-  - evidence-2
-- id: addr-zig
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: tokenAddresses(string)(address)
-  args:
-  - ZIG
-  is: '0xb2617246d0c6c0087f18703d576831899ca94f01'
-  says: the gateway's ZIG is token 0xb2617246d0c6c0087f18703d576831899ca94f01
-  for:
-  - evidence-2
-- id: type-zig
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: getUint(bytes32)(uint256)
-  args:
-  - '0x080c5391ffb9ecad9671e25de2ab17ce92031f87d505eb482fe91276a8a77e81'
-  is: 2
-  says: 'ZIG is registered as External (type 2): mintToken transfers it from the gateway''s balance'
-  for:
-  - what
-- id: lim-zig
-  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
-  fn: tokenMintLimit(string)(uint256)
-  args:
-  - ZIG
-  is: 0
-  says: no mint limit is set for ZIG
-  for:
-  - evidence-2
+- id: "bal-usdc-now"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4f4495243837681061c4743b74b3eedf548d56a5"]
+  is: 12023915817510
+  says: "the gateway holds 12,023,915.82 USDC"
+  for: [what, evidence-2, justification, notes, whose]
+- id: "batch-pays"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000003e00000000000000000000000004f4495243837681061c4743b74b3eedf548d56a500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000030409c5eabe000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000109090909090909090909090909090909090909090909090909090909090909090000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000096d696e74546f6b656e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000060000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000aef893b2a2600000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000aef893b2a26"
+  override: {"0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0": {"code": "0x600160005260206000f3"}}
+  says: "with a proof accepted, one batch pays the gateway's whole USDC balance to an account it names"
+  for: [what, evidence-2, justification, notes, whose]
+- id: "batch-refused"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000003e00000000000000000000000004f4495243837681061c4743b74b3eedf548d56a500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000030409c5eabe000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000109090909090909090909090909090909090909090909090909090909090909090000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000096d696e74546f6b656e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000060000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000aef893b2a2600000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  says: "with the real module the same batch, without signatures, is refused and pays nothing"
+  for: [what, notes]
+- id: "its-usdf"
+  call: "0xfa2b947eec368f42195f24f36d2af29f7c24cec2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x468c1eb1d9c8116e93ad9ebe7fb26fe43e9b2fd7"]
+  is: 52906817245171839853533998
+  says: "the token service's USDf manager holds 52,906,817.25 USDf"
+  for: [what, evidence-2, justification, notes, whose]
+- id: "its-gateway"
+  call: "0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c"
+  fn: "gateway()(address)"
+  is: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  says: "the token service acts on messages this gateway approves"
+  for: [evidence-2, notes]
+- id: "its-pays"
+  call: "0xfa2b947eec368f42195f24f36d2af29f7c24cec2"
+  data: "0x23b872dd000000000000000000000000468c1eb1d9c8116e93ad9ebe7fb26fe43e9b2fd7000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000002bc3744f50b86113ca1b2e"
+  from: "0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token service can move the manager's whole balance to any account"
+  for: [what, evidence-2, justification, notes, whose]
+- id: "imm-gateway"
+  call: "0x4f49b53928a71e553bb1b0f66a5bcb54fd4e8932"
+  fn: "gateway()(address)"
+  is: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  says: "the adaptor of Immutable's bridge trusts this gateway too"
+  for: [notes]
+- id: "imm-eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6"]
+  is: 4353684072938855854475
+  says: "Immutable's bridge holds 4,353.68 ETH"
+  for: [notes, whose]
+- id: "imm-pays"
+  call: "0xba5e35e26ae59c7aea6f029b68c6460de2d13eb6"
+  data: "0x7248c77c000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a07a8dc26796a1e50e6e190b70259f58f6a4edd5b22280ceecc82b687b8e9828690000000000000000000000000000000000000000000000000000000000000eee000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000001ae361fc1451c0000"
+  from: "0x4f49b53928a71e553bb1b0f66a5bcb54fd4e8932"
+  is: "0x"
+  says: "a message the adaptor passes on pays 31 ETH at once"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -464,38 +405,42 @@ reviews:
     upgrade of the gateway changes the module, and governance has done one before. Author A-3d3c73e9; refuter R-3d3c73e9
     agreed with no objection; the reader changed nothing. The module holds nothing itself, so the header shows nothing
     held. The author''s lead, a rotate-before-migrating notice for the operators, gets its own row.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateProof recovers weighted ECDSA operators (105-113); a batch with an accepted proof pays all the gateway's USDC and is refused without; ITS and Immutable's bridge act on this gateway's approvals"
+  claims: "af7e50d832b5b2ea2233547a0ae96b9f2a9afcf91eabb8f9c93b39d7526cea82"
 related: []
 ---
 
 ## What happens
 
-Axelar's Ethereum gateway runs a signed command batch only if this module finds ECDSA signatures of operators whose weights reach the threshold. A quantum attacker who derives enough operator keys from their public signatures can make the gateway pay out its tokens and replace the operators.
+Axelar's Ethereum gateway runs a command batch only if this module finds ECDSA signatures of operators whose weights reach the threshold. A quantum attacker who derives enough operator keys can sign a batch that pays out the gateway, Axelar's token service and Immutable's bridge, $79 million in all.
 
 ## Evidence
 
 - [validateProof](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) recovers each signature with ECDSA and adds the matched operators' weights until they reach the threshold.
-- The [gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5) holds 13.2 million USDC, 47.9 WBTC, 909 WETH and 540 million ZIG, with no mint limit on any of them.
+- One batch can pay out the [gateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5)'s 12.0 million USDC, or approve a message that releases the [52.9 million USDf](https://etherscan.io/address/0x468c1eb1d9c8116e93ad9ebe7fb26fe43e9b2fd7) of Axelar's token service.
 - [Governance](https://etherscan.io/address/0x7acbae6cba67d78aaf69e47000884ae00f9b2525) can change the module only by upgrading the gateway, as it did in [this transaction](https://etherscan.io/tx/0x412a5698beb96a03e4927b8cbedf35e3399699e0312a9d3b2bbaeab4dc1fd169).
 
 ## Reviewer notes
 
 ### Mechanism
 
-AxelarGateway.execute (implementation 0x16c22cbd, line 512) hashes the batch and calls validateProof on its auth module (line 519), an immutable fixed in the implementation (line 85) and equal to this address at the block. validateProof decodes operators, weights, threshold and signatures from the proof, requires the hash of the first three to be one of the stored operator sets no more than 15 rotations old (lines 36-40; currentEpoch 21), then _validateSignatures recovers each signature with ECDSA (line 105), walks the sorted operator list for a match (line 107) and returns once the matched weights reach the threshold (line 113). The gateway then runs the batch: mintToken pays External tokens out of its balance (line 747), capped only where a mint limit is set (lines 864-867; zero for USDC, WBTC, WETH and ZIG); approveContractCall lets destination contracts, among them the gateway's own governance (AxelarExecutable line 46), act on a message; transferOperatorship runs only when signed by the current set (lines 553-557) and installs new ECDSA addresses (auth lines 59-63). The module can be swapped only by a governance upgrade of the gateway (lines 435-439), as in tx 0x412a5698 at block 26,395,170.
+AxelarGateway.execute (implementation 0x16c22cbd, line 512) hashes the batch and calls validateProof on this module (line 519), an immutable of the implementation (line 85). validateProof accepts one of the stored operator sets no more than 15 rotations old (line 40), recovers each signature with ECDSA (line 105), matches it in the operator list (107) and returns once the weights reach the threshold (113). The gateway then runs the batch: mintToken pays External tokens from its balance (747), with no mint limit for USDC; approveContractCall lets other contracts act on a message; transferOperatorship installs new ECDSA addresses, and runs only when the current set signed (553-557). The module changes only by a governance upgrade of the gateway (435-439), as in tx 0x412a5698.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or other non-ECDSA path for operators: _validateSignatures has none (lines 91-119); the recovered operator is a plain account.
-- Ruled out: an unused or retired address: the gateway's immutable authModule is this address at the block; the previous module 0xe3b83f79 (different code) is no longer called.
-- Ruled out: a mint limit stopping a payout: tokenMintLimit is 0 (no cap) for USDC, WBTC, WETH and ZIG, all registered as External.
-- Ruled out: a pause: the gateway is not paused, and execute has no pause modifier.
-- Ruled out: rotating the operators as a fix: transferOperatorship installs new ECDSA keys, and the old sets stay valid for 16 epochs.
-- Ruled out: the governance path as an independent fix: its proposals arrive through gateway-approved calls signed by the same operators; timelock proposals wait 3 days.
-- Ruled out: EIP-8151 by itself: replay 0x8bf3257a succeeds under EIP-8151 alone; replay 0x738f34c2 reverts with real code at its signer. That is a separate migration notice (operators rotate before moving to real code) for the reviewer to link.
-- Ruled out: this module holds no ETH or priced tokens itself; the money at stake is the gateway's, and tokens behind gateway-approved calls (Interchain Token Service) are not counted.
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what a forged batch could release, $78,654,828, by basis `escrow`.
+- The gateway $16,706,040; Immutable's bridge $9,043,567 (4f49b539's messages; withdrawals over 31.7 ETH wait a day); seven managers of the token service $52,905,221, almost all USDf. Each holder's largest token was released in a simulation.
+- The same money is on the holders' own cards (4f449524, 468c1eb1, 5ae342e8, 3591e59f, 8dbd24ef, 432f8ef8, ba5e35e2): it must not be added up.
+- Holders were searched among the 232 destinations of the gateway's approvals and the token service's managers of priced tokens. Two managers (7e218154, 4f9f9add; $87,798) are left out: their flow limit is 1 unit. Applications that keep money in other contracts are not counted.
+- Ruled out: an ERC-1271 path (lines 91-119 have none), a pause of execute, and operator rotation as a fix: it installs ECDSA keys, and old sets stay valid for 16 epochs. Governance proposals also arrive through batches the operators sign.
+- EIP-8151: replay 0x8bf3257a passes alone; replay 0x738f34c2 reverts with real code at its signer, a separate notice.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: value moved from $0 to what a forged batch could release (`escrow`), read at block 26,700,000; releases simulated.

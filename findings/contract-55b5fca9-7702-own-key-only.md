@@ -14,8 +14,8 @@ contract:
   address: '0x55b5fca9275e65d7969ecf7928001761d09c8c8a'
   code: bytecode
   code_url: https://etherscan.io/address/0x55b5fca9275e65d7969ecf7928001761d09c8c8a#code
-  copies: 4
-  family: 249deced46d5ff225a5e72f4e77bd20a
+  copies: 3
+  family: '0x1027334d9e10be1dd3e1409c2e9645a6c8a540807742ad2d77b5c948d64627d4'
 value:
   usd: 298
   whose: users
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node calls show isValidSignature accepts only the account's own key and refuses another, strangers' execute/executeFromExecutor/redeemDelegations revert, and the signed mode compares the signer with ADDRESS"
   claims: "86228b1d221310c850e7bb5f0d3fc6a5dc775caa81a8da0ef80edb6b19b2a3d5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "c655db2b987d426db23a20e2238f4bac814f77c63dc653da86eced16c5850519"
 related: []
 ---
 
@@ -197,7 +203,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x09b2fcb8 (unveri
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 path or second key: isValidSignature accepts only the account's own key; a stranger's calls to execute, executeFromExecutor and redeemDelegations revert; the DelegationManager refuses a delegation signed by another key.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL); the recoveries in the trace window all recovered this account itself.
 - Ruled out: unused address: the account holds 0.1649 ETH and signed its EIP-7702 authorization at block 26,430,449. Three other addresses delegate to the same code; they are their own rows.
@@ -207,3 +213,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x09b2fcb8 (unveri
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

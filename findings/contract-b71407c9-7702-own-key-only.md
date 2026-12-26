@@ -15,7 +15,8 @@ contract:
   address: '0xb71407c9d2a6ad37c87ebcce1268559d328ce575'
   code: verified
   code_url: https://etherscan.io/address/0x1731f5d284f86bb845bbde149daeb8770f168a18#code
-  copies: 1
+  copies: 5
+  family: '0x0e0f6e0ba1ef6b46d7ff4f6a514c516c090a794c78961651f1742d6e482060ac'
 value:
   usd: 25
   basis: held
@@ -116,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBatch (GasSponsorDelegation.sol:239) and isValidSignature (:438) accept only address(this); executeBatchDirect (:333) needs msg.sender == address(this); no other signer or owner path."
   claims: "b815d04002efc6469d7b763195793e88a6318ae42eaeb7771b7803e103e879d1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 5) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "8bd14c1ac0844385ab6b5da1e32e5e3d0b4eaa688d5b1068cfcd45be0d2e2070"
 related: []
 ---
 
@@ -145,3 +152,4 @@ executeBatch calls EIP712Utils.verifySignature with the account as expected sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 5, every account on the delegate at block 26,438,999 (#3670).

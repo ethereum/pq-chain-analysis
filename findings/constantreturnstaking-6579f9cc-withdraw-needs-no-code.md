@@ -216,3 +216,4 @@ At the block, 21 accounts have a stake, 11,871.91 VEN in all; 3 of them have cod
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 21 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0x50a60cab62375e1207ee2770a3b11035793bd418, 0xa0ba9d15defb5e4667fd14d2a65be5b4b191948e, 0x6d82b45e9a59fbe228cf2373c6bc50667bb4c40f.

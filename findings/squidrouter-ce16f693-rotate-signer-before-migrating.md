@@ -3,8 +3,8 @@ id: squidrouter-ce16f693-rotate-signer-before-migrating
 format: 2
 title: Squid's express settlements stop if Axelar's operators take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit operator signatures; operators with code cannot vouch, and only operators or governance replace the set.
+severity: HIGH
+justification: "If Axelar's operators' accounts take real code, whoever fronted tokens isn't repaid unless a change comes first."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -33,7 +33,7 @@ impact: funds-loss
 action: Have Axelar's operators rotate their keys with a signed operatorship transfer before any operator account takes real code.
 evidence_level: source
 sources:
-- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c"
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeWithToken repays the express executor only after the gateway's ECDSA operator proof (AxelarExpressExecutable 54, 86); operators or governance alone replace the set, so third-party holds"
   claims: "ad80458a8ab01df07a16aebbe764c363bb89934ced3730afec90eab87cf261ec"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: the express executor who fronted tokens loses; the router owner's upgrade, or a new operator set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "f4f236f2a98ee06b2a327b2532d6f7fed91651e4dc5c95dd4809e075c31ba2c4"
 related: []
 unfixed: third-party
 checks:
@@ -197,3 +203,4 @@ SquidRouter inherits Axelar's express executable. An express executor calls `exp
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-21: #4320 (second reader): read and confirmed; the mechanism says why it is a notice and why it is not covered.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): the express executor who fronted tokens loses; the router owner's upgrade, or a new operator set signed in time, prevents it.

@@ -184,7 +184,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node at 26438999: quorum 2 of 3 codeless signers, outsiders' sigs refused (error 3), setSigner/setQuorum revert DVN_OnlySelf even from admin 0x109e7cde; trace shows signed execute"
   claims: "3752ebc971d7d608ab1bedbf68fe4f357dff871896e19a0e0e0c0a0c07b50202"
-related: []
+related: [contract-42a479f4-dvn-signer-quorum]
 ---
 
 ## What happens

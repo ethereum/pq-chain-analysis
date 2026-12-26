@@ -204,3 +204,4 @@ State: dormant. The lock counter (slot 3) is zero, so no lock exists. The owner 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4844: filed as a copy of contract-8b00f1ad. Nothing uses it yet; filed because the owner can still open it (the lead's 12:45 ruling on #4825).
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

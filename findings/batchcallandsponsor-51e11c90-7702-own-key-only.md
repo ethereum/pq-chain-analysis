@@ -16,8 +16,8 @@ contract:
   name: BatchCallAndSponsor
   code: verified
   code_url: https://etherscan.io/address/0xe2aad4ae4eda149d9eb8bc885529ef2ee04f62d7#code
-  copies: 1179
-  family: fd1fb8d33919e84ee55472a83fe9d7a4
+  copies: 1178
+  family: '0x2ac7266739da8b55ecaad65db8d7f2f22f10ade34a21cb47b888689e857987e0'
 value:
   usd: 10
   whose: users
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegation to verified BatchCallAndSponsor accepting only own-key signatures or self-calls; holdings read; checks re-run ok"
   claims: "a9de5bd2cde15bafac9504690c7aabc9911007e605b1fb68df25b36c68b427b5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks re-run; source checks not (only Blockscout has it, no answer). Copies is now 1,178, each account read on the node."
+  claims: "30f57a0ecfc43524b1374ffd8b45299f7b5c13736e38fa66a31bff47eea1e9c6"
 related: []
 ---
 
@@ -172,7 +178,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,179 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,178 accounts delegate to this code.
 - Ruled out: another key, owner or module: the contract's only state is the nonce, and every signed path compares the recovered address with address(this) (lines 66-67).
 - Ruled out: a break under EIP-8151 alone: the family's replay of 0x596ecb7f… (another account on the same logic) succeeds under eip8151 and reverts only with the logic placed as real code; ECDSA.recover forwards all gas to the precompile, so no fixed gas amount.
 - Ruled out: other accounts delegating to the same logic (1,179 in the family) are their own rows; this card covers this account only.
@@ -181,3 +187,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1,179 -> 1,178, every account on the delegate at block 26,438,999 (#3670).

@@ -14,8 +14,8 @@ contract:
   address: '0x6b370b06545771f62149fb8735a010b5a3e1b002'
   code: bytecode
   code_url: https://etherscan.io/address/0x6b370b06545771f62149fb8735a010b5a3e1b002#code
-  copies: 171
-  family: bdb5ca95564b476f1abfbf2c47d757de
+  copies: 170
+  family: '0x30185c8b281e4f4277c0bfcf3af12d5c9a5eab3aa19a9f9f444699393b9e82f3'
 value:
   usd: 0
   whose: users
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "f481bb23a022fc440b08b4bca02f2aa31966b17a43182b68adfec8bbfd2684ab"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 170, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "821c20bf6aeb0c687ecdc8c55d188f8cb37f5cc73dc45744bd2669530f75a12d"
 related: []
 ---
 
@@ -174,7 +180,7 @@ The account holds an EIP-7702 delegation to 0x9e521689ddb320631cb6de9c96187d3a13
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 171 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 170 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second-key path: the logic has no isValidSignature selector and compares the recovery only with ADDRESS.
 - Ruled out: a gas amount fixed in the code: the recovery passes all remaining gas (GAS before STATICCALL to 0x01), so nothing breaks with nobody migrating.
 - Ruled out: a closed path: paused() is false at the block, and the pause flag itself is set only by the account's own signature.
@@ -186,3 +192,4 @@ The account holds an EIP-7702 delegation to 0x9e521689ddb320631cb6de9c96187d3a13
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 171 -> 170, every account on the delegate at block 26,438,999 (#3670).

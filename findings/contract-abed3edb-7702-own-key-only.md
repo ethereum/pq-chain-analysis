@@ -14,8 +14,7 @@ contract:
   address: '0xabed3edb8eca9d3eea3059c4c3914f0c79e17899'
   code: verified
   code_url: https://etherscan.io/address/0xcc29c7723116155ccf20c7c0b8924f4747331903#code
-  copies: 3
-  family: 90c7c9d45af98b47e279985dddb73aa4
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -146,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeSweep requires ecrecover == address(this) (SweeperV2.sol:102,149), no ERC-1271; only signed deadline and constant fee cap guard it (98-99), so live"
   claims: "c25cd2e8ec30d2d60b95917e014a4695d6268aa6ab0e61a8abcd5b07584dbd1e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "642b5c3baa29bfc91e60e8d2884674ab578e132a603ddbec27be2cbf7069016a"
 related: []
 ---
 
@@ -167,7 +172,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to StealthS
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: _recoverSigner (lines 135-152) has no ERC-1271 call and accepts only 65 bytes.
 - Ruled out: unused-implementation: this address is an EOA in use (nonce 1) with a delegation, not the logic; the logic 0xcc29...1903 and the other accounts running it are their own rows.
 - Ruled out: breaks-by-itself: ecrecover is called with all gas (line 149); the dossier lists no replay for this family.
@@ -177,3 +182,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to StealthS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 1, every account on the delegate at block 26,438,999 (#3670).

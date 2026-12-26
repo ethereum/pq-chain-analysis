@@ -3,7 +3,7 @@ id: erc1155tokenswap-218f856f-fixed-signer
 format: 2
 title: Queen card claims stop if the fixed signer moves to real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claims need one key written in the code. If it takes real code, the remaining queen cards stay locked.
 category: migration-notice
 pattern: PQ-17
@@ -223,7 +223,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -247,6 +247,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: ERC1155TokenSwap: queen cards are claimed with vouchers of a key fixed in the code, and claimants submit them. PQ-17 INFORMATIONAL, funds-locked,"
   claims: "6aeae1ebc7599206ff693ba78ea0a3196ec0567725fddc5d777a7a82f9db91df"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "46512fe319dfc71988144a359661ab40a4eaf59eb4687bcbc4d2aaf7ff8ec37d"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and header facts re-ran ok, no other card covers this issue; the signer is a literal in the code and the contract has no owner: CRITICAL by R3/R4."
+  claims: "46512fe319dfc71988144a359661ab40a4eaf59eb4687bcbc4d2aaf7ff8ec37d"
 related: []
 ---
 
@@ -279,3 +291,4 @@ queensGambit (ERC1155TokenSwap.sol, lines 224-279) hashes the caller and a nonce
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

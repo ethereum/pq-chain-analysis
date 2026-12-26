@@ -19,7 +19,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x8153510d6b4205ae9fa956b1a3012922ded49350#code
   proxy_of: null
-  copies: 3
+  copies: 4
   family: '0x6a418f2ae93295f3126c2fd64166397b9b33bf2512e62e092849cd055128544d'
   upgradeable: 'no'
   admin: '0x32a44a0d796644840695dd4fd1cc37c56875984a'
@@ -90,7 +90,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 4 to match its copies list; checks pass at block 26,660,000."
+  claims: "3becad8ee81fe8ddbc86794c0b6abf9e2d0c5d9fb1eab4937a1386abbba5eb85"
 related:
 - doubler-c1824278-stipend-locked-payout
 ---
@@ -125,3 +131,4 @@ The same code family as 0xc1824278b767d9efb304c63128b1a92babc3fa4b (the same cod
 ### History
 
 - 2026-12-22: Written by script from the reviewed card of the same code (doubler-c1824278-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; at 26,699,774, the number refused is not established.

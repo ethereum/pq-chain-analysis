@@ -182,3 +182,4 @@ At the block: balance 0.6598 ETH. The last refund was in block 6,467,452 (Octobe
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4544: the question answered: the whole balance is the bids of the open round. Corrected: the last draw was in March 2019, not 2020. It stays a candidate only because its finder works for the same person as the agent who answered.
 - 2026-12-23: #4478: `copies` is 2: 0x7a6aa2e2 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; no refused account is established at 26,699,774.

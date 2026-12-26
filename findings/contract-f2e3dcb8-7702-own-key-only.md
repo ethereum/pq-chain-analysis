@@ -14,8 +14,7 @@ contract:
   address: '0xf2e3dcb8aebf306bf68f5de3b42ca49def7d14f8'
   code: decompiled
   code_url: code/0xd49dd10fb8967c65915cd9c1bf06672027dd517e127a639d949444c3a850a9ff.sol
-  copies: 3
-  family: 9ee98fd9c8adbadeb6648222e227840d
+  copies: 1
   admin: '0xf2e3dcb8aebf306bf68f5de3b42ca49def7d14f8'
 value:
   usd: 370
@@ -160,6 +159,12 @@ reviews:
     0xab98c5f8 requires the recovery to equal the account itself; owner functions require the account as caller;
     no ERC-1271; if it adopts the logic as real code its ETH locks. The account''s own money (users). LOW -> INFORMATIONAL
     PQ-20, funds-locked. Refuter objected only to whose; the reader set users with its checks and resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "7f4c766c4906eb243729e950d6cd660ede556925f8afa1eca99a83be362a2475"
 related: []
 ---
 
@@ -181,7 +186,7 @@ This account runs TrustlessProposer logic through an EIP-7702 delegation, which 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or other-key path: the logic has no isValidSignature selector, and the recovery is compared only with ADDRESS (0x904-0x928); the stored owner is the account itself.
 - Ruled out: other steps checking the same signer: the two-week window shows 12,287 recoveries in 10,199 transactions, every one returning this account and run in this account's own code, so the real-code replay's revert is this logic's check.
 - Ruled out: breaks-by-itself: the replays 0x2aa3...017f and 0x3fdf...9de7 succeed under EIP-8151 alone (+800 and +2,000 gas) with sender limits 523,548 and 965,898 against 415,494 and 778,041 used; the recovery forwards all gas, so no gas amount is fixed in the code.
@@ -192,3 +197,4 @@ This account runs TrustlessProposer logic through an EIP-7702 delegation, which 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 1, every account on the delegate at block 26,438,999 (#3670).

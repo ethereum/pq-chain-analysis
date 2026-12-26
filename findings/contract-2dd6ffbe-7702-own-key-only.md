@@ -15,8 +15,8 @@ contract:
   address: '0x2dd6ffbe3264c69d691f5b6a7e6863a836cfa424'
   code: decompiled
   code_url: code/0x4a8dfa60dd54f140bae02fbb49a025b82d6c5d8b92f7c03709c11fe2e3ca1a83.sol
-  copies: 8
-  family: c99665941e4d38fae61e93db8b197051
+  copies: 7
+  family: '0x2683f4eb6579e6049a3af0936918ec2260a8052818e9a0c240a877ecd8f754c3'
 value:
   usd: 0
   whose: users
@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (14 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "41094c918b5dacf07143b7da99c1a8c9ec61e401032d1b20c3b12b2197732596"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 7, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1aa6291a1984ff4415b1aac2074713ee221db1b3acd00e2df3d52c7410e220b7"
 related: []
 ---
 
@@ -214,7 +220,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0xabc770
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 8 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 7 accounts delegate to this code.
 - Ruled out: another key, owner or module: the only comparison after the recovery is with ADDRESS (the 20-byte sequence of the own check); the decompiled reading shows no stored signer.
 - Ruled out: ERC-1271: the selector 0x1626ba7e is not in the code, so there is no signature answer for other contracts to lose or keep.
 - Ruled out: a fixed gas amount: the recovery staticcall forwards all remaining gas (GAS before STATICCALL), so nothing breaks under EIP-8151 with nobody migrating; no replay of this account is in the dossier, and a user operation's own verification gas limit was not measured.
@@ -225,3 +231,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0xabc770
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 8 -> 7, every account on the delegate at block 26,438,999 (#3670).

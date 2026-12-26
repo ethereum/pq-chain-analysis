@@ -1,0 +1,196 @@
+---
+id: plantoid-887d2c18-fixed-signer
+format: 2
+title: Plantoid reveals stop if its plantoid key moves to real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Supporters send the plantoid key's signature and cannot make it vouch; no function replaces the key.
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-23
+block: 26690000
+contract:
+  address: "0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837"
+  name: "Plantoid"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837#code
+  proxy_of: "0x580fdc17a820e3c0d17fbcd1137483c5332fceb6"
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98"
+value:
+  usd: 15
+  whose: mixed
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+unfixed: third-party
+action: Keep the plantoid key a plain account or EIP-7702 delegation; moving it to real code ends reveals for good.
+evidence_level: source
+checks:
+- id: verify
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  line: 523
+  has: require(_verify(_digest, _signature, plantoidAddress), "Not signer");
+  says: revealContent requires a signature recovered to plantoidAddress
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: recover
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  line: 564
+  has: return data.toEthSignedMessageHash().recover(signature) == account;
+  says: the check is ECDSA recovery only
+  for:
+  - evidence-1
+  - what
+- id: init
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  lines:
+  - 85
+  - 94
+  has: plantoidAddress = _plantoid;
+  says: init, run once, sets plantoidAddress
+  for:
+  - action
+  - justification
+  - what
+- id: decl
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  line: 53
+  has: address public plantoidAddress;
+  says: plantoidAddress is a plain storage variable with no setter
+  for:
+  - justification
+  - what
+- id: who-sends
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  lines:
+  - 510
+  - 514
+  has: ) external {
+  says: revealContent is external; whoever holds the signature sends it
+  for:
+  - what
+  - justification
+  - notes
+- id: clone
+  bytecode: '0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837'
+  has: 363d3d373d3d3d363d73580fdc17a820e3c0d17fbcd1137483c5332fceb6
+  says: the address is an EIP-1167 clone of 0x580fdc17a820e3c0d17fbcd1137483c5332fceb6, fixed in its code
+  for:
+  - evidence-2
+  - what
+- id: signer
+  call: '0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837'
+  fn: plantoidAddress()(address)
+  is: '0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98'
+  says: the plantoid key at the block
+  for:
+  - evidence-2
+  - what
+- id: eoa
+  code: '0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98'
+  is: empty
+  says: the plantoid key's account at the block
+  for:
+  - evidence-2
+  - action
+- id: keynonce
+  nonce: '0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98'
+  is: 54
+  says: the plantoid key has sent 54 transactions
+  for:
+  - notes
+- id: money
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  lines: [333, 340]
+  has: "withdrawableBalances[artist] += _toParentOrArtist;"
+  says: "deposits go to the artist, the parent and the proposer supporters vote for"
+  for: [whose]
+- id: mint
+  source: '0x580fdc17a820e3c0d17fbcd1137483c5332fceb6'
+  file: contracts/Plantoid.sol
+  line: 540
+  has: "if (msg.value >= depositThreshold) {"
+  says: "a new deposit mints a new unrevealed token"
+  for: [what, notes]
+- id: minted
+  call: '0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837'
+  fn: totalSupply()(uint256)
+  is: 1
+  says: "1 token is minted"
+  for: [what, notes]
+- id: open
+  call: '0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837'
+  data: '0x7aba86670000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000178000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041042c07b8b65469d5669b1f3eb9f8cdcf2ec4af732a5953c43939089b7ef0e36b6065a94b0c57784d28172c334278cc8e0f206712f8a39e69307425a607430f561c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000080': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+        '0xffaafbd2b57cdc143c30dc14d8a355cacb5e4c11c935d89ac1563ba14f39a6fa': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x'
+  says: "with a test key as the plantoid key, a reveal of token 1, set to unrevealed, passes"
+  for: [what, evidence-1, justification]
+sources:
+- who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Key written once in init. 0 of its 1 minted token is unrevealed; new deposits mint more. With a test key a reveal passes. Supporters send the reveal and lose it. ETH: supporters' deposits owed to artist, parent and proposer."
+  claims: "70f64ff5755a06e07f803ed7ede0d049bb32e4498cca5092e0c3daa35bcfe2fe"
+related:
+- plantoid-ffe18b42-fixed-signer
+---
+
+## What happens
+
+This Plantoid reveals a supporter NFT's content only with an ECDSA signature from its plantoid key, set once at initialisation. If that key's account takes real code, supporters lose the reveal and cannot make it vouch. No token waits now; each new deposit mints one that needs it.
+
+## Evidence
+
+- [revealContent](https://repo.sourcify.dev/contracts/full_match/1/0x580fdc17a820e3c0d17fbcd1137483c5332fceb6/) requires a signature recovered to plantoidAddress.
+- [This clone](https://etherscan.io/address/0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837) runs that code; its plantoid key [0x7e6c...ab98](https://etherscan.io/address/0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98) has no code.
+
+## Reviewer notes
+
+### Mechanism
+
+EIP-1167 clone of the Plantoid template 0x580fdc17a820e3c0d17fbcd1137483c5332fceb6, the code of the card plantoid-ffe18b42-fixed-signer. revealContent (Plantoid.sol 510-528) needs the token minted and not yet revealed, hashes tokenId, URI and this address, and requires _verify to recover plantoidAddress (line 523) with OpenZeppelin ECDSA. plantoidAddress is written only in init (line 94), which runs once. At the block it is 0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98 (empty, nonce 54). Supporters send the key's signature and lose the reveal when it is refused; they cannot make it vouch, and no function called directly replaces it: unfixed third-party.
+
+### Checks
+
+- eth_getCode at block 26,690,000: 45 bytes
+- EIP-1167 clone of 0x580fdc17a820e3c0d17fbcd1137483c5332fceb6 (fixed in the code)
+- the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,690,000: 0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98
+- Sourcify and Routescan for 0x887d2c1849dd7d59a09ec2303dfe27bfe94aa837: not verified
+- Sourcify for 0x580fdc17a820e3c0d17fbcd1137483c5332fceb6: verified, name Plantoid
+- value at block 26,690,000: 0.01 ETH + 0 priced tokens = $15
+- Path: open. 0 of its 1 minted token is unrevealed at the block, read token by token; a deposit of 0.01 ETH or more mints another. With a test plantoid key a reveal of token 1, set back to unrevealed, passes.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: a copy of the code of plantoid-ffe18b42-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: confirmed by a second reader (#5109), who read the code, the plantoid key and every token, and ran a reveal with a test key at the block.

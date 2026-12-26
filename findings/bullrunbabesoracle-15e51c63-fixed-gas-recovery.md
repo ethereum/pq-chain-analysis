@@ -3,8 +3,8 @@ id: bullrunbabesoracle-15e51c63-fixed-gas-recovery
 format: 2
 title: 'BullrunBabesOracle: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
-severity: LOW
-justification: Its coordinator's owner settles draws without it; only Provable's sender could warm this oracle's own check.
+severity: HIGH
+justification: "Its callback sender can be registered again, but without that update its own ETH stays locked."
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cb-sender (BullrunBabesOracle.sol:120) lets only Provable's sender deliver, while the locked 0.0599 ETH is the operator's; all checks pass and failure is stated only for a cold signer"
   claims: "6f2abeda5c6f1313fbe6ee038cb498f1edc54c39076e338e259ce87013cef320"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "ed3f3be7e4bcc5164e61398251c1146dbef392aa988cdcf2afa6a4aee57511bf"
 related: []
 ---
 
@@ -333,6 +339,8 @@ BullrunBabesOracle's draw callback gives ecrecover a fixed 3,000 gas: enough onl
 
 The coordinator 0xd0af...0404 (oracle storage slot 6) calls _init_random on each draw or trade-up; the oracle sends a RandomDS query to Provable. __callback requires the registered Provable sender, then provable_randomDS_proofVerify__returnCode runs the Ledger proof, whose signature checks call safer_ecrecover with call(3000, 1, ...) (provableAPI_0.6.sol line 1268). Under the amended EIP-8151, unless the callback's sender warms the signer, the proof fails and the callback reverts (line 128); nothing reaches the coordinator. No oracle function changes that gas (setGasPriceAndGas sets only the callback gas). The coordinator's handleRandom accepts any holder of its oracle role; account 0x8908...6f50, an account with no code, holds that role and is its role admin, so it can deliver results or grant the role to a replacement. The oracle's 0.0599 ETH leaves only with a passing callback, to the coordinator. The path is dormant, not closed for good: the connector's admin can register a callback sender.
 
+Rated HIGH (R5, the owner, 2026-12-25): with the update path, the oracle's own ETH locks without it.
+
 ### Checks
 
 - Team: line 45 of BullrunBabesToken.sol in the verified source reads "_setBaseURI("https://www.bullrunbabes.com/api/metadata/");".
@@ -347,3 +355,5 @@ The coordinator 0xd0af...0404 (oracle storage slot 6) calls _init_random on each
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.
+- 2026-12-25: re-rated LOW to HIGH (R5, the owner, 2026-12-25): with the update path, the oracle's own ETH stays locked without it.
+

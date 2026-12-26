@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x4028b9672bfd71ba2fcd97a6c82e06f72eaa14ba"
-  name:
+  name: theultimatepyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x4028b9672bfd71ba2fcd97a6c82e06f72eaa14ba#code
   proxy_of:
   copies: 1
@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw; head 0x0a5dbab7 takes a 2,300-gas send today; 2.0031 ETH held."
   claims: "fea9c994fb2af6bd229e942a192c0020e9201bae8c743a5a3c7cba462b7ee5c5"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "55f90ba10013127f5869453a25bdd7c581a67a3ddb4c54695418c931359d2a81"
 related: []
 ---
 
@@ -116,3 +122,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-24: #5097: at 26,690,000, 12 accounts are owed or hold value; at 26,699,774, 3 have code or an EIP-7702 delegation: 0x0a5dbab7357f935200d9e71b067060042ede417d (contract), 0xdebfbb0719657648324df3777ac78e194c48dbe6 (contract), 0xa6e2e910515e6cf485462eeb6e454df33c60cb0e.

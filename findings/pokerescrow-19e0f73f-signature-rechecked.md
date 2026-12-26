@@ -3,7 +3,7 @@ id: pokerescrow-19e0f73f-signature-rechecked
 format: 2
 title: Poker escrow loser can void a signed result by moving its key to real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A loser can void a result it signed by giving its session key real code; the owner can still upgrade
   the escrow.
 category: voided-by-migration
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover-settle (line 586) and ecrecover (ECDSA.sol:190, all gas) show settle needs every session key; the winner cannot make the loser's key vouch"
   claims: "23bffee2a2633830e2a17d840ca8437baa84c5e834455714c0a59e136e5ba3f5"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "2d2d6179afc89db1b40641cd11f52d37d6bd5dfa0ed3178bff38df784bc504e5"
 related: []
 ---
 
@@ -188,6 +194,8 @@ This escrow holds the players' token stakes for a match and pays on a result all
 
 createMatch pulls each player's stake plus fee after checking the player's own wallet signature (lines 504, 522). settle (permissionless) hashes a Settlement and requires ECDSA.recover of each signature to equal the stored session key of that seat (line 586); OpenZeppelin ECDSA calls the ecrecover precompile (ECDSA.sol line 190) and has no ERC-1271 path. A final state pays out at once (lines 591-594, _payout line 821); a non-final one records payouts and opens a 6-hour challenge, after which finalize pays them without signatures. refund (permissionless) returns every stake after the deadline when no checkpoint was ever accepted (lines 679, 690, 697). Under EIP-8151 a session key whose account has real code recovers nothing, so every state carrying its signature reverts; a loser who does this after signing the final result leaves the winner with a refund (no checkpoint) or the last accepted checkpoint. An EIP-7702 delegation at the session key still recovers. The owner (an EOA, nonce 60) can upgrade through UUPS while upgradesFrozen is false (lines 393-396); renounceUpgradeability (lines 379-383) would freeze it for good, which would leave no update path.
 
+Rated HIGH (R4, the owner, 2026-12-25): the winner cannot collect without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -202,3 +210,5 @@ createMatch pulls each player's stake plus fee after checking the player's own w
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the winner cannot collect without the update.
+

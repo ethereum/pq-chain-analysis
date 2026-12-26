@@ -3,7 +3,7 @@ id: contract-edbe35ca-fixed-signer
 format: 2
 title: 'USDC deposits here lock once two of the three signer keys take real code'
 status: confirmed
-severity: 'INFORMATIONAL'
+severity: CRITICAL
 justification: 'Only two signatures out of three fixed keys move a deposit; the depositor cannot make those keys vouch.'
 category: migration-notice
 pattern: PQ-17
@@ -193,6 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The three keys are fixed in a slot-6 mapping with no setter, the sampled payout passes from an unrelated account one block before and fails with one digit changed, and the owner cannot withdraw reserved USDC."
   claims: "40f0a1d39f6233806e5e6b19d40ff15a9e82c52065770600226516582a6f6c6f"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "ee5e3474a8e7fa30cb163d17ce0430c5825b02c215443c8bf0de10c188fcfa87"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and header facts re-ran ok, no other card covers this issue; the keys are fixed, the owner reaches only unreserved USDC and no setter exists: CRITICAL by R3/R4."
+  claims: "ee5e3474a8e7fa30cb163d17ce0430c5825b02c215443c8bf0de10c188fcfa87"
 related: []
 ---
 
@@ -229,3 +241,4 @@ The keys are a mapping (slot 6) that only the constructor writes; its last three
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read from a real call, the bytecode and the state at the block for #4709 (census rows whose sampled call recovered its sender's own key), and filed: the key's holder also sent the sampled call, but the contract takes it from anyone.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

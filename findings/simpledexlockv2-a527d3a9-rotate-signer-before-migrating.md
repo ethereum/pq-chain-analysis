@@ -3,8 +3,8 @@ id: simpledexlockv2-a527d3a9-rotate-signer-before-migrating
 format: 2
 title: SimpleDexLockV2 releases stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, solvers who delivered aren't paid; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,9 +44,37 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseFunds pays the solver only via a verified VAA (src/SimpleDexLockV2.sol:313); refund pays users after the deadline (332, 342), so funds-loss for the solver; PQ-17, fixed core"
   claims: "5e571fc5b3b55219c4773154dbbb941b2873560f72c00c59b28002cbd008604d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: users are refunded without a guardian; the solver who delivered isn't paid, and only the guardians' 13-of-19 vote prevents it. Card corrected to say so. Checks re-ran."
+  claims: "8760b06b399c420d26299713b499f9a48d4c890c8c140dd0a3497f20027cf045"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "1358222a4a168f9d0b881542d4da048214e48b8e85de1a9993963906aaced1d1"
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for: [justification, action, notes]
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for: [justification, action, notes]
 - id: core
   call: '0xa527d3a92db874aadf9738e4f5e3cfba1c1f8fc0'
   fn: WORMHOLE()(address)
@@ -120,32 +148,26 @@ checks:
   line: 313
   has: '(bool solverSuccess,) = payable(solver).call{value: solverAmount}("");'
   says: 'releaseFunds pays the solver named in the verified release message'
-  for:
-  - what
-  - notes
+  for: [what, justification, notes]
 - id: refund-deadline
   source: '0xa527d3a92db874aadf9738e4f5e3cfba1c1f8fc0'
   file: src/SimpleDexLockV2.sol
   line: 332
   has: 'if (block.timestamp < order.deadline) revert InvalidDeadline();'
   says: 'refund opens once the order deadline passes, with no Wormhole message'
-  for:
-  - what
-  - notes
+  for: [what, notes]
 - id: refund-user
   source: '0xa527d3a92db874aadf9738e4f5e3cfba1c1f8fc0'
   file: src/SimpleDexLockV2.sol
   line: 342
   has: '(bool success,) = payable(user).call{value: amount}("");'
   says: 'refund pays a locked order back to its user'
-  for:
-  - what
-  - notes
+  for: [what, justification, notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+This escrow locks users' tokens for swap orders. Once a solver has delivered on Solana, a Wormhole message releases them to it. Nobody can make a guardian vouch: if seven of the 19 guardians' accounts take real code, no message passes, users are refunded after the deadline and the solver isn't paid.
 
 ## Evidence
 
@@ -157,9 +179,11 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
+The solver loses: it has already delivered.
+
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
-releaseFunds is open to anyone and pays the solver named in a release message that the guardians sign after the solver has delivered on Solana. refund, also open to anyone, returns a locked order to its user once the deadline passes, with no message. The solver acts before any signature checked here exists, and the guardians can already withhold the release without migrating, so patterns.md step 2 does not apply and the stored guardian set makes it PQ-17. Once the release path stops, users refund their orders, and a solver that delivered is not paid: impact funds-loss, for the solver. The admin's recoverTokens can send any ERC-20 the contract holds to the admin; that is trust in the admin, not a path for users.
+releaseFunds is open to anyone and pays the solver named in a release message that the guardians sign after the solver has delivered on Solana. refund, also open to anyone, returns a locked order to its user once the deadline passes, with no message. The solver acts before any signature checked here exists, and the guardians can already withhold the release without migrating, so patterns.md step 2 does not apply and the stored guardian set makes it PQ-17. Once the release path stops, users refund their orders, and a solver that delivered is not paid: impact funds-loss, for the solver. The admin's recoverTokens can send any ERC-20 the contract holds to the admin; that is trust in the admin, not a path for users. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -173,3 +197,6 @@ releaseFunds is open to anyone and pays the solver named in a release message th
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): facts and quorum wording corrected; kept a candidate on whose loss it is (users refund after the deadline).
 - 2026-12-21: #4222 (third reader): confirmed; the solver delivers before the release is signed and the guardians can withhold it without migrating, so PQ-17 stands; impact funds-loss, for the solver, since users refund.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

@@ -15,8 +15,7 @@ contract:
   address: '0x14755e36e7188e946c5e65a17447336ecad5b065'
   code: bytecode
   code_url: https://etherscan.io/address/0x14755e36e7188e946c5e65a17447336ecad5b065#code
-  copies: 53
-  family: 880f0bab9e353fada9759d48c25c4905
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -102,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: 1271 magic only when recovery equals ADDRESS; batcher mint/sweep paths signature-free and stated to survive; no ETH; no duplicate."
   claims: "a18dbffe8f249e3794f88243455411f23e1fdb6d8703a5f69390eb484221466e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "6385a9c3c5ce55dbe788372a8cb3a3ee1272c7606d9a6bcfb218cf3b19cd8b81"
 related: []
 ---
 
@@ -123,7 +128,7 @@ The account's code is an EIP-7702 delegation to 0x30593c42. There, isValidSignat
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 53 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: a fixed gas amount: the recovery STATICCALL gets GAS (0x7c0), so nothing breaks at activation with nobody migrating.
 - Ruled out: a second signer or ERC-1271 fallback: the only comparison is with ADDRESS (0x2c4-0x2d9); the code has no SLOAD-based key.
 - Ruled out: funds locked by migrating: the account holds no ETH at the block, and the batcher's sweep moves NFTs out without a signature, so impact is liveness; other tokens it may hold were not read.
@@ -134,3 +139,4 @@ The account's code is an EIP-7702 delegation to 0x30593c42. There, isValidSignat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 53 -> 1, every account on the delegate at block 26,438,999 (#3670); 50 left out, in another delegate's list.

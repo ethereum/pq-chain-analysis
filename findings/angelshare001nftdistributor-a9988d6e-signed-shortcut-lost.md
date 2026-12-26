@@ -4,8 +4,7 @@ format: 2
 title: Angelshare NFT holders whose accounts take real code lose signed redemption
 status: confirmed
 severity: INFORMATIONAL
-justification: Only the primary user sends redeem, so a holder with real code cannot vouch; it can move the NFT
-  to another account.
+justification: Breaks only if the signer moves to real code; the primary user sends and earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -39,6 +38,16 @@ checks:
   says: redeem reads the NFT's owner, requires that owner's signature and then burns the NFT; it does nothing else
   for:
   - evidence-1
+  - justification
+  - what
+- id: no-pay
+  source: '0xa9988d6e266f52851a8e524f1797904e2ad99eda'
+  file: /contracts/nft/AngelShare001NFTDistributor.sol
+  line: 169
+  has: nft.burnToken(_tokenId);
+  says: redeem burns the token and pays the sender nothing
+  for:
+  - justification
   - what
 - id: gate
   source: '0xa9988d6e266f52851a8e524f1797904e2ad99eda'
@@ -277,12 +286,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Angelshare's NFT distributor: the holder signs a redemption and only the primary user sends it. Moved from PQ-16 to PQ-19: the holder can move or burn"
   claims: "2873528425b09409a63a97759495d7035fb47a94ebba654ee1fa5d731724648f"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: only the primary user sends redeem and earns nothing, so no-vouch stays; the holder loses the signed redemption; checks ok on node"
+  claims: "9a810e2f5832823f18178f2aec00454e34758518bd34c9374af66f7f3d7db38f"
 related: []
 ---
 
 ## What happens
 
-The distributor burns an NFT when its holder signs with ECDSA. Only the primary user can send that call, and it is open. Once the holder's account has real code, redeem fails. The holder can still move or burn the NFT; whether the team honours a direct burn as a redemption is not known.
+The distributor burns an NFT when its holder signs with ECDSA. Only the primary user can send that call, a set role that earns nothing, so a holder whose account has real code cannot vouch and redeem fails. The holder can still move or burn the NFT; whether a direct burn counts is not known.
 
 ## Evidence
 
@@ -294,13 +309,14 @@ The distributor burns an NFT when its holder signs with ECDSA. Only the primary 
 
 ### Mechanism
 
-redeem (AngelShare001NFTDistributor.sol, lines 159-170) requires msg.sender to be primaryUser, looks up the NFT contract in the registry, reads ownerOf(tokenId), and requires that the address ECDSA.recover returns for the message and nonce equals that owner (verify, lines 186-196). It then calls burnToken on the NFT, which needs the minter role this contract holds. It emits nothing and records nothing else. With real code at the holder, ecrecover returns no address and the library reverts. The primary user has no code at the block and calls redeem directly, so the holder's code has no chance to vouch first. The holder loses; the primary user only relays. The NFT contract's burn(uint256) lets the owner destroy the token by a direct call: the same effect on chain.
+redeem (AngelShare001NFTDistributor.sol, lines 159-170) requires msg.sender to be primaryUser, looks up the NFT contract in the registry, reads ownerOf(tokenId), and requires that the address ECDSA.recover returns for the message and nonce equals that owner (verify, lines 186-196). It then calls burnToken on the NFT, which needs the minter role this contract holds. It emits nothing and records nothing else. With real code at the holder, ecrecover returns no address and the library reverts. The primary user has no code at the block and calls redeem directly; it is a set role that earns nothing (redeem burns the NFT through burnToken and pays the sender nothing (checks gate, redeem, no-pay)), so under the owner's sender ruling it is a set party that loses nothing if the check fails and no-vouch stays. The holder loses; the primary user only relays. The NFT contract's burn(uint256) lets the owner destroy the token by a direct call: the same effect on chain.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: PQ-16 (the row's issue): the NFT stays in the holder's account and its own burn has the same on-chain effect as redeem, so the signature is not the only way. What Angelshare delivers for a redemption is not on chain; whether it honours a direct burn is not known.
 - Ruled out: a closed path: redeem does not read the pause flag, a primary user is set, this contract holds the minter role and 81 NFTs exist; a call from the primary user with another account's signature stops only at the signature.
+- Stays no-vouch: the primary user is a set role that sends redeem and earns nothing (checks gate, user-eoa, redeem, no-pay).
 - Ruled out: a retired copy: the registry names this address as AngelShare001NFTDistributor, and it holds the NFT's minter role.
 - Ruled out: a stored signer key: the only recovery is in verify, called only by redeem, and it compares with the NFT's current owner. mintNft checks a Merkle proof and setRoot stores its root; neither checks a signature.
 - Ruled out: an account that vouches first: that needs the primary user to be a contract that calls the holder's wallet before redeem. The SU role can set another primary user; today's is an account without code.
@@ -312,3 +328,4 @@ redeem (AngelShare001NFTDistributor.sol, lines 159-170) requires msg.sender to b
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the primary user is a set role that sends redeem and earns nothing; stays no-vouch.

@@ -16,7 +16,8 @@ contract:
   name: Calibur
   code: verified
   code_url: https://etherscan.io/address/0x458f5a9f47a01bea5d7a32662660559d9ed3312c#code
-  copies: 1
+  copies: 10
+  family: '0x1ea3acb58a0fd5a5484c61883951b6f7d2cca0c3fef5f94181ce9653d2968920'
 value:
   usd: 123
   whose: users
@@ -272,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the account's Calibur delegation accepts only its own root key with no registered keys or vouch; as real code its funds lock, PQ-20 fits."
   claims: "c8712bf05eb5df14518f976c1804ad36d99161b0884d0f16341add275e5072e0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 10) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "398a6b1a73106e662615dab85b7ab9dacd51811ec8ef3ebad1f5e94a6e35e036"
 related: []
 ---
 
@@ -306,3 +313,4 @@ The account's code is the EIP-7702 delegation indicator 0xef0100 to 0x458f5a9f47
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 10, every account on the delegate at block 26,438,999 (#3670).

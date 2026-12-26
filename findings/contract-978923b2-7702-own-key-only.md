@@ -15,8 +15,7 @@ contract:
   address: '0x978923b244cc1e8586104118b55f295b41dbb140'
   code: decompiled
   code_url: code/0x71d7222e07a67f7094afe0a1b880c3d85fcef0a1b7161872612bc90053e422ac.sol
-  copies: 2
-  family: 50603dcd8f8f199f25b9b4d4f4179c6a
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -143,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the signed function reverts unless recovery equals ADDRESS, no ERC-1271 selector, latest call succeeded, ETH/USDC/DAI read as zero; no other finding filed."
   claims: "55ba1e41ff5c46f114cf3675c93f2faf7397f948bdbbc96aa29fb1e82a60c1e7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "9a9e34963d02b090597fbe88cb551b8a3cc53b9ce0d6fdf3673bd036bfe5dc4d"
 related: []
 ---
 
@@ -164,7 +169,7 @@ Read from the bytecode (4,444 bytes, unverified) and a decompiler. Selector 0xcc
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: the selector 0x1626ba7e is not pushed anywhere from the logic; there is no stored key and no setter in the dispatch table (01bd43ef, 0bef1288, 0d9019e1, 89a30271, 8e3caa3d, bc6ca7ec, cc9b51b3, dfe7ace4, e0bab4c4).
 - Ruled out: direct-path: 0xdfe7ace4 runs for a call by the account itself without a signature; that needs a transaction from the account, which an account with real code cannot send, and it is not an EIP-8151 effect.
 - Ruled out: breaks-by-itself: the one call in 90 days succeeded; the dossier lists no replay that fails under EIP-8151 alone, and the recovery has no fixed gas amount.
@@ -175,3 +180,4 @@ Read from the bytecode (4,444 bytes, unverified) and a decompiler. Selector 0xcc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

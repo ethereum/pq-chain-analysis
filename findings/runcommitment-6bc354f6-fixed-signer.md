@@ -3,7 +3,7 @@ id: runcommitment-6bc354f6-fixed-signer
 format: 2
 title: RunCommitment claims fail if its fixed attestor's account takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the fixed attestor's account takes real code; athletes send the claim and cannot make
   it vouch.
 category: migration-notice
@@ -357,6 +357,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Athletes submit the claim and lose their stakes; the attestor does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
   claims: "96355e667789dbda8b44f4550aae27d9f04c9f95da15068674a865a86985325c"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "89dcde938fe23bb3dab2f853c425ca61e2c9dc4f26668adbb8f85d0d66198b03"
 related: []
 ---
 
@@ -398,4 +404,5 @@ claim (lines 173-207) requires the caller to be the athlete (line 177), the dead
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

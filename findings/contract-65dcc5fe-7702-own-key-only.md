@@ -14,8 +14,8 @@ contract:
   address: '0x65dcc5fe338e3e4661eebda464de812a3dab0f5e'
   code: verified
   code_url: https://etherscan.io/address/0x19506be08bf4829dd14fd4aad716a61776b04fed#code
-  copies: 35
-  family: 08ffe72e268c3725b5a808a2b7121e68
+  copies: 34
+  family: '0x6cbf409b167141282bec5655636a364d4041d4ed3379f6c221821af3a9fffcb1'
 value:
   usd: 28
   whose: users
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw, cancelWithSig and isValidSignature accept only ecrecover(...) == address(this) (SNPadWithdrawAccount.sol:372, 382), with no owner, admin or other key"
   claims: "8b93c08bc530684b9b94b85f3560a16c1e3f081e722a285d8339bf8e02715216"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 34, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "2eed672067d8ca97db76733adf51444c2870253b3fec4b96877e6ad631cfa840"
 related: []
 ---
 
@@ -140,7 +146,7 @@ The address holds an EIP-7702 delegation to SNPadWithdrawAccount. withdraw (line
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 35 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 34 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: isValidSignature itself recovers only the account's own address (lines 220-222, 382); no other signer is stored.
 - Ruled out: a direct path for withdraw: withdraw always calls _verify (line 260); cancel (lines 282-284) is the only self-call without a signature and it only marks a deposit used.
 - Ruled out: a break with nobody migrating: the recovery is a Solidity ecrecover with no fixed gas; the family replay tx 0xec94619f...dccee belongs to another account (0xfeaa8b0a...137e), passes under EIP-8151 alone, and is not cited.
@@ -150,3 +156,4 @@ The address holds an EIP-7702 delegation to SNPadWithdrawAccount. withdraw (line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 35 -> 34, every account on the delegate at block 26,438,999 (#3670).

@@ -146,3 +146,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xdb82899600303e49
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; `copies` (68) is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies stay 68, every account on the delegate at block 26,650,000 (#3670).

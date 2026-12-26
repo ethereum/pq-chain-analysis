@@ -14,8 +14,8 @@ contract:
   address: '0x3f59a29cea08b3e08e5d6eee4c2e0e55ab77a107'
   code: bytecode
   code_url: https://etherscan.io/address/0x3f59a29cea08b3e08e5d6eee4c2e0e55ab77a107#code
-  copies: 7
-  family: 4494b7430fb91696db982cc80cb99c9f
+  copies: 6
+  family: '0x92454af37a65498af30c545ee4c83df5cdad86b158ad671c0895e15c18b9c6e1'
 value:
   usd: 0
   basis: held
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Its open questions (last use, unpriced tokens) stay open; a check showing an unpriced token would make it funds-locked."
   claims: "a027aa64c6964a3d84b25700efa110bb6563a659191b329e724d907572004f99"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "094b99a79eeaea7942fb77b99197f36ba80d89265136a17c5da7d35ac4448823"
 related: []
 ---
 
@@ -146,7 +152,7 @@ The address is an EOA (nonce 5) whose code is the EIP-7702 indicator to 0xdbb40a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6 accounts delegate to this code.
 - Ruled out: erc1271: neither the ERC-1271 selector 0x1626ba7e nor the legacy 0x20c13b0b is in the logic's runtime; the recovered address is compared only with ADDRESS.
 - Ruled out: another key: the logic has one SSTORE (the nonce) and no stored signer; the only signer is the account itself.
 - Ruled out: unused-implementation: this address is a delegating EOA with nonce 5 and its own balance, not the logic 0xdbb40aa53bd5e993c072c908d073d4775e530238, whose guard reverts when called at its own address.
@@ -163,3 +169,4 @@ The address is an EOA (nonce 5) whose code is the EIP-7702 indicator to 0xdbb40a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 7 -> 6, every account on the delegate at block 26,438,999 (#3670).

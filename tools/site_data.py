@@ -27,6 +27,7 @@ import gzip
 import json
 import math
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -109,6 +110,11 @@ def main(db: str, out: Path) -> None:
         for r in csv.DictReader(f):
             if r["family"] in of_family:
                 copies.setdefault(r["code_hash"][2:4], {})[r["code_hash"]] = of_family[r["family"]]
+    # a family that is itself a 0x code hash (PQ-20: keccak256(0xef0100 + delegate), which is exactly an EIP-7702
+    # account's own code hash) has no row in code_family.csv.gz: map it directly, so the account's own code hash finds it
+    for family, ids in of_family.items():
+        if re.fullmatch(r"0x[0-9a-f]{64}", family):
+            copies.setdefault(family[2:4], {})[family] = ids
     # build.py lets a candidate leave `title` empty (AGENTS.md: empty means not established); the site shows it like the others
     summary = lambda c: {"severity": c["severity"], "title": c.get("title") or "", "level": c["level"], "address": c["address"],
                           "who": c.get("project") or c.get("label") or c.get("name")}
@@ -187,6 +193,10 @@ TODO: up to 300 characters about this contract.
     # the same contract's card of a pattern the amended EIP-8151 covers, in fixed/ with no reader's note, which build.py reports
     cid, fid, address = "contract-66666666-example", "contract-66666666-fixed-example", "0x" + "6" * 40
     moved = card.replace(cid, fid).replace("PQ-4", "PQ-14")
+    # a third card whose family is itself a 0x code hash (PQ-20: an EIP-7702 account's own code hash), which
+    # code_family.csv.gz never lists: the site must still find it by that hash in copies/<xx>.json
+    cid3, address3, fam3 = "contract-77777777-example", "0x" + "7" * 40, "0x" + "ab" * 32
+    card3 = card.replace(cid, cid3).replace(address, address3).replace("\n  family:\n", f"\n  family: '{fam3}'\n", 1)
     bad: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         repo, out = Path(tmp) / "repo", Path(tmp) / "site"
@@ -197,6 +207,7 @@ TODO: up to 300 characters about this contract.
         for name in ("patterns.md", "studies", "tools"):  # the registry's rules, studies and tools, read in place
             os.symlink(ROOT / name, repo / name)
         (repo / "findings" / "contract-66666666-example.md").write_text(card, encoding="utf-8")
+        (repo / "findings" / "contract-77777777-example.md").write_text(card3, encoding="utf-8")
         git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=example", "-c", "user.email=example@example.com",
                                          "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
         git("init", "-q")
@@ -228,9 +239,12 @@ TODO: up to 300 characters about this contract.
             bad.append(f"the address's cards are {data['finding_of'].get(address)}: its finding comes first, then its fixed card")
         if shard.get(fid, {}).get("fixed_by") != "warm-signer" or "fixed_by" in shard.get(cid, {}):
             bad.append("the card shard does not mark the card of fixed/, and only it, with `fixed_by`")
+        copies_shard = json.loads((out / "copies" / f"{fam3[2:4]}.json").read_text(encoding="utf-8"))
+        if copies_shard.get(fam3) != [cid3]:
+            bad.append(f"a card's own 0x-hash family is not mapped into copies/<xx>.json by that hash: {copies_shard}")
         with closing(sqlite3.connect(db)) as con:
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master")}
-            if {r[0] for r in con.execute("SELECT id FROM finding UNION SELECT finding_id FROM finding_text UNION SELECT finding_id FROM tag")} != {cid}:
+            if {r[0] for r in con.execute("SELECT id FROM finding UNION SELECT finding_id FROM finding_text UNION SELECT finding_id FROM tag")} != {cid, cid3}:
                 bad.append("the database's findings, their notes or their tags hold a card of fixed/")
             if "fixed" not in tables or con.execute("SELECT id, fixed_by, problems IS NULL FROM fixed").fetchall() != [(fid, "warm-signer", 0)]:
                 bad.append("the database's `fixed` table does not hold the card of fixed/ with its pattern's `fixed_by` and build.py's problems")
