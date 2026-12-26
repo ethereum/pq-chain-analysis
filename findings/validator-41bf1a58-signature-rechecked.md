@@ -3,7 +3,7 @@ id: validator-41bf1a58-signature-rechecked
 format: 2
 title: Nahmii challengers lose their challenge if the payer's account takes real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A challenger who relied on the payment loses; the settlement contracts' live deployer can point them
   at a new validator.
 category: voided-by-migration
@@ -308,7 +308,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -337,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Validator's wallet seal fails for real code, the challenger's challenge reverts and the proposal stands; the live deployer can replace it, LOW fits."
   claims: "d6f62ba0fc970592997c89e3345277976979d20462444ff1caea92c3d10d3357"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "532c4607548ca3cd78f72432fc42d88194ee9c11b3ef1122c609027ae21159f3"
 related: []
 ---
 
@@ -356,13 +362,14 @@ Nahmii's Validator recovers the wallet's payment signature and compares it with 
 
 ethrecover (Validator.sol 2474-2482) prefixes the hash and calls ecrecover. isSignedBy (2505-2511) compares the result with its signer argument; isGenuineWalletSignature (2542-2548) passes the wallet; isGenuinePaymentWalletSeal (2566-2573) hashes the payment with paymentHasher and requires recovery to payment.sender.wallet. isGenuinePaymentSeals (2584-2590) requires that wallet seal and the operator seal, checked with signerManager.isSigner (2490-2496). DriipSettlementChallengeByPayment.challengeByPayment (0x906fd331, 10144-10149) forwards to DriipSettlementDisputeByPayment.challengeByPayment (0x8f50e4b3, 7292-7296), whose onlySealedPayment modifier (2904-2906) requires validator.isGenuinePaymentSeals(payment). Both read validator() = this address at the block; challenge_by_payment is enabled and Configuration 0x78966acb is in normal mode. After the wallet's account takes real code, ecrecover returns nothing, the wallet seal is false and the call reverts before _settleRewards and disqualifyProposal (7330-7337), so the proposal stands. No ERC-1271 path exists. Deployer of this Validator and of the settlement contracts is 0xf05179ba (EOA, nonce 2014); setValidator (0x906fd331, 2887-2899) is onlyDeployer, so a new validator can be installed.
 
+Rated HIGH (R4, the owner, 2026-12-25): the challenger loses without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: ethrecover calls ecrecover directly (2481) and isValidSignature is absent (check no1271).
 - Ruled out: a challenge without the wallet's seal: DriipSettlementDisputeByPayment.challengeByPayment is the only challenge function and carries onlySealedPayment (7292-7296, 2904-2906).
 - Ruled out: taking the payment back without migrating: the seal is read from the payment in the call (2566-2573), not a stored voucher; stopChallenge (0x906fd331, 9857-9864) only ends a wallet-initiated proposal and gives up the settlement.
-- Ruled out: the operator seal: checked with signerManager.isSigner (2490-2496); SignerManager 0x78ac6bb4 registerSigner is onlyOperator (check op-register) with 0xf05179ba registered (check op-signer), so the operator can register a new key; the wallet seal has no setter.
 - Ruled out: the amended EIP-8151 vouch: only the wallet's own code can write it, and the wallet gains when the challenge fails, so it will not vouch (check eip).
 - Ruled out: a closed path: Configuration 0x78966acb is in normal mode (check normal) and challenge_by_payment is enabled (check enabled).
 - Ruled out: a proxy or upgrade: EIP-1967 implementation slot zero and upgradeTo absent (checks implslot, noupgrade); its deployer can change signerManager, paymentHasher and configuration, none of which changes the wallet seal.
@@ -372,3 +379,5 @@ ethrecover (Validator.sol 2474-2482) prefixes the hash and calls ecrecover. isSi
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the challenger loses without the update.
+

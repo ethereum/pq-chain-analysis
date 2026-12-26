@@ -3,8 +3,8 @@ id: contract-dbafea29-guardian-signatures
 format: 2
 title: "Yield withdrawals follow forgeable Wormhole signatures"
 status: confirmed
-severity: MEDIUM
-justification: "Forged guardian signatures approve withdrawals of the pooled USDC; Wormhole's guardians can still change their keys."
+severity: CRITICAL
+justification: "Forged guardian signatures approve withdrawals of the pooled USDC; the yield contract can't name another verifier."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the yield contract at a verifier with post-quantum signatures, or withdraw the USDC before such a computer exists."
+action: "Withdraw every deposit while the guardians' keys can't be forged, then move to a contract with a post-quantum check."
 evidence_level: source
 checks:
 - id: "core"
@@ -89,28 +89,79 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
+- id: "verifier-is"
+  call: "0xec126f73eb095d29e01fd1b56075c68e5b304197"
+  fn: "withdrawalVerifier()(address)"
+  is: "0xdbafea29d1d6e033b786c4edb229088119c32931"
+  says: "the yield contract asks this verifier"
+  for: [evidence-3, justification, notes]
+- id: "verifier-fixed"
+  bytecode: "0xec126f73eb095d29e01fd1b56075c68e5b304197"
+  has: "0xdbafea29d1d6e033b786c4edb229088119c32931"
+  says: "this verifier's address is part of the yield contract's code"
+  for: [action, evidence-3, justification, notes]
+- id: "no-exit"
+  call: "0xec126f73eb095d29e01fd1b56075c68e5b304197"
+  data: "0x574f48d6d9a25ab7ab50b3c5f5509505638c72c4f2e4373e4dad66df74fe0a5f173b46f500000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x6d0c8d799c4e041ea45e02e456a36a360f3bc142"
+  reverts_with: "0xfeb2c7a9"
+  at: 25568862
+  says: "a position's own owner can't withdraw it without a guardian-signed message: VerifiedWithdrawalRequired()"
+  for: [action, evidence-3, justification, notes]
+- id: "no-exit-other"
+  call: "0xec126f73eb095d29e01fd1b56075c68e5b304197"
+  data: "0x574f48d6d9a25ab7ab50b3c5f5509505638c72c4f2e4373e4dad66df74fe0a5f173b46f500000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000d00d"
+  reverts_with: "0x23019e67"
+  at: 25568862
+  says: "another account is refused earlier, so the first call came from the position owner: NotController()"
+  for: [notes]
+- id: "no-verifier-setter"
+  selector: "0xec126f73eb095d29e01fd1b56075c68e5b304197"
+  fn: "setWithdrawalVerifier(address)"
+  absent: true
+  says: "the yield contract has no setter for the verifier"
+  for: [notes]
+- id: "no-setter"
+  selector: "0xdbafea29d1d6e033b786c4edb229088119c32931"
+  fn: "setWormhole(address)"
+  absent: true
+  says: "no function sets another Wormhole address"
+  for: [notes]
+- id: "no-upgrade"
+  selector: "0xdbafea29d1d6e033b786c4edb229088119c32931"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the contract has no upgradeTo"
+  for: [notes]
+- id: "no-upgrade2"
+  selector: "0xdbafea29d1d6e033b786c4edb229088119c32931"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the contract has no upgradeToAndCall"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -123,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the relay or mint path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "84d3ba015387d57cd1d41b88ff426826223f8ceae1d87b932495597d0f1a7fda"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled verifyAndConsumeMessage has the fixed Wormhole core verify a message; the yield contract fixes this verifier in code, releases USDC on the message, and refuses a position owner without one."
+  claims: "ebae7df04322f81c8a647006c37e26988d0b0d83c31474f9e8dbd7bc67d69e85"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-dbafea29-rotate-signer-before-migrating
@@ -136,13 +193,13 @@ This verifier tells a yield contract that a withdrawal was approved on another c
 
 - [verifyAndConsumeMessage](code/080a7033e85e148417dbf9e60a208bcf32c2371f2af1e703cc3b550b9c141dda.sol) has Wormhole's core bridge verify a message; the [yield contract](https://etherscan.io/address/0xec126f73eb095d29e01fd1b56075c68e5b304197) then releases the USDC it names.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- The [yield contract](https://etherscan.io/address/0xec126f73eb095d29e01fd1b56075c68e5b304197#code) has this verifier fixed in its code, and refuses a depositor from another chain who asks for the money without a guardian-signed message.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Decompiled code. executeVerifiedWithdrawal on the yield contract calls verifyAndConsumeMessage here, which has the core bridge verify the message and compares it with the withdrawal. In the transaction cited in the checks the yield contract then withdrew USDC from Aave and bridged it through Circle. No function of this verifier changes the core bridge's address. Whether the yield contract's owner can name another verifier was not established, so the rating rests on the guardians. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
+Decompiled code. executeVerifiedWithdrawal on the yield contract calls verifyAndConsumeMessage here, which has the core bridge verify the message and compares it with the withdrawal. In the transaction cited in the checks the yield contract then withdrew USDC from Aave and bridged it through Circle. No function of this verifier changes the core bridge's address. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -154,8 +211,10 @@ Decompiled code. executeVerifiedWithdrawal on the yield contract calls verifyAnd
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: this verifier holding money: the yield contract does.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: the yield contract carries this verifier's address in its code, and its decompiled owner functions only unpause it and hand over the role; a guardian account can pause it. A depositor from another chain can't leave alone: withdrawAndReturn, called by the position's owner at a block when the position was open, reverts with VerifiedWithdrawalRequired(). The deposits therefore leave only on a guardian-signed message. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; severity kept.
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.

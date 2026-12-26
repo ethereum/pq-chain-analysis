@@ -3,8 +3,8 @@ id: contract-43e5c369-rotate-signer-before-migrating
 format: 2
 title: SwiftDest settlements stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, open orders' deposits lock for good; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 6
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: Deploy a successor before any Wormhole guardian account takes real code; the owner cannot change the verifier.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: bytecode
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "b59b606c9a459b6d2c2a5bc6e9882dcc2ac65b3c03c685bf22a46d6aba2cadb2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH, on the reading that signers replacing their own keys count: 13 of 19 guardians install a new set with no single key needed (replace-set, replace-current); nothing here replaces the core. Checks re-ran."
+  claims: "07247055d83bc861c57db062e1da707769273c85d45bcf47c68ab50548726a8c"
 related: []
 unfixed: third-party
 checks:
@@ -105,11 +111,57 @@ checks:
   for:
   - notes
   - whose
+- id: no-upgradeto
+  selector: '0x43e5c369163395b9da8ba855f8fbc2edd25cecc2'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+  - justification
+- id: no-upgradetoandcall
+  selector: '0x43e5c369163395b9da8ba855f8fbc2edd25cecc2'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+  - justification
+- id: "calls-core"
+  bytecode: "0x43e5c369163395b9da8ba855f8fbc2edd25cecc2"
+  has: "0xc0fd8bde"
+  says: "the code calls the core bridge's parseAndVerifyVM"
+  for: [what, notes]
+- id: "unlocksingle-fn"
+  selector: "0x43e5c369163395b9da8ba855f8fbc2edd25cecc2"
+  fn: "unlockSingle(bytes)"
+  says: "the contract unlocks one order on a message"
+  for: [what, notes]
+- id: replace-set
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the guardians install a new set in the Wormhole core with a signed message
+  for:
+  - justification
+  - action
+  - notes
+- id: replace-current
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 198
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: the current guardian set signs that message, with the usual 13 of 19 signatures
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
+This contract holds users' deposits for cross-chain swaps until a Wormhole message releases them. Once seven of the 19 guardians' accounts take real code, no message passes, because whoever submits it can't make a guardian vouch. The open deposits stay locked: nothing here replaces the verifier.
 
 ## Evidence
 
@@ -120,6 +172,8 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 ## Reviewer notes
 
 ### Mechanism
+
+A solver fills the user's order on the other chain and is repaid from the deposit here by a guardian-signed unlock message; the deposit of an unfilled order comes back the same way.
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
@@ -133,3 +187,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. Nothing in this contract replaces the verifier.

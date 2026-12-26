@@ -3,7 +3,7 @@ id: etfmain-72e662fb-fixed-signer
 format: 2
 title: Investors' claims stop if the fixed claim key's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Investors send the fixed claim key's signature; only that key's own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
@@ -189,6 +189,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (ETFmain.sol:181-192) pays the caller only if recover equals generateCheck's constant (loop never runs: k&s > 0x4E9B), no setter (209-218): investors lose, not the signer"
   claims: "729f6c0ba6d1918df954e166d794c113271c6a156eab9dcfd4df1cf795df543b"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "6f881873165bc715dd8f9fd5d2ac222f37f6675abc9f295a77bc58f0a39cc089"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and header facts re-ran ok, no other card covers this issue; the owner's setters do not change the signer and there is no owner withdrawal: CRITICAL by R3/R4."
+  claims: "6f881873165bc715dd8f9fd5d2ac222f37f6675abc9f295a77bc58f0a39cc089"
 related: []
 ---
 
@@ -220,3 +232,4 @@ claim (lines 181-192) requires the hash to be the signed-message hash of the cal
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: investors send the fixed claim key's signature, and only that key's own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -3,9 +3,8 @@ id: robotliability-2f6acffe-fixed-signer
 format: 2
 title: 'Robonomics liability: promisor must sign the result before taking real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the promisor moves its own account to real code; it can already withhold its result
-  signature.
+severity: CRITICAL
+justification: "The promisee's deposited token locks if the promisor takes real code; the keys and code cannot be changed."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -18,6 +17,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c#code
   proxy_of: '0xa63596d263e7dfd012a635e4e13dd7dc0096a1f8'
+  upgradeable: 'no'
   copies: 1
 value:
   usd: 0
@@ -353,6 +353,42 @@ checks:
   says: the library's dispatcher contains the bid selector
   for:
   - notes
+- id: impl-slot
+  storage: '0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - upgradeable
+- id: admin-slot
+  storage: '0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 admin slot is empty
+  for:
+  - upgradeable
+- id: beacon-slot
+  storage: '0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 beacon slot is empty
+  for:
+  - upgradeable
+- id: no-upgrade
+  selector: '0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall selector
+  for:
+  - upgradeable
+- id: no-upgrade2
+  selector: '0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo selector
+  for:
+  - upgradeable
+
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -383,12 +419,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the liability delegatecalls the unverified library whose finalize recovers the result signer and requires it to equal the stored promisor; a registered lighthouse sends it (the promisor is not one), the promisor has no code and isFinalized is false, so unfixed no-vouch fits; proxy_of and name are backed by checks; no other card covers this contract."
   claims: "434816200cda324f7558c97abe2febda704269236160dae16ccb55b34a322715"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "8fddd0eaaceb2b15c92360b0d946b3bae6c844ae981c17ec8ef0ef4afb604304"
 related: []
 ---
 
 ## What happens
 
-This unfinalized liability holds 1 base unit of XRT Alpha. Finalize needs the stored promisor's ECDSA signature; a lighthouse, not the promisor, sends it. Real code at the promisor makes ecrecover return nothing, locking the token; warming or a vouch does not help. EIP-7702 delegations keep working.
+This unfinalized liability holds the promisee's 1 base unit of XRT Alpha. Finalize needs the stored promisor's ECDSA signature; a lighthouse, not the promisor, sends it. Real code at the promisor makes ecrecover return nothing, locking the promisee's token; warming or a vouch does not help.
 
 ## Evidence
 
@@ -401,6 +443,8 @@ This unfinalized liability holds 1 base unit of XRT Alpha. Finalize needs the st
 ### Mechanism
 
 RobotLiability at 0x2f6acffe is a light contract: its fallback delegatecalls the library in slot 0xe (0xa63596d2). The library is unverified; its dispatcher has the getters, ask (0x82fbaa25), bid (0x66193359) and finalize(bytes,bytes,bool) (0x8580563c). ask and bid require caller == factory (slot 0xd) and store the recovered signers as promisee (slot 0xb) and promisor (slot 0xa); the factory calls them only on a newly created liability, so no function replaces the keys after creation. finalize requires isFinalized false, builds eth_sign(keccak256(address(this) || result)) from its second bytes argument, recovers the signer from its first bytes argument through precompile 1, and requires the recovered address to equal promisor (slot 0xa). With validator (slot 0xc) zero it calls factory.isLighthouse(msg.sender) and requires true; otherwise it requires msg.sender == validator. It sets isConfirmed, pays cost in token (slot 4) to promisor if confirmed or promisee if refused, stores result, sets isFinalized and calls factory.liabilityFinalized. At the block: promisor 0x6903... has no code and nonce 0, promisee 0x008e... has an EIP-7702 delegation, validator zero, isFinalized false, cost 1, token balance 1.
+
+Rated CRITICAL (R3/R4, the owner, 2026-12-25): the promisee deposited the cost and loses it, and the fixed code has no update path.
 
 ### Checks
 
@@ -417,3 +461,5 @@ RobotLiability at 0x2f6acffe is a light contract: its fallback delegatecalls the
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25): the promisee's deposited token locks if the promisor takes real code; no update path exists.
+

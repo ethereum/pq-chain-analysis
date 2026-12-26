@@ -3,7 +3,7 @@ id: bridge-f15e150a-rotate-signer-before-migrating
 format: 2
 title: Bridge validator keys must be rotated before any account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Breaks only if two of three validators' hot or cold keys take real code; two cold keys and the owner
   can replace them.
 category: migration-notice
@@ -392,6 +392,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requestWithdraw is open (Bridge.sol:694-696), keys change only by owner plus cold quorum (220-255), and deposits leave only on quorum-signed paths (563-787)"
   claims: "5f2dbc498974b0f6fba15b1a3e8bfb7ccc8113e63085c8bdb10edb4aae3790f3"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 39 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (updateValidatorSet), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "0474332c4379d9dda4b50a277e1a89cc78e22347a05053f20652242c28410de8"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 39 checks and header facts re-ran ok: ECDSA-only two-of-three validator quorum, updateValidatorSet via the owner contract with cold keys, deposits held; no other card covers it."
+  claims: "0474332c4379d9dda4b50a277e1a89cc78e22347a05053f20652242c28410de8"
 related: []
 ---
 
@@ -427,3 +439,4 @@ requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkFo
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25).

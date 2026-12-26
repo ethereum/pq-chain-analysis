@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate's team-name rule needs a check on project; the verified source's spec line names the team's cosmos org, and the source check re-ran green."
   claims: "bf08925196e051ec16a4632d5229fc430e04f39a59fd3291417d7041d7ea66a3"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The router uses this client for cosmoshub-0, updateClient verifies the pinned Ed25519-vote program's proof, and the cosmoshub-0 escrow holds $431,680."
+  claims: "bf08925196e051ec16a4632d5229fc430e04f39a59fd3291417d7041d7ea66a3"
 related: []
 ---
 

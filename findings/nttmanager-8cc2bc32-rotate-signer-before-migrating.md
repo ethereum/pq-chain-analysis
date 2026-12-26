@@ -3,8 +3,8 @@ id: nttmanager-8cc2bc32-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -33,7 +33,7 @@ impact: funds-locked
 action: Have the guardians move this manager to another transceiver, or rotate their set, before any guardian's account takes real code.
 evidence_level: source
 sources:
-- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the transceiver's receiveMessage is open and gates the unlock (threshold 1); setTransceiver and upgrade are onlyOwner, and the owner acts only on guardian VAAs"
   claims: "2192dd46b0bf0ef222f8e97fa02b41cd4568d80f34a758a38b3c6e665270564d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time. The checks were re-read at the card's block."
+  claims: "58a9e8d8b43eb40e8a30b6487a9f4396923984beaf3655be19c63a347d0944e0"
 related: []
 unfixed: third-party
 checks:
@@ -217,3 +223,4 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only Wormhole's guardians, who govern this contract by signature, can change their set or upgrade it in time.

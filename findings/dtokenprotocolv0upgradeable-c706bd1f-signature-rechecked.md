@@ -3,7 +3,7 @@ id: dtokenprotocolv0upgradeable-c706bd1f-signature-rechecked
 format: 2
 title: dToken payment channels stop settling when a user's keys move to real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: "The 3-of-3 admin Safe can upgrade the code; only the user's own keys could vouch, which providers cannot make them do."
 category: voided-by-migration
 pattern: PQ-15
@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Providers settle on user-signed spends (341-350) via plain ecrecover (604, no gas cap); only the user's code could vouch; upgradeTo by admin Safe, threshold 3, settles the LOW fix"
   claims: "fd40d7b16153d411fb97f33aa3b653c59c13ee2e46aa320568cb10d3720fdd0d"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "e3efc8cd0e5ecd9b7166e3ea7c35f02112b72fb6c25a9fdc6325027280e5a957"
 related: []
 ---
 
@@ -179,6 +185,8 @@ This dToken escrow holds a user's tokens for a provider, which closes the channe
 
 providerSettleWithUserSettlement (lines 341-350) and challengeUserBreakupWithUserSettlement (380-396) pay the provider from the escrow on a user-signed cumulative spend; _verifyUserSettlement (460-469) recovers it with ecrecover (_recover, 589-606) and requires the session signer or the user wallet. The user's own exit, requestUserBreakupWithUserSettlement (365-378), also needs such a signature, after which the provider may challenge for 10 minutes. With both keys holding real code, no settlement verifies, and _settle (500-512), the only release, cannot be reached. upgradeTo/upgradeToAndCall (188-194) are callable by upgradeAdmin, a Safe 1.4.1 with threshold 3 of 3 owners.
 
+Rated HIGH (R4, the owner, 2026-12-25): the escrow stays stuck without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -192,3 +200,5 @@ providerSettleWithUserSettlement (lines 341-350) and challengeUserBreakupWithUse
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the escrow stays stuck without the update.
+
