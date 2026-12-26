@@ -1,0 +1,27 @@
+Ran 2 tests for test/K.t.sol:KT
+[PASS] testLiquidate() (gas: 1198644)
+Logs:
+  aggregator: 0x7d4E742018fb52E48b08BE73d041C18B21de6Fb5
+  min answer: 1
+  max answer: 95780971304118053647396689196894323976171195136475135
+  honest price, 8 decimals: 155935806288
+  victim debt DAI: 2188275490797156138109766
+  victim cETH: 47035258708742
+  at the honest price: call ok: 0
+  oracle price after: 10000000000000000
+  DAI repaid: 87568960314776760820
+  victim cETH after: 4703525898
+  attacker cETH: 47030555182844
+  attacker ETH: 9455844601683235959480
+
+[PASS] testTen() (gas: 9026039)
+Logs:
+  DAI spent: 97502652756459847031
+  USDC spent: 20443140
+  ETH seized: 12604405889589282624926
+  WBTC seized: 12780208935
+  USD at honest prices: 25815699
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped
+
+Ran 1 test suite: 2 tests passed, 0 failed, 0 skipped (2 total tests)

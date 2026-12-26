@@ -1,0 +1,36 @@
+Ran 5 tests for test/W.t.sol:WT
+[PASS] testNoAnchor() (gas: 238775)
+Logs:
+  withdraw without anchoring: 1
+
+[PASS] testRefused() (gas: 258359)
+Logs:
+  same statement twice: 0
+  second signature for another height: 0
+
+[PASS] testSlash() (gas: 346337)
+Logs:
+  slash ok: 1
+  ret: 0x
+  slashed: 1
+  bond left: 0
+  reporter got: 20000000000000000000000
+  contract lost: 20000000000000000000000
+  supply burned: 0
+  dead: 0
+
+[PASS] testVoided() (gas: 495611)
+Logs:
+  slash with an empty recovery: 0
+  revert: 0x50ad628b
+  signer withdrew: 20000000000000000000000
+
+[PASS] testWithdraw() (gas: 537416)
+Logs:
+  withdraw at once: 0
+  withdraw after 129 blocks: 1
+  slash after withdrawal: 1
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped
+
+Ran 1 test suite: 5 tests passed, 0 failed, 0 skipped (5 total tests)
