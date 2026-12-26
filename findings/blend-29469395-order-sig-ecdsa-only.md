@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The lender's signature is verified for the offer., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "8fdc170660672ad42b4c5c997451c1f50ff0986ed7b35d453fb0bab1e7bd9ab7"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Blend's borrow moves a lender's Blur Pool balance on an ecrecover-only offer; the pool holds 4,757.89 ETH ($7,419,254 at the block), and the owner Safe needs all five signers including 0xdead and has no modules, so HIGH stands."
+  claims: "57362705c434a06874aaaf9e0e4de1ea17fdc256f53c4b9f3731edcb9d684542"
 related: []
 ---
 
