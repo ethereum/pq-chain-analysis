@@ -211,6 +211,34 @@ checks:
   absent: true
   says: "the code has no upgrade function"
   for: [justification, notes]
+- id: roles-fixed
+  call: '0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678'
+  fn: grantRole(bytes32,address)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xfde0790a0e0ebcc816657746d4220fabdbe92cb9'
+  reverts_with: '0x2e6b8d0b'
+  says: the admin can't give its role to another account or contract
+  for:
+  - evidence-3
+  - justification
+  - notes
+- id: admin-keys
+  call: '0xfde0790a0e0ebcc816657746d4220fabdbe92cb9'
+  fn: SIGNATURE_THRESHOLD()(uint256)
+  is: '2'
+  says: the admin contract acts on two signatures
+  for:
+  - evidence-3
+  - notes
+- id: admin-no-1271
+  bytecode: '0xfde0790a0e0ebcc816657746d4220fabdbe92cb9'
+  has: 1626ba7e
+  absent: true
+  says: the admin contract has no call that asks a contract to approve
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -241,13 +269,13 @@ This contract holds USDT and ETH users deposited. It releases them on ECDSA sign
 
 - [The code](https://etherscan.io/address/0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678#code) recovers each signature with ecrecover, needs two, and requires each signer to be a stored validator.
 - [A release](https://etherscan.io/tx/0x374657063c59bd4906ab6a24fe2ac5cd0d862cfe6a359f174913eeccd3e6782f) succeeded on validator signatures.
-- It holds [11,569 USDT](https://etherscan.io/address/0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678). The [admin](https://etherscan.io/address/0xfde0790a0e0ebcc816657746d4220fabdbe92cb9) can pause it and swap the three validators for other ECDSA keys, but cannot release anything without two of their signatures.
+- It holds [11,569 USDT](https://etherscan.io/address/0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678). Its fixed [admin](https://etherscan.io/address/0xfde0790a0e0ebcc816657746d4220fabdbe92cb9), itself run by ECDSA keys, can only pause it and swap the validators.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified. The release function (0x7570bbc6) checks a deadline, needs at least two signatures, recovers each by a STATICCALL to address 1 and requires flagged, ascending signers. 0x2f29d581 replaces the three keys, from the admin role and only while paused. The contract isn't a proxy. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the code has no upgrade, the admin (0xfde0790a, which also holds the pauser, token and fee roles) can only install other ECDSA keys, and users get out only on a signed release. A release of the whole pool that validators sign, the old ones or new ones, is an ordinary payout and not a fix. The validators last signed in December 2026.
+Unverified. The release function (0x7570bbc6) checks a deadline, needs at least two signatures, recovers each by a STATICCALL to address 1 and requires flagged, ascending signers. 0x2f29d581 replaces the three keys, from the admin role and only while paused. The contract isn't a proxy. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the code has no upgrade, the admin (0xfde0790a, which also holds the pauser, token and fee roles) can only install other ECDSA keys, and users get out only on a signed release. The admin can't hand its roles to a contract with another check: grantRole, revokeRole and renounceRole refuse it (RoleChangesDisabled). It is itself a contract that acts only on two of three ECDSA signatures and can't ask a contract signer. A release of the whole pool that validators sign, the old ones or new ones, is an ordinary payout and not a fix. The validators last signed in December 2026.
 
 ### Checks
 
