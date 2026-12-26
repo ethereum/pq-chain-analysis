@@ -346,6 +346,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-rated HIGH: the fixed code's validators (19 at the last update) can sign withdrawals out of the token bridge; threshold 52,342."
   claims: "ee61ac24ff7c2cbe57115f590a18d7542a1668d39d2eb00cd04e78bb40e8a14f"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The token bridge's UPDATE_DATA_BRIDGE Safe (2 signatures) can point it at a new data bridge while paused, so the fix is a setting by a few parties; the 5% limit and pause checks hold."
+  claims: "819eb0712e42680d65fd9954392e076e9679e7da5fcd858513f326abb03b309b"
 related:
 - tellordatabridge-ffa3393b-rotate-signer-before-migrating
 ---
