@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BatchTransferV3: multiOwnersTransfer is onlyOperator (two operators on the list at the block), requires ecrecover to recover the owner named and pulls that owner's approved tokens with transferFrom; no ERC-1271 selector; the owner keeps a direct transfer path, so PQ-19 INFORMATIONAL liveness; unfixed no-vouch per the 2026-12-21 ruling (operator sends, owner cannot vouch)."
   claims: "b8bec0ffd1ac6885965e13901d1947cae46ca98eceb95d07cab947dfe08695a9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An operator sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "8b2f88b24d393f41bffef6a5e8ee6e0dc6b4fb8b1c166101294f8d7bd4eda472"
 related: []
 ---
 
@@ -273,7 +279,7 @@ An operator sends multiOwnersTransfer; ecrecover must recover the owner named. A
 
 ### Mechanism
 
-BatchTransferV3.sol: multiOwnersTransfer (lines 40-57) carries onlyOperator (lines 18-21: require(_isOperator[msg.sender], "Only Operator Can Do This.")). For each owner i it requires verifySig(receiver, signatures[i], owners[i]) (line 51). verifySig (67-71) hashes abi.encodePacked(receiver) (60), wraps it with the signed-message prefix (64), and compares recoverSigner(...) == signer (70). recoverSigner (79-85) calls ecrecover(ethSignedMessageHash, v, r, s) with all remaining gas (84). Passing checks balanceOf and allowance(owners[i], address(this)) (53-54) and calls token.transferFrom(owners[i], receiver, amounts[i]) (55), pulling the owner's approved tokens from its wallet to the receiver; the contract never holds them. There is no ERC-1271 branch. The constructor (23-27) sets operators from its argument; 0x77a3f9205a0b47be45379c9c9968867379be1561 and 0x9e2cfd785771af9780d9df1bcf5fe4cee7e54ae0 are operators at the block (isOperator true), both accounts without code. changeOperator (33-38) lets an operator hand its slot to another address, so the list stays non-empty. Under EIP-8151 an owner whose account has real code recovers nothing, so verifySig fails (Signature Wrong) and the whole batch reverts; the operator sends the call, so the owner cannot vouch, and the owner can still call the token's transfer directly. An EIP-7702 delegation keeps recovering.
+BatchTransferV3.sol: multiOwnersTransfer (lines 40-57) carries onlyOperator (lines 18-21: require(_isOperator[msg.sender], "Only Operator Can Do This.")). For each owner i it requires verifySig(receiver, signatures[i], owners[i]) (line 51). verifySig (67-71) hashes abi.encodePacked(receiver) (60), wraps it with the signed-message prefix (64), and compares recoverSigner(...) == signer (70). recoverSigner (79-85) calls ecrecover(ethSignedMessageHash, v, r, s) with all remaining gas (84). Passing checks balanceOf and allowance(owners[i], address(this)) (53-54) and calls token.transferFrom(owners[i], receiver, amounts[i]) (55), pulling the owner's approved tokens from its wallet to the receiver; the contract never holds them. There is no ERC-1271 branch. The constructor (23-27) sets operators from its argument; 0x77a3f9205a0b47be45379c9c9968867379be1561 and 0x9e2cfd785771af9780d9df1bcf5fe4cee7e54ae0 are operators at the block (isOperator true), both accounts without code. changeOperator (33-38) lets an operator hand its slot to another address, so the list stays non-empty. Only a listed operator can send multiOwnersTransfer, which moves the tokens to the receiver and pays the operator nothing, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. An EIP-7702 delegation keeps recovering.
 
 ### Checks
 
@@ -291,3 +297,4 @@ BatchTransferV3.sol: multiOwnersTransfer (lines 40-57) carries onlyOperator (lin
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: an operator sends the call and is paid nothing, so it stays no-vouch.

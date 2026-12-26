@@ -4,8 +4,7 @@ format: 2
 title: Dolomite users whose accounts take real code lose transfers sent by a relayer
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: a relayer sends the call; the user can still withdraw at
-  Dolomite itself.'
+justification: 'Only listed relayers send the signed calls, for no pay, so a user with real code cannot vouch; Dolomite pays directly.'
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -395,12 +394,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. TomoOperator, a relay for Dolomite balances: a user signs a transfer, deposit or withdrawal, only a listed relayer can send it, and the user can withdr"
   claims: "ee0d2ee22321981df7a2306bbc8c0ee6e2b31d07806bee668b40515ccdcc4ec7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A listed relayer sends the call and earns nothing: the contract has no fee, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "c73a447f54d83a07344140c4743f2781dffe7378fc3239ddb0f0aa4d38f72f6d"
 related: []
 ---
 
 ## What happens
 
-This contract moves users' Dolomite balances on their ECDSA signatures; it is not paused. Only listed relayers can send these calls, so a user with real code who is not one cannot vouch, and they fail. It can still withdraw at Dolomite directly; a direct transfer needs the recipient's approval.
+This contract moves users' Dolomite balances on their ECDSA signatures; it is not paused. Only listed relayers can send these calls, and none of them pays the relayer, so a user with real code cannot vouch there. It can still withdraw at Dolomite directly.
 
 ## Evidence
 
@@ -412,12 +417,11 @@ This contract moves users' Dolomite balances on their ECDSA signatures; it is no
 
 ### Mechanism
 
-The address is an ERC-1967 proxy of TomoOperator. p2pTransfer (117-170), batchP2pTransfer (172-241), depositFor (243-290), withdrawFor (292-339), zapFor (341-377) and cancelNonce (379-397) are onlyRelayer and whenNotPaused. Each calls _verifySigner (656-667), which requires ECDSA.recover to give the named user. With real code at that user's account the recovery is empty and the library reverts. Before the check the contract calls only Dolomite's getIsLocalOperator, never the user's account; the user does not send the call, so it cannot make its code run first: no-vouch. A user that is itself a listed relayer could send its own call; the owner lists relayers with setRelayer (399-406) and is one itself. After the check the contract calls operate on Dolomite, or the zap proxy, for the user's account. The user can call operate itself: a withdrawal passes at the block, to its own wallet or to the recipient's. A direct transfer into another user's Dolomite account passes only if that user approved the sender, so the signed transfer has no exact direct twin for this pair. Use: the last signed transfer found is of 19 March 2026 (block 24,689,446); its sender has sent nothing since, but is still a listed relayer.
+The address is an ERC-1967 proxy of TomoOperator. p2pTransfer (117-170), batchP2pTransfer (172-241), depositFor (243-290), withdrawFor (292-339), zapFor (341-377) and cancelNonce (379-397) are onlyRelayer and whenNotPaused. Each calls _verifySigner (656-667), which requires ECDSA.recover to give the named user. With real code at that user's account the recovery is empty and the library reverts. Only a listed relayer can send these calls, and the contract has no fee, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. A user that is itself a listed relayer could send its own call; the owner lists relayers with setRelayer (399-406) and is one itself. After the check the contract calls operate on Dolomite, or the zap proxy, for the user's account. The user can call operate itself: a withdrawal passes at the block, to its own wallet or to the recipient's. A direct transfer into another user's Dolomite account passes only if that user approved the sender, so the signed transfer has no exact direct twin for this pair. Use: the last signed transfer found is of 19 March 2026 (block 24,689,446); its sender has sent nothing since, but is still a listed relayer.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the vouch: the user's own call reverts with NotAuthorizedRelayer, while the relayer's reaches the signature check.
 - Ruled out: an ERC-1271 path for users with code: _verifySigner has none and the selector is absent from the code.
 - Ruled out: locked funds: the balances sit in Dolomite, and the user's own withdrawal there passes at the block.
 - Ruled out: a closed path: the contract is not paused, a relayer is listed, and the user of the last transfer still approves this contract.
@@ -430,3 +434,4 @@ The address is an ERC-1967 proxy of TomoOperator. p2pTransfer (117-170), batchP2
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: a listed relayer sends the call and earns nothing: the contract has no fee, so it stays no-vouch.
