@@ -3,8 +3,8 @@ id: bridgemanager-919db973-owner-key
 format: 2
 title: NFT bridge manager releases bridged NFTs on its owner's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the owner key releases or mints the bridged NFTs; the fix is the key signing them to a new manager.
+severity: CRITICAL
+justification: "Forging the owner key releases or mints the bridged NFTs; nothing moves them without the owner's ECDSA signature."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -132,7 +132,7 @@ checks:
   for:
   - action
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -160,7 +160,7 @@ The manager holds the NFTs users sent to the bridge and releases one, or mints i
 
 ### Mechanism
 
-sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager is not paused, holds no priced value, and holds three bridged NFTs: two of 0x5e8d34aa and one of 0xe1985f6f, the Ethereum contracts of its two collections. The code is immutable: no proxy, no upgrade selector. The owner's fallback transferCollectionOwnership (260-265) hands over a collection contract and does not move the held NFTs, so their only exit is owner-signed pulls, so the fix is a new deployment the owner key signs them to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner key's holder acting.
+sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager is not paused, holds no priced value, and holds three bridged NFTs: two of 0x5e8d34aa and one of 0xe1985f6f, the Ethereum contracts of its two collections. The code is immutable: no proxy, no upgrade selector. The owner's fallback transferCollectionOwnership (260-265) hands over a collection contract and does not move the held NFTs, so their only exit is owner-signed pulls. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can only hand over ownership or a collection contract; held NFTs leave only on the owner's signature, an ordinary payout, not a fix.
 
 ### Checks
 
@@ -178,3 +178,4 @@ sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; named the three NFTs it holds; the only exit holds.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

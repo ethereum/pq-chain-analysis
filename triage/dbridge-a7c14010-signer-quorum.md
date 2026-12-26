@@ -1,10 +1,10 @@
 ---
 id: dbridge-a7c14010-signer-quorum
 format: 2
-title: DBridge pays withdrawals on three relayers' ECDSA signatures
+title: DBridge pays withdrawals on its relayers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forged relayer keys pay the pooled deposits; the fix is three relayers signing the held VOW to a new bridge.
+justification: "Forged relayer keys pay the pooled deposits; the admin can hand the role to a post-quantum contract that pays users out."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum relayer signatures.
+action: "Hand the signer setting to a contract that checks post-quantum signatures and approves a one-time signer for each payout."
 evidence_level: source
 checks:
 - id: vow-balance
@@ -70,6 +70,13 @@ checks:
   for:
   - what
   - justification
+- id: no-distinct
+  source: '0xa7c14010afa616fa23a2bb0a94d76dd57dde644d'
+  file: contracts/DBridge.sol
+  lines: [321, 326]
+  has: 'hasRole(RELAYER_ROLE, signers[i]),'
+  says: 'bridge checks only that each recovered signer holds the relayer role, not that the signers differ'
+  for: [what, notes]
 - id: rec
   source: '0xa7c14010afa616fa23a2bb0a94d76dd57dde644d'
   file: contracts/DBridge.sol
@@ -121,8 +128,19 @@ checks:
   says: the bridge is live, not paused
   for:
   - notes
+- id: admin-role
+  source: '0xa7c14010afa616fa23a2bb0a94d76dd57dde644d'
+  file: contracts/DBridge.sol
+  line: 128
+  has: '_grantRole(DEFAULT_ADMIN_ROLE, msg.sender);'
+  says: 'the deployer holds the admin role, which grants the other roles, the relayer role included'
+  for: [justification, notes]
+- id: one-time-run
+  ref: 'https://github.com/skylenet/pq-chain-analysis/blob/c9355e577f7ecbfea4c6557547050b7836046306/runs/5330-one-time-signer/output.txt'
+  says: 'a fork run at the block: test_dbridge_a7c14010 passes; the post-quantum batch pays the pool out and the other signatures are refused'
+  for: [justification, action, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -138,7 +156,7 @@ related: []
 
 ## What happens
 
-The live bridge holds 567,038,455 VOW, about half its 1,142,857,140 supply, deposits it pulled in. bridge, sent by a relayer account, verifies a withdrawal on three ECDSA signatures of relayer accounts; withdraw pays or mints to the named depositor. Forging three relayer keys drains the held VOW.
+The live bridge holds 567,038,455 VOW, about half the supply, from deposits. bridge, sent by a relayer, verifies a withdrawal on three relayer ECDSA signatures that need not differ; withdraw pays or mints to the named depositor. Forging one relayer key drains the held VOW.
 
 ## Evidence
 
@@ -150,7 +168,7 @@ The live bridge holds 567,038,455 VOW, about half its 1,142,857,140 supply, depo
 
 ### Mechanism
 
-deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (270) or burns them (268). bridge (298-352) requires the caller to hold RELAYER_ROLE (299) and at least three signatures (315); _verifyWithdraw (478-512) recovers each with ECDSA.recover (509) and bridge requires every recovered signer to hold RELAYER_ROLE (322-325). It marks the transaction verified (342). withdraw (440-470) then pays txn.sender by transfer (459) or mint (457). At block 26,600,000 the bridge is live (paused false) and holds 567,038,455 VOW, about half the token's 1,142,857,140 supply, pulled in by deposits (the value tool prices no VOW, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector, and it has no owner or admin getter. The held funds have a way out to a new deployment: three relayer signatures verify a withdrawal naming any sender (331), and withdraw pays it by safeTransfer (459). Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to, the held funds signed out by three relayers.
+deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (270) or burns them (268). bridge (298-352) requires the caller to hold RELAYER_ROLE (299) and at least three signatures (315); _verifyWithdraw (478-512) recovers each with ECDSA.recover (509) and bridge requires every recovered signer to hold RELAYER_ROLE (322-325). It marks the transaction verified (342). withdraw (440-470) then pays txn.sender by transfer (459) or mint (457). At block 26,600,000 the bridge is live (paused false) and holds 567,038,455 VOW, about half the token's 1,142,857,140 supply, pulled in by deposits (the value tool prices no VOW, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector, and it has no owner or admin getter. The held funds have a way out to a new deployment: three relayer signatures verify a withdrawal for any depositor address (331), and withdraw pays it by safeTransfer (459). Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26): the admin 0xfaf28f1b can hand its admin role, and with it the relayer role, to a new contract that checks a post-quantum signature and, inside one payout, installs an address recovered from a made-up signature, then removes it. A fork run at the block shows it: the three relayers are revoked and all 567,038,455 VOW paid out; bridge does not require distinct signers, so one made-up signature sent three times passes, while an ordinary ECDSA key's signature, a batch with the receiver changed and the made-up signature sent straight to the bridge are refused.
 
 ### Checks
 
@@ -161,9 +179,11 @@ deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (2
 - Sourcify/Blockscout for 0xa7c14010afa616fa23a2bb0a94d76dd57dde644d: verified, name DBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - paused() false and value $0 (the tool prices no VOW) at block 26,600,000; the bridge holds 567,038,455 VOW.
-- grantRole installs other ECDSA keys; it does not end the exposure.
+- grantRole installs only ECDSA keys, but run from a contract with a post-quantum check it sets a one-time signer for each payout (the fork run).
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-26: #5330: CRITICAL to MEDIUM at step 2 by the one-time-signer route (the owner, 2026-12-26): a fork run at the block shows the contract's own administration ending the forgery and paying the pool out.

@@ -3,8 +3,8 @@ id: ethbridge-d40ffe9b-canister-key
 format: 2
 title: EthBridge pays the token pool out on the fixed canister key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the fixed canister key pays the 5,842 USDT pool out; the fix is the canister signing it to a new bridge.
+severity: CRITICAL
+justification: "Forging the fixed canister key pays out the pool; nothing changes the key, and users can't leave without it."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -177,7 +177,7 @@ checks:
   - justification
   - action
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -211,7 +211,7 @@ bridgeIn pays a voucher only when its ECDSA signature recovers to CANISTER, the 
 
 ### Mechanism
 
-bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid), refuses a used voucher, recovers the signature with ECDSA.recover (1714) and reverts unless it equals CANISTER (1715), an immutable address set at deployment (1667, 1686), then pays the account from the pool (1723). bridgeOut (1776-1794) pulls users' tokens in. feeWithdraw (1763-1770) moves only bridgeBalance, the booked fees, and withdrawDiscountToken (1730-1741) only a caller's own discount deposit, so no other function sends pooled tokens out. At block 26,600,000 the bridge holds 5,842.64 USDT, of which 2,375.34 are booked fees and the rest users' bridged tokens. The canister key has signed vouchers on chain, so its public key is recoverable from them. The code is immutable: no proxy, no upgrade selector. Every function that sends tokens out: bridgeIn (CANISTER-signed voucher, anyone submits), feeWithdraw (ADMIN_ROLE, only booked fees, to feeReceiver), withdrawDiscountToken (a depositor's own TAP after 180 days); no owner sweep or rescue exists. At the block the bridge also holds 326 USDC and 14,968 TAP (the discount token, users' deposits). The fix is a new deployment the canister signs the pool over to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the canister key's holder acting.
+bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid), refuses a used voucher, recovers the signature with ECDSA.recover (1714) and reverts unless it equals CANISTER (1715), an immutable address set at deployment (1667, 1686), then pays the account from the pool (1723). bridgeOut (1776-1794) pulls users' tokens in. feeWithdraw (1763-1770) moves only bridgeBalance, the booked fees, and withdrawDiscountToken (1730-1741) only a caller's own discount deposit, so no other function sends pooled tokens out. At block 26,600,000 the bridge holds 5,842.64 USDT, of which 2,375.34 are booked fees and the rest users' bridged tokens. The canister key has signed vouchers on chain, so its public key is recoverable from them. The code is immutable: no proxy, no upgrade selector. Every function that sends tokens out: bridgeIn (CANISTER-signed voucher, anyone submits), feeWithdraw (ADMIN_ROLE, only booked fees, to feeReceiver), withdrawDiscountToken (a depositor's own TAP after 180 days); no owner sweep or rescue exists. At the block the bridge also holds 326 USDC and 14,968 TAP (the discount token, users' deposits). Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): CANISTER is immutable, feeWithdraw pays only booked fees and depositors take back only their discount tokens; the canister signing the pool to a new bridge is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -229,3 +229,4 @@ bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

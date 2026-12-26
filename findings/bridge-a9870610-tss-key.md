@@ -3,8 +3,8 @@ id: bridge-a9870610-tss-key
 format: 2
 title: Bridge pays redeems on its stored TSS key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the TSS key drains the pool or mints; the fix is the TSS key signing the funds to a new bridge.
+severity: CRITICAL
+justification: "Forging the TSS key drains the pool or mints; the administrator can set only another key or halt, not move the funds."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -136,8 +136,15 @@ checks:
   for:
   - what
   - notes
+- id: emergency
+  source: '0xa98706106f7710d743186031be2245f33acea106'
+  file: Bridge.sol
+  lines: [1506, 1515]
+  has: 'halted = true;'
+  says: 'emergency clears the administrator and the TSS key and halts; it moves no funds'
+  for: [justification, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -165,7 +172,7 @@ The bridge holds users' deposits, $82 at the block. redeem pays any address, or 
 
 ### Mechanism
 
-unwrap (Bridge.sol 1380-1395) pulls the user's tokens into the bridge (1385), burning the ones it owns. redeem (1343-1378) needs a redeemable token, an unused nonce and its delay passed; on the first redeem per nonce it recovers the voucher signature with ECDSA (1356) and requires the stored tss key (1357); the second redeem reuses the recorded params. It then transfers the pool's tokens to the named recipient (1374) or mints the wrapped token (1371). setTss (1474-1490) is callable by the administrator or, once allowKeyGen is set, by anyone with the current TSS key's signature over the rotation, so it only installs other ECDSA keys. At block 26,600,000 the bridge holds $82 of priced tokens, users' deposits. The code is immutable: no proxy, no upgrade selector. The pool's only exit is TSS-signed redeems, so the fix is a new deployment the TSS key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the TSS key's holder acting.
+unwrap (Bridge.sol 1380-1395) pulls the user's tokens into the bridge (1385), burning the ones it owns. redeem (1343-1378) needs a redeemable token, an unused nonce and its delay passed; on the first redeem per nonce it recovers the voucher signature with ECDSA (1356) and requires the stored tss key (1357); the second redeem reuses the recorded params. It then transfers the pool's tokens to the named recipient (1374) or mints the wrapped token (1371). setTss (1474-1490) is callable by the administrator or, once allowKeyGen is set, by anyone with the current TSS key's signature over the rotation, so it only installs other ECDSA keys. At block 26,600,000 the bridge holds $82 of priced tokens, users' deposits. The code is immutable: no proxy, no upgrade selector. The pool's only exit is TSS-signed redeems. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the administrator can set another TSS key after a delay or halt, and emergency only clears the keys; nothing moves the pool but a TSS-signed redeem, an ordinary payout, not a fix.
 
 ### Checks
 
@@ -183,3 +190,4 @@ unwrap (Bridge.sol 1380-1395) pulls the user's tokens into the bridge (1385), bu
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks; read the halt flag on redeem; aligned the held value with the header.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

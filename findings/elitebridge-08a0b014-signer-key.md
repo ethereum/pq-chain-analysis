@@ -4,7 +4,7 @@ format: 2
 title: EliteBridge pays approved tokens on its signer key's ECDSA signature
 status: confirmed
 severity: MEDIUM
-justification: Forging the signer key drains the approved tokens deposited; the fix is the key signing them to a new bridge.
+justification: "Forging the signer key drains the approved tokens; the owner's failsafe can move them to a new bridge."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -113,6 +113,7 @@ checks:
   for:
   - action
   - notes
+  - justification
 - id: no-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -144,7 +145,7 @@ checks:
   - what
   - notes
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -155,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "9066b27f2ada422136323e44d10bc43101784d4b709ce681d0c672ef813807e7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs one ECDSA signature by the stored signer (291); failsafe (322-330) lets the owner move any token out without it, so users can be paid from a new bridge and MEDIUM holds."
+  claims: "b8b906b5db10b01dd27432bb615488a6dcf2789335b4c7adf69cf91ecfad1a3b"
 related: []
 ---
 
@@ -190,3 +197,4 @@ deposit (EliteBridge.sol 272-280) pulls an owner-approved token from the user (2
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; named the 100 unpriced tokens it holds; the owner's failsafe exit re-checked.
+- 2026-12-26: #5330: MEDIUM kept under R1 (the owner, 2026-12-25), on the owner's failsafe, which moves any balance, no longer on the signing key.
