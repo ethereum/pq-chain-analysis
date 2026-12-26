@@ -4,7 +4,7 @@ format: 2
 title: Minter Hub bridge pays out on validator keys a quantum computer can forge
 status: confirmed
 severity: MEDIUM
-justification: Forged validator signatures release every token it holds; the code cannot change, so users must move.
+justification: Forged validator signatures release every token it holds; one guardian can first move them to a new contract.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 198
   last: 2026-12-07
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum validator signatures and move funds to it; new ECDSA keys do not help.
+action: Deploy a bridge that checks post-quantum signatures, then have the guardian move every token to it with panicHalt.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -73,7 +73,14 @@ checks:
   line: 1073
   has: "require(msg.sender == guardian, \"permission denied\");"
   says: only the guardian can call panicHalt, which sends chosen tokens to a safe address
-  for: [action, notes]
+  for: [justification, action, notes]
+- id: guardian-sweeps
+  source: "0x897c27fa372aa730d4c75b1243e7ea38879194e2"
+  file: Hub2Eth.sol
+  line: 1077
+  has: "token.safeTransfer(_safeAddress, token.balanceOf(address(this)));"
+  says: panicHalt sends the whole balance of each named token to the address the guardian gives
+  for: [justification, action, notes]
 - id: guardian
   call: "0x897c27fa372aa730d4c75b1243e7ea38879194e2"
   fn: guardian()(address)
@@ -130,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source ties batch payouts to an ECDSA validator quorum; pinned checks and the cited execution confirm use and holdings, while guardian rescue cannot replace verification."
   claims: "26bd453c1a3c939b17d32a901768891607e298614c1cf54bf446b460d17ae021"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch (Hub2Eth.sol 791) pays after ecrecover power > threshold 2,863,311,530; balances 17,141 USDT, 3,328 USDC, 0.26 WBTC read ok; guardian panicHalt at line 1073."
+  claims: "4b980b8284cc8868297679ddefd4728f7ef89b5cc7f7072e2a55320f1edcb7ed"
 related: []
 ---
 
@@ -153,7 +166,7 @@ submitBatch (791-900) checks the supplied valset against the stored checkpoint, 
 state_powerThreshold (2,863,311,530, two thirds of 2^32). It then pays every destination (880-888, WETH as ETH).
 updateValset uses the same check, so forged keys can also install their own set. The contract is not a proxy and has no
 owner. The guardian 0x70ad...53dd (no code) can call panicHalt (1072-1079) to send chosen tokens to a safe address, so
-funds can leave before an attack, but the check itself cannot change: the fix is a new bridge users move to. MEDIUM.
+one known party can empty the pool into a new bridge, though the check itself cannot change. MEDIUM.
 
 ### Checks
 
@@ -164,3 +177,4 @@ funds can leave before an attack, but the check itself cannot change: the fix is
 ### History
 
 - 2026-12-09: found on issue 324 (foreign validator signatures checked on Ethereum) and filed at block 26,588,000.
+- 2026-12-26: the guardian's panicHalt named as the fix, not users moving; MEDIUM kept (#5330, R1 step 2).
