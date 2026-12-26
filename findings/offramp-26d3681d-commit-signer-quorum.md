@@ -20,7 +20,7 @@ contract:
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
-  usd: 384480480
+  usd: 928208946
   whose: users
   basis: escrow
 activity:
@@ -827,6 +827,33 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000700cbc3c800"
   says: "on the off-ramp's word the pool mints 7,700,000 PST to an account it names"
   for: [notes]
+- id: "price-syrupusdg"
+  call: "0x87b65c4aaffa76881f9e96f3e7ed945ddfc3cd7a"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1024320
+  says: "one syrupUSDG redeems for 1.024320 USDG, which sets its price here"
+  for: [notes, whose]
+- id: "price-syrupusdc"
+  call: "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1199552
+  says: "one syrupUSDC redeems for 1.199552 USDC, which sets its price here"
+  for: [notes, whose]
+- id: "price-syrupusdt"
+  call: "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1158592
+  says: "one syrupUSDT redeems for 1.158592 USDT, which sets its price here"
+  for: [notes, whose]
+- id: "price-usdg"
+  call: "0x14f0737d6b705259e521ea6e9e3506ac78dbd311"
+  fn: "latestAnswer()(int256)"
+  is: 100004731
+  says: "Chainlink prices USDG at $1.00004731"
+  for: [notes, whose]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -872,7 +899,7 @@ related:
 
 ## What happens
 
-This CCIP off-ramp accepts a report once 6 of its 16 signers sign it with ECDSA; no lane asks the risk network too. With those keys and a transmitter's, a quantum attacker commits fake messages anyone can execute an hour later. The pools they pay from hold $384 million and 493 million syrup tokens.
+This CCIP off-ramp accepts a report once 6 of its 16 signers sign it with ECDSA; no lane asks the risk network too. With those keys and a transmitter's, a quantum attacker commits fake messages anyone can execute an hour later. The pools they pay from hold $928 million.
 
 ## Evidence
 
@@ -888,18 +915,19 @@ commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for 
 
 ### Checks
 
-- It holds nothing itself; the value is what the pools and their lock boxes hold on its lanes, $384,480,480, by basis `escrow`.
+- It holds nothing itself; the value is what the pools and their lock boxes hold on its lanes, $928,208,946, by basis `escrow`.
 - What each pool holds and pays on its widest lane: USDf 165,299,948, no limit (3 lanes); GHO 128,634,224, 5,000,000 now, 86,400,000 a day (7 lanes); USD1 20,902,662, 55,000,000 now, 54,933,120 a day (10 lanes); rsETH 12,080, 500 now, 500 a day (3 lanes); apxUSD 20,038,002, 5,000,000 now, 5,000,000 a day (3 lanes); and apyUSD, LINK, rETH, about $10 million together. Each release was simulated. WLFI is left out: its one lane here lets out less than one a day.
 - The same money is on holders' cards (ecf61d6f, 06179f7c, 36a72ed0, 55e5a21b, 0e9ca42b, 0f1bac2e, 1b7492c3, 3a2ea8ba) and on other off-ramps: it must not be added up.
 - Ruled out: another signature path (MultiOCR3Base 305-325 has none), and the risk network as a second committee: it can only curse a lane, and no global curse is in force.
 - Lock boxes (widest lane): wstETH 8,051 (cc40a491), 2,200 now, 2,200 a day; WETH 2,624 (7d562f03), 99.83 now, 2,396 a day; 1 smaller, $212,518.
-- Not in the value (no on-chain price): syrupUSDG 260,832,953 (94ba4a8d), 26,000,000 now, 624,000,000 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day; syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day; USDat 58,042,158; strUSD 25,618,666; and others.
+- Lock boxes: syrupUSDG 260,832,953 (94ba4a8d), 26,000,000 now, 624,000,000 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day; syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day.
+- Not in the value (no on-chain price): USDat 58,042,158; strUSD 25,618,666; and others.
 - Also mints, not in the value: 2,373 SolvBTC or 7,700,000 PST in one message from Solana.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-25: value moved from $0 to what the pools of its lanes hold (`escrow`), read at block 26,700,000; releases simulated.
-- 2026-12-25: lock boxes added, missed by the first count ($364,434,959 became $384,480,480).
-- 2026-12-25: holder cards in related.
+- 2026-12-25: value from $0 to what the pools hold; releases simulated.
+- 2026-12-25: lock boxes added ($364,434,959 to $384,480,480).
+- 2026-12-26: syrup tokens priced and counted (#5500): $384,480,480 to $928,208,946.

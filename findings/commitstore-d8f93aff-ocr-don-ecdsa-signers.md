@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 172460910
+  usd: 233282770
   whose: users
   basis: escrow
 activity:
@@ -412,6 +412,13 @@ checks:
   is: "OffRamp 2.0.0"
   says: "that off-ramp is the newer version"
   for: [justification, notes]
+- id: "price-syrupusdt"
+  call: "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1158592
+  says: "one syrupUSDT redeems for 1.158592 USDT, which sets its price here"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -438,7 +445,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Mantle lane, on ECDSA signatures by 6 of 16 keys. Forged keys let anyone run fake messages an hour later. They pay $27 million at once and $116 million in a day from $172 million in pools. Another 53 million syrup tokens, unpriced, are at risk too.
+This CommitStore takes message roots for CCIP's Mantle lane, on ECDSA signatures by 6 of 16 keys. Forged keys let anyone run fake messages an hour later. They pay about $38 million at once and $177 million in a day, from pools and lock boxes that hold $233 million.
 
 ## Evidence
 
@@ -454,18 +461,19 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $172,460,910, by basis `escrow`.
+- Header facts at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $233,282,770, by basis `escrow`.
 - What each pool holds and pays on this lane: GHO 128,634,224, 5,000,000 now and 86,400,000 a day; USD1 20,902,662, 22,000,000 now and 21,954,240 a day; rsETH 12,080, 300 now and 300 a day; LINK 317,697, 55,000 now and 1,319,155 a day. Each release was simulated from the off-ramp.
 - The same money is on the holders' own cards (06179f7c, 36a72ed0, 55e5a21b, 1b7492c3) and on those of the other lanes: never add up the value or the amounts below.
-- At block 26,700,000 forged messages on this lane pay $26.8 million at once and $115.8 million in the first 24 hours: per priced pool or box, its balance or its limit plus a day's refill, the smaller.
+- At block 26,700,000 forged messages on this lane pay about $38.1 million at once and $176.6 million in the first 24 hours: per priced pool or box, its balance or its limit plus a day's refill, the smaller.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each).
 - Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off; 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
-- Not in the value (no on-chain price): syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day; and smaller ones.
+- Lock boxes: syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day.
+- Not in the value (no on-chain price): smaller ones.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader.
-- 2026-12-25: value moved from $0 to what this lane's pools and lock boxes hold (`escrow`) at block 26,700,000; releases simulated.
-- 2026-12-26: payout per lane stated.
+- 2026-12-25: value from $0 to what the pools and lock boxes hold; releases simulated.
 - 2026-12-26: MEDIUM to LOW (#5421): one router setting closes the lane.
+- 2026-12-26: syrup tokens priced and counted (#5500): $172,460,910 to $233,282,770.
