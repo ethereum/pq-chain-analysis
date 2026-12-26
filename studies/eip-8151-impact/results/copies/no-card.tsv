@@ -5,27 +5,6 @@ family	address	why
 0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-16: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-16
 0d0deff0f3a759cfc98bad3d4001f3df	0x42182b2a508e08fa23154a26ae63e77f9a583720	no copy card under PQ-17: its copy card `triage/coordinationpaymentchannels-42182b2a-signature-rechecked` is PQ-15, and this family's reviewed cards are under PQ-15, PQ-16 and PQ-17	PQ-17
 0d40925510b7f31240a9edb9fed1b3eb	*	not yet asked: tools/copies.py has not asked this family's other addresses
-0d40925510b7f31240a9edb9fed1b3eb	0x12a1ff653de60dbd2ca4bba47bef69ff60281af4	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x152e97bd9c8d5091db049aea84ec0d8bf416ce6c	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x17ad33d49347c5695e51e9e918708a1db39c00ea	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x2e03c1a8dba9a3b1ad6bfc6667051eea3ea61382	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x2f5b281d8d0bf1cb546336306098d31d6009cbed	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x311d947af9c58ab914563523bce7b142ec002409	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x3164577d22ca40882c878bcbc4af75ee6a3a0fdf	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x41a5bad63108da3319ad970d0c6da208f9153231	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x45c67a2327b820612d28a32dd42c6cf09f1970f9	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x6171ccbda03d48ebb02962438dafe0ef16970a2c	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x8c1029e29232892460ada4b9e5392e77cf6fab55	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x8f7e510c6cd9cbf17239c4c0cf9fb8dfceecfcb2	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x93ba80c9c782c121a8db22b3e9e05a05d0c12347	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x99096d2469c91b0a3d779d1afa912a15bd330e68	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0x9ab72a3647f0bfc989b74a044e17affed2f38a92	check usdc gives FAIL: 10000000 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0xb6c7b9278973e57c6cd5991bfcc634a69c25f912	check usdc gives FAIL: 20000000 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0xca26ca1bb613e87da105c68d49379503175989e5	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0xda3858d9707c9441f5c2353421ea8dffa3100623	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0xda454189a9d5cbbf4bdabaa6cb61ac652965bc80	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0xe464eceb2a8c2c5d59bf0f911c281e2f886fbcc7	check usdc gives FAIL: 0 here, and the card's what rest on it
-0d40925510b7f31240a9edb9fed1b3eb	0xef09ebdeca3b7d2049cc48ee9a263c880076c905	check usdc gives FAIL: 0 here, and the card's what rest on it
 0x01aa73b0c0235e8d45f04139a4b4b6825ff1a92503f315d1137d06d630f1d935	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x117578264b0310837fd764212d60de881a9a869e6354a61c0e9723b6bf37c5de	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x042f85f45fabec4325ead97ea803874db363c7d5	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (16059652060179835778580750 here)
