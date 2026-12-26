@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "d530dde082e4957f2cb6b7896909e9c787860870f5ecf828509814d583c5371c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: ecrecover at WalletSimple.sol:546, wallet holds USD1 minter role, two-key run mints 1e9 USD1, one key refused; $865M = 865.91M supply x 0.99927 feed; supply 567.95M and mint pass at 26.7M read."
+  claims: "dd7f7ccbd2e331cd24a4fe994ef85a6e79fa091fc55eeca921d1bdbdd989adcd"
 related: []
 ---
 
