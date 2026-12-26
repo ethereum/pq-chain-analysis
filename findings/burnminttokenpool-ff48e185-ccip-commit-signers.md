@@ -2,7 +2,7 @@
 id: burnminttokenpool-ff48e185-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint DC Motors on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -145,12 +145,51 @@ checks:
   is: 100000000000000000000000000
   says: "the maximum supply of the token is 100,000,000"
   for: [what, notes]
+- id: "setrouter-stranger"
+  call: "0xff48e1852f90ce91a698ee1a74cc8b8911479bf9"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0xff48e1852f90ce91a698ee1a74cc8b8911479bf9"
+  data: "0xcf7401f3000000000000000000000000000000000000000000000000594862ae1802b3d5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x948465e941e687cf6f0bee0fd5f3b0cc8dcdc223"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0xff48e1852f90ce91a698ee1a74cc8b8911479bf9"
+  data: "0xcf7401f3000000000000000000000000000000000000000000000000594862ae1802b3d5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "owner-nonce"
+  nonce: "0x948465e941e687cf6f0bee0fd5f3b0cc8dcdc223"
+  min: 1
+  says: "the owner has sent transactions, so its public key is on chain"
+  for: [notes]
+- id: "membership"
+  source: "0x7bce1a3297604cafa601f05799b6ed98e8c01b7f"
+  file: "contracts/ccvs/components/SignatureQuorumValidator.sol"
+  line: 95
+  has: "if (!cfg.signers.contains(signer)) revert UnauthorizedSigner();"
+  says: "each recovered signer must be a configured signer"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: plain-account owner, mint 97,999,980 dcmt from the 9-of-15 committee off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code bytecode."
+  claims: "b492b8a1366769f8c8d18126952b1181d87d5974fe2db8ce1796b16baf795fef"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

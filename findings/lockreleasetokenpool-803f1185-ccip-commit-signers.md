@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-803f1185-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release any Staked USDx this pool locks"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release any tokens it locks; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -136,12 +136,65 @@ checks:
   is: "LockReleaseTokenPool 2.0.0"
   says: "the contract calls itself LockReleaseTokenPool 2.0.0"
   for: [name, notes]
+- id: "setrouter-stranger"
+  call: "0x803f1185cd40a7aa8ea6988307c72552cce0ef8f"
+  data: "0xae39a257000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0x803f1185cd40a7aa8ea6988307c72552cce0ef8f"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000029dbbd42639f12960000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0x803f1185cd40a7aa8ea6988307c72552cce0ef8f"
+  data: "0xdcbd41bc0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000029dbbd42639f12960000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "limitadmin"
+  call: "0x803f1185cd40a7aa8ea6988307c72552cce0ef8f"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is the owner Safe"
+  for: [notes]
+- id: "safe-owners"
+  call: "0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d"
+  fn: "getOwners()(address[])"
+  is: ["0x18417ee98f4b46c15e324ba1e0a4f2cb9fad0013", "0xae89fd944a412a3e1f6a8dec586f9a040e8d69a3", "0x79170f93ca5d2d3cb56c3cdff84015960259c41a", "0x5cf29d864b929f4388ae1bdef5aef0e10c0c639e", "0xf43778acc624f04bbb3499f13694e9d1b728ac57", "0x73a50922f75a2e4a7cdb949489738f23251b7fb7"]
+  says: "the owner Safe has 6 owners and acts on 3 signatures"
+  for: [evidence-3, notes]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-6 Safe owner, release tokens from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code bytecode."
+  claims: "0cee85d8cf77267bf7a2840232e574fe1d658c7108ad601084a81913ed441de7"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

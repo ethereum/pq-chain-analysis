@@ -2,7 +2,7 @@
 id: wavepool-a63e6bd8-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint Nexal on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -142,7 +142,7 @@ checks:
   is: "empty"
   says: "the owner is a plain account"
   for: [evidence-3, notes]
-- id: "setrouter"
+- id: "setrouter-src"
   source: "0xa63e6bd884c3a4eaca105abe666bc303059d93c1"
   file: "lib/chainlink-brownie-contracts/contracts/src/v0.8/ccip/pools/TokenPool.sol"
   lines: [135, 137]
@@ -155,12 +155,65 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "the account that may change the limits besides the owner: none"
   for: [notes]
+- id: "setrouter"
+  call: "0xa63e6bd884c3a4eaca105abe666bc303059d93c1"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x88bb8e6389c6bad65815f4cc55e71a286ea4526b"
+  is: "0x"
+  says: "called by the owner, a change of router succeeds"
+  for: [evidence-3, action, justification, notes]
+- id: "setrouter-stranger"
+  call: "0xa63e6bd884c3a4eaca105abe666bc303059d93c1"
+  data: "0xc0d78655000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same router change from another account is refused"
+  for: [evidence-3, notes]
+- id: "setlimit"
+  call: "0xa63e6bd884c3a4eaca105abe666bc303059d93c1"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x88bb8e6389c6bad65815f4cc55e71a286ea4526b"
+  is: "0x"
+  says: "called by the owner, a change of rate limits succeeds"
+  for: [notes]
+- id: "setlimit-stranger"
+  call: "0xa63e6bd884c3a4eaca105abe666bc303059d93c1"
+  data: "0xcf7401f300000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000000001"
+  reverts: true
+  says: "the same rate limit change from another account is refused"
+  for: [notes]
+- id: "owner-nonce"
+  nonce: "0x88bb8e6389c6bad65815f4cc55e71a286ea4526b"
+  min: 1
+  says: "the owner has sent transactions, so its public key is on chain"
+  for: [notes]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b168-87ba-712c-b04e-d22cf99a786f, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: plain-account owner, mint 1,000,000 NEXAL from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
+  claims: "271b2132b9aea3a9fc22d52396cfcaeb9d18390eba173a04383e2eeaf3706a3a"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
