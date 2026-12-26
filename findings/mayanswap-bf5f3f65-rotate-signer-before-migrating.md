@@ -3,7 +3,7 @@ id: mayanswap-bf5f3f65-rotate-signer-before-migrating
 format: 2
 title: MayanSwap payouts lock if seven Wormhole guardians take real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: "If seven guardians' accounts take real code, tokens on their way stay locked; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
@@ -51,6 +51,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: another party loses, nothing but the guardians' 13-of-19 vote (rotate, current-only) prevents it, and no single key is needed (19 keys at the block). Card corrected to say who loses. Checks re-ran."
   claims: "40954718123e3596abf63060f0c0cb7bbd7fd810d7a6172abd58de806cbfe966"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 18 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "5e35fa6b843717eac1e2cf2e7aa6845738f2e65832f4b7b67b9bb43877857f58"
 related: []
 checks:
 - id: rotate
@@ -207,3 +213,4 @@ The swap's recipient loses.
 - 2026-12-21: #4320 (second reader): redeem pays the swap's recipient, not a solver, so the impact is funds-locked, not funds-loss; unfixed third-party added; confirmed.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
 - 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
