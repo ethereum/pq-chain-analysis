@@ -163,3 +163,5 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that the owner cannot call execute directly; corrected the notes: rotateOwner needs a validated operation, so the owner must rotate before migrating.
 - 2026-12-19: set whose to users, backed by the account's ETH balance (#3777).
 - 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23: EntryPoint v0.9 refuses a caller with code, so it stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

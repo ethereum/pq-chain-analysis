@@ -228,3 +228,4 @@ The code is unverified; it was read from its decompilation and its runtime bytec
 ### History
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts; at 26,699,774, the number refused is not established.

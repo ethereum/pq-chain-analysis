@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x51170b18bca7896b49c52dcc18e66e5c921e100f"
-  name:
+  name: CrystalDoubler
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x51170b18bca7896b49c52dcc18e66e5c921e100f#code
   proxy_of:
   copies: 1
@@ -101,6 +101,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter sends the first depositor twice its deposit unchecked in a later entrant's call; push runs pay it plain and nothing once coded"
   claims: "df21098b80190bd47335b47f111c41ca0522533c6c2b46e6f89b4e24ec7deed8"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only contract.name and contract.code changed to the tool's Etherscan reading; the card's claims and checks are unchanged."
+  claims: "cae37d7d1a954b87ab1bb43a602ab2ab441090eb651eb33b2271d1f27b788361"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Name capitalization restored to the Etherscan reading; only contract.name changed."
+  claims: "aa442ff25620a0d9b37209648373b222b7c35e006f7e10c09fbfce437ef2a9ab"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "ba9095d9a5a185fa56fc08ca05c76135097fa14ebcd7881ecc92cb0a99aaeaf9"
 related: []
 ---
 
@@ -134,3 +152,4 @@ At the block: 3 deposits; the first is 0xc26401dc's 0.6 ETH (no code); Balance 1
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

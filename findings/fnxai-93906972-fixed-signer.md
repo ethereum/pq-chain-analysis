@@ -3,7 +3,7 @@ id: fnxai-93906972-fixed-signer
 format: 2
 title: Stakers cannot redeem if the fixed redeem signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Stakers send the server's signature; only its own account can vouch, and with ownership renounced no
   one can replace it.
 category: migration-notice
@@ -144,6 +144,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, setter and owner-zero settle it: redeem pays stakers only on serverSigner's ECDSA signature, and setServerSigner is onlyOwner with owner zero, so the key is fixed"
   claims: "2671d53f76b34898a8ba75ebf28c4c8b241716a65baf751fe99b2580292ff0f2"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "ef64ef569d5a0a0109a0d5eee9519aa0c1cde62b4e6101a935d9e3e71f1db042"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks and header facts re-ran ok, no other card covers this issue; ownership is renounced and only setServerSigner writes the key: CRITICAL by R3/R4."
+  claims: "ef64ef569d5a0a0109a0d5eee9519aa0c1cde62b4e6101a935d9e3e71f1db042"
 related: []
 ---
 
@@ -173,3 +185,4 @@ redeem (FNXAI.sol lines 40-71) recovers the signer of a hash over caller, amount
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: stakers send the server's signature, the key cannot be replaced, and only its own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

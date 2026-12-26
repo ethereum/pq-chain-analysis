@@ -3,7 +3,7 @@ id: contract-01768167-fixed-signer
 format: 2
 title: Coin holders cannot sell here once the fixed sequencer key has real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Each sale needs a ticket by one fixed key; with real code there, holders cannot sell, vouch for it or replace it.
 category: migration-notice
 pattern: PQ-17
@@ -45,6 +45,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The ticket recovers to the fixed sequencer and names the caller; only the sequencer graduates, so holders have no exit once its key has code."
   claims: "2b345adc1bc46339540296b5d54290164317aa116f67e074f501983bbf43926e"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "621cdab00cafdc00d681cf47b2f8bdea3aeac468464af76523b9442987277bfe"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks and header facts re-ran ok, no other card covers this issue; only the sequencer's graduate call moves the ETH and it names its own recipient, so holders have no exit: CRITICAL by R3/R4."
+  claims: "621cdab00cafdc00d681cf47b2f8bdea3aeac468464af76523b9442987277bfe"
 related: []
 unfixed: third-party
 checks:
@@ -199,3 +211,4 @@ Buy (0xaf06f6eb, payable) and sell (0xa90fbfb4) each take a ticket with an EIP-7
 - 2026-12-23: second reader: read the disassembly and every guard; added the sequencer nonce, no-setter and ticket-caller checks, and reworded the action.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the decompiled code and the calls for #4702 and filed. #4673 had set the row aside because the money is the operator's; the test is who sends and who loses.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

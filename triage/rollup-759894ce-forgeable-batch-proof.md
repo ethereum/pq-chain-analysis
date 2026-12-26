@@ -1,0 +1,97 @@
+---
+id: rollup-759894ce-forgeable-batch-proof
+format: 2
+title: "Morph's bridge pays out on validity proofs a quantum computer could forge"
+status: candidate
+severity: MEDIUM
+justification: "A forged proof releases bridged funds; Morph's owner Safe can name another verifier once one exists."
+category: classical-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x759894ced0e6af42c26668076ffa84d02e3cef60"
+  name: "Rollup"
+  project: morph
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x759894ced0e6af42c26668076ffa84d02e3cef60#code
+  proxy_of: "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0x31110622d6ca24c9ff307d6ae1715f16e47f16a0"
+value:
+  usd: 9391979
+  whose: users
+  basis: escrow
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Ship a prover and verifier that rest on no elliptic-curve pairing, then name that verifier in the version registry."
+evidence_level: executed
+checks:
+- {"id": "proof-only", "source": "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d", "file": "contracts/l1/rollup/Rollup.sol", "line": 424, "has": "_verifyProof(memPtr, _batchProof);", "says": "a batch committed with a proof is final once that proof verifies", "for": ["what", "evidence-1", "notes"]}
+- {"id": "stall", "source": "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d", "file": "contracts/l1/rollup/Rollup.sol", "line": 400, "has": "require(rollupDelay || l1MsgQueueDelayed, \"invalid timing\");", "says": "anyone may commit this way once batches or deposits have stalled", "for": ["what", "evidence-1", "notes"]}
+- {"id": "window", "source": "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d", "file": "contracts/l1/rollup/Rollup.sol", "line": 421, "has": "batchDataStore[_batchIndex].finalizeTimestamp = block.timestamp;", "says": "such a batch can be finalized at once", "for": ["notes"]}
+- {"id": "challenge", "source": "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d", "file": "contracts/l1/rollup/Rollup.sol", "line": 618, "has": "_verifyProof(memPtr, _batchProof);", "says": "a challenged batch is defended with the same kind of proof", "for": ["notes"]}
+- {"id": "root", "source": "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d", "file": "contracts/l1/rollup/Rollup.sol", "line": 648, "has": "withdrawalRoots[BatchHeaderCodecV0.getWithdrawRootHash(memPtr)] = true;", "says": "finalizing a batch accepts its withdrawal root", "for": ["what", "notes"]}
+- {"id": "pairing", "source": "0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624", "file": "contracts/libraries/verifier/PlonkVerifier.sol", "line": 171, "has": "uint8 private constant EC_PAIR = 0x8;", "says": "the proof check uses the BN254 pairing precompile", "for": ["what", "evidence-2", "notes"]}
+- {"id": "sp1", "source": "0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624", "file": "contracts/libraries/verifier/SP1VerifierPlonk.sol", "line": 81, "has": "bool success = this.Verify(proofBytes[100:], inputs);", "says": "the batch verifier accepts a proof on the PLONK check alone", "for": ["evidence-2", "notes"]}
+- {"id": "relay", "source": "0xef79553fcb2bcddd1b16c44cb3ee163d06479f1b", "file": "contracts/l1/L1CrossDomainMessenger.sol", "line": 165, "has": "bool finalized = IRollup(_rollup).withdrawalRoots(_withdrawalRoot);", "says": "the messenger pays messages proven against such a root", "for": ["what", "evidence-3", "notes"]}
+- {"id": "limit", "source": "0xef79553fcb2bcddd1b16c44cb3ee163d06479f1b", "file": "contracts/l1/L1CrossDomainMessenger.sol", "line": 178, "has": "ethRateLimiter.consume(_value);", "says": "ETH paid by the messenger goes through a rate limiter", "for": ["notes"]}
+- {"id": "delay", "call": "0x759894ced0e6af42c26668076ffa84d02e3cef60", "fn": "rollupDelayPeriod()(uint256)", "is": 604800, "says": "the stall that opens the permissionless path is seven days", "for": ["notes"]}
+- {"id": "registry", "call": "0x759894ced0e6af42c26668076ffa84d02e3cef60", "fn": "verifier()(address)", "is": "0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1", "says": "the rollup asks a registry of verifiers, by batch version", "for": ["notes"]}
+- {"id": "v1", "call": "0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1", "fn": "getVerifier(uint256,uint256)(address)", "args": [1, 99999999], "is": "0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624", "says": "batches of version 1 use this verifier", "for": ["evidence-2", "notes"]}
+- {"id": "switch", "source": "0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1", "file": "contracts/l1/rollup/MultipleVersionRollupVerifier.sol", "line": 148, "has": "function updateVerifier(uint256 _version, uint64 _startBatchIndex, address _verifier) external onlyOwner {", "says": "the owner names the verifier of each version", "for": ["justification", "action"]}
+- {"id": "owner", "call": "0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1", "fn": "owner()(address)", "is": "0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887", "says": "the registry belongs to a Safe", "for": ["justification", "action"]}
+- {"id": "safe", "call": "0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887", "fn": "getThreshold()(uint256)", "is": 4, "says": "that Safe acts on four signatures", "for": ["notes", "justification"]}
+- {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xdc71366effa760804dcfc3edf87fa2a6f1623304"], "is": 4290088343219470486519, "says": "the messenger holds 4,290 ETH", "for": ["evidence-3", "notes"]}
+- {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x44c28f61a5c2dd24fc71d7df8e85e18af4ab2bd8"], "is": 2194782889445, "says": "the USDT gateway holds 2,194,782 USDT", "for": ["evidence-3", "notes"]}
+- {"id": "team", "source": "0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624", "file": "contracts/libraries/verifier/ZkEvmVerifierV1.sol", "line": 10, "has": "/// @notice The verification key for the morph executor program.", "says": "the verified source names Morph", "for": ["project"]}
+- {"id": "usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0x2c8314f5aada5d7a9d32eefebfc43accabe1b289"], "is": 510208933779, "says": "the USDC gateway holds 510,208 USDC", "for": ["notes"]}
+sources:
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+Morph's bridge pays withdrawals listed in a finalized batch. If batches stall for seven days, anyone can finalize one with a validity proof alone. A quantum computer could forge that proof, invent withdrawals and take the bridged tokens.
+
+## Evidence
+
+- [commitBatchWithProof](https://etherscan.io/address/0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d#code) lets any sender commit a batch once the chain has stalled, on a proof and no other approval.
+- The [verifier](https://etherscan.io/address/0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624#code) for version 1 batches accepts a PLONK proof checked with the BN254 pairing.
+- The [messenger](https://etherscan.io/address/0xdc71366effa760804dcfc3edf87fa2a6f1623304#code) holds 4,290 ETH, and the USDT gateway behind it holds 2,194,782 USDT.
+
+## Reviewer notes
+
+### Mechanism
+
+commitBatchWithProof (line 382) needs a stall of rollupDelayPeriod, either since the last batch or in the L1 message queue, and then only _verifyProof (line 424). It sets the batch final at once (line 421). finalizeBatch stores its withdrawal root (line 648), and the messenger pays any message proven against that root. While batches keep coming, the second path needs an active submitter to post the false batch and the same forged proof to win a challenge (line 618).
+
+### Checks
+
+- Executed on a fork of block 26,700,000. After seven days without a batch, an account with no role committed and finalized a batch with the verifier replaced by one that accepts any proof, the stand-in for a forged one. It then took 200 ETH, all 2,194,782 USDT and 510,208 USDC. The real verifier refused the same batch.
+- In that test the batches pending before it were skipped by writing storage; finalizing them first was not run. The second path, through the key of an active submitter, was read and not run.
+- The messenger limits ETH to 200 at once and 200 a day, so its 4,290 ETH leave over about three weeks. The gateways have no such limit.
+- Value, basis escrow: 4,290.09 ETH, 2,194,782.89 USDT and the 510,208.40 USDC its gateway counts as bridged, at the block, $9,391,979. Other bridged tokens were not priced.
+- Fix: a new proof system is new software, then updateVerifier by the 4-of-6 Safe 0xf101f7f5: MEDIUM.
+- eth_getCode at block 26,700,000: 2,796 bytes
+- EIP-1967 implementation slot at block 26,700,000: 0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d
+- EIP-1967 admin slot at block 26,700,000: 0x31110622d6ca24c9ff307d6ae1715f16e47f16a0
+- Sourcify for 0x759894ced0e6af42c26668076ffa84d02e3cef60: verified, name TransparentUpgradeableProxy
+- Sourcify for 0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d: verified, name Rollup
+- value at block 26,700,000: 0.05 ETH + 1 priced token = $81
+
+### History
+
+- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: judgment written; the stall path executed on a fork.

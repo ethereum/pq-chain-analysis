@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The fallback takes 1 ETH entries and pays the head by an unchecked 2,300-gas send that a coded payee misses; the owner only takes fees, tunes the fee and multiplier, or changes owner."
   claims: "523988b1b9538c092b6fc4424e9fc738016f91df5a1707dec78d6b1176e21297"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "75c0d8571b3ca60d1a1262ecf7466b23bcae5a26f061ad588b07b3e64a4615c3"
 related: []
 ---
 
@@ -169,3 +175,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
 - 2026-12-23: #4874: confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend; rating and copies follow the parent card.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

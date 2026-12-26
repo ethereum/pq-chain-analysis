@@ -4,7 +4,7 @@ format: 2
 title: LayerZero DVN accepts ECDSA signer quorums a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: DVN trusts secp256k1 signer quorums; operator must deploy a post-quantum DVN and OApps repoint configs.
+justification: "Forged signatures help fake messages to three applications; their three owners would each have to switch verifiers."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -14,7 +14,7 @@ contract:
   address: '0x15fadad87913c3bb95f8f9f2e2b287e71ba7817d'
   name: DVN
   project: layerzero
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x15fadad87913c3bb95f8f9f2e2b287e71ba7817d#code
   copies: 1
   upgradeable: 'no'
@@ -25,8 +25,7 @@ value:
 activity:
   txs_90d: 499
 impact: funds-loss
-action: Deploy a DVN that verifies post-quantum signatures or proofs and have OApps and default configs point at
-  it.
+action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
 checks:
 - id: c1
@@ -86,6 +85,60 @@ checks:
   says: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies
   for:
   - whose
+- id: "uses-1"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000005692a0ed4f2ab616efa4c06f0740835718a99dfb0000000000000000000000000000000000000000000000000000000000007595"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000100000000000000000000000015fadad87913c3bb95f8f9f2e2b287e71ba7817d0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x5692a0ed requires this verifier for messages from endpoint 30101"
+  for: [justification, action, notes]
+- id: "owner-1"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x5692a0ed4f2ab616efa4c06f0740835718a99dfb"]
+  is: "0x39f86ecef62c5bce23428d6b7c7050d9ecb0e346"
+  at: 26700000
+  says: "0x39f86ece can change the verifiers of 0x5692a0ed"
+  for: [justification, action, notes]
+- id: "uses-2"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa900000000000000000000000061fac5f038515572d6f42d4bcb6b581642753d500000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc000000000000000000000000000000000000000000000000000000000000000400000000000000000000000015fadad87913c3bb95f8f9f2e2b287e71ba7817d0000000000000000000000003a4636e9ab975d28d3af808b4e1c9fd936374e30000000000000000000000000771d10d0c86e26ea8d3b778ad4d31b30533b9cbf000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  at: 26700000
+  says: "application 0x61fac5f0 counts this verifier for messages from endpoint 30102"
+  for: [justification, action, notes]
+- id: "owner-2"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x61fac5f038515572d6f42d4bcb6b581642753d50"]
+  is: "0x9ebafd1bf4cd0cddcbf049b0927464f72be2ec8d"
+  at: 26700000
+  says: "0x9ebafd1b can change the verifiers of 0x61fac5f0"
+  for: [justification, action, notes]
+- id: "uses-3"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000767bb0dc8180f3efdb8c73c0dfe7209e5286fc510000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc000000000000000000000000000000000000000000000000000000000000000500000000000000000000000015fadad87913c3bb95f8f9f2e2b287e71ba7817d00000000000000000000000038654142f5e672ae86a1b21523aafc765e6a1e080000000000000000000000003b0531eb02ab4ad72e7a531180beef9493a00dd20000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d18000000000000000000000000c9ca319f6da263910fd9b037ec3d817a814ef3d8"
+  at: 26700000
+  says: "application 0x767bb0dc counts this verifier for messages from endpoint 30102"
+  for: [justification, action, notes]
+- id: "owner-3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x767bb0dc8180f3efdb8c73c0dfe7209e5286fc51"]
+  is: "0x9b62393f6fe3648f2f4327feea5a518aa7d10b11"
+  at: 26700000
+  says: "0x9b62393f can change the verifiers of 0x767bb0dc"
+  for: [justification, action, notes]
+- id: declared-name
+  source: '0x15fadad87913c3bb95f8f9f2e2b287e71ba7817d'
+  file: contracts/uln/dvn/DVN.sol
+  line: 22
+  has: contract DVN is
+  says: the source Etherscan matches to this bytecode declares DVN
+  for:
+  - name
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -106,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the DVN holds no ETH at the block, so the money at stake is in the OApps whose messages its quorum verifies, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "ff7cb7a4cbf3e9915ff007ffd3337b35d3175c39e60fbe64e900670ececc5aa6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their three owners would each have to switch verifiers."
+  claims: "35b81351bfbe0987182bfd3a0533dc934c46b58bc546b02f4805a8e3d707c2b7"
 related: []
 ---
 
@@ -130,9 +189,12 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The DVN contract itself holds no meaningful funds.
 - Ruled out: Not upgradeable; no proxy admin read.
+- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 three applications with three owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
+- Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.

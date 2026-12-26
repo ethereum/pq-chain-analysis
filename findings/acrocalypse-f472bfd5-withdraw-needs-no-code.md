@@ -940,8 +940,4 @@ At the block, 429 accounts have 3,257 Acrocalypse NFTs staked; 45 of them have c
 - Every token id from 0 to maxSupply (10,420) was read with stakedTokens at the block: 3,257 are staked, the contract's own count. Each staker's code was read at the block; each staker with code has a check.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
-- 2026-12-22: #4649: checked; every token read again: 3,257 staked by 429 accounts, 45 with code (filed as 3,221, 423 and 44); the ETH held is the owner's sale proceeds.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 428 accounts; at 26,699,774, 45 have EIP-7702 delegations (the code checks list them).

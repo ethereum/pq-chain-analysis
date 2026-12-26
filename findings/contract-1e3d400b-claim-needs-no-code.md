@@ -261,3 +261,4 @@ The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4
 - 2026-12-21: checked on task #4252: the operator is live, the claim path is dormant until a draw, and `whose` emptied with the question.
 - 2026-12-21: on task #4329: `whose` set to operator: the owner holds every ticket and is the injector.
 - 2026-12-24: copies list published (#3670).
+- 2026-12-24: #5097: at 26,690,000, 1 account; none has code at 26,699,774.

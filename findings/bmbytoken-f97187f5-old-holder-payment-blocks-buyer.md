@@ -216,3 +216,4 @@ At the block: 0.27 ETH, the contract's own share of sales, which payout sends ou
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xf2bc5074f17e8a48cafb8a827186338b0b32bce4; none has code at 26,699,774.

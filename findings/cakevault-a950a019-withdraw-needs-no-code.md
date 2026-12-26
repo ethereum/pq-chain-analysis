@@ -253,3 +253,4 @@ At the block, 8 accounts have a deposit, 1,402,313.45 EHX vault shares in all; 1
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 8 depositors, 1 with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 8 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x98cbda9a45955af7722f7515613159d55309f65a.

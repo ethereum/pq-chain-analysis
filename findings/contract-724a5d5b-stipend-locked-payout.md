@@ -140,3 +140,4 @@ At the block: balance 0.3001 ETH, 3 members. The last split was in block 5,043,9
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-24: #5021: re-rated funds-loss on the #4578 ruling: the same call pays a refused share to another member (the split ends with nothing held); confirmed by a second reader.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

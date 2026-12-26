@@ -3,8 +3,8 @@ id: cypherbank-629836d9-fee-transfer-blocks-sales
 format: 2
 title: "Depositors can't sell if the operator's fee wallet takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Users lose their way out when the operator's wallet takes code; no function names another."
+severity: CRITICAL
+justification: "Users lose their way out when the operator's wallet takes code; no setter or upgrade can change it."
 category: migration-notice
 pattern: PQ-41
 study:
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sell sends 2.5% to dev by transfer (line 175); a sale succeeds with dev plain and reverts with code; dev is written once (line 94) with no setter"
   claims: "3e2838f944b9146853a72162b458c859e541459c495f9aa4884c4577d34818c5"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "2b64e0e9c32e8ae61600435ccedad6810f5956062d3ec0a8d30550a2ddf3414e"
 related: []
 ---
 
@@ -160,6 +166,8 @@ sell (line 159) burns the tokens, then sends 2.5% of their value with dev.transf
 
 At the block: 2.13 ETH; fee wallet 0xbd4da497c4f4b035935adb72c65302e6b9b19fd7, without code. The ETH backs the holders' tokens and dividends. The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): users lose their way out and no setter or upgrade exists.
+
 ### Checks
 
 - eth_getCode at block 26,690,000: 9,039 bytes
@@ -177,3 +185,5 @@ At the block: 2.13 ETH; fee wallet 0xbd4da497c4f4b035935adb72c65302e6b9b19fd7, w
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3, the owner, 2026-12-25): users lose their way out when the operator's wallet takes code, and no update path exists.
+

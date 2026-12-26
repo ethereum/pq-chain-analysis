@@ -4,7 +4,7 @@ format: 2
 title: "LayerZero DVN accepts a two-key ECDSA quorum a quantum attacker could forge"
 status: confirmed
 severity: MEDIUM
-justification: "A forged quorum verifies fake messages for apps that rely on it; its operator must deploy a new DVN."
+justification: "Forged signatures help fake messages to four applications; their four owners would each have to switch verifiers."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a DVN that checks post-quantum signatures and have the apps that require this one point to it."
+action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
 checks:
 - id: "recover"
@@ -129,6 +129,51 @@ checks:
   says: "the DVN holds no ETH at the block, so the money at stake is in the apps whose messages its quorum verifies"
   for:
   - whose
+- id: "uses-1"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000ec0e2abbf89b2ead30cf396d1e33cc2cf236ecc80000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000c9ec2e72e8265868beccee5c8696c981898eedf00000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0xec0e2abb requires this verifier for messages from endpoint 30102"
+  for: [justification, action, notes]
+- id: "owner-1"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xec0e2abbf89b2ead30cf396d1e33cc2cf236ecc8"]
+  is: "0xec0e2abbf89b2ead30cf396d1e33cc2cf236ecc8"
+  at: 26700000
+  says: "0xec0e2abb can change the verifiers of 0xec0e2abb"
+  for: [justification, action, notes]
+- id: "uses-2"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000006985884c4392d348587b19cb9eaaf157f13271cd0000000000000000000000000000000000000000000000000000000000007596"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000c9ec2e72e8265868beccee5c8696c981898eedf0000000000000000000000000f9d2c0915cac4c75b7ae359089333c8ac258e12c0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x6985884c requires this verifier for messages from endpoint 30102"
+  for: [justification, action, notes]
+- id: "owner-2"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x6985884c4392d348587b19cb9eaaf157f13271cd"]
+  is: "0xf2c6ebc0aad6e8024a2bd2623f97fea5d0ca8ef8"
+  at: 26700000
+  says: "0xf2c6ebc0 can change the verifiers of 0x6985884c"
+  for: [justification, action, notes]
+- id: "uses-3"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000ec0bfbc759810fa1b45cb8b49c759382dc32a91400000000000000000000000000000000000000000000000000000000000080ea"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000c9ec2e72e8265868beccee5c8696c981898eedf00000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0xec0bfbc7 requires this verifier for messages from endpoint 33002"
+  for: [justification, action, notes]
+- id: "owner-3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xec0bfbc759810fa1b45cb8b49c759382dc32a914"]
+  is: "0xec0bfbc759810fa1b45cb8b49c759382dc32a914"
+  at: 26700000
+  says: "0xec0bfbc7 can change the verifiers of 0xec0bfbc7"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -141,6 +186,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, in and q lines with quorum 2 and signerSize 2 settle the quorum; rotate shows setSigner only through a call the DVN makes itself; real-tx shows it in use"
   claims: "5b04fa9300ac73dd10eeed47945ecb209d48c85b98e7c661ee9f76257f9aeac8"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their four owners would each have to switch verifiers."
+  claims: "060df0514d1ded9b45becd7f709189ec4740a4c92c71e78d4d5d3f3e1880c011"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: two signers with quorum 2 recover with ECDSA, a real verification succeeded, and the applications' settings and owners match the card."
+  claims: "060df0514d1ded9b45becd7f709189ec4740a4c92c71e78d4d5d3f3e1880c011"
 related: []
 ---
 
@@ -169,7 +226,9 @@ execute (DVN.sol 186-215) checks a quorum of signatures over each instruction wi
 - Sourcify for 0xc9ec2e72e8265868beccee5c8696c981898eedf0: verified, name DVN
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: an ERC-1271 path: signers are compared with the recovered address only.
+- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 four applications with four owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0xec0e2abb, 0xf2c6ebc0, 0xec0bfbc7. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.

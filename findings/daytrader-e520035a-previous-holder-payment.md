@@ -233,3 +233,4 @@ At the block: the stored owner of bag 0, 0xaec539a1, already delegates its accou
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: confirmed by a second reader (#5053), who corrected the way out: the contract's owner can clear a blocked bag.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xaec539a116fa75e8bdcf016d3c146a25bc1af93b; at 26,699,774, it has an EIP-7702 delegation.

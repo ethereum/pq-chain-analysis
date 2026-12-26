@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x4668cd871eba35997e1fbe66d0eddf6612d018ce"
-  name:
+  name: The10ETHPyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x4668cd871eba35997e1fbe66d0eddf6612d018ce#code
   proxy_of:
   copies: 1
@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send in a later entrant's transaction and moves on; checks pass at block 26,660,000."
   claims: "546a0a1ba8aeffca8dcf0cadcc42904a576aba8ee9100e9f7dc0a9c980136a8f"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "ddbf3d1f1b0d4f0bf68357dc08034d6ede89b5a4035c860142c3d77f5f25c2ff"
 related: []
 ---
 
@@ -126,3 +132,4 @@ At the block: 15 entries, 9 of them passed or paid; the next is 0x07e2eb7b (no c
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 4 accounts are owed or hold value; no refused account is established at 26,699,774.
