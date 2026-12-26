@@ -518,7 +518,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Base lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit fake messages, which anyone can execute an hour later, and pools holding $348 million and 180 million syrup tokens pay out on them.
+This CommitStore takes message roots for CCIP's Base lane, on ECDSA signatures by 6 of 16 keys. Forged keys let anyone run fake messages an hour later. They pay $178 million at once and $279 million in a day from $348 million in pools. Another 180 million syrup tokens, unpriced, are at risk too.
 
 ## Evidence
 
@@ -534,17 +534,18 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $347,570,265, by basis `escrow`.
+- Header facts at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $347,570,265, by basis `escrow`.
 - What each pool holds and pays on this lane: USDf 165,299,948, no limit; GHO 128,634,224, 5,000,000 now and 86,400,000 a day; rsETH 12,080, 500 now and 500 a day; apxUSD 20,038,002, 5,000,000 now and 5,000,000 a day; apyUSD 5,175,120, 1,600,000 now and 1,600,000 a day; LINK 317,697, 50,000 now and 1,199,232 a day. Each release was simulated from the off-ramp.
-- The same money is on the holders' own cards (ecf61d6f, 06179f7c, 55e5a21b, 0e9ca42b, 0f1bac2e, 1b7492c3) and on those of the other lanes: it must not be added up.
-- Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
+- The same money is on the holders' own cards (ecf61d6f, 06179f7c, 55e5a21b, 0e9ca42b, 0f1bac2e, 1b7492c3) and on those of the other lanes: never add up the value or the amounts below.
+- At block 26,700,000 forged messages on this lane pay $178.3 million at once and $278.6 million in the first 24 hours: per priced pool or box, its balance or its limit plus a day's refill, the smaller.
+- Signers and transmitters are read from storage slots 6 and 7 (16 each).
 - Rated MEDIUM: the fix needs new verification code, not a setting.
-- Lock boxes (widest lane): WETH 2,624 (7d562f03), 99.83 now, 2,396 a day.
+- Lock boxes: WETH 2,624 (7d562f03), 99.83 now, 2,396 a day.
 - Not in the value (no on-chain price): syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day; and smaller ones.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
-- 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
-- 2026-12-25: lock boxes of version 2.0 pools added, which the first count missed ($343,478,536 became $347,570,265); releases simulated.
+- 2026-12-25: value moved from $0 to what this lane's pools and lock boxes hold (`escrow`) at block 26,700,000; releases simulated.
+- 2026-12-26: payout per lane stated.

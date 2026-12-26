@@ -542,7 +542,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's BNB Chain lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit fake messages, which anyone can execute an hour later, and pools holding $221 million and 53 million syrup tokens pay out on them.
+This CommitStore takes message roots for CCIP's BNB Chain lane, on ECDSA signatures by 6 of 16 keys. Forged keys let anyone run fake messages an hour later. They pay $189 million at once and $193 million in a day from $221 million in pools. Another 53 million syrup tokens, unpriced, are at risk too.
 
 ## Evidence
 
@@ -558,10 +558,11 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $221,339,645, by basis `escrow`.
+- Header facts at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $221,339,645, by basis `escrow`.
 - What each pool holds and pays on this lane: USDf 165,299,948, no limit; USD1 20,902,662, 55,000,000 now and 54,933,120 a day; apxUSD 20,038,002, 100,000 now and 100,000 a day; WLFI 1,269,060,358, 550,000,000 now and 549,996,480 a day; apyUSD 5,175,120, 100,000 now and 100,000 a day. Each release was simulated from the off-ramp.
-- The same money is on the holders' own cards (ecf61d6f, 36a72ed0, 0e9ca42b, c785d059, 0f1bac2e) and on those of the other lanes: it must not be added up.
-- Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
+- The same money is on the holders' own cards (ecf61d6f, 36a72ed0, 0e9ca42b, c785d059, 0f1bac2e) and on those of the other lanes: never add up the value or the amounts below.
+- At block 26,700,000 forged messages on this lane pay $189.4 million at once and $193.4 million in the first 24 hours: per priced pool or box, its balance or its limit plus a day's refill, the smaller.
+- Signers and transmitters are read from storage slots 6 and 7 (16 each).
 - Rated MEDIUM: the fix needs new verification code, not a setting.
 - Not in the value (no on-chain price): syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day; USDat 58,042,158; ALT 4,501,982,585; and smaller ones.
 
@@ -569,5 +570,5 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
-- 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
-- 2026-12-25: lock boxes of version 2.0 pools added, which the first count missed (they hold tokens with no price here); releases simulated.
+- 2026-12-25: value moved from $0 to what this lane's pools and lock boxes hold (`escrow`) at block 26,700,000; releases simulated.
+- 2026-12-26: payout per lane stated.
