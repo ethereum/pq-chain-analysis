@@ -88,6 +88,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: fulfillment is accepted only from the configured coordinator, the word is cached per acquisition and later settles it, the owner re-points the coordinator by the VRF_COORDINATOR setting, owner() reads one known holder, and the held ETH is buyers' escrowed acquisition fees. The word is fixed by key and request, so a recovered key predicts, not chooses, and can fulfil early. LOW fits the rubric: the fix is one known operator changing a setting to a post-quantum coordinator. Header facts re-read clean."
   claims: "1d2881937febc627bf86658607b4e71a95a2bcc8fae8e90826b010a7a17335eb"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coordinator-only fulfilment caches the word (FWAV2.sol:1647,1684); setAddr(VRF_COORDINATOR) onlyOwner, locked while acquisitions unsettled (2648); owner read at block."
+  claims: "2a5324b74e1b1d9e63527f898dc39afca2470705065ec70d91c40f8b9879dfbe"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 

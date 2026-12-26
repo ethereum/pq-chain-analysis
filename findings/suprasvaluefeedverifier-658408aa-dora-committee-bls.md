@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The pull and push paths use BN254 BLS and one owner can replace the verifier in both the pull and price store settings."
   claims: "9f71c5c9c66863ec28efac5474f7934a1794f33cde0039c47cc6d42f02cbcffe"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requireHashVerified_V2 pairs against the stored committee key (SupraSValueFeedVerifier.sol:323-341, BLS.sol:50, precompile 8); push path processCluster writes the same storage; owner can upgrade or repoint; no dollar figure."
+  claims: "e61204dd7bfb0611a0d6b798eef60e2189f0b18e72705bb771dea38ba7828767"
 related: [supraoraclepull-2fa6dbfe-dora-price-proof]
 ---
 

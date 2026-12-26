@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the provider pays the v1 coordinator's 2 LINK fee against its fixed key hash, forwards the fulfilled word only to ArtGobblers.acceptRandomSeed, ArtGobblers stores that word as the seed that drives every gobbler reveal's rarity, and the Art Gobblers owner can swap the whole randomness provider. The word is fixed by key and request, so a recovered key foresees reveals, not chooses them. LOW fits the rubric: one known operator changes a setting (upgradeRandProvider) to a post-quantum provider. Header facts re-read clean."
   claims: "831fbfadf9991de6d9c6cd580e31458ec7fe345e47a33e664671720caad1e533"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the provider requests a Chainlink v1 word and forwards it only to ArtGobblers (line 74), which stores it as the reveal seed (line 570); the owner can swap providers."
+  claims: "9e1b668896cd882c57786f2c33e401460879f5ac8f4622b305a15f14453fafab"
 related: [vrfcoordinator-f0d54349-vrf-word-foreseen]
 ---
 

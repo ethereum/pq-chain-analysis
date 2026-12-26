@@ -88,6 +88,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the word hashed with the request picks the prize from the tier pool, the prize NFT leaves the pool to the player in the same callback, the owner can change the proving key and subscription by settings, and a play deposits the player's NFT and burns the fee before the word arrives. The word is fixed by key and request, so a recovered key learns each play's prize before it pays, prediction not choice. LOW fits the rubric: one known operator changes a setting to a post-quantum key. The contract holds 0 ETH and 0 priced tokens at the block and the card says so plainly, naming the NFT pool as the stake the scaffold does not price. Header facts re-read clean."
   claims: "d762fe7640af598f3ed5b104e69162bda7af2f5cf2f82e7e3adb38efb48c4e20"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Chainlink word picks the prize NFT (line 190) paid in the callback (line 203); owner can name another coordinator; ETH and priced-token balances read 0 at the block."
+  claims: "8b33c4451feeefb8041d0a88120fd85232f4630532dfeac508eb127b70ddc3d0"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 

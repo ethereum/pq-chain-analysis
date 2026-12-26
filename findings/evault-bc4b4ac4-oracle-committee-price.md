@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: debt valued via router getQuotes (LiquidityUtils.sol:92) whose wstETH/USD cross leg reads Chainlink ETH/USD, f+1 ecrecover sigs (OCR2Aggregator.sol:665,677); node re-read matches"
   claims: "ec6eefccb772824717f85d137fd4285627dd253bc0a33fb85c3f62312d94c30f"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show ewstETH-2 values debt via the ETH/USD feed twice (cross adapter); the $0.001 and $1,856.40 quotes match the router's own oracle at the block; sibling cards are other addresses."
+  claims: "df209da79053a86aa291bbbeda2d24af04258741fe4f59f0f400ccb5509f9181"
 related: []
 ---
 

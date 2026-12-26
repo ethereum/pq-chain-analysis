@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: `project` was emptied: the verified source names the TAC vaults but never Tacit, no call names the team, and the repository link is a ref no check re-runs."
   claims: "db6e160b662a9802baf766f0317b2d9ccff1692dd3efc5265077408b37cc83ec"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verify checks an SP1 Groth16 proof ending in a BN254 pairing (TacProvenOracle.sol:352-387); both vaults read it via immutable ORACLE; oracleLocked() false and owner can queue a new oracle; value $0 and TAC unpriced as stated."
+  claims: "fc38613d46ebe49323add3a4567a785555dcb25496c4afb00d109dacf63dbd31"
 related: []
 ---
 

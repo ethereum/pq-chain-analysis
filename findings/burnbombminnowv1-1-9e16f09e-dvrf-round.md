@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The phase gate (LifecycleLib 95) and the request that follows it (178) close entry before the word exists; the retry needs 30 minutes and a new word (AdminLib 118), and the owner can switch oracles. LOW holds."
   claims: "fbb10ba8294de5d19c80356f80d0ef5680df8a9c71b85622c3b0faa3882d0f9a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show supraCallback takes words only from Supra's router (line 1076), a BN254 pairing generator, chainlinkDisabled true, entry closed before the request; no other card covers it."
+  claims: "1257676bf69e8a4c22e163cfd90efc1d558a69596b5dc832b507738de59acdfb"
 related: []
 ---
 

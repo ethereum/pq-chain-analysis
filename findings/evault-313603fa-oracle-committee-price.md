@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Borrow is valued via router 0x83b3b768 -> ChainlinkOracle -> OCR2 aggregator checking f+1 ecrecover sigs (OCR2Aggregator.sol:665,677); router governor is Safe 1.4.1 0x060db084, threshold 1"
   claims: "67e5f458a394c80ba50eaed6484170d69969e0d3ff0e67c77f63b1e858759765"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show eUSDT-2 pays borrows from cash after checkLiquidity, valuing eWETH-2 collateral via the router's ETH/USD OCR feed (ECDSA f+1); sibling vault cards are other addresses."
+  claims: "d59d6321cf831fca5d7b13eae55af705379210bbd84f749df7a872513cfd127c"
 related: []
 ---
 

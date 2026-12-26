@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every stated sentence is read by a check: minter flags, Safe owners/threshold, set-0 executors, ecrecover at Permissions.sol:300, mint call at AtomicMintContract.sol:84, symbol pumpBTC."
   claims: "909e4334d0ef3bd3fe0122c8601645a5cc1f3597ea46b5cb061847e72589435c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Uncapped onlyMinter mint (PumpToken.sol:12-26), setMinter onlyOwner Safe 2-of-3, minter 0xc9cf7250 mints on ecrecover executor signatures (Permissions.sol:300); 469.69 is a token amount; open questions stated."
+  claims: "31c8256b68a05b9b17b405cb5579b23edb6160fefa416a36a8bf0d8690e8d2fd"
 related: []
 ---
 
