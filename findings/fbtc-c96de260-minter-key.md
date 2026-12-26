@@ -323,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the cross-chain key mints any amount; the deposit-mint key only confirms a whitelisted user's own request; one Safe replaces both: LOW. This reader proposed the What happens wording"
   claims: "5b097dfd332983363d37c10f65ae7ec9b393d2a13130ada13af414599cd426ac"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Real Safe+TimelockSafeGuard run: revokeRole passes at once, grantRole waits 3 days (executor-only), module can't reach it; one known Safe names an account, so LOW holds."
+  claims: "b03b1b1767dab4b38cfb24fe1b750a8987e11d5f5f629a942686672fde679cf5"
 related: []
 ---
 
