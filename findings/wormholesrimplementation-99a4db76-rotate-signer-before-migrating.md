@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Part B holds: relayer can't make 7 of 19 guardians vouch (19 keys, quorum 13 read at block 26660000); targets take only role removals, pauses and token deploys, so no money moves."
+  claims: "55081a2b076dcc58ecd498d7ae745f888af1d747c868f0d51eb2cc1de3992047"
 related: []
 unfixed: third-party
 checks:

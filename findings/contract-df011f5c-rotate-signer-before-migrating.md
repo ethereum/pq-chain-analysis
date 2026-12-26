@@ -379,6 +379,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Holds as a candidate: each unbag and rotate needs the stored key's signature in the owner's own call; the owner loses and nothing shows it holds the key. The bagging calls now re-run."
   claims: "f2067e72a25181fda058b7d0e101316c3607ff9bf408737a7abe67f973164cd6"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims backed: unbag/rotate need the stored key (unbag-real, rot-real, sims), contract owner refused NotOwner, keys codeless with nonce 0, bags at nonce 1; who holds the keys is an open Question"
+  claims: "133a36aed9431d7e2b23570919e9d326eac00948f312e34ff7f02cd01fe303b5"
 related: []
 ---
 

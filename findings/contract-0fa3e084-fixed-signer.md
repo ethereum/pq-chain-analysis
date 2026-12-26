@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: the signer is fixed in the clone's code and only its ECDSA signature releases stranded funds. Its holder is unknown, so unfixed third-party with the question open."
   claims: "105956e8728457084320d922d838fad2896cac30512589387547fe5c3f738d7c"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims only a fixed no-code signer, ECDSA compare, no 1271, no setter; no loser or whose claimed, key-holder question left in Questions; no caller opcode in logic (0x33 hit is metadata length)."
+  claims: "6be4fc18357e9a4200f2045ee11cd9b890dfd377ccbc4c368a27d4cc19588a93"
 related: []
 ---
 

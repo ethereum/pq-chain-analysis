@@ -233,12 +233,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "9714553e2692a65327fed0c3f9ba7ec24683501857e566024ae0b5eb86599505"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner recovered from stored v,r,s, no setter or ERC-1271; today-revert BadSignature, zero-pass succeeds from any caller; owner key has no code and is live; every claim backed"
+  claims: "82cf8c088ece4a8031369f4742636d5a8e17ea7db33755fbe8e2a78bf43a7f6c"
 related: []
 ---
 
 ## What happens
 
-Its owner, recovered from a signature stored at deployment, signs each batch of calls and each ETH withdrawal. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
+Its owner, recovered from a signature stored at deployment, signs each batch of calls and each ETH withdrawal. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass.
 
 ## Evidence
 
@@ -259,9 +265,14 @@ owner() calls the precompile with a constant hash and v, r, s from slots 0, 1, 2
 - Ruled out: A fixed gas amount for the recovery: each recovery is given all remaining gas.
 - Ruled out: A function the owner calls without a signature: the dispatcher's functions are the signed withdrawal and views.
 
+### Questions
+
+- Whose funds this contract holds or can move (who sent its ETH, any tokens or allowances to it) is not established: no check reads it.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
 - 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.
+- 2026-12-26: census reader on #5648: no check shows whose ETH this is, so the claim that it is the owner's own moved to Questions; the card stays a candidate.

@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,660,000: 7,775B non-upgradeable chequebook uses ecrecover for issuer 0x616a997f, totalHardDeposit is 0, and issuer withdraw(2) succeeds, confirming PQ-17 third-party."
   claims: "d311fac7db6a922ee945a423ef82c5fbc8901d8b09871bffb58bd56eeb370df9"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Issuer-only withdraw(2) succeeds at block 26,660,000 with totalHardDeposit 0 (issuer-withdraws, withdraw-locked); one tx ever was the issuer's own withdraw, so only the issuer's 2 wei is at stake"
+  claims: "fce47a448d4400240313e9b28f9825f72c5fce65dbf6098cf544c650fa6268f1"
 related: []
 ---
 

@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed executor (slot 4, not an owner, 2,364 txs) alone sends execute; bytecode has one SSTORE (nonce) and no setter, so owners cannot replace the sender: third-party per the 2026-12-19 ruling."
   claims: "78df054fe246dd154643405b986b7d0a2d94c39d2eae7a2393996e5dda89cca8"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: two-owner multisig-like wallet: execute needs executor plus one owner signature via ecrecover, no ERC-1271 or setter, owners are plain keys; owners count as one holder, so only they lose their ETH"
+  claims: "3b8fc1fe4827f6f1c1217dc305d58473e160c6cf04af2d176dddd333e5842355"
 related: []
 ---
 

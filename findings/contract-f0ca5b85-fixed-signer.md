@@ -326,6 +326,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: derive, sweep-ok and sweep-code show owner() recovered from slots 0-2 and paid on its signature; migrated-owner and migrated-sweep show the fail-open; PQ-17 'Not covered' fits third-party"
   claims: "0f77af50db7f6c20b92e4f3c389ea4eda471123fb744816c63371971efdec4b4"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Part B holds: ETH leaves only by the withdrawal to owner() (sweep-code; fallback calls carry zero value), so the 150,000,000 wei is the owner's own; junk-signature pass is run."
+  claims: "3f2126f6c6ee6680789922ea197f0c14bd0b640fac884373b2601df0d065c50c"
 related: []
 ---
 

@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "eb7d6155507dec4a926660cfc2c8c56f356b6b74c1e98a847bfec5a9a284ad46"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner recovered from slots 0-2 that no function writes (owner-rec); withdraw refuses an empty signature today, opens once recovery yields nothing; only the owner is entitled: only the holder loses"
+  claims: "161895e8333006d7d776eb718786b3733d1dbddac862b8e6facf280858bc2752"
 related: []
 ---
 

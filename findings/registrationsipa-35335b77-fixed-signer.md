@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recovery needs the clone's fixed key (SIPABase.sol 192, 206, 213-218); the team SDK derives it from the registrant's stealth key (sipaSelfResolve.ts 143-150), and another account paid"
   claims: "c05c4d149d085e05f53b568249ddbbd4571eecf1da6b6017ed1c2f46c4be1067"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims are backed: fixed recovery key in clone args (args-read), recoverERC20/ETH ECDSA-only, sweep spent, 15 DAI split 10.5/4.5 by logs; the card asserts no loser and keeps its Question open."
+  claims: "296f4a325836afd4d7b69eec2731110b5a7597f2197d2a344095bec06a32f558"
 related: []
 ---
 

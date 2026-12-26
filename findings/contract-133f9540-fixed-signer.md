@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: refunds need the clone's fixed recovery key. The sister clone's refund shows a separate key signs, not who holds it, so unfixed third-party with the question open."
   claims: "13f5fc29aba13bce77bfcd12424b29350540b0c51e11874914c86327bac857dc"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims only a swept clone whose refunds need the fixed recovery key (ecdsa-compare, no-1271, no-upgrade, swept, empty balances); whose is empty, loser question left open; no caller opcode in logic."
+  claims: "9035f8bc3f96e2d34e0ff096133a6db16019936ff7f1788d467133e780973045"
 related: []
 ---
 
