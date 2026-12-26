@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Second reading: checks re-run at block 26,700,000; the release pays 1.115958 weETH and verifiers, owner and limits match. Code is bytecode, name empty; the source checks read the source verified for a contract with the same bytecode (0x3b7ed1cd, Similar Match)."
   claims: "2252d9eba1ffd43a617a8799dcd997c5bcad9214780084adf920ba61bc882947"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Receive lib for eid 30332 needs 4 required verifiers (quorums 2,2,1,1), no credit controller, send pause gates only _debit; simulated delivery moves all 1.115958 weETH; delegate can reset verifiers."
+  claims: "fd778418d9c2d4c4630f63baf2c60b31d8356eeecd6e20155883d8fd752d8f89"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
