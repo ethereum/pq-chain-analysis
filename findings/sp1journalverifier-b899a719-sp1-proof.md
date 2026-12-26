@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The adapter binds the journal digest and forwards to the immutable gateway; the snapshot it serves has one hook, the DAOhaus DAO whose votes carry a merkle proof against currentMerkleRoot() and whose execute moves its target's funds, so a forged root is arbitrary voting power, with nothing held there today and the gateway owner's freeze one setting away: LOW."
   claims: "38e72bc86b59ea231d8dd1d00fc95f61dfa0851f5ebda111b0c0fd9f14b497e0"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Real-guard path holds: guard sealed, but timelock module 0x616b848d (proposer 0x5885b93a, 14 days) runs setZkVerifier via the Safe; one operator, verifier-kind setting: MEDIUM."
+  claims: "7eb31c11cbaf4293f0f3cfcc7aa1036166afbb1da4b39a063c749758c705b210"
 related: []
 ---
 

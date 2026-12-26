@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify() calls the immutable gateway (SP1JournalVerifier.sol:44), route 0x4388a21c is an unfrozen BN254 Groth16 verifier, and the vault tx's logs show snapshot 0x19cff740 using it and a paid claim"
   claims: "298ac099d911d4fa37e17254d1208d48a352df5ced1226327869ce9c05d5ceb9"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Real-guard path holds: guard sealed, but timelock module 0x32b6f885 (proposer 0x5885b93a, 14 days) runs setZkVerifier via the Safe; one operator, verifier-kind setting: MEDIUM."
+  claims: "b379a67b0fd389a3ffcc5ad568f01738a4a62d71569a20cc7660ef9873e4c7b3"
 related: []
 ---
 
