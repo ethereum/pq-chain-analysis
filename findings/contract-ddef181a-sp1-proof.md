@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-read at block 26,588,000: lightClient() is the router's cosmoshub-0 client 0x4bb8a05d, migrateClient is restricted and mapped to role 0, held by the three-day timelock whose only proposer is the 4-of-7 Safe, and canCall(timelock, router, migrateClient) = (true, 0), so the client can be replaced; addClient reverts for an existing id and the gateway's owner can freeze the route. The mint path is on chain: Proven twice, proven(31) = ownerOf(31), 11 tokens. LOW is the table's row for a setting one known operator can change, as the sibling cards for this client and app family settled."
   claims: "61f7bb9d035ef260237042f96314caed9264b524725ab4c59bfb2d53a0d46514"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: verifier is the SP1 client the IBC router names; router authority (3-day timelock, 4-of-7 Safe) can migrate the client, but only to a post-quantum client nobody has built."
+  claims: "285bda91b3f0f810fac81e0874f8e7cb4cf9a60e48c3a112a4c3cd29e972c24d"
 related: []
 ---
 

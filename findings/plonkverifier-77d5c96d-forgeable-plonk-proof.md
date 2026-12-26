@@ -299,6 +299,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: WETH held by the rollup proxy, in raw token units (negligible), and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "cabe86c2cd6ca317b0812a46478113d7b36ad4296da28967d11e3298616a2ee3"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Rollup lists this BN254 verifier as type 1 beside three siblings on the same setup; one key can unset or set verifiers, but deleting one fixes nothing, a new one is needed: MEDIUM. $3,035 is escrow."
+  claims: "168b0073ad5343d4a6b0b0f305d01bca05b6eb24fe88dfe484d25470364972af"
 related: []
 ---
 

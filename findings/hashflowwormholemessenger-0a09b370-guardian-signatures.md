@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: wormholeReceive verifies the VAA (208) and fills via the router (308); pool 0xdba43296 authorized the messenger and a chain-20 peer, and holds 210 USDC at the block"
   claims: "136dc06ee2cf878b25b79d73518a5cec4ed5f032fa6fffd264e080a9ef8f4849"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: owner (EIP-7702 account) can updateWormhole, but to a verifier with post-quantum guardian checks, which does not exist; pools can revoke the messenger; 13-of-19 guardian set read."
+  claims: "b3d6e26c84b5a95be3ec4c57a2424998039b4f442dbbc12db5a6fe96d249cec4"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

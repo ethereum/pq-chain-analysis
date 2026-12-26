@@ -97,6 +97,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyTx returns the receipt only after a BN254 Groth16 check (EvmZkMptValidator.sol 24, verifier 132); oracle 0x8ddf05f9 uses it by default, and its 3-of-N Safe can replace it (V2 415)"
   claims: "c580ad198b3c28fa2c1be2e46c65d4cfd95541f87ab9c1e477639745ebe1e201"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: oracle owner Safe (3-of-N) can call setDefaultZkValidator, but only to a validator with post-quantum proofs, which nobody has built; verifyTx is dormant but is the default."
+  claims: "dbe852500d15a82aafe370df4b2f813c4192ef4d8318b41d4697892eb755f10f"
 related: []
 ---
 

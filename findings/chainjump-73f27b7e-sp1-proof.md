@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Chainjump settle pins the Groth16 route and pays the winner after proof verification; supplied BN254 and route checks establish exposure, while gateway freeze and expire support mitigation."
   claims: "c90eecb576e03a48fba01606f6ae3a0231f24c64ba9bcc85e8eeb30f1f9b60dd"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: SP1_VERIFIER immutable, v6.1.0 Groth16/BN254 route only; gateway owner's freeze is outside this contract's administration, so only a new deployment fixes it"
+  claims: "bddc030c11a97b083457a7e95c6e8bd877962ed7437c224dad5a2498b2045958"
 related: []
 ---
 

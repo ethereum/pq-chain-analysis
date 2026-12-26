@@ -218,6 +218,12 @@ reviews:
     0xf90966fd (supply 0.01231898 zkBTC); the deployer, a live EOA and the only role-2 holder, can point the bridge
     at a new verifier with updateBtcTxVerifier: one known operator changes a setting, LOW. Re-rated MEDIUM to LOW.
     The question was answered by the first refuter from the chain; a second refuter agreed.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the one role-2 EOA can only repoint the bridge to a BtcTxVerifier with a post-quantum proof system, which nobody has built; verifier itself has no admin; supply is 0.01231898 zkBTC."
+  claims: "f2f76b80a1e24d33011ad57634fc47ba6d7f2507f3729ecbdfe7c8d3eee00786"
 related: []
 ---
 

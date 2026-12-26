@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle (Chainjump.sol:229-240) pays the winner after the immutable gateway's Groth16/BN254 v6.1.0 route accepts the proof; the gateway owner's freezeRoute (onlyOwner) is the only fix, so PQ-7 LOW holds."
   claims: "de8d1a5d38754acc3e58580788fad1f73a940e7bee33d1eee15755892860f8ee"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: same code as the verified Chainjump, immutable verifier, Groth16/BN254 route; Succinct's freeze is not a fix; only a new deployment fixes it; holds 0 ETH now"
+  claims: "9e554533a41760ed2ef6b7298b295dcb8ab761c1bf19c4d05392e2aaa660baf6"
 related: []
 ---
 
