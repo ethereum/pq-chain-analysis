@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,590,000 and the LOW rating matches the rubric as re-rated: setBridge is onlyOwner and the owner EOA holds DEFAULT_ADMIN_ROLE, so one known operator can grant BRIDGE_ROLE to a PQ-controlled account or contract and revoke the EOA bridge (step 3; the lead's ruling on #1838, precedent tectonicvalidator-78fdede8)."
   claims: "f0473b577dd8a4371a921e569dd070c627209ff9a4e9713dc1ef8ebddd140f9a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one key without code mints; the owner's calls name a new minter, revoke the old one and hand the token over, and a stranger's are refused; the pool quote re-ran: LOW"
+  claims: "0922add706898eaf6dfc037be21a1e7783a387d3842b7b04cb20ea69786ca22f"
 related: []
 ---
 

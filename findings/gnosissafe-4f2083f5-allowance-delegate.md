@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: getTokens lists only ETH for the delegate, getTokenAllowance reads 30 ETH per 36,000 min with 20.15 spent; delegate is a 2-of-4 Safe; the Safe can remove it."
   claims: "d0266e1fabf7086de37d475ae067fd06e7f3974bf885aae4a2e8dfd5afe65fce"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the delegate Safe's call sends the 9.85 ETH left in the period to any account and not one wei more, at a block where the Safe holds 1,000 ETH; one owner signature removes the delegate: LOW"
+  claims: "005443ee2a49a07eb6c5957f1dce1b63bcf47f55aaceb1611df0c390491b3406"
 related:
 - gnosissafe-4f2083f5-delegate-module
 ---
