@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "ANONmode.sol 68/82/98 require the recovered signer to be msg.sender, no 1271; all flags false, live owner can reopen; mintPublic is another sale at another price; buyer sends, so vouch covers it",
- "notes": [],
- "claims": "3ddcdbed095acff04e8777236df6c7fb0daf4f554cd236ba1c0ab1fa2721410f",
- "model": "another model, from --prepare",
- "at": "2026-12-26T18:17:10Z"
-}

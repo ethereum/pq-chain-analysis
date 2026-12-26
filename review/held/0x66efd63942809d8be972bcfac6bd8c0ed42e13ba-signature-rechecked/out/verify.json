@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "code matches 0x97bb9bee's metadata; registry slot 152 names it; a failed recovery makes the challenge succeed and seizes 400e18 from the submitter; pool empty, never locked; admin timelock live",
- "notes": [],
- "claims": "46e22753c913baadc6fcd1662e87a67222e43a99caaf64909f8e5eb11c5db0df",
- "model": "another model, from --prepare",
- "at": "2026-12-26T18:17:03Z"
-}

@@ -15,8 +15,7 @@ contract:
   address: '0x325394a7c5d8dcd2f3c95f1a4c43588033c67aa5'
   code: bytecode
   code_url: https://etherscan.io/address/0x325394a7c5d8dcd2f3c95f1a4c43588033c67aa5#code
-  copies: 2
-  family: d07d468b8af4c2fdffa6e57f214056f7
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -122,7 +121,28 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-20
-reviews: []
+reviews:
+- who: r-325394a7, the row's refuter
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-140, the reader who settled the row
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as PQ-20, INFORMATIONAL, on the one account that delegates to 0xb8a63f07 at the block (XATU''s
+    code diffs: no other). The unverified logic has one function, which makes a call only when the signature recovers
+    the account itself; run at a stand-in account, its own key passes and another key is refused. No stored key,
+    no ERC-1271 path, no transient-storage write, so it can''t vouch. The account holds no ETH and no priced token,
+    and the only token it ever received has left: liveness. Refuter agreed; no corrections.'
+- who: "reader-140, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one selector (0xda0980c7) runs a call only when the recovered signer is ADDRESS; own key runs and another key reverts at a stand-in; no 1271, no stored key; account holds 0 ETH"
+  claims: "fc4a80a5d2a8ee8052c8c1b3a4ff648d5e3a1be1ef7fc873a8311cde3a251a1a"
 related: []
 ---
 
@@ -143,7 +163,7 @@ The account's code is the EIP-7702 indicator to 0xb8a63f07 (unverified, 1,283 by
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; one account delegates to this logic.
 - Ruled out: an ERC-1271 or caller path beside the signature: the logic has one selector and no isValidSignature.
 - Ruled out: a fixed gas amount: the recovery STATICCALL forwards all gas, so nothing breaks with nobody migrating.
 - Ruled out: other accounts on this delegate: the reader reports, from code diffs to the block, that this is the only one.

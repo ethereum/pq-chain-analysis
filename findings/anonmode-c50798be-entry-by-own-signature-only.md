@@ -153,7 +153,29 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-20
-reviews: []
+reviews:
+- who: r-c50798be, the row's refuter
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-140, the reader who settled the row
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Moved from 7702-own-key-only to entry-by-own-signature-only (PQ-21), INFORMATIONAL: ANONmode is
+    a verified NFT sale contract, not EIP-7702 account logic. Its three allowlist mints require a typed-data signature
+    that recovers to the caller (ANONmode.sol 68, 82, 98), with no ERC-1271 path, so a buyer whose account has real
+    code cannot use them. All four sales are closed at the block and the live owner can reopen them; 1,259 of 8,888
+    tokens are minted. mintPublic is another sale at another price. The buyer sends the mint itself, so its account
+    can vouch first: the amended EIP-8151 covers it. Refuter agreed; no corrections.'
+- who: "reader-140"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ANONmode.sol 68/82/98 require the recovered signer to be msg.sender, no 1271; all flags false, live owner can reopen; mintPublic is another sale at another price; buyer sends, so vouch covers it"
+  claims: "3ddcdbed095acff04e8777236df6c7fb0daf4f554cd236ba1c0ab1fa2721410f"
 related: []
 ---
 

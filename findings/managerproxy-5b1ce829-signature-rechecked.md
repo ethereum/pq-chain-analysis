@@ -279,7 +279,31 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-15
-reviews: []
+reviews:
+- who: r-5b1ce829, the row's refuter
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-140, the reader who settled the row
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  rating: HIGH
+  note: 're-rated: Re-rated LOW to HIGH, PQ-15: Livepeer''s mainnet TicketBroker proxy runs the target the Controller
+    names (0x6f582e2b). A payment ticket the orchestrator already holds is checked with ECDSA only when it is redeemed,
+    with no ERC-1271 path, so a sender whose account takes real code first voids its unredeemed tickets and still
+    withdraws its deposit after the two-round unlock. The orchestrator loses, and the signer decides whether to
+    vouch, so the amended text doesn''t cover it. The fix is a new target set by the Controller''s live owner, the
+    Governor behind a 3-of-5 multisig: under the 2026-12-25 rule a loss that only an update prevents is HIGH. Dormant:
+    the Controller is paused at the block and the proxy and Minter hold no ETH, and the card says so. The refuter
+    agreed; no corrections.'
+- who: "reader-140"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at redemption only (TicketBroker 1209); withdraw needs no signature; ticket and deposit functions are whenSystemNotPaused, paused at the block; the owner can unpause and set the target"
+  claims: "ba0a7e1c1894099195e7b8c26776b06bb9b08b9c8e240892c47d92537817cde7"
 related: []
 ---
 

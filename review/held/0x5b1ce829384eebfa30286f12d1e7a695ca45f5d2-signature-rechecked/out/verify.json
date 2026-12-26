@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "ECDSA.recover at redemption only (TicketBroker 1209); withdraw needs no signature; ticket and deposit functions are whenSystemNotPaused, paused at the block; the owner can unpause and set the target",
- "notes": [],
- "claims": "ba0a7e1c1894099195e7b8c26776b06bb9b08b9c8e240892c47d92537817cde7",
- "model": "another model, from --prepare",
- "at": "2026-12-26T18:18:39Z"
-}

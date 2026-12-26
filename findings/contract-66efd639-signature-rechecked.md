@@ -320,7 +320,30 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-15
-reviews: []
+reviews:
+- who: r-66efd639, the row's refuter
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-140, the reader who settled the row
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  rating: HIGH
+  note: 're-rated: Re-rated LOW to HIGH, PQ-15, a candidate: this unverified tBTC-style validator (its verified
+    twin is 0x97bb9bee) re-checks the operators'' ECDSA signatures when a key-generation result is challenged. A
+    signer whose account takes real code after submission makes the check fail, and wallet registry 0x307e44e2,
+    which stores this validator (slot 152), seizes 400 WBGL from the honest submitter. Neither the submitter nor
+    a warm signer can repair that; only an upgrade of the registry does, by a timelock whose proposer is a 6-signature
+    Safe: HIGH under the 2026-12-25 rule (the twin''s LOW predates it). Dormant: the pool has no operators and no
+    key generation ever ran, and the owners can still admit operators. Refuter agreed; no corrections.'
+- who: "reader-140"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: code matches 0x97bb9bee's metadata; registry slot 152 names it; a failed recovery makes the challenge succeed and seizes 400e18 from the submitter; pool empty, never locked; admin timelock live"
+  claims: "46e22753c913baadc6fcd1662e87a67222e43a99caaf64909f8e5eb11c5db0df"
 related: []
 ---
 
