@@ -408,7 +408,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify and Etherscan (a Similar Match only) for 0xce8d6e32789fb340267523113280a9ec156a6a62: not verified; Etherscan shows only a Similar Match of 0xfb3e92f3274fbd366e6ecc4471c90c35a782291b, a lead
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $1
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- Value: $1 of other tokens at the address (USDC), which this route does not pay out. The bridged token has no approved price and is not in it. Held: 286,841 AUSD, $286,657 at DefiLlama's quote on 2026-12-26. Its 4 DEX pools on Ethereum held $30,167,333 in all (DexScreener, 2026-12-26).
+- Value: $1 of other tokens at the address (USDC), which this route does not pay out. The bridged token has no approved price and is not in it. Held: 286,841 AUSD.
 - One message for the whole balance pays.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30326, 30362, 30383, 30500, 30280, 30403.

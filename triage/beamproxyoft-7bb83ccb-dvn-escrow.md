@@ -365,7 +365,7 @@ The attacker's signatures pass each verifier's quorum check: quorumChangeAdmin m
 - Sourcify for 0x2cc787ed364600b0222361c4188308fa8e68ba60: verified, name BeamProxyOFT
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and runs the steps from the executor's operator account; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 1,543,324,989 BEAM, $5,089,127 at DefiLlama's quote on 2026-12-26. Its 5 DEX pools on Ethereum held $2,555,250 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 1,543,324,989 BEAM.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read. Block 26,700,000.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). LayerZero and the verifiers' operators are outside parties.
 - Other routes, not simulated: LayerZero V1 chains 184, 198, 367.

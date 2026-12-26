@@ -471,7 +471,7 @@ The attacker's signatures pass each verifier's quorum check: quorumChangeAdmin m
 - Sourcify for 0x25d887ce7a35172c62febfd67a1856f20faebb00: verified, name ProxyPepeToken
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $400
 - The simulation adds test keys to each verifier's signers and runs the steps from the executor's operator account; every contract runs its real code.
-- Value: $400 of other tokens at the address (USDT), which this route does not pay out. The bridged token has no approved price and is not in it. Held: 587,009,231,513 PEPE, $2,326,907 at DefiLlama's quote on 2026-12-26. Its 30 DEX pools on Ethereum held $26,417,992 in all (DexScreener, 2026-12-26).
+- Value: $400 of other tokens at the address (USDT), which this route does not pay out. The bridged token has no approved price and is not in it. Held: 587,009,231,513 PEPE.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read. Block 26,700,000.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). LayerZero and the verifiers' operators are outside parties.
 - Other routes, not simulated: LayerZero V1 chains 110.

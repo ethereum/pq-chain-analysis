@@ -263,6 +263,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x888883b5f5d21fb10dfeb70e8f9722b9fb0e5e51"
+  fn: "totalSupply()(uint256)"
+  is: "8706742125616"
+  at: 26700000
+  says: "8,706,742 EUROP exist on Ethereum"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -302,7 +309,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Etherscan for 0xde1a8a3f0d2bba8a4d0454c1eb5ace2239b221be: verified, name EUROPOFT
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 8,706,742 EUROP, $9,311,641 at DefiLlama's quote on 2026-12-26. DexScreener lists no pool for it on Ethereum.
+- The token has no approved price, so value.usd is 0. Supply: 8,706,742 EUROP.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30106, 30109.

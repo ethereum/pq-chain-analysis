@@ -260,6 +260,20 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0x45804880de22913dafe09f4980848ece6ecbaf78"
+  fn: "totalSupply()(uint256)"
+  is: "428374670705000000000000"
+  at: 26700000
+  says: "428,375 PAXG exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0x7a250d5630b4cf539739df2c5dacb4c659f2488d"
+  data: "0xd06ca61f000000000000000000000000000000000000000000005ab63cc843eb99ac10000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000045804880de22913dafe09f4980848ece6ecbaf78000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000005ab63cc843eb99ac10000000000000000000000000000000000000000000000000a1b0e8de64499d4f31"
+  at: 26700000
+  says: "Uniswap v2's pool would pay 2,983 WETH for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -297,7 +311,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Routescan for 0xc54ca36efe594e4c774ba8463adf67ba3de1236f: verified, name OFTWrapperUpgradeable
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The application holds none of the token, so value.usd is 0. Supply: 428,375 PAXG, $1,547,505,744 at DefiLlama's quote on 2026-12-26. Its 30 DEX pools on Ethereum held $26,360,616 in all (DexScreener, 2026-12-26).
+- The application holds none of the token, so value.usd is 0. Supply: 428,375 PAXG. Uniswap v2's WETH pool 0x9c4fe5ff would have paid 2,983 WETH for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30184, 30168.

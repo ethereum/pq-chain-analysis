@@ -471,7 +471,7 @@ The attacker's signatures pass each verifier's quorum check: quorumChangeAdmin m
 - Sourcify for 0x58ff71c056942600bc4acf8bdf48f82e6ad1f392: verified, name AdapterOFTOsak
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and runs the steps from the executor's operator account; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 21,507,834,941,020 OSAK, $293,118 at DefiLlama's quote on 2026-12-26. Its 2 DEX pools on Ethereum held $387,408 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 21,507,834,941,020 OSAK.
 - One message for the whole balance pays. Block 26,700,000.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). LayerZero and the verifiers' operators are outside parties.
 - Other routes, not simulated: LayerZero V1 chains 106, 109, 110, 111, 184.

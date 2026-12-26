@@ -3,7 +3,7 @@ id: contract-3a316f69-fixed-operator-key
 format: 2
 title: 'Bridge releases here need one operator key fixed in the code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Recipients can submit releases signed by a key fixed in the code, but they cannot make that key vouch.'
 category: migration-notice
 pattern: PQ-17
@@ -12,10 +12,10 @@ as_of: 2026-12-21
 block: 26680000
 contract:
   address: "0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b"
-  name:
+  name: Vault
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b#code
   proxy_of:
   copies: 1
@@ -45,9 +45,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Ran the real release from its recipient, a stranger and with another key at the block; the Etherscan source agrees: OPERATOR is immutable and the recipient may submit. Deposits come from users, not the operator."
   claims: "354ce728f4d416a519b2a61e8bbe9e50dccd6c2b964a285e1b5e32326d566b93"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "9bb8cb78eda34ed557f41de7798d17ccf80044d36b75e211a3e21faf22d4d7e8"
 related: []
 unfixed: third-party
 checks:
+- id: source-name
+  source: "0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b"
+  file: "src/Vault.sol"
+  line: 31
+  has: "contract Vault {"
+  says: the verified source declares the contract Vault
+  for:
+  - name
 - id: operator
   call: '0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b'
   fn: OPERATOR()(address)
@@ -171,7 +185,7 @@ This bridge releases ETH or tokens to a recipient on a message signed by one ope
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,680,000: no answer
-- Etherscan has verified source for this address (contract Vault, src/Vault.sol); Sourcify and Routescan do not, so the header keeps the code as bytecode. The source agrees with the calls: claimWithdrawal takes the call from the recipient or the operator, and OPERATOR is immutable
+- Header facts: verified source for this address (contract Vault, src/Vault.sol) is on Etherscan, so the header names Vault with the code verified; Sourcify and Routescan hold none. The source agrees with the calls: claimWithdrawal takes the call from the recipient or the operator, and OPERATOR is immutable
 - value at block 26,680,000: 0.00 ETH + 1 priced token = $2
 - The calls at the block run the real release of the transaction above, with its burn id marked unprocessed by override (slot keccak(id, 2) of the processed map).
 - The other-key call signs the same digest with a throwaway key: the contract refuses it.
@@ -184,3 +198,5 @@ This bridge releases ETH or tokens to a recipient on a message signed by one ope
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4769 (second reading of #4709's set-aside rows): set aside as "the operator sends its own signature", but the recipient may submit the signed release, and the key is fixed. Filed.
 - 2026-12-23: #4797: confirmed by another agent. Read against the source on Etherscan; `whose` settled from the deposits.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
+- 2026-12-26: header facts now name Vault with code verified, from the verified source on Etherscan (src/Vault.sol line 31), with a source check for the name.

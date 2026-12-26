@@ -222,7 +222,7 @@ Arbitrum One's disputes end in a one-step proof. A step that reads blob data acc
 - Sourcify for 0xbcd54513aa593646d72aea31406c633c235ad6ea: verified, name BridgeEscrow
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $32,839,213
 - The false state itself was not forged here: the check records a false root in the outbox, as a confirmed false state would.
-- The value is the escrow's GRT at the approved Chainlink price. The market is thin: DexScreener showed about $206,000 of GRT liquidity on Ethereum on 2026-12-26, so a thief could sell little of it there.
+- The value is the escrow's GRT at the approved Chainlink price.
 - The money is not counted twice: onestepproverhostio-a07cd154 doesn't count this escrow.
 - Holder rule: The Graph can fix its own escrow without the chain, so it has its own card (#5394).
 - Rated MEDIUM: one Safe can point the escrow at a new gateway and the funds stay recoverable, but the new check has to be built, on both chains. Pausing the gateway only closes it.

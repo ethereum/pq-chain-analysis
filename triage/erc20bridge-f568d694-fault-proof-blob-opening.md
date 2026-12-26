@@ -176,7 +176,7 @@ A dispute over a posted state ends in a one-step proof. A step that reads blob d
 - Sourcify and Etherscan (a Similar Match only) for 0xf568d6942808c3b57b4c85cfb6984ec41d3cf83c: not verified; Etherscan shows only a Similar Match of 0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3, a lead
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The dispute was not played: the check records a false root in the outbox, as a confirmed false state would.
-- DUAL has no approved price, so value.usd leaves it out: about $4.7 million at DefiLlama's quote, with about $0.2 million of liquidity on Ethereum.
+- DUAL has no approved price, so value.usd leaves out the 2,857,618,337.51 DUAL.
 - The money is not counted twice: onestepproverhostio-e1aafafb counts nothing for this chain.
 - Rated MEDIUM like its siblings (#5409): only a new prover ends the blob path, and no setting refuses only blobs.
 

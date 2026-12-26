@@ -260,7 +260,7 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 - The dispute itself was not played: the run left the false state unanswered. The portal's program hash is a real one, unlike the 0xdead placeholder of three chains.
 - Guards, run: another account can't post a state. The guardian (0x4a496227) blacklisting the game stops the withdrawal. Setting another game afterwards doesn't.
 - Rated MEDIUM like its siblings: only a new program ends the blob path. Blobs can't be refused by a setting.
-- Value: ETH and priced tokens of its lockbox and of the bridge 0x386b76d9, as escrow. ZRC has no approved price, so value.usd leaves out 2,834,130,028.89 ZRC, about $2.3 million at DefiLlama's quote, with about $20,000 of liquidity on Ethereum. The money is not counted twice: preimageoracle-1e1d7353 leaves this chain out.
+- Value: ETH and priced tokens of its lockbox and of the bridge 0x386b76d9, as escrow. ZRC has no approved price, so value.usd leaves out 2,834,130,028.89 ZRC. The money is not counted twice: preimageoracle-1e1d7353 leaves this chain out.
 - The same Safe (0x4a496227, 4 of 11) acts for chain 190415 (HPP), Mode and Zora too: one group of signers has to make the fix on each.
 
 ### History

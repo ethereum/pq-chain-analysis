@@ -255,6 +255,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: sell-token
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000087acfa3fd7a6e0d48677d070644d76905c2bdc00000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000003d09000000000000000000000000000000000000000000000000000000000000013880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000f786d5a72355fb92a78e80000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000389a3662000000000000000000000000000000000000000000000000000000000000a690"
+  at: 26700000
+  says: "Uniswap v4's USDT pool would pay 949.6 USDT for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -291,7 +298,7 @@ receiveMessage on the transceiver calls parseAndVerifyVM on Wormhole's core brid
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation replaces the first 13 of the 19 guardian keys with test keys and nothing else; every contract runs its real code. Without the test keys the message pays nothing.
 - The check of the fix puts a script in place of the owner's code. It adds a stand-in second transceiver, sets the threshold to 2, and delivers the same forged message, which then pays nothing.
-- The token has no approved price, so value.usd is 0. Supply: 4,787,862,652 SPACE, $14,596,740 at DefiLlama's quote on 2026-12-26. Its 4 DEX pools on Ethereum held $2,650 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 4,787,862,652 SPACE. Uniswap v4's USDT pool would have paid 949.6 USDT for that many. Other pools aren't counted.
 - A message above the inbound limit is queued and paid in full after 24 hours, so the limit delays a drain and does not stop it.
 - The owner can also pause the manager. That closes the route and fixes nothing.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The manager's own owner makes both settings. No post-quantum transceiver exists today. The guardians are an outside party.

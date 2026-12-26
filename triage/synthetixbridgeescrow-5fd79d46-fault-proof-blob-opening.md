@@ -174,7 +174,7 @@ OP Mainnet's portal settles withdrawals on dispute games of type 9, open to anyo
 - Sourcify for 0x5fd79d46eba7f351fe49bff9e87cdea6c821ef9f: verified, name SynthetixBridgeEscrow
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $3,791,405
 - The false state itself was not forged here: the check makes the portal deliver the message, as a settled false state would.
-- The value uses the approved SNX price. The market is thin: DexScreener showed about $73,000 of SNX liquidity on Ethereum on 2026-12-26.
+- The value uses the approved SNX price.
 - The money is not counted twice: preimageoracle-1e1d7353 counts the portal, lockbox and standard bridge of three chains only.
 - Holder rule: Synthetix can fix its own escrow without the chain, so it has its own card (#5394).
 - Rated MEDIUM: one Safe can point the escrow at a new bridge and the funds stay recoverable, but the new check has to be built, on both chains.

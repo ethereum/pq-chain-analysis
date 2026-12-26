@@ -3,7 +3,7 @@ id: contract-79de74ee-fixed-peers
 format: 2
 title: Bridge withdrawals lock for good if one of its fixed peers takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
 pattern: PQ-17
@@ -260,7 +260,7 @@ checks:
   - justification
   - what
 sources:
-- who: "skylenet:T-01a2a0b8-243a-77bf-84f6-05f764c8126d"
+- who: "skylenet:T-01a2a0b8-243a-77bf-84f6-05f764c8126d, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
@@ -271,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The registry's code compares `to` with the relay's own list and returns true when `from` has none, as now written; peers, flag and quorum hold at the block."
   claims: "1a162cc4e612537fb7850ab5e869997b57a0d96fa0f4f1ea2518cbc6a96b5423"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "b02ca726069329959b24e361051cfab923be6b3a5c27ab9434dd64cc2de99751"
 related: []
 ---
 
@@ -311,3 +317,4 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - 2026-12-23: judged for task #4708 as a copy of the D3 bridge Master family, from the disassembly, the state at the block and calls with overrides.
 - 2026-12-23: confirmed for task #4736: state and calls re-run; same shape as contract-fa7ed6fa-fixed-peers.
 - 2026-12-23: the deposit cited before moved nothing; another is cited.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).
