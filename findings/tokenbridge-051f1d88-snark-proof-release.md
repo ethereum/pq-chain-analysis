@@ -44,6 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: completeBridging accepts only LineaRollup delivering from the L2 bridge (TokenBridgeBase 336-337) and pays from its balance (364); roots come from finalizeBlocks after a 0x08 verifier"
   claims: "e9c2e1e8062004437c4d457c5d6fd3883ef13f95f03e3bdb3c6cf680c17fdb7f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In my own fork run a false root released all 69.2 billion LINEA at once. Value and rating unchanged; quote and pool depth agree with the study's price files."
+  claims: "58d1cd5e22944221c02a2855e9565a034dcf3c2949dd9a3a03d67a10b997f6d6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 6.7 WETH for all the bridge's LINEA. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "698e3d2ab655dff24622b9a34ce27d01b57c9465f6a4e82b375bd21602f9295e"
 related:
 - plonkverifierfull-0b3943f4-bn254-plonk-proof
 - plonkverifierfull-1d930e3f-plonk-verifier-bn254
@@ -199,11 +211,27 @@ checks:
   is: empty
   says: the operator is a plain ECDSA account
   for: [what, justification]
+- id: sell-linea
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x1789e0043623282d5dcc7f213d703c6d8bafbb04", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "69228131836498681979778850567", 0]
+  at: 26700000
+  is: "6706321771603966904"
+  says: "Uniswap v3's 1% pool 0x7bd14d4230cca852e40d45537f58988314cfcbf1 would pay 6.7 WETH for all of that LINEA"
+  for: [notes]
+- id: unpriced-linea
+  call: "0x1789e0043623282d5dcc7f213d703c6d8bafbb04"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x051f1d88f0af5763fb888ec4378b4d8b29ea3319"]
+  at: 26700000
+  is: "69228131836498681979778850567"
+  says: "at block 26,700,000 it holds 69,228,131,836.50 LINEA"
+  for: [what, notes]
 ---
 
 ## What happens
 
-This bridge pays out Ethereum tokens when LineaRollup delivers a message from its L2 counterpart. The rollup delivers messages proven against roots that a BN254 PLONK proof admitted. With the setup secret a quantum computer recovers and the operator's key, a false root releases every token here.
+This bridge pays out Ethereum tokens, 69 billion LINEA among them, on messages from LineaRollup. The rollup delivers messages proven against roots that a BN254 PLONK proof admitted. With the setup secret a quantum computer recovers and the operator's key, a false root releases every token here.
 
 ## Evidence
 
@@ -222,9 +250,11 @@ A withdrawal from Linea reaches this bridge as an L2 message: claimMessageWithPr
 - Every read is at block 26,628,000: messageService and remoteSender, LineaRollup's implementation slot, verifiers(0) and verifiers(1) and their 0x08 pairing call bytes, the setter and operator roles, the timelock's delay and proposer, the Safe's threshold, the operator's code.
 - The scaffold values the bridge at $9,215,682 in 17 priced tokens, no ETH.
 - Not read: the remote sender's code on L2 (another chain).
+- The bridge's 69.2 billion LINEA have no approved price and are not in the value. Uniswap's pool 0x7bd14d42 would have paid 6.7 WETH for all of them; other pools aren't counted.
 
 ### History
 
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifiers are carded.
 - 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
 - 2026-12-14: confirmed on #2632: the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

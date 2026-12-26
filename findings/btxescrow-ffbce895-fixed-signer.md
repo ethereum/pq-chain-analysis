@@ -3,7 +3,7 @@ id: btxescrow-ffbce895-fixed-signer
 format: 2
 title: "BTX escrow locks deposits if its fixed funding or oracle keys take real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Nothing breaks until a funding or oracle key takes real code; no function can replace those keys."
 category: migration-notice
 pattern: PQ-17
@@ -262,7 +262,7 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a29cb2-094a-7603-9266-753365b6586c"
+- who: "skylenet:T-01a29cb2-094a-7603-9266-753365b6586c, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
@@ -273,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Funding authorizer and oracles are set only in the constructor; users' deposits and payouts need their signatures, which users cannot make vouch; third-party."
   claims: "912b73b2323a15ee3308bf535b031fee9b471bb6f213f4cbd0f6e8102320a683"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "dd75494aefa8324bd2b1b55b25b63422c58b536b46c1953cb328ad49188a3d44"
 related:
 - btxescrow-cef18daf-fixed-signer
 - btxescrow-516198f6-fixed-signer
@@ -307,3 +313,4 @@ _recoverUnprefixed (710-724) calls ecrecover. fundingAuthorizer is immutable (10
 
 - 2026-12-22: found for #4480 among the deployments of the account that deployed btxescrow-cef18daf; scaffolded by tools/new_finding.py at block 26684592.
 - 2026-12-22: #4511: confirmed by a session other than its finder, on the lead's ruling that an INFORMATIONAL entry needs no other model family. Buyers and sellers lose when a fixed key cannot vouch, not the key's holder: third-party.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

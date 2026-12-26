@@ -221,6 +221,39 @@ checks:
   is: empty
   says: the third signer is a plain account, not a contract
   for: [evidence-2]
+- id: sell-supply
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 3000, "11748112297102", 0]
+  is: "14048224380312620481909"
+  says: "Uniswap v3's pool 0xcbcdf9626bc03e24f779434178a73a0b4bad62ed would pay 14,048 WETH for as many WBTC as exist"
+  for: [evidence-3, notes]
+- id: only-merchant
+  call: "0x3e8640574aa764763291ed733672d3a105107ac5"
+  fn: "isMerchant(address)(bool)"
+  args: ["0x6056e8e8e5db30ffa9d721e3d73b3d558011fda9"]
+  is: true
+  says: "this merchant is a plain account on the member list, which also names the custodian"
+  for: [what, notes]
+- id: merchant-plain
+  code: "0x6056e8e8e5db30ffa9d721e3d73b3d558011fda9"
+  is: empty
+  says: "a merchant whose key alone can make a mint request"
+  for: [what, notes]
+- id: merchant-asks
+  source: "0xe5a5f138005e19a3e6d0fe68b039397eeef2322b"
+  file: Factory.sol
+  line: 311
+  has: "onlyMerchant"
+  says: "only a merchant can make the request the custodian confirms"
+  for: [what, notes]
+- id: sets-custodian
+  call: "0x3e8640574aa764763291ed733672d3a105107ac5"
+  data: "0x403f3731000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x4dbbbfb0e68be9d8f5a377a4654604a62e851e80"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the 5-of-9 multisig can name another custodian"
+  for: [what, justification, action]
 sources:
 - who: "skylenet:T-01a26a97-2c6f-7080-a150-76f0457e366f, DeepSeek"
   date: 2026-12-12
@@ -233,18 +266,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Factory.sol 261-264 and 363-370 gate mints on Members.isCustodian; the custodian() call is the 2-of-3 ecrecover WalletSimple; setCustodian is onlyOwner with the 5-of-9 owner read."
   claims: "97e35fcf547a7817159ed3f79bd7fe3b931dda3e673f05c9bbd8985b74392d42"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The factory confirms only a merchant's pending request, so a forger needs a merchant's key too; the multisig can name a new custodian. LOW stands."
+  claims: "8d82db6b905c472ba48dea44d963e7f372cecdc100e239128382170c44c78580"
 related: []
 ---
 
 ## What happens
 
-WBTC mints when a merchant asks and the custodian confirms; the custodian is a wallet needing two of its three signers. A quantum attacker forging two of those keys could confirm mints no BTC backs. The 5-of-9 multisig that owns the member list can name a new custodian with one call.
+WBTC mints when a merchant asks and the custodian confirms; the custodian is a wallet needing two of its three signers. A quantum attacker forging two of those keys and one merchant's key mints WBTC no BTC backs. A 5-of-9 multisig can name a new custodian with one call.
 
 ## Evidence
 
 - [confirmMintRequest](https://etherscan.io/address/0xe5a5f138005e19a3e6d0fe68b039397eeef2322b#code) mints only for the custodian, and the members list holds one custodian address.
 - [The custodian](https://etherscan.io/address/0xb0f42d187145911c2ad1755831aded125619bd27#code) is a WalletSimple that needs two signatures, recovered with ECDSA; its three signers are plain accounts.
-- [WBTC](https://etherscan.io/token/0x2260fac5e5542a773aa44fbcfedf7c193bc2c599) has 117,481.12 tokens outstanding: an upper bound on what a forged mint dilutes, not funds held.
+- [WBTC](https://etherscan.io/token/0x2260fac5e5542a773aa44fbcfedf7c193bc2c599) has 117,481.12 tokens outstanding, which the value counts. For that many forged ones, Uniswap's [largest WETH pool](https://etherscan.io/address/0xcbcdf9626bc03e24f779434178a73a0b4bad62ed) would pay 14,048 WETH.
 
 ## Reviewer notes
 
@@ -260,11 +299,15 @@ The Controller's owner is 0x972eed35, a multisig needing six owner approvals; th
 
 Read at block 26,614,000: the verified source of the token (WBTC.sol), the Controller, the Factory, the Members contract and the custodian (WalletSimple.sol), `custodian()`, `signers(0..2)`, one signer's nonce, `owner()`, `required()` and `getOwners()` on the members' multisig, `paused()`, `totalSupply()`, `decimals()`, `symbol()`, `mintingFinished()` and the controller's owner.  The token's owner, the controller's `factory()` and `members()` and the factory's `controller()` are read by calls.
 
+- What a forger can sell: Lending markets, Uniswap v4 and other venues aren't counted.
+- The custodian confirms only a pending request, and only a merchant can make one; the mint goes to that merchant. On a fork at block 26,700,000 the old custodian is refused once the multisig names another.
+
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26614000; judgment written from the verified source and the reads above.
 - 2026-12-12: #2148: MEDIUM to LOW (rubric step 3, ruling on #1838: one known multisig replaces the custodian with one setting); project emptied (no check names a team); signer code checks added; price figure dropped.
 - 2026-12-12: #2148: after a rejection (unproven), added calls for the token's owner, the controller's factory and members, and the factory's controller; deleted the unbacked 'ruled out' sentence.
+- 2026-12-26: the merchant's part and a pool quote added (#5330); rating and value unchanged.
 
 ### Questions
 

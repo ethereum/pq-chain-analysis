@@ -4,8 +4,7 @@ format: 2
 title: Users whose accounts take real code lose this signed transfer route
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a user moves its account to real code; the relayer sends the call, so the user cannot
-  vouch.
+justification: 'Only the whitelisted deployer sends the transfer, for no pay, so a user with real code cannot vouch in it.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -196,12 +195,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by source checks at the block: the relayer whitelist gate, the ECDSA recovery compared with ct.sender, the transferFrom and bridge calls, no ERC-1271 path, and 0 ETH held; the signer is not the caller so no-vouch is right."
   claims: "262b24bc1d031f34130973b574346e8d17422faf32353fd3dc6e59f6aa813b27"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The deployer sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "4ee1fda22cad051fd6bb6472070c44968c59c5b45e30d28dc4fa9ec0ac2df31e"
 related: []
 ---
 
 ## What happens
 
-This router moves a user's tokens across a bridge when a whitelisted relayer submits a transfer signed with ECDSA. The recovered signer must equal the user named in it; an account with real code cannot use this route. Only the contract's deployer can send the transfer, so the user cannot vouch.
+This router moves a user's tokens across a bridge when a whitelisted relayer submits a transfer the user signed with ECDSA. The relayer is paid nothing and even pays the bridge's ETH, so a user with real code cannot vouch in its call. Only the contract's deployer can send it.
 
 ## Evidence
 
@@ -213,16 +218,14 @@ This router moves a user's tokens across a bridge when a whitelisted relayer sub
 
 ### Mechanism
 
-router is a flat verified contract (router.sol lines 1040-1153) with no owner, pause or upgrade. crossChainTransfer (lines 1098-1128) first requires _relayersWhitelist[msg.sender] (line 1105). It then requires verify (lines 1081-1096), which hashes the cTransfer with EIP-712 (_hashTypedDataV4), recovers the signature with OpenZeppelin ECDSA.recover (line 1093; ecrecover at line 860, with all gas) and returns true only when _nonces[ct.sender] == ct.nonce and signer == ct.sender (line 1095). On success it increments the nonce (line 1109), optionally calls permit (lines 1111-1113), calls transferFrom(ct.sender, address(this), ct.amountFromSender) (lines 1115-1122) and calls ct.bridge with amount and callDataBridge (line 1124). The only assignment to _relayersWhitelist is the constructor's _relayersWhitelist[msg.sender] = true (line 1078); the deployer is 0x693f7243e7577a3845364f23d856349f15571856 (creation transaction 0xdb0defd5762d630ef9db3e291c807d1539e5119c108f374aa2a7a3dbc505b2ed), and at the block isRelayerWhitelisted returns true for it and no function adds another relayer. Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so ECDSA.recover reverts and crossChainTransfer cannot run for a sender with real code; a 7702 delegation still recovers. The signer is not the sender of the call (only the deployer is whitelisted), so the signer's code cannot run first to vouch.
+router is a flat verified contract (router.sol lines 1040-1153) with no owner, pause or upgrade. crossChainTransfer (lines 1098-1128) first requires _relayersWhitelist[msg.sender] (line 1105). It then requires verify (lines 1081-1096), which hashes the cTransfer with EIP-712 (_hashTypedDataV4), recovers the signature with OpenZeppelin ECDSA.recover (line 1093; ecrecover at line 860, with all gas) and returns true only when _nonces[ct.sender] == ct.nonce and signer == ct.sender (line 1095). On success it increments the nonce (line 1109), optionally calls permit (lines 1111-1113), calls transferFrom(ct.sender, address(this), ct.amountFromSender) (lines 1115-1122) and calls ct.bridge with amount and callDataBridge (line 1124). The only assignment to _relayersWhitelist is the constructor's _relayersWhitelist[msg.sender] = true (line 1078); the deployer is 0x693f7243e7577a3845364f23d856349f15571856 (creation transaction 0xdb0defd5762d630ef9db3e291c807d1539e5119c108f374aa2a7a3dbc505b2ed), and at the block isRelayerWhitelisted returns true for it and no function adds another relayer. Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so ECDSA.recover reverts and crossChainTransfer cannot run for a sender with real code; a 7702 delegation still recovers. Only the deployer is whitelisted to send crossChainTransfer. It is paid nothing and supplies the bridge's ETH itself (1124), so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the code has no isValidSignature selector (0x1626ba7e) and the magic value is absent; verify only uses ECDSA.recover (lines 1081-1096).
 - Ruled out: Direct path: the only function that pulls the sender's tokens and calls the bridge is crossChainTransfer (lines 1098-1128), which requires a whitelisted sender (line 1105); sendArrove (lines 1134-1136) approves tokens the router itself holds. verify is view and moves no funds.
-- Ruled out: Fixed gas (PQ-14): ECDSA.recover calls the ecrecover builtin with all gas (line 860); no gas cap is set.
 - Ruled out: Signature re-checked later (PQ-15): verify runs in the same call that pulls the tokens and calls the bridge.
-- Ruled out: Not an unused implementation or a copy: this address is a standalone contract, not a proxy (no EIP-1967 implementation slot, no upgrade selector); the dossier lists no copies.
 - Ruled out: Holds nothing: 0 ETH at the block (Multicall3 getEthBalance returns 0); the tokens moved are pulled from the sender's own account by allowance only when the transfer runs.
 - Ruled out: Path open: the deployer is on the whitelist at the block (isRelayerWhitelisted returns true), and the code has no pause, owner or upgrade function.
 - Ruled out: Recent use not established: the dossier lists no transactions to this address.
@@ -231,3 +234,4 @@ router is a flat verified contract (router.sol lines 1040-1153) with no owner, p
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the deployer sends the call and earns nothing, so it stays no-vouch.
