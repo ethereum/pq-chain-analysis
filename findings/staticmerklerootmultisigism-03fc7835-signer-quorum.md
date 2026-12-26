@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 3 validators with threshold 3; 0xbe385a6c pays 52,103.70 VATRENI and 0x82d5fe7b mints kb-UNITT on a made-up message; one owner switches both routes by setters."
   claims: "812566e58d22d5bd20db809693553bc9744f3cffa5f20a554492fbdfd7374375"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (both routes answer to one owner, 0x580f227d, who can name another module with setter calls (setInterchainSecurityModule on 0x82d5fe7b and 0xbe385a6c)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "f6ff3453ede43572cd695df08f88af8accced83b1fde168dca19b0c3ba6e69de"
 related: []
 ---
 

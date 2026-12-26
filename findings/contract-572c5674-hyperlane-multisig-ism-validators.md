@@ -257,6 +257,12 @@ reviews:
     affected), but AUTHOR.md lines 163-166 keep a dormant finding when a live key could restart the path. An immutable
     Hyperlane multisig ISM clone that no current route reaches; the 6-of-10 owner Safe could route to it again by
     one call: dormant LOW PQ-5 (candidate). Re-rated MEDIUM to LOW. A refuter agreed again.'
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. The TigerOG route 0x6e34d5f4 reaches it through its own module, so it is not dormant. Its owner, a one-signature Safe that also owns the token, can switch it; the mint limit is zero but has a setter, so it is rated by design, and no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26)."
+  claims: "1f997599e9c994b0df795f82c98491922530b2f12adf3a205e332150da39464d"
 related: []
 ---
 

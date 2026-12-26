@@ -261,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 3 of 4 validators fixed in code; two owners switch three routes by a setter; the two routes nobody can switch release nothing with a price."
   claims: "abd3133ec4c096a0a749dd688ecbe77f6afb75306a43eb073671ce761461a076"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. The deployer 0xee3b8253 takes setIsm from the binder 0xc9227e19 and refuses others, so 0x432d6de4 is switchable and its routes have three owners; the newer 0xff52c573 can't be switched and releases nothing priced. Several owners: MEDIUM stands."
+  claims: "7b2ef8e674d7aa1eebabf1680951e874c6e8035c2d5a7ff97a5dacab9e0ed7b3"
 related: []
 ---
 

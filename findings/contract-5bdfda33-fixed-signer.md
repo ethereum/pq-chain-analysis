@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "35e7839ae306424b48100f18c6242cbea95640230c3183487c5e876c63700478"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show two contracts still reach the module through their own modules, so 'no longer reaches it, but can again' was wrong; the notice and INFORMATIONAL stand."
+  claims: "26cc8d8b190c459da7d71707fc31a02f011ab4935c6f459ed9fc0a0a2bdbebba"
 related: []
 ---
 

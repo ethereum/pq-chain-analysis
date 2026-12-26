@@ -598,6 +598,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The timelock's PROPOSER_ROLE event is one at block 22,949,273 and the Safe holds the role, so the two count as one owner and 61 becomes 60; HIGH stands and the other checks hold."
   claims: "e883100a38a3bfa8c58f56c8f98bf3c09dcfb6d359f0b7b24d9d1da1126cd982"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. The deployer 0xee3b8253 takes setIsm from the binder 0xc9227e19 and refuses others, so 0x432d6de4 has one owner more (61); the newer deployer refuses it, so 0xff52c573 stays fixed; 0x142aa41c is paused, so the NES route drops out (141 contracts). Many owners: HIGH stands."
+  claims: "fea2b38e16e48f9b3462ffb75f421be96ae9d90638abf14978ca481a08ba2d84"
 related: []
 ---
 

@@ -302,6 +302,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "3556949296492403e20115a252a101d2e1ff5848e9eafc2bafb051ff6023ecc4"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show the TigerOG route still reaches the module through its own module, so the dormant wording was wrong; the notice and INFORMATIONAL stand."
+  claims: "5fdc3c5d373d4deafa5ee5c04a37b5a27c5d8dfe876abef5e8308327a6051fba"
 related: []
 ---
 

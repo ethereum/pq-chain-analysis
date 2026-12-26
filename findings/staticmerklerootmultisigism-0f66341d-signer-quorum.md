@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 3 validators with threshold 3; 0xdd81a215 mints kb-KDA on a made-up message; the route's owner switches it with setInterchainSecurityModule."
   claims: "e460b4393057e82f6c7359168b76d45385cc0491c5c88657d2a7643106aec342"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (the route's own owner, 0x731aa994, can name another module for it with one setter call (setInterchainSecurityModule on 0xdd81a215)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "f34a7e006464939b0af63e6aaf7ae7a7d5d81cf8a0607f5d951590367d615aad"
 related: []
 ---
 
