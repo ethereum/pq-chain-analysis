@@ -3,8 +3,8 @@ id: stablewrapper-f70f54ce-dvn-escrow
 format: 2
 title: "streamETH can be minted without backing on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
-justification: "Forged signatures mint unbacked tokens, but the reserve needs the owner's approval; one setting switches verifiers."
+severity: MEDIUM
+justification: "Forged signatures mint unbacked tokens, but the reserve needs the owner's approval; the fix is a new verifier."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -156,7 +156,7 @@ This contract backs Stream Finance's streamETH token with 128.88 WETH. A quantum
 
 ### Mechanism
 
-The wrapper is a LayerZero token (OFT): lzReceive mints streamETH to the receiver a message names. The endpoint delivers it once ReceiveUln302 has every required approval; for endpoint 30109 these are 589dedbd, a59ba433, each with a card of its own. The WETH leaves by completeWithdrawal (line 299), for receipts of an earlier epoch. New receipts come from the vault, which burns streamETH (line 275). Only the owner ends an epoch (line 374), and must pay in the shortfall. So a forged mint can't take the WETH by itself: it dilutes the token, and it can be sold or staked. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. The owner's approval of each round is a second barrier. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+The wrapper is a LayerZero token (OFT): lzReceive mints streamETH to the receiver a message names. The endpoint delivers it once ReceiveUln302 has every required approval; for endpoint 30109 these are 589dedbd, a59ba433, each with a card of its own. The WETH leaves by completeWithdrawal (line 299), for receipts of an earlier epoch. New receipts come from the vault, which burns streamETH (line 275). Only the owner ends an epoch (line 374), and must pay in the shortfall. So a forged mint can't take the WETH by itself: it dilutes the token, and it can be sold or staked. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. The owner's approval of each round is a second barrier. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -173,3 +173,4 @@ The wrapper is a LayerZero token (OFT): lzReceive mints streamETH to the receive
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

@@ -3,7 +3,7 @@ id: l1oft4626router-f33d2113-dvn-escrow
 format: 2
 title: "sDAI router redeems its savings on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures redeem what it holds; one account can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -149,7 +149,7 @@ This router holds 109,521 sDAI that users deposited for a savings token on other
 
 ### Mechanism
 
-Two steps. A message to the LayerZero token 0xa2235d05 mints shares to this router and stores a compose order; anyone then has the endpoint call lzCompose (122-142), which for the WITHDRAW command redeems that many sDAI (117-120) and burns the shares. The release check runs both steps in one call with the endpoint's code replaced by a batching contract; a separate check shows the token accepts the message with the order. For endpoint 30110 the verifiers are 38027580, 589dedbd, a4fe5a5b, with cards of their own; endpoint 30312 needs the same. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+Two steps. A message to the LayerZero token 0xa2235d05 mints shares to this router and stores a compose order; anyone then has the endpoint call lzCompose (122-142), which for the WITHDRAW command redeems that many sDAI (117-120) and burns the shares. The release check runs both steps in one call with the endpoint's code replaced by a batching contract; a separate check shows the token accepts the message with the order. For endpoint 30110 the verifiers are 38027580, 589dedbd, a4fe5a5b, with cards of their own; endpoint 30312 needs the same. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -166,3 +166,4 @@ Two steps. A message to the LayerZero token 0xa2235d05 mints shares to this rout
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

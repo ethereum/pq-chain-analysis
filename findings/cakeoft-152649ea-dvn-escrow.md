@@ -3,7 +3,7 @@ id: cakeoft-152649ea-dvn-escrow
 format: 2
 title: "CAKE can be minted on forgeable LayerZero signatures, up to a daily limit"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures mint CAKE; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -148,7 +148,7 @@ CAKE on Ethereum is minted when a LayerZero message says tokens were locked on a
 
 ### Mechanism
 
-CakeOFT is a LayerZero v1 token: lzReceive, which only the v1 endpoint may call, mints to the receiver the message names (_creditTo, OFT.sol 73-106), up to a daily limit per source chain (97-99). For chain 102 the verifiers are 38027580, 589dedbd, a4fe5a5b, a59ba433. Five routes have a limit of 50 million CAKE a day, four of 0. The owner can pause the token. The USDT and BNB at its address are not part of the bridge, and no message moves them. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+CakeOFT is a LayerZero v1 token: lzReceive, which only the v1 endpoint may call, mints to the receiver the message names (_creditTo, OFT.sol 73-106), up to a daily limit per source chain (97-99). For chain 102 the verifiers are 38027580, 589dedbd, a4fe5a5b, a59ba433. Five routes have a limit of 50 million CAKE a day, four of 0. The owner can pause the token. The USDT and BNB at its address are not part of the bridge, and no message moves them. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -165,3 +165,4 @@ CakeOFT is a LayerZero v1 token: lzReceive, which only the v1 endpoint may call,
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

@@ -3,7 +3,7 @@ id: lzoft-420fca01-dvn-escrow
 format: 2
 title: "COQ can be minted without limit on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures mint tokens without limit; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -110,7 +110,7 @@ COQ on Ethereum is minted when a LayerZero message says tokens were burned or lo
 
 ### Mechanism
 
-LzOFT is a plain LayerZero token: lzReceive mints to the receiver the message names, with no cap. For endpoint 30110 the verifiers are 589dedbd, a59ba433 and 1 of 06559ee3, 38027580. The USDC, SHIB and ETH at its address are not part of the bridge, and no message moves them. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+LzOFT is a plain LayerZero token: lzReceive mints to the receiver the message names, with no cap. For endpoint 30110 the verifiers are 589dedbd, a59ba433 and 1 of 06559ee3, 38027580. The USDC, SHIB and ETH at its address are not part of the bridge, and no message moves them. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -127,3 +127,4 @@ LzOFT is a plain LayerZero token: lzReceive mints to the receiver the message na
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

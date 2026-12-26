@@ -3,7 +3,7 @@ id: contract-98ad96ef-dvn-escrow
 format: 2
 title: "Open swap deposits can be taken with forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures take open deposits; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -146,7 +146,7 @@ This Aori contract holds users' deposits for cross-chain swaps and hands a depos
 
 ### Mechanism
 
-Unverified code; Aori's SDK lists this address as its Ethereum contract. The function names are read from its selectors, and the message format from real deliveries (0xf33c0de9). lzReceive takes a type byte 0, a filler and a list of order hashes, and moves each order's deposit from the user's locked balance to the filler's unlocked one. The filler withdraws it by a direct call. The owner can cancel an open order, which pays its deposit back to the depositor (emergencyCancel, read from the selector and simulated). For endpoint 30111 the verifiers are 589dedbd, d56e4eab, each with a card of its own. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
+Unverified code; Aori's SDK lists this address as its Ethereum contract. The function names are read from its selectors, and the message format from real deliveries (0xf33c0de9). lzReceive takes a type byte 0, a filler and a list of order hashes, and moves each order's deposit from the user's locked balance to the filler's unlocked one. The filler withdraws it by a direct call. The owner can cancel an open order, which pays its deposit back to the depositor (emergencyCancel, read from the selector and simulated). For endpoint 30111 the verifiers are 589dedbd, d56e4eab, each with a card of its own. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -163,3 +163,4 @@ Unverified code; Aori's SDK lists this address as its Ethereum contract. The fun
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; one forged message and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.
