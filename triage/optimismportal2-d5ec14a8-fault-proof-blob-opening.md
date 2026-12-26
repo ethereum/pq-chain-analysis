@@ -240,7 +240,7 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 - The dispute itself was not played: the run left the false state unanswered. World Chain, Mode, Zora and BOB were read together; Mode's and Zora's games name the program hash 0xdead, so no opening decides them.
 - Guards, run: another account can't post a state. The guardian (0x09f7150d) blacklisting the game stops the withdrawal. Setting another game afterwards doesn't.
 - Rated MEDIUM like its siblings: only a new program ends the blob path. Blobs can't be refused by a setting.
-- Value: ETH and priced tokens of the portal and of the bridge 0x470458c9, as escrow. WLD has no approved price, so value.usd leaves out 824,115,172.52 WLD, about $213 million at DefiLlama's quote of $0.26 (2026-12-26).
+- Value: ETH and priced tokens of the portal and of the bridge 0x470458c9, as escrow. WLD has no approved price, so value.usd leaves it out. A thief could sell little of the 824,115,172.52 WLD on Ethereum: pools held about $217,000, against a quote of $219.8 million. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
 
 ### History
 

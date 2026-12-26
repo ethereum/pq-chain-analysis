@@ -137,6 +137,14 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
   says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
   for: [notes]
+- id: unpriced-hsk
+  call: "0xe7c6bf469e97eeb0bfb74c8dbff5bd47d4c1c98a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe7aa79b59cac06f9706d896a047feb9d3bda8bd3"]
+  at: 26700000
+  is: "75832576323768558000170362"
+  says: "at block 26,700,000 it holds 75,832,576.32 HSK"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -212,20 +220,18 @@ The fault-proof program rebuilds each blob of a batcher transaction from 4,096 f
 
 ### Checks
 
-Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract.
-
 - Chain read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): HashKey Chain's game uses this oracle, names a proposer (permissioned, not open to anyone).
 - Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Dispute window: a blob the chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
-- Team: the superchain-registry lists this address as chain 177's PreimageOracle; its refs back `project`. No
-  source line or call names a team.
 - Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
+- HashKey Chain's portal also holds 75.8 million HSK, without an approved price. A thief could sell almost none of it on Ethereum: pools held about $5,000, against a quote of $4.6 million. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
 
 ### History
 
 - 2026-12-09: `contract.project` emptied for #926 (no source line names the team); 2026-12-10: restored to `hashkey`, which
   the Superchain Registry refs `project-registry` and `project-chain` back (#934's brief allowed no `ref`).
-- 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
+- 2026-12-09: reported (KZG openings in fault proofs).
 - 2026-12-09: team name checked for #582.
 - 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

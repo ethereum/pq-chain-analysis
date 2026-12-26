@@ -193,6 +193,22 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
   says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
   for: [notes]
+- id: unpriced-wld
+  call: "0x163f8c2467924be0ae7b5347228cabf260318753"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x99c9fc46f92e8a1c0dec1b1747d010903e884be1"]
+  at: 26700000
+  is: "514370607362811734154857740"
+  says: "at block 26,700,000 it holds 514,370,607.36 WLD"
+  for: [notes]
+- id: unpriced-pt
+  call: "0xbbb32f99e6f2cb29337eebaa43c5069386de6e6c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x99c9fc46f92e8a1c0dec1b1747d010903e884be1"]
+  at: 26700000
+  is: "152000000000000000000000000"
+  says: "at block 26,700,000 it holds 152,000,000.00 PT"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -274,20 +290,18 @@ The fault-proof program rebuilds each blob of a batcher transaction from 4,096 f
 
 ### Checks
 
-Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: that card is the stored ecrecover answer; this one is the KZG opening.
-
 - Chains read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): 24 chains' games use this oracle. Each batcher (SystemConfig `batcherHash`) had its last 50 transactions read on Blockscout: 15 chains post type-3 blob batches (OP Mainnet, Unichain and Ink permissionless, 12 more permissioned), 9 post type-2 calldata.
 - Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $35,156,386 + $41,665,072; the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Dispute window: a blob a chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
-- Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10).
 - Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
+- Not in the value, without an approved price: OP Mainnet's bridge holds WLD and PT. A thief could sell little: Ethereum's pools held $217,000 of WLD and none of PT, against quotes of $137.2 and $41.9 million (DexScreener, 2026-12-26; DefiLlama at block 26,700,000).
 
 ### History
 
 - 2026-12-09: `contract.project` emptied for #926 (no source line names the team); 2026-12-10: restored to `optimism`, backed
   by the Superchain Registry refs `project-registry` and `project-chain`.
-- 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
-- 2026-12-09: team checked for #582.
+- 2026-12-09: reported (KZG openings in fault proofs).
 - 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; tested on op-node.
 - 2026-12-26: Unichain's amount corrected; the total had it.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

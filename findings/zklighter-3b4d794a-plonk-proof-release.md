@@ -188,6 +188,14 @@ checks:
   has: "require(msg.sender == securityCouncilAddress, \"p3\");"
   says: only the security council can cut the upgrade notice period
   for: [notes]
+- id: unpriced-lit
+  call: "0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  at: 26700000
+  is: "135834252919569480000000000"
+  says: "at block 26,700,000 it holds 135,834,252.92 LIT"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -213,6 +221,7 @@ This contract holds the collateral of Lighter's exchange. A validator posts each
 
 - The [implementation](https://etherscan.io/address/0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a#code) accepts a batch on its verifier's answer, credits its withdrawals and pays them out.
 - The batch [verifier](https://etherscan.io/address/0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c#code) is a gnark PLONK verifier over BLS12-381.
+- It also holds 135.8 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price; Ethereum's pools could take only a small part.
 
 ## Reviewer notes
 
@@ -230,9 +239,11 @@ Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch,
 - value at block 26,641,000: 18,149.84 ETH + 9 priced tokens = $517,420,689
 - isActiveValidator (0x40550a1c) returns empty for a validator and reverts otherwise, as the blob card reads it.
 - Both verifiers' verified source was read: gnark PLONK over BLS12-381, calling precompiles 0x0c and 0x0f.
+- A thief could sell only part of the LIT: Ethereum's pools held about $1.6 million. The contract's 135.8 million were quoted at $336.9 million and stay out of the value, having no approved price. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the fix is a new proof system and an upgrade through the gatekeeper; added the council check.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

@@ -361,6 +361,30 @@ checks:
   has: "uint64 public constant FAST_FINALIZATION_DELAY = 1 days;"
   says: "with both proofs a game waits one day"
   for: [notes]
+- id: unpriced-icnt
+  call: "0xe5e0b73380181273abcfd88695f52c4d0c825661"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3154cf16ccdb4c6d922629664174b904d80f2c35"]
+  at: 26700000
+  is: "679047418024086585466852514"
+  says: "at block 26,700,000 it holds 679,047,418.02 ICNT"
+  for: [notes]
+- id: unpriced-virtual
+  call: "0x44ff8620b8ca30902395a7bd3f2407e1a091bf73"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3154cf16ccdb4c6d922629664174b904d80f2c35"]
+  at: 26700000
+  is: "498174230501052458710503232"
+  says: "at block 26,700,000 it holds 498,174,230.50 VIRTUAL"
+  for: [notes]
+- id: unpriced-morpho
+  call: "0x58d97b57bb95320f9a05dc918aef65434969c2b2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3154cf16ccdb4c6d922629664174b904d80f2c35"]
+  at: 26700000
+  is: "26011639894628925908932500"
+  says: "at block 26,700,000 it holds 26,011,639.89 MORPHO"
+  for: [notes]
 sources:
 - who: "casparschwa:T-01a25f50-1b78-7271-be26-94dccc8332eb"
   date: 2026-12-10
@@ -403,15 +427,12 @@ What can stop it in those five days, each run at block 26,700,000: the guardian 
 ### Checks
 
 - eth_getCode at block 26,598,000: 2,490 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - Sourcify/Blockscout for 0x1fba0c57b07af804a9717e51dec9cc27fbc12228: verified, name TEEVerifier
 - This contract holds nothing. The value is the portal's ETH ($1,390,104,303) plus the bridge's priced tokens ($221,317,102).
 
 - Two signers are registered at the block: 0x14e5a75e (tx 0x955d14e2, whose calldata carries its public key) and 0xb50d2734; both image hashes equal game type 621's TEE_IMAGE_HASH.
-- The valid proposer 0xc1366fab is an account with no code.
 - Who can fix it: the verifier and its registry address are immutable (immutable-registry), so the fix is a new game type 621 implementation set by the factory's owner, the live 2-of-n Safe 0x7bb41c30. Rated MEDIUM (R1/R2, the owner, 2026-12-25): the factory's owner, part of Base's own administration, can end the forgery and leave the funds where they are, but needs a new verifier first. Deregistering signers or blacklisting games only stops proofs.
-- This address is also a row of review/ for two EIP-8151 issues (rotate-signer-before-migrating, sender-gas-limits); this entry is a different issue, the quantum exposure of the signer keys.
+- The bridge's tokens without an approved price are not in the value. A thief could sell little of them on Ethereum: pools held about $420,000 of MORPHO, $200,000 of VIRTUAL and none of ICNT, against quotes of $38.6, $159.5 and $234.7 million. Pools: DexScreener, 2026-12-26; quotes: DefiLlama at block 26,700,000.
 
 ### History
 
@@ -419,3 +440,4 @@ What can stop it in those five days, each run at block 26,700,000: the guardian 
 - 2026-12-10: judgment written for issue #1285.
 - 2026-12-10: confirmed for issue #1367; added the signer image-hash match, the proof journal and the factory setter, and dropped rotation and volume figures that no check backs.
 - 2026-12-25: valued at what a forged root releases, as escrow (was 0, held), for #5321; the release and what stops it simulated. MEDIUM kept under R1/R2.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.
