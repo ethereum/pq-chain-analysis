@@ -165,7 +165,7 @@ related:
 
 ## What happens
 
-This USDC lockbox requires ECDSA-based DVN quorums and a separate operator attestation. A quantum attacker could forge the required DVN and one optional DVN, recover an active operator's exposed account key, and release tokens to that account, subject to the inbound rate limit.
+This lockbox holds 7.1 million USDC and pays on a LayerZero message that an operator also attested. A quantum attacker who forges two verifiers' ECDSA signatures and the operator's key takes 400,000 USDC at once and about 400,000 more a day through this route, up to its rate limit.
 
 ## Evidence
 
@@ -179,7 +179,7 @@ This USDC lockbox requires ECDSA-based DVN quorums and a separate operator attes
 
 For eid 30401, ReceiveUlnBase requires DVN 0x589dedbd and one of 0x38027580 or 0xa59ba433, with 20 confirmations. All three verify ECDSA quorums; quorumChangeAdmin and execute permit forged quorums to approve a packet. DVNs alone cannot release funds: LockReleaseOFT._lzReceive calls the configured interceptor before _credit. The interceptor requires an operator-attested hash binding the OFT, token, origin, nonce, guid, recipient, amount and message, then clears it.
 
-Operator 0x478df177368314357951cff35059a5c4a2d5c62c holds role 2 at the interceptor's authority, has empty code and has sent 2604 transactions. A quantum attacker can recover that exposed account key and attest the forged packet's exact context. The adapter is unpaused, its chain guard is 1, that recipient is not blocked, and its inbound bucket permits 400000 USDC, refilling over time. Both gates must be satisfied. The operator can migrate its authorization; replacing DVNs needs their operators to ship post-quantum verification. The several-party fix is MEDIUM.
+Operator 0x478df177368314357951cff35059a5c4a2d5c62c holds role 2 at the interceptor's authority, has empty code and has sent 2604 transactions. A quantum attacker can recover that exposed account key and attest the forged packet's exact context. The adapter is unpaused, its chain guard is 1, that recipient is not blocked, and its inbound bucket permits 400,000 USDC and refills 55.555555 a block, about 400,000 a day, so the whole balance takes about 17 days on this route. Both gates must be satisfied. The operator can migrate its authorization; replacing DVNs needs their operators to ship post-quantum verification. The several-party fix is MEDIUM.
 
 ### Checks
 
@@ -198,3 +198,4 @@ Operator 0x478df177368314357951cff35059a5c4a2d5c62c holds role 2 at the intercep
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: rating withdrawn pending the operator gate, after a second reading on #401.
 - 2026-12-09: resolved the operator gate from its role, account code and transaction count; MEDIUM under the several-party fix rule. The claim covers eid 30401 only.
+- 2026-12-26: the amount the route pays at once and per day stated; a fork run with four test signer keys and the operator paid 400,000 USDC, 400,001 were refused, and so was the message without the operator.
