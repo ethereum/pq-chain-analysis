@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1 with one signer, forge and forge-refused, $CFX's route configs, the delegate's setConfig with another account refused, and payout-c169's mint settle every claim"
   claims: "eb89a24d3809741be6ee7c4981694bac8dafa6c1607c4dc5288a76fac7a9f19e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: $CFX owner's one setConfig drops this 1-of-1 ECDSA verifier (drop passes, other account refused), but nothing post-quantum exists to name; forging also needs Canary + 1 of 2"
+  claims: "d2478b186a1642d957d7497fce04302dacb61c35d8c0d3a000297c6dbf0f3467"
 related: []
 ---
 

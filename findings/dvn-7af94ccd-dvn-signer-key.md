@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1; the USDX adapter requires it with LayerZero Labs, holds no USDX, and answers to 0xefcc67e0"
   claims: "654fd9f294bb36aa41aec68393d731d20881f2508ae2c06341c4d978299d99b0"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: adapter owner's setter drops this verifier (drop passes, other refused) but only to another ECDSA verifier; adapter holds 0 USDX now, rated by design"
+  claims: "29a02031322dace5b47b7260f355a0e61bb3a6177ffc24203f1d0ced74037d57"
 related: []
 ---
 

@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EXPAT and its collection take 2 of 3 optional (LayerZero Labs, Twinstake, this one), both under 0x6fe464a4, whose setConfig without it passes"
   claims: "5e3acc3da904ef9ac93c73317554e3b7e4e526baf8b96f9080924c0be0f0fbaf"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier is 1 of 2-of-3 optional verifiers for EXPAT and its collection; the owner can drop it (checked, other refused); only ECDSA verifiers exist to switch to, so MEDIUM follows."
+  claims: "e22f4e84dcee7d21463582924036805c48d60f89026cb2a7d58f1ce5db0449f1"
 related: []
 ---
 

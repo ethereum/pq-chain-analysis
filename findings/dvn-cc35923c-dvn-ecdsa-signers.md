@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: the one owner can switch verifiers with one call."
   claims: "f5d7f12b01a058a3487744bec2ce8e1499f77f2006b42743589becb0464cfa2e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: four applications, one owner, one setting each (switch passes, other refused); it can only name a DVN and none checks post-quantum signatures"
+  claims: "c4ce7f28f53ee9966f7651214029779c71dbe28ee751ef22e6a5e8e5b5a4d301"
 related: []
 ---
 

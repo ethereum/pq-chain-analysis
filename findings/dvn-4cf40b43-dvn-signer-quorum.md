@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 of 3 signers; the USDC, WBTC and WETH adapters require it alone, hold none of their tokens, and answer to 0x39ace7e3"
   claims: "95d2fc5135ae4d4efbcb8b1f47687bf3c4246a397eb7b67e8bf7d36fe4e4ad0d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 verifier is the sole verifier of USDC, WBTC, WETH adapters of one owner, who can drop it (checked, other refused); adapters hold 0 today but release user locks, so by design MEDIUM follows."
+  claims: "9057151426079f9119983f4f5bfbb9ed5e692dd04f7b65dc9abb15a7e7c3f6da"
 related: []
 ---
 

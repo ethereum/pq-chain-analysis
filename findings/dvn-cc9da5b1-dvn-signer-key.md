@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1; LA counts it among 7 of 11 optional for Base; no other application names it; LA's 2-of-4 Safe can drop it"
   claims: "27562c30bba521c946bd1d179f4f9d93e4c53c9ae96b79232f089e1d00923b98"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: LA's 2-of-4 Safe can drop this optional verifier (drop passes, other refused); forging mint needs ten verifiers; nothing post-quantum to switch to"
+  claims: "3cea0b5d7befdeaaf6fe7ff2a9857c5f965a3aa7243d63a1680b071541a8bf44"
 related: []
 ---
 

@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1 with one signer, the forge pair, ZERO's 2-of-5 optional setting naming it, payout-2da1, and the 2-of-6 Safe's setConfig with another account refused settle every claim"
   claims: "35b4782d3a18b7867de0b2049a2dd6e54cbe3088b0c02f926fb42071f7e524f2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier (signer nonce 0), 1 of 5 optional for ZERO beside LayerZero Labs; the 2-of-6 Safe owner can drop it (checked, other refused); only ECDSA verifiers exist, so MEDIUM follows."
+  claims: "a66e8d7ce9c22b92560288a5adb28a8c3004725384275ca9d079446a8515ed20"
 related: []
 ---
 
