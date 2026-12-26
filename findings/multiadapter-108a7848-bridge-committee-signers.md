@@ -2,7 +2,7 @@
 id: multiadapter-108a7848-bridge-committee-signers
 format: 2
 title: Centrifuge's fund shares can be minted by forging two bridge committees
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged committees mint up to 10 million JAAA a day per chain; the fix is new bridge adapters, then blocking these.
 category: quantum-exposure
@@ -262,7 +262,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Threshold 2 of LayerZero+CCIP adapters (line 223), 9-of-15 ecrecover CCIP committee, forged delivery by both mints 9,999,000 JAAA, one adapter mints nothing; set/block by Root."
+  claims: "0c511c479be3a74065ce07a164440b17a94a726da06ddb8420ddb3beab76079c"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

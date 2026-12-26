@@ -2,7 +2,7 @@
 id: manychainmultisig-177a2884-owner-ecdsa-keys
 format: 2
 title: Four forgeable signer keys can take the LINK a timelock holds at once
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Four forged keys empty the timelock without its delay; the fix is a new multisig that the current signers approve.
 category: quantum-exposure
@@ -140,6 +140,7 @@ checks:
   for:
   - what
   - evidence-2
+  - action
 - id: no-delay
   source: '0x9a709b7b69ea42d5eeb1cebc48674c69e1569ec6'
   file: src/RBACTimelock.sol
@@ -188,6 +189,7 @@ checks:
   for:
   - evidence-3
   - notes
+  - action
 - id: proposer-count
   call: '0x9a709b7b69ea42d5eeb1cebc48674c69e1569ec6'
   fn: getRoleMemberCount(bytes32)(uint256)
@@ -227,12 +229,25 @@ checks:
   for:
   - justification
   - notes
+  - action
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setRoot ECDSA (line 220) with 22 signers/group quorums needing 4; four test keys pass, three fail; bypasser role, no delay, 7,365,606 LINK taken in simulation; $7.89195 LINK feed gives $58.13M."
+  claims: "a3bd85e84adcb0237b7f25417e15c76b99c0509f964e1ffaa0dc349efb1d0a93"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setRoot needs 4 of 22 ECDSA signers (config, four-keys, three-keys); bypasser runs at once and takes all LINK (take-all); bypasser, proposer and admin-self back the action"
+  claims: "47cf49d164067d9541ea170a34c7e7b8f2fc2d58842e98694012d5ea12f746b2"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: l1erc20tokenbridge-9de443ad-forged-base-withdrawal
 format: 2
 title: "Lido's Base bridge pays out all its wstETH on a forged withdrawal"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged withdrawal takes the whole bridge; Lido's own governance can upgrade it, once a safe check is built."
 category: quantum-exposure
@@ -158,7 +158,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Base game 621 settles on one TEE ECDSA proof (TEEVerifier.sol:75); bridge trusts the messenger sender and transfers (L1ERC20TokenBridge.sol:97) from 24,126.70 wstETH; Agent upgrades"
+  claims: "c59a2b1c486560596a3a41ab986b78b5035e6db68926482c0daceeb3a5c95c7d"
 related:
 - teeverifier-1fba0c57-tee-signer-keys
 ---
