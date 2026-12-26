@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimLower is open to any account and pays on 3 of 5 ECDSA author signatures, so users submit the signatures and cannot make a migrated author vouch; test-key calls show two valid authors of five are refused and rotation needs the same quorum."
   claims: "8b3f05a431e5767175e7a7ddf342e578ff573e789debeff406f6063ddc21711e"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks re-ran ok at block 26681991: claimLower pays on 3 of 5 author ECDSA signatures submitted by anyone, rotation needs the same majority, owner can upgrade."
+  claims: "53aaff6c1e5eca9c781bdc45c07700bc4b9949095ad497c838c21f5baa1ffb12"
 related: []
 ---
 

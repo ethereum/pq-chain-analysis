@@ -396,6 +396,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum() gives 13 of 19, ecdsa recovers each signature to the guardian at its index (Messages.sol:93,175), sets and upgrades change only by signed governance (Governance.sol:79,197), relayers submit, no ERC-1271 branch."
   claims: "b84fe8e0f2531d296f0e3e2032f379cd76c9a43a05a332b10cb96677505373d9"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 39 checks re-ran ok at block 26660000 (1 written-record checks skipped): payout needs 13 of 19 guardian ECDSA signatures submitted by others, and set changes or upgrades need the same signatures."
+  claims: "88b495ef02b6416e5c43733db22b2b1d3a0d7501cae4c3ec2baee5ef64f9a949"
 related:
 - bridgeimplementation-3ee18b22-rotate-signer-before-migrating
 ---

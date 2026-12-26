@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The withdrawal passes one block before it was sent and fails with one digit changed; the validator hash is unchanged, the owner can upgrade, and the bridge is not paused."
   claims: "8d43364f70f25677f8cd92aab2eaa23925424d7af2889c23d78fe1a45fe591b2"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 9 checks re-ran ok at block 26660000 (1 written-record checks skipped): withdrawals need validator ECDSA signatures, replacement needs the same validators, owner can upgrade."
+  claims: "b8a4d9b09478763d58f1c9e42f493a5e85dad1aad54224ad819d38e460c2a33d"
 related: []
 unfixed: third-party
 checks:

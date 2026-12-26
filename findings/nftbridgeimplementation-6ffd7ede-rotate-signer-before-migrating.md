@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole bridged NFTs in the verified implementation, not only the prior ref. No other finding here covers this issue (PQ-5 differs)."
   claims: "78f89e6bf702412a6a058b1385f8cbd2149b927417232df439f145aeb1ef463e"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26660000 (2 written-record checks skipped): payout needs 13 of 19 guardian ECDSA signatures submitted by others, and set changes or upgrades need the same signatures."
+  claims: "ab29365902b3c4e72d61dfcd8bbd81b74faac8e3b9deb06128cd2b29f7566f7b"
 related:
 - nftbridgeimplementation-6ffd7ede-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
