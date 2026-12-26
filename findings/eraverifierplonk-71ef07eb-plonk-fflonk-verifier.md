@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five live chains name the DualVerifier that uses this leg; with a false message accepted the vault pays a chain's recorded ETH and not one wei more, and the real batches refuse it."
   claims: "beeb5023bc7508ca087dbab6dff19696f399c699a39b8aae49045ecffa009e2f"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The DualVerifier that five chains name routes PLONK proofs here, and no other chain's verifier does; the four open chains' share and the stopped one's roles hold at the block."
+  claims: "0d594f9cdaf08df0f85a5456bd00790718f1ded6562a71f398f30f81ac79aa3b"
 related: []
 ---
 
