@@ -291,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: only the relayer role sends execute (gate) and the vault refuses direct calls (direct-dep, direct-4626, direct-redeem); the real forwarded deposit paid the relayer no USDC"
   claims: "98ad31b6e63b1f8c5657a616ee5661aa13509f8c80e3c1dda8c060e66a035254"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "e3f19460c3d7c0ea36e6fb1819ea1e7fc0a345c9709d8cd5b67f846fe05ef409"
 related: []
 ---
 
@@ -316,7 +322,6 @@ Amended text: only a relayer-role holder, a set party, sends the checking call (
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer whose account has real code: neither isValidSignature selector is in the 5,167 bytes (0x1626ba7e, 0x20c13b0b absent).
-- Ruled out: the row's old claim of a stored signer key that a function replaces: the recovered address is compared with the request's own sender (0xc845a056 names the recovered address and the sender), and the stored set is the relayer role, checked on msg.sender, which EIP-8151 does not change.
 - Ruled out: a direct call as the same exit: the vault refuses it (0xe7d0c137) for the custom deposit, the ERC-4626 deposit and redeem, and takes the same calls only from this address.
 - Ruled out: moving the shares to a fresh address: the vault's transfer reverts NotOnWhitelist (0x0f19dca3) for an address it has not whitelisted.
 - Ruled out: a gas amount fixed in the code: the only call to the recovery precompile is given all remaining gas (60015afa), so this is not a fixed-gas finding.
@@ -328,6 +333,7 @@ Amended text: only a relayer-role holder, a set party, sends the checking call (
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4386: unfixed no-vouch under the 2026-12-21 interim, pending the owner's sender ruling (#209).
 - 2026-12-23: kept no-vouch under the owner's sender rule (#4933, #4935).
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
 
 ### Questions
 

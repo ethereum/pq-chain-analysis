@@ -3,9 +3,8 @@ id: bridge-e8b0d501-rotate-signer-before-migrating
 format: 2
 title: Bridge stops if two of its three oracles take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Works while two of the three oracles keep no real code; users cannot make an oracle's account confirm
-  their signatures.
+severity: CRITICAL
+justification: "If two oracles' accounts take real code, users' tokens lock for good; only the oracles can vote in new keys first."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -18,6 +17,7 @@ contract:
   code_url: https://etherscan.io/address/0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65#code
   copies: 1
   admin: '0x77f70325050c611c79f0710bfb8cf9561a52549a'
+  upgradeable: "no"
 value:
   usd: 0
   basis: held
@@ -221,6 +221,7 @@ checks:
   says: no upgradeTo(address) selector is in the code
   for:
   - notes
+  - upgradeable
 - id: no-upgrade2
   bytecode: '0xe8b0d501b45c8a2dec86b3ac1b308ce113511c65'
   has: 4f1ef286
@@ -230,7 +231,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: census-01a28342, Claude
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -258,6 +259,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: unlock and oracle-set votes require two of three ECDSA signatures checked by a pure SignatureChecker (no signer call, no ERC-1271); the set changes only by a vote of the current oracles, so users lose and cannot make an oracle vouch: unfixed: third-party is right; lock takes tokens with no signature so impact funds-locked."
   claims: "0a99e8d953bb7967a5c59e7c0c129f6fd011411ee628d0c1531b032fe7923098"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only the oracles, who govern the set by vote, can vote a key out in time. The checks were re-read at the card's block."
+  claims: "e044a8e23c8110349f4e0d649332b94b9f427e55e5cd79650e5826a65d2cae81"
+- who: "skylenet:T-01a2ae8f-308b-7764-ae7c-b03047272fe1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' tokens lock if two of three oracles migrate; the oracles can vote in a new set first; checks re-ran at the block."
+  claims: "e044a8e23c8110349f4e0d649332b94b9f427e55e5cd79650e5826a65d2cae81"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 24 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the oracles' own two-of-three vote changes the oracle set; the owner cannot write it and is itself an oracle, and the contract has no upgrade. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "f3b8564fc2aed6470e281515697db1d8eda9f6fc01553e5460aa1ad815083a4e"
 related: []
 ---
 
@@ -279,7 +298,6 @@ unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137) first.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for oracles with code: checkSignature only calls ecrecover, and the runtime code has no isValidSignature selector (bytecode check).
 - Ruled out: A fixed-gas recovery: ecrecover is called with all remaining gas (line 36), so the amended 3,000-gas price does not break it.
 - Ruled out: A direct twin of the release: unlock is the only token transfer out (line 177) and it needs the vote (line 175); the owner's functions move fees and the admin, not tokens or the set (91-116, line 108).
@@ -291,4 +309,6 @@ unlock (171-180) and mintERC20Jetton (182-221) run _generalVote (118-137) first.
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the oracles, who govern the set by vote, can vote a key out in time.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer on R4.

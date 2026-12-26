@@ -3,7 +3,7 @@ id: signatureclaim721-61087405-fixed-signer
 format: 2
 title: Claimers lose wedding tokens if the fixed claim signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Claimers submit the signer's signature; the key is fixed in code, and only the signer's account could
   vouch.
 category: migration-notice
@@ -188,6 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (SignatureClaim721.sol:141-185) sends a token only if ecrecover equals the immutable signer (50, 88, 127); no other exit; 150 tokens held, nextId 1: claimers lose"
   claims: "20a9c77c3c1658d9db622f3d04a60e813a3668b32496b7f673400fab7d3b7a16"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "df5363cbf7230470ae0668da123208f6490b6e02caa86256a7df84240fe01a14"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and header facts re-ran ok, no other card covers this issue; the signer is immutable and claim is the only function that moves tokens: CRITICAL by R3/R4."
+  claims: "df5363cbf7230470ae0668da123208f6490b6e02caa86256a7df84240fe01a14"
 related: []
 ---
 
@@ -221,3 +233,4 @@ claim (SignatureClaim721.sol, lines 141-185) rejects a caller that already claim
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: claimers submit the signature of a key fixed in code, and only the signer's own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
