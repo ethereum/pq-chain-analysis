@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimMask's ecrecover against stored signerAddress, release and mint branches match source (lines 99/108/110/162); node read cap 3001, supply 730, bridge holds 1 mask"
   claims: "c932edafa54c1eaeb5b337b37ee56771627f72c680bda07cb07810ca4a900a98"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimMask requires stored signer's ecrecover (99,162), sends the locked mask or mints under cap 3001 (730 minted); no upgrade; owner one-time-signer route per #5330"
+  claims: "b85bdaef2a518f74c0ad013ff8103fef522ad9f0717f7e1cdfad8991fb2eda1b"
 related: []
 ---
 

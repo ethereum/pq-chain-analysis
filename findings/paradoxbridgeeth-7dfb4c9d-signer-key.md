@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify recovers with ECDSA against bridgeSigner (206), claim pays out PRDX (143), the bridge is open and holds 524,870.88 PRDX; no upgrade, only onlyOwner settings (148-168)."
   claims: "d7b9acb11b1eeb3727a0470b9abe64e8a58e32cd7fd3ea3a0160572603dae894"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (143) pays on one stored ECDSA signer (206) with no other payout; 524,870 PRDX matches balance check; no upgrade; owner route is the one-time signer fix"
+  claims: "cca34a587beb708b5463cd1ff99fc90ec49d8e7b870f62f7af1e35be3fbc7f33"
 related: []
 ---
 

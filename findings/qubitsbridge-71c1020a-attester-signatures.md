@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim settled: release recovers 2 stored-attester ECDSA sigs (QubitsBridge.sol:88-89, threshold=2) and pays locked tokens (99); not paused, no upgrade, no owner withdrawal"
   claims: "730283fc22a706854c790b88cd3890403cc6fe1172e4e97c6ba95c1c8c57a300"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release (88-99) needs 2 stored attesters' ECDSA sigs, only transfer out, not paused, no upgrade; owner one-time-signer route is the fix per #5330"
+  claims: "d72fe70bedf0efdb8d95a6558886f283a8a251a1a875c6aee2964910a148cf92"
 related: []
 ---
 

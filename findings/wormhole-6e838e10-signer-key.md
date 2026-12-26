@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim pays the reserve on one stored ECDSA signer (Wormhole.sol:107,113,153); setSigner keeps ECDSA, no upgrade, not paused at block \u2014 PQ-4 fits"
   claims: "df084738a70d4f99dece13c8a99940e1fcf22f6be22acae961bc2bbcd0b04307"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (113) is the only transfer out, gated by one stored ECDSA signer (153); owner fns move nothing; not paused; no upgrade; one-time-signer route is the fix per #5330"
+  claims: "118c6df38ddf364c90343b0cb75ea497b3f81b8db324656493397d308c459510"
 related: []
 ---
 

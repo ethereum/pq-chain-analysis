@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks hold: claimTokens (291-314) pays on 2-of-6 ECDSA relayer signatures, gateway paused but owner-unpausable, no upgrade, no other payout path; PQ-5 fits"
   claims: "823d2fcb1443eb5f681a192d1f78e1469b6c05551e8bd89cf89ebd4724610082"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 registered relayers' ECDSA sigs unlock tokens (291-314); paused, owner unpauses; about $1 matches PAXG 0.000277 x $3762.79 = $1.04 at block; one-time-signer route per #5330"
+  claims: "e4408565d3bc3f709044258cc2fe6e99a2fb69614ce58c6b31390e1565f628e6"
 related: []
 ---
 
