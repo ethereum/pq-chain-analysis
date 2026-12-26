@@ -332,6 +332,9 @@ does the harm can make, by their own vote, is not an update by a live admin or o
 upgrade in a core the contract trusts (Wormhole's). The signers are the ones whose migration causes the loss, so their
 own vote is not an outside update that users can count on. With no other update path, the card is `CRITICAL`. A
 contract that its own team can upgrade or reconfigure is rated by the `HIGH` row, as before. (The owner, 2026-12-25.)
+An upgrade is an update path even when only those same signers can vote for it: an upgrade can change the
+verification, while a key replacement swaps keys of the same kind. Such a contract is rated by the `HIGH` row. (The
+owner, 2026-12-26.)
 
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
