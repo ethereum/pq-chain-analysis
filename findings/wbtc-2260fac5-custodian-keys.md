@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Factory.sol 261-264 and 363-370 gate mints on Members.isCustodian; the custodian() call is the 2-of-3 ecrecover WalletSimple; setCustodian is onlyOwner with the 5-of-9 owner read."
   claims: "97e35fcf547a7817159ed3f79bd7fe3b931dda3e673f05c9bbd8985b74392d42"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The factory confirms only a merchant's pending request, so a forger needs a merchant's key too; the multisig can name a new custodian. LOW stands."
+  claims: "8d82db6b905c472ba48dea44d963e7f372cecdc100e239128382170c44c78580"
 related: []
 ---
 

@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: codeless owner EOA mints (mintingFinished false) and can transferOwnership to any account; holdings and the reclaimToken sweep are read."
   claims: "59b735f0b934b71919fccbe9319c22c83e7375289a1ca7200124986314847484"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The owner and the proxy admin are two plain keys, and both hand-over calls pass. LOW stands (#1838)."
+  claims: "e11066a7bee059fa59b2316e9c231a2d98ebfbedff71ed023297cb71a856a7e3"
 related: []
 ---
 

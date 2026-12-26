@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: codeless owner EOA mints without an allowance up to the 2,000 BTC cap (not paused) and can grant and revoke the mint role; exits are owner-only."
   claims: "ff7d570b83a0feb8a8f0cc89aa859cb3aaa28de82325786c6edb83cb2a1a17ff"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. One key mints up to the cap and authorises upgrades, and one call hands both over. LOW stands (#1838)."
+  claims: "8937bebc0d9cd91d194be0e43ddc7a4e6440721d366f44e2a1853893a1fa33bc"
 related: []
 ---
 

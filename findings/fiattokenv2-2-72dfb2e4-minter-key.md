@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: EOA minter live with a 1,186.65 cirBTC allowance, minted in the window, not paused; the masterMinter's owner alone grants and revokes the mint role."
   claims: "1c48e51d9ee543276e3f4ee573b965bddb4cc9f5a46e14b532246cc70f4a304d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The masterMinter's owner, the token owner and the proxy admin can each hand over by a direct call. LOW stands (#1838)."
+  claims: "31ec797da04bc7167ffade0bcd3c36c032d82c3dc27ae6e97b7c6d3aa78ffaf6"
 related: []
 ---
 

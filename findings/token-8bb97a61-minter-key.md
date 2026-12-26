@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: one codeless EOA is both owner and minter with no cap, not paused, and setMinter lets the owner move the mint to any account; the proxy admin's owner is a separate key."
   claims: "9abdee692df0b16e5fd9d3582e79a09b0b5d8041a8a25a0cba612079c2cbcb75"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The allow list blocks a mint to an outsider until the same owner key removes it; both hand-overs pass. LOW stands (#1838)."
+  claims: "181da0683c7394aeda124835b7ca1ebdc54c2aa996b2566cba9bd11b2c2899fa"
 related: []
 ---
 
