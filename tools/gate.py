@@ -39,7 +39,9 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - main's tools/build.py and the queue's own check (review.rows check) pass on main as it is at that moment with the
   pull request merged in (built locally with `git merge-tree`, not GitHub's own test merge, which can stay stale
   when main moves). Merges take turns, so no two are judged against the same main.
-Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. The pull
+Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. When the merged
+pull request's base is another open pull request's branch (a stamp), the merge job also sends a `gate-parent`
+repository_dispatch with the parent's number: that merge is a push by GITHUB_TOKEN, which starts no workflow. The pull
 request's files are data: nothing from them runs. A comment `/verify` by its author or an owner runs the gate again.
 Each distinct answer of the gate is a comment of its own, so a pull request keeps its history (tools/lead.py counts
 the refusals by kind: what the swarm keeps getting wrong becomes a rule, a check or a lesson).
@@ -344,6 +346,18 @@ def lanes_held(repo: str, login: str) -> set[str]:
     tasks = gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {title, by: .user.login}", "state=open", f"assignee={login}",
                     "labels=swarm:claimed", "per_page=100")
     return {x for t in tasks if not MAINTAINERS or t["by"] in MAINTAINERS for x in re.findall(r"\breader-\d+\b", t["title"])}
+
+
+def parent_pr(repo: str, base: str) -> str:
+    """The open pull request whose head branch is BASE, when a stamp pull request merged into another pull request's
+    branch; "" for main or when no open pull request has that head. The merge is a push by GITHUB_TOKEN, which starts
+    no workflow, so the gate starts the parent's run itself (gate.yml's `repository_dispatch`)."""
+    if base == "main":
+        return ""
+    owner = repo.split("/")[0]
+    out = gh("api", "-X", "GET", f"repos/{repo}/pulls", "-f", "state=open", "-f", f"head={owner}:{base}",
+             "--jq", ".[].number | tostring")
+    return out.split()[0] if out.split() else ""
 
 
 def recorded(text: str) -> str | None:
@@ -1056,6 +1070,12 @@ def merge(n: int, head: str) -> int:
             return 0
         refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
         return 1
+    # a stamp pull request merged into another open pull request's branch: the merge is a push by GITHUB_TOKEN, which
+    # starts no workflow, so start the parent's gate here (gate.yml's repository_dispatch), with its number
+    parent = parent_pr(repo, str((pr.get("base") or {}).get("ref") or ""))
+    if parent:
+        gh("api", "-X", "POST", f"repos/{repo}/dispatches",
+           body={"event_type": "gate-parent", "client_payload": {"pr": int(parent)}})
     for wf in ("pages.yml", "check.yml"):  # a merge by the workflow's token starts no workflow
         gh("workflow", "run", wf, "-R", repo, "--ref", "main")
     comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in.")
@@ -1703,6 +1723,38 @@ def selftest() -> int:
                 wrong.append(f"merge() on {case}: new gate run {ran}, refused {failed}, exit {code}")
         except Exception as e:
             wrong.append(f"merge() on {case}: {type(e).__name__}: {e}")
+        finally:
+            globals().update(real)
+    for k, v in env_before.items():
+        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # a stamp pull request merged into another open pull request's branch starts that parent's gate once; a merge into
+    # main starts none: the merge is a push by GITHUB_TOKEN, which starts no workflow
+    real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    for base, parent, want in [("work/parent", "42\n", [42]), ("main", "", [])]:
+        calls = []
+        def fake_gh(*a, body=None, base=base, parent=parent):
+            calls.append((a, body))
+            if a[:2] == ("api", "repos/o/r/pulls/7"):
+                return json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"},
+                                   "draft": False, "labels": [], "base": {"ref": base}})
+            if a[:3] == ("api", "-X", "GET") and a[3] == "repos/o/r/pulls":
+                return parent
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return "d" * 40
+            return ""
+        globals().update(gh=fake_gh, gh_list=lambda *a, **k: [], merged=lambda repo, n, head: (None, [], "d" * 40),
+                         workers=lambda text: {"alice"})
+        try:
+            code = merge(7, "c" * 40)
+            sent = [b for a, b in calls if a[:3] == ("api", "-X", "POST") and a[3] == "repos/o/r/dispatches"]
+            if code != 0 or [b["client_payload"]["pr"] for b in sent] != want or any(b["event_type"] != "gate-parent" for b in sent):
+                wrong.append(f"merge() on a stamp into {base}: dispatches {sent}, exit {code}")
+        except Exception as e:
+            wrong.append(f"merge() on a stamp into {base}: {type(e).__name__}: {e}")
         finally:
             globals().update(real)
     for k, v in env_before.items():
