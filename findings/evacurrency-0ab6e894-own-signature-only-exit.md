@@ -4,8 +4,7 @@ format: 2
 title: EvaCurrency holders who take real code lose the signed withdrawal
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a holder's account takes real code; a moderator sends the withdrawal, so the holder
-  cannot vouch.
+justification: 'A moderator sends the withdrawal and its side earns nothing at the block, so a holder with real code cannot vouch.'
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -301,6 +300,15 @@ checks:
   says: the code dispatches refill
   for:
   - notes
+- id: "rate"
+  call: "0x432aa788df5f131fc4da26340ca3cd654fe606db"
+  fn: "calcWidthraw(string,uint256)(uint256)"
+  args: ["", "100000000000000000000"]
+  is: "0"
+  says: "the commission on a withdrawal of 1e20 units is 0 at the block"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -337,12 +345,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyModer withdrawOnBehalf recovers ECDSA signer and debits it, no ERC-1271 path; transfer stays open; no other card."
   claims: "2c111ff05810e246ddbd2041b15cb2778f2aa383ece9c15813bebd4366bbe243"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. A moderator sends the call and its side earns nothing: the commission is 0, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "d7e2a1e5204340771300c1c6700a8a8e59b5718898b80976d20ec932e09dc8fe"
 related: []
 ---
 
 ## What happens
 
-A moderator withdraws an EvaUSD holder's balance on the holder's own ECDSA signature. A holder whose account takes real code cannot be recovered, so the withdrawal fails. A moderator sends it, not the holder, so the holder cannot vouch. Supply is zero at the block; the owner can mint.
+A moderator withdraws an EvaUSD holder's balance on the holder's own ECDSA signature. The withdrawal carries no commission at the block, so the moderator's side earns nothing and a holder with real code cannot vouch in its call. Supply is zero at the block; the owner can mint.
 
 ## Evidence
 
@@ -354,7 +368,7 @@ A moderator withdraws an EvaUSD holder's balance on the holder's own ECDSA signa
 
 ### Mechanism
 
-EvaCurrency is a flat ERC-20 token (Solidity 0.4.23), not a proxy, no upgrade function. withdrawOnBehalf (528-547) is onlyModer (499-502): it hashes address(0), _amount, _nonce and this contract (531), recovers sender with ecrecover (532), requires lastUsedNonce[sender] < _nonce (534) and _amount <= balances[sender] (535), charges calcWidthraw (537), debits balances[sender] (540), credits the fee (541), reduces totalSupply_ (542) and emits Burn (545). No ERC-1271 call or code check. Under EIP-8151 an account with real code recovers nothing (7702 still recovers), so sender is address(0); balanceOf(0) is 0, so the require fails and the call reverts. The holder does not send it (onlyModer) and cannot vouch; the signer is the holder who loses and the moderator sends, so the amended vouch does not cover it (no-vouch). transferOnBehalf (505-525) also recovers the holder, but transfer (194-202) moves the caller's own balance directly, so that path is a signed shortcut. At the block: totalSupply 0, paused false, owner 0x48d7... is an EOA (nonce 102) on moderList; a simulated refill from it returns true, so the token is dormant and restartable. burn (223-224) is a direct call too.
+EvaCurrency is a flat ERC-20 token (Solidity 0.4.23), not a proxy, no upgrade function. withdrawOnBehalf (528-547) is onlyModer (499-502): it hashes address(0), _amount, _nonce and this contract (531), recovers sender with ecrecover (532), requires lastUsedNonce[sender] < _nonce (534) and _amount <= balances[sender] (535), charges calcWidthraw (537), debits balances[sender] (540), credits the fee (541), reduces totalSupply_ (542) and emits Burn (545). No ERC-1271 call or code check. Under EIP-8151 an account with real code recovers nothing (7702 still recovers), so sender is address(0); balanceOf(0) is 0, so the require fails and the call reverts. Only a moderator can send withdrawOnBehalf. The commission would go to staker, the owner, but the list charges 0 on a withdrawal that names no payment system, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. At the block: totalSupply 0, paused false, owner 0x48d7... is an EOA (nonce 102) on moderList; a simulated refill from it returns true, so the token is dormant and restartable. burn (223-224) is a direct call too.
 
 ### Checks
 
@@ -363,7 +377,6 @@ EvaCurrency is a flat ERC-20 token (Solidity 0.4.23), not a proxy, no upgrade fu
 - Ruled out: direct-path: no direct call performs the payment-system withdrawal; transfer (194-202) moves tokens to another address and burn (223-224) burns them without a payout, so this is not a shortcut beside the same act; the tokens stay transferable, hence impact liveness.
 - Ruled out: rechecked-later: recovery and debit happen in the same call (531-542); it is not re-checked after another party relied on it.
 - Ruled out: path-closed: not closed: owner is a live EOA (nonce 102), paused is false, owner is on moderList and a simulated refill from it succeeds, so supply can be minted.
-- Ruled out: breaks-by-itself: nothing fails while holders keep plain accounts; the ecrecover call forwards all gas (GAS CALL at bytecode 0x1419), not a fixed amount.
 - Ruled out: wrong-code: the Sourcify source matches the 13,520-byte runtime code; withdrawOnBehalf, transferOnBehalf, transfer and refill selectors are present; upgradeTo is absent.
 - Ruled out: value-whose: the address holds 0 ETH and no priced tokens at the block; its supply is 0, and the balances it keeps are its holders' ledger.
 - Ruled out: transferOnBehalf (505-525): recovers the same holder for a transfer, but direct transfer (194-202) does the same act; that is a signed-shortcut shape (PQ-19), a separate issue.
@@ -373,3 +386,4 @@ EvaCurrency is a flat ERC-20 token (Solidity 0.4.23), not a proxy, no upgrade fu
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: a moderator sends the call and its side earns nothing: the commission is 0, so it stays no-vouch.

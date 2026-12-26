@@ -244,6 +244,14 @@ checks:
   says: from another Arbitrum sender it is refused
   for:
   - notes
+- id: sell-apex
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x52a8845df664d76c69d2eea607cd793565af42b8", "0xdac17f958d2ee523a2206206994597c13d831ec7", 3000, "243612102885656674943951361", 0]
+  at: 26700000
+  is: "113924958738"
+  says: "Uniswap v3's 0.3% pool 0xc74f05c1e7b86fa42ab07ab4a1361286b9a90087 would pay 113,925 USDT for all of that APEX"
+  for: [notes]
 - id: unpriced-apex
   call: "0x52a8845df664d76c69d2eea607cd793565af42b8"
   fn: "balanceOf(address)(uint256)"
@@ -328,6 +336,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The value is the old one less Sky and Lido, whose escrows their own teams can fix; the USDC gateway stays, as its admin answers to the same owner as One's bridge. Graph, Sky and Lido have cards."
   claims: "2d735f4fbde0604dc36a409cb1f6842a1630b7849c43d7e7c96e86f08851e793"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The Uniswap quoter pays 113,925 USDT for all 243.6 million APEX, the amount the balance check reads; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "26c79ddfdf85326aff7048ac569348da6c40716214729e4dfbd2b54f15347def"
 related: []
 ---
 
@@ -354,7 +368,7 @@ Arbitrum One and Nova's fraud proofs read L1 blob data here. A word is accepted 
 - One lets anyone validate; Nova only whitelisted validators.
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest sequencer doesn't stop a blob from a stolen batch poster's key, and no setting refuses only blobs, so the fix is an upgrade by the rollup's owner.
 - Dispute window: a blob the chain itself posted stays open to a forged opening, with no poster's key needed, until its window closes.
-- Not in the value, as unpriced: One's gateways also hold APEX, MAGIC, PENDLE and others; $109.2 million in quotes. A thief could sell little: Ethereum's pools held $232,000, $15,000 and $485,000 of the three, against quotes of $30.8, $23.7 and $14.8 million (DexScreener, 2026-12-26; DefiLlama at block 26,700,000).
+- Not in the value, without an approved price: One's gateways also hold 243.6 million APEX, 321.1 million MAGIC, 15.5 million PENDLE and others. Uniswap's pool 0xc74f05c1 would have paid 113,925 USDT for all of the APEX; other pools aren't counted.
 
 ### History
 

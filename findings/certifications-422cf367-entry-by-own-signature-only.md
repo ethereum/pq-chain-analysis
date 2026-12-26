@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Certifications.sol 188-194: addSignatureToCertificate is onlyOwner and recovers the signer with ecrecover (line 116) requiring it to equal the named signer (line 191); owner 0x4f51c1c8 is a code-less EOA (nonce 370), no ERC-1271 or direct path, contract holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (owner sends, signer cannot vouch)."
   claims: "5c781547f69b3c0f3746b326e6eb66e543ddb9dc308ea3b53824e568ed6a061d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "6ef9c91df66649f280442e951233b375adb93daf62903b873a911e1151bcb9a4"
 related: []
 ---
 
@@ -260,7 +266,7 @@ The contract's owner records a signer's ECDSA signature on a certificate, requir
 
 ### Mechanism
 
-addSignatureToCertificate (Certifications.sol, lines 188-194) is onlyOwner. It calls _fingerprint.recoverAddress(_signature) (line 189; the ECDSA library at lines 91-129), which splits the 65-byte signature, normalises v to 27 or 28, and calls Solidity's ecrecover on toEthSignedMessageHash(_fingerprint) (line 116; hash at lines 124-128). It requires fingerprints[_fingerprint].exists (line 190) and _signer == signer (line 191), then stores the signature at fingerprints[_fingerprint].signatures[_signer] (line 192). The compiled ecrecover (runtime 0xec8-0xf31) forwards all remaining gas and zeroes its 32-byte output slot (0xecf-0xed2) before the STATICCALL to 0x01, so the empty output EIP-8151 returns for an account with real code reads as address(0) and the comparison at line 191 fails. The onlyOwner gate (lines 37-40) leaves only the owner able to send the call: owner() is 0x4F51c1c875e1A91a26166B6c65f190e9E3010ea9 at the block, an account without code with nonce 370. The signer's account is never called, so it cannot vouch under the amended text; neither ERC-1271 selector is in the runtime code. The census records 163 recoveries on this code, the last at block 9,593,586; the owner can still add a certificate at the block, so the path is dormant, not closed.
+addSignatureToCertificate (Certifications.sol, lines 188-194) is onlyOwner. It calls _fingerprint.recoverAddress(_signature) (line 189; the ECDSA library at lines 91-129), which splits the 65-byte signature, normalises v to 27 or 28, and calls Solidity's ecrecover on toEthSignedMessageHash(_fingerprint) (line 116; hash at lines 124-128). It requires fingerprints[_fingerprint].exists (line 190) and _signer == signer (line 191), then stores the signature at fingerprints[_fingerprint].signatures[_signer] (line 192). The compiled ecrecover (runtime 0xec8-0xf31) forwards all remaining gas and zeroes its 32-byte output slot (0xecf-0xed2) before the STATICCALL to 0x01, so the empty output EIP-8151 returns for an account with real code reads as address(0) and the comparison at line 191 fails. The onlyOwner gate (lines 37-40) leaves only the owner able to send the call: owner() is 0x4F51c1c875e1A91a26166B6c65f190e9E3010ea9 at the block, an account without code with nonce 370. Only the owner can send addSignatureToCertificate, which stores the signature and pays nobody, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The census records 163 recoveries on this code, the last at block 9,593,586; the owner can still add a certificate at the block, so the path is dormant, not closed.
 
 ### Checks
 
@@ -268,7 +274,6 @@ addSignatureToCertificate (Certifications.sol, lines 188-194) is onlyOwner. It c
 - Ruled out: an ERC-1271 path for signers with real code: the runtime code has neither isValidSignature selector and recoverAddress calls ecrecover only (line 116).
 - Ruled out: a direct path for the signer: the runtime code has only owner, isOwner, renounceOwnership, transferOwnership, addCertificate, addSignatureToCertificate and getSignature; only addSignatureToCertificate stores a signature and it is onlyOwner.
 - Ruled out: the signer as sender: a call to addSignatureToCertificate from 0x1 reverts 'Ownable: caller is not the owner'; a call from the owner passes the gate and reverts at the certificate check; the owner is an account without code (nonce 370), so it cannot call the signer's account first.
-- Ruled out: a fixed gas amount: the compiled ecrecover forwards all remaining gas (GAS STATICCALL), so nothing fails with nobody migrating; no replay is cited.
 - Ruled out: a signature another party relied on before the check: the signature is checked and stored in the same call; no earlier party acts on it.
 - Ruled out: a closed path: the owner is set and a call from the owner to addCertificate succeeds at the block; the signed path is dormant (last recovery at block 9,593,586), not closed.
 - Ruled out: an implementation or a copy: the code is this address's own (4,585 bytes, verified), not a proxy, and the dossier lists no copies or dependents.
@@ -278,3 +283,4 @@ addSignatureToCertificate (Certifications.sol, lines 188-194) is onlyOwner. It c
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5007: re-judged by the owner's sender ruling of 2026-12-23: the owner sends the call and earns nothing, so it stays no-vouch.

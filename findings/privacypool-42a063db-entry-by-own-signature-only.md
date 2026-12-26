@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PrivacyPoolClear.sol 231-234, 303-333: disburse is onlyRelayer (msg.sender == RELAYER_ADDRESS 0x2a385426, code-less), requires whitelistEmployer[_senderAddress] and verifyHash recovery == _senderAddress (lines 321-323, ecrecover at 254), then pulls the employer's tokens; no ERC-1271 selector; contract holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (relayer sends, employer cannot vouch)."
   claims: "409a716ef4fed704f8676800c47aaef69805fe60f98218d6f00f8389525235c2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The relayer sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "4dc1fed12d866738906d5f6e1205fe4884adf799b9749523322adfccff23d85c"
 related: []
 ---
 
@@ -286,7 +292,7 @@ Disburse pulls a whitelisted employer's tokens in only if ECDSA recovers the emp
 
 ### Mechanism
 
-disburse (PrivacyPoolClear.sol lines 303-333) is onlyRelayer (line 311; modifier 231-234 requires msg.sender == RELAYER_ADDRESS) and requires whitelistEmployer[_senderAddress] (line 312). It checks a signature against the stored signer1 (line 316) and then verifyHash(keccak256(abi.encode(_nc)), _v[1], _r[1], _s[1]) == _senderAddress (lines 322-323); verifyHash (lines 245-255) is a plain ecrecover. After those checks it pulls _value from _senderAddress with safeTransferFrom (line 328) and inserts the leaves (lines 329-332). Under EIP-8151 ecrecover returns empty output for an account with real code (an EIP-7702 delegation still recovers), so verifyHash returns address(0); whitelistEmployer[address(0)] is false and every whitelisted employer is nonzero, so disburse reverts before any token moves. Only RELAYER_ADDRESS can send the call, so the employer cannot send it to run its own account first and vouch; warming changes only the gas price. At the block the relayer 0x2a385426fb84b1948dbd9e3fafcb28fe23c9b8ee has no code and is not a whitelisted employer; the owner 0x53127719c4a3e24aeaa751a6e76055140db80593 is a whitelisted employer with an EIP-7702 delegation.
+disburse (PrivacyPoolClear.sol lines 303-333) is onlyRelayer (line 311; modifier 231-234 requires msg.sender == RELAYER_ADDRESS) and requires whitelistEmployer[_senderAddress] (line 312). It checks a signature against the stored signer1 (line 316) and then verifyHash(keccak256(abi.encode(_nc)), _v[1], _r[1], _s[1]) == _senderAddress (lines 322-323); verifyHash (lines 245-255) is a plain ecrecover. After those checks it pulls _value from _senderAddress with safeTransferFrom (line 328) and inserts the leaves (lines 329-332). Under EIP-8151 ecrecover returns empty output for an account with real code (an EIP-7702 delegation still recovers), so verifyHash returns address(0); whitelistEmployer[address(0)] is false and every whitelisted employer is nonzero, so disburse reverts before any token moves. Only the relayer can send disburse, and the employer's tokens go to the pool, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. At the block the relayer 0x2a385426fb84b1948dbd9e3fafcb28fe23c9b8ee has no code and is not a whitelisted employer; the owner 0x53127719c4a3e24aeaa751a6e76055140db80593 is a whitelisted employer with an EIP-7702 delegation.
 
 ### Checks
 
@@ -303,3 +309,4 @@ disburse (PrivacyPoolClear.sol lines 303-333) is onlyRelayer (line 311; modifier
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5007: re-judged by the owner's sender ruling of 2026-12-23: the relayer sends the call and is paid nothing, so it stays no-vouch.
