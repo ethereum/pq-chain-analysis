@@ -3,7 +3,7 @@ id: auction-5e070d15-fixed-signer
 format: 2
 title: 'Auction bidders'' reserved ETH locks if its fixed hot-wallet key takes code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Bidders submit the hot wallet''s signature; it cannot vouch in their transactions, and the key is a constant.'
 category: migration-notice
 pattern: PQ-17
@@ -177,6 +177,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
   claims: "3aba62b5999cb0d9825fd9aceb8d1914343ff35b8514dd1287c191f68a904d13"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "24104083c6a2a366930577ff01102a7bc80f1eeedd40fc6f65d723399146b0df"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks and header facts re-ran ok, no other card covers this issue; the owner can only change the fee or ownership, and reserved bids stay locked: CRITICAL by R3/R4."
+  claims: "24104083c6a2a366930577ff01102a7bc80f1eeedd40fc6f65d723399146b0df"
 related: []
 ---
 
@@ -208,3 +220,4 @@ isSigned (lines 37-48) hashes the prefix, bid id, amount and caller, recovers th
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

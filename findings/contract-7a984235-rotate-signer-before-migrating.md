@@ -3,7 +3,7 @@ id: contract-7a984235-rotate-signer-before-migrating
 format: 2
 title: 'NEAR bridge: a challenger slashes an honest relayer once a producer has code'
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: A future secp256k1 producer with code cannot vouch in a challenger's transaction; no stored signature
   uses one.
 category: migration-notice
@@ -675,6 +675,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode (ecrec, chalstr, gas) shows challenge recovers a secp256k1 producer signature with all remaining gas and slashes the last submitter's 3 ETH (lock, bal) on mismatch, paying half to the challenger; no current signature is secp256k1 (t0-t57). Under the amended text the loser is the relayer, neither the challenger who sends and gains nor the producer, whose code the contract never calls, so third-party holds."
   claims: "e0dc8d56d827634346ea71bd2809e3c22af5c45c8c77dfb66073b1ae9594b152"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 70 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "a6be3aefcbc00fba12c258c9122728f2679099a043252b44103a48a229d8fc60"
 related: []
 ---
 
@@ -710,3 +716,4 @@ From the decompiled code (lines 103-149) and the bytecode. challenge(address,uin
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept in findings under the amended EIP-8151 (vouch and warm price): a challenger gains from the failure.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others lose funds, with no update path.

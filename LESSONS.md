@@ -6,6 +6,81 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-25: PQ-25 signals in code created or first used after the scans (#5414)
+
+- Tried: the PQ-25 byte signals (the beacon-roots address in code, calls pushed at the EIP-2537 precompiles 0x0b to
+  0x11, the deposit contract and the EIP-7002 and EIP-7251 senders) in code that appeared after the PQ-25 window of
+  #5215, and in older code that woke after block 26,438,999.
+- Scope: 24,010 contracts created in blocks 26,703,338 to 26,709,109 (20,022 with code, 7,126 distinct codes); 69,859
+  older contracts first called on or after 2026-11-18 (2,955 init code hashes; 21,415,996 rows of those hashes in the
+  creation table, 7,135,588 of them without recorded code); 259 distinct matched codes, each read from verified source
+  (57) or by disassembling the matched call site (202).
+- Yield: nothing to file. The one contract that really calls the EIP-2537 precompiles is the HWY bridge's
+  ExecutorLogic `0xca706830` (its own relayer committee's keys, checked against its registry: PQ-6, not this).
+- Retry of: #5215 (Xatu creations and first calls, 2026-12-24), over the window it left.
+- Killed by: nothing.
+- Worth retrying: yes, at a later block: new code keeps appearing.
+- Evidence: #5414.
+
+## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
+
+- Tried: three readings of the CRITICAL row, applied by the lead. If the forgeable signers can pay the pool out, the
+  card isn't CRITICAL (00:04). A switch by a shared module's admin is a fix (05:22). So is a switch that only closes
+  the bridge (07:25).
+- Scope: 19 confirmed CRITICAL bridge cards re-rated to MEDIUM or HIGH (#5232 and others), Pangea's seven Hyperlane
+  modules, and the MultiPools entries.
+- Yield: none of the three holds. Seventeen of the 19 return to CRITICAL (#5319). Two stay MEDIUM because their code
+  names a migration or rescue role. Pangea's seven are CRITICAL (#5296), and so are the MultiPools entries.
+- Retry of: no.
+- Killed by: the owner's R1 and R2 of 2026-12-25 (#5305). A fix is made by the contract's own administration and
+  leaves the funds recoverable. The signers paying out, a switch that strands funds, and an outside party's action
+  aren't fixes; the card names each as something that could be done.
+- Worth retrying: no.
+- Evidence: #5187, #5232, #5296, #5305, #5319.
+
+## 2026-12-25: filing entries without checking the not-reviewed list (#5311)
+
+- Tried: filing quantum-exposure entries under #5187 without looking up whether their addresses had review rows set
+  aside as unreviewed.
+- Scope: five addresses: a USDT pool's committee, two LayerZero DVNs and two Hyperlane modules.
+- Yield: UNREVIEWED-IDLE-ONLY failed on main. A set-aside row must have no card naming its address, and five did.
+  #5311 requeued the five rows (#5312).
+- Retry of: no.
+- Killed by: the owner's ruling of 2026-12-25. Run `tools/find.py` on each address before filing, and requeue a
+  set-aside row in the same pull request. The gate will refuse the rest (#5324).
+- Worth retrying: no.
+- Evidence: #5311, #5312, #5324.
+
+## 2026-12-25: leaving a row out for a second guard or an idle signer account (#5187)
+
+- Tried: setting rows aside because a second contract also checks the payout, or because a signer account never sent
+  a transaction.
+- Scope: rows 131 to 375 of #5187.
+- Yield:
+  - Row 361's second guard asks another validator, which accepts one ECDSA signature by a stored key, so a quantum
+    attacker satisfies both.
+  - The eight guardians of `contract-d6ebd21c` signed a release on 2026-09-26 from accounts with nonce 0.
+- Retry of: no.
+- Killed by: reading what the guard checks, and the contract's last accepted signature.
+- Worth retrying: no.
+  - Name each guard and the account behind it, and say what it can do.
+  - Look for the last accepted signature on the contract, not only at the account's nonce: keys are presumed live.
+- Evidence: #5187 (parithosh, 2026-12-25 01:09).
+
+## 2026-12-24: proving a factory's list of contracts complete by its nonce (#1312)
+
+- Tried: counting a factory's creations by its nonce at the block.
+- Scope: one factory's list (#1312).
+- Yield: since Spurious Dragon (EIP-161) a contract's nonce starts at 1 and rises by one with each creation it
+  attempts (CREATE and CREATE2, failed ones included), so nonce n means n − 1 attempts. When the creation logs name
+  n − 1 addresses, every attempt succeeded and none is missing, and a `nonce` check puts the proof in the file; fewer
+  proves nothing. A factory deployed before block 2,675,000 started at 0. It counts only what the factory creates
+  itself, and doesn't say which code each one runs.
+- Retry of: no.
+- Killed by: nothing.
+- Worth retrying: yes, for any list of a factory's contracts.
+- Evidence: #1312 (parithosh, 2026-12-24 18:37).
+
 ## 2026-12-24: PQ-26 payout gates in code created or first used after the scans (#5098)
 
 - Tried: the gate that refuses a caller with code on a holder's own exit, in code that appeared after block 26,438,999.

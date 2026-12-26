@@ -3,9 +3,8 @@ id: diamond-62152c58-rotate-signer-before-migrating
 format: 2
 title: Reddio bridge stops releasing funds if an authority's account takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: Payouts stop if an authority's account takes real code; a user or relayer sends the call, so the
-  authority cannot vouch.
+severity: HIGH
+justification: "If the signers' accounts take real code, users' money stays locked unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -510,7 +509,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -560,6 +559,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Users waiting for payouts lose them when an authority takes real code; the authority does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
   claims: "e266fa9ac377bc20adb807e00f0f067e58b8a9bcd5fd7496512992abdc22b845"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "c1511c731463e17a50988a74c10b6a0c6a616bf34693d45105dfab1f9e030bf1"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' payouts lock; the live owner can upgrade with diamondCut to replace the authority check."
+  claims: "c1511c731463e17a50988a74c10b6a0c6a616bf34693d45105dfab1f9e030bf1"
 related: []
 ---
 
@@ -581,7 +592,6 @@ The address is an EIP-2535 diamond: its fallback (Diamond.sol 33-40) delegatecal
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: recoverSigner uses ecrecover only; no isValidSignature selector (0x1626ba7e, 0x20c13b0b).
 - Ruled out: a setter bypassing current signatures: verifierInitialize reverts (initialized); updateAuthorities is onlyOwner and needs current signatures; only diamondCut replaces the facet.
 - Ruled out: a fixed gas amount: recoverSigner calls ecrecover directly with no gas limit, so nothing fails on activation.
@@ -598,6 +608,6 @@ The address is an EIP-2535 diamond: its fallback (Diamond.sol 33-40) delegatecal
 
 ### History
 
-- 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: team name removed: nothing re-runnable names it (#4199).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25).

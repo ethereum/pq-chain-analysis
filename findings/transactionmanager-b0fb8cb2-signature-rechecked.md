@@ -3,9 +3,8 @@ id: transactionmanager-b0fb8cb2-signature-rechecked
 format: 2
 title: Connext router claims fail if a user's account takes real code mid-transfer
 status: candidate
-severity: LOW
-justification: A live owner can upgrade; only the router's own liquidity is at stake, and cancel returns the deposit
-  to the fallback.
+severity: HIGH
+justification: "A router that paid the user loses its claim; a live owner can upgrade, but the router loses the funds without it."
 category: voided-by-migration
 pattern: PQ-15
 study: ecrecover-caller-census
@@ -281,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: fulfill re-checks the user's ECDSA signature on the sending chain after the router paid on the receiving chain; the check, the router-only credit, cancel's fallback refund, the live owner upgrade and the unpaused state are all confirmed at the block."
   claims: "e70e0dc1025d525090fef45b377379d4ae07c8101fad51cdb4721220ad008a6a"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "2a18895303e188488cdfbc095acbad557684ef93949bae7e350eb9763412ee75"
 related: []
 ---
 
@@ -300,6 +305,8 @@ A router is credited when the user's ECDSA signature recovers to the user. The r
 
 Implementation 0x7948758f3a72fd79cbdc25324a1a2c2af835b64d is unverified; its fulfill body matches the verified previous implementation 0x59d07ba461bf4d2d27aec142b172303ad731157e (the EIP-1967 slot at block 13,292,979), with the sync selector added. fulfill (TransactionManager.sol 2575-2668) checks variant data (2586), expiry (2590), prepared block (2593), then requires recoverSignature(txData.transactionId, relayerFee, "fulfill", signature) == txData.user (2596). recoverSignature (2892-2907) recovers with ECDSA over the eth-signed keccak256(abi.encode(SignedData{transactionId, relayerFee, functionIdentifier})). On the sending chain (sendingChainId == chainId, 2609) only txData.router may call (2616) and routerBalances[router][sendingAssetId] += amount (2619); the signature check runs before the branch. On the receiving chain the same signature pays the receiving address amount - relayerFee (2621-2645). The router pays the user on the receiving chain, then claims on the sending chain with the same signature. Under EIP-8151, ecrecover returns no address once the user's account has real code, so the sending-chain fulfill reverts at #F:022 and the router is not credited; cancel (2724-2758) sends the deposit to sendingChainFallback. The owner can upgrade: owner() is 0x55f28f10f0c734e5fb5e15cdb5628ea2391b90eb (nonce 223), upgradeTo from the owner succeeds and from another account reverts #OO:029, and _authorizeUpgrade is onlyOwner (2228).
 
+Rated HIGH (R4, the owner, 2026-12-25): the router loses its funds without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -309,7 +316,6 @@ Implementation 0x7948758f3a72fd79cbdc25324a1a2c2af835b64d is unverified; its ful
 - Ruled out: A same-call use: the router pays on the receiving chain, then re-checks the signature on the sending chain in a later transaction.
 - Ruled out: An alternate claim path: the signature check runs before the router-only check and the credit; another caller reverts #F:016, another key #F:022.
 - Ruled out: No update path: the owner can call upgradeTo (owner succeeds; another account reverts #OO:029), _authorizeUpgrade is onlyOwner, and the owner is live (nonce 223).
-- Ruled out: The signer cannot take the deposit back before expiry: cancel is router-only (2731) and pays sendingChainFallback (2734/2757); the router can still claim, so migrating changes the outcome.
 - Ruled out: Paused or dormant: paused() is false; a fulfill transaction succeeded at block 13,292,979; recent activity was not read.
 
 ### Questions
@@ -320,3 +326,5 @@ Implementation 0x7948758f3a72fd79cbdc25324a1a2c2af835b64d is unverified; its ful
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the router loses its funds without the update.
+

@@ -3,9 +3,8 @@ id: quexdiamond-97076a3c-signer-upgrade-only
 format: 2
 title: Quex oracle requests wait if its stored signer takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the stored signer takes real code; only an upgrade replaces it and users cannot make
-  it vouch.
+severity: HIGH
+justification: "If the signer's account takes real code, users' reserved fees stay locked unless the live owner upgrades the diamond."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -414,7 +413,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
@@ -440,6 +439,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the diamond's action facet recovers each oracle message with ECDSA and requires equality with the trust domain's stored signer, which has no code; only addTD sets it and only an upgrade replaces it; request 295 is pending with reserved fees; the signer cannot send the checking call and users cannot make it vouch, so unfixed third-party fits; no other card covers this contract."
   claims: "68beeeaf113efdbae36c14376b368c86161eb018b0eaa460266805c12b4f2935"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users with a pending request lose; only the live owner's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "e75fdfc47d72ec82073c3053c73309aa14e692f17b8a566f9a6ab67eb7565250"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: reserved fees lock; the live owner can upgrade the diamond to add a signer setter; checks re-ran at the block."
+  claims: "e75fdfc47d72ec82073c3053c73309aa14e692f17b8a566f9a6ab67eb7565250"
 related: []
 ---
 
@@ -461,7 +472,6 @@ The diamond routes fulfillRequest (0x60ac751f) to facet 0xC9c9E9BE (QuexActionFa
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: _isSignatureValid only calls ECDSA.recover (QuexActionFacet.sol lines 266-274).
 - Ruled out: a setter for the stored signer: TrustDomainFacet writes tdSignerAddress only at line 149 (addTD, reverts TDAlreadyExists for an existing tdId) and deletes it at line 225 (revokeTD, onlyOwner).
 - Ruled out: a fixed gas amount: ECDSA.recover calls ecrecover without a gas cap (ECDSA.sol lines 70-71).
@@ -474,5 +484,5 @@ The diamond routes fulfillRequest (0x60ac751f) to facet 0xC9c9E9BE (QuexActionFa
 
 ### History
 
-- 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25).
