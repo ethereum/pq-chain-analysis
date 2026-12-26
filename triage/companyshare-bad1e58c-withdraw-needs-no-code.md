@@ -131,6 +131,79 @@ checks:
   for:
   - what
   - justification
+- id: team1-now
+  call: '0xbad1e58c2a609694169f053ad377f0d33af5817c'
+  fn: team_(uint256)(address,uint256,uint256)
+  args: ['1']
+  is: ['0x446c67dc80e44588405dbbfcfd1de5718797cde8', '0', '500']
+  at: 26714000
+  says: team member 1 and its earnings, zero
+  for:
+  - notes
+- id: team1-code-now
+  code: '0x446c67dc80e44588405dbbfcfd1de5718797cde8'
+  is: empty
+  at: 26714000
+  says: team member 1 has no code
+  for:
+  - notes
+- id: team2-now
+  call: '0xbad1e58c2a609694169f053ad377f0d33af5817c'
+  fn: team_(uint256)(address,uint256,uint256)
+  args: ['2']
+  is: ['0x70aabfdcf6b98f571e0bebc4eb777f7caaa42429', '0', '250']
+  at: 26714000
+  says: team member 2 and its earnings, zero
+  for:
+  - notes
+- id: team2-code-now
+  code: '0x70aabfdcf6b98f571e0bebc4eb777f7caaa42429'
+  is: empty
+  at: 26714000
+  says: team member 2 has no code
+  for:
+  - notes
+- id: team3-now
+  call: '0xbad1e58c2a609694169f053ad377f0d33af5817c'
+  fn: team_(uint256)(address,uint256,uint256)
+  args: ['3']
+  is: ['0x9a099cf4d575f9152ab98b0f566c4e255d08c7a3', '0', '125']
+  at: 26714000
+  says: team member 3 and its earnings, zero
+  for:
+  - notes
+- id: team3-code-now
+  code: '0x9a099cf4d575f9152ab98b0f566c4e255d08c7a3'
+  is: empty
+  at: 26714000
+  says: team member 3 has no code
+  for:
+  - notes
+- id: team4-now
+  call: '0xbad1e58c2a609694169f053ad377f0d33af5817c'
+  fn: team_(uint256)(address,uint256,uint256)
+  args: ['4']
+  is: ['0xadd148cc4f7b1b7520325a7c5934c002420ab3d5', '0', '125']
+  at: 26714000
+  says: team member 4 and its earnings, zero
+  for:
+  - notes
+- id: team4-code-now
+  code: '0xadd148cc4f7b1b7520325a7c5934c002420ab3d5'
+  is: empty
+  at: 26714000
+  says: team member 4 has no code
+  for:
+  - notes
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xbad1e58c2a609694169f053ad377f0d33af5817c']
+  is: '0'
+  at: 26714000
+  says: the contract holds no ETH
+  for:
+  - notes
 ---
 
 ## What happens
@@ -162,7 +235,9 @@ The same code family as 0x9d9d35ffd945be6e1a75e975fd696ac4736e65c8 (the same cod
 - Left out with those parts: check team2-code.
 - Left out with those parts: check team3-code.
 - Left out with those parts: check team4-code.
+- Stake (block 26,714,000): nobody is owed anything. The contract holds no ETH, and the earnings of its four team members, none of which has code, are zero.
 
 ### History
 
 - 2026-12-24: Written by script from the reviewed card of the same code (companyshare-9d9d35ff-withdraw-needs-no-code), by tools/copies.py; no reader has read this address.
+- 2026-12-26: #5638: added who has something at stake: nobody at block 26,714,000.

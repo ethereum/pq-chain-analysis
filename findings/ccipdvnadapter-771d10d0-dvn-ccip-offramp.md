@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their ten owners would each have to switch verifiers."
   claims: "c84e80f384d57e17ba881e2c9519248c810dae45a18b12a654ddb63cb9073e59"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: the adapter accepts only the router's message and forwards it to ReceiveUln302.verify, and the registered OffRamps and CommitStores recover their signers with ecrecover."
+  claims: "c84e80f384d57e17ba881e2c9519248c810dae45a18b12a654ddb63cb9073e59"
 related:
 - offramp-408428bc-ocr-don-ecdsa-signers
 ---

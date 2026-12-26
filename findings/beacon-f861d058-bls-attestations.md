@@ -61,6 +61,34 @@ checks:
   has: "function setLeanKey(uint256 index, bytes32 seed, bytes32 root, uint8 height) external {"
   says: a validator may register a hash-based key
   for: [justification, action, notes]
+- id: burn
+  source: "0xf861d058d1b037aa2a324cd22a8e6a2ea2f2a0f5"
+  file: Beacon.sol
+  line: 553
+  has: "CANON.burn(Spec.DEPOSIT / Spec.SLASH_BURN_DIV);"
+  says: a slashing burns half the stake
+  for: [what, evidence-1]
+- id: whistle
+  source: "0xf861d058d1b037aa2a324cd22a8e6a2ea2f2a0f5"
+  file: Beacon.sol
+  line: 554
+  has: "CANON.transfer(msg.sender, Spec.DEPOSIT / Spec.WHISTLEBLOWER_DIV);"
+  says: whoever sends the two votes is paid from the stake
+  for: [what]
+- id: sixteenth
+  source: "0xf861d058d1b037aa2a324cd22a8e6a2ea2f2a0f5"
+  file: Spec.sol
+  line: 38
+  has: "uint256 internal constant WHISTLEBLOWER_DIV = 16;"
+  says: that part is a sixteenth
+  for: [what]
+- id: reward-to
+  source: "0xf861d058d1b037aa2a324cd22a8e6a2ea2f2a0f5"
+  file: Beacon.sol
+  line: 445
+  has: "address to = v.withdrawal;"
+  says: claim pays the validator's own withdrawal address
+  for: [notes]
 - id: pays
   source: "0xf861d058d1b037aa2a324cd22a8e6a2ea2f2a0f5"
   file: Beacon.sol
@@ -162,7 +190,7 @@ checks:
   says: no genesis epoch was scheduled at the block
   for: [justification, notes]
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
@@ -173,13 +201,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Exit needs a started chain (Beacon.sol:484) and exited stake waits for Shapella plus 8 epochs (582); at the block refunds are open (660-664, refundOpen true); slash has no hash-key guard."
   claims: "1d32d6e753992c7601d2f7da7a5ef79a8a104456833c45ab9339c8f2156633bc"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The source burns half the stake on slash and pays the sender a sixteenth; epoch rewards go to validators' withdrawal addresses, so forged votes leave 14,000 of 32,000 and pay the sender 2,000."
+  claims: "d028160f9603a548238ac5945cdbfa47d01142bd215695fbdfbad04f2242858f"
 related: []
 ---
 
 ## What happens
 
-Canon's beacon runs proof of stake: validators stake 32,000 CANON and sign votes with BLS12-381 keys. A quantum computer recovers a validator's secret key from its public key, so it can sign
-conflicting votes and slash that validator, or sign votes that finalize epochs and claim their rewards.
+Canon's beacon runs proof of stake: validators stake 32,000 CANON and sign votes with BLS12-381 keys. A quantum computer recovers a validator's secret key from its public key and signs two conflicting votes. Half the validator's stake is then burned, and a sixteenth goes to the forger.
 
 ## Evidence
 
@@ -191,7 +224,9 @@ conflicting votes and slash that validator, or sign votes that finalize epochs a
 ### Mechanism
 
 attest checks a committee's aggregate signature (BLS.verify, pairing 0x0f); two thirds justify a checkpoint and
-claim pays finalized rewards. slash checks two votes against the validator's BLS key and burns half its stake. The
+claim pays an epoch's rewards to the validators whose votes counted, not to
+whoever sent them, so forged votes move no rewards to the forger. A sender of votes gets only the aggregator's tip,
+1/64 of the pot. slash checks two votes against the validator's BLS key and burns half its stake. The
 contract plans its own migration: setLeanKey registers a Winternitz key, and once two thirds hold one (hegotaEpoch)
 votes are hash-based; slash checks the BLS key with no hash-key epoch test, so it works until the stake is withdrawn.
 No owner, no proxy. Rated HIGH: users' own stake stays forgeable after they move to hash keys, and the contract
@@ -203,8 +238,14 @@ cannot change. Exiting is not enough: once the chain starts, withdrawal waits fo
 - Block 26,588,000: started, the CANON held, the source lines above.
 - Activity: one call in the 90 days to the block (XATU).
 
+- Run on a fork at block 26,700,000 with test BLS keys: a validator deposits 32,000 CANON and registers a hash key;
+  two conflicting votes signed with its BLS key leave it 14,000 and pay the sender 2,000. Another key's votes are
+  refused. With 64 validators, votes signed with all their keys justify two epochs and finalize the first; its rewards
+  go to the validators, and the sender gets a tip of 0.0625 ETH out of a pot of 4 ETH.
+
 ### History
 
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: exit question answered from the source: exit needs a started chain (Beacon.sol:484), and an exited validator is paid only when withdrawalsOpen() and eight epochs after exit (Beacon.sol:582), so exited stake waits for the merge plus sixteen epochs. At the block no genesis is scheduled and refundOpen() is true (Beacon.sol:660-664), so a pre-genesis depositor takes its stake back at once.
 - 2026-12-09: confirmed at block 26,588,000: no proxy, no owner, a BLS12-381 pairing check on attest and on both slash signatures, and the exit, withdrawal and refund guards above; wording read for a classical BLS12-381 attacker.
+- 2026-12-26: #5330: the harm run on a fork. The card no longer says that a forger claims the validators' rewards: they are paid to the validators.

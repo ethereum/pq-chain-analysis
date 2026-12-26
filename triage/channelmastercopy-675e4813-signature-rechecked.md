@@ -132,6 +132,47 @@ checks:
   says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
   for:
   - what
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x675e4813e92b607c4d3ff0850dd187ae00d7be2b']
+  is: '5'
+  at: 26714000
+  says: the channel holds 5 wei
+  for:
+  - notes
+- id: usdc-now
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0x675e4813e92b607c4d3ff0850dd187ae00d7be2b']
+  is: '3'
+  at: 26714000
+  says: the channel holds 0.000003 USDC
+  for:
+  - notes
+- id: usdt-now
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0x675e4813e92b607c4d3ff0850dd187ae00d7be2b']
+  is: '0'
+  at: 26714000
+  says: the channel holds no USDT
+  for:
+  - notes
+- id: alice-now
+  code: '0xad24ab5f45e8f52dc867d3a4932eaf4cc9d0af6a'
+  is: empty
+  at: 26714000
+  says: alice's account has no code
+  for:
+  - notes
+- id: bob-now
+  code: '0xeb127aeac6de4a6ee22b688b4dc1ac16f7daad35'
+  is: empty
+  at: 26714000
+  says: bob's account has no code
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -171,7 +212,9 @@ The same code family as 0xf83e14ab0ccb59d7715d3101f93c363302820fd8 (code hash 0x
 - Left out with those parts: check no-exit-alice.
 - Left out with those parts: check no-exit-bob.
 - Left out with those parts: check now.
+- Stake (block 26,714,000): the two participants, alice 0xad24…af6a and bob 0xeb12…ad35, neither with code, share what is left: 5 wei and 0.000003 USDC. The USDT once deposited is gone.
 
 ### History
 
 - 2026-12-24: Written by script from the reviewed card of the same code (channelmastercopy-f83e14ab-signature-rechecked), by tools/copies.py; no reader has read this address.
+- 2026-12-26: #5638: added who has something at stake: both participants, dust only.

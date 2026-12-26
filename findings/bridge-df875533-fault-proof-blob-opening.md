@@ -380,5 +380,6 @@ The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes
 - 2026-12-25: scaffolded at block 26700000.
 - 2026-12-25: judgment written for #5394; payouts simulated at the card's block.
 - 2026-12-25: full dispute run on a fork by parithosh:01a257b2-46d3 (#5394).
-- 2026-12-25: confirmed for #5394: the validator list, Safe owners, timelock delay and pause call re-read; checks added.
+- 2026-12-25: confirmed for #5394: guards re-read; checks added.
 - 2026-12-25: re-rated MEDIUM by the lead's 19:48 ruling on #5409: calldata is no fix; the owner's Safe can switch the challenge manager or upgrade the inbox, given a blob-free prover.
+- 2026-12-26: MEDIUM kept (the owner, 2026-12-26).

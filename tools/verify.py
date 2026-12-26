@@ -275,6 +275,8 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
         if not files:
             return FAIL, f"no verified source on {site}"
         names = [k for k in files if k == c["file"] or k.endswith("/" + c["file"]) or Path(k).name == c["file"]]
+        if not names and site in ("Blockscout", "Etherscan", "Routescan"):  # a fallback may rename the files (#5513)
+            names = [k for k in files if Path(k).name == Path(c["file"]).name] or (list(files) if len(files) == 1 else [])
         if len(names) != 1:
             return FAIL, f"{len(names)} files match {c['file']!r} among {len(files)}"
         first, last = (c["line"], c["line"]) if c.get("line") is not None else c["lines"]
@@ -764,10 +766,36 @@ def selftest_sources() -> list[str]:
             f.write_text(f"---\nformat: 2\nblock: 1\ncontract:\n  address: \"{address}\"\nchecks:\n{checks}---\n\n## What happens\n\nx\n")
             return [(s, why) for _, s, why in verify_file(f, {"no_node": True})]
 
+    farm = "0x" + "a4" * 20
+
+    def renamed(files: dict[str, str], sourcify: bool = False):
+        """Sourcify rate-limited (or the site that answers), and FILES under the names the fallback gives them."""
+        def get(url):
+            if "sourcify" in url:
+                return (200, {"sources": {k: {"content": v} for k, v in files.items()}}) if sourcify else (429, None)
+            (path, text), *more = files.items()
+            return 200, {"is_verified": True, "name": "FarmProRata", "file_path": path, "source_code": text,
+                         "additional_sources": [{"file_path": k, "source_code": v} for k, v in more]}
+        return get
+
     old, old_sleep = nf.http_get, time.sleep
     nf.http_get, time.sleep = http_get, lambda _: None
     wrong = []
     try:
+        check = {"source": farm, "file": "browser/staking14.sol", "line": 2, "has": "require(ok);"}
+        good, bad = "a\nrequire(ok);\nb", "a\nb\nrequire(ok);"
+        for files, sourcify, expected in (
+                ({"FarmProRata.sol": good}, False, OK),  # the fallback's only file, under another name (#5513)
+                ({"FarmProRata.sol": bad}, False, FAIL),  # it does not hold the line there
+                ({"contracts/staking14.sol": good, "Other.sol": bad}, False, OK),  # the path's last part
+                ({"Other.sol": good, "Third.sol": good}, False, FAIL),  # no file the check names
+                ({"FarmProRata.sol": good}, True, FAIL)):  # Sourcify keeps the original names: a wrong one is an error
+            nf.http_get = renamed(files, sourcify)
+            _SOURCES.clear()
+            got = run_check(check, 1, {})
+            if got[0] != expected:
+                wrong.append(f"selftest: {check['file']} against {list(files)} from {'Sourcify' if sourcify else 'a fallback'}: {got}, expected {expected}")
+        nf.http_get = http_get
         got = rows(flaky, 3)
         if [s for s, _ in got] != [OK, OK, OK]:
             wrong.append(f"selftest: a source fetch that fails once and then answers: {got}, expected three ok")
@@ -911,6 +939,17 @@ def selftest_twin() -> list[str]:
                 wrong.append(f"selftest: {address}: {nf.verification(address)}, expected {expected}")
         if nf.TWINS.get(twin_only) != twin or own in nf.TWINS:
             wrong.append(f"selftest: the twin is a lead only for the Similar Match: {nf.TWINS}")
+        # a rate-limited Sourcify settles nothing about a twin: never verified, whether Etherscan names the twin or is
+        # down too (#5513); this address's own source on Etherscan still settles it
+        for etherscan_up in (True, False):
+            nf.http_get = lambda url, up=etherscan_up: (429, None) if "sourcify" in url or ("etherscan" in url and not up) else get(url)
+            try:
+                wrong.append(f"selftest: Sourcify 429, Etherscan {'up' if etherscan_up else 'down'}: {nf.verification(twin_only)}, expected an outage")
+            except nf.VerificationOutage:
+                pass
+            if etherscan_up and nf.verification(own) != (True, "Coin"):
+                wrong.append("selftest: Sourcify 429: source verified at this address on Etherscan stays verified")
+        nf.http_get = get
         nf.etherscan_key = lambda: ""
         if nf.verification(twin_only) != (True, "Coin"):  # without a key the answer is the sites' as before
             wrong.append("selftest: without an Etherscan key, Blockscout's answer stands")

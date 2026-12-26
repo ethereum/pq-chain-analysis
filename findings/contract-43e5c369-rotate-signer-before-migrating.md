@@ -3,7 +3,7 @@ id: contract-43e5c369-rotate-signer-before-migrating
 format: 2
 title: SwiftDest settlements stop if Wormhole guardians take real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: "If seven guardians' accounts take real code, open orders' deposits lock for good; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH, on the reading that signers replacing their own keys count: 13 of 19 guardians install a new set with no single key needed (replace-set, replace-current); nothing here replaces the core. Checks re-ran."
   claims: "07247055d83bc861c57db062e1da707769273c85d45bcf47c68ab50548726a8c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "33e4dbad9866b6af97ab378dc912e35136402b065d3c7ae332127e71e9363721"
 related: []
 unfixed: third-party
 checks:
@@ -188,3 +194,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. Nothing in this contract replaces the verifier.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

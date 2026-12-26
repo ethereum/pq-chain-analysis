@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: collect is owner-restricted and requires ecrecover to equal _sender; the owner is an EOA idle since block 15,755,747 so the bridge is dormant; checks pass."
   claims: "d2aff7689e0a08d065afe155c6029599d359317aa7d6eb9aeff6f408b7b785b4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "a864e333598a08468e9de17fd44cb5fd8dd0aad9e09995a001f643f6645e7c56"
 related: []
 ---
 
@@ -186,7 +192,7 @@ A user signs a bridge message that the owner submits through collect. collect is
 
 ### Mechanism
 
-collect carries the restricted modifier, which requires msg.sender == owner. It calls verify(_sender, _amount, _nonce, sigR, sigS, sigV), which requires _nonce == nonces[signer] and returns signer == ecrecover(hashBridge(_amount, _nonce), sigV, sigR, sigS). On passing it transfers _amount from _sender to the contract by transferFrom and increments nonces[_sender]. The signer is the user _sender and the caller is the owner, so a user whose account has real code cannot vouch in the owner's transaction and collect reverts; the tokens stay in the user's wallet. The owner is 0xeDD0b05c567b5cCeee2fc151dc5616A9217677Bd, an EOA with no code whose transaction count has been 227 since block 15,755,747 (2022-10-15): the bridge is dormant. transferOwnership is restricted to the owner and there is no upgrade function, so the contract cannot change while the owner is idle.
+collect carries the restricted modifier, which requires msg.sender == owner. It calls verify(_sender, _amount, _nonce, sigR, sigS, sigV), which requires _nonce == nonces[signer] and returns signer == ecrecover(hashBridge(_amount, _nonce), sigV, sigR, sigS). On passing it transfers _amount from _sender to the contract by transferFrom and increments nonces[_sender]. Only the owner can send collect. The tokens go to the bridge contract and the owner is paid nothing by the call, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The owner is 0xeDD0b05c567b5cCeee2fc151dc5616A9217677Bd, an EOA with no code whose transaction count has been 227 since block 15,755,747 (2022-10-15): the bridge is dormant. transferOwnership is restricted to the owner and there is no upgrade function, so the contract cannot change while the owner is idle.
 
 ### Checks
 
@@ -201,3 +207,4 @@ collect carries the restricted modifier, which requires msg.sender == owner. It 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: the owner sends the call and is paid nothing, so it stays no-vouch.

@@ -3,7 +3,7 @@ id: reviewerdistributor-bf7a865e-fixed-signer
 format: 2
 title: "New reviewers cannot register if the fixed TEE signer's account takes real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
 category: migration-notice
 pattern: PQ-17
@@ -176,7 +176,7 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a29cb2-094a-7603-9266-753365b6586c"
+- who: "skylenet:T-01a29cb2-094a-7603-9266-753365b6586c, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Registration needs the TEE signer's ECDSA signature, set once and not yet set; reviewers lose when it cannot vouch and tokens stay locked; third-party."
   claims: "88e5fa39d9c5d3dee555df2e7461a662cf9c0d0de1eaf395a8d4f4b59f7575e6"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: the verified source says there is no withdrawal or upgrade, so the owner cannot take the tokens back, and registration needs the TEE signer's signature, which cannot be replaced; reviewers' places stay locked, so CRITICAL under R3/R4 (the owner, 2026-12-25). The liveness premise of the 2026-12-26 ruling does not hold here, as skylenet noted on #5393."
+  claims: "0d28352aa30a012821feb877e25f63c39ebbc4bee5ce574a4a480798e43ff73b"
 related:
 - reviewerdistributor-d58db8d9-fixed-signer
 - reviewerdistributor-b7d2580d-fixed-signer
@@ -225,3 +231,4 @@ The constructor (54-79) sets immutable collection, owner, N and the registration
 - 2026-12-22: found for #4480 among the deployments of the owner of reviewerdistributor-d58db8d9; scaffolded by tools/new_finding.py at block 26684592.
 - 2026-12-22: #4511: corrected: the TEE signer is not set yet at the block, so the action is about choosing it.
 - 2026-12-22: #4511: confirmed by a session other than its finder (the lead's ruling); the question on who holds the key is answered.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

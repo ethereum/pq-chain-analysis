@@ -4,7 +4,7 @@ format: 2
 title: Accounts that take real code can no longer list or make offers here
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for an account that moves to real code; payment and NFT move straight between the parties.
+justification: 'In auctions an admin closes, the admin earns 0, so a signer with real code cannot vouch; the other paths are covered.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -167,6 +167,14 @@ checks:
   says: the owner and admin has sent transactions
   for:
   - notes
+- id: "rate"
+  call: "0x8eac95b4e4978266d239d9aac72be98fda58463c"
+  fn: "platformFeePercentage()(uint256)"
+  is: "0"
+  says: "the platform fee is 0 at the block"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -204,12 +212,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buy and sell are sent by the counterparty, so the signer cannot vouch; executeAuction may be sent by the buyer itself (auction-caller), whose wallet vouches for its own signature while the seller's still fails; no ERC-1271 path."
   claims: "bb4c62256d8f89084d719fcd9d11619153511cdfda7e477d20a8364350cc1556"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin, for some auctions sends the call and earns nothing: the platform fee is 0, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "621e61db679e2dd14503f43376e44a186157d743cae9f36fa143e62598647a07"
 related: []
 ---
 
 ## What happens
 
-This marketplace fills listings, offers and auctions on ECDSA signatures, not ERC-1271. Real code stops listing and offers: the counterparty sends buy and sell. A buyer can send executeAuction itself and vouch, but not through the admin; the seller's signature fails once the seller has real code.
+This marketplace fills listings, offers and auctions on ECDSA signatures, not ERC-1271. In buy and sell the counterparty sends and would lose the trade, so it can call the signer's wallet first. An admin can also close an auction; the platform fee is 0, so there the sender loses nothing.
 
 ## Evidence
 
@@ -220,7 +234,7 @@ This marketplace fills listings, offers and auctions on ECDSA signatures, not ER
 
 ### Mechanism
 
-buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySignature(order, sellerSignature, order.tokenOwner) (352-355). sell (442-600) requires msg.sender to be order.tokenOwner (474-477) and _verifySignature(order, buyerSignature, order.buyer) (516-519). executeAuction (608-770) is sent by the buyer or the admin (627-630) and checks both the seller's and the buyer's signature (679-688). _verifySignature (922-940) hashes the order fields with the chain id, applies the eth_sign prefix and compares OpenZeppelin ECDSA.recover with the expected party; recover calls ecrecover with all gas and reverts on a zero result. Payment is pulled from the buyer or sent with the call inside the same transaction (_handlePayment, 822-852), and _tokenTransaction (774-814) moves the NFT from the seller to the buyer directly, so the contract escrows neither. A seller whose account takes real code can no longer have a listing taken through buy or close an auction; it can still sell by accepting a signed offer through sell. A buyer with real code can no longer make offers or have the admin close its auction; it can still take a listing through buy, or send executeAuction itself, when its wallet vouches for its own signature. Under the amended text the signer's wallet can vouch for its own signature when it sends the transaction that fills the order.
+buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySignature(order, sellerSignature, order.tokenOwner) (352-355). sell (442-600) requires msg.sender to be order.tokenOwner (474-477) and _verifySignature(order, buyerSignature, order.buyer) (516-519). executeAuction (608-770) is sent by the buyer or the admin (627-630) and checks both the seller's and the buyer's signature (679-688). _verifySignature (922-940) hashes the order fields with the chain id, applies the eth_sign prefix and compares OpenZeppelin ECDSA.recover with the expected party; recover calls ecrecover with all gas and reverts on a zero result. Payment is pulled from the buyer or sent with the call inside the same transaction (_handlePayment, 822-852), and _tokenTransaction (774-814) moves the NFT from the seller to the buyer directly, so the contract escrows neither.  buy, sell and an auction the buyer sends are covered: the sender loses the trade. An admin may send executeAuction too, and the platform fee is 0 at the block, so on that path the signers' wallets have no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -236,3 +250,4 @@ buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySigna
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: corrected the buyer's auction path: it can send executeAuction itself and vouch, but cannot have the admin close it; the seller's signature still fails once the seller has real code (#4543).
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: an admin, for some auctions sends the call and earns nothing: the platform fee is 0, so it stays no-vouch.
