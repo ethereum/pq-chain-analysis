@@ -3,9 +3,9 @@ id: contract-2f2f36a8-rotate-signer-before-migrating
 format: 2
 title: Bridge validators must be replaced before their accounts take real code
 status: confirmed
-severity: HIGH
-justification: Breaks only if validators move their accounts to real code unreplaced; two validators can replace
-  a key first.
+severity: CRITICAL
+justification: Only validator signatures change the set; no owner or upgrade exists, so two migrated validators lock
+  users' funds.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -118,6 +118,46 @@ checks:
   - action
   - evidence-3
   - justification
+- id: no-owner
+  selector: '0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab'
+  fn: owner()
+  absent: true
+  says: the bytecode has no owner() selector
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: no-admin
+  selector: '0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab'
+  fn: admin()
+  absent: true
+  says: the bytecode has no admin() selector
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: no-owner-set
+  selector: '0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab'
+  fn: transferOwnership(address)
+  absent: true
+  says: the bytecode has no transferOwnership selector
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: no-upgrade
+  selector: '0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab'
+  fn: upgradeTo(address)
+  absent: true
+  says: the bytecode has no upgradeTo selector
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
 - id: tx
   tx: '0x79da0bc325af7e17269d77cbdd41df09925a17f6ed484595a542c8b8404efe7f'
   to: '0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab'
@@ -221,38 +261,45 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim-other reverts 'only by the recipient or relayer', claim-sender passes; add-two/remove-two show only validator signatures change the set: third-party, users' tokens locked"
   claims: "275d1011d9c652fc4bacd15469af0b0657fe7dfe5ac934e21726ee5056cb3822"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 21 checks and header facts re-ran ok: bytecode shows a 2-of-3 validator quorum, no owner, admin or upgrade selector; only validator signatures change the set, so CRITICAL."
+  claims: "fcd61c31799f7175a4a2fb5989ffac00c1182024c31b8b5338d5ff7dac8bd48f"
 related: []
 ---
 
 ## What happens
 
-Transfers out of this bridge need ECDSA signatures from two of its three validators. A transfer that includes a signature of a validator whose account has real code reverts; an EIP-7702 delegation keeps working. If two validators move unreplaced, releases stop.
+Transfers out of this bridge need ECDSA signatures from two of its three validators. A validator whose account has real code cannot make its signature count; an EIP-7702 delegation keeps working. If two validators move unreplaced, releases stop, and only their own signatures can replace them.
 
 ## Evidence
 
 - The [contract code](https://etherscan.io/address/0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab#code) needs (validators x 5 + 10) / 9 signatures, two of three, and rejects any signer that is not a validator.
 - [A real transfer](https://etherscan.io/tx/0x79da0bc325af7e17269d77cbdd41df09925a17f6ed484595a542c8b8404efe7f) reverts when one of its three signers has real code, and succeeds when that signer has an EIP-7702 delegation.
-- [addValidator and removeValidator](https://etherscan.io/address/0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab#code) change the validator set when enough validators sign.
+- [addValidator and removeValidator](https://etherscan.io/address/0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab#code) change the validator set when enough validators sign, and the code has no owner or upgrade function.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The code is not verified; this reading is from the bytecode and from calls at the block. completeTransfer (0x8392e88b), addValidator, removeValidator, the token settings, fee claims, pause and unpause take a bytes[] of signatures. The shared check requires signatures.length >= (validators.length * 5 + 10) / 9, which is 2 with the 3 validators at the block (a call with one signature reverts 'quorum not met', one with two invalid signatures reverts 'invalid signatures'). Each signature is recovered with ecrecover (precompile 0x01, all gas forwarded); the recovered address must be marked in the validator mapping (slot 5) and not already counted (slot 6), else the whole call reverts 'invalid signatures'. So a signature from a validator whose account has real code recovers nothing and makes the call revert; relays must leave it out. With one such validator the other two still meet the quorum and can remove or replace it. With two, no call reaches the quorum: releases, validator changes and unpause all stop. The bytecode has no owner, ownership or upgrade selector, so nothing else can move the tokens it holds. The three validators have no code and nonce 0 at the block. The bridge is not paused.
+The code is not verified; this reads the bytecode and calls at the block. completeTransfer (0x8392e88b), addValidator, removeValidator, the token settings, fee claims, pause and unpause take a bytes[] of signatures. The shared check requires signatures.length >= (validators.length * 5 + 10) / 9, which is 2 with the 3 validators at the block (one signature reverts 'quorum not met'; two invalid ones revert 'invalid signatures'). Each signature is recovered with ecrecover (precompile 0x01, all gas forwarded); the address must be a validator in the mapping (slot 5) not yet counted (slot 6), else the call reverts 'invalid signatures'. So a signature from a validator whose account has real code recovers nothing and makes the call revert; relays must leave it out. With one such validator the other two can still remove or replace it; with two, no call reaches the quorum: releases, validator changes and unpause stop. The bytecode has no owner, admin, ownership or upgrade selector (checks no-owner, no-admin, no-owner-set, no-upgrade), so nothing else can move the tokens it holds. Only the validators' own signatures change the set, which the owner's answer of 2026-12-25 (#5481) does not count as an update by a live admin or owner; the card is CRITICAL. The three validators have no code and nonce 0 at the block. The bridge is not paused.
 
-completeTransfer is gated to the transfer's recipient or a relayer; whoever submits it carries the validators' signatures and cannot make the validators vouch, and only validator signatures change the set (addValidator, removeValidator), so the amended EIP-8151 does not cover this bridge.
+completeTransfer is gated to the recipient or a relayer; whoever submits it carries the validators' signatures and cannot make them vouch, and only validator signatures change the set, so the amended EIP-8151 does not cover this bridge.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for validators with code: the ERC-1271 selector 0x1626ba7e is absent from the bytecode.
-- Ruled out: a break with nobody migrating: the replay under EIP-8151 alone succeeds, and the recovery forwards all gas (GAS before STATICCALL), so no fixed gas amount applies.
-- Ruled out: an owner or upgrade path that could replace validators without their signatures: no owner(), transferOwnership or upgradeTo selector in the bytecode, and the address is not a proxy.
-- Ruled out: the replayed transaction's revert coming from another contract: it is a direct call from an account with no other signed step; the only other contract it touches is the wrapped token minted by this bridge.
+- Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent from the bytecode.
+- Ruled out: a break with nobody migrating: the replay under EIP-8151 succeeds and the recovery forwards all gas, so no fixed gas amount applies.
+- Ruled out: an owner or upgrade path: no owner(), admin(), transferOwnership or upgradeTo selector in the bytecode (checks no-owner, no-admin, no-owner-set, no-upgrade), and the address is not a proxy.
+- Ruled out: the replay's revert coming from another contract: it is a direct call; the only other contract it touches is the wrapped token this bridge minted.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-21: marked unfixed: third-party on skylenet's second reading (#4157, on #4132): a completeTransfer replayed from another address reverts, its own sender's passes; impact stays funds-locked, since users' tokens have no exit the validators do not sign.
-- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (addValidator and removeValidator).
+- 2026-12-21: unfixed: third-party on skylenet's second reading (#4157, on #4132): a replayed completeTransfer reverts from another address, passes from its own sender; users' tokens have no exit the validators do not sign.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the validators' own key change is no update by a live admin or owner (R4); no owner or upgrade path exists.

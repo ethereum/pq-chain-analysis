@@ -3,9 +3,9 @@ id: mayanswift-c38e4e6a-rotate-signer-before-migrating
 format: 2
 title: Mayan Swift order unlocks stop if seven Wormhole guardians take real code
 status: confirmed
-severity: HIGH
-justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
-  set.
+severity: CRITICAL
+justification: Only the guardians' own vote changes the verifier or set; Mayan's guardian cannot change it, so seven
+  lock the orders.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -52,6 +52,7 @@ checks:
   for:
   - what
   - evidence-2
+  - evidence-3
   - upgradeable
 - id: verify
   source: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
@@ -91,6 +92,7 @@ checks:
   for:
   - upgradeable
   - evidence-2
+  - evidence-3
   - what
 - id: no-upgradetoandcall
   selector: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
@@ -100,6 +102,7 @@ checks:
   for:
   - upgradeable
   - evidence-2
+  - evidence-3
   - what
 - id: delegate-lib
   source: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
@@ -176,6 +179,81 @@ checks:
   for:
   - what
   - justification
+- id: no-refund-setter
+  selector: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  fn: setRefundVerifier(bytes)
+  absent: true
+  says: the code has no setRefundVerifier
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
+  - notes
+- id: guardian-pause
+  selector: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  fn: setPause(bool)
+  says: the guardian can pause the contract
+  for:
+  - what
+  - justification
+  - notes
+- id: guardian-fees
+  selector: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  fn: setFeeManager(address)
+  says: the guardian can set the fee manager
+  for:
+  - what
+  - justification
+  - notes
+- id: guardian-consistency
+  selector: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  fn: setConsistencyLevel(uint8)
+  says: the guardian can set the consistency level
+  for:
+  - what
+  - notes
+- id: guardian-change
+  selector: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  fn: changeGuardian(address)
+  says: the guardian can name a new guardian
+  for:
+  - what
+  - notes
+- id: guardian-guard
+  source: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  file: MayanSwift.sol
+  lines:
+  - 1010
+  - 1012
+  has: if (msg.sender != guardian) {
+  says: the guardian functions check msg.sender against guardian
+  for:
+  - what
+  - justification
+  - notes
+- id: refund-fn
+  source: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  file: MayanSwift.sol
+  line: 574
+  has: function refundOrder(bytes memory encodedVm) nonReentrant() public {
+  says: a refund takes a Wormhole message
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: refund-core
+  source: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
+  file: MayanSwift.sol
+  line: 575
+  has: (IWormhole.VM memory vm, bool valid, string memory reason) = wormhole.parseAndVerifyVM(encodedVm);
+  says: refunds also need the Wormhole core's guardian signatures
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -194,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock and refund both verify with the immutable core (MayanSwift.sol 28, 575, 631); unlock (525) pays users' order amounts; no upgrade selectors or admin sweep"
   claims: "93f85906c811691c4e604d57cddf26e077df4318ae0d0a62c3dbab46e05878f2"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 22 checks and header facts re-ran ok: fixed Wormhole core verifier, no upgrade or setRefundVerifier; the guardian cannot change it, and refunds also ask the core, so CRITICAL."
+  claims: "543b4437727c783583923c97e5db96bbdc3a9431b34713482e1d2d58f5ad9b8f"
 related:
 - mayanswift-c38e4e6a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -201,18 +285,19 @@ related:
 
 ## What happens
 
-Mayan Swift pays out the tokens of an open order once the Wormhole core verifies an unlock message: 13 of 19 guardians' ECDSA signatures, which solvers or relayers submit. Its verifier is fixed in its code and it cannot be upgraded, so seven guardians with real code lock the orders it holds.
+Mayan Swift pays out an open order once the Wormhole core verifies an unlock message: 13 of 19 guardians' ECDSA signatures, which solvers or relayers submit. Its verifier is fixed and it cannot be upgraded; its guardian cannot change it, so seven guardians with real code lock users' orders.
 
 ## Evidence
 
 - [unlockSingle](https://etherscan.io/address/0xc38e4e6a15593f908255214653d3d947ca1c2338#code) pays an order out only after the Wormhole core verifies 13 of 19 guardians' ECDSA signatures.
 - The [verifier](https://etherscan.io/address/0xc38e4e6a15593f908255214653d3d947ca1c2338#code) is immutable and the contract has no upgrade; new guardian sets need the current set, and [set 8](https://etherscan.io/tx/0x52e03cb81a19a89e816e383eaf228d664c80080cd172815fbac234af2ba50ebc) was sent by a relayer.
+- [refundOrder](https://etherscan.io/address/0xc38e4e6a15593f908255214653d3d947ca1c2338#code) also asks the Wormhole core, and the code has no function that replaces the verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhole core (28) verify the unlock message, check its emitter, and pay order.amountIn of the order's token to the message's recipient (523-525). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Solvers or relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy and its guardian role can pause, set the fee manager and the consistency level only. Seven guardians with code leave 12, below 13: open orders are never paid out. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
+unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhole core (28) verify the unlock message, check its emitter, and pay order.amountIn of the order's token to the message's recipient (523-525). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Solvers or relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy and its guardian role can only pause, set the fee manager, the consistency level and a new guardian (checks guardian-pause, guardian-fees, guardian-consistency, guardian-change, guardian-guard). refundOrder (574-575) also asks the core, and the code has no setRefundVerifier (check no-refund-setter). Seven guardians with code leave 12, below 13: users' open orders are never paid out. Only the guardians' own vote changes the verifier or the set, which the owner's answer of 2026-12-25 (#5481) does not count as an update by a live admin or owner; the card is CRITICAL.
 
 ### Checks
 
@@ -223,7 +308,7 @@ unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhol
 - value at block 26,660,000: 5.76 ETH + 5 priced tokens = $36,454
 - Not a proxy; no upgrade or delegatecall in the verified source.
 - Not a proxy: its DELEGATECALL opcode comes from OpenZeppelin's Address library (Address.sol 185); MayanSwift.sol has neither a delegatecall nor an upgrade function.
-- Not read: whether a refund path exists for orders never filled; it would also need the core's verification.
+- The refund path (574-575) also asks the Wormhole core; the guardian role can only pause, set fees, set the consistency level and name a new guardian; the code has no setRefundVerifier (checks refund-fn, refund-core, guardian-*, no-refund-setter).
 
 ### History
 
@@ -231,3 +316,4 @@ unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhol
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: the locked amounts of users' open orders).
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the guardians' own key change is no update by a live admin or owner (R4); Mayan's guardian cannot change the verifier or the set, and refunds also need the core, so seven migrated guardians lock open orders.
