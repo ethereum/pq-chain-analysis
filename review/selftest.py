@@ -640,13 +640,15 @@ def second_only_source_asked_again():
 
 
 def set_aside_unreviewed():
-    """The unreviewed recipe sets aside only an idle row whose code both source sites say has no verified source (an
-    outage is not read as no source) and that no card, triage entry or list of copies names, in any file or case, by its
+    """The unreviewed recipe sets aside only an idle row whose code the source sites say has no verified source (an outage
+    is not read as no source; Etherscan, asked with its key, counts only for the address's own source: #5564) and that no card, triage entry or list of copies names, in any file or case, by its
     address or its logic's (#1301); only its stamp, with a note, settles a row unreviewed, and a requeue drops the stamp."""
     from . import recipes as RC
     key = row("selftest-unreviewed")
     d, folder, old, old_get, old_corpus = {"scan": {}, **ROWS[key]}, S.out_dir(key), RC.no_source, RC.nf.http_get, RC._CORPUS
+    old_key = RC.nf.etherscan_key
     try:
+        RC.nf.etherscan_key = lambda: ""
         RC._CORPUS = b""  # nothing names the scratch address
         unverified, verified = (200, {"deployed_bytecode": "0x00"}), (200, {"deployed_bytecode": "0x00", "is_verified": True})
         for sourcify, blockscout, expected in (((404, {"match": None}), unverified, True), ((200, {"match": "match"}), None, False),
@@ -659,6 +661,28 @@ def set_aside_unreviewed():
                 return answer
             RC.nf.http_get = get
             assert RC.no_source(ADDRESS) is expected, f"Sourcify {sourcify}, Blockscout {blockscout}: no source is {RC.no_source(ADDRESS)}"
+        said = lambda **item: (200, {"status": "1", "result": [{"SourceCode": "contract C {}", **item}]})  # noqa: E731
+        own, twin, itself = said(SimilarMatch=""), said(SimilarMatch="0x" + "ab" * 20), said(SimilarMatch=ADDRESS.upper().replace("X", "x"))
+        none, limited = said(SourceCode=""), (200, {"status": "0", "message": "NOTOK", "result": "Max rate limit reached"})
+        missing, matched, down = (404, {"match": None}), (200, {"match": "match"}), (429, None)
+        for has_key, etherscan, sourcify, blockscout, expected in (
+                (True, own, missing, unverified, False), (True, itself, missing, unverified, False),  # its own source: requeued
+                (True, own, down, unverified, False),
+                (True, twin, missing, unverified, True), (True, twin, missing, verified, True),  # a twin's: stays set aside
+                (True, twin, down, unverified, None),
+                (True, none, missing, unverified, True), (True, none, missing, verified, False),
+                (True, limited, missing, unverified, None), (True, TimeoutError("scratch"), missing, unverified, None),
+                (True, limited, matched, unverified, False),
+                (False, own, missing, unverified, True), (False, twin, missing, verified, False)):  # no key: never asked
+            def get(url, e=etherscan, s=sourcify, b=blockscout, has_key=has_key):
+                assert has_key or "etherscan" not in url, "Etherscan asked without a key"
+                if isinstance(answer := e if "etherscan" in url else s if "sourcify" in url else b, Exception):
+                    raise answer
+                return answer
+            RC.nf.http_get, RC.nf.etherscan_key = get, lambda has_key=has_key: "test-key" if has_key else ""
+            got = RC.no_source(ADDRESS)
+            assert got is expected, f"key {has_key}, Etherscan {etherscan}, Sourcify {sourcify}, Blockscout {blockscout}: no source is {got}"
+            assert bool(RC.unreviewed(key, d, folder)[0]) == (expected is True), f"set aside is not {expected is True}, Etherscan {etherscan}"
         for answer, fits in ((True, True), (None, False), (False, False)):
             RC.no_source = lambda a, answer=answer: answer
             assert bool(RC.unreviewed(key, d, folder)[0]) == fits, f"source sites answer {answer}: set aside is {not fits}"
@@ -681,6 +705,7 @@ def set_aside_unreviewed():
         RC._CORPUS = b""
     finally:
         RC.no_source, RC.nf.http_get, RC._CORPUS = old, old_get, old_corpus
+        RC.nf.etherscan_key = old_key
     for stamp, note in ((None, "set aside"), ("locked", "set aside"), ("unreviewed", "")):
         (S.out_dir(key) / "stamped.json").unlink(missing_ok=True)
         if stamp:
