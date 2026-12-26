@@ -4,7 +4,7 @@ format: 2
 title: ZKsync's shared vault pays withdrawals proven by forgeable BN254 proofs
 status: confirmed
 severity: MEDIUM
-justification: "A forged proof drains five chains' shares; Era also needs four Safe keys. ZKsync governance must upgrade the verifiers."
+justification: "Forged proofs and operator keys drain four chains; Era also needs four Safe keys. Governance must upgrade the verifiers."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -324,6 +324,67 @@ checks:
   is: "60043097602436298865496110"
   says: "and 60,043,098 zkCRO"
   for: [notes]
+- id: timelock-only
+  call: "0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3"
+  fn: "isValidator(address)(bool)"
+  args: ["0x2e5110cf18678ec99818bfaa849b8c881744b776"]
+  is: true
+  says: "chain 50104 takes batches from this timelock"
+  for: [notes]
+- id: none-committer
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0x0b60b5d7f7e737e4561eecda7c6a01e19e626c495c26e6f45e5b255f76a20106"]
+  is: 0
+  says: "where no account has its committer role"
+  for: [what, justification, notes]
+- id: none-prover
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0x60044782a422109ac08a415e44260ad5d3bad63d96ebe1fac0363399642ee3f2"]
+  is: 0
+  says: "where no account has its prover role"
+  for: [what, justification, notes]
+- id: none-executor
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63"]
+  is: 0
+  says: "where no account has its executor role"
+  for: [what, justification, notes]
+- id: ab-executor
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMember(address,bytes32,uint256)(address)"
+  args: ["0x2edc71e9991a962c7fe172212d1aa9e50480fbb9", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  says: "chain 2741's batches are executed through this contract"
+  for: [notes]
+- id: ab-executors
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x2edc71e9991a962c7fe172212d1aa9e50480fbb9", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63"]
+  is: 1
+  says: "and only through it"
+  for: [notes]
+- id: ab-threshold
+  call: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  fn: "threshold()(uint256)"
+  is: 1
+  says: "it wants one approval by a member"
+  for: [notes]
+- id: ab-code
+  storage: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000c954b4d51031870624f3e779ead14c57249c111d"
+  says: "it runs this code"
+  for: [notes]
+- id: ab-approval
+  source: "0xc954b4d51031870624f3e779ead14c57249c111d"
+  file: contracts/state-transition/validators/EraMultisigValidator.sol
+  line: 164
+  has: "if (getApprovals(approvedHash) < threshold) {"
+  says: "without that approval a batch is not executed"
+  for: [notes]
 - id: diamond-2741
   call: "0x303a465b659cbb0ab36ee643ea362c509eeb5213"
   fn: "getZKChain(uint256)(address)"
@@ -386,7 +447,7 @@ checks:
 
 ## What happens
 
-This vault holds ZKsync chains' ETH and tokens and pays withdrawals from executed batches. Five chains need one BN254 proof, which a quantum attacker with a validator's key can fake: $9.6 million. Era, with $78 million, also needs a hash-based proof; four forged Safe keys switch it off.
+This vault holds ZKsync chains' ETH and tokens and pays withdrawals from executed batches. Four chains fall to a forged BN254 proof plus forged keys of their operators: $9.5 million. A fifth has no validator. Era, with $78 million, also needs a hash-based proof; four forged Safe keys switch it off.
 
 ## Evidence
 
@@ -398,7 +459,7 @@ This vault holds ZKsync chains' ETH and tokens and pays withdrawals from execute
 
 ### Mechanism
 
-A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, implementation 0x39a84774): _finalizeDeposit marks it used, _verifyWithdrawal proves the L2 message with MESSAGE_ROOT.proveL2MessageInclusionShared (lines 552-560, require at 560), then calls L1AssetRouter.finalizeDeposit (line 453). The router (proxy 0x8829ad80, implementation 0x9a6a547a) accepts only the nullifier (line 302) and calls this vault's bridgeMint (onlyAssetRouter, NativeTokenVaultBase line 201). For a token native to L1, _bridgeMintNativeToken debits the chain through L1AssetTracker (L1NativeTokenVault line 329), which reverts above the chain's recorded balance (AssetTrackerBase lines 123-124), then pays from the vault (line 251). The batch roots the message proof uses come from chains' diamonds; the Executor facet (0x82672900) proves a batch only if s.verifier.verify passes (line 296), and only a validator submits it (line 241; one permissionless validator in priority mode, which is off on chain 2741). Five chains (388, 50104, 2741, 325, 232) name DualVerifier 0x5d5d33b1, whose two legs both end in the BN254 pairing: one forged proof is enough there. ZKsync Era names 0xab9048c5, which wants a BN254 proof and a hash-based one. A forged BN254 proof alone moves nothing of Era's until its admin Safe switches the second proof off; that verifier's own card has the path (four forged Safe keys, then 24 hours). The fix is a governance upgrade to a post-quantum verifier, which first needs a new prover.
+A withdrawal from a ZKsync chain is finalized on L1Nullifier (proxy 0xd7f9f541, implementation 0x39a84774): _finalizeDeposit marks it used, _verifyWithdrawal proves the L2 message with MESSAGE_ROOT.proveL2MessageInclusionShared (lines 552-560, require at 560), then calls L1AssetRouter.finalizeDeposit (line 453). The router (proxy 0x8829ad80, implementation 0x9a6a547a) accepts only the nullifier (line 302) and calls this vault's bridgeMint (onlyAssetRouter, NativeTokenVaultBase line 201). For a token native to L1, _bridgeMintNativeToken debits the chain through L1AssetTracker (L1NativeTokenVault line 329), which reverts above the chain's recorded balance (AssetTrackerBase lines 123-124), then pays from the vault (line 251). The batch roots the message proof uses come from chains' diamonds; the Executor facet (0x82672900) proves a batch only if s.verifier.verify passes (line 296), and only a validator submits it (line 241; one permissionless validator in priority mode, which is off on chain 2741). Five chains (388, 50104, 2741, 325, 232) name DualVerifier 0x5d5d33b1, whose two legs both end in the BN254 pairing: one forged proof passes there, but only a chain's own validator can submit it. Chain 2741's batches also need an approval by a member of 0xc62bde55, and chain 50104 has no validator until its admin names one. ZKsync Era names 0xab9048c5, which wants a BN254 proof and a hash-based one. A forged BN254 proof alone moves nothing of Era's until its admin Safe switches the second proof off; that verifier's own card has the path (four forged Safe keys, then 24 hours). The fix is a governance upgrade to a post-quantum verifier, which first needs a new prover.
 
 ### Checks
 

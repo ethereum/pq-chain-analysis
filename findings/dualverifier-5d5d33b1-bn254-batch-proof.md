@@ -346,6 +346,67 @@ checks:
   is: 320316382440
   says: "and 320,316.38 USDC"
   for: [notes]
+- id: timelock-only
+  call: "0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3"
+  fn: "isValidator(address)(bool)"
+  args: ["0x2e5110cf18678ec99818bfaa849b8c881744b776"]
+  is: true
+  says: "chain 50104 takes batches from this timelock"
+  for: [notes]
+- id: none-committer
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0x0b60b5d7f7e737e4561eecda7c6a01e19e626c495c26e6f45e5b255f76a20106"]
+  is: 0
+  says: "where no account has its committer role"
+  for: [what, notes]
+- id: none-prover
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0x60044782a422109ac08a415e44260ad5d3bad63d96ebe1fac0363399642ee3f2"]
+  is: 0
+  says: "where no account has its prover role"
+  for: [what, notes]
+- id: none-executor
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63"]
+  is: 0
+  says: "where no account has its executor role"
+  for: [what, notes]
+- id: ab-executor
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMember(address,bytes32,uint256)(address)"
+  args: ["0x2edc71e9991a962c7fe172212d1aa9e50480fbb9", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  says: "chain 2741's batches are executed through this contract"
+  for: [notes]
+- id: ab-executors
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x2edc71e9991a962c7fe172212d1aa9e50480fbb9", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63"]
+  is: 1
+  says: "and only through it"
+  for: [notes]
+- id: ab-threshold
+  call: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  fn: "threshold()(uint256)"
+  is: 1
+  says: "it wants one approval by a member"
+  for: [notes]
+- id: ab-code
+  storage: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000c954b4d51031870624f3e779ead14c57249c111d"
+  says: "it runs this code"
+  for: [notes]
+- id: ab-approval
+  source: "0xc954b4d51031870624f3e779ead14c57249c111d"
+  file: contracts/state-transition/validators/EraMultisigValidator.sol
+  line: 164
+  has: "if (getApprovals(approvedHash) < threshold) {"
+  says: "without that approval a batch is not executed"
+  for: [notes]
 - id: stopped
   call: "0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3"
   fn: "getTotalBatchesExecuted()(uint256)"
@@ -467,7 +528,7 @@ related: []
 
 ## What happens
 
-Five ZKsync chains execute a batch only with a proof this contract approves, checked with BN254 pairings from a trusted setup. With the setup's secret and a chain's validator key, a quantum attacker passes a false batch and takes that chain's share of the vault: $9.6 million over the five.
+Five ZKsync chains execute a batch only with a proof this contract approves, checked with BN254 pairings. With the trusted setup's secret and forged keys of a chain's operators, a quantum attacker passes a false batch and takes the chain's share of a vault: $9.5 million over four. One has stopped.
 
 ## Evidence
 
@@ -489,8 +550,8 @@ DualVerifier.verify reads _proof[0] and forwards the rest to the immutable FFLON
 - Value, as escrow: what the asset tracker records for the five chains in ETH and priced tokens (chain 2741 $5,159,323, chain 325 $3,454,090, chain 388 $831,977, chain 50104 $100,335, chain 232 $26,519). Unpriced tokens are left out. The cards of its two legs (0x870c0a2b, 0x71ef07eb) and the vault's (0xbed1eb54) count the same money: don't add them up.
 - Executed: with a false message accepted, the vault pays all of chain 2741's recorded ETH and refuses one wei more; the real batches refuse the same withdrawal.
 - Ruled out: a proof bypass: proveBatchesSharedBridge always calls _verifyProof, and execution requires the batch to be verified (Executor lines 224 and 283).
-- A forged proof alone is not enough: only a chain's own validators (or, in priority mode, its permissionless validator) prove batches, so the forger needs such a key too.
-- Chain 50104 has stopped: its last batch was executed at block 26,535,990. It still names this verifier.
+- A forged proof alone is not enough: only a chain's own validators (or, in priority mode, its permissionless validator) prove batches, so the forger needs such a key too. Chain 2741 needs one more: its batches run through 0xc62bde55, which wants an approval by one of its members.
+- Chain 50104 has stopped: its last batch was executed at block 26,535,990, and no account has its committer, prover or executor role, so nothing can be submitted until its admin names one. Its $100,335 stays in the value, since it still names this verifier.
 - The owner 0xe30dca30 reports security council 0x29d2e773; its upgrade rules were not read.
 
 ### History

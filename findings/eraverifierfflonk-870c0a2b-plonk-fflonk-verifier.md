@@ -4,7 +4,7 @@ format: 2
 title: ZKsync EraVerifierFflonk accepts BN254 proofs a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: Forged proofs release five chains' share of ZKsync's vault; ZKsync governance can upgrade to a new verifier.
+justification: Forged proofs and operator keys release four chains' share of a vault; ZKsync governance can upgrade the verifier.
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -140,6 +140,67 @@ checks:
   is: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
   says: "ZKsync's governance contract owns that manager"
   for: [justification, action, notes]
+- id: timelock-only
+  call: "0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3"
+  fn: "isValidator(address)(bool)"
+  args: ["0x2e5110cf18678ec99818bfaa849b8c881744b776"]
+  is: true
+  says: "chain 50104 takes batches from this timelock"
+  for: [notes]
+- id: none-committer
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0x0b60b5d7f7e737e4561eecda7c6a01e19e626c495c26e6f45e5b255f76a20106"]
+  is: 0
+  says: "where no account has its committer role"
+  for: [what, notes]
+- id: none-prover
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0x60044782a422109ac08a415e44260ad5d3bad63d96ebe1fac0363399642ee3f2"]
+  is: 0
+  says: "where no account has its prover role"
+  for: [what, notes]
+- id: none-executor
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x05ede6ad1f39b7a16c949d5c33a0658c9c7241e3", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63"]
+  is: 0
+  says: "where no account has its executor role"
+  for: [what, notes]
+- id: ab-executor
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMember(address,bytes32,uint256)(address)"
+  args: ["0x2edc71e9991a962c7fe172212d1aa9e50480fbb9", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  says: "chain 2741's batches are executed through this contract"
+  for: [notes]
+- id: ab-executors
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getRoleMemberCount(address,bytes32)(uint256)"
+  args: ["0x2edc71e9991a962c7fe172212d1aa9e50480fbb9", "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63"]
+  is: 1
+  says: "and only through it"
+  for: [notes]
+- id: ab-threshold
+  call: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  fn: "threshold()(uint256)"
+  is: 1
+  says: "it wants one approval by a member"
+  for: [notes]
+- id: ab-code
+  storage: "0xc62bde55caab102714c6b9f7e29e05d9237efd83"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000c954b4d51031870624f3e779ead14c57249c111d"
+  says: "it runs this code"
+  for: [notes]
+- id: ab-approval
+  source: "0xc954b4d51031870624f3e779ead14c57249c111d"
+  file: contracts/state-transition/validators/EraMultisigValidator.sol
+  line: 164
+  has: "if (getApprovals(approvedHash) < threshold) {"
+  says: "without that approval a batch is not executed"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -177,7 +238,7 @@ related: []
 
 ## What happens
 
-This is the fflonk half of the verifier that five ZK Stack chains use; it ends in a BN254 pairing check. With the setup trapdoor and a chain's validator key, a quantum attacker proves a false batch and withdraws what the shared vault records for that chain: $9.6 million over the five.
+This is the fflonk half of the verifier that five ZK Stack chains use; it ends in a BN254 pairing check. With the setup trapdoor and forged keys of a chain's operators, a quantum attacker proves a false batch and takes the chain's share of a vault: $9.5 million over four. One has stopped.
 
 ## Evidence
 
@@ -196,6 +257,7 @@ A DualVerifier's verify routes proof type 0 to its immutable FFLONK_VERIFIER, wh
 - Ruled out: Not upgradeable; no admin slot read.
 - Ruled out: Holds no funds itself.
 - Proofs reach this leg through DualVerifier 0x5d5d33b1, which the five chains name.
+- Chain 50104 has stopped: no account has its committer, prover or executor role until its admin names one. Chain 2741's batches also need an approval by a member of 0xc62bde55.
 - Value: what the asset tracker records for the five chains in ETH and priced tokens (chain 2741 $5,159,323, chain 325 $3,454,090, chain 388 $831,977, chain 50104 $100,335, chain 232 $26,519). The other leg's card and the vault's (0xbed1eb54) count the same money: don't add them up.
 - ZKsync Era (chain 324) moved to verifier 0xab9048c5 before the block, so its share isn't counted here.
 - Rating, R1/R2 (the owner, 2026-12-25): MEDIUM kept. ZKsync's governance, the chains' own administration, can upgrade to a verifier that must first be built.
@@ -207,3 +269,4 @@ A DualVerifier's verify routes proof type 0 to its immutable FFLONK_VERIFIER, wh
 - 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: valued at what a forged proof or signature releases, as escrow (was 0, held), for #5321; moved to block 26,700,000 and the withdrawal simulated. MEDIUM kept under R1/R2.
+- 2026-12-26: which keys a forger also needs, and that chain 50104 has stopped (#5394).
