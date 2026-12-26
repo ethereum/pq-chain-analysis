@@ -880,7 +880,8 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     window = (now - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     age = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 86400
     prs = {p["number"]: p for p in gate.gh_list(f"repos/{repo}/pulls", "{number, title, author: .user.login, state, draft, created_at, merged_at, "
-                                                "labels: [.labels[].name], head: .head.ref, sha: .head.sha, same: (.head.repo.full_name == .base.repo.full_name)}",
+                                                "labels: [.labels[].name], head: .head.ref, base: .base.ref, sha: .head.sha, "
+                                                "same: (.head.repo.full_name == .base.repo.full_name)}",
                                                 "state=all", "sort=updated", "direction=desc", "per_page=100")}
     issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, labels: [.labels[].name], assignees: "
                           "[.assignees[].login], updated_at, created_at, body}", "state=open", "per_page=100")
@@ -1019,7 +1020,9 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     on_main = set(re.findall(r"^## (PQ-\d+)", (ROOT / "patterns.md").read_text(encoding="utf-8"), re.M))
     ahead, alive = {}, set(gate.gh("api", f"repos/{repo}/branches", "--paginate", "--jq", ".[].name").split())
     for n, p in prs.items():  # a merge deletes its branch (the repository's setting): one still there was pushed to afterwards
-        if p.get("merged_at") and p["merged_at"] >= window and p.get("same") and p.get("head") in alive:
+        # Only merges into main (#5612): a stamp pull request merged into an author's branch is behind main until that
+        # branch's own pull request merges, so its commits there are not left behind.
+        if p.get("merged_at") and p["merged_at"] >= window and p.get("same") and p.get("base") == "main" and p.get("head") in alive:
             ahead[n] = (p["head"], int(gate.gh("api", f"repos/{repo}/compare/main...{p['head']}", "--jq", ".ahead_by").strip() or 0))
     recent = (now - dt.timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")  # the gate's side: what it does now, not before a fix
     signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
