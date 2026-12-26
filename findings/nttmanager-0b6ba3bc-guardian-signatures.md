@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the manager's owner is the dead address so nothing reconfigures or upgrades it, the guardians' key rotation is not a fix under R1/R2 (the owner, 2026-12-25), and the custody balance and release path read at the block"
   claims: "2335349a711592cf986555c9adb8d8231e2932886b5a4bc7072e59fb4e55cb9e"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The manager's owner is the dead address so nobody can upgrade or reconfigure it, and its custody holds no WUD at the block; a forged transceiver message would release any WUD it locks."
+  claims: "cae894bc0c725afd13ff1dfecb5d0bc869c46afc394a501f5400cdb264637bed"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-0b6ba3bc-rotate-signer-before-migrating

@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager paying out on the transceivers' approvals, the custody balance is read at the block, and the dead owner means no call reconfigures or upgrades the manager"
   claims: "cd62ab2e72a95ba76e949a8f57928caa253b2195afea8c0b229dcf0bba2fd815"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The manager's owner is the dead address so nobody can upgrade or reconfigure it, and its custody holds no WUD at the block; a forged transceiver message would release any WUD it locks."
+  claims: "2f3f7cd84cfdaf6324ebf988f5b8ee7838680e4406369028d658e1f864af28a9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-e75d09c2-rotate-signer-before-migrating
