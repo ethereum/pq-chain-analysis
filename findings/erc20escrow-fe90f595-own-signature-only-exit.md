@@ -4,8 +4,7 @@ format: 2
 title: Escrow seller who takes real code cannot authorise a mediator ruling
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the seller takes real code; only the mediator's owner submits a ruling, so the seller
-  cannot vouch first.
+justification: 'A dispute needs a party''s signature; the mediator who sends it is an arbitrator, so no party can count on it to vouch.'
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -17,7 +16,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1#code
   proxy_of: '0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1'
-  copies: 1
+  copies: 13
+  family: "0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034"
   upgradeable: 'no'
   admin: '0xf08153f2340b32e011f70e316896e81362939acd'
 value:
@@ -349,6 +349,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: "pays"
+  source: "0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1"
+  file: "ERC20Escrow.sol"
+  line: 365
+  has: "token.safeTransfer(mediator, fee.mul(2));"
+  says: "the mediator is paid the same fee whichever way it decides"
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -384,6 +392,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: resolveDispute is onlyMediator and requires an ECDSA signature recovering to the buyer or seller, refund is onlySeller, and the escrow holds 1.015 DAI."
   claims: "77f2da431d4f6ef4f6cf1a7cef9ddaedbf91ae680537aaeb3128400961d8fbca"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. Only the mediator sends resolveDispute and it chooses the outcome, so by the owner's ruling it stays a set party even though it is paid a fee: no-vouch stays."
+  claims: "0ae4f0638d3530995c4fbeb11a3567f8f6279687b9a14a0ecece16b0050b01c4"
 - who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
@@ -395,7 +409,7 @@ related: []
 
 ## What happens
 
-This open escrow holds 1.015 DAI; the buyer's account has real code, the seller's is an EOA. Only the mediator resolves a dispute, on a buyer or seller ECDSA signature; if the seller takes real code, its signature stops recovering and the mediator cannot resolve. The seller can still refund.
+This open escrow holds 1.015 DAI; the buyer's account has real code, the seller's is an EOA. Only the mediator resolves a dispute, on a buyer or seller ECDSA signature, and it chooses the outcome. A seller with real code could not sign one. The seller can still refund.
 
 ## Evidence
 
@@ -407,13 +421,13 @@ This open escrow holds 1.015 DAI; the buyer's account has real code, the seller'
 
 ### Mechanism
 
-ERC20Escrow clone; code at 0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1. releaseFunds (379-394) needs onlyWithBuyerSignature (262-269): ECDSA.recover (213) over releaseMsgHash must equal the stored buyer. resolveDispute (396-418) is onlyMediator (291-294, 402) and onlyWithParticipantSignature (271-279): the signer must be the stored buyer or seller. refund (368-377) is onlySeller (281-284) and sends depositAmount() to the buyer. init (319-349) writes buyer and seller once (guard 296-300); setOwner/setMediator (420-428) are onlyOwner and never change them; initialized() is true. At the block: status PAID, funded, not completed, 1.015 DAI; buyer 0xe74c887F is a contract (230 bytes); seller 0x515f7Eb1 has no code (nonce 85); owner 0xF08153F2 is an EOA (nonce 228) and owner() of mediator 0x789D0C1E. The mediator's resolveDispute is owner-gated (a non-owner call reverts Ownable: caller is not the owner) and calls the escrow's resolveDispute (from the owner it reverts in the escrow's ECDSA check). Under the amended EIP-8151 ecrecover returns empty output for an account whose raw code is neither empty nor a 7702 delegation, unless it vouched in the same transaction; ECDSA.recover reverts on address(0). The buyer has real code; if the seller takes real code, both signatures recover nothing. Only the mediator's owner sends resolveDispute, so the seller's code cannot run first to vouch; the dispute path closes. The seller can still call refund directly.
+ERC20Escrow clone; code at 0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1. releaseFunds (379-394) needs onlyWithBuyerSignature (262-269): ECDSA.recover (213) over releaseMsgHash must equal the stored buyer. resolveDispute (396-418) is onlyMediator (291-294, 402) and onlyWithParticipantSignature (271-279): the signer must be the stored buyer or seller. refund (368-377) is onlySeller (281-284) and sends depositAmount() to the buyer. init (319-349) writes buyer and seller once (guard 296-300); setOwner/setMediator (420-428) are onlyOwner and never change them; initialized() is true. At the block: status PAID, funded, not completed, 1.015 DAI; buyer 0xe74c887F is a contract (230 bytes); seller 0x515f7Eb1 has no code (nonce 85); owner 0xF08153F2 is an EOA (nonce 228) and owner() of mediator 0x789D0C1E. The mediator's resolveDispute is owner-gated (a non-owner call reverts Ownable: caller is not the owner) and calls the escrow's resolveDispute (from the owner it reverts in the escrow's ECDSA check). Only the mediator's owner sends resolveDispute. It is an arbitrator who chooses the outcome, so it stays a set party although _releaseFees pays it, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The buyer has real code; if the seller takes real code, both signatures recover nothing. The seller can still call refund directly.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a party with real code: the modifiers use ECDSA.recover only (lines 262-279) and the implementation holds no ERC-1271 selector.
-- Ruled out: A fixed gas amount: ECDSA.recover calls the ecrecover builtin, which forwards all remaining gas; the dossier lists no replays.
+- Ruled out: The old rotate-signer issue: the recovered address is compared with the stored buyer (line 265) or buyer or seller (line 275), never the owner; init writes buyer and seller once (initialized() is true) and setOwner/setMediator (lines 420-428) change only owner and mediator.
 - Ruled out: A signature re-checked after another party acted on it: both checks run in the same call that uses the signature; no stored signature is checked later.
 - Ruled out: An unused implementation or dormant escrow: this clone is initialized, funded, status PAID and not completed, holding 1.015 DAI.
 - Ruled out: A live buyer path: releaseFunds needs the buyer's signature (lines 262-269, 379-385), and the buyer's account already holds real code, so under the change it recovers nothing.
@@ -424,5 +438,5 @@ ERC20Escrow clone; code at 0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1. releaseFu
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: stays no-vouch, the mediator decides the dispute and its fee does not count.
 - 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
-

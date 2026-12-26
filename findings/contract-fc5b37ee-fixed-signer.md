@@ -3,7 +3,7 @@ id: contract-fc5b37ee-fixed-signer
 format: 2
 title: Players cannot withdraw game credits if the game signer key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the game signer's account takes real code; the key is fixed in the code and players lose their payouts.
 category: migration-notice
 pattern: PQ-17
@@ -12,10 +12,10 @@ as_of: 2026-12-21
 block: 26680000
 contract:
   address: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
-  name:
+  name: EtherDigCredits
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xfc5b37eeb3fd22aa79265cd9d48d870987beb206#code
   proxy_of:
   copies: 1
@@ -34,6 +34,14 @@ unfixed: third-party
 action: Pay out every player and empty the contract before the game signer's account takes real code; an EIP-7702 delegation is safe.
 evidence_level: bytecode
 checks:
+- id: source-name
+  source: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
+  file: "games/deep-dig/credits/EtherDigCredits.sol"
+  line: 8
+  has: "contract EtherDigCredits is ReentrancyGuard {"
+  says: the verified source declares the contract EtherDigCredits
+  for:
+  - name
 - id: sel-withdraw
   selector: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
   fn: withdraw((address,uint256,uint256,uint256,uint256,uint256),bytes)
@@ -227,6 +235,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signer is immutable and every ETH exit needs its voucher; players submit and lose, the signer does not: third-party. The balance mixes house funding and players' deposits."
   claims: "0d97d2ebf4bb60bcd5418c67ad012cd9443c48ff3a688105043940908a8c35b3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Read all 85 lines of the now verified EtherDigCredits.sol: gameSigner is immutable (18), withdraw recovers and compares it (64), it is the only ETH exit (77), close moves nothing (80-84). Header facts and all checks re-ran ok."
+  claims: "049012018612acc237c0f593517f26e53984563d5ced71109661f4a903356879"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "be4d6bd888592b60e288d40cc899c5d3c9d08b9bf35ed2a2a2b31057be084b62"
 related: []
 ---
 
@@ -248,7 +268,7 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,680,000. Etherscan shows verified source (EtherDigCredits); the tools read it as bytecode, because Sourcify and Routescan hold none.
+- Header facts: this address alone, at block 26,680,000. Verified source (EtherDigCredits) is on Sourcify, verified from the standard JSON input read from Etherscan's public code page.
 - The signer is pushed from the code at the compare (the bytecode check), and gameSigner() returns the same address.
 - The path is live after close: a player's withdrawal signed by a test key passes when the code names that key, and reverts with Unauthorized as deployed.
 - Ruled out: An ERC-1271 path: no 1626ba7e in the code, and withdraw makes no call to the signer.
@@ -262,3 +282,5 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 - 2026-12-22: judged for task #4548 from the bytecode, the state at the block and calls with overrides.
 - 2026-12-22: #4577 (second reader): checks re-run and the bytecode walked at the block (one CALL, the payout; one STATICCALL, the recovery; no DELEGATECALL, CREATE or SELFDESTRUCT); the full runtime added as a check; kept a candidate with the two questions above.
 - 2026-12-22: #4661: the ETH left is mixed, by the lead's reading; the source question is a note under Checks; confirmed.
+- 2026-12-25: verified source submitted to Sourcify from Etherscan's standard JSON input (exact match); header facts now name EtherDigCredits with code verified.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

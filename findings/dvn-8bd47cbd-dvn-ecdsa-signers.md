@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $2,501,823,542, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "a2a8c94408dcfcca5a7952cab395f99e9839e2f7ea1e71ddfa24514eb274f00a"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: one signer and quorum 1 recover with ecrecover, and Ethena's two adapters require this verifier, with balances and payout calls matching the card."
+  claims: "a2a8c94408dcfcca5a7952cab395f99e9839e2f7ea1e71ddfa24514eb274f00a"
 related: []
 ---
 
