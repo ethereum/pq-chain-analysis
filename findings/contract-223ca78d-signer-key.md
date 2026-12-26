@@ -475,6 +475,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: the one validator's ecrecover pays the 100,000 HQG; the 72.89 BNB cannot leave; no setter or upgrade; CRITICAL under R1/R2."
   claims: "638af44aa565c5b474c584c4f6e0afe139706c34aff92e2490d585120758a920"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The simulated withdrawals pay the caller eight balances, among them 5 SAI and 50,000,668 SPARK; without the validator slot they fail, the 72.89 BNB cannot leave, and nobody can change the check."
+  claims: "9d227a7bb0872e8864c9d263b1f351398a9defa6c50a8ab8ae90dba470e7aa88"
 related:
 - contract-223ca78d-rotate-signer-before-migrating
 ---

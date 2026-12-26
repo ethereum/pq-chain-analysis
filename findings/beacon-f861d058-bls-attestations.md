@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Exit needs a started chain (Beacon.sol:484) and exited stake waits for Shapella plus 8 epochs (582); at the block refunds are open (660-664, refundOpen true); slash has no hash-key guard."
   claims: "1d32d6e753992c7601d2f7da7a5ef79a8a104456833c45ab9339c8f2156633bc"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The source burns half the stake on slash and pays the sender a sixteenth; epoch rewards go to validators' withdrawal addresses, so forged votes leave 14,000 of 32,000 and pay the sender 2,000."
+  claims: "d028160f9603a548238ac5945cdbfa47d01142bd215695fbdfbad04f2242858f"
 related: []
 ---
 

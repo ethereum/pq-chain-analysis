@@ -294,6 +294,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: challengeTxZK opens blob words with the point-evaluation precompile (BlobData 186), then slashes and rolls back (TransactionChallenge 153-154); the challenger takes half the bond (Registry 115)."
   claims: "1ae9084681b823719732b4193bb00a2d8f33efbc17cc49002a82e9edfff51a1b"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fork run with the precompile answered withdraws the pool's 1,000,000 test tokens and slashes a 20 ETH stake; the router's owner can move the pool and an unchallenged sequencer exits; MEDIUM fits."
+  claims: "95809030f8be3c9d0fb9312d4e11695938c8c23960e8701fdebed65b0cffe92a"
 related: []
 ---
 
