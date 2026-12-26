@@ -1,0 +1,26 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds real contract code (23,777 bytes), not an EIP-7702 delegation: it is not itself a delegating account",
+  "status": "ok",
+  "found": "contract, 23,777 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-context",
+  "says": "upgradeToAndCall, sent by the address to itself, reverts with the call-context error: the code refuses to act as an account at its own address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x9f03a026'})"
+ },
+ {
+  "id": "self-const",
+  "says": "the runtime code holds its own address as a constant, which it compares with address(this) to tell its own context from a delegating account's",
+  "status": "ok",
+  "found": "present in 23,777 bytes"
+ }
+]

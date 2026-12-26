@@ -1,0 +1,86 @@
+[
+ {
+  "id": "wl1",
+  "says": "mintWhitelist1 requires the recovered signer to be the caller",
+  "status": "ok",
+  "found": "ANONmode.sol lines 68-68 (the run's source cache): require(check(name, signature) == msg.sender, \"Signature Invalid\"); //server side signature"
+ },
+ {
+  "id": "wl3",
+  "says": "mintWhitelist3 does the same",
+  "status": "ok",
+  "found": "ANONmode.sol lines 98-98 (the run's source cache): require(check(name, signature) == msg.sender, \"Signature Invalid\"); //server side signature"
+ },
+ {
+  "id": "verify",
+  "says": "the signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "ANONmode.sol lines 147-150 (the run's source cache): function _verify(string memory name, bytes memory signature) internal view returns (address) { bytes32 digest = _hash(na"
+ },
+ {
+  "id": "ecr",
+  "says": "the recovery is the ecrecover precompile",
+  "status": "ok",
+  "found": "ECDSA.sol lines 169-169 (the run's source cache): address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 19,119 bytes"
+ },
+ {
+  "id": "s1",
+  "says": "the first allowlist sale is closed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sp",
+  "says": "the public sale is closed",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "setwl",
+  "says": "the owner sets the sale flags",
+  "status": "ok",
+  "found": "ANONmode.sol lines 240-240 (the run's source cache): function setP(bool _pstatus) public onlyOwner {"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "1259 tokens minted",
+  "status": "ok",
+  "found": "1259"
+ },
+ {
+  "id": "maxsupply",
+  "says": "the cap leaves room to mint",
+  "status": "ok",
+  "found": "8888"
+ },
+ {
+  "id": "price-public",
+  "says": "the public mint has its own, higher price",
+  "status": "ok",
+  "found": "ANONmode.sol lines 27-27 (the run's source cache): uint256 private pricePublic = 0.07 ether;"
+ },
+ {
+  "id": "price-wl1",
+  "says": "the first allowlist tier is cheaper",
+  "status": "ok",
+  "found": "ANONmode.sol lines 24-24 (the run's source cache): uint256 private priceWhitelist1 = 0.035 ether;"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

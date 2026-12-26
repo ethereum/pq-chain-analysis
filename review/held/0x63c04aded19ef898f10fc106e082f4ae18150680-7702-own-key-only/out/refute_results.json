@@ -1,0 +1,14 @@
+[
+ {
+  "id": "code-contract",
+  "says": "the address holds 3,611 bytes of contract code, not a delegation",
+  "status": "ok",
+  "found": "contract, 3,611 bytes"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

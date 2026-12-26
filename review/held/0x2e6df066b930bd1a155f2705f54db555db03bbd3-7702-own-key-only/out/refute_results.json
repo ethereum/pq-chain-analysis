@@ -1,0 +1,32 @@
+[
+ {
+  "id": "code-is-contract",
+  "says": "the address holds 23,777 bytes of real code, not a delegation",
+  "status": "ok",
+  "found": "contract, 23,777 bytes"
+ },
+ {
+  "id": "no-eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-guard",
+  "says": "upgradeToAndCall refuses to run in the code's own context",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x9f03a026'})"
+ },
+ {
+  "id": "self-const",
+  "says": "the runtime code holds its own address as a constant",
+  "status": "ok",
+  "found": "present in 23,777 bytes"
+ },
+ {
+  "id": "no-1967",
+  "says": "the address is not itself an ERC-1967 proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 3,611 bytes of contract code, not a delegation",
+  "status": "ok",
+  "found": "contract, 3,611 bytes"
+ },
+ {
+  "id": "notdelegated",
+  "says": "the owner functions refuse to run at the delegate's own address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x9ccd6d76'})"
+ },
+ {
+  "id": "config",
+  "says": "at its own address the logic has no owners and nonce 0, only the default Permit2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3000000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

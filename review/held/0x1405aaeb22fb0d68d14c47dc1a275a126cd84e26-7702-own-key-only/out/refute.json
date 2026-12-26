@@ -1,0 +1,28 @@
+{
+ "cold_read": {"what_is_wrong": "a removal has no card: skipped", "how_bad": "a removal has no card: skipped", "whose_money": "a removal has no card: skipped", "what_can_the_team_do": "a removal has no card: skipped"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The address holds 12,579 bytes of real code (nonce 1), so no key recovers to it and it holds no ETH; its one ecrecover (60015afa occurs once) feeds AND ADDRESS DUP2 SUB PUSH2 0c9d JUMPI, and 0x0c9d reverts with error a9a62ec7(ADDRESS, recovered). Under PQ-20 the card sits on a delegating account: 0xd6329f86 delegates to exactly this address and has its own review row; 0xb6ebf69e has the same code hash (0x10f878a3...) and its card is findings/contract-fb4fd8c8 on account 0xfb4fd8c8.", "checks": ["self-code", "self-nonce", "cmp-sub", "revert-err", "deleg-d6329", "d6329-nonce", "same-code-b6eb"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's scan is empty (no traces, replays or windows list recoveries by this address); the address has no key and its code checks only ADDRESS", "checks": ["self-code", "cmp-sub"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes is empty; the only recovery-shaped call pushes 1 then GAS STATICCALL (60015afa, once), and its result is compared with ADDRESS", "checks": ["one-recover", "cmp-sub"]},
+  "other-contract": {"result": "tried-holds", "note": "dependents is empty; the only account found running this code is a 7702 delegator, which runs it as its own logic, and that account has its own row", "checks": ["deleg-d6329"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty, so no proxy in the study's table points here; the 7702 account that runs this code (0xd6329f86) is named in the removal's live list", "checks": ["deleg-d6329"]},
+  "disproof-read": {"result": "tried-holds", "note": "read at block 26438999: SUB of recovered and ADDRESS jumps to 0x0c9d, which reverts with a9a62ec7; this address has real code, so nothing recovers to it", "checks": ["cmp-sub", "revert-err", "self-code"]},
+  "reopened": {"result": "does-not-apply", "note": "the removal rests on this address being delegate code with no key, not on a flag or unset state; its code is not upgradeable (no proxy slots, nonce 1, real code)"},
+  "live-copies": {"result": "tried-holds", "note": "the study's family (row copies 5) is 0x1405aaeb, 0xb6ebf69e (same code hash), 0xd6329f86 (delegates here), 0xfb4fd8c8 and 0xce94e84c (both delegate to 0xb6ebf69e, results/copies list 0x07bff771...); the only live account on this delegate is 0xd6329f86, which the removal names; dossier copies and dependents are empty", "checks": ["deleg-d6329", "d6329-nonce", "deleg-ce94", "same-code-b6eb"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "self-code", "code": "0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26", "is": "contract", "bytes": 12579, "says": "the address holds real code, not a delegation"},
+  {"id": "self-nonce", "nonce": "0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26", "is": 1, "says": "a contract-created account with nonce 1"},
+  {"id": "one-recover", "bytecode": "0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26", "has": "82805260015afa15", "says": "the code calls the ecrecover precompile with all remaining gas"},
+  {"id": "cmp-sub", "bytecode": "0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26", "has": "16308103610c9d57", "says": "the recovered address minus ADDRESS, if nonzero, jumps to 0x0c9d"},
+  {"id": "revert-err", "bytecode": "0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26", "has": "7fa9a62ec7000000000000000000000000000000000000000000000000000000005f523060045260245260445ffd", "says": "the mismatch target reverts with error a9a62ec7(ADDRESS, recovered)"},
+  {"id": "deleg-d6329", "code": "0xd6329f869e4a992a516207c683cece00c0e6a199", "is": "delegation", "target": "0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26", "says": "this account delegates to exactly this address"},
+  {"id": "d6329-nonce", "nonce": "0xd6329f869e4a992a516207c683cece00c0e6a199", "min": 1, "says": "the delegating account has sent transactions"},
+  {"id": "deleg-ce94", "code": "0xce94e84caa214d88c2d25d35bd72fd39f1979687", "is": "delegation", "target": "0xb6ebf69e3639069122d161625583f24cfe581608", "says": "the family's other account delegates to the other delegate, not here"},
+  {"id": "same-code-b6eb", "bytecode": "0xb6ebf69e3639069122d161625583f24cfe581608", "has": "7fa9a62ec7000000000000000000000000000000000000000000000000000000005f523060045260245260445ffd", "says": "the other delegate has the same self-check revert"}
+ ]
+}

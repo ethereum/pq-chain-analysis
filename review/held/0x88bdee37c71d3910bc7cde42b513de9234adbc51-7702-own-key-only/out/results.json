@@ -1,0 +1,32 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 8,380 bytes of real code of its own, not an EIP-7702 delegation",
+  "status": "ok",
+  "found": "contract, 8,380 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nonce",
+  "says": "the address is a contract with nonce 1, which never sent a transaction itself",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the code calls the ecrecover precompile (address 0x01) with all remaining gas",
+  "status": "ok",
+  "found": "present in 8,380 bytes"
+ },
+ {
+  "id": "self-only",
+  "says": "the recovered address is masked and compared with ADDRESS, the running account itself",
+  "status": "ok",
+  "found": "present in 8,380 bytes"
+ }
+]

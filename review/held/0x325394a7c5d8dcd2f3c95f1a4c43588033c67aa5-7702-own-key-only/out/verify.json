@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "one selector (0xda0980c7) runs a call only when the recovered signer is ADDRESS; own key runs and another key reverts at a stand-in; no 1271, no stored key; account holds 0 ETH",
+ "notes": [],
+ "claims": "e7d32cb69ba1593e4827c22643d9fe26396c68625aa8923a2bbe98bf6d7fe43c",
+ "model": "another model, from --prepare",
+ "at": "2026-12-26T18:16:49Z"
+}

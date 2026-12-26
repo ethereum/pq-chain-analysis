@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "what-1", "holds": false, "why": "The removal says the signed path serves only accounts that delegate to this address. But this address is a module: router 0x8830b461 maps selector 0x8f80a59a to it and its fallback DELEGATECALLs it, and account 0x06448497 delegates to that router, so the self-check runs in that account's context. The module's code also embeds the router address.", "checks": ["acct-deleg", "router-map", "router-dcall", "module-names-router", "selfcmp"]},
+  {"part": "disproof", "holds": false, "why": "The disproof rests on 'not-in-use' with no live address running this code, but EIP-7702 account 0x06448497 runs this module at the block through router 0x8830b461's delegate-call. The module address may itself not be in use alone, but the removal must name those accounts (covered by card contract-06448497-7702-own-key-only) rather than 'none'.", "checks": ["acct-deleg", "router-map", "router-dcall"]},
+  {"part": "facts", "holds": true, "why": "The module holds 2,927 bytes of real code and no ETH at the block; it recovers with all gas and compares with ADDRESS", "checks": ["selfcmp", "eth0"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "the dossier's scan, use and replays are empty: no recoveries are recorded for this address"},
+  "unnamed-call": {"result": "does-not-apply", "note": "dossier scan.codes is empty; the decompiled module shows only the ecrecover staticcall, no delegate-call"},
+  "other-contract": {"result": "refutes", "note": "router 0x8830b461 maps selector 0x8f80a59a to this module and delegate-calls it from its fallback, so delegating accounts depend on this module's signature check", "checks": ["router-map", "router-dcall"]},
+  "proxies": {"result": "refutes", "note": "this code runs with the account's own state in 0x0644849739ffe5e30d1b3731d211bb11285dd411, an EIP-7702 account delegating to router 0x8830b461, which delegate-calls this module (its card findings/contract-06448497-7702-own-key-only.md counts 2 such accounts)", "checks": ["acct-deleg", "router-map", "router-dcall"]},
+  "disproof-read": {"result": "refutes", "note": "'no account delegates to it' is true of this exact address but does not decide the disproof: accounts reach this code through the router; the author's own checks do not read the router or its accounts", "checks": ["acct-deleg", "router-map"]},
+  "reopened": {"result": "does-not-apply", "note": "the removal claims no closed or unset state; it rests on the address not being in use"},
+  "live-copies": {"result": "refutes", "note": "the removal says the live addresses that run this code are none, but account 0x0644849739ffe5e30d1b3731d211bb11285dd411 runs it at the block, through router 0x8830b461 (and the card on that account counts 2 accounts on the router)", "checks": ["acct-deleg", "router-map", "router-dcall"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "live-copies: 'Live addresses that run this code: none' is wrong; EIP-7702 account 0x06448497 (delegating to router 0x8830b461, which delegate-calls this module for selector 0x8f80a59a) runs it at the block; the removal must name the router's accounts and point to card contract-06448497-7702-own-key-only",
+  "what-1: the path does not serve only accounts that delegate to this address; it serves accounts delegating to router 0x8830b461, whose fallback DELEGATECALLs this module"
+ ],
+ "checks": [
+  {"id": "acct-deleg", "code": "0x0644849739ffe5e30d1b3731d211bb11285dd411", "is": "delegation", "target": "0x8830b4616ed800dc57ecf382ad10c644ddb07906", "says": "the account delegates by EIP-7702 to router 0x8830b461"},
+  {"id": "router-map", "call": "0x8830b4616ed800dc57ecf382ad10c644ddb07906", "data": "0x456f1c718f80a59a00000000000000000000000000000000000000000000000000000000", "is": "0x0000000000000000000000008dadb7551cd6bc889ca6eb3562537546bf90119b", "says": "the router maps selector 0x8f80a59a to this module"},
+  {"id": "router-dcall", "bytecode": "0x8830b4616ed800dc57ecf382ad10c644ddb07906", "has": "565b03915af4", "says": "the router's fallback delegate-calls the module with all remaining gas"},
+  {"id": "module-names-router", "bytecode": "0x8dadb7551cd6bc889ca6eb3562537546bf90119b", "has": "8830b4616ed800dc57ecf382ad10c644ddb07906", "says": "the module's code embeds the router's address"},
+  {"id": "selfcmp", "bytecode": "0x8dadb7551cd6bc889ca6eb3562537546bf90119b", "has": "5b306001600160a01b039091160361035457", "says": "the module compares the recovered address with ADDRESS and reverts otherwise"},
+  {"id": "eth0", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8dadb7551cd6bc889ca6eb3562537546bf90119b"], "is": "0", "says": "the module holds no ETH"}
+ ]
+}

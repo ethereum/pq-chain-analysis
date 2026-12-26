@@ -1,0 +1,149 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card to read",
+  "whose_money": "removal: no card to read",
+  "what_can_the_team_do": "removal: no card to read"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "real code (23,777 bytes), no ETH, self-context guard and own-address constant re-read at the block; the study's runs.tsv shows run_by_7702 0 and no proxy, clone or delegate runner, copies_at_block has no line for it, and no PQ-20 list exists for its delegation hash: no account runs this code, and the address itself has no key",
+   "checks": [
+    "code-is-contract",
+    "no-eth",
+    "self-guard",
+    "self-const",
+    "no-1967"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "the address holds 23,777 bytes of contract code, not a delegation, and no ETH; upgradeToAndCall from itself reverts with 0x9f03a026 (the self-context guard, decompiled line 108 compares the constant 0x2e6df066... with address(this)); a contract-created address has no key, so its own-key checks can only matter in accounts that delegate to it",
+   "checks": [
+    "code-is-contract",
+    "no-eth",
+    "self-guard",
+    "self-const"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the constant own address appears in the runtime code and decompiled lines 80, 108 and 630 compare it with address(this)",
+   "checks": [
+    "self-const"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "review/data/runs.tsv.gz row for this address: proxies_here 0, copies_direct 0, copies_same_deployer 0, run_by_proxy 0, run_by_delegate 0, run_by_7702 0; review/data/copies_at_block.tsv.gz and copies.tsv.gz have no line for it; no copies list or counted.tsv entry for keccak(0xef0100||address) = 0xec9b19cb...; the dossier's copies and dependents are empty; the code hash 0x8024ccc8... is in no table; the address is not itself an ERC-1967 proxy",
+   "checks": [
+    "code-is-contract",
+    "no-1967"
+   ]
+  },
+  {
+   "part": "rests_on",
+   "holds": true,
+   "why": "the removal says it rests on not-in-use and names no live runner; every table available (runs.tsv, copies_at_block, copies lists) agrees that none runs this code",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the dossier's scan is empty (no window, no recovered, no replays): the row was added in review with no traces; nothing records a recovery in this address's context, and a contract-created address has no key whose signature its own-key check could accept",
+   "checks": [
+    "code-is-contract"
+   ]
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "the removal does not rest on the absence of a recovery call; it rests on nobody running the code, so the shape of a call in the code does not change it"
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the dossier's dependents are empty and runs.tsv shows no proxy, clone or delegate-call runner; nothing found that checks a signature on its behalf",
+   "checks": [
+    "code-is-contract"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "the dossier's scan.implementation_of is empty (no proxy in the study's table points at this address); runs.tsv also shows run_by_proxy 0 and proxies_here 0, and its own ERC-1967 slot is zero",
+   "checks": [
+    "no-1967"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "the deciding facts re-read at block 26438999: real code of 23,777 bytes (not a delegation), zero ETH, the self-context revert 0x9f03a026, the own-address constant; the not-in-use part agrees with runs.tsv (run_by_7702 0) and copies_at_block (no line)",
+   "checks": [
+    "code-is-contract",
+    "no-eth",
+    "self-guard",
+    "self-const"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "nothing here is closed or unset by a setter; any EOA could delegate to this code later, which would make a new account in use and a new row, but at the block none does; the address itself cannot be made to sign since it has no key",
+   "checks": [
+    "self-guard"
+   ]
+  },
+  "live-copies": {
+   "result": "tried-holds",
+   "note": "the removal names no live runner; the dossier's copies and dependents are empty, the study's family 2b4a4791... has copies 1 (this address) and runs.tsv lists zero runners of every kind; no PQ-20 copies list or counted.tsv entry exists for its delegation hash",
+   "checks": [
+    "code-is-contract"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-is-contract",
+   "code": "0x2e6df066b930bd1a155f2705f54db555db03bbd3",
+   "is": "contract",
+   "bytes": 23777,
+   "says": "the address holds 23,777 bytes of real code, not a delegation"
+  },
+  {
+   "id": "no-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2e6df066b930bd1a155f2705f54db555db03bbd3"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH"
+  },
+  {
+   "id": "self-guard",
+   "call": "0x2e6df066b930bd1a155f2705f54db555db03bbd3",
+   "data": "0x4f1ef286000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x2e6df066b930bd1a155f2705f54db555db03bbd3",
+   "reverts_with": "0x9f03a026",
+   "says": "upgradeToAndCall refuses to run in the code's own context"
+  },
+  {
+   "id": "self-const",
+   "bytecode": "0x2e6df066b930bd1a155f2705f54db555db03bbd3",
+   "has": "2e6df066b930bd1a155f2705f54db555db03bbd3",
+   "says": "the runtime code holds its own address as a constant"
+  },
+  {
+   "id": "no-1967",
+   "storage": "0x2e6df066b930bd1a155f2705f54db555db03bbd3",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the address is not itself an ERC-1967 proxy"
+  }
+ ]
+}

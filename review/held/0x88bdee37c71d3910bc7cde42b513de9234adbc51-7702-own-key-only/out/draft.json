@@ -1,0 +1,23 @@
+{
+ "verdict": "not-affected",
+ "used_decompiled": true,
+ "disproof": {
+  "text": "This address is EIP-7702 delegate code, not an account that uses it: it holds real code of its own (no delegation), holds no ETH, and its one signature check accepts only a signature recovered to the running account itself (recovered address non-zero and equal to ADDRESS). At its own address that account is a contract whose address no private key controls, so nothing signed is accepted here and nobody relies on this address's own state; no account delegated to this code and no other contract ran the same code at the block (reader's history of code changes), so the code is not in use.",
+  "checks": ["code", "eth", "ecrecover", "self-only", "nonce"],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [],
+ "mechanism": "Unverified code, read from bytecode and a decompiler's reading. The signed function (selector 0xd9c74283) checks a 65-byte signature: it calls the ecrecover precompile (bytes at 0x132e-0x1344: PUSH1 0x01 as target, GAS, STATICCALL) and then requires the recovered address to be non-zero and equal to ADDRESS (0x1361-0x137f). revoke() (0xb6549f75) requires msg.sender == address(this). So the code is account logic that accepts only the running account's own key: as an EIP-7702 delegate, ecrecover still recovers the delegating EOA, so the delegate itself is not broken by EIP-8151. The code also embeds its own address (0x88bdee37...) three times, compared with an argument together with block.chainid, which binds signed messages to this delegate. It calls a constant contract 0x53f87b2d5b116e03a654ce29755f3438086cdf77 (selector 0x3367cca5) as a lookup.",
+ "ruled_out": [
+  "a card on this address itself: it has real code (8,380 bytes, not a 0xef0100 delegation), nonce 1 and no ETH, and a signature recovered to its own address cannot be produced, since no key controls a contract-created address.",
+  "copies or delegating accounts in use: the dossier lists no copies, and the reader's history of code changes to block 26,438,999 shows no account delegating to this address and no other contract with the same code hash."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "code", "code": "0x88bdee37c71d3910bc7cde42b513de9234adbc51", "is": "contract", "bytes": 8380, "says": "the address holds 8,380 bytes of real code of its own, not an EIP-7702 delegation"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x88bdee37c71d3910bc7cde42b513de9234adbc51"], "is": "0", "says": "the address holds no ETH"},
+  {"id": "nonce", "nonce": "0x88bdee37c71d3910bc7cde42b513de9234adbc51", "is": 1, "says": "the address is a contract with nonce 1, which never sent a transaction itself"},
+  {"id": "ecrecover", "bytecode": "0x88bdee37c71d3910bc7cde42b513de9234adbc51", "has": "60019060a0016020604051602081039080840390855afa", "says": "the code calls the ecrecover precompile (address 0x01) with all remaining gas"},
+  {"id": "self-only", "bytecode": "0x88bdee37c71d3910bc7cde42b513de9234adbc51", "has": "6001600160a01b0381163014", "says": "the recovered address is masked and compared with ADDRESS, the running account itself"}
+ ]
+}

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "code-self",
+  "says": "this address holds 12,579 bytes of real code, not a delegation",
+  "status": "ok",
+  "found": "contract, 12,579 bytes"
+ },
+ {
+  "id": "recover-once",
+  "says": "the code calls precompile 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 12,579 bytes"
+ },
+ {
+  "id": "cmp-self",
+  "says": "the recovered address is compared with ADDRESS and a mismatch jumps to the revert at 0x0c9d",
+  "status": "ok",
+  "found": "present in 12,579 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 12,579 bytes"
+ },
+ {
+  "id": "eth-self",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deleg-d632",
+  "says": "0xd6329f86 delegates to this address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26"
+ },
+ {
+  "id": "nonce-d632",
+  "says": "0xd6329f86 has sent 37 transactions: a live account",
+  "status": "ok",
+  "found": "37"
+ },
+ {
+  "id": "deleg-ce94",
+  "says": "0xce94e84c delegates to the other same-code delegate, not this address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0xb6ebf69e3639069122d161625583f24cfe581608"
+ },
+ {
+  "id": "deleg-fb4f",
+  "says": "0xfb4fd8c8 delegates to the other same-code delegate, not this address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0xb6ebf69e3639069122d161625583f24cfe581608"
+ }
+]

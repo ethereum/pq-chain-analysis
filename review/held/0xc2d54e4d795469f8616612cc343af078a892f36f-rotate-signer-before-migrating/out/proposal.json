@@ -1,0 +1,153 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the shared implementation of Immutable's Sequence-based wallets, not a wallet. Its own image hash slot is empty and its nonce is 0, so no signer was ever set or used here. With no stored image hash, a signature is accepted only when the CREATE2 address built from the factory, the image hash and the wallet proxy's init code hash equals this address; that address would run the 52-byte wallet proxy, while this one runs the 15,883-byte module, so no image hash can be stored here and nothing signs for it. The signatures are checked in the wallets that delegate to this code (recoveries seen for this code run in their context), each with its own image hash: the wallets that factory 0x8fa5088d deployed, whose nonce of 3,566 counts them. The ones named here are the four that hold or were used most and two more read at the block; thousands of others run this code.",
+  "checks": [
+   "impl-img",
+   "impl-nonce",
+   "impl-code",
+   "dyn-check",
+   "self-only",
+   "w1-impl",
+   "w1-img",
+   "w1-code",
+   "w2-impl",
+   "w2-img",
+   "w3-impl",
+   "w3-img",
+   "w4-impl",
+   "w4-img",
+   "fac-nonce",
+   "omit1-img",
+   "omit1-impl",
+   "omit2-img",
+   "omit2-impl"
+  ],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [
+  "0x312174c16c7eccb7214bf5f2453165dfd2c497e5",
+  "0x369948b846ae892c365fc7330ac70a705f0fdfff",
+  "0xe101e4967e0aff04230fe649a42cec60a0dd82e8",
+  "0x90322a937e55bfbb5796e855b034d756def9b0b6",
+  "0xf69df15460d4ffd067733aadf171ee779450eba1",
+  "0x58c20fe41c23e2034ff0a498076ac7dc3457f2c8"
+ ],
+ "questions": null,
+ "results": [
+  {
+   "id": "impl-img",
+   "says": "no image hash (signer set) is stored at the implementation itself",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "impl-nonce",
+   "says": "the implementation never executed a signed transaction of its own",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "impl-code",
+   "says": "the address runs the full wallet module, not the 52-byte wallet proxy the factory deploys",
+   "status": "ok",
+   "found": "contract, 15,883 bytes"
+  },
+  {
+   "id": "dyn-check",
+   "says": "with no stored image hash, a signature counts only if the CREATE2 address from the factory, the image hash and the proxy init code hash is this address",
+   "status": "ok",
+   "found": "contracts/modules/commons/ModuleAuthDynamic.sol lines 31-46 (the run's source cache): bytes32 storedImageHash = ModuleStorage.readBytes32(ImageHashKey.IMAGE_HASH_KEY); if (storedImageHash == 0) { // No imag"
+  },
+  {
+   "id": "self-only",
+   "says": "updateImageHash can only be called by the wallet itself, after a valid signature",
+   "status": "ok",
+   "found": "contracts/modules/commons/ModuleSelfAuth.sol lines 7-7 (the run's source cache): require(msg.sender == address(this), \"ModuleSelfAuth#onlySelf: NOT_AUTHORIZED\");"
+  },
+  {
+   "id": "w1-impl",
+   "says": "this wallet proxy runs the code of 0xc2d54e4d",
+   "status": "ok",
+   "found": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f"
+  },
+  {
+   "id": "w1-img",
+   "says": "this wallet has its own signer set stored",
+   "status": "ok",
+   "found": "0x83754eba148f7fbf221240f678a66316de8eb33978560c10bae267afac0f9d31"
+  },
+  {
+   "id": "w1-code",
+   "says": "the wallet is the small proxy that delegates to the stored implementation",
+   "status": "ok",
+   "found": "contract, 52 bytes"
+  },
+  {
+   "id": "w2-impl",
+   "says": "this wallet proxy runs the code of 0xc2d54e4d",
+   "status": "ok",
+   "found": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f"
+  },
+  {
+   "id": "w2-img",
+   "says": "this wallet has its own signer set stored",
+   "status": "ok",
+   "found": "0x8053982d02a4ee7a8a6ad6d1c1b5df944c0f5714bf44c49d0762a02404b58247"
+  },
+  {
+   "id": "w3-impl",
+   "says": "this wallet proxy runs the code of 0xc2d54e4d",
+   "status": "ok",
+   "found": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f"
+  },
+  {
+   "id": "w3-img",
+   "says": "this wallet has its own signer set stored",
+   "status": "ok",
+   "found": "0xab1bb4eec51e65440ecf17ab0a2be8f4c965eb6f0693948a06d42c362a106107"
+  },
+  {
+   "id": "w4-impl",
+   "says": "this wallet proxy runs the code of 0xc2d54e4d",
+   "status": "ok",
+   "found": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f"
+  },
+  {
+   "id": "w4-img",
+   "says": "this wallet has its own signer set stored",
+   "status": "ok",
+   "found": "0x0f50945636d15e4a47c86cbad0872bbde5b51dee866989a8820833e53fa8fd2c"
+  },
+  {
+   "id": "fac-nonce",
+   "says": "the wallet factory has created thousands of contracts",
+   "status": "ok",
+   "found": "3566"
+  },
+  {
+   "id": "omit1-impl",
+   "says": "wallet 0xf69df154 runs the code of 0xc2d54e4d",
+   "status": "ok",
+   "found": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f"
+  },
+  {
+   "id": "omit1-img",
+   "says": "wallet 0xf69df154 has its own signer set stored",
+   "status": "ok",
+   "found": "0xe88b7eef90930ff6af6855b51d0e4f64e73e47c9f59dd2a6bdeaddacbd21dc4f"
+  },
+  {
+   "id": "omit2-impl",
+   "says": "wallet 0x58c20fe4 runs the code of 0xc2d54e4d",
+   "status": "ok",
+   "found": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f"
+  },
+  {
+   "id": "omit2-img",
+   "says": "wallet 0x58c20fe4 has its own signer set stored",
+   "status": "ok",
+   "found": "0x3bfcfd23df6247e1f218a8d91090ae20bc54ba345b35636e1ed5e08e5b8db082"
+  }
+ ]
+}

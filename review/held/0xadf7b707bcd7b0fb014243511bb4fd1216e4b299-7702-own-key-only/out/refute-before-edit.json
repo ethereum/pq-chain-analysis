@@ -1,0 +1,42 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal, no card: the cold read is skipped.",
+  "how_bad": "A removal, no card.",
+  "whose_money": "A removal, no card.",
+  "what_can_the_team_do": "A removal, no card."
+ },
+ "parts": [
+  {"part": "disproof", "holds": false, "why": "It removes the delegate as not in use and sends the card to the delegating account 0xddf28c84; PQ-20 files one card per delegate for every account on it, and 0xddf28c84 runs this code with a controller set. The removal could rest only on the code (a stored controller executes by direct call), which it does not claim", "checks": ["delegated", "controller-there", "controller-executes"]},
+  {"part": "what-1", "holds": false, "why": "The facts hold (6,253 bytes of logic, controller() zero, no ETH here), but 'not itself an account in use' does not make it unused: under the PQ-20 rule (patterns.md PQ-20; AGENTS.md 'Except PQ-20') the delegate address is the one card, and an account delegates to it and has set it up", "checks": ["code-here", "unset-here", "delegated", "controller-there"]},
+  {"part": "what-2", "holds": true, "why": "Decompiled setup (selectors 0x8c89cf4b, 0x550705b5, 0x65ca5722): the 65-byte signature is recovered and must equal address(this), else 0x5e898b91; then the controller is stored", "checks": ["self-sig"]},
+  {"part": "what-3", "holds": false, "why": "0xddf28c84 does delegate here with a controller set, but 'that account is where a card belongs' contradicts the rule: one card per delegate address, its copies being the accounts that delegate to it (patterns.md PQ-20, owner 2026-12-23). That no other account delegates here could not be checked without a wide scan", "checks": ["delegated", "controller-there"]},
+  {"part": "rests_on", "holds": false, "why": "It rests on not-in-use, but for PQ-20 a delegate is in use through the accounts that delegate to it. The ground that could hold is the code: after setup a stored controller (here an EOA, 0xd8bf03…) runs execute(address,uint256,bytes) by direct call with no signature, so the self-signature only gates the first setup", "checks": ["controller-executes", "stranger-refused", "execute-sel"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "could-not-check", "note": "the dossier's scan is empty (no window, no recoveries, no replays); a trace of the delegator's transactions would be needed, and traces are refused"},
+  "unnamed-call": {"result": "could-not-check", "note": "the dossier has no scan.codes; the decompiled code shows a direct call to the precompile for the self-signature, but no scanner reading of this code exists"},
+  "other-contract": {"result": "tried-holds", "note": "the signature is recovered in this code itself (ecrecover result compared with ADDRESS); no other contract is called to check it, and no ERC-1271 path exists", "checks": ["self-sig", "no-1271-here"]},
+  "proxies": {"result": "refutes", "note": "scan.implementation_of is empty, but 0xddf28c84 runs this code by EIP-7702 delegation with its own state (controller set): the code is in use, and under PQ-20 that use belongs to this delegate's card, not to a card of the account", "checks": ["delegated", "controller-there"]},
+  "disproof-read": {"result": "refutes", "note": "the reads are right and at the pinned block, but they decide nothing for PQ-20: controller() and the balance of the delegate itself never matter, since the rule files the delegate for the accounts on it", "checks": ["unset-here", "eth-here"]},
+  "reopened": {"result": "tried-holds", "note": "setup here needs a signature that recovers 0xadf7b707 itself, a contract address with no key, so its controller stays unset; this does not save the removal, which fails on placement", "checks": ["unset-here", "self-sig"]},
+  "live-copies": {"result": "could-not-check", "note": "it names 0xddf28c84, which is live; whether other accounts delegate here needs a scan of delegations (no list under results/copies for keccak(0xef0100||delegate)), and the old row's family (e2d057b0…, 2 addresses) is not named in the dossier"}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "placement: for PQ-20 the delegate address carries the one card for every account on it; moving it to the delegating account 0xddf28c84 contradicts patterns.md PQ-20 and AGENTS.md ('Except PQ-20')",
+  "rests_on: 'not-in-use' is the wrong ground, since 0xddf28c84 uses this code; a removal must rest on the code: after setup a stored controller executes by direct call with no signature, so the self-signature only gates the first setup; otherwise keep a PQ-20 notice on this delegate",
+  "live-copies: the list of accounts that delegate here is not shown complete; no delegation list or count backs 'the one account'"
+ ],
+ "checks": [
+  {"id": "controller-executes", "call": "0xddf28c84c10ac27a3d12d1e611242584b0edf25d", "from": "0xd8bf03040b532bc3383e1773a0f9f62ba1f88f83", "data": "0xb61d27f60000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000", "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000", "says": "the stored controller runs execute(address,uint256,bytes) on the delegating account by direct call, with no signature"},
+  {"id": "stranger-refused", "call": "0xddf28c84c10ac27a3d12d1e611242584b0edf25d", "from": "0x0000000000000000000000000000000000000001", "data": "0xb61d27f60000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000", "reverts_with": "0x66719b7a0000000000000000000000000000000000000000000000000000000000000001", "says": "anyone else is refused (NotController), so the direct path is the controller's"},
+  {"id": "execute-sel", "selector": "0xadf7b707bcd7b0fb014243511bb4fd1216e4b299", "fn": "execute(address,uint256,bytes)", "says": "the logic has a direct execute function beside the signed setup"},
+  {"id": "no-1271-here", "selector": "0xadf7b707bcd7b0fb014243511bb4fd1216e4b299", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 path"},
+  {"id": "code-here", "code": "0xadf7b707bcd7b0fb014243511bb4fd1216e4b299", "is": "contract", "bytes": 6253, "says": "the logic is real code here"},
+  {"id": "unset-here", "call": "0xadf7b707bcd7b0fb014243511bb4fd1216e4b299", "fn": "controller()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the delegate itself was never set up"},
+  {"id": "eth-here", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xadf7b707bcd7b0fb014243511bb4fd1216e4b299"], "is": "0", "says": "the delegate holds no ETH"},
+  {"id": "self-sig", "bytecode": "0xadf7b707bcd7b0fb014243511bb4fd1216e4b299", "has": "6001600160a01b0381163014610e11", "says": "the recovered signer is compared with ADDRESS"},
+  {"id": "delegated", "code": "0xddf28c84c10ac27a3d12d1e611242584b0edf25d", "is": "delegation", "target": "0xadf7b707bcd7b0fb014243511bb4fd1216e4b299", "says": "0xddf28c84 delegates to this logic"},
+  {"id": "controller-there", "call": "0xddf28c84c10ac27a3d12d1e611242584b0edf25d", "fn": "controller()(address)", "is": "0xd8bf03040b532bC3383e1773A0f9F62Ba1F88F83", "says": "the delegating account has set up the logic"}
+ ]
+}

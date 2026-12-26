@@ -1,0 +1,30 @@
+{
+ "cold_read": {"what_is_wrong": "a removal: no card to read", "how_bad": "a removal: no card to read", "whose_money": "a removal: no card to read", "what_can_the_team_do": "a removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The delegate's only recovery (one STATICCALL to address 1, all gas) sits behind a check that the account's own code is a 23-byte EIP-7702 delegation, and compares the result with address(this); EIP-8151 still recovers a delegated account, and as real code the setup reverts before recovering. All other functions are owner-by-CALLER with no signature; the owner is an EOA", "checks": ["one-recovery", "self-compare", "delegated-gate", "owner-caller", "owner-eoa"]},
+  {"part": "what-1", "holds": true, "why": "Disassembly of the delegate 0xb3a3…018a has exactly one STATICCALL, to address 1 with all gas (60015afa), in selector 0xc1a58715 only; before it the code EXTCODECOPYs address(this), reverts 0x9ccd6d76 unless it is 23 bytes starting ef0100 naming this logic, and after it requires the recovered address == address(this). Under EIP-8151 a delegated account still recovers; as real code the call reverts before recovery (author's real-code check, re-read)", "checks": ["one-recovery", "self-compare", "delegated-gate"]},
+  {"part": "what-2", "holds": true, "why": "transferOwnership (f2fde38b), the token sweep (e63ea408) and the ETH sweep (02ba7395) compare CALLER with the owner slot and revert 0x30cd7471 otherwise; no signature is read there. initialize(address) always reverts. The owner 0x9ed5…c1a0 is an EOA (no code, nonce 479), and a direct call keeps working whatever account type it later has", "checks": ["owner-caller", "owner-eoa", "owner-is"]},
+  {"part": "rests_on", "holds": true, "why": "The removal rests on the code: the self-only recovery is gated on the account being a delegation, which holds for any account delegating to this logic; the setup state of this account is a side fact (already initialised)", "checks": ["delegated-gate"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "the dossier's scan is empty: no traced recoveries or replays for this address; any recovery it made would be the one-time self-only setup, which EIP-8151 still recovers for a delegation"},
+  "unnamed-call": {"result": "tried-holds", "note": "the only STATICCALL targets the literal address 1 (60015afa); the other CALLs are the owner-gated token transfer and ETH send; no DELEGATECALL opcode in the code", "checks": ["one-recovery"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty, and the logic makes no call to another verifier: the only signature check is its own ecrecover", "checks": ["one-recovery"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; it is itself an EIP-7702 account delegating to the logic, and the removal rests on the logic's code, which behaves the same in every delegating account", "checks": ["acct-delegation"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26438999: the account is a delegation to 0xb3a3…018a, the self-compare and the delegation gate are in the delegate's bytecode, the setup slot reads 1", "checks": ["acct-delegation", "self-compare", "delegated-gate", "inited"]},
+  "reopened": {"result": "tried-holds", "note": "the setup is closed here (initialized slot 1; initialize(address) always reverts), but the removal does not rest on that: reopened in another delegating account, the setup still accepts only the account's own key while delegated, which EIP-8151 exempts, and refuses as real code before any recovery", "checks": ["inited", "delegated-gate"]},
+  "live-copies": {"result": "tried-holds", "note": "the removal says it rests on the code, and its reason (recovery only behind the delegation gate) holds for every account delegating to this logic; dossier copies is empty, the old row's family count of 2 is covered by the code argument", "checks": ["delegated-gate"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "acct-delegation", "code": "0xa4544657e60fae06bb007bc3b6f5eb0d59c7f385", "is": "delegation", "target": "0xb3a304a9b9ba66a886ba7876488aedc4438c018a", "says": "the account is an EIP-7702 delegation to the logic"},
+  {"id": "one-recovery", "bytecode": "0xb3a304a9b9ba66a886ba7876488aedc4438c018a", "has": "5282805260015afa156105ea", "says": "the recovery is a STATICCALL to address 1 with all remaining gas"},
+  {"id": "self-compare", "bytecode": "0xb3a304a9b9ba66a886ba7876488aedc4438c018a", "has": "5f516001600160a01b031680156105db5730036105db57", "says": "the recovered address must be non-zero and equal address(this)"},
+  {"id": "delegated-gate", "bytecode": "0xb3a304a9b9ba66a886ba7876488aedc4438c018a", "has": "303c601782510361061257", "says": "the logic copies its own account code and reverts unless it is 23 bytes"},
+  {"id": "owner-caller", "bytecode": "0xb3a304a9b9ba66a886ba7876488aedc4438c018a", "has": "33036100f457", "says": "owner functions compare the caller with the stored owner"},
+  {"id": "owner-is", "call": "0xa4544657e60fae06bb007bc3b6f5eb0d59c7f385", "fn": "owner()(address)", "is": "0x9ed59587af8d7e156707539b9a4a22e7b3cac1a0", "says": "the owner is a separate address"},
+  {"id": "owner-eoa", "code": "0x9ed59587af8d7e156707539b9a4a22e7b3cac1a0", "is": "empty", "says": "the owner holds no code"},
+  {"id": "inited", "storage": "0xa4544657e60fae06bb007bc3b6f5eb0d59c7f385", "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the one-time setup has run at this account"}
+ ]
+}

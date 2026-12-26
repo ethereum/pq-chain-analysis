@@ -1,0 +1,39 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A removal: no card. The author says this address is only the shared module behind Immutable's wallet proxies and checks no signature of its own.",
+  "how_bad": "A removal has no card; step skipped.",
+  "whose_money": "A removal has no card; step skipped.",
+  "what_can_the_team_do": "A removal has no card; step skipped."
+ },
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The image hash slot at this address is empty and the address runs the 15,883-byte module; with no stored image hash, ModuleAuthDynamic.sol lines 31-46 accept a signature only when the CREATE2 address from FACTORY, the image hash and the proxy init code hash is this address, which would hold the 52-byte proxy, not this code. execute (ModuleCalls.sol 65-67) needs that signature, and updateImageHash / updateImplementation / selfExecute are onlySelf, so nothing can sign for or set state at this address.", "checks": ["impl-img", "impl-code", "dyn-check", "exec-sig", "self-only"]},
+  {"part": "live-addresses", "holds": false, "why": "The removal lists four wallets as the live addresses that run this code. The factory 0x8fa5088d has a nonce of 3,566, and a scan of only 60,000 blocks of its WalletDeployed logs finds at least 11 more wallets; five I read (0xf69df154, 0x58c20fe4, 0xfd90ed4f, 0xbb89b557, 0x3e3efac9) store 0xc2d54e4d as their implementation and have their own image hash. The list is not the set of live addresses that run this code.", "checks": ["fac-nonce", "omit1-log", "omit1-impl", "omit1-img", "omit2-impl", "omit2-img"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "The dossier's scan is empty: no traces or replays name recoveries by this address. The row's rec14 counts recoveries for the code, which run in the proxies' context (delegatecall), not at this address; its own nonce() is 0.", "checks": ["impl-nonce"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes is empty. The code's only delegatecall (ModuleCalls._execute) is reached from execute only after _signatureValidation passes, or from onlySelf selfExecute; neither can succeed at this address.", "checks": ["exec-sig", "self-only"]},
+  "other-contract": {"result": "tried-holds", "note": "dependents is empty in the dossier; the wallets delegate to this code but check signatures against their own stored image hashes, not this address's state.", "checks": ["omit1-img"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty; the author itself names proxies that run this code with their own state, and by the rules each wallet in use is its own row, not this implementation. The incompleteness of that list is under live-copies.", "checks": ["omit1-impl"]},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26438999: the image hash slot at this address is zero and its code is 15,883 bytes.", "checks": ["impl-img", "impl-code"]},
+  "reopened": {"result": "tried-holds", "note": "The image hash can be stored only by updateImageHash (onlySelf) or the first execute, both needing a signature accepted by the CREATE2 test that cannot match this non-proxy address; nothing can set it.", "checks": ["self-only", "dyn-check"]},
+  "live-copies": {"result": "refutes", "note": "The removal rests on not-in-use and names four live wallets, but the factory (nonce 3,566) deployed many more; at least five other wallets found in a short log window store this implementation and their own signer set.", "checks": ["fac-nonce", "omit1-log", "omit1-impl", "omit1-img", "omit2-impl", "omit2-img"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "live-copies: the list of live addresses running this code names only four wallets; the factory 0x8fa5088d (nonce 3,566) deployed many more, e.g. 0xf69df15460d4ffd067733aadf171ee779450eba1 and 0x58c20fe41c23e2034ff0a498076ac7dc3457f2c8 store this implementation with their own image hash; the removal should say the factory's wallets (thousands) run this code and name the source of the list, with a row for the one that holds the most"
+ ],
+ "checks": [
+  {"id": "impl-img", "storage": "0xc2d54e4d795469f8616612cc343af078a892f36f", "slot": "0xad348b32c79cd46ad46d61aede26d38affaee58f9a122f91eb271e08720464bf", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no image hash is stored at the implementation"},
+  {"id": "impl-nonce", "call": "0xc2d54e4d795469f8616612cc343af078a892f36f", "fn": "nonce()(uint256)", "is": "0", "says": "the implementation never executed a signed batch of its own"},
+  {"id": "impl-code", "code": "0xc2d54e4d795469f8616612cc343af078a892f36f", "is": "contract", "bytes": 15883, "says": "the address runs the full module, not the 52-byte proxy"},
+  {"id": "dyn-check", "source": "0xc2d54e4d795469f8616612cc343af078a892f36f", "file": "contracts/modules/commons/ModuleAuthDynamic.sol", "lines": [31, 46], "has": ") == address(this);", "says": "with no stored image hash, the CREATE2 address must equal this address"},
+  {"id": "exec-sig", "source": "0xc2d54e4d795469f8616612cc343af078a892f36f", "file": "contracts/modules/commons/ModuleCalls.sol", "lines": [65, 67], "has": "_signatureValidation(txHash, _signature)", "says": "execute runs calls only after the signature validates"},
+  {"id": "self-only", "source": "0xc2d54e4d795469f8616612cc343af078a892f36f", "file": "contracts/modules/commons/ModuleSelfAuth.sol", "line": 7, "has": "require(msg.sender == address(this)", "says": "setters are callable only by the wallet itself"},
+  {"id": "fac-nonce", "nonce": "0x8fa5088df65855e0daf87fa6591659893b24871d", "min": 3000, "says": "the wallet factory has created thousands of contracts"},
+  {"id": "omit1-log", "logs": "0x8fa5088df65855e0daf87fa6591659893b24871d", "topic": "0x195bcaf5c86c75410014291983a0bc0b60a4ae2874ff863699229144c361a216", "from": 26405657, "to": 26405657, "has": "f69df15460d4ffd067733aadf171ee779450eba1", "says": "the factory deployed wallet 0xf69df154, which the removal does not list"},
+  {"id": "omit1-impl", "storage": "0xf69df15460d4ffd067733aadf171ee779450eba1", "slot": "0x000000000000000000000000f69df15460d4ffd067733aadf171ee779450eba1", "is": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f", "says": "wallet 0xf69df154 runs the code of 0xc2d54e4d"},
+  {"id": "omit1-img", "storage": "0xf69df15460d4ffd067733aadf171ee779450eba1", "slot": "0xad348b32c79cd46ad46d61aede26d38affaee58f9a122f91eb271e08720464bf", "is": "0xe88b7eef90930ff6af6855b51d0e4f64e73e47c9f59dd2a6bdeaddacbd21dc4f", "says": "wallet 0xf69df154 has its own signer set stored"},
+  {"id": "omit2-impl", "storage": "0x58c20fe41c23e2034ff0a498076ac7dc3457f2c8", "slot": "0x00000000000000000000000058c20fe41c23e2034ff0a498076ac7dc3457f2c8", "is": "0x000000000000000000000000c2d54e4d795469f8616612cc343af078a892f36f", "says": "wallet 0x58c20fe4 runs the code of 0xc2d54e4d"},
+  {"id": "omit2-img", "storage": "0x58c20fe41c23e2034ff0a498076ac7dc3457f2c8", "slot": "0xad348b32c79cd46ad46d61aede26d38affaee58f9a122f91eb271e08720464bf", "is": "0x3bfcfd23df6247e1f218a8d91090ae20bc54ba345b35636e1ed5e08e5b8db082", "says": "wallet 0x58c20fe4 has its own signer set stored"}
+ ]
+}

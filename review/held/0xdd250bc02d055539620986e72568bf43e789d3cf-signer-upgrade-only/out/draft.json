@@ -1,0 +1,119 @@
+{
+ "verdict": "not-affected",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "disproof": {
+  "text": "This address is the implementation of a one-owner wallet and was never set up: its owner slot is empty and its owner list reads the zero address, so no key is trusted here. Two proxies run this code with their own owners (0xd33aaec8 and 0x39cf881a); the code is in use only through them.",
+  "checks": [
+   "impl-owner",
+   "impl-flag",
+   "impl-owners",
+   "setup-sel",
+   "p1-impl",
+   "p1-owner",
+   "p1-owners",
+   "p2-impl",
+   "p2-owner",
+   "p2-owners"
+  ],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [
+  "0x093637e3ee69f22a231a1e57649fc62d7d71b617",
+  "0x84f1f02b228f577e884a1203694de8971220d92b"
+ ],
+ "mechanism": "Unverified code, judged from the bytecode and a decompilation (VERSION reads 1.3.0-lab, threshold 1). setup(address) (selector 0x66d38203) stores one owner; execTransaction (0x6a761202) checks one signature against that owner. In a proxy's storage the owner sits in slot 1, and set-up proxies also hold 1 in slot 3. At this address both slots are zero and getOwners returns the zero address: setup was never called, so no key is trusted here. Proxies 0x093637e3 and 0x84f1f02b store this address in slot 0 and delegate every call to it; each has its owner set (slot 1) and a wallet nonce of 0, and each holds no ETH at the block.",
+ "ruled_out": [
+  "Use of this address on its own: its storage slots 1 and 3 are zero and getOwners returns [0x0], so it holds no owner key and its wallet nonce is 0.",
+  "Holdings here: getEthBalance of this address is 0 at the block, and the tool's multicall over the priced tokens answered 0 for each.",
+  "Someone could still call setup here and make it a wallet of their own; that is a new wallet, not this row's, and the proxies' state is unaffected.",
+  "The two proxies are in use as wallets with their owners set (0xd33aaec8, an account with no code, nonce 207; 0x39cf881a, which holds an EIP-7702 delegation, nonce 12); each needs its own row."
+ ],
+ "checks": [
+  {
+   "id": "impl-owner",
+   "storage": "0xdd250bc02d055539620986e72568bf43e789d3cf",
+   "slot": "0x1",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the implementation's owner slot is empty"
+  },
+  {
+   "id": "impl-flag",
+   "storage": "0xdd250bc02d055539620986e72568bf43e789d3cf",
+   "slot": "0x3",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 3, which holds 1 in each set-up proxy, is empty here"
+  },
+  {
+   "id": "impl-owners",
+   "call": "0xdd250bc02d055539620986e72568bf43e789d3cf",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x0000000000000000000000000000000000000000"
+   ],
+   "says": "the implementation's owner list is the zero address"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xdd250bc02d055539620986e72568bf43e789d3cf"
+   ],
+   "is": "0",
+   "says": "the implementation holds no ETH"
+  },
+  {
+   "id": "setup-sel",
+   "selector": "0xdd250bc02d055539620986e72568bf43e789d3cf",
+   "fn": "setup(address)",
+   "says": "the code has the setup function that stores the owner"
+  },
+  {
+   "id": "p1-impl",
+   "storage": "0x093637e3ee69f22a231a1e57649fc62d7d71b617",
+   "slot": "0x0",
+   "is": "0x000000000000000000000000dd250bc02d055539620986e72568bf43e789d3cf",
+   "says": "proxy 0x093637e3 runs this code"
+  },
+  {
+   "id": "p1-owner",
+   "storage": "0x093637e3ee69f22a231a1e57649fc62d7d71b617",
+   "slot": "0x3",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "proxy 0x093637e3 holds 1 in slot 3, as a set-up wallet"
+  },
+  {
+   "id": "p1-owners",
+   "call": "0x093637e3ee69f22a231a1e57649fc62d7d71b617",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0xd33aaec801ec5550f6a6227881ed27b36bba87b4"
+   ],
+   "says": "proxy 0x093637e3 has its own owner"
+  },
+  {
+   "id": "p2-impl",
+   "storage": "0x84f1f02b228f577e884a1203694de8971220d92b",
+   "slot": "0x0",
+   "is": "0x000000000000000000000000dd250bc02d055539620986e72568bf43e789d3cf",
+   "says": "proxy 0x84f1f02b runs this code"
+  },
+  {
+   "id": "p2-owner",
+   "storage": "0x84f1f02b228f577e884a1203694de8971220d92b",
+   "slot": "0x3",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "proxy 0x84f1f02b holds 1 in slot 3, as a set-up wallet"
+  },
+  {
+   "id": "p2-owners",
+   "call": "0x84f1f02b228f577e884a1203694de8971220d92b",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x39cf881a5b10519554f35fc2da6f58d402c4871f"
+   ],
+   "says": "proxy 0x84f1f02b has its own owner"
+  }
+ ]
+}

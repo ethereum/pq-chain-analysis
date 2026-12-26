@@ -1,0 +1,48 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is EIP-7702 delegate code, not an account that uses it: it holds real code of its own (no delegation), holds no ETH, and its one signature check accepts only a signature recovered to the running account itself (recovered address non-zero and equal to ADDRESS). At its own address that account is a contract whose address no private key controls, so nothing signed is accepted here and nobody relies on this address's own state; no account delegated to this code and no other contract ran the same code at the block (reader's history of code changes), so the code is not in use.",
+  "checks": [
+   "code",
+   "eth",
+   "ecrecover",
+   "self-only",
+   "nonce"
+  ],
+  "rests_on": "not-in-use"
+ },
+ "copies_in_use": [],
+ "questions": [],
+ "results": [
+  {
+   "id": "code",
+   "says": "the address holds 8,380 bytes of real code of its own, not an EIP-7702 delegation",
+   "status": "ok",
+   "found": "contract, 8,380 bytes"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "nonce",
+   "says": "the address is a contract with nonce 1, which never sent a transaction itself",
+   "status": "ok",
+   "found": "1"
+  },
+  {
+   "id": "ecrecover",
+   "says": "the code calls the ecrecover precompile (address 0x01) with all remaining gas",
+   "status": "ok",
+   "found": "present in 8,380 bytes"
+  },
+  {
+   "id": "self-only",
+   "says": "the recovered address is masked and compared with ADDRESS, the running account itself",
+   "status": "ok",
+   "found": "present in 8,380 bytes"
+  }
+ ]
+}

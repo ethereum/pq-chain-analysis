@@ -1,0 +1,158 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "isValidTicketSig recovers the signer with ECDSA and requires it to be the ticket's sender",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1209-1210 (the run's source cache): address signer = ECDSA.recover(ECDSA.toEthSignedMessageHash(_ticketHash), _sig); return signer != address(0) && _sender "
+ },
+ {
+  "id": "sigreq",
+  "says": "a winning ticket is accepted only with a valid sender signature",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1173-1176 (the run's source cache): require( isValidTicketSig(_ticket.sender, _sig, _ticketHash), \"invalid signature over ticket hash\" );"
+ },
+ {
+  "id": "ecrecover",
+  "says": "the recovery ends in the ecrecover precompile",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 833-833 (the run's source cache): return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "redeem",
+  "says": "redeemWinningTicket checks the ticket and its signature at redemption, when the system is not paused",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 963-975 (the run's source cache): function redeemWinningTicket( Ticket memory _ticket, bytes memory _sig, uint256 _recipientRand ) public whenSystemNotPau"
+ },
+ {
+  "id": "payout",
+  "says": "a redeemed ticket's value is credited to the recipient's fees",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1273-1282 (the run's source cache): function winningTicketTransfer(address _recipient, uint256 _amount, bytes memory _auxData) internal { (uint256 creationR"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw pays the caller's deposit and reserve after its unlock, with no signature",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1062-1084 (the run's source cache): function withdraw() public whenSystemNotPaused { Sender storage sender = senders[msg.sender]; uint256 deposit = sender.d"
+ },
+ {
+  "id": "locked",
+  "says": "a sender stays locked, and its tickets redeemable, until its withdraw round",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1189-1190 (the run's source cache): function isLocked(Sender memory _sender) internal view returns (bool) { return _sender.withdrawRound == 0 || roundsManag"
+ },
+ {
+  "id": "paused-mod",
+  "says": "whenSystemNotPaused reverts while the Controller is paused",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 146-147 (the run's source cache): modifier whenSystemNotPaused() { require(!controller.paused(), \"system is paused\");"
+ },
+ {
+  "id": "paused",
+  "says": "the Controller is paused at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "revert-fund",
+  "says": "funding a deposit through the proxy reverts as paused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: system is paused', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000)"
+ },
+ {
+  "id": "revert-withdraw",
+  "says": "withdraw through the proxy reverts as paused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: system is paused', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000)"
+ },
+ {
+  "id": "unpause",
+  "says": "the Controller's owner can unpause it",
+  "status": "ok",
+  "found": "Controller.sol lines 82-83 (the run's source cache): function unpause() onlyOwner whenPaused public { paused = false;"
+ },
+ {
+  "id": "setinfo",
+  "says": "the Controller's owner can register a new target address for an id",
+  "status": "ok",
+  "found": "Controller.sol lines 123-124 (the run's source cache): function setContractInfo(bytes32 _id, address _contractAddress, bytes20 _gitCommitHash) external onlyOwner { registry[_i"
+ },
+ {
+  "id": "ctl-owner",
+  "says": "the Controller's owner is Livepeer's Governor",
+  "status": "ok",
+  "found": "0xfc3cbed6a3476f7616cc70f078397700136eebfd"
+ },
+ {
+  "id": "gov-owner",
+  "says": "the Governor's owner is a multisig",
+  "status": "ok",
+  "found": "0x04746b890d090ae3c4c5df0101cfd089a4faca6c"
+ },
+ {
+  "id": "gov-stage",
+  "says": "the Governor's owner stages the updates it executes",
+  "status": "ok",
+  "found": "Governor.sol lines 182-182 (the run's source cache): function stage(Update memory _update, uint256 _delay) public onlyOwner {"
+ },
+ {
+  "id": "ms-required",
+  "says": "the multisig needs three confirmations",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "ms-owner-nonce",
+  "says": "a multisig owner has sent transactions",
+  "status": "ok",
+  "found": "82"
+ },
+ {
+  "id": "target",
+  "says": "the Controller names 0x6f582e2b as TicketBrokerTarget",
+  "status": "ok",
+  "found": "0x6f582e2bb19ac31d4b1e6edd0c2efeabd700f808"
+ },
+ {
+  "id": "proxy-id",
+  "says": "the proxy's target id is keccak256(\"TicketBrokerTarget\")",
+  "status": "ok",
+  "found": "0xf16f832ef171c8058cbd4a32de7d27c32a1a1ad90bb091b4b7f376f1d95ee254"
+ },
+ {
+  "id": "proxy-ctl",
+  "says": "the proxy's Controller is 0xf96d54e4",
+  "status": "ok",
+  "found": "0xf96d54e490317c557a967abfa5d6e33006be69b3"
+ },
+ {
+  "id": "proxy-fallback",
+  "says": "the proxy delegate-calls the target the Controller names",
+  "status": "ok",
+  "found": "ManagerProxy.sol lines 227-227 (the run's source cache): address target = controller.getContract(targetContractId);"
+ },
+ {
+  "id": "team",
+  "says": "Livepeer's own docs name this address its mainnet TicketBroker proxy, paused since the Confluence upgrade",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "minter",
+  "says": "the Controller names 0x8dddb96c as Minter",
+  "status": "ok",
+  "found": "0x8dddb96cf36ac8860f1de5c7c4698fd499fab405"
+ },
+ {
+  "id": "minter-eth",
+  "says": "the Minter holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-eth",
+  "says": "the proxy holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]

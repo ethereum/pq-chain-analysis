@@ -1,0 +1,146 @@
+[
+ {
+  "id": "r-validator",
+  "says": "the wallet registry stores this address as its DKG validator",
+  "status": "ok",
+  "found": "0x00000000000000000000000066efd63942809d8be972bcfac6bd8c0ed42e13ba"
+ },
+ {
+  "id": "r-recover",
+  "says": "each signature is recovered",
+  "status": "ok",
+  "found": "contracts/EcdsaDkgValidator.sol lines 250-250 (the run's source cache): address recoveredAddress = hash.recover(current);"
+ },
+ {
+  "id": "r-compare",
+  "says": "the recovered address must be the operator's",
+  "status": "ok",
+  "found": "contracts/EcdsaDkgValidator.sol lines 252-253 (the run's source cache): if (signingMemberAddresses[i] != recoveredAddress) { return false;"
+ },
+ {
+  "id": "r-challenge",
+  "says": "a challenge calls the validator",
+  "status": "ok",
+  "found": "contracts/libraries/EcdsaDkg.sol lines 411-421 (the run's source cache): try self.dkgValidator.validate(result, self.seed, self.startBlock) returns ( // slither-disable-next-line uninitialized-"
+ },
+ {
+  "id": "r-same-result",
+  "says": "the challenged result, signatures included, is the submitted one",
+  "status": "ok",
+  "found": "contracts/libraries/EcdsaDkg.sol lines 404-406 (the run's source cache): require( keccak256(abi.encode(result)) == self.submittedResultHash, \"Result under challenge is different than the submit"
+ },
+ {
+  "id": "r-catch",
+  "says": "a reverting validation counts as an invalid result",
+  "status": "ok",
+  "found": "contracts/libraries/EcdsaDkg.sol lines 428-434 (the run's source cache): } catch { // if the validation reverted we consider the DKG result as invalid emit DkgResultChallenged( self.submittedRe"
+ },
+ {
+  "id": "r-seize",
+  "says": "after a successful challenge the submitter's stake is seized",
+  "status": "ok",
+  "found": "contracts/WalletRegistry.sol lines 819-825 (the run's source cache): try staking.seize( _maliciousDkgResultSlashingAmount, _maliciousDkgResultNotificationRewardMultiplier, msg.sender, opera"
+ },
+ {
+  "id": "r-eoa",
+  "says": "the only guard on the challenger is being the transaction's sender",
+  "status": "ok",
+  "found": "contracts/WalletRegistry.sol lines 804-804 (the run's source cache): require(msg.sender == tx.origin, \"Not EOA\");"
+ },
+ {
+  "id": "r-amount",
+  "says": "the slashing amount is 400e18",
+  "status": "ok",
+  "found": "400000000000000000000"
+ },
+ {
+  "id": "r-decimals",
+  "says": "WBGL has 18 decimals, so 400e18 is 400 WBGL",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "r-oz-string",
+  "says": "the code carries OZ's 'ECDSA: invalid signature' revert",
+  "status": "ok",
+  "found": "present in 6,256 bytes"
+ },
+ {
+  "id": "r-str-sig",
+  "says": "the code carries the validator's 'Invalid signatures' result",
+  "status": "ok",
+  "found": "present in 6,256 bytes"
+ },
+ {
+  "id": "r-getid",
+  "says": "the code pushes the selector of getIDOperators(uint32[]) for its call to the pool",
+  "status": "ok",
+  "found": "present in 6,256 bytes"
+ },
+ {
+  "id": "r-here-pool",
+  "says": "the validator reads the registry's pool",
+  "status": "ok",
+  "found": "0x5d83c4faa18428f256bcb1bc5341e927fe2355d4"
+ },
+ {
+  "id": "r-no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 6,256 bytes"
+ },
+ {
+  "id": "r-pool-empty",
+  "says": "no operator is in the pool",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-never-locked",
+  "says": "stateLockBlock is zero: no DKG ever started",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-chaosnet",
+  "says": "the pool admits beta operators only",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "r-chaosnet-owner",
+  "says": "a Safe can admit beta operators",
+  "status": "ok",
+  "found": "0x9f6e831c8f8939dc0c830c6e492e7cef4f9c2f5f"
+ },
+ {
+  "id": "r-set-once",
+  "says": "the validator is set once",
+  "status": "ok",
+  "found": "contracts/libraries/EcdsaDkg.sol lines 183-186 (the run's source cache): require( address(self.dkgValidator) == address(0), \"DKG Validator address already set\" );"
+ },
+ {
+  "id": "r-proxy-admin",
+  "says": "a ProxyAdmin administers the registry",
+  "status": "ok",
+  "found": "0x0000000000000000000000007affa05f726d293eb1193807a91617318292008e"
+ },
+ {
+  "id": "r-pa-owner",
+  "says": "the ProxyAdmin has a live owner",
+  "status": "ok",
+  "found": "0x92f2d8b72a7f6a551be60b9aa4194248e9b4913d"
+ },
+ {
+  "id": "r-threshold",
+  "says": "the proposer Safe needs 6 signatures",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "r-eth",
+  "says": "the validator holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

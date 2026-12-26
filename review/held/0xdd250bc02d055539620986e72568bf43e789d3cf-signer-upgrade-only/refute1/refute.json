@@ -1,0 +1,36 @@
+{
+ "cold_read": {"what_is_wrong": "a removal: no card to read", "how_bad": "a removal: no card to read", "whose_money": "a removal: no card to read", "what_can_the_team_do": "a removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "At block 26438999 this address has no owner (slot 1 zero, set-up flag slot 3 zero, getOwners returns the zero address), holds no ETH and has wallet nonce 0; its code is used only by the two named proxies, each set up with its own owner, so it is an implementation not used alone", "checks": ["impl-slot1", "impl-slot3", "impl-owners", "impl-eth", "impl-nonce", "p1-slot0", "p2-slot0"]},
+  {"part": "what-1", "holds": true, "why": "Slot 1 holds the owner in a set-up proxy (0x093637e3: slot 1 = 0xd33aaec8, isOwner true) and slot 3 the set-up flag; both are zero at this address, and getOwners() returns the zero address, so no key is trusted here at the block", "checks": ["impl-slot1", "impl-slot3", "impl-owners", "p1-slot1"]},
+  {"part": "what-2", "holds": true, "why": "Both proxies are 43-byte forwarders that delegatecall to the address in slot 0, which is this address; each has its own owner (0xd33aaec8, 0x39cf881a) and set-up flag", "checks": ["p1-slot0", "p2-slot0", "p1-owners", "p2-owners"]},
+  {"part": "facts", "holds": true, "why": "The address holds no ETH; the dossier's multicall of the priced tokens answered 0", "checks": ["impl-eth"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "the dossier's scan is empty: no traced recoveries or replays for this address, and its wallet nonce is 0", "checks": ["impl-nonce"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes is empty; the delegatecall of execTransaction (operation 1) runs only on an owner's signature, and this address has no owner", "checks": ["impl-owners"]},
+  "other-contract": {"result": "does-not-apply", "note": "the dossier lists no dependents; the wallet checks its owner's signature itself, and the only contracts that run it are the two proxies, named in the removal"},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty, but runs.tsv lists 2 proxies here; both are named by the removal and point at this address in slot 0, with their own owners", "checks": ["p1-slot0", "p2-slot0", "p1-owners", "p2-owners"]},
+  "disproof-read": {"result": "tried-holds", "note": "slot 1 is the owner slot (a set-up proxy stores its owner there and isOwner agrees) and slot 3 the set-up flag; both are zero here at block 26438999", "checks": ["impl-slot1", "impl-slot3", "p1-slot1", "p1-isowner"]},
+  "reopened": {"result": "tried-holds", "note": "setup(address) on this address succeeds for any caller (eth_call from 0xdead returns 0x), so anyone could make it a wallet of their own; that would be a new wallet holding nothing of anyone else, and an implementation never used alone is not affected (AGENTS.md, Severity). Each such use would be its own row", "checks": ["impl-setup-open", "impl-eth"]},
+  "live-copies": {"result": "tried-holds", "note": "runs.tsv for family 6bdf0ea4: proxies_here 2, copies_direct 0, run_by_delegate 0, run_by_7702 0; the dossier's copies and dependents are empty; the removal names both proxies, each set up with its own owner", "checks": ["p1-slot3", "p2-slot3", "p1-owners", "p2-owners"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "impl-slot1", "storage": "0xdd250bc02d055539620986e72568bf43e789d3cf", "slot": "0x1", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the owner slot of this address is empty"},
+  {"id": "impl-slot3", "storage": "0xdd250bc02d055539620986e72568bf43e789d3cf", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the set-up flag of this address is empty"},
+  {"id": "impl-owners", "call": "0xdd250bc02d055539620986e72568bf43e789d3cf", "fn": "getOwners()(address[])", "is": ["0x0000000000000000000000000000000000000000"], "says": "this address trusts no owner"},
+  {"id": "impl-nonce", "call": "0xdd250bc02d055539620986e72568bf43e789d3cf", "fn": "nonce()(uint256)", "is": "0", "says": "this address has executed no wallet transaction"},
+  {"id": "impl-eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xdd250bc02d055539620986e72568bf43e789d3cf"], "is": "0", "says": "this address holds no ETH"},
+  {"id": "impl-setup-open", "call": "0xdd250bc02d055539620986e72568bf43e789d3cf", "data": "0x66d382030000000000000000000000000000000000000000000000000000000000000001", "from": "0x000000000000000000000000000000000000dEaD", "is": "0x", "says": "setup(address) on this address succeeds for any caller"},
+  {"id": "p1-slot0", "storage": "0x093637e3ee69f22a231a1e57649fc62d7d71b617", "slot": "0x0", "is": "0x000000000000000000000000dd250bc02d055539620986e72568bf43e789d3cf", "says": "proxy 0x093637e3 runs this code"},
+  {"id": "p2-slot0", "storage": "0x84f1f02b228f577e884a1203694de8971220d92b", "slot": "0x0", "is": "0x000000000000000000000000dd250bc02d055539620986e72568bf43e789d3cf", "says": "proxy 0x84f1f02b runs this code"},
+  {"id": "p1-slot1", "storage": "0x093637e3ee69f22a231a1e57649fc62d7d71b617", "slot": "0x1", "is": "0x000000000000000000000000d33aaec801ec5550f6a6227881ed27b36bba87b4", "says": "a set-up proxy stores its owner in slot 1"},
+  {"id": "p1-isowner", "call": "0x093637e3ee69f22a231a1e57649fc62d7d71b617", "fn": "isOwner(address)(bool)", "args": ["0xd33aaec801ec5550f6a6227881ed27b36bba87b4"], "is": true, "says": "the slot-1 address is the proxy's owner"},
+  {"id": "p1-slot3", "storage": "0x093637e3ee69f22a231a1e57649fc62d7d71b617", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "proxy 0x093637e3 is set up"},
+  {"id": "p2-slot3", "storage": "0x84f1f02b228f577e884a1203694de8971220d92b", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "proxy 0x84f1f02b is set up"},
+  {"id": "p1-owners", "call": "0x093637e3ee69f22a231a1e57649fc62d7d71b617", "fn": "getOwners()(address[])", "is": ["0xd33aaec801ec5550f6a6227881ed27b36bba87b4"], "says": "proxy 0x093637e3 has its own owner"},
+  {"id": "p2-owners", "call": "0x84f1f02b228f577e884a1203694de8971220d92b", "fn": "getOwners()(address[])", "is": ["0x39cf881a5b10519554f35fc2da6f58d402c4871f"], "says": "proxy 0x84f1f02b has its own owner"}
+ ]
+}

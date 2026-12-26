@@ -1,0 +1,86 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the target has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 13,667 bytes"
+ },
+ {
+  "id": "ecdsa",
+  "says": "only ECDSA recovery of the sender is accepted",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1209-1210 (the run's source cache): address signer = ECDSA.recover(ECDSA.toEthSignedMessageHash(_ticketHash), _sig); return signer != address(0) && _sender "
+ },
+ {
+  "id": "sigreq",
+  "says": "a winning ticket needs the sender's signature",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1173-1176 (the run's source cache): require( isValidTicketSig(_ticket.sender, _sig, _ticketHash), \"invalid signature over ticket hash\" );"
+ },
+ {
+  "id": "redeem",
+  "says": "the check runs at redemption",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 963-975 (the run's source cache): function redeemWinningTicket( Ticket memory _ticket, bytes memory _sig, uint256 _recipientRand ) public whenSystemNotPau"
+ },
+ {
+  "id": "payout",
+  "says": "the ticket value is credited to the recipient",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1273-1282 (the run's source cache): function winningTicketTransfer(address _recipient, uint256 _amount, bytes memory _auxData) internal { (uint256 creationR"
+ },
+ {
+  "id": "locked",
+  "says": "a sender is locked until its withdraw round",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1189-1190 (the run's source cache): function isLocked(Sender memory _sender) internal view returns (bool) { return _sender.withdrawRound == 0 || roundsManag"
+ },
+ {
+  "id": "withdraw-unlocked",
+  "says": "withdraw requires the sender to be unlocked",
+  "status": "ok",
+  "found": "TicketBroker.sol lines 1076-1078 (the run's source cache): require( !isLocked(sender), \"account is locked\""
+ },
+ {
+  "id": "unlock-period",
+  "says": "a sender waits 2 rounds before it can withdraw",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "paused",
+  "says": "the Controller is paused",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "target",
+  "says": "the Controller names this target",
+  "status": "ok",
+  "found": "0x6f582e2bb19ac31d4b1e6edd0c2efeabd700f808"
+ },
+ {
+  "id": "ctl-owner",
+  "says": "the Controller's owner is the Governor",
+  "status": "ok",
+  "found": "0xfc3cbed6a3476f7616cc70f078397700136eebfd"
+ },
+ {
+  "id": "gov-owner",
+  "says": "the Governor's owner is a multisig",
+  "status": "ok",
+  "found": "0x04746b890d090ae3c4c5df0101cfd089a4faca6c"
+ },
+ {
+  "id": "ms-owner-nonce",
+  "says": "a second multisig owner has sent transactions",
+  "status": "ok",
+  "found": "14"
+ },
+ {
+  "id": "proxy-eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

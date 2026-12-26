@@ -1,0 +1,56 @@
+[
+ {
+  "id": "self-code",
+  "says": "the address holds real code, not a delegation",
+  "status": "ok",
+  "found": "contract, 12,579 bytes"
+ },
+ {
+  "id": "self-nonce",
+  "says": "a contract-created account with nonce 1",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "one-recover",
+  "says": "the code calls the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 12,579 bytes"
+ },
+ {
+  "id": "cmp-sub",
+  "says": "the recovered address minus ADDRESS, if nonzero, jumps to 0x0c9d",
+  "status": "ok",
+  "found": "present in 12,579 bytes"
+ },
+ {
+  "id": "revert-err",
+  "says": "the mismatch target reverts with error a9a62ec7(ADDRESS, recovered)",
+  "status": "ok",
+  "found": "present in 12,579 bytes"
+ },
+ {
+  "id": "deleg-d6329",
+  "says": "this account delegates to exactly this address",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x1405aaeb22fb0d68d14c47dc1a275a126cd84e26"
+ },
+ {
+  "id": "d6329-nonce",
+  "says": "the delegating account has sent transactions",
+  "status": "ok",
+  "found": "37"
+ },
+ {
+  "id": "deleg-ce94",
+  "says": "the family's other account delegates to the other delegate, not here",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0xb6ebf69e3639069122d161625583f24cfe581608"
+ },
+ {
+  "id": "same-code-b6eb",
+  "says": "the other delegate has the same self-check revert",
+  "status": "ok",
+  "found": "present in 12,579 bytes"
+ }
+]
