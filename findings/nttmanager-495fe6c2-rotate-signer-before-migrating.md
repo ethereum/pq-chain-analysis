@@ -3,7 +3,7 @@ id: nttmanager-495fe6c2-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH, on the reading that signers replacing their own keys count: 13 of 19 guardians install a new set with no single key needed (replace-set, replace-current); the owner is dead (dead-code). Checks re-ran."
   claims: "b7c278247d15c778353dc24312c23180ccace2498f900b98923328942860ea3c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "c1a8bf3bbb77c1cad737598c00d16e71816a3bd46ea2ad844a4414d51f07ad46"
 related: []
 unfixed: third-party
 checks:
@@ -238,3 +244,4 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. The manager's own owner is the dead address.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
