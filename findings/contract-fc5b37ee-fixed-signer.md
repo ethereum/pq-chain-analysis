@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signer is immutable and every ETH exit needs its voucher; players submit and lose, the signer does not: third-party. The balance mixes house funding and players' deposits."
   claims: "0d97d2ebf4bb60bcd5418c67ad012cd9443c48ff3a688105043940908a8c35b3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Read all 85 lines of the now verified EtherDigCredits.sol: gameSigner is immutable (18), withdraw recovers and compares it (64), it is the only ETH exit (77), close moves nothing (80-84). Header facts and all checks re-ran ok."
+  claims: "049012018612acc237c0f593517f26e53984563d5ced71109661f4a903356879"
 related: []
 ---
 
