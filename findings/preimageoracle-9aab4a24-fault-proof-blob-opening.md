@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart (PreimageOracle.sol:306-393) stores y once 0x0a accepts; Aevo's newest game (index 11993, l2ChainId 2999) runs VM 0xcafc whose oracle is this; type-2 calldata batch"
   claims: "9ab1d2e8f1e28795fcf61119bd60c3e3024f50fdf3ac0cced607586ee49655cd"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart (0x9d7e8769) is present, open, and stores y once precompile 0x0a accepts (PreimageOracle.sol 306-393, twin-bytecode hash match); Aevo's game VM reads this oracle; card states the path is dormant (calldata batcher)."
+  claims: "210db6ea1d3704d1876376da3faff005b1ccbb26a93e3d1bfe39e5c96e09bc6e"
 related: [preimageoracle-9aab4a24-fault-proof-precompile]
 ---
 
