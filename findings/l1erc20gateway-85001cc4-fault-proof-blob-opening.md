@@ -379,6 +379,34 @@ checks:
   is: "empty"
   says: "the batch poster is a plain account, so its key is ECDSA"
   for: [notes]
+- id: unpriced-oly
+  call: "0x114c7f70be175b1c5a1740eabb8d33bb6dc8b675"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0"]
+  is: "402258617209468678601457936"
+  says: "at block 26,700,000 it holds 402,258,617.21 OLY"
+  for: [evidence-1, notes]
+- id: unpriced-ixs
+  call: "0x73d7c860998ca3c01ce8c808f5577d94d545d1b4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0"]
+  is: "125798354857531099385102208"
+  says: "at block 26,700,000 it holds 125,798,354.86 IXS"
+  for: [evidence-1, notes]
+- id: unpriced-lit
+  call: "0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0"]
+  is: "540659869156905787417147"
+  says: "at block 26,700,000 it holds 540,659.87 LIT"
+  for: [evidence-1, notes]
+- id: sell-oly
+  call: "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203"
+  data: "0xaa9d21cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000114c7f70be175b1c5a1740eabb8d33bb6dc8b675000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000c80000000000000000000000008301a6b5ef08596e7455a6595502512298b31fcc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014cbd93557f7436e2e0411000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  is: "0x000000000000000000000000000000000000000000000001aef22ccb91545a1a00000000000000000000000000000000000000000000000000000000002b86b5"
+  says: "Uniswap v4's ETH pool would pay 31.1 ETH for all of that OLY"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -397,6 +425,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: validators, dispute delays, blob gate and inbox setters, owner Safe and timelock, and the four token payouts simulated at the block."
   claims: "eb285fb97335068c2fd80ac63d235d696903f8e05292e27faf1785db0f703055"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The three unpriced balances read as stated, and the v4 Quoter pays 31.05 ETH for all 402,258,617 OLY in its ETH pool at the block; the value and the rest are unchanged."
+  claims: "25c4b6e094dde8291c8b5695371955a4513cc4ef0dc65570d7fde9351b1e0e92"
 related: []
 ---
 
@@ -406,7 +440,7 @@ This gateway pays out tokens on messages from chain 4663, taken from states its 
 
 ## Evidence
 
-- [finalizeInboundTransfer](https://etherscan.io/address/0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02#code) sends tokens on a message from the chain's own gateway. It holds [121,665 UNI](https://etherscan.io/token/0x1f9840a85d5af5bf1d1762f925bdaddc4201f984?a=0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0), 305,152 1INCH and smaller amounts.
+- [finalizeInboundTransfer](https://etherscan.io/address/0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02#code) sends tokens on a message from the chain's own gateway. It holds [121,665 UNI](https://etherscan.io/token/0x1f9840a85d5af5bf1d1762f925bdaddc4201f984?a=0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0), 402 million OLY and smaller amounts.
 - A dispute's last step reads blob data through a [prover](https://etherscan.io/address/0xe1aafafbde42f043495b39d1a15a58e91c894fbf#code) that accepts a word once precompile 0x0a accepts its KZG proof.
 - The chain [posts its batches as blobs](https://etherscan.io/tx/0xa9654e8f46a1bd453b7432b9ee28b5361f279f66ba88bada0b5a985c17d5c2f1). A [7-signature Safe](https://etherscan.io/address/0x7ae50886c7ea0394613aa7dcc287a5c9650784b6) can switch the dispute contract without delay.
 
@@ -418,13 +452,16 @@ finalizeInboundTransfer pays a token to the recipient a message names, only for 
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 2,202 bytes; EIP-1967 implementation 0xf43bce5d32742ffc862ea182b0b5544cbdbb0f02, admin 0x1232813bdd40aa9d53066a880de78a4be70b90fd; Sourcify verified both (L1ERC20Gateway, TransparentUpgradeableProxy).
+- eth_getCode at block 26,700,000: 2,202 bytes; Sourcify verified the proxy and its implementation.
 - value at block 26,700,000: 0.00 ETH + 17 priced tokens = $573,769.
-- The dispute was tried on a fork with shortened proof trees and a made-up prior state: an account off the list cannot post a state, the real precompile refuses the proof, and a true word proven first blocks the forger. The full run was for the bridge (#5394); a release from this gateway was not run, resting on the source lines and simulated payouts.
-- The bridge 0xdf875533 pays on the same states; prover card onestepproverhostio-e1aafafb covers the same money. Custom gateway 0x9368eaeb and WETH gateway 0xf7e12b96 hold no priced tokens. contract.project is empty: neither source nor chain names a team.
+- The dispute was tried on a fork with shortened proof trees and a made-up prior state: an account off the list cannot post a state, the real precompile refuses the proof, and a true word proven first blocks the forger. No full run released this gateway's tokens: that rests on the source and simulated payouts.
+- The bridge 0xdf875533 pays on the same states; prover card onestepproverhostio-e1aafafb covers the same money.
+- Not in the value, without an approved price: 402.3 million OLY, 125.8 million IXS and 540,660 LIT. Uniswap v4's ETH pool would have paid 31.1 ETH for all of the OLY; other pools aren't counted.
 
 ### History
 
 - 2026-12-25: scaffolded at block 26700000; judgment written for #5394, payouts simulated at the card's block.
-- 2026-12-25: confirmed for #5394: the validator list, Safe owners, timelock delay, pause call and gateway guards re-read; checks added.
+- 2026-12-25: confirmed for #5394.
 - 2026-12-25: re-rated MEDIUM by the lead's 19:48 ruling on #5409: calldata is no fix; the owner's Safe can switch the challenge manager or upgrade the inbox, given a blob-free prover.
+- 2026-12-26: MEDIUM confirmed (the owner, 2026-12-26): calldata is no fix.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

@@ -188,6 +188,22 @@ checks:
   has: "require(msg.sender == securityCouncilAddress, \"p3\");"
   says: only the security council can cut the upgrade notice period
   for: [notes]
+- id: unpriced-lit
+  call: "0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  at: 26700000
+  is: "135834252919569480000000000"
+  says: "at block 26,700,000 it holds 135,834,252.92 LIT"
+  for: [evidence-3, notes]
+- id: sell-lit
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "135834252919569480000000000", 0]
+  at: 26700000
+  is: "115464961012695968935"
+  says: "Uniswap v3's 1% pool 0xcd4abaf39691dcbb877165b7ba6d04ec6436c22a would pay 115.5 WETH for all of that LIT"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -200,6 +216,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyBatch and the desert exit both use gnark PLONK verifiers over BLS12-381; executeBatches credits withdrawals paid from this escrow; upgrade via gatekeeper with council-cuttable notice"
   claims: "26fe665641473ef433b8645cf3ec832cc58ade2708cdcbe788f0e6d8e93a3dea"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In my own fork run a false batch paid out all 135.8 million LIT. Value and rating unchanged; quote and pool depth agree with the study's price files."
+  claims: "4fa35acf033fad09f09ddfca774304e35deb9da80685e369ac20609567835504"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 115.5 WETH for all the contract's LIT. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
+  claims: "6ac8684233cd0efec6b5d9ced342b79f1a516b6d794ff54b10eafde57104ea1b"
 related:
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening
@@ -213,6 +241,7 @@ This contract holds the collateral of Lighter's exchange. A validator posts each
 
 - The [implementation](https://etherscan.io/address/0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a#code) accepts a batch on its verifier's answer, credits its withdrawals and pays them out.
 - The batch [verifier](https://etherscan.io/address/0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c#code) is a gnark PLONK verifier over BLS12-381.
+- It also holds 135.8 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price.
 
 ## Reviewer notes
 
@@ -230,9 +259,11 @@ Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch,
 - value at block 26,641,000: 18,149.84 ETH + 9 priced tokens = $517,420,689
 - isActiveValidator (0x40550a1c) returns empty for a validator and reverts otherwise, as the blob card reads it.
 - Both verifiers' verified source was read: gnark PLONK over BLS12-381, calling precompiles 0x0c and 0x0f.
+- The contract's 135.8 million LIT have no approved price and are not in the value. Uniswap's pool 0xcd4abaf3 would have paid 115.5 WETH for all of them; other pools aren't counted.
 
 ### History
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the fix is a new proof system and an upgrade through the gatekeeper; added the council check.
+- 2026-12-26: unpriced tokens named for #5394; value unchanged.

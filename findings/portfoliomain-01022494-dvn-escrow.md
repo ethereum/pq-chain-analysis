@@ -3,7 +3,7 @@ id: portfoliomain-01022494-dvn-escrow
 format: 2
 title: "Dexalot vault pays withdrawals on forgeable LayerZero signatures"
 status: confirmed
-severity: LOW
+severity: MEDIUM
 justification: "Forged verifier signatures empty the vault; the owner can switch verifiers once a post-quantum one exists."
 category: quantum-exposure
 pattern: PQ-5
@@ -129,7 +129,7 @@ checks:
   says: "the vault's code declares PortfolioMain"
   for: [name, notes]
 sources:
-- who: "parithosh:01a257b2-46d3"
+- who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release passes for the vault's whole USDC and the receiver holds it after; one unit more is refused; 2 required plus 1 of 2 DVNs; the delegate sets others"
   claims: "723fbaf16890271692a464a03cdaac9bbab938cd1dd812f8e5626bfc8493da40"
+- who: "skylenet:T-01a2b1b8-6aec-7126-ad6c-c8f4798f9067, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks ok at block 26,700,000: delegate one account 0xbfd53904 calls setConfig on the endpoint while another account's call reverts; one delivered message for the vault's whole USDC balance passes. One setting switches verifiers, per the owner's 2026-12-26 rule."
+  claims: "162edb5a8ffaec198adf719177e859b6c21bc5e73e088c53641789cbcb0e8122"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, dvn-e552485d-dvn-ecdsa-signers]
 ---
 
@@ -157,7 +163,7 @@ This Dexalot vault holds 55,876 USDC of users' deposits and pays them out on mes
 
 ### Mechanism
 
-Path: vault -> bridge 0x246c8736 -> LayerZero application 0x170c15cb. LayerZero's endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30118 these are the required 589dedbd, a59ba433 and 1 of 38027580, e552485d. Each has a card of its own that shows its ECDSA signers. The message names the token, the amount and the receiver, and the vault transfers them; no limit stopped the whole balance at the block. Rated LOW (exposure rubric, step 3, as #5329 asks): the application's own account can set other verifiers with one setting. No verifier checks post-quantum signatures today, so one must be built first. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
+Path: vault -> bridge 0x246c8736 -> LayerZero application 0x170c15cb. LayerZero's endpoint delivers a packet once ReceiveUln302 has every required approval. For endpoint 30118 these are the required 589dedbd, a59ba433 and 1 of 38027580, e552485d. Each has a card of its own that shows its ECDSA signers. The message names the token, the amount and the receiver, and the vault transfers them; no limit stopped the whole balance at the block. Rated MEDIUM (a setting with nothing to switch to, the owner, 2026-12-26): the application's own account can set other verifiers with one setting, but no verifier checks post-quantum signatures today, so the fix is a new one plus that change. LayerZero and the verifiers' operators are outside parties and don't count as a fix (the owner, 2026-12-25).
 
 ### Checks
 
@@ -173,3 +179,4 @@ Path: vault -> bridge 0x246c8736 -> LayerZero application 0x170c15cb. LayerZero'
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5329; the release of each balance and the switch of verifiers simulated.
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
+- 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.

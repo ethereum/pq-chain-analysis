@@ -3,8 +3,8 @@ id: preimageoracle-70a3e311-fault-proof-blob-opening
 format: 2
 title: BOB's standard fault proofs can be won on a forged blob opening
 status: confirmed
-severity: LOW
-justification: A batcher setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
+severity: MEDIUM
+justification: "Calldata is no fix: a stolen batcher key can still post a blob. Only a new fault-proof program ends the path."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the batcher post data as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
+action: "Ship a node and fault-proof program that read no blob, and set the new prestate on the games, before KZG can be broken."
 evidence_level: source
 primitive: kzg
 checks:
@@ -119,10 +119,6 @@ checks:
   ok: true
   says: "a batch to BOB's inbox before the block, sent by that batcher as a type-3 transaction with one blob"
   for: [evidence-3, what]
-- id: calldata-path
-  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
-  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
-  for: [action, justification]
 - id: team-line
   source: '0x70a3e3112467e177585ef070b63521c9368f9aa1'
   file: src/cannon/PreimageOracle.sol
@@ -131,6 +127,22 @@ checks:
   says: the verified source is the OP Stack PreimageOracle
   for:
   - notes
+- id: blob-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L122-L146"
+  says: "the rollup node reads every blob its batcher's account sends to the batch inbox, whatever the chain usually posts"
+  for: [what, justification, action, notes]
+- id: batcher-gate
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L93-L119"
+  says: "a batch counts when the batcher's account signed it, and transaction types newer than blobs are ignored"
+  for: [justification, notes]
+- id: ecotone-only
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/data_source.go#L70-L78"
+  says: "blobs are read from the Ecotone upgrade on; the node has no option to refuse them"
+  for: [justification, action, notes]
+- id: switch-test
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-e2e/actions/batcher/eip4844_test.go#L130-L201"
+  says: "op-node's own test: one batcher key posts calldata, then a blob, and the node derives the chain from both"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -179,12 +191,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: 0x0a-gated store at PreimageOracle.sol:346-393, BOB respected game->VM->this oracle; registry addresses.json:928 lists it as chain 60808 (bob.toml: BOB)"
   claims: "7cdc0e7afc7734314a03d7de9ad258b1da0c0cc6eff63df8f9d5ec871af67e1d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-rated MEDIUM by the 19:48 ruling: op-node reads any blob the batcher's account sends to the inbox, tested after a calldata batch; the fix is a new fault-proof program."
+  claims: "c9c8a6ffdacfb884a84cab0f82bda1bb58c608361c32c642ee1be7f5df0d4d9c"
 related: [preimageoracle-70a3e311-fault-proof-precompile]
 ---
 
 ## What happens
 
-BOB's fault proofs read L1 blob data from this contract, which stores a value once the KZG point-evaluation check accepts it. Whoever holds the setup's secret can store a false value for a batch posted as a blob, and the dispute follows it.
+BOB's fault proofs read L1 blob data from this contract, which stores a value once the KZG precompile accepts its opening. Whoever holds the setup's secret can store a false value for a posted blob. Switching to calldata doesn't end this: a stolen batcher key can still add a blob.
 
 ## Evidence
 
@@ -196,17 +214,18 @@ BOB's fault proofs read L1 blob data from this contract, which stores a value on
 
 ### Mechanism
 
-The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can make the program see fabricated blob data.
+The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can make the program see fabricated blob data. Guards: a forger who needs a new blob needs the batcher's key, and only the permissioned proposer and challenger play. No setting refuses only blobs: after Ecotone the node reads every blob the batcher's account sends to the inbox; setBatcherHash stops every batch.
 
 ### Checks
 
 Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract. BOB's dispute game factory also registers a KZG-based game implementation (`KailuaGame`); the portal's `respectedGameType()` names type 1, this standard Cannon game, not the Kailua type.
 
 - BOB's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
-- Rating: the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
-- Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+- Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
+- Dispute window: a blob the chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
 - Team: the superchain-registry lists this address as chain 60808's PreimageOracle; its refs back `project`. No
   source line or call names a team.
+- Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
 
 ### History
 
@@ -214,3 +233,4 @@ Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: tha
   the Superchain Registry refs `project-registry` and `project-chain` back (#934's brief allowed no `ref`).
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
 - 2026-12-09: team name checked for #582.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
