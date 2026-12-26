@@ -179,18 +179,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeIn recovers ECDSA and requires the stored canister (TapBridge.sol:55-56); canister written only in the constructor (28), no setter or upgrade; tx 0x21e3d411 minted via the path"
   claims: "872a4c28eec3e17471d414b8ef6023ce808efa607c836bbc3a48a4590183fdb0"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read all of TapBridge.sol: canister only set in the constructor (28); bridgeIn and bridgeOut call discountToken first (39, 80), which the admin sets (111). Fork run: a gate there stopped a valid voucher. MEDIUM fits R1."
-  claims: "5b1b8c51b546e3bb87c43fe249b63b8b9f8632df55bb7de727b16c28e38995b5"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read all of TapBridge.sol: canister only set in the constructor (28); bridgeIn and bridgeOut call discountToken first (39, 80), which the admin sets (111). Fork run: a gate there stopped a valid voucher. MEDIUM fits R1."
-  claims: "fe5e5c6f5f69ddc715d6fd560806219853d204810ace0c75cc128ae3ba68584b"
 related: []
 ---
 

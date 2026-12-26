@@ -181,18 +181,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint recovers each signature with ecrecover (869), requires stored signers (870), threshold 2 with two signers read at the block, and the contract is Ownable/ReentrancyGuard with no upgrade"
   claims: "55e806bf7864815e25264e69d528e012fd0dcb6bd4d088febb981f2f8c1ff085"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read UNIPORT20Bridge.sol 718-1030: mint needs threshold > 0 (848), burn reads no signature (899-910). Fork run: two test signers minted; at threshold 0 mint reverted and a holder still burned. MEDIUM fits R1."
-  claims: "79bfbc02818a01bbb56c113ca73ffafafa375994175571f7ddc315413fcdfc36"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read UNIPORT20Bridge.sol 718-1030: mint needs threshold > 0 (848), burn reads no signature (899-910). Fork run: two test signers minted; at threshold 0 mint reverted and a holder still burned. MEDIUM fits R1."
-  claims: "176615cb715ac3873062f60935e440376bc7a5f5be9d7900d318963153c00d6b"
 related: []
 ---
 
