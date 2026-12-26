@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim-verify and verifier-immutable show the Honk gate is an immutable BN254 proof check; landscape, place and mint tie it to minting; no other finding covers this address."
   claims: "2b0cc9f0b643fa7fe343f17c4ede5e80b354f94a423ccba83aa87a8f43d9e118"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Landscape.sol makes both verifiers immutables, claim verifies the Honk proof and places via entities, the placement tx succeeded, and 12 of 110 are placed."
+  claims: "2b0cc9f0b643fa7fe343f17c4ede5e80b354f94a423ccba83aa87a8f43d9e118"
 related: []
 ---
 
