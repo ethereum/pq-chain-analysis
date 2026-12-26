@@ -3,8 +3,8 @@ id: circleintegrationimplementation-aada05bd-guardian-signatures
 format: 2
 title: Wormhole's CCTP integration redeems transfers on forgeable guardian keys
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian keys could upgrade it and spend users' live USDC allowances to it; the fix needs the guardians.
+severity: HIGH
+justification: "Forged guardian keys could upgrade it and spend users' USDC allowances; only 13 of the 19 guardians can sign a fix."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -452,6 +452,25 @@ checks:
   - what
   - evidence-3
   - justification
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
+- id: "fix-current-set"
+  source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  file: "contracts/Governance.sol"
+  line: 198
+  has: "getCurrentGuardianSetIndex()"
+  says: "a governance message counts only when the current guardians signed it"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a26b1f-e691-7094-b843-f2f6cc3060ec"
   date: 2026-12-12
@@ -483,13 +502,12 @@ Wormhole's Circle integration redeems USDC transfers on a message 13 of Wormhole
 
 ### Mechanism
 
-redeemTokensWithPayload (158-190) calls verifyWormholeRedeemMessage: evmChain must be 1 (193), parseAndVerifyVM (197), registered emitter for the source chain (203, 215), VAA hash not consumed (206). It requires msg.sender to be the VAA's mintRecipient (174), matches the Circle message only on source domain, target domain and nonce (231), and calls receiveMessage (185). The transmitter checks Circle's attestation for any caller (3406), lets only the named destination caller redeem (3420), and uses each nonce once (3435). Sending integrations name the target integration as that caller (107). So a forged VAA with the attacker as mintRecipient, paired with a real pending Circle message to this integration, mints to the Circle message's own recipient, skips the genuine payload, and burns the nonce so the genuine VAA fails. No new USDC: minting needs Circle's attesters, carded separately (messagetransmitter-0a992d19). Forging the attesters alone mints through the transmitter directly with a zero destination caller, so this integration adds nothing to that. A forged governance VAA (chain 1, emitter 0x...04, 193-194) can upgrade the proxy (139) or register emitters for new chains; no admin key exists (admin slot empty).
+redeemTokensWithPayload (158-190) calls verifyWormholeRedeemMessage: evmChain must be 1 (193), parseAndVerifyVM (197), registered emitter for the source chain (203, 215), VAA hash not consumed (206). It requires msg.sender to be the VAA's mintRecipient (174), matches the Circle message only on source domain, target domain and nonce (231), and calls receiveMessage (185). The transmitter checks Circle's attestation for any caller (3406), lets only the named destination caller redeem (3420), and uses each nonce once (3435). Sending integrations name the target integration as that caller (107). So a forged VAA with the attacker as mintRecipient, paired with a real pending Circle message to this integration, mints to the Circle message's own recipient, skips the genuine payload, and burns the nonce so the genuine VAA fails. No new USDC: minting needs Circle's attesters, carded separately (messagetransmitter-0a992d19). Forging the attesters alone mints through the transmitter directly with a zero destination caller, so this integration adds nothing to that. A forged governance VAA (chain 1, emitter 0x...04, 193-194) can upgrade the proxy (139) or register emitters for new chains; no admin key exists (admin slot empty). Rated HIGH (step 3; the owner's census session, 2026-12-26): 13 of the 19 independent guardians must sign any fix.
 
 ### Checks
 
 - Proxy 177 bytes; implementation slot 0x37f26277; admin slot empty; governance only by VAA.
 - Holdings: 0 ETH, 0 USDC. The integration handles only Circle tokens, and V1 burns of USDC are off (burn limit 0), so its outgoing path reverts.
-- No Redeemed event from this address in blocks 26,598,001-26,600,000.
 - Ruled out: guardian forgery minting USDC; the transmitter's attestation check (3406) runs for every caller.
 - Allowances: Etherscan's list of USDC Approval logs naming this contract as spender (a lead, not a check) gave 866 owners; their allowance at the block was read one by one, and 20 are still non-zero. The four that hold USDC the allowance covers are checked (appr-, allow-, bal-): 129.59 + 30.81 + 13.98 + 5.95 = 180.32 USDC. A larger allowance with no USDC behind it now (allow-big) is exposed whenever its owner receives USDC. After a forged upgrade the new code can transferFrom all of it.
 - Recipients: a skipped payload mints to the mintRecipient the Circle message names; the latest redeem callers on Etherscan's list (a lead) are accounts without code or with an EIP-7702 delegation, so no recipient contract was found that would strand USDC, and no pending transfer to this contract was shown at the block.
@@ -497,5 +515,6 @@ redeemTokensWithPayload (158-190) calls verifyWormholeRedeemMessage: evmChain mu
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26600000.
-- 2026-12-12: read for #2178 against verified source and at the block; the mint needs Circle's attesters alone, so the card now covers what guardian keys do here: redeem pending transfers without their instructions and upgrade the code. Basis set to held. Impact left open.
+- 2026-12-12: read for #2178; the mint needs Circle's attesters alone, so the card covers what guardian keys do here. Basis set to held.
 - 2026-12-16: #2981 (parithosh:01a25a43-beea): live USDC allowances read; impact funds-loss, MEDIUM stands.
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.

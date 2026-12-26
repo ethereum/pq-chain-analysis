@@ -3,8 +3,8 @@ id: deviumbridgevault-9066a2ab-validator-signatures
 format: 2
 title: Devium vault releases locked tokens on two of three validators' signatures
 status: confirmed
-severity: MEDIUM
-justification: Forged validator keys release whatever is locked; the fix is a new vault the governance deploys.
+severity: CRITICAL
+justification: "Two forged validator keys release whatever users lock; only other ECDSA keys can replace them, and locking is open."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a new vault that checks post-quantum validator signatures and move users to it.
+action: "Lock no tokens here; deploy a vault that checks post-quantum validator signatures and send users to it."
 evidence_level: bytecode
 checks:
 - id: unlocksel
@@ -251,7 +251,7 @@ The vault takes users' token deposits and releases them on two of its three vali
 
 ### Mechanism
 
-Unverified code, read from the bytecode. unlock (selector 0x7570bbc6) requires the vault unpaused and not re-entered, builds an EIP-712 digest, and for each signature calls the ecrecover precompile (offset 0x1c22); the recovered address must be marked in the isValidator mapping (slot 8), else UnauthorizedValidator, and must be above the previous signer, else revert 0x2c27d7a3, so each validator counts once. SIGNATURE_THRESHOLD is 2 and VALIDATOR_COUNT 3; the validators sit in slots 5 to 7 (0x389c9553, 0x541417de, 0x384b26a5). lock (selector 0x8f1a92a1 shape, address,uint256,address,uint256) checks only the pause flag and re-entry, so any user can lock tokens. setValidators (0x2f29d581) checks DEFAULT_ADMIN_ROLE, then requires the paused flag (ExpectedPause otherwise), and writes three new addresses; grantRole, revokeRole and renounceRole revert with RoleChangesDisabled, so the role holders set at deployment stay: the governance address 0x2aa2...fadf (checks govaddr, govrole) holds DEFAULT_ADMIN_ROLE; it acts on two of three signers' ECDSA signatures (govsig, govsigners, govecrec). The vault is not paused at the block (notpaused), so the signed unlock path is live. At block 26,600,000 the vault holds no ETH (the balance is 0), ETH deposits are disabled. Token balances and other fund-moving functions were not read (source unverified). The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to, deployed by the governance.
+Unverified code, read from the bytecode. unlock (selector 0x7570bbc6) requires the vault unpaused and not re-entered, builds an EIP-712 digest, and for each signature calls the ecrecover precompile (offset 0x1c22); the recovered address must be marked in the isValidator mapping (slot 8), else UnauthorizedValidator, and must be above the previous signer, else revert 0x2c27d7a3, so each validator counts once. SIGNATURE_THRESHOLD is 2 and VALIDATOR_COUNT 3; the validators sit in slots 5 to 7 (0x389c9553, 0x541417de, 0x384b26a5). lock (selector 0x8f1a92a1 shape, address,uint256,address,uint256) checks only the pause flag and re-entry, so any user can lock tokens. setValidators (0x2f29d581) checks DEFAULT_ADMIN_ROLE, then requires the paused flag (ExpectedPause otherwise), and writes three new addresses; grantRole, revokeRole and renounceRole revert with RoleChangesDisabled, so the role holders set at deployment stay: the governance address 0x2aa2...fadf (checks govaddr, govrole) holds DEFAULT_ADMIN_ROLE; it acts on two of three signers' ECDSA signatures (govsig, govsigners, govecrec). The vault is not paused at the block (notpaused), so the signed unlock path is live. At block 26,600,000 the vault holds no ETH (the balance is 0), ETH deposits are disabled. Token balances and other fund-moving functions were not read (source unverified). The code is immutable: no proxy, no upgrade selector. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does. The governance that can replace the validators acts on ECDSA signatures too.
 
 ### Checks
 
@@ -270,3 +270,4 @@ Unverified code, read from the bytecode. unlock (selector 0x7570bbc6) requires t
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 from the runtime bytecode: signers must be strictly ascending, so the quorum counts distinct validators; backed immutability with checks and tied the evidence and action to their checks.
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.
