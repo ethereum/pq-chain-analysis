@@ -469,6 +469,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the module fixes two of three validators in code, bridge 0x250ba4e7 uses it as the Mailbox default and holds 155M DAI, its limit is 1M DAI a day, and Mailbox owner 0x73d72977 can switch the default module in one call or upgrade the bridge."
   claims: "7dd368b50872b0cc67f66d12a074e1dbbddca88954fd3d95ab84fd5b991c6fbd"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vt and set-in-code show 2 of 3 in-code validators via ecrecover; default-ism routes 0x250ba4e7 (155M DAI) through it; owner, limit and claim checks hold"
+  claims: "fb032091ce6d12947f331e617b87dc2307a7dc4f25c4f9205cc14916de529fba"
 related:
 - contract-a461d036-fixed-signer
 ---
