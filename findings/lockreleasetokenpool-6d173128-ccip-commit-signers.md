@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-6d173128-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the AltLayer Token this pool locked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the tokens it locked; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -86,6 +86,13 @@ checks:
   has: "address signer = ecrecover("
   says: "that verifier recovers each signature with ecrecover"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x7bce1a3297604cafa601f05799b6ed98e8c01b7f"
+  file: "contracts/ccvs/components/SignatureQuorumValidator.sol"
+  line: 95
+  has: "if (!cfg.signers.contains(signer)) revert UnauthorizedSigner();"
+  says: "each recovered signer must be in the stored signer set"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   call: "0x7bce1a3297604cafa601f05799b6ed98e8c01b7f"
   data: "0x3a3d72b50000000000000000000000000000000000000000000000009d70576d8e253bcf"
@@ -155,6 +162,12 @@ checks:
   is: 2
   says: "the owner is a Safe that acts on 2 signatures"
   for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0x12a6bfb2f81267b847743c87767b3a45b897b1c0"
+  fn: "getOwners()(address[])"
+  is: ["0x834f78e947aafbcb970087bd2acdd2476bc3f216", "0x065a171b5812a31bddb1c011273cadeda36fa81c", "0x5f17ea23387fbac3e939302d8beee48f02c28df7"]
+  says: "the owner Safe has three owners and acts on two signatures"
+  for: [evidence-3, notes]
 - id: "setrouter"
   source: "0x6d17312801f201aaa9673be2c6afa99c61a40575"
   file: "node_modules/@chainlink/contracts-ccip/contracts/pools/TokenPool.sol"
@@ -162,12 +175,38 @@ checks:
   has: ") public virtual onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
+- id: "setratelimit-src"
+  source: "0x6d17312801f201aaa9673be2c6afa99c61a40575"
+  file: "node_modules/@chainlink/contracts-ccip/contracts/pools/TokenPool.sol"
+  lines: [872, 875]
+  has: "_onlyOwnerOrRateLimitAdmin();"
+  says: "the owner or the rate limit admin changes the limits"
+  for: [notes]
+- id: "limitadmin"
+  call: "0x6d17312801f201aaa9673be2c6afa99c61a40575"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is none; only the owner sets the limits"
+  for: [notes]
+- id: "pool-balance"
+  call: "0x8457ca5040ad67fdebbcc8edce889a335bc0fbfb"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d17312801f201aaa9673be2c6afa99c61a40575"]
+  is: 0
+  says: "the pool itself holds no ALT; its lock box holds all of it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: lock box 4,501,982,584.79 ALT, 55M ALT release from the 9-of-15 verifier, Safe and limits re-read."
+  claims: "70a2ff59013fdc95740621a05c154d9a5ca5feb9ecf92d5cfdd6393db8fa2084"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -175,7 +214,7 @@ related:
 
 ## What happens
 
-This pool holds 4,501,982,585 AltLayer Token that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With nine forged keys of Chainlink's committee, a quantum attacker invents such messages. The limit lets out 55,000,000 at once and 47,520,000 more a day.
+This pool's lock box holds 4,501,982,585 AltLayer Token that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With nine forged keys of Chainlink's committee, a quantum attacker invents one. The limit lets out 55,000,000 at once and 47,520,000 more a day.
 
 ## Evidence
 
@@ -198,7 +237,7 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x12a6bfb2f81267b847743c87767b3a45b897b1c0
 - Sourcify for 0x6d17312801f201aaa9673be2c6afa99c61a40575: verified, name LockReleaseTokenPool
-- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; the pool holds no ALT itself and its lock box holds 4,501,982,584.79 ALT, which is unpriced
 - Inbound limits by source chain (now, a day): 55,000,000, 47,520,000.
 - Who sets the limits: the owner.
 

@@ -2,7 +2,7 @@
 id: burnminttokenpool-0a686ce1-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint Kraken Wrapped Bitcoin on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -74,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -155,12 +169,23 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "the account that may change the limits besides the owner: none"
   for: [notes]
+- id: "owner-nonce"
+  nonce: "0xe8b1eb881a75543fbe6b250804cdc72adbfaab4d"
+  min: 1
+  says: "the owner has sent transactions, so its public key is on chain"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: owner EOA, 500 kBTC limit, 500 kBTC mint from the 6-of-16 ECDSA off-ramp, limits and value re-read."
+  claims: "1955a63dd3a18168fd85ddb65482bed15a1f33eceaee9bbe9b68f92a1d34d2cf"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-72461d3c-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the Cambria this pool locked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the tokens it locked; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -74,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -150,6 +164,12 @@ checks:
   is: 3
   says: "the owner is a Safe that acts on 3 signatures"
   for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0x1ae605b51bb36be453de15cad9a63ebd2cf8ac82"
+  fn: "getOwners()(address[])"
+  is: ["0x2fe3d2b2d69366a33d7460583d344819c6d5c079", "0xb710677b9028e23ac7bbcb0c2f4b259e8e5c033c", "0xe1188115e2507c7bc7bca3cb561ee343906523c8", "0xa7f588279f66dbc3a1a569abdf0a37ab022364f3", "0xe61ecbf8091b5642e9fbbec45799a2e85c430d8d"]
+  says: "the owner Safe has five owners and acts on three signatures"
+  for: [evidence-3, notes]
 - id: "setrouter"
   source: "0x72461d3cc0a3a38f29f2aa516853fdd96b35c478"
   file: ".vendor/ccip/contracts/pools/TokenPool.sol"
@@ -157,12 +177,38 @@ checks:
   has: ") public virtual onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
+- id: "setratelimit-src"
+  source: "0x72461d3cc0a3a38f29f2aa516853fdd96b35c478"
+  file: ".vendor/ccip/contracts/pools/TokenPool.sol"
+  lines: [872, 875]
+  has: "_onlyOwnerOrRateLimitAdmin();"
+  says: "the owner or the rate limit admin changes the limits"
+  for: [notes]
+- id: "limitadmin"
+  call: "0x72461d3cc0a3a38f29f2aa516853fdd96b35c478"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is none; only the owner sets the limits"
+  for: [notes]
+- id: "pool-balance"
+  call: "0xa8d906b7bbcde3339edbb7702d7af2aab67f898b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x72461d3cc0a3a38f29f2aa516853fdd96b35c478"]
+  is: 0
+  says: "the pool itself holds no RSGP; its lock box holds all of it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: lock box 5,000,000,000 RSGP, 11M RSGP release from the 6-of-16 ECDSA off-ramp, Safe and limits re-read."
+  claims: "d16f88146572a7f63f687a66de3cbc991ca88b723bb13cc5fa822360cf3a99ea"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -170,7 +216,7 @@ related:
 
 ## What happens
 
-This pool holds 5,000,000,000 Cambria that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages. The limit lets out 11,000,000 at once and 33,264,000 more a day.
+This pool's lock box holds 5,000,000,000 Cambria that back tokens on other chains and pays them out when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents one. The limit lets out 11,000,000 at once and 33,264,000 more a day.
 
 ## Evidence
 
@@ -193,7 +239,7 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x1ae605b51bb36be453de15cad9a63ebd2cf8ac82
 - Sourcify for 0x72461d3cc0a3a38f29f2aa516853fdd96b35c478: verified, name LockReleaseTokenPool
-- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; the pool holds no RSGP itself and its lock box holds 5,000,000,000 RSGP, which is unpriced
 - Inbound limits by source chain (now, a day): 11,000,000, 33,264,000.
 - Who sets the limits: the owner.
 
