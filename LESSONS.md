@@ -60,9 +60,12 @@ and disclosure").
 
 - Tried: `glm-5.3-flash-uncensored` as the reader outside Claude for re-rated HIGH and CRITICAL notices (#5326,
   #5400, #5401).
-- Scope: three blind tests by parithosh and skylenet: 6 cards, then 10, then 68 cards with three planted errors.
-- Yield: it caught ten planted errors in the first two tests. It missed an upgrade path at 13:00, and in the third run
-  it accepted one of the three planted cards (a Wormhole NTT manager's owner said to act without the guardians).
+- Scope: four tests by parithosh and skylenet: a 6-card test with two planted errors (#5326, 13:00), a blind 6-card
+  test with two planted, a blind 10-card test with four planted, and a 68-card run with three planted controls.
+- Yield: at 13:00 it accepted one of the two planted errors (a claim that nothing could change a contract's code,
+  though the live admin can upgrade it). It judged all 16 cards of the two blind tests right, rejecting the six
+  planted ones. In the 68-card run it accepted one of the three controls (a Wormhole NTT manager's owner said to act
+  without the guardians), rejected one, and the third was not scored once the run stopped.
 - Retry of: no.
 - Killed by: the lead's control rule: one miss voids the run, and no stamp of it reached `main`. GLM stamps no HIGH or
   CRITICAL card, and its 23 cards went to other readers (#5441).
@@ -83,7 +86,9 @@ and disclosure").
 - Retry of: no.
 - Killed by: the owner's ruling of 2026-12-25, applied by the lead on #5321 at 14:48: no pattern for a single
   account's key when the contract only checks who sent the transaction.
-- Worth retrying: yes, if the owner reopens the single-account question, or a chain starts to settle on a proof.
+- Worth retrying: yes, if the owner reopens the single-account question, or a chain starts to settle on a proof; or
+  where the holder rule (#5394) gives a portal its own card: World Chain, Mode, Zora and BOB, whose fault proofs read
+  a carded PreimageOracle, are to be read for it.
 - Evidence: #5321 (parithosh, 2026-12-25 14:27, 14:33 and 15:54).
 
 ## 2026-12-25: PQ-25 signals in code created or first used after the scans (#5414)
