@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOKENS = json.loads((ROOT / "tools" / "tokens.json").read_text())
 STABLE = {"USDT", "USDC", "DAI", "USDS", "USDe", "PYUSD", "FDUSD", "USD1", "USDtb", "crvUSD", "GHO", "FRAX", "LUSD", "TUSD", "USDP", "RLUSD", "USD0"}
 MAX_FEED_AGE = 2 * 86400
+PEGGED = {"M": "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"}  # symbol -> address: the only tokens a `peg` may price, each approved by the owner by name (M: 2026-12-25)
 
 
 def k256(data: bytes) -> bytes:
@@ -245,13 +246,19 @@ def blockscout_v1(address: str) -> tuple[bool | None, str]:
 
 
 def second_sources(address: str) -> tuple[dict[str, str] | None, str, str, str]:
-    """(files, name, site, why): Etherscan when ETHERSCAN_API_KEY is set, then Routescan; the first that answers."""
-    whys = []
+    """(files, name, site, why): Etherscan when ETHERSCAN_API_KEY is set, then Routescan. An empty answer is kept
+    aside and the next site asked; empty is returned only when no site has source, naming the first site that gave it."""
+    whys, empty = [], ""
     for site in (("Etherscan",) if os.environ.get("ETHERSCAN_API_KEY") else ()) + ("Routescan",):
         files, name, why = routescan_sources(address, site)
-        if files is not None:
+        if files:
             return files, name, site, ""
-        whys.append(why)
+        if files == {}:
+            empty = empty or site
+        else:
+            whys.append(why)
+    if empty:
+        return {}, "", empty, ""
     return None, "", "", "; ".join(whys)
 
 
@@ -551,6 +558,8 @@ class Value:
         return price
 
     def price_of(self, symbol: str, spec: dict, done: dict) -> float | None:
+        if "peg" in spec:  # no feed: a fixed price, refused for any token the owner has not approved by name
+            return float(spec["peg"]) if PEGGED.get(symbol) == spec.get("address", "").lower() else None
         if "feed" in spec:
             price = self.feed_price(spec["feed"])
             if price is None:
@@ -576,7 +585,7 @@ class Value:
         return price
 
     def priced(self) -> dict:
-        """symbol -> {address, decimals, usd} for every token of tokens.json that passes its checks; read once."""
+        """symbol -> {address, decimals, usd, peg} for every token of tokens.json that passes its checks; read once."""
         if self.tokens is None:
             self.tokens = {}
             for spec in TOKENS["tokens"]:
@@ -590,23 +599,26 @@ class Value:
                 price = self.price_of(symbol, spec, self.tokens)
                 if price is None:
                     continue
-                self.tokens[symbol] = {"address": addr, "decimals": int.from_bytes(dec_raw, "big"), "usd": price}
+                self.tokens[symbol] = {"address": addr, "decimals": int.from_bytes(dec_raw, "big"), "usd": price, "peg": "peg" in spec}
         return self.tokens
 
-    def usd(self, address: str) -> tuple[float | None, float, int]:
-        """(total usd or None, eth held, number of priced tokens held)."""
+    def usd(self, address: str) -> tuple[float | None, float, int, dict]:
+        """(total usd or None, eth held, number of priced tokens held, symbol -> usd of the part of the total priced by
+        peg, not by a feed)."""
         eth_usd = self.feed_price("ETH / USD")
         eth = int(rpc("eth_getBalance", [address, self.at]), 16) / 1e18
         if eth_usd is None:
-            return None, eth, 0
-        total, held = eth * eth_usd, 0
-        for t in self.priced().values():
+            return None, eth, 0, {}
+        total, held, pegged = eth * eth_usd, 0, {}
+        for symbol, t in self.priced().items():
             bal_raw = call(t["address"], sel("balanceOf(address)") + "000000000000000000000000" + address[2:], self.at)
             bal = int.from_bytes(bal_raw, "big") if bal_raw else 0
             if bal:
                 total += bal / 10 ** t["decimals"] * t["usd"]
                 held += 1
-        return total, eth, held
+                if t["peg"]:
+                    pegged[symbol] = bal / 10 ** t["decimals"] * t["usd"]
+        return total, eth, held, pegged
 
     def supply_usd(self, address: str) -> float | None:
         """A priced token's whole supply in USD at the block: the upper bound a forged permit can reach. An Aave
@@ -762,10 +774,11 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
         f["verified"] = iok if logic else ok
         f["name"] = iname if iok and f["proxy_of"] else (name if ok and not f["proxy_of"] else "")
     if valuer is not None:
-        usd, f["eth"], f["tokens_held"] = valuer.usd(address)
+        usd, f["eth"], f["tokens_held"], pegged = valuer.usd(address)
         f["value_usd"] = None if usd is None else round(usd)
         log.append(f"value: ETH/USD feed unavailable; {f['eth']:,.2f} ETH held" if usd is None
-                   else f"value at block {block_no:,}: {f['eth']:,.2f} ETH + {f['tokens_held']} priced token{'s' if f['tokens_held'] != 1 else ''} = ${round(usd):,}")
+                   else f"value at block {block_no:,}: {f['eth']:,.2f} ETH + {f['tokens_held']} priced token{'s' if f['tokens_held'] != 1 else ''} = ${round(usd):,}"
+                   + "".join(f"; the {s} part, ${round(v):,}, is priced by peg, not by a feed" for s, v in pegged.items()))
     return f, log
 
 
@@ -776,10 +789,46 @@ def block_time(block_no: int | None) -> tuple[int, int]:
 
 # --- self-test: answers known from elsewhere, read through this tool ----------------------------------------------
 
+def selftest_second_sources() -> list[str]:
+    """An empty answer from one site is kept aside while the next site is asked; empty only when no site has source."""
+    global http_get
+    address = "0x" + "e1" * 20
+    source = {"Coin.sol": "contract Coin {}\n"}
+    answer = lambda name, code: (200, {"status": "1", "result": [{"ContractName": name, "SourceCode": code,
+                                                                   "FileName": "Coin.sol"}]})
+    empty = answer("", "")
+    old_http, old_sleep, old_key = http_get, time.sleep, os.environ.get("ETHERSCAN_API_KEY")
+    wrong = []
+    try:
+        time.sleep = lambda _: None
+        os.environ["ETHERSCAN_API_KEY"] = "test-key"
+        for what, etherscan, routescan, expected in (
+            ("Etherscan empty, Routescan with source", empty, answer("Coin", "contract Coin {}\n"),
+             (source, "Coin", "Routescan", "")),
+            ("all sites empty", empty, empty, ({}, "", "Etherscan", "")),
+            ("Etherscan with source, Routescan empty", answer("Coin", "contract Coin {}\n"), empty,
+             (source, "Coin", "Etherscan", "")),
+        ):
+            def get(url, etherscan=etherscan, routescan=routescan):
+                return etherscan if "etherscan.io" in url else routescan
+            http_get = get
+            got = second_sources(address)
+            if got != expected:
+                wrong.append(f"selftest: {what}: got {got!r}, expected {expected!r}")
+    finally:
+        http_get, time.sleep = old_http, old_sleep
+        if old_key is None:
+            os.environ.pop("ETHERSCAN_API_KEY", None)
+        else:
+            os.environ["ETHERSCAN_API_KEY"] = old_key
+    return wrong
+
+
 def selftest() -> int:
     """Each expected value below was read independently of this tool (the literals from EIP-1967 and EIP-1822; the
     implementation and admin with `cast storage`; the names on Etherscan). Block 26,438,999."""
     block, bad = 26438999, []
+    bad += selftest_second_sources()
 
     def want(what, got, expected):
         if got != expected:
@@ -792,6 +841,10 @@ def selftest() -> int:
     want("ZeppelinOS implementation slot", SLOT_ZOS_IMPL, "7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3")
     want("ZeppelinOS admin slot", SLOT_ZOS_ADMIN, "10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b")
     want("selector of transfer(address,uint256)", sel("transfer(address,uint256)"), "a9059cbb")
+    m = "0x866A2BF4E572CbcF37D5071A7a58503Bfb36be1b"
+    want("a peg for a token the owner approved", Value("latest", 0).price_of("M", {"address": m, "peg": 1}, {}), 1.0)
+    want("a peg for a token the owner did not approve", Value("latest", 0).price_of("USDX", {"address": m, "peg": 1}, {}), None)
+    want("a peg for an approved symbol at another address", Value("latest", 0).price_of("M", {"address": "0x" + "de" * 20, "peg": 1}, {}), None)
     for what, files, expected in HOOK_FIXTURES:
         want(what, uups_hook_locked(files)[0], expected)
     for name, address, expected in SELFTEST:

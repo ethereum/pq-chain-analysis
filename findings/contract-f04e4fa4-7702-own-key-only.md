@@ -14,8 +14,8 @@ contract:
   address: '0xf04e4fa4a7d6cf552f69d40186979aaec8c6d853'
   code: bytecode
   code_url: https://etherscan.io/address/0xf04e4fa4a7d6cf552f69d40186979aaec8c6d853#code
-  copies: 606
-  family: ed84a1cc47194cc107f7b5257c401d2a
+  copies: 605
+  family: '0x117578264b0310837fd764212d60de881a9a869e6354a61c0e9723b6bf37c5de'
 value:
   usd: 10980
   whose: users
@@ -132,6 +132,24 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Claude dropped one unbacked word (''signed'' batch: a nonce of 1 does not show a signed batch) through
     submit; a fresh refuter agrees on every part. 606 delegated accounts.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovered signer must equal ADDRESS (self-sig bytecode); replays succeed under EIP-8151 and fail with real code; 0xb61d27f6/0xb6e0b5ae revert 0x48f5c3ed for a stranger (node, run here)"
+  claims: "d771c96da06dacd6c2dbb3f1b078b8e3f037c7cb450439f9e40730e7bd9f66b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 321 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "57eb24ed13711dfe79a35ccaa0729602f0cc92b0559ffbe820dd79269fc3ea55"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 605, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "2b149c1a79ab2e338e814528a6846eb6ac4b42035a636fea22e7e50f3ca142cf"
 related: []
 ---
 
@@ -159,8 +177,12 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - Ruled out: a gas finding: the recovery passes all remaining gas, and the replay under EIP-8151 alone succeeds (65,477 gas of a 200,000 limit), so no rated issue sits beside this notice.
 - Ruled out: a bundled replay: the replayed transaction carries one call, a USDT transfer, which checks no signature; only this logic's own check fails when the account holds real code.
 - Ruled out: an unused or dead account: this address has sent 3 transactions and run one signed batch (nonces = 1); the logic is delegated to by 606 accounts.
+- Copies (#3670): 605 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 606 -> 321, in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 321 -> 605, every account on the delegate at the block (#4188).

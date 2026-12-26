@@ -3,7 +3,7 @@ id: bridgecontract-87c2ac8f-fixed-signer
 format: 2
 title: Users' voucher withdrawals stop if the fixed hotwallet takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the fixed hotwallet takes real code; voucher holders cannot make it vouch and no function
   replaces it.
 category: migration-notice
@@ -253,7 +253,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -278,6 +278,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and lazyWithdraw check an ECDSA voucher against the fixed hotwallet, which holds 966 Blockparty NFTs; users cannot make it vouch, so unfixed third-party; all checks pass."
   claims: "cf2324a79795b4684749572ada12cec8dc73fdbc5f8df233bf4fce4c6ba8a4a1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "737956440e0415f929b82695e236360c0197782d7ad6911fff201625c4594152"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and header facts re-ran ok, no other card covers this issue; the hotwallet sending the NFTs itself is the signer acting, not a fix: CRITICAL by R3/R4."
+  claims: "737956440e0415f929b82695e236360c0197782d7ad6911fff201625c4594152"
 related: []
 ---
 
@@ -314,3 +326,4 @@ checkSignature (Bridge.sol lines 33-47) requires the signed timestamp to be at o
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

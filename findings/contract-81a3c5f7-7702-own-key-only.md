@@ -14,8 +14,8 @@ contract:
   address: '0x81a3c5f7aed0aa75f53a1d4f504da779257c4856'
   code: decompiled
   code_url: code/0x6d6917ccb54bbfe658c864d8296149271fdcf449a3da9ac377607046af870acd.sol
-  copies: 4
-  family: ade6bce3b11076c39f420e8609dfffd8
+  copies: 2
+  family: '0xfa91b68b182bacf73d99f0f18d477c53af90de54d275e70b6d7e6092a618119b'
 value:
   usd: 0
   basis: held
@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 1 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. 'its ETH would lock' stays true (the eth check reads 29,282,811,602,852 wei), and that amount rounds to $0, which the ruling rates liveness."
   claims: "3a146d38f7f8e8b944690e8752f5f2d6172e269ae9faed9c0dc16c0dac71bbc7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b78c5d917873df7bc725d9d4ae0d41c0d84cbd87b6f8bc1b1819b2fe0e0bb197"
 related: []
 ---
 
@@ -160,7 +166,7 @@ The address is an EOA (nonce 61; a nonce also counts EIP-7702 authorizations) wh
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: ERC-1271 or a second key: the isValidSignature(bytes32,bytes) selector is absent, and both signed paths compare only with ADDRESS.
 - Ruled out: Fixed gas: the recovery STATICCALL is preceded by GAS, so it forwards all gas; nothing here fails under EIP-8151 with nobody migrating.
 - Ruled out: Direct path for others: 0xa6d0ad61 needs the account itself as caller.
@@ -175,3 +181,4 @@ The address is an EOA (nonce 61; a nonce also counts EIP-7702 authorizations) wh
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; the key-holder question settled as a scope note (see Checks).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 2, every account on the delegate at block 26,438,999 (#3670).

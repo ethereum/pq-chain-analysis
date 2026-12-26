@@ -15,8 +15,8 @@ contract:
   address: '0x00406f6f3abb58682e490aacc0fd905becaa25a1'
   code: verified
   code_url: https://etherscan.io/address/0xfa84bccfcebb26e039e472ee89f1d313bdbe7571#code
-  copies: 43
-  family: 1cc661e33e8a461e24eed0169da2bb44
+  copies: 42
+  family: '0x95dffa89a8b6ee8d0e7c9f90e77bd1f8645bfb52a4ce442f98f2284ed24053ce'
 value:
   usd: 0
   whose: users
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account delegates to verified BatchCallAndSponsor, whose execute needs ECDSA recovery to address(this), so it breaks only if the account takes the logic as real code. Holds nothing, so impact is liveness. PQ-20 INFORMATIONAL."
   claims: "738998f3903549917378df6fdf1837958f4cfddad75361e79841e0484a3a7130"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 42, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1c119bd325a27d41bec493388ce12802b91a4de491f922aa2ca42378e0f558aa"
 related: []
 ---
 
@@ -148,7 +154,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 43 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 42 accounts delegate to this code.
 - Ruled out: an ERC-1271 or code-first path: execute calls ECDSA.recover only (line 30) and compares with address(this) (line 31); the library is OpenZeppelin ECDSA v5.1.0, not SignatureChecker.
 - Ruled out: a direct-call path for the same act (patterns.md, Choosing between patterns, step 3, PQ-19): the logic has no unsigned execute or self-call branch; the fallback and receive are empty (lines 52-53). Today the delegated EOA can still send its own transactions, which ends once it has real code (EIP-3607).
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA calls ecrecover with all gas (ECDSA.sol line 148); the dossier lists no replay for this code.
@@ -158,3 +164,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 43 -> 42, every account on the delegate at block 26,438,999 (#3670).

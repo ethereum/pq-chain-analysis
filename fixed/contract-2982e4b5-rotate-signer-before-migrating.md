@@ -18,8 +18,8 @@ contract:
   code: decompiled
   code_url: code/16a25918fb2b302cc0f19258afbc96ec20e230dec341708dacef8b00d836fea8.sol
   proxy_of: 
-  copies: 1
-  family: 
+  copies: 7
+  family: '0x16a25918fb2b302cc0f19258afbc96ec20e230dec341708dacef8b00d836fea8'
   upgradeable: "no"
   admin: "0x02b42a2f6cadd19ec47345964f2e95241449039f"
 value:
@@ -80,6 +80,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the owner loses if it migrates first, and it acts itself: execute admits a direct call from the owner (simulated at the block: the owner's call succeeds, another address's reverts with 0x7f5117bb), so a migrated owner's code moves what the account holds, like the PQ-19 cards with an owner's direct execute (#3781; #3805 ruling)."
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares the recovered address with the owner at slot 0; the owner calls execute directly and another sender is refused; all checks hold at the block"
+  claims: "388d628161658d4dee79067911695047a3b7e0a79cc57b9be07f48cffff838f3"
 related: []
 ---
 
@@ -110,3 +116,4 @@ The decompiled validateUserOp at selector 0x3a871cdd reaches the ecrecover preco
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
 - 2026-12-19: #3805: covered by the amended EIP-8151, moved to fixed/.
+- 2026-12-23: #4279: seven addresses run this code; five more accounts get copy cards and the list is published.

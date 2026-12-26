@@ -15,8 +15,8 @@ contract:
   address: '0x78903e0991d0ec57a0d92b642a4a8b02bc704778'
   code: decompiled
   code_url: code/0x958e0dc1572aa08103d972c43d8bfb7bf63ffb7a753ed7334086c683e98ed796.sol
-  copies: 3
-  family: 0d8e750a83a8f6b69aad2f06e4e1baf2
+  copies: 2
+  family: '0xfeb32eaf96a981821884d3cf6e1c03540adbeecb8a7582ea2720cc8b6b2a2f45'
 value:
   usd: 6571
   whose: users
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's bytecode answers ERC-1271 only for the account's own address and runs a batch only if the caller is the account. All 12 checks re-ran ok on the node at block 26,438,999."
   claims: "77bd026ab39051f4b3cc4df94bc84c772031dff3980de3e8c264d6f174ad9ae3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "ad4c2d8ffec42251200335eddfb09d85e412fbbe61911140d83f780a28bda85d"
 related: []
 ---
 
@@ -176,7 +182,7 @@ The address is an EOA (nonce 1,447) whose code is the EIP-7702 indicator to 0x41
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: an ERC-1271 path or a second key: the only recovery (STATICCALL at 0x3d8) compares with ADDRESS, and the bytecode has no SLOAD or SSTORE, so no stored key exists.
 - Ruled out: a direct path for another party: executeBatch reverts unless the caller is the account itself, and the fallback reverts on any other selector.
 - Ruled out: breaking by itself: the precompile call passes all remaining gas (GAS before STATICCALL), and as a delegation the account keeps recovering under EIP-8151; the dossier lists no replay.
@@ -188,3 +194,4 @@ The address is an EOA (nonce 1,447) whose code is the EIP-7702 indicator to 0x41
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

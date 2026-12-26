@@ -268,3 +268,4 @@ The verified source is updatedPresale.sol. claimToken (line 345) requires msg.se
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
 - 2026-12-21: second reading (#4295): impact liveness to funds-locked (the contract keeps the buyers' recorded claims; PQ-26 stays funds-locked even when the owner can pay out, the lead's ruling of 12-20).
 - 2026-12-23: #4849: the HABE total is tokens sold; buyers and rewards read from state.
+- 2026-12-24: #5097: at 26,690,000, 478 accounts; at 26,699,774, 65 are refused.

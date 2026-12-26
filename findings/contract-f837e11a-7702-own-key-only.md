@@ -238,6 +238,6 @@ The address is an EOA with the EIP-7702 indicator to 0x2287bebc41fd56b30ea0cfc27
 
 ### History
 
-- 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
-- 2026-12-18: drafted from the #3423 delegate scan.
+- 2026-12-18: drafted at block 26650000 from the #3423 delegate scan.
 - 2026-12-19: #3606: second reading from the bytecode: every value-moving path requires the account's own key or its own call; slot 0 gates only changeOwner and is address 0 here; the fallback sends ETH to 0x8127401a...; `copies` (2) is the finder's scan count until its list is published.
+- 2026-12-24: copies 2 -> 2 (#3670).

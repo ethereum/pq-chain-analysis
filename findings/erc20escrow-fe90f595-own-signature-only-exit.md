@@ -397,6 +397,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. Only the mediator sends resolveDispute and it chooses the outcome, so by the owner's ruling it stays a set party even though it is paid a fee: no-vouch stays."
   claims: "0ae4f0638d3530995c4fbeb11a3567f8f6279687b9a14a0ecece16b0050b01c4"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "cda6bfd861302a26b7c9a2bb0e1422987a770c6939a87d331b29b40985130472"
 related: []
 ---
 
@@ -431,4 +437,5 @@ ERC20Escrow clone; code at 0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1. releaseFu
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
-- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the mediator sends the call and decides the dispute; its fee does not count, as for every arbitrator, so it stays no-vouch.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: stays no-vouch, the mediator decides the dispute and its fee does not count.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.

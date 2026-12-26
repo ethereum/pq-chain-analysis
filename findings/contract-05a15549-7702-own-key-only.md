@@ -15,8 +15,8 @@ contract:
   address: '0x05a155496c13b85ea44982b66cd75cf615ede20e'
   code: decompiled
   code_url: code/0x3e0db101312b55602f1810d9082d4edc45a70a41eee9c364c880ab423337d0ed.sol
-  copies: 22
-  family: 0a6d42bfab01ad9771184c81cccd93d0
+  copies: 21
+  family: '0xc6ce045c1043096f62b3cbdb1744da25efc034c5665bcc6b17d8caff818d0cfb'
 value:
   usd: 0
   basis: held
@@ -97,6 +97,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Delegation points to logic that recovers the signature and requires the account itself. All 5 checks re-ran ok on the node at block 26,438,999."
   claims: "ab1f2c6b7020ed1f7f24b68c8dce82d5775fcdf72ea2b7283d5de3bd2d03c79f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 21, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "0be227b2cd4d5acaf7101f35b7269ad66f3231f22f0dbb3d5bc9dbcf20f031c5"
 related: []
 ---
 
@@ -116,7 +122,7 @@ The account holds an EIP-7702 delegation to 0x14373b86b93bae968876f12057d59675cf
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 22 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 21 accounts delegate to this code.
 - Ruled out: no ERC-1271 branch seen in the signed path: the recovered address is compared with the account directly.
 - Ruled out: no fixed gas on the recovery: the staticcall forwards GAS, so no PQ-14 card.
 - Ruled out: balance and tokens of the account were not read beyond ETH, so nothing is said about what it holds.
@@ -126,3 +132,4 @@ The account holds an EIP-7702 delegation to 0x14373b86b93bae968876f12057d59675cf
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 22 -> 21, every account on the delegate at block 26,438,999 (#3670).

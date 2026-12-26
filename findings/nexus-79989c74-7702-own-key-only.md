@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x00000000383e8cbe298514674ea60ee1d1de50ac#code
   proxy_of: null
-  copies: 77
-  family: '0xc16c7e8fd8807629851899288cdddab9889a967724dc2a48ba615a96c142252a'
+  copies: 4802
+  family: '0x97e3eaa81529bbfbf9326a78b46365ef6cd1da66e3bca15bb61b54b6166ad766'
   upgradeable: null
   admin: null
 value:
@@ -201,3 +201,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x00000000383e8cbe
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 59 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 77 -> 4,802, every account on the delegate at block 26,590,000 (#3670).

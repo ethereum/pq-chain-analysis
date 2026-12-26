@@ -151,3 +151,4 @@ At the block: 140 entries, 43 of them passed or paid; the next is 0xad1ed098 (no
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-23: #4478: `copies` is 2: 0x9f1d916a runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, 13 accounts are owed or hold value; at 26,699,774, 1 has code or an EIP-7702 delegation: 0xb7cea56bfc73e658ac2f298d5976efc956ad738c (contract).

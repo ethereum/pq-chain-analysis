@@ -114,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint v0.8-only caller) recovers the signature and compares it with the constant signer in the code; every state-changing function compares the caller with the EntryPoint or the V4 PoolManager, never the signer, the runtime has no SSTORE or DELEGATECALL, so the signer cannot be replaced and its key is never recovered where the signer's code could have run first: no vouch can be set, unfixed no-vouch holds."
   claims: "a9f5b6df5a5d372138c8c153d0054a393219707fd7863e202ed33f858b169f10"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "a9f5b6df5a5d372138c8c153d0054a393219707fd7863e202ed33f858b169f10"
 related: []
 ---
 
@@ -143,3 +149,5 @@ Unverified code read from the runtime. validateUserOp (0x19822f7c) requires the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

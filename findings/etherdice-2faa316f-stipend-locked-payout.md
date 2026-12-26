@@ -161,3 +161,4 @@ At the block: bankroll 0, investorBankroll 1 wei, outstandingPayouts 0, balance 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed as dormant; investorBankroll (1 wei) checked beside bankroll; an investor can add funds only while a round is open.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

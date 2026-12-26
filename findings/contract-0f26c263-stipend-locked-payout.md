@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x0f26c26318872e8fa85dee5d30cba45ed53b3d3e"
-  name:
+  name: theultimatepyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x0f26c26318872e8fa85dee5d30cba45ed53b3d3e#code
   proxy_of:
   copies: 1
@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues each entrant and pays the queue head by unchecked send in a later entrant's transaction, advancing either way; all checks pass at block 26,660,000."
   claims: "f05dbece2efa82dfc97cba20a19071139c922de742461b5f32d8e3997d1b1fcb"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "cf76380b248c66499c021de46beccf074a08648e0e8e85cb108be074704e6a47"
 related: []
 ---
 
@@ -126,3 +132,4 @@ At the block: 45 entries, 24 of them passed or paid; the next is 0x18106ec4 (no 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 13 accounts are owed or hold value; at 26,699,774, 1 has an EIP-7702 delegation: 0xa6e2e910515e6cf485462eeb6e454df33c60cb0e.

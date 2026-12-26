@@ -15,8 +15,8 @@ contract:
   address: '0x6fdabf31fc158a97404dbcafb95c731879b74880'
   code: verified
   code_url: https://etherscan.io/address/0xe7903020678eb75932590c007c711ead2b9fe689#code
-  copies: 8
-  family: 7e9c9fa3e03b9c4e3f94c761d6cbadd1
+  copies: 2
+  family: '0x2d9dfdef3798d4363f843c0c6dbfe4848fc6448dbfb4fa83c5076b1df47c0e5a'
 value:
   usd: 0
   whose: users
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "6102beb1d33c7e38cbaa675a459c6cfb68a5c275cc4b9008c93357ea8a0facfa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "46ba7f80b8dd464c65f8b1aa98123a314d71497e444783efd066023324202958"
 related: []
 ---
 
@@ -168,7 +174,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 8 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: another key, owner or module: the logic stores only a nonce (line 26) and compares the recovered address with address(this) only (line 60).
 - Ruled out: an ERC-1271 path: none in the logic.
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA forwards all gas to the precompile; no fixed gas amount.
@@ -179,3 +185,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 8 -> 2, every account on the delegate at block 26,438,999 (#3670).

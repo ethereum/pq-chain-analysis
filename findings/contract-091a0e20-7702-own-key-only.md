@@ -15,8 +15,8 @@ contract:
   address: '0x091a0e205fb99a789e899b2cc67b05cb42e8477e'
   code: bytecode
   code_url: https://etherscan.io/address/0x091a0e205fb99a789e899b2cc67b05cb42e8477e#code
-  copies: 8
-  family: 6f5bca3493126bddc400edd0721de3af
+  copies: 7
+  family: '0x1757e1c19c275ebf051cc63905eb9212d75310d3fab2b9ca72214a6fa0221ce4'
 value:
   usd: 0
   whose: users
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "5f4f377941bf3209a81587dda8c8bd83227aa3831f77d25b6fd6d8feeb56ab0d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 7, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "686239ec0a08c96a6abc572a5f74e8c9fc405879a4b525049d4c2c43b61389fc"
 related: []
 ---
 
@@ -172,7 +178,7 @@ The address is an EOA (nonce 88) whose code is the EIP-7702 indicator to unverif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 8 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 7 accounts delegate to this code.
 - Ruled out: erc1271 or stored key: the logic has only the two execute selectors; the signed path compares the recovered address with ADDRESS only (offset 0x2eb).
 - Ruled out: direct path for another party: execute(calls) reverts 'Invalid authority' for any caller but the account; a signed batch with a signature that does not recover the account reverts 'Invalid signature'.
 - Ruled out: breaks-by-itself: the recovery is a STATICCALL to the precompile with all remaining gas (GAS before STATICCALL), so no fixed gas amount; the dossier lists no replays for this code.
@@ -185,3 +191,4 @@ The address is an EOA (nonce 88) whose code is the EIP-7702 indicator to unverif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 8 -> 7, every account on the delegate at block 26,438,999 (#3670).

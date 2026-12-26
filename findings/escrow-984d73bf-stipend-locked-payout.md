@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x984d73bf28a06cd8d6ad55f074927c98825a6754#code
   proxy_of:
-  copies: 7
+  copies: 15
   family: '0x13fed4913ab6110bf044372b0f6648da6962535017313af89cb774cc8e2e48af'
   upgradeable: "no"
   admin:
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code as confirmed escrow 0x26a868a8 (checked); party payouts by transfer (105, 108), zero share skipped; copied #4209 sentence dropped"
   claims: "f98ba2eeea70da9d8100003220ab50c4883111f73a3344e6281a2a7d2ebd22f2"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 15 to match its copies list; checks pass at block 26,660,000."
+  claims: "9c501739e403c530c7c4d07f09958d1ea636728fb6becbd3c06f343c2ec53aa7"
 related: []
 ---
 
@@ -206,3 +212,4 @@ At the block: balance 0.0001 ETH, no request stored. party_a 0xabaf790e: no code
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: reworded: dropped a sentence carried over from 0x26a868a8's card (read for #4209's 1 to 10 ETH tier); this contract holds less than 0.1 ETH.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

@@ -14,8 +14,8 @@ contract:
   address: '0x2d2a79a5cedadd9c7151c05e6f502fc251fd12d0'
   code: bytecode
   code_url: https://etherscan.io/address/0x2d2a79a5cedadd9c7151c05e6f502fc251fd12d0#code
-  copies: 4
-  family: dcfc55af03bfe43419c40f166fa6dc22
+  copies: 3
+  family: '0xb25542a2cc7212c0d6c90fc2401db4e59bd3a88006fa79be7a94f9dbffa1f6f8'
 value:
   usd: 0
   basis: held
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "bbc37efb76772f67277806da3c859b3cb7aaee8f34a53d5808a2077a55b6e3e7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "91d9acc43c6673c26c840f1faba5c77c1f43b46aff04ea8a17873f4882ff8f18"
 related: []
 ---
 
@@ -191,7 +197,7 @@ deleg shows the account's code is a delegation to the code named in delcode. own
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 branch for signers with code: stub1271 shows none.
 
 ### History
@@ -199,3 +205,4 @@ deleg shows the account's code is a delegation to the code named in delcode. own
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

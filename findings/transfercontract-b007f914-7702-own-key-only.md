@@ -16,8 +16,8 @@ contract:
   name: TransferContract
   code: verified
   code_url: https://etherscan.io/address/0xb55387309203aeabb56339da3c4c0fa3e7a04a96#code
-  copies: 1819
-  family: 7bd5d3fd9a5c4b35e52b50e460466b29
+  copies: 1818
+  family: '0x16b450e308167ff00439ff34cbab34f3cff76a871b1725be7ebac7ef882e3ac2'
 value:
   usd: 607
   whose: users
@@ -197,6 +197,12 @@ reviews:
     funds-locked, users. Refuter objected to what-2 (the key can still send directly today) and a check''s wording;
     the reader fixed both and resubmitted ACCEPTED. Owner item: submit.py builds the header Code link to Etherscan,
     which shows this Sourcify-verified delegate as unverified.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1,818, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "c98f4e80c5d2836916f8793b36a39ac81e8a167a4fe2585dde99f6ea983609db"
 related: []
 ---
 
@@ -217,7 +223,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Transfer
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,819 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,818 accounts delegate to this code.
 - Ruled out: erc1271 or stored key: the logic keeps only a nonce in storage and has no isValidSignature selector; the batch compares the recovered address with address(this) only (line 45).
 - Ruled out: direct path: no function moves funds without the signature; there is no msg.sender == address(this) branch, and receive and fallback do nothing.
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, which gives the precompile no fixed gas amount; the family's replays 0x389c...dce4 and 0xaa52...c6a4 succeed under EIP-8151, and 0x389c...dce4 reverts only with the logic placed as real code.
@@ -229,3 +235,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Transfer
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1,819 -> 1,818, every account on the delegate at block 26,438,999 (#3670).

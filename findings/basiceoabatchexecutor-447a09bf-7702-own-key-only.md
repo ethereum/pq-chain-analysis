@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x00000000bebedb7c30ee418158e26e31a5a8f3e2#code
   proxy_of: null
-  copies: 1
-  family: '0x6f6cc9f86564faeab6e6cc908b2a1558607e9dbe064b5d69b8841eaf9e1b868f'
+  copies: 9
+  family: '0x43c27e6a126707b16e9796afbb5ae7fc5696ed3972dbea9cde589b8ff490b95f'
   upgradeable: null
   admin: null
 value:
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers only address(this) (BasicEOABatchExecutor.sol:23); ERC7821 execute needs msg.sender==this, opData reverts (ERC7821.sol:127); delegation, balance confirmed"
   claims: "7690dcd35fd0b741465c545d6749db7e56cba9b4728505c874808287cb05a9fa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 9) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "661e4a875c443f1b0b018c7857715f6bcbda1b3bceb4dfa3e811db9fb258ef38"
 related: []
 ---
 
@@ -137,7 +143,7 @@ The address is an EOA whose code is the EIP-7702 indicator to BasicEOABatchExecu
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x00000000bebedb7c30ee418158e26e31a5a8f3e2; type-4 authorizations since 2026-10-20 show 2 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x00000000bebedb7c30ee418158e26e31a5a8f3e2; XATU's code changes show 9 accounts on it at the block, and this one holds the most ETH.
 - Ruled out: another key, owner or module: every signed path compares the recovered address with address(this) only.
 - Ruled out (#722): an entry point or opData signer: the ERC7821 execute reverts on any opData and runs only when msg.sender is the account.
 
@@ -146,3 +152,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BasicEOABatchExecu
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 30 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): execute runs only for the account itself and isValidSignature recovers address(this) only; the account holds ETH.
+- 2026-12-24: copies 1 -> 9, every account on the delegate at block 26,590,000 (#3670).

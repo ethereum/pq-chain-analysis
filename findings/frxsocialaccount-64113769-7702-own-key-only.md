@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x057c92bd351f01573d6ca9dfe23035f1b7aa9147#code
   proxy_of: null
-  copies: 11
-  family: '0x300b1f0cb3200444d0c30565a862bd344f44ad0dab9113f4503a6890198c88f4'
+  copies: 64
+  family: '0xcbd11d568b525710403257353cf584c63954c6e093a62b8b8b7640eebe8641d6'
   upgradeable: null
   admin: null
 value:
@@ -162,3 +162,4 @@ The address is an EOA whose code is the EIP-7702 indicator to FrxSocialAccount 0
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 18 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 11 -> 64, every account on the delegate at block 26,590,000 (#3670).

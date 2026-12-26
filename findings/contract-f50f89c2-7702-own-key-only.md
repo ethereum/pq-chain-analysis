@@ -142,3 +142,4 @@ The delegate (5,534 bytes, no verified source) exposes one signed batch entry po
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
 - 2026-12-19: #3776: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call; corrections: the Batcher is fixed in the code, not stored; 0x42a24a24 makes two more CALLs, which forward only the caller's own ETH; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies stay 29, every account on the delegate at block 26,664,900 (#3670).

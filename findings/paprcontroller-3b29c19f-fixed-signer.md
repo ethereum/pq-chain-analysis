@@ -3,7 +3,7 @@ id: paprcontroller-3b29c19f-fixed-signer
 format: 2
 title: Borrowers' NFTs cannot be withdrawn if the fixed oracle key takes real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Borrowers send the fixed oracle key's signed price; only that key's own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: removeCollateral (PaprController.sol:115-142) needs a price signed by the immutable oracleSigner (ReservoirOracleUnderwriter.sol:65, 92-114); no setter or proxy: borrowers lose"
   claims: "ab9d7087ae80109822e6a1bcc1b2b8e42e3dd9f62d2d89b307285b5f29c6cf3b"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "8cb23fd748297c766271ca88f26eed356a377093e4f2682a7cdaf0f95d688ac6"
 related: []
 ---
 
@@ -241,3 +247,4 @@ underwritePriceForCollateral (ReservoirOracleUnderwriter.sol, lines 92-114) reco
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team papr confirmed from papr's own repository and the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).
 - 2026-12-18: #3445: kept with unfixed: third-party: borrowers send the fixed oracle key's signed price, and only that key's own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

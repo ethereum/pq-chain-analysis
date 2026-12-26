@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xba6284ca128d72b25f1353fadd06aa145d9095af"
-  name:
+  name: Ethstick
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xba6284ca128d72b25f1353fadd06aa145d9095af#code
   proxy_of:
   copies: 1
@@ -101,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fallback pays the queue head by unchecked send, marks it paid and moves the unpaid ETH on as fees; checks pass at block 26,660,000."
   claims: "a087e4ac472e6a0bf9d49caa9674586a4a7b38527f768366d7ca0e94a7e617f3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "47dbdb8c0b2db96faeeefa791781ee213d012f0c318b258c1ecac25ae5907f20"
 related: []
 ---
 
@@ -133,3 +139,4 @@ At the block: 212 entries, payoutOrder 146; the next is 0x436cec39 (no code), ow
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 38 accounts are owed or hold value; no refused account is established at 26,699,774.

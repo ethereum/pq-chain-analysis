@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x5d34493ef839239346d31877cae1afa05420af3b#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 4
+  family: "0x6a418f2ae93295f3126c2fd64166397b9b33bf2512e62e092849cd055128544d"
   upgradeable: "no"
   admin: "0xb41bde3553f31330b4f17f375658d51befb165f3"
 value:
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Doubler enter() takes 1 ETH entries and pays the head 1.8 ETH by an unchecked 2,300-gas send that a coded payee misses; the first entry goes to fees and the owner only takes fees or changes owner."
   claims: "dc3420c1a119dc526bd8e790ee0f86439a003809c0c8906bab003de609c0cd7d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "8e411175190f2765fe779d6335f3fee62fdd0c31b8945cbf2a0b6c72f66b5366"
 related: []
 ---
 
@@ -176,3 +182,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
 - 2026-12-23: #4874: confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend; rating and copies follow the parent card.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

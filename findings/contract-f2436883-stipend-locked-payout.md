@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xf243688304fa4f6c6efadc22b9c1dd009aa76650"
-  name:
+  name: Send1Get2
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xf243688304fa4f6c6efadc22b9c1dd009aa76650#code
   proxy_of:
   copies: 1
@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send; head 0xa6e2e910 has an EIP-7702 delegation and is paid; checks pass at block 26,660,000."
   claims: "469f1330d3c5e606d5be8a3c72662bad90257806d79ad3d7ff6ab611cb1234e2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only contract.code, contract.name changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "731e082582b4556a2cb920a5870bb27ccb963616c59276390678f87eb9022c48"
 related: []
 ---
 
@@ -126,3 +132,4 @@ At the block: 20 entries, 9 of them passed or paid; the next is 0xa6e2e910 (an E
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts are owed or hold value; at 26,699,774, 1 has an EIP-7702 delegation: 0xa6e2e910515e6cf485462eeb6e454df33c60cb0e.

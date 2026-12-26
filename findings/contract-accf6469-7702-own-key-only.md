@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xaccf6469d2711303b9c3b5f183a7b977af2d0bb2#code
   proxy_of: null
-  copies: 6
+  copies: 12
   family: '0xefbec6536fc2f12f5aed8478065e0f9bb6f826fca6bc9fc83baa36248f58b68a'
   upgradeable: null
   admin: null
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0x8da00456 recovers only to ADDRESS; its inheritance module 0xf362080f refuses unless the account's code is a 23-byte 0xef0100 delegation, so the heir path ends with real code."
   claims: "9cdac75bbed5111f1440d0765ca5f786f1b8ef27690568c384574f8a5def20eb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 12, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "8b97323c3ce772f610874cbee27bdf1567e28e13bfe3de929a7cb54981dbb349"
 related: []
 checks:
 - id: deleg
@@ -164,7 +170,7 @@ The decompiled validateUserOp helper and isValidSignature both recover a signer 
 ### Checks
 
 - At block 26,668,129: the account's code is an EIP-7702 delegation to 0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0; the delegate's runtime code is 6,922 bytes. The account has nonce 23 and holds 0.003388 ETH and 1 priced token.
-- Accounts on this delegate: 6: 5 from public Xatu type-4 authorizations since 2026-10-20 (latest authorization per authority), plus the study's family-richest account, which delegates here. 1 of the accounts read already have a card, an entry or a row and are left as they are.
+- Accounts on this delegate: 12 at the list's block, by XATU's code changes, each read on the node. The first count was 6: 5 from public Xatu type-4 authorizations since 2026-10-20 (latest authorization per authority), plus the study's family-richest account, which delegates here. 1 of the accounts read already have a card, an entry or a row and are left as they are.
 - The logic is read as own-key-only: the account card contract-44b3564d-7702-own-key-only and reader-29 read the same code: both signature paths compare the recovered address with the account itself.
 - Public Xatu's authorization columns start on 2026-10-20; accounts that delegated earlier and still hold the delegation are not in this count.
 
@@ -172,3 +178,4 @@ The decompiled validateUserOp helper and isValidSignature both recover a signer 
 
 - 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
 - 2026-12-20: #3864: confirmed from the runtime bytecode of the delegate and its inheritance module at block 26,668,129; the heir path needs the account's EIP-7702 delegation prefix, so it ends with real code (lead's ruling on #3864, 05:39 UTC).
+- 2026-12-24: copies 6 -> 12, every account on the delegate at block 26,438,999 (#3670).

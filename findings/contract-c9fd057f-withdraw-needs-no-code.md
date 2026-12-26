@@ -274,3 +274,4 @@ Three accounts ever bought tickets, five in all; none has code. The four other t
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, buyers, other tickets and the emergency withdrawal added.
+- 2026-12-24: #5097: at 26,690,000, 3 accounts; none has code at 26,699,774.

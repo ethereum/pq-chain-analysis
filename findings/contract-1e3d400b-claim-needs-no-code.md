@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec#code
   proxy_of:
   copies: 2
-  family: "0xad0a789179aa50a5f10e815de43b4c3dfb43dacf3bc7d2eb382f340a4e0a94be"
+  family: '0xad0a789179aa50a5f10e815de43b4c3dfb43dacf3bc7d2eb382f340a4e0a94be'
   upgradeable: "no"
   admin: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
 value:
@@ -260,3 +260,5 @@ The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4
 - 2026-12-21: filed from the token-holder scan of #3514's CALLER EXTCODESIZE matches on #4207.
 - 2026-12-21: checked on task #4252: the operator is live, the claim path is dormant until a draw, and `whose` emptied with the question.
 - 2026-12-21: on task #4329: `whose` set to operator: the owner holds every ticket and is the injector.
+- 2026-12-24: copies list published (#3670).
+- 2026-12-24: #5097: at 26,690,000, 1 account; none has code at 26,699,774.

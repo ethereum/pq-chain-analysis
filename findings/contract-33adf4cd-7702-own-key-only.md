@@ -14,8 +14,8 @@ contract:
   address: '0x33adf4cd043395e2e5d93a95428ce970b9b22ed3'
   code: bytecode
   code_url: https://etherscan.io/address/0x33adf4cd043395e2e5d93a95428ce970b9b22ed3#code
-  copies: 4
-  family: a6e14b1f207d7d658d8e8aa03b543f14
+  copies: 3
+  family: '0x8f02164acae1fb41f1127305b811ef951cebaa8d69bf06c47357d06ad7b5fb37'
 value:
   usd: 21
   whose: users
@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers the signer with ECDSA and accepts it only if it equals the account's own address. All 10 checks re-ran ok on the node at block 26,438,999."
   claims: "4cabd1b442e18fd4e8eb0edaecc4ef24abb7ee679568cc3e75603e91105d12e1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "3def4a83efe4ede2eb2bd5e4009e38dd1809a0595f57798a92e79b5ba2e7f1ec"
 related: []
 ---
 
@@ -163,7 +169,7 @@ The account is an EIP-7702 delegation to 0x406f9d74 (unverified; EIP-712 name Ba
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 or code-first path: the recovered address is compared only with the account's own address (0x91f); the account cannot ask itself another way.
 - Ruled out: a library that asks ERC-1271 first: the check is an ECDSA tryRecover with no SignatureChecker; its library and version cannot be read from bytecode, and it makes no call other than the precompile.
 - Ruled out: a direct call beside the signed path (patterns.md, Choosing between patterns, step 3): mode 1 needs msg.sender to be the account itself, which an account whose real code is this logic cannot be: it cannot start a transaction (EIP-3607) and the code holds no other way to authorise one, so this is not a signed shortcut with a direct path left.
@@ -176,3 +182,4 @@ The account is an EIP-7702 delegation to 0x406f9d74 (unverified; EIP-712 name Ba
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

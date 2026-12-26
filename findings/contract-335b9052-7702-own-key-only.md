@@ -15,8 +15,7 @@ contract:
   address: '0x335b9052e44676ede5f12ca6cc502a0336d0801d'
   code: verified
   code_url: https://etherscan.io/address/0x6b483be98d5fca84d51dff932ec1b87a9921f756#code
-  copies: 2
-  family: 049436927817f3ccba57afa3d8dce6d6
+  copies: 1
 value:
   usd: 29
   whose: users
@@ -281,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the storage contract logged no ValidatorStatusUpdated from its creation (block 24,039,363) to the block (vstat), so the account enabled no validator; the own-key compare and the validator gate hold. All 26 checks re-ran ok on the node at block 26,438,999."
   claims: "0bd7c24409865602886438ef7ce5a4468689bef3d6d2dbf725ab256019038c77"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "06876c9a93f5e4dc6cabccf0a3f8dc953f0ef9d831bed356c28037ece52708f7"
 related: []
 ---
 
@@ -302,7 +307,7 @@ The address is an EOA (nonce 15) whose code is the EIP-7702 indicator to the ver
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: isValidSignature tries the own key by ECDSA first, then only an enabled validator (no code-first check); no validateUserOp v0.6 or v0.7 (no4337, no4337b).
 - Ruled out: breaks-by-itself: OpenZeppelin 5.1 tryRecover calls ecrecover with all gas (ecr); the family has no replays.
 - Ruled out: unused-implementation: a live account (nonce 15), not the delegate; the other address on this code is its own row.
@@ -318,3 +323,4 @@ The address is an EOA (nonce 15) whose code is the EIP-7702 indicator to the ver
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: the storage contract's ValidatorStatusUpdated logs from its creation (block 24,039,363) to the block are none (vstat): the account enabled no validator, so its funds lock.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

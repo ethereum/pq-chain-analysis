@@ -9,6 +9,7 @@
     ETH_RPC_URL=<node> uv run tools/copies.py --guardian-backtest CARD ...   the guardian recipe against the reviewed cards
     uv run tools/copies.py --selftest
     uv run tools/copies.py --check-lists     the lists of copies against the cards (CI runs it)
+    uv run tools/copies.py --name-lists      write into each listed card its list's family and count, and drop its no-card line
 
 --guardians is for a guardian-recovery card (PQ-12: Argent's, or Loopring's), whose card states its own wallet's
 guardians: each wallet's guardians are read at the block, a wallet gets a card only when the guardians whose ECDSA key
@@ -39,13 +40,19 @@ factories' creation logs give them. Every copy is read at the parent's block: an
 
 Without --write nothing is written. --write writes the cards, the family's list
 (studies/<study>/results/copies/<family>.txt: exactly the in-use addresses, whose count must be the parent's `copies`)
-and the family's lines of no-card.tsv. --list-only writes the list, and a no-card line for each copy not yet asked.
+and the family's lines of no-card.tsv. --list-only writes the list only. In no-card.tsv an address has a line of its own
+only for a real reason; one line whose address is `*` covers every other address of the family's list with no card.
+
+A PQ-20 card gets no copy cards: the delegate's one card stands for every account on it (the owner, 2026-12-23), so its
+family runs only with --list-only. Above 10,000 accounts it gets no list but a line of counted.tsv beside the lists:
+family, delegate, block, count, the SHA-256 of the list it would be, and how the accounts were counted (--query TEXT).
 """
 
 import argparse
 import copy
 import csv
 import gzip
+import hashlib
 import json
 import re
 import sys
@@ -70,7 +77,12 @@ MULTICALL = "0xca11bde05977b3631167028862be2a173976ca11"
 SAME = ("severity", "justification", "category", "pattern", "study", "as_of", "block", "impact", "evidence_level", "sources",
         "contract.copies", "contract.family", "value.basis")
 DROPPABLE = {"action", "whose", "notes"}  # parts a copy card leaves out when a check they rest on differs there
-PENDING = "no copy card yet: tools/copies.py has not asked this copy the card's checks"
+PENDING = "no copy card yet: tools/copies.py has not asked this copy the card's checks"  # the old per-address line: no reason
+NOT_ASKED = "not yet asked: tools/copies.py has not asked this family's other addresses"  # the `*` lines' two reasons
+PQ20_STANDS = "PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)"
+STAR_WHY = (NOT_ASKED, PQ20_STANDS)
+CAP = 10_000  # a PQ-20 family above it is counted (counted.tsv), not listed: policy (LEAD.md)
+COUNTED_HEAD = "family\tdelegate\tblock\tcount\tsha256\tquery"
 
 
 def kind_of(c: dict) -> str:
@@ -260,7 +272,7 @@ def get(h: dict, dotted: str):
     return v
 
 
-def follows(parent: dict, card: dict, root: Path = ROOT) -> list[str]:
+def follows(parent: dict, card: dict, root: Path = ROOT, dropped: tuple[int, ...] = ()) -> list[str]:
     """How a copy card claims more than its parent: empty when it repeats the parent's judgment exactly. Its `related`
     names the parent, and may name the copy's own address's other cards (build.py's duplicate rule wants them)."""
     out = [f"{k} differs" for k in SAME if get(card, k) != get(parent, k)]
@@ -278,7 +290,19 @@ def follows(parent: dict, card: dict, root: Path = ROOT) -> list[str]:
     if (cc.get("code") == "verified") != (pc.get("code") == "verified") or (cc.get("code") == "decompiled" and cc.get("code_url") != pc.get("code_url")):
         out.append("contract.code differs")
     theirs = {c["id"]: (kind_of(c), set(c.get("for") or [])) for c in parent.get("checks") or []}
-    if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not set(c.get("for") or []) <= theirs[c["id"]][1]
+
+    def moved(parts: set) -> set:
+        """PARTS with the parent's Evidence bullets DROPPED (the ones card() left out) gone, and the ones after them
+        moved up, computed here and not taken from card(): a renumbering bug there shows as a label that does not fit."""
+        out = set()
+        for p in parts:
+            if not (e := re.fullmatch(r"evidence-([0-9]+)", p)):
+                out.add(p)
+            elif int(e[1]) not in dropped:
+                out.add(f"evidence-{int(e[1]) - sum(d < int(e[1]) for d in dropped)}")
+        return out
+
+    if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not set(c.get("for") or []) <= moved(theirs[c["id"]][1])
            for c in card.get("checks") or []):
         out.append("a check that is not the parent's (id, kind, or a part the parent's does not back)")
     def own(cid: str) -> bool:  # a card of the copy's own address, filed or in triage/
@@ -350,7 +374,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
     c["status"] = "candidate"
     c["value"]["usd"] = f["value_usd"]
     c["activity"] = {"txs_90d": None, "last": None}
-    c["checks"], c["reviews"], c["related"] = [k for k in asked if k["id"] not in lost], [], [parent["id"]]
+    c["checks"], c["reviews"], c["related"] = [dict(k) for k in asked if k["id"] not in lost], [], [parent["id"]]
     for key in ("proxy_of", "admin"):
         if key not in pc and not cc.get(key):
             cc.pop(key, None)
@@ -365,6 +389,8 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
     what, evidence = shown.split("\n## Evidence\n", 1)
     bullets = re.split(r"\n(?=- )", evidence.strip("\n"))
     kept = [b for n, b in enumerate(bullets, 1) if f"evidence-{n}" not in gone]
+    # the bullets after a dropped one move up, and the checks that back them keep pointing at them
+    renum = {f"evidence-{n}": f"evidence-{i}" for i, n in enumerate((n for n in range(1, len(bullets) + 1) if f"evidence-{n}" not in gone), 1)}
     if not kept:
         return None, "", [f"every Evidence bullet rests on a check that differs here ({', '.join(lost)})"]
     shown = what + "\n## Evidence\n\n" + "\n".join(kept) + "\n"
@@ -386,7 +412,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
         if "says" in k:
             k["says"] = own(str(k["says"]))
         if k.get("for"):
-            k["for"] = [p for p in k["for"] if p not in gone]
+            k["for"] = [renum.get(p, p) for p in k["for"] if p not in gone]
     c["checks"] = [k for k in c["checks"] if k.get("for") or not by_id[k["id"]].get("for")]
     texts = [shown, c["title"], c.get("justification") or "", c.get("action") or ""] + [str(k.get("says", "")) for k in c["checks"]]
     for what in dict.fromkeys(w for t in texts for w in stale(t, m, P)):
@@ -399,7 +425,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             why.append(f"its text states what check {i} read on the card, which differs here")
     if re.search(re.escape(P[2:10]), shown, re.I):
         why.append("its text still names the card's address in a form the script does not replace")
-    why += follows(parent, c)
+    why += follows(parent, c, dropped=tuple(n for n in range(1, len(bullets) + 1) if f"evidence-{n}" in gone))
     if why:
         return None, "", why
     kept_ids = {k["id"] for k in c["checks"]}
@@ -462,13 +488,55 @@ def lists_dir(head: dict) -> Path:
     return ROOT / "studies" / head["study"] / "results" / "copies" if head.get("study") else ROOT / "results" / "copies"
 
 
+def delegate_of(head: dict) -> str | None:
+    """The delegate a card's own delegation check (code: …, is: delegation, target: …) names, or None."""
+    return next((c["target"].lower() for c in head.get("checks", []) if c.get("is") == "delegation" and c.get("target")), None)
+
+
+def pq20_family(delegate: str) -> str:
+    """The PQ-20 family id for a delegate: keccak256(0xef0100 + the delegate), lowercase (the EIP-7702 designator)."""
+    return "0x" + nf.k256(bytes.fromhex("ef0100") + bytes.fromhex(delegate.lower().removeprefix("0x"))).hex()
+
+
+def family_patterns(root: Path, family: str) -> set[str]:
+    """The patterns of every reviewed card (findings/, fixed/) that names FAMILY."""
+    get = lambda head, key: (re.search(rf"^  {key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
+    return {(re.search(r"^pattern: (\S+)", head, re.M) or [None, ""])[1] for d in build.CARD_DIRS for path in (root / d).glob("*.md")
+            if get(head := path.read_text().split("\n---", 1)[0], "family") == family}
+
+
+def pq20_refusal(pattern: str | None, list_only: bool) -> str | None:
+    """Why a PQ-20 parent run without --list-only is refused: no copy cards, one card per delegate."""
+    return None if pattern != "PQ-20" or list_only else "PQ-20: no copy cards, one card per delegate (the owner, 2026-12-23); run with --list-only"
+
+
+def counted_refusal(is_pq20: bool, count: int, query: str | None) -> str | None:
+    """Why --write is refused for a PQ-20 family above the cap with no --query."""
+    return f"{count:,} accounts over the cap of {CAP:,}: give --query TEXT for counted.tsv" if is_pq20 and count > CAP and not query else None
+
+
+def counted_family_refusal(family: str, delegate: str) -> str | None:
+    """Why --write is refused for a PQ-20 family above the cap whose card's own `family` is not already
+    keccak256(0xef0100 + its delegate): counted.tsv's family is always that hash, computed here, never one the
+    card happens to carry (the PQ-20 keying ruling, #4933)."""
+    want = pq20_family(delegate)
+    return None if family == want else f"counted.tsv's family is always keccak256(0xef0100 + the delegate): set contract.family to {want} first"
+
+
 def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """COPIES-LISTED, for CI: (problems, missing). A problem fails the check: a published list of copies
     (studies/*/results/copies/<family>.txt, or results/copies/) that is not a sorted list of distinct lowercase addresses, an
     address in two lists, a list whose count differs from its card's `copies` or lacks the card's own address, a list no card
-    names. A missing list is only reported: once any list is published, a PQ-14 card of findings/ with copies above 1 and no
-    list. A card in fixed/ counts like one in findings/, and a message names the folder the card is in. Building a list
-    needs the study's alive table, which a lane reader does not have."""
+    names, or a family that stands in both a list and `counted.tsv`. A `counted.tsv` line (beside the lists, for a PQ-20
+    family above the cap: family, delegate, block, count, sha256, query) fails when its family is not keccak256(0xef0100 +
+    its delegate), its sha256 is not 64 lowercase hex, its card's copies or block differ, its card's delegation check names
+    another delegate, or no card names its family. A `*` line of no-card.tsv (address `*`, covering every other address of
+    its family with no card and no line of its own) fails when its family has no list and no counted.tsv line, it is the
+    second such line for its family, its reason is none tools/copies.py writes, or its reason says PQ-20 stands for every
+    account while the family's reviewed cards are not all PQ-20. A missing list or counted line is only reported: once any
+    is published, a PQ-14 card of findings/ with copies above 1 and no list, or a PQ-20 one with copies above 1 and neither
+    a list nor a counted line. A card in fixed/ counts like one in findings/, and a message names the folder the card is in.
+    Building a list needs the study's alive table, which a lane reader does not have."""
     lists, seen, problems, missing = {}, {}, [], []
     for path in sorted(root.glob("studies/*/results/copies/*.txt")) + sorted(root.glob("results/copies/*.txt")):
         family, lines = path.stem, path.read_text().split("\n")
@@ -478,23 +546,188 @@ def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
         for a in lists[family]:
             if seen.setdefault(a, family) != family:
                 problems.append(f"{a} stands in the lists of {seen[a]} and {family}")
-    used = set()
+
+    counted = {}
+    for path in sorted(root.glob("studies/*/results/copies/counted.tsv")) + sorted(root.glob("results/copies/counted.tsv")):
+        for row in filter(None, path.read_text().split("\n")[1:]):
+            where = path.relative_to(root)
+            parts = row.split("\t")
+            if len(parts) != 6 or not parts[5]:
+                problems.append(f"{where}: a counted.tsv row is not six tab-separated fields with a query: {row!r}")
+                continue
+            family, delegate, blk, count, sha, query = parts
+            delegate = delegate.lower()
+            if family in counted:
+                problems.append(f"{where}: {family} has two counted.tsv lines")
+            counted[family] = {"delegate": delegate, "block": blk, "count": count}
+            if not re.fullmatch(r"[0-9a-f]{64}", sha):
+                problems.append(f"{where}: {family}'s sha256 is not 64 lowercase hex")
+            if family in lists:
+                problems.append(f"{family} stands in a list and in counted.tsv")
+            try:
+                want = pq20_family(delegate)
+            except ValueError:
+                want = None
+                problems.append(f"{where}: {family}'s delegate {delegate} is not a hex address")
+            if want is not None and family != want:
+                problems.append(f"{where}: {family} is not keccak256(0xef0100 + its delegate {delegate})")
+
+    get = lambda head, key: (re.search(rf"^  {key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
+    get0 = lambda head, key: (re.search(rf"^{key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
+    used, card_patterns = set(), {}
     for path in (p for d in build.CARD_DIRS for p in sorted(root.glob(f"{d}/*.md"))):
         head, where = path.read_text().split("\n---", 1)[0], f"{path.parent.name}/{path.name}"
-        get = lambda key: (re.search(rf"^  {key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
-        family, copies, address = get("family"), int(get("copies") or 1), (get("address") or "").lower()
+        pattern = (re.search(r"^pattern: (\S+)", head, re.M) or [None, ""])[1]
+        family, copies, address = get(head, "family"), int(get(head, "copies") or 1), (get(head, "address") or "").lower()
+        if family:
+            card_patterns.setdefault(family, set()).add(pattern)
         if family in lists:
             used.add(family)
             if len(lists[family]) != copies:
                 problems.append(f"{where}: copies is {copies}, its list has {len(lists[family])} addresses")
             if address not in lists[family]:
                 problems.append(f"{where}: its own address is not in its list")
-        elif lists and copies > 1 and re.search(r"^pattern: PQ-14$", head, re.M):
+        elif family in counted:
+            used.add(family)
+            c, blk = counted[family], int(get0(head, "block") or 0)
+            if pattern != "PQ-20":
+                problems.append(f"{where}: counted.tsv names {family}, a {pattern} card, not PQ-20")
+            if not re.fullmatch(r"[0-9]+", c["count"]) or int(c["count"]) <= CAP:
+                problems.append(f"{where}: counted.tsv's count {c['count']} for {family} is not above the cap of {CAP:,}")
+            if str(copies) != c["count"] or str(blk) != c["block"]:
+                problems.append(f"{where}: copies/block is {copies}/{blk}, counted.tsv has {c['count']}/{c['block']}")
+            h2, _ = build.split(path, build.Problems())
+            deleg = next((ch.get("target", "").lower() for ch in (h2.get("checks") or []) if ch.get("is") == "delegation"), None)
+            if deleg != c["delegate"]:
+                problems.append(f"{where}: its delegation check names {deleg}, counted.tsv names {c['delegate']}")
+        elif lists and copies > 1 and pattern == "PQ-14":
             missing.append(f"{where}: a PQ-14 card with {copies} copies and no list. Publish it: ETH_RPC_URL=<node> uv run "
                             f"tools/copies.py {path.stem} --accounts FILE --list-only --write (FILE: every address that runs the family's "
                             f"code at the card's block, the card's own included; add --codes FILE for a family code_family.csv.gz lacks)")
+        elif (lists or counted) and copies > 1 and pattern == "PQ-20":
+            missing.append(f"{where}: a PQ-20 card with {copies} copies and no list or counted.tsv line. Publish it: ETH_RPC_URL=<node> uv "
+                            f"run tools/copies.py {path.stem} --accounts FILE --list-only --write (above 10,000 accounts also give --query TEXT)")
     problems += [f"list {f}: no card names this family" for f in sorted(set(lists) - used)]
+    problems += [f"counted.tsv names {f}: no card names this family" for f in sorted(set(counted) - used)]
+
+    star = {}
+    for path in sorted(root.glob("studies/*/results/copies/no-card.tsv")) + sorted(root.glob("results/copies/no-card.tsv")):
+        for row in filter(None, path.read_text().split("\n")[1:]):
+            family, address, why = (row.split("\t") + ["", "", ""])[:3]
+            if address != "*":
+                continue
+            where = path.relative_to(root)
+            if family in star:
+                problems.append(f"{where}: {family} has two `*` lines")
+            star[family] = why
+            if family not in lists and family not in counted:
+                problems.append(f"{where}: a `*` line names {family}, which has no list and no counted.tsv line")
+            if why not in STAR_WHY:
+                problems.append(f"{where}: {family}'s `*` line gives a reason tools/copies.py does not write")
+            elif why == PQ20_STANDS and card_patterns.get(family, set()) - {"PQ-20"}:
+                problems.append(f"{where}: {family}'s `*` line says PQ-20 stands for every account, but its reviewed cards "
+                                f"include {sorted(card_patterns[family] - {'PQ-20'})}")
     return problems, missing
+
+
+def carded_lists(root: Path = ROOT, write: bool = False) -> list[str]:
+    """COPIES-CARDED, for CI: what is off between the published lists and the cards. For each pattern of a list's reviewed
+    cards (named the list's family, not written by script), every listed address has a card of that pattern that names the
+    family and its count, or a line of no-card.tsv, not both; and no-card.tsv names only listed addresses, each once per
+    pattern. An address whose card is about other code it ran at the card's block (an EIP-7702 account that changed its
+    delegate since) has a line that says so. A per-address line of a family's own counted.tsv (no list) is not checked
+    against a list it has none of. A line whose address is `*` covers every other address of its family that has
+    neither a card nor a line of its own, for every pattern (check_lists checks its format and exclusivity): it never
+    excuses an address whose card names another family. WRITE fixes what is bookkeeping: a listed card that names no
+    family gets the list's (its count too), and a carded address's line goes. A card that names another family with
+    no such line, and an address with neither card nor line, need a person."""
+    listed, no_card = {}, {}
+    for path in [*root.glob("studies/*/results/copies/*.txt"), *root.glob("results/copies/*.txt")]:
+        listed |= {a: path.stem for a in path.read_text().split()}
+    counted_families = set()
+    for path in [*root.glob("studies/*/results/copies/counted.tsv"), *root.glob("results/copies/counted.tsv")]:
+        for row in filter(None, path.read_text().split("\n")[1:]):
+            parts = row.split("\t")
+            if len(parts) == 6 and parts[0]:
+                counted_families.add(parts[0])
+    size = {}
+    for family in listed.values():
+        size[family] = size.get(family, 0) + 1
+    get = lambda head, key: (re.search(rf"^  {key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
+    cards = []  # (path, text, pattern, address, family or None); copy cards start in triage/
+    for path in (p for d in dict.fromkeys([*build.CARD_DIRS, "triage"]) for p in sorted(root.glob(f"{d}/*.md"))):
+        text = path.read_text()
+        head = text.split("\n---", 1)[0]
+        family = get(head, "family")
+        cards.append((path, text, (re.search(r"^pattern: (\S+)", head, re.M) or [None, ""])[1], (get(head, "address") or "").lower(),
+                      None if family in (None, "null", "~") else family))
+    patterns = {}  # family -> the patterns of its reviewed cards (one card per pattern at each copy: the owner, 2026-12-21)
+    for path, text, pattern, a, family in cards:
+        if family in size and path.parent.name != "triage" and MARK not in text and int(get(text.split("\n---", 1)[0], "copies") or 1) > 1:
+            patterns.setdefault(family, set()).add(pattern)
+    off, carded, other = [], set(), {}
+    for path, text, pattern, a, family in cards:
+        want = listed.get(a)
+        if want is None or pattern not in patterns.get(want, ()):
+            continue
+        if family not in (None, want):
+            other[(a, pattern)] = f"{path.parent.name}/{path.name}: listed under {want}, but its card names {family}"
+            continue
+        carded.add((a, pattern))
+        if family is None and write:
+            path.write_text(named_list(text, want, size[want]))
+        elif family is None:
+            off.append(f"{path.parent.name}/{path.name}: listed under {want}, but its card names no family")
+    lines, star = set(), set()
+    for path in [*root.glob("studies/*/results/copies/no-card.tsv"), *root.glob("results/copies/no-card.tsv")]:
+        head, *rows = path.read_text().split("\n")
+        keep = []
+        for line in filter(None, rows):
+            family, a, why, *rest = [*line.split("\t"), ""]
+            if a == "*":  # format and exclusivity: check_lists; it covers every address of this family, every pattern
+                star.add(family)
+                keep.append(line)
+                continue
+            names = [rest[0]] if rest[0] else sorted(patterns.get(family, ()))
+            if listed.get(a) != family and family not in counted_families:
+                off.append(f"{path.relative_to(root)}: {a} stands in no list of {family}")
+            elif len(why) < 20 or any((a, p) in lines for p in names):
+                off.append(f"{path.relative_to(root)}: {a}'s line gives no reason, or it has two")
+            elif not rest[0] and len(names) > 1:
+                off.append(f"{path.relative_to(root)}: {a}'s line names no pattern, and {family}'s reviewed cards have {names}")
+            elif any((a, p) in carded for p in names):
+                if not write:
+                    off.append(f"{path.relative_to(root)}: {a} has a card under {', '.join(names)}, so its line goes")
+                continue
+            keep.append(line)
+            lines |= {(a, p) for p in names}
+        if write and len(keep) != len([r for r in rows if r]):
+            path.write_text("\n".join([head, *keep]) + "\n")
+    # a `*` line covers only an address with neither a card nor a line of its own; an address whose card names another
+    # family is still reported, star or not (star never excuses a card that is wrong, only one that was never asked)
+    off += [other[(a, p)] for a, family in sorted(listed.items()) for p in sorted(patterns.get(family, ()))
+            if (a, p) not in carded and (a, p) not in lines and (a, p) in other]
+    off += [f"{a} (list {family}) has neither a {p} card nor a line in no-card.tsv" for a, family in sorted(listed.items())
+            for p in sorted(patterns.get(family, ())) if (a, p) not in carded and (a, p) not in lines and (a, p) not in other
+            and family not in star]
+    return off
+
+
+def named_list(text: str, family: str, n: int) -> str:
+    """TEXT, a card that names no family, with its published list's family and count."""
+    end = text.index("\n---", 4)
+    head = text[:end]
+    for key, value in (("copies", str(n)), ("family", f"'{family}'")):  # quoted: 0x… is a number to YAML
+        if re.search(rf"^  {key}:.*$", head, re.M):
+            head = re.sub(rf"^  {key}:.*$", f"  {key}: {value}", head, count=1, flags=re.M)
+        else:
+            after = "  copies:" if key == "family" else "  code_url:"
+            head = re.sub(rf"^{after}.*$", lambda m: f"{m.group(0)}\n  {key}: {value}", head, count=1, flags=re.M)
+    out = head + text[end:]
+    c = yaml.safe_load(out[4:out.index("\n---", 4)])["contract"]
+    if (c.get("family"), c.get("copies")) != (family, n):
+        raise ValueError(f"the card's family and copies could not be written: {c.get('address')}")
+    return out
 
 
 def in_use(a: str, block: int, codes: set[str]) -> str | None:
@@ -518,14 +751,37 @@ def accounts(path: Path) -> list[str]:
     return sorted({r["address"].strip().lower() for r in rows if r["address"].strip()})
 
 
-def write_lists(out: Path, family: str, listed: list[str], no_card: dict[str, str]) -> None:
+def write_lists(out: Path, family: str, listed: list[str], no_card: dict[str, str], star: str = NOT_ASKED) -> None:
+    """Write the family's list and its no-card.tsv lines. NO_CARD maps every address with no card to a reason; an address
+    whose reason is PENDING (not yet asked) is folded into one line for the whole family (address `*`, reason STAR), so
+    only an address with a real reason of its own keeps a line."""
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{family}.txt").write_text("".join(x + "\n" for x in listed))
     path, keep = out / "no-card.tsv", []
     if path.exists():
         keep = [line for line in path.read_text().split("\n")[1:] if line and line.split("\t")[0] != family]
-    keep += [f"{family}\t{x}\t{no_card[x]}" for x in sorted(no_card)]
+    own = {x: why for x, why in no_card.items() if why != PENDING}
+    keep += [f"{family}\t{x}\t{own[x]}" for x in sorted(own)]
+    if len(own) < len(no_card):
+        keep.append(f"{family}\t*\t{star}")
     path.write_text("family\taddress\twhy\n" + "".join(line + "\n" for line in sorted(keep)))
+
+
+def write_counted(out: Path, delegate: str, block: int, listed: list[str], query: str) -> str:
+    """One counted.tsv line beside the lists, for a PQ-20 family above the cap: no list file, only the count and the
+    SHA-256 of the list it would be (the sorted addresses, one per line). The family is always keccak256(0xef0100 +
+    DELEGATE), never a caller-given one, so counted.tsv can never name a family another delegate computes to; returns it.
+    Removes the family's own list file, if one exists: a family moves from a list to counted.tsv, never both."""
+    family = pq20_family(delegate)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{family}.txt").unlink(missing_ok=True)
+    digest = hashlib.sha256("".join(x + "\n" for x in listed).encode()).hexdigest()
+    path, keep = out / "counted.tsv", []
+    if path.exists():
+        keep = [line for line in path.read_text().split("\n")[1:] if line and line.split("\t")[0] != family]
+    keep.append(f"{family}\t{delegate}\t{block}\t{len(listed)}\t{digest}\t{query}")
+    path.write_text(COUNTED_HEAD + "\n" + "".join(line + "\n" for line in sorted(keep)))
+    return family
 
 
 # --- guardian-aware copies (--guardians): wallets whose recovery rests on their own guardian set -------------------
@@ -848,8 +1104,16 @@ def main() -> int:
         return guardian_backtest(sys.argv[2:])
     if sys.argv[1:] == ["--check-lists"]:
         problems, missing = check_lists()
+        off = carded_lists()
+        problems += [f"{x} (uv run tools/copies.py --name-lists does the bookkeeping)" if "names no family" in x or "so its line goes" in x else x
+                     for x in off]
         print("\n".join(problems + [f"not failing: {m}" for m in missing]) if problems or missing else "copies lists: ok")
         return 1 if problems else 0
+    if sys.argv[1:] == ["--name-lists"]:
+        before = carded_lists()
+        left = carded_lists(write=True) and carded_lists()
+        print("\n".join([f"{len(before) - len(left)} of {len(before)} fixed", *(f"left for a person: {x}" for x in left)]))
+        return 1 if left else 0
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("parent")
     ap.add_argument("--accounts", type=Path, required=True)
@@ -859,7 +1123,10 @@ def main() -> int:
     ap.add_argument("--only", nargs="*", help="ask only these addresses (the list still needs every one)")
     ap.add_argument("--map", type=Path, help="TSV address, card_value, copy_value, how: a copy's own values no read finds")
     ap.add_argument("--guardians", action="store_true", help="a guardian-recovery card: write each wallet's card from its own guardians")
+    ap.add_argument("--query", help="how a PQ-20 family's accounts above the cap were counted, for counted.tsv")
     args = ap.parse_args()
+    if args.query and ("\t" in args.query or "\n" in args.query):
+        sys.exit("--query may not hold a tab or a newline: counted.tsv is tab-separated, one line per family")
     parent = build.card_file(ROOT, args.parent)
     head, body = build.split(parent, build.Problems()) if parent else (None, "")
     if head is None:
@@ -868,6 +1135,9 @@ def main() -> int:
     P, family = pc["address"].lower(), pc.get("family")
     if not family:
         sys.exit("the card names no code family")
+    is_pq20 = head.get("pattern") == "PQ-20"
+    if (why := pq20_refusal(head.get("pattern"), args.list_only)):
+        sys.exit(why)
     codes = family_codes(family, args.codes)
     if not codes:
         sys.exit(f"no code hash is known for the family {family}: give them with --codes FILE")
@@ -926,8 +1196,19 @@ def main() -> int:
         elif not cid:
             no_card[a] = "; ".join(why)[:300]
     if args.write:
-        rest = {x: have.get(x, PENDING) for x in listed if x != P and x not in carded and x not in todo}
-        write_lists(out, family, listed, rest | no_card)
+        if (why := counted_refusal(is_pq20, len(listed), args.query)):
+            sys.exit(why)
+        if is_pq20 and len(listed) > CAP:
+            deleg = delegate_of(head)
+            if not deleg:
+                sys.exit("the card names no delegation check: no delegate to pin in counted.tsv")
+            if (why := counted_family_refusal(family, deleg)):
+                sys.exit(why)
+            write_counted(out, deleg, block, listed, args.query)
+        else:
+            rest = {x: have.get(x, PENDING) for x in listed if x != P and x not in carded and x not in todo}
+            star = PQ20_STANDS if is_pq20 and family_patterns(ROOT, family) <= {"PQ-20"} else NOT_ASKED
+            write_lists(out, family, listed, rest | no_card, star)
     print(f"{len(written)} cards written, {len(no_card)} copies for a hand reading, {len(carded)} carded before")
     return 0
 
@@ -985,6 +1266,27 @@ def selftest() -> int:
     cid, text, _ = degraded(["evidence-1"], True)
     if not cid or text.split("\n## Evidence\n")[1].split("\n## Reviewer notes\n")[0].count("\n- ") != body.split("\n## Evidence\n")[1].split("\n## Reviewer notes\n")[0].count("\n- ") - 1:
         bad.append("a copy whose check behind an Evidence bullet differs keeps the bullet")
+    g = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
+    if (labels := [p for k in g.get("checks") or [] for p in k.get("for") or [] if p.startswith("evidence-")]) != ["evidence-1"]:
+        bad.append(f"a copy that drops Evidence bullet 1 keeps the old labels of the bullets after it: {labels}")
+    g = copy.deepcopy(got)
+    g["checks"][0]["for"] = [p.replace("evidence-1", "evidence-2") for p in g["checks"][0]["for"]]
+    if "evidence-2" not in g["checks"][0]["for"] or not follows(head, g):
+        bad.append("follows() accepted a check whose Evidence bullet moved down")
+    g = copy.deepcopy(got)  # no bullet dropped, and the check behind bullet 2 relabelled as bullet 1's
+    g["checks"] = [{**x, "for": [p.replace("evidence-2", "evidence-1") for p in x.get("for") or []]} for x in g["checks"]]
+    if not any("evidence-2" in (x.get("for") or []) for x in got["checks"]) or not follows(head, g):
+        bad.append("follows() accepted a label that moved up with no bullet dropped")
+    h3 = copy.deepcopy(head)  # skylenet's case on #5157: bullet 3 dropped, and its check relabelled onto bullet 2,
+    h3["checks"].append({"id": "z", "nonce": P, "is": 1, "for": ["evidence-3"]})  # which it never backed; dropping
+    g = copy.deepcopy(got)  # bullet 2 instead would explain the label, so only the set card() dropped tells them apart
+    g["checks"] = [g["checks"][0], {"id": "z", "nonce": a, "is": 1, "for": ["evidence-2"]}]
+    if not follows(h3, g, dropped=(3,)):
+        bad.append("follows() accepted a check moved onto a kept bullet it never backed")
+    g = copy.deepcopy(got)  # bullet 1 dropped, as card() writes it: bullet 2's check now backs bullet 1
+    g["checks"] = [{**x, "for": [{"evidence-2": "evidence-1"}.get(p, p) for p in x.get("for") or [] if p != "evidence-1"]} for x in g["checks"]]
+    if follows(head, g, dropped=(1,)):
+        bad.append(f"follows() refused a copy renumbered as card() writes it: {follows(head, g, dropped=(1,))}")
     for name, change in (("an extra check", lambda g: g["checks"].append({"id": "x", "nonce": a, "is": 1})),
                          ("a check of another kind", lambda g: g["checks"].__setitem__(0, {"id": g["checks"][0]["id"], "code": a, "is": "contract",
                                                                                             "for": g["checks"][0].get("for")}))):
@@ -1099,6 +1401,234 @@ def selftest() -> int:
         moved, _ = check_lists(r)
         if moved != [x.replace("findings/a-1.md", "fixed/a-1.md").replace("findings/c-3.md", "fixed/c-3.md") for x in found] or moved == found:
             bad.append(f"check_lists() did not read a family's card in fixed/ as it does in findings/, naming its folder: {moved}")
+    # PQ-20: no copy cards without --list-only, and no --write above the cap with no --query
+    if pq20_refusal("PQ-20", False) is None or pq20_refusal("PQ-20", True) is not None or pq20_refusal("PQ-14", False) is not None:
+        bad.append("pq20_refusal() does not refuse exactly a PQ-20 parent run without --list-only")
+    if counted_refusal(True, 10001, None) is None or counted_refusal(True, 10001, "q") is not None \
+            or counted_refusal(True, 10000, None) is not None or counted_refusal(False, 10001, None) is not None:
+        bad.append("counted_refusal() does not refuse exactly a PQ-20 family over the cap with no --query")
+    if delegate_of({"checks": [{"id": "x", "code": "0x1", "is": "contract"}, {"id": "deleg", "code": "0x1", "is": "delegation", "target": "0xABC"}]}) != "0xabc":
+        bad.append("delegate_of() did not find the delegation check's target")
+    deleg9 = "0x" + "9" * 40
+    want9 = pq20_family(deleg9)
+    if not re.fullmatch(r"0x[0-9a-f]{64}", want9) or pq20_family(deleg9.upper()) != want9:
+        bad.append(f"pq20_family() did not give a lowercase 0x hash, or is not case-insensitive on its delegate: {want9}")
+    if counted_family_refusal("0x" + "1" * 64, deleg9) is None or counted_family_refusal(want9, deleg9) is not None:
+        bad.append("counted_family_refusal() does not refuse exactly a family that is not keccak256(0xef0100 + the delegate)")
+    old_argv = sys.argv
+    try:
+        sys.argv = ["copies.py", "no-such-card", "--accounts", "/dev/null", "--query", "a\tb"]
+        try:
+            main()
+            bad.append("main() did not refuse a --query holding a tab")
+        except SystemExit as e:
+            if "tab" not in str(e.code) and "newline" not in str(e.code):
+                bad.append(f"main() refused --query for the wrong reason, or ran past it: {e.code}")
+        sys.argv = ["copies.py", "no-such-card", "--accounts", "/dev/null", "--query", "a\nb"]
+        try:
+            main()
+            bad.append("main() did not refuse a --query holding a newline")
+        except SystemExit as e:
+            if "tab" not in str(e.code) and "newline" not in str(e.code):
+                bad.append(f"main() refused --query for the wrong reason, or ran past it: {e.code}")
+    finally:
+        sys.argv = old_argv
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        (r / "findings").mkdir()
+        (r / "findings" / "x.md").write_text("---\nid: x\npattern: PQ-20\ncontract:\n  family: 'ff'\n---\nbody\n")
+        if family_patterns(r, "ff") != {"PQ-20"} or family_patterns(r, "none") != set():
+            bad.append("family_patterns() did not read a family's reviewed patterns")
+    # write_lists folds every pending address into one `*` line, keeping only an address with a real reason of its own;
+    # write_counted pins a family's count with the SHA-256 of the list it would be
+    with tempfile.TemporaryDirectory() as d:
+        out, a7 = Path(d), lambda i: "0x" + str(i) * 40
+        listed7 = [a7(i) for i in range(7)]
+        write_lists(out, "fw", listed7, {a7(1): "its own check gives another answer", a7(2): PENDING, a7(3): PENDING})
+        rows = (out / "no-card.tsv").read_text().splitlines()[1:]
+        if sum(row.split("\t")[1] == "*" for row in rows) != 1 or not any("own check" in row for row in rows) or len(rows) != 2:
+            bad.append(f"write_lists() did not fold the pending addresses into one `*` line, keeping only a real reason of its own: {rows}")
+        write_lists(out, "fw", listed7, {a7(1): "its own check gives another answer"})
+        rows = (out / "no-card.tsv").read_text().splitlines()[1:]
+        if any(row.split("\t")[0] == "fw" and row.split("\t")[1] == "*" for row in rows):
+            bad.append("write_lists() wrote a `*` line when every other address already has a card")
+        write_lists(out, "fg", listed7, {a7(1): PENDING}, star=PQ20_STANDS)
+        if f"fg\t*\t{PQ20_STANDS}" not in (out / "no-card.tsv").read_text():
+            bad.append("write_lists() did not use the given `*` reason")
+        fam9 = pq20_family(a7(9))
+        (out / f"{fam9}.txt").write_text("stub\n")  # a stale list of the same family: write_counted moves it to counted.tsv
+        got = write_counted(out, a7(9), 100, listed7, "a query")
+        if got != fam9:
+            bad.append(f"write_counted() did not use keccak256(0xef0100 + the delegate) as the family: {got} != {fam9}")
+        if (out / f"{fam9}.txt").exists():
+            bad.append("write_counted() left the family's stale list file in place")
+        cols = (out / "counted.tsv").read_text().splitlines()[1].split("\t")
+        if cols[:4] != [fam9, a7(9), "100", "7"] or not re.fullmatch(r"[0-9a-f]{64}", cols[4]) or cols[5] != "a query":
+            bad.append(f"write_counted() wrote the wrong counted.tsv line: {cols}")
+        if hashlib.sha256("".join(x + "\n" for x in listed7).encode()).hexdigest() != cols[4]:
+            bad.append("write_counted()'s sha256 is not of the sorted list's own bytes")
+    # counted.tsv (a PQ-20 family above the cap) and `*` lines (not yet asked, or PQ-20's delegate stands for its family)
+    with tempfile.TemporaryDirectory() as d:
+        r, a = Path(d), lambda i: "0x" + str(i) * 40
+        for sub in ("findings", "results/copies"):
+            (r / sub).mkdir(parents=True)
+        deleg = a(5)
+        fam = "0x" + nf.k256(bytes.fromhex("ef0100") + bytes.fromhex(deleg[2:])).hex()
+        digest = hashlib.sha256(b"").hexdigest()
+        card20 = lambda name, fam_, n, blk, target, pat="PQ-20": (r / "findings" / f"{name}.md").write_text(
+            f"---\nid: {name}\npattern: {pat}\nblock: {blk}\ncontract:\n  address: '{a(6)}'\n  copies: {n}\n  family: '{fam_}'\n"
+            f"checks:\n- id: deleg\n  code: '{a(6)}'\n  is: delegation\n  target: '{target}'\n---\nbody\n")
+        card20("p20", fam, 10001, 100, deleg)
+        (r / "results" / "copies" / "counted.tsv").write_text(
+            "family\tdelegate\tblock\tcount\tsha256\tquery\n" + f"{fam}\t{deleg}\t100\t10001\t{digest}\ta census query\n")
+        found, missing = check_lists(r)
+        if found:
+            bad.append(f"check_lists() failed a counted.tsv line that matches its card: {found}")
+        card20("p20", fam, 10001, 100, a(7))  # a wrong delegate in the card's own delegation check
+        found, _ = check_lists(r)
+        if not any("its delegation check names" in x for x in found):
+            bad.append(f"check_lists() did not fail a counted.tsv line whose card's delegation check names another delegate: {found}")
+        card20("p20", fam, 10001, 100, deleg)  # restore
+        card20("stale", fam, 9, 1, deleg, pat="PQ-17")
+        found, _ = check_lists(r)
+        if not any("copies/block is 9/1, counted.tsv has 10001/100" in x for x in found):
+            bad.append(f"check_lists() did not fail a counted family's card whose copies or block differ from counted.tsv: {found}")
+        if not any("a PQ-17 card, not PQ-20" in x for x in found):
+            bad.append(f"check_lists() did not fail a counted.tsv family whose card is not PQ-20: {found}")
+        (r / "findings" / "stale.md").unlink()
+        card20("low", fam, 3, 100, deleg, pat="PQ-20")
+        (r / "results" / "copies" / "counted.tsv").write_text(
+            "family\tdelegate\tblock\tcount\tsha256\tquery\n" + f"{fam}\t{deleg}\t100\t3\t{digest}\ta census query\n")
+        found, _ = check_lists(r)
+        if not any("not above the cap" in x for x in found):
+            bad.append(f"check_lists() accepted a counted.tsv line whose count is not above the cap: {found}")
+        (r / "findings" / "low.md").unlink()
+        (r / "results" / "copies" / "counted.tsv").write_text(
+            "family\tdelegate\tblock\tcount\tsha256\tquery\n" + f"{fam}\t{deleg}\t100\t10001\t{digest}\ta census query\n")
+        (r / "results" / "copies" / "no-card.tsv").write_text(f"family\taddress\twhy\n{fam}\t*\t{PQ20_STANDS}\n")
+        found, _ = check_lists(r)
+        if found:
+            bad.append(f"check_lists() failed a PQ-20 `*` line whose family's one reviewed card is PQ-20: {found}")
+        card20("mixed", fam, 3, 100, deleg, pat="PQ-17")
+        found, _ = check_lists(r)
+        if not any("reviewed cards" in x and "PQ-17" in x for x in found):
+            bad.append(f"check_lists() accepted a PQ-20 `*` line whose family also has a non-PQ-20 reviewed card: {found}")
+        (r / "findings" / "mixed.md").unlink()
+        (r / "results" / "copies" / "no-card.tsv").write_text(f"family\taddress\twhy\n{fam}\t*\t{PQ20_STANDS}\n{fam}\t*\t{NOT_ASKED}\n")
+        found, _ = check_lists(r)
+        if not any("two `*` lines" in x for x in found):
+            bad.append(f"check_lists() accepted two `*` lines for one family: {found}")
+        (r / "results" / "copies" / "no-card.tsv").write_text(f"family\taddress\twhy\n{fam}\t*\tbecause I said so\n")
+        found, _ = check_lists(r)
+        if not any("reason tools/copies.py does not write" in x for x in found):
+            bad.append(f"check_lists() accepted a `*` line with an unknown reason: {found}")
+        (r / "results" / "copies" / "no-card.tsv").write_text(f"family\taddress\twhy\nunknownfam\t*\t{NOT_ASKED}\n")
+        found, _ = check_lists(r)
+        if not any("no list and no counted.tsv line" in x for x in found):
+            bad.append(f"check_lists() accepted a `*` line naming a family with no list and no counted.tsv line: {found}")
+        (r / "results" / "copies" / "no-card.tsv").unlink()
+        (r / "results" / "copies" / f"{fam}.txt").write_text(a(6) + "\n" + a(1) + "\n" + a(2) + "\n")
+        found, _ = check_lists(r)
+        if not any("stands in a list and in counted.tsv" in x for x in found):
+            bad.append(f"check_lists() did not fail a family in both a list and counted.tsv: {found}")
+        (r / "results" / "copies" / f"{fam}.txt").unlink()
+        (r / "results" / "copies" / "counted.tsv").write_text(f"family\tdelegate\tblock\tcount\tsha256\tquery\n{'9' * 64}\t{deleg}\t100\t3\t{digest}\tq\n")
+        found, _ = check_lists(r)
+        if not any("is not keccak256" in x for x in found):
+            bad.append(f"check_lists() did not fail a counted.tsv family that is not keccak256(0xef0100 + its delegate): {found}")
+        (r / "findings" / "p20.md").unlink()
+        (r / "results" / "copies" / "counted.tsv").write_text(f"family\tdelegate\tblock\tcount\tsha256\tquery\n{fam}\t{deleg}\t100\t3\t{digest}\tq\n")
+        found, _ = check_lists(r)
+        if not any("no card names this family" in x for x in found):
+            bad.append(f"check_lists() did not fail a counted.tsv family no card names: {found}")
+        fam2 = "0x" + "7" * 64
+        card20("p20miss", fam2, 50, 100, a(8))
+        found, missing = check_lists(r)
+        if not any("p20miss.md" in x and "no list or counted.tsv line" in x for x in missing):
+            bad.append(f"check_lists() did not report (without failing) a PQ-20 card with copies and no list or counted line: {missing}")
+        if any("p20miss" in x for x in found):
+            bad.append(f"check_lists() failed a PQ-20 card with no list or counted line: it should only be reported as missing: {found}")
+    # a counted.tsv row must be exactly six tab-separated fields with a non-empty query: padding or truncating one is a problem
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        (r / "results" / "copies").mkdir(parents=True)
+        deleg9, digest9 = "0x" + "9" * 40, hashlib.sha256(b"").hexdigest()
+        fam9 = pq20_family(deleg9)
+        for bad_row in (f"{fam9}\t{deleg9}\t100\t20000\t{digest9}", f"{fam9}\t{deleg9}\t100\t20000\t{digest9}\tq\textra",
+                        f"{fam9}\t{deleg9}\t100\t20000\t{digest9}\t"):
+            (r / "results" / "copies" / "counted.tsv").write_text("family\tdelegate\tblock\tcount\tsha256\tquery\n" + bad_row + "\n")
+            found, _ = check_lists(r)
+            if not any("not six tab-separated fields with a query" in x for x in found):
+                bad.append(f"check_lists() accepted a counted.tsv row that is not six fields with a query ({bad_row!r}): {found}")
+    # the lists against the cards: a list of seven, whose reviewed card names it; a card beside it that names no family; one that
+    # names another family, with and without a line that says why; a carded address with a no-card line; one with a line only;
+    # one with neither
+    with tempfile.TemporaryDirectory() as d:
+        r, a = Path(d), lambda i: "0x" + str(i) * 40
+        for sub in ("findings", "triage", "results/copies"):
+            (r / sub).mkdir(parents=True)
+        put = lambda folder, i, family, copies, pat="PQ-40": (r / folder / f"c-{i}.md").write_text(
+            f"---\nid: c-{i}\npattern: {pat}\ncontract:\n  address: '{a(i)}'\n  code_url: x\n{copies}{family}  upgradeable: 'no'\n---\nbody\n")
+        put("findings", 1, "  family: 'fa'\n", "  copies: 7\n")
+        put("findings", 2, "  family:\n", "  copies: 1\n")
+        put("triage", 3, "", "")
+        put("findings", 4, "  family: 'other'\n", "  copies: 6\n")
+        put("findings", 5, "", "", "PQ-17")  # another pattern: not this list's
+        put("findings", 8, "  family: 'other'\n", "  copies: 6\n")
+        (r / "results" / "copies" / "fa.txt").write_text("".join(a(i) + "\n" for i in (1, 2, 3, 4, 5, 6, 8)))
+        table = r / "results" / "copies" / "no-card.tsv"
+        table.write_text("family\taddress\twhy\n" + "".join(f"fa\t{a(i)}\tits own check gives another answer\n" for i in (3, 5, 8))
+                         + f"fb\t{a(7)}\tits own check gives another answer\n")
+        off, kinds = carded_lists(r), ("c-2.md: listed under fa, but its card names no family", "c-3.md: listed under fa, but its card names no family",
+                                       "c-4.md: listed under fa, but its card names other", f"{a(3)} has a card under PQ-40, so its line goes",
+                                       f"{a(6)} (list fa) has neither a PQ-40 card", f"{a(7)} stands in no list of fb")
+        if len(off) != len(kinds) or not all(any(k in x for x in off) for k in kinds):
+            bad.append(f"carded_lists() did not report each kind once: {off}")
+        carded_lists(r, write=True)
+        left, now = carded_lists(r), (r / "triage" / "c-3.md").read_text()
+        if len(left) != 3 or not all(any(k in x for x in left) for k in (kinds[2], kinds[4], kinds[5])):
+            bad.append(f"carded_lists(write=True) did not fix exactly the bookkeeping: {left}")
+        if "  code_url: x\n  copies: 7\n  family: 'fa'\n" not in now or a(3) in table.read_text() or a(5) not in table.read_text():
+            bad.append(f"carded_lists(write=True) wrote the wrong family, count or lines: {now}")
+    # a `*` line covers every other address of its family with no card, for every pattern
+    with tempfile.TemporaryDirectory() as d:
+        r, a = Path(d), lambda i: "0x" + str(i) * 40
+        for sub in ("findings", "results/copies"):
+            (r / sub).mkdir(parents=True)
+        (r / "findings" / "s-1.md").write_text(
+            f"---\nid: s-1\npattern: PQ-40\ncontract:\n  address: '{a(1)}'\n  code_url: x\n  family: 'fs'\n  copies: 3\n  upgradeable: 'no'\n---\nbody\n")
+        (r / "results" / "copies" / "fs.txt").write_text("".join(a(i) + "\n" for i in (1, 2, 3)))
+        (r / "results" / "copies" / "no-card.tsv").write_text(f"family\taddress\twhy\nfs\t*\t{NOT_ASKED}\n")
+        off = carded_lists(r)
+        if off:
+            bad.append(f"carded_lists() did not treat a `*` line as covering every other address with no card or line of its own: {off}")
+    # a `*` line covers only an address with neither a card nor a line of its own: it must not hide an address whose
+    # card names another family
+    with tempfile.TemporaryDirectory() as d:
+        r, a = Path(d), lambda i: "0x" + str(i) * 40
+        for sub in ("findings", "results/copies"):
+            (r / sub).mkdir(parents=True)
+        (r / "findings" / "x-1.md").write_text(
+            f"---\nid: x-1\npattern: PQ-14\ncontract:\n  address: '{a(1)}'\n  code_url: x\n  family: 'famx'\n  copies: 3\n  upgradeable: 'no'\n---\nbody\n")
+        (r / "findings" / "x-2.md").write_text(
+            f"---\nid: x-2\npattern: PQ-14\ncontract:\n  address: '{a(2)}'\n  code_url: x\n  family: 'another'\n  copies: 1\n  upgradeable: 'no'\n---\nbody\n")
+        (r / "results" / "copies" / "famx.txt").write_text("".join(a(i) + "\n" for i in (1, 2, 3)))
+        (r / "results" / "copies" / "no-card.tsv").write_text(f"family\taddress\twhy\nfamx\t*\t{NOT_ASKED}\n")
+        off = carded_lists(r)
+        if len(off) != 1 or "x-2.md" not in off[0] or "famx" not in off[0] or "another" not in off[0]:
+            bad.append(f"carded_lists() let a `*` line hide an address whose card names another family: {off}")
+    # a per-address real-reason line of a counted (no list) family is not checked against a list it has none of
+    with tempfile.TemporaryDirectory() as d:
+        r, a = Path(d), lambda i: "0x" + str(i) * 40
+        (r / "results" / "copies").mkdir(parents=True)
+        fam_c = "0x" + "e" * 64
+        (r / "results" / "copies" / "counted.tsv").write_text(
+            "family\tdelegate\tblock\tcount\tsha256\tquery\n" + f"{fam_c}\t{a(9)}\t100\t20000\t{'0' * 64}\tcensus\n")
+        (r / "results" / "copies" / "no-card.tsv").write_text(
+            f"family\taddress\twhy\n{fam_c}\t{a(1)}\tits own PQ-20 card is about the delegate it had at block 100 ({a(8)})\n")
+        off = carded_lists(r)
+        if off:
+            bad.append(f"carded_lists() flagged a counted family's real-reason line as standing in no list: {off}")
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "c.txt").write_text(f"{h}\n0x{'cd' * 32}\nnot a hash\n")
         if family_codes("1" * 32, Path(d) / "c.txt") != {h.lower(), "0x" + "cd" * 32}:

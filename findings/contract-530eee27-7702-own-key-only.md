@@ -15,8 +15,8 @@ contract:
   address: '0x530eee2736996e2473c74f4dcda9796c7eeb9a12'
   code: decompiled
   code_url: code/0xd5f7619102b73adb76eddc247688d11b9f13169064977fd0f6f459ab0f7e3445.sol
-  copies: 46073
-  family: 10b135ef7e7f32c4884146258bfb66c1
+  copies: 46058
+  family: '0x768662834da6ab0a60e3cdb9732ae68af991545a2aabc7dd47f5032db5e0271f'
 value:
   usd: 3
   whose: users
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic runs a signed batch only when the signature recovers to the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "c15ffe324cc201fda473641c556be20e3a54644d6574e6eccaf23636b44e5122"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (46,073 to 46,058) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "159b0bb6ed9f2944573d1d10c2388c700a5d653a70fda3b962ccca027b5d1ab9"
 related: []
 ---
 
@@ -204,7 +210,7 @@ EOA (nonce 1) delegated by EIP-7702 to unverified logic 0xff26b51fb5a6420453f362
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 46,073 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 46,058 accounts delegate to this code.
 - Ruled out: erc1271 or stored key: no isValidSignature selector; the logic stores only a nonce and compares the recovered address with ADDRESS only.
 - Ruled out: direct path for another party: the unsigned batch reverts 'Invalid authority' for any caller but the account; a signed batch whose signature recovers to another address reverts 'Invalid signature'.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; the family's replay 0x020a...4cb2 (another account of this logic, not cited) succeeds under EIP-8151 and reverts only with the logic as real code at that account.
@@ -217,3 +223,4 @@ EOA (nonce 1) delegated by EIP-7702 to unverified logic 0xff26b51fb5a6420453f362
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 46,073 -> 46,058, every account on the delegate at block 26,438,999 (#3670).

@@ -18,8 +18,8 @@ contract:
   label: 'deployed by JPYSC Global: Deployer'
   code: verified
   code_url: https://etherscan.io/address/0x3427a6911210aac809e6d0bfeea6dea570c9bb58#code
-  copies: 9
-  family: 7d38ea473b9adfe0dc1c9f44c58f726c
+  copies: 8
+  family: '0x8f7f23763d031ed1063466ef0aae78a3de96727a3f8d699d22f31efc244a7fc9'
 value:
   usd: 0
   whose: operator
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute accepts only a signature recovering to address(this) (GaslessDelegate.sol:302), targets only JPYSC (311); node: delegation, blacklister is this account, owner Safe can updateBlacklister"
   claims: "c23c0c2a25ba295bed2f32bc9cedbe877b70c50d1154e9e9d8e412a009182bde"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 8, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "8f934ae26c3fcc178f3a4f5eaab3ba97f0dab676b3f00ceaa0a5afc6aa9c7491"
 related: []
 ---
 
@@ -188,7 +194,7 @@ The account's code is an EIP-7702 delegation to GaslessDelegate. execute (Gasles
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 9 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 8 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: execute compares the recovered address only with address(this) (line 302), and the logic stores only a nonce.
 - Ruled out: a failure under EIP-8151 alone: OpenZeppelin ECDSA calls ecrecover with all gas, and the family's replay (another account, 0x97b5…) succeeds under the eip8151 run and fails only with the logic as real code; it is not this address, so it is not cited.
 - Ruled out: funds at stake: the account holds 0 ETH and 0 JPYSC at the block; what it loses is the blacklister role, which the owner can reassign.
@@ -198,3 +204,4 @@ The account's code is an EIP-7702 delegation to GaslessDelegate. execute (Gasles
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 9 -> 8, every account on the delegate at block 26,438,999 (#3670).

@@ -14,8 +14,7 @@ contract:
   address: '0xee32dedce9e65239b3d2327e7385a6a04d3e6d0b'
   code: decompiled
   code_url: code/0xa975fa2f50f9fa4c6c67b4780f4a695490fd593ce98e1dab27fdc05db9cfa3ca.sol
-  copies: 2
-  family: 3ff3e8d678109bef4c1016e9a4b30949
+  copies: 1
 value:
   usd: 13031
   whose: users
@@ -181,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if ecrecover returns the account's own address. All 14 checks re-ran ok on the node at block 26,438,999."
   claims: "a90a9f2e69f3e14fc2237f12cfd47e56bca01bc0258d919f7a3f79c286d392b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "65458d7a61dfa7fd0b6742f005652bdd33117ad1a42cf18af42ac13650efe6c2"
 related: []
 ---
 
@@ -202,7 +207,7 @@ The address is an EOA (nonce 99) whose code is an EIP-7702 indicator to an unver
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: fixed-gas-recovery: the staticcall to the precompile is preceded by GAS, so it forwards all gas.
 - Ruled out: an ERC-1271 or user-operation route: the isValidSignature selector is absent; only three selectors are dispatched.
 - Ruled out: a stored key, owner or guardian: the only storage the code touches is the counter at slot 0 (nonce() reads 5).
@@ -214,3 +219,4 @@ The address is an EOA (nonce 99) whose code is an EIP-7702 indicator to an unver
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

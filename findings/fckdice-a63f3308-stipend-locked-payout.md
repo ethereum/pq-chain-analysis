@@ -257,3 +257,4 @@ At the block: balance 0.0292 ETH, of which 0.025 ETH is the jackpot; no bet is o
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4574: filed as a dormant copy of fckdice-27356720 on the lead's ruling (#209, 16:32): it still takes bets.
 - 2026-12-23: #4874: confirmed: a bet goes in with the house's key and a coded bettor's refund fails on the stipend; rating and copies follow the parent card.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

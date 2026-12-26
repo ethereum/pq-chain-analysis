@@ -17,7 +17,8 @@ contract:
   project: sureswap
   code: verified
   code_url: https://etherscan.io/address/0x0055079c877f564f9f624a7b81a3479d8fd05500#code
-  copies: 1
+  copies: 3
+  family: '0xb24a6463be0db3b690ce93aab1d8e44c1013cec606f0b3cbe71f64165a249881'
 value:
   usd: 12
   whose: users
@@ -241,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account delegates to SureSwap7702Account, whose signatures must recover to address(this) with OZ ECDSA 5.6 only; it breaks only if the account takes this logic as real code, so PQ-20 INFORMATIONAL fits. Impact liveness is right because registry bots can still execute, as the bots, exec and regimm checks show."
   claims: "e90f510cf9d1022bb45d5e2e843f6641a31d52fbe2a5d8927158fe9bfcd97b38"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 3) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "4b8f91d695b4b68ee61acd09c22e9d4abd16a63f1e14366d83bf119e5ff548d7"
 related: []
 ---
 
@@ -274,3 +281,4 @@ The address is an EOA with a nonce of 1 whose code is the EIP-7702 indicator to 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 3, every account on the delegate at block 26,438,999 (#3670).

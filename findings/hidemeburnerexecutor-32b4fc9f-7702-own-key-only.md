@@ -15,8 +15,8 @@ contract:
   name: HideMeBurnerExecutor
   code: bytecode
   code_url: https://etherscan.io/address/0x32b4fc9f10431edf7b84317eff438020907c3173#code
-  copies: 8
-  family: b9ae4e88f1068fb43a22958022bee84a
+  copies: 7
+  family: '0x5e20cadc3c623c4869b8b87ed60b8e302b7c70608fe687d7a402201071c48fbd'
 value:
   usd: 0
   whose: users
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: execute reverts Unauthorized unless recovery equals ADDRESS, no ERC-1271 or validateUserOp selector, one signed batch run (execNonce 1); no other finding filed."
   claims: "046ffa87f295066660acb5ac2f2f11cd0f4a1843e75b4c263556eb65274b3e1b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 7, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "887cd045fa44b9e6eebfb13bff5a0251858751d3624a53fb42c6e8a4a27352c7"
 related: []
 ---
 
@@ -173,7 +179,7 @@ The account's code is the EIP-7702 indicator to 0x75910b8a...e24d (2,910 bytes, 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 8 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 7 accounts delegate to this code.
 - Ruled out: erc1271: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) is in the logic; the only STATICCALL is the one to the ecrecover precompile.
 - Ruled out: direct-path: the disassembly has no CALLER or ORIGIN opcode, so no function runs calls for a caller without a signature; there is no validateUserOp (0x19822f7c absent), so no EntryPoint path.
 - Ruled out: breaks-by-itself: the recovery forwards all gas (GAS STATICCALL), and a delegated account still recovers under EIP-8151, so nothing fails with nobody migrating.
@@ -184,3 +190,4 @@ The account's code is the EIP-7702 indicator to 0x75910b8a...e24d (2,910 bytes, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 8 -> 7, every account on the delegate at block 26,438,999 (#3670).

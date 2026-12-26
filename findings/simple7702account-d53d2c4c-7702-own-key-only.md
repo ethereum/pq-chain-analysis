@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x268d193d74d3b9a13a82da831302cf8dbdc9245a#code
   proxy_of: null
-  copies: 2
-  family: '0x1b7e73fee34ae67b3ccc7ed6d6398a240ddca79f0ee079897f13575301a8d267'
+  copies: 9
+  family: '0x259ed96ad9c997497f5b1bd7992fe9e6b9b71b18f9c30730b2eaa1644ae1f660'
   upgradeable: null
   admin: null
 value:
@@ -187,3 +187,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Simple7702Account 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 10 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the EntryPoint path validates with the own key only.
+- 2026-12-24: copies 2 -> 9, every account on the delegate at block 26,590,000 (#3670).

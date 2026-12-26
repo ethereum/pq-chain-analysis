@@ -18,8 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x62190802001819f42cb2eda7017d3c617af431c1#code
   proxy_of:
-  copies: 2
-  family: '0xcb9775bee100f41b8452783bd4dd5b21f8fdd66653daf91262695c5b0b4cedab'
+  copies: 1
   upgradeable: 'no'
   admin:
 value:
@@ -50,6 +49,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gate on safeWithdrawal; the team's helpWithdrawal 2,300-gas push reaches a 7702 delegate (help-7702) and reverts for a Safe (help-safe), as corrected"
   claims: "9f3399148410cf368ce54837aac20918386c839ef0e53aadfa5e1d3d5c973338"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "d67fa96c03c36af85d409dddb7bb702a581924b6d44b4709e3ef80472545ae01"
 related: []
 checks:
 - id: gate-size
@@ -335,3 +340,4 @@ isHuman reads extcodesize of the caller (INTIME.sol lines 81-88) and reverts wit
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: review set impact to funds-locked: helpWithdrawal pays with a 2,300-gas transfer the team sends, which reaches a 7702 delegate but reverts for a Safe proxy (#3455's B, first leg).
+- 2026-12-24: copies 2 -> 1 (#3670): no other address has this exact code; the earlier count took near copies.

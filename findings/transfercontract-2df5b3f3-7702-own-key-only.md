@@ -16,8 +16,8 @@ contract:
   name: TransferContract
   code: verified
   code_url: https://etherscan.io/address/0xaa2c8cc0cdcf6edf67c6782a9870ccd71efd0192#code
-  copies: 4
-  family: ef814098882f3c0ec18f03da55ac204d
+  copies: 3
+  family: '0x0859d89095aef1445b4ed2ce27d381a5c771ee97273016669d0eaf16236b6c12'
 value:
   usd: 0
   whose: users
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: account delegates to TransferContract; execute_batch_transfer requires recovery to address(this) (line 33); no ERC-1271; EIP-3607 cited at a commit"
   claims: "52ec07907b583f71a838f91d1be30ab737eab37c66ac539c44c2751e9f8eac79"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks re-run; source checks not (only Blockscout has it, no answer). Copies is now 3, each account read on the node."
+  claims: "7830824ee8351ca50574e094ed04c3ba363102ec38a180fc30239916a919f36f"
 related: []
 ---
 
@@ -197,7 +203,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Transfer
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: another key or ERC-1271: the logic has no stored key and no other function; it compares the recovered address with address(this) only (line 33).
 - Ruled out: a direct path: receive and fallback (lines 46-47) only take ETH; as real code the account cannot send transactions (EIP-3607).
 - Ruled out: breaks-by-itself: ECDSA.recover calls ecrecover with all gas; the family has no replays and the account had no calls in 90 days.
@@ -207,3 +213,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Transfer
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

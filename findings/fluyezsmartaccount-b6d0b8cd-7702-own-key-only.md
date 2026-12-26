@@ -15,8 +15,8 @@ contract:
   name: FluyezSmartAccount
   code: verified
   code_url: https://etherscan.io/address/0x196351c4752bc755f5d559ec8192072cf9a5c8d0#code
-  copies: 6
-  family: e3f3a3c617b7d352f1c2be7a3132860b
+  copies: 5
+  family: '0xbf1cff1d182a56f43f18338b50ae0e8601d489495b635cd6442ffa4e91cf6f1b'
 value:
   usd: 0
   basis: held
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: verified source requires recovery to equal address(this) for batches (line 55) and ERC-1271 (line 104), storage is one nonce, batch counter 1; no other finding filed."
   claims: "a93d4190b8a77dab32ea9374597c67bff0cdd3a289a15acc6120a2b624c05d71"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "1b46560df0740428272f2fe482c0b628c12687d45e3b60330fb0f76d7a403b19"
 related: []
 ---
 
@@ -192,7 +198,7 @@ The address is an account whose code is the EIP-7702 indicator to FluyezSmartAcc
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: another key, owner or ERC-1271 signer: lines 55 and 104 compare the recovered address with address(this) only; storage is one nonce (lines 24-26).
 - Ruled out: a second executor or an unsigned call: handleOps alone makes calls; the rest are views, token receivers and receive (lines 103-138).
 - Ruled out: fails with nobody migrating: ecrecover builtin, no gas amount (ECDSA.sol line 190). The family's one replay (0x34dd3509...6cb0) is another account's (0xacde5ae0...4db2) and passes under EIP-8151 alone; not cited.
@@ -206,6 +212,7 @@ The address is an account whose code is the EIP-7702 indicator to FluyezSmartAcc
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-12: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed from re-run checks; the holdings question settled as a scope note (see Checks).
+- 2026-11-19: reported.
+- 2026-12-12: reviewed again; checks re-run.
+- 2026-12-18: confirmed; the holdings question settled.
+- 2026-12-24: copies 6 -> 5 (#3670).

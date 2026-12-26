@@ -187,3 +187,4 @@ The balance is 0.0255 ETH, of which 0.0015 ETH is set aside for the last investo
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: found while reading contracts that pay by 2,300-gas transfer; filed as a PQ-26 candidate on the lead's word.
 - 2026-12-22: #4537: Evidence 1 reworded to name the fallback and doInvest; confirmed by a second reader: every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, 5 accounts; none has code at 26,699,774.

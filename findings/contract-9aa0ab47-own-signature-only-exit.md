@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The ruling passes with a buyer's signature and fails with one digit changed; only the arbitrator sends it, zero fees show the escrow is users', and the admin can upgrade."
   claims: "8f36a1cac21bb8958379688a51ef7b815a35b4a16bdc7d100651dbb82c0c72ea"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "8f36a1cac21bb8958379688a51ef7b815a35b4a16bdc7d100651dbb82c0c72ea"
 related: []
 unfixed: no-vouch
 checks:
@@ -177,3 +183,5 @@ The address is an upgradeable proxy to 0x1cf734dd924b6ba1933421cec5a5f1f0eca5fed
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed like localethereumescrows-09678741.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

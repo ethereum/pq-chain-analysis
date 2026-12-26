@@ -16,8 +16,8 @@ contract:
   name: MaigaSmartAccount
   code: verified
   code_url: https://etherscan.io/address/0x114d1acf57133235acfb46d4d802c3edbedc36d0#code
-  copies: 17
-  family: e6d0afd040c476629d90242ef33da41f
+  copies: 18
+  family: '0xca3a4e2f70c0fd2df5f1d771a07e9d82a6ec81f7e4f902322a43dcacb9706776'
 value:
   usd: 1
   whose: users
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Account's funds lock if it takes its Maiga account logic as real code: all 10 checks hold on the node; the signer comparison and its remaining path are read from the cited code; no other card covers t"
   claims: "688455340e6743cf24643ee8047f6361692882eadd511a804935d7b2bff1aca5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 18, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "1d2b4c505a13dcfd0db89f333cf2adaf3f21464b1a80b51d6f85dbb6d5833426"
 related: []
 ---
 
@@ -184,7 +190,7 @@ The address is an EOA (nonce 1) whose code is the 23-byte EIP-7702 delegation in
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 17 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 18 accounts delegate to this code at block 26,590,000.
 - Ruled out: erc1271 or a stored key: the logic keeps only a nonce, the runtime code has no isValidSignature selector (0x1626ba7e or 0x20c13b0b), and the recovery is compared with address(this) alone (line 84).
 - Ruled out: direct-path: execute and executeBatch are the only functions that make calls, and both need the account's own signature; the receiver hooks, supportsInterface and receive move nothing.
 - Ruled out: breaks-by-itself: ECDSA.recover forwards all gas to the precompile, and the family's replay of a real executeBatch on another account delegated to this logic (0xa08b034356af93ba250773311fbffa0eca013787f0a2ade9912d7b4300ccd7ad, account 0x0d1dab3ac7ba222beeabedcc113dbf8b210ffbe6) succeeds under EIP-8151 with the delegation in place.
@@ -195,3 +201,4 @@ The address is an EOA (nonce 1) whose code is the 23-byte EIP-7702 delegation in
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 17 -> 18, every account on the delegate at block 26,590,000 (#3670).

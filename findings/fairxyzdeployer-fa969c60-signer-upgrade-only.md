@@ -2,7 +2,7 @@
 id: fairxyzdeployer-fa969c60-signer-upgrade-only
 format: 2
 title: Fair.xyz drop's fixed signer key stops working if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; only an upgrade replaces it, and senders
   cannot vouch.
@@ -441,6 +441,28 @@ checks:
   says: the initializer that set maxTokens cannot run again
   for:
   - notes
+- id: uri-admin
+  call: '0xfa969c60a78195c631787d4585ba15a07578c979'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xfd63b67fde00b77f1f54f050135a475665b815acd10a8e7fd785ba074846734a'
+  - '0x6e17dbaf9b8753380f2d3e703cf7e822d0d4e254'
+  is: true
+  says: "0x6e17...e254 holds the second-admin role, so it can call changeURI"
+  for:
+  - notes
+  - what
+- id: release-admin
+  call: '0xfa969c60a78195c631787d4585ba15a07578c979'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x6e17dbaf9b8753380f2d3e703cf7e822d0d4e254'
+  is: true
+  says: "0x6e17...e254 holds the default-admin role"
+  for:
+  - notes
+  - what
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -472,6 +494,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FairXYZDeployer fixes signer 0x7A6F...b71 as a constant, checked in mint (closed, sold out) and changeURI (live while unlocked); ECDSA reverts on real code; beacon upgrade by 2-of-3 Safe; senders cannot vouch (third-party)."
   claims: "ace80d500897a6e484a0238eba83cdb26a823fa39376ad481cbfd33b15a36a80"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant signer; only the beacon upgrade replaces it, so third-party. Sold out; changeURI open: 0x6e17...e254 holds the second-admin role at the block and the URI is unlocked. Senders cannot make the key vouch."
+  claims: "babcf6e435988ee87c590dd07f14f14169570b4417a143d464b6bea3d3370382"
 related: []
 ---
 
@@ -500,13 +528,10 @@ BeaconProxy: EIP-1967 beacon slot names 0xc02895b87f218e287a97581f4f308e06790350
 - Ruled out: a live mint path: it is sold out and all stages ended, so mint reverts before the signature check; the card states the dormancy.
 - Ruled out: a direct call without the signer's signature: changeURI always compares; mint's signatureReleased is false and releaseSignature needs the admin role.
 - Ruled out: other copies: the dossier lists none; this card covers this address alone.
-- Ruled out: who holds DEFAULT_ADMIN_ROLE and SECOND_ADMIN_ROLE: only in logs; owner() 0x7E335118109437dBf575EcEc645FA8c762AaAc8a has neither role (question).
-
-### Questions
-
-- Which accounts hold DEFAULT_ADMIN_ROLE and SECOND_ADMIN_ROLE at the block? Role membership is only in the RoleGranted and RoleRevoked logs; the owner() account 0x7E335118109437dBf575EcEc645FA8c762AaAc8a has neither role, so whether changeURI can be called today is unshown.
+- 0x6e17...e254 holds both admin roles (from the RoleGranted logs), so changeURI can be called; owner() 0x7E33...Ac8a has neither.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: confirmed by an outside reader (#5111): the question about the role holders is answered, and the lead agreed that a beacon upgrade is no direct replacement of the key.

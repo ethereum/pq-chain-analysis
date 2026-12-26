@@ -15,8 +15,8 @@ contract:
   address: '0xdf3177389b4a9a20e95e28bbb16530f2f3ebbe82'
   code: verified
   code_url: https://etherscan.io/address/0xbeef1d6cf4f7bd10c1f2cd45864a7ce53888beef#code
-  copies: 11
-  family: d07edb21197fdaae0f7a84d6291becb2
+  copies: 10
+  family: '0x02b876296fd94d07553f342665d70b32192796cc1dff01f7f6d5d9163de2c166'
 value:
   usd: 2784
   whose: users
@@ -197,6 +197,12 @@ reviews:
     mode needs a call from the account itself; signed batches always revert; isValidSignature accepts only the own
     key. As real code its 1.54 ETH locks. LOW -> INFORMATIONAL PQ-20, funds-locked, users. Refuter objected only
     to whose=operator (a source comment, not a chain read); the reader set users and resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 10, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "471bcb5b60825c60e1a81b726729d636e3207669c26970771136c3a5a9c4d014"
 related: []
 ---
 
@@ -218,7 +224,7 @@ An EOA (nonce 87, 1.54 ETH) whose code is the EIP-7702 indicator to BatchExecuto
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 11 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 10 accounts delegate to this code.
 - Ruled out: a stored key, owner or ERC-1271 route for another key: the contract keeps no state, and isValidSignature compares the recovered address with address(this) only (line 67); a signature by another key returns 0xffffffff.
 - Ruled out: a signed batch: the opData mode reverts for any non-empty opData (ERC7821.sol line 190); the try mode checks the caller first (line 44).
 - Ruled out: breaks-by-itself: the recovery passes gas() to the precompile, no fixed gas amount; the dossier lists no replays for this code.
@@ -232,3 +238,4 @@ An EOA (nonce 87, 1.54 ETH) whose code is the EIP-7702 indicator to BatchExecuto
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 11 -> 10, every account on the delegate at block 26,438,999 (#3670).

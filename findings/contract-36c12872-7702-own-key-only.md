@@ -15,8 +15,8 @@ contract:
   address: '0x36c12872c10637d7a8d9f4d12ba2d44b3e65e9ec'
   code: verified
   code_url: https://etherscan.io/address/0x898fdb23cf1b4ac89718f711348f2a571f13b30f#code
-  copies: 14
-  family: 8006963e3f2f4f02e320c111d7aca784
+  copies: 10
+  family: '0x265bef8872df544bcb5c35f4ea7d21b15398c53f37e1b72ed6e5e563b9fa1303'
 value:
   usd: 1051
   whose: users
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _rawSignatureValidation requires recovered == address(this) (TSmartAccount7702.sol:2924); account delegates to that logic, nonce 155, 0.57 ETH; execute only EntryPoint/self"
   claims: "5ccb65536c3a6a0375185d801e62f5d45972b20cabea998569358efa94a5c4b8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 10, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "624f7be2fa21442f6c3c1f6435566fb5e7bae9e9c1380cd6fb4a0fa3a9e6c911"
 related: []
 ---
 
@@ -132,7 +138,7 @@ validateUserOp (lines 4325-4362) is callable only by the EntryPoint (0x4337084D9
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 14 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 10 accounts delegate to this code.
 - Ruled out: a stored owner or second key: the logic has none; the only key is address(this) (lines 2919-2925).
 - Ruled out: an ERC-1271 path for the account with code: isValidSignature checks the same own-key recovery (lines 4164-4180).
 - Ruled out: the address not in use: nonce 155 and 0.57 ETH at the block, last called at block 26,054,677 per the dossier.
@@ -142,3 +148,4 @@ validateUserOp (lines 4325-4362) is callable only by the EntryPoint (0x4337084D9
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 14 -> 10, every account on the delegate at block 26,438,999 (#3670).

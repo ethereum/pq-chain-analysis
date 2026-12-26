@@ -14,8 +14,7 @@ contract:
   address: '0x99f5a2e5d81f22ddb130f4a194584532a3dc3c2e'
   code: decompiled
   code_url: code/0xecf589a0921da0ebff4c66e3b94f86c40ceb4e50177f7ce503331ea03de485b2.sol
-  copies: 2
-  family: 69f97e983dca194fccaee1d3f5ab6d21
+  copies: 1
   admin: '0x99f5a2e5d81f22ddb130f4a194584532a3dc3c2e'
 value:
   usd: 1
@@ -182,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs its signed call only when the recovery equals the account's own address, and has no ERC-1271 reply. All 16 checks re-ran ok on the node at block 26,438,999."
   claims: "d76a16aa53f34955b8705ed3c6b1fe85cd9d3dfdd4746d5e1828ff3322f9902d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "f28913ad073a6292daa34d51e0a8866835ee4bda1e65d7190aacc92572e1e168"
 related: []
 ---
 
@@ -203,7 +208,7 @@ This account sends its own transactions and runs its logic through an EIP-7702 d
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or other-key path: neither 0x1626ba7e nor 0x20c13b0b is in the logic's code, and the recovery is compared only with ADDRESS.
 - Ruled out: a direct call without a signature: 0xab98c5f8 requires the self-signature even when the account calls itself; the only other state-changing functions (withdrawGas, the token sweep) need the account as caller.
 - Ruled out: a break with nobody migrating: the recovery gets all gas (GAS before STATICCALL), and the replay of 0x0673474e under EIP-8151 succeeds (165,800 gas today, 172,200 under the change); the replay with the logic as real code at the account could not run (the sender must be an EOA).
@@ -215,3 +220,4 @@ This account sends its own transactions and runs its logic through an EIP-7702 d
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

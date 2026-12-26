@@ -14,8 +14,7 @@ contract:
   address: '0x13fd38efb69fa96e8f0d4a95f7ea46effe7e72da'
   code: decompiled
   code_url: code/0x253b010d07bc3736784e605ed0b05f34f18cb7b9bee7c3cd9efff3c81d898a37.sol
-  copies: 2
-  family: 140d1870982f5d6aa13413eb13b3a750
+  copies: 1
 value:
   usd: 5
   whose: users
@@ -144,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate answers ERC-1271 with success only when ECDSA recovers the account itself; another key's signature gets 0xffffffff. All 11 checks re-ran ok on the node at block 26,438,999."
   claims: "dfef6198da6062f8264d0dbeeb9a0da09e1dc7e42e38c0337b1bc9a0bbbc2097"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "a62e5aa91a96e79672bfb0ee511e932f117f2a497df193da7bed96fcc75ae112"
 related: []
 ---
 
@@ -165,7 +170,7 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to unverifi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: a stored key or second signer: the delegate's runtime code has no SLOAD or SSTORE, so the only key compared is the account's own address.
 - Ruled out: a signature path that moves funds: none; funds move only through the self-only functions and callbacks the account itself starts ("only Morpho", "only Spark, self-initiated" strings and the transient-hash check).
 - Ruled out: a failure under EIP-8151 alone: the dossier lists no replays, no fixed gas for the recovery (the precompile gets all gas), and a delegation still recovers.
@@ -177,3 +182,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to unverifi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

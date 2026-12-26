@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xa9e4e3b1da2462752aea980698c335e70e9ab26c#code
   proxy_of:
-  copies: 4
+  copies: 5
   family: "0x6291d69f86f62322716234e4ab2d3449eca5bf0c3a31d6b69e332c708d5e6940"
   upgradeable: "no"
   admin:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (4 accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
   claims: "407ee499435b98c446b16e81982e37003cb3eb79b1b31674e3ae05a402298543"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Since its last accepted check only nothing in its claims but bookkeeping changed (the explorer's reading and its copies list); every fact and check passes on the node at block 26660000."
+  claims: "caf796adea2dd544b4e938823b19325e37bc989a2dec2120c5f073255be28972"
 related: []
 ---
 
@@ -164,3 +170,4 @@ The fallback calls init (lines 27-44), which for 1 ETH or more calls addPayout (
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: copies 1 -> 4, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
+- 2026-12-24: #5097: at 26,690,000, 128 accounts are owed or hold value; at 26,699,774, 6 have code or an EIP-7702 delegation: 0x2b5bd3537d3bdd3c4e87e40262b1e9ee76bbb570 (contract), 0x138506dc8b869497095e758a4617737515943a8b (contract), 0xf2b5bd9691915636f3f78f26c887451dc86d0551 (contract), 0x604bdd22082d5e3a90c29a69f49b86b5e302cab7 (contract), 0xeda69db41594d3e94a51d4e075ef613ef860d1d6 (contract), 0x44365d3364902670b9a750faff5354d6b8fc1661 (contract).

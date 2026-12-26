@@ -76,7 +76,7 @@ KEYS2 = {"id", "format", "title", "status", "severity", "justification", "catego
          "contract", "value", "activity", "impact", "unfixed", "action", "evidence_level", "primitive", "duplicate_of", "repro",
          "checks", "sources", "reviews", "related"}
 CONTRACT2 = {"address", "name", "project", "label", "code", "code_url", "proxy_of", "copies", "family", "upgradeable", "admin"}
-CODE_HOSTS = ("etherscan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
+CODE_HOSTS = ("etherscan.io", "routescan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
 NAME = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
 LINK = re.compile(r"\[([^\]]+)\]\(((?:https?://|code/)[^)\s]+)\)")
 SHOWN_BANNED = ((re.compile(r"\bCHECKED\b|\bINFERRED\b"), "CHECKED or INFERRED"), (re.compile(r"read at block", re.I), "'read at block'"),
@@ -86,7 +86,7 @@ SHOWN_BANNED = ((re.compile(r"\bCHECKED\b|\bINFERRED\b"), "CHECKED or INFERRED")
 # `checks`: what `tools/verify.py` re-runs. kind: (required fields, optional fields); the kind's own value is an
 # address, except for tx and replay (a transaction hash) and ref (a link pinned to a commit).
 CHECK_KINDS = {"code": ({"is"}, {"bytes", "target"}), "bytecode": ({"has"}, {"absent"}), "storage": ({"slot", "is"}, set()),
-               "call": (set(), {"fn", "data", "args", "is", "reverts", "reverts_with", "from", "override"}), "source": ({"file", "has"}, {"line", "lines"}),
+               "call": (set(), {"fn", "data", "args", "is", "reverts", "reverts_with", "from", "value", "override"}), "source": ({"file", "has"}, {"line", "lines"}),
                "selector": ({"fn"}, {"absent"}), "tx": (set(), {"to", "ok"}), "nonce": (set(), {"is", "min"}),
                "replay": ({"run", "ok"}, set()), "ref": (set(), set()),
                "logs": ({"topic", "from"}, {"to", "topics", "count", "min", "has"})}  # one emitter, one event, a range
@@ -390,6 +390,8 @@ def check_shape(c: dict) -> str | None:
         return "absent must be true or false; give the byte sequence in `has`, one check per sequence"
     if "override" in c and (why := override_problem(c["override"])):
         return f"override: {why}"
+    if "value" in c and not (re.fullmatch(r"\d+", str(c["value"])) and c.get("from")):
+        return "value is the wei the call sends, a whole number, from the account named in `from`"
     return None
 
 
@@ -509,8 +511,14 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     if (cat is not None or final) and cat != patterns.get(pid, {}).get("category"):
         p.add(w, f"category {cat!r} must be the pattern's, {patterns.get(pid, {}).get('category')!r}")
     sev = enum(p, w, f, "severity", SEVERITY2, required=final)
-    if sev in SEVERITY2 and cat and (sev == "INFORMATIONAL") != (cat == "migration-notice"):
-        p.add(w, "severity INFORMATIONAL if and only if the category is migration-notice")
+    if sev in SEVERITY2 and cat:
+        if sev == "INFORMATIONAL" and cat != "migration-notice":
+            p.add(w, "severity INFORMATIONAL only for the category migration-notice")
+        elif cat == "migration-notice" and sev != "INFORMATIONAL" and not (
+                sev in ("HIGH", "CRITICAL") and (f.get("unfixed") or pid == "PQ-41")
+                and f.get("impact") in ("funds-loss", "funds-locked")):
+            p.add(w, "a migration notice is INFORMATIONAL, or HIGH or CRITICAL when it says `unfixed` or is PQ-41 and "
+                     "someone else would lose funds or have them locked (impact funds-loss or funds-locked; the owner, 2026-12-25)")
     text2(p, w, f, "justification", 10, 120, final)
     if f.get("study") is not None and f["study"] not in studies:
         p.add(w, f"study {f.get('study')!r} is not a folder in studies/")
@@ -757,6 +765,7 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     br_id, br_addr = "bridge-5427fefa-rotate-signer-before-migrating", "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
     bridge = (EXAMPLES / f"findings/{br_id}.md").read_text(encoding="utf-8")
     moved = bridge.replace(f"id: {br_id}", "id: example-fixed").replace(br_addr, "0x" + "5" * 40)
+    unfixed_notice = bridge.replace("\nimpact: liveness\n", "\nimpact: funds-locked\nunfixed: third-party\n")
     locked = moved.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
     assert "\nimpact: funds-locked\n" in locked and "\nrelated: []\n" in locked, "selftest is out of date: the PQ-17 example's impact or related line"
     read = locked.replace("\nrelated: []\n", "\n- who: a reader\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n"
@@ -820,7 +829,22 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "needs a link"),
         ("a category that is not the pattern's", {"change": (ed, "category: quantum-exposure", "category: migration-notice")},
          "must be the pattern's"),
-        ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL if and only if"),
+        ("INFORMATIONAL outside migration notices", {"change": (ed, "severity: HIGH", "severity: INFORMATIONAL")}, "INFORMATIONAL only for"),
+        ("a migration notice rated CRITICAL without `unfixed`",  # funds locked, so only the missing `unfixed` refuses it
+         {"extra": {f"findings/{br_id}.md": bridge.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+                    .replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, "a migration notice is INFORMATIONAL"),
+        ("a PQ-41 migration notice with funds locked, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": bridge.replace("pattern: PQ-17", "pattern: PQ-41")
+                    .replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+                    .replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
+        ("a migration notice that says `unfixed`, locks funds, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")}}, None),
+        ("a migration notice that says `unfixed` with impact liveness, rated CRITICAL",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: CRITICAL\n")
+                    .replace("\nimpact: funds-locked\n", "\nimpact: liveness\n")}}, "a migration notice is INFORMATIONAL"),
+        ("a migration notice that says `unfixed`, rated MEDIUM",
+         {"extra": {f"findings/{br_id}.md": unfixed_notice.replace("severity: INFORMATIONAL\n", "severity: MEDIUM\n")}},
+         "a migration notice is INFORMATIONAL"),
         ("open questions in a confirmed finding", {"change": (ed, "### History", "### Questions\n\n- Is the admin still live?\n\n### History")},
          "open Questions"),
         ("a says with ': ' left unquoted", {"change": (ed, says, says.replace("says: ", "says: credited: "))},
@@ -830,6 +854,11 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "no CHECKED or INFERRED"),
         ("What happens over 300 characters", {"change": (ed, "EtherDelta, a 2017 exchange", "EtherDelta, a 2017 exchange" + " really" * 50)},
          "at most 300"),
+        ("a code page on Routescan",
+         {"change": (ed, verified, f"code: verified\n  code_url: https://routescan.io/address/{ed_addr}#code")}, None),
+        ("a code page on an unknown site",
+         {"change": (ed, verified, f"code: verified\n  code_url: https://example.com/address/{ed_addr}#code")},
+         "code_url must be a page on"),
         ("decompiled code that is not hosted", {"change": (ed, verified, "code: decompiled\n  code_url: code/abc.sol")}, "decompiled code is linked"),
         ("decompiled code that is hosted",
          {"change": (ed, verified, "code: decompiled\n  code_url: code/abc.sol"), "extra": {"code/abc.sol": "// decompiled\n"}}, None),
@@ -862,6 +891,14 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
               ("replaced ecrecover", '{"0x' + "0" * 39 + '1": {"code": "0x6000"}}', "is a precompile"),
               ("replaced P-256 verification", '{"0x' + "0" * 37 + '100": {"code": "0x6000"}}', "is a precompile"),
               ("an address just past the precompiles", '{"0x' + "0" * 38 + '12": {"code": "0x6000"}}', None))],
+        *[(f"a call check that sends {what}", {"change": (ed, "checks:\n- id: signed-order", "checks:\n- id: paid\n  call: \"" + ed_addr + "\"\n"
+                                                          "  fn: f()()\n  is: []\n  says: a call that sends ETH\n  for: [action]\n"
+                                                          f"{more}- id: signed-order")}, want)  # #5014
+          for what, more, want in (
+              ("wei from a named account", f'  from: "{other}"\n  value: 28000000000000000\n', None),
+              ("wei from nobody", "  value: 1\n", "value is the wei"),
+              ("an amount with a unit", f'  from: "{other}"\n  value: 1 ether\n', "value is the wei"),
+              ("a negative amount", f'  from: "{other}"\n  value: -1\n', "value is the wei"))],
         *[(f"absent as {what}", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", f"  fn: upgradeTo(address)\n  absent: {value}")},
            "absent must be true or false")
           for what, value in (("a hex string", "'0x1626ba7e'"), ("bare hex", "1626ba7e"), ("a number", "1"), ("a list", "['0x1626ba7e']"))],
