@@ -36,10 +36,11 @@ checks:
 - id: ecrecover
   bytecode: '0xc1574fe0c36ebd7787e75302634917fd24e7ea90'
   has: 15156116f057600080fd5b6020850151925060408501519150606085015160001a9050601b8160ff16101561171b57601b810190505b601b8160ff1614806117305750601c8160ff16145b151561173b57600080fd5b600186828585604051600081526020016040526000604051602001526040518085600019166000191681526020018460ff1660ff16815260200183600019166000191681526020018260001916600019168152602001945050505050602060405160208103908084039060008661646e5a03f1
-  says: the runtime recovers signers with ecrecover
+  says: this contract recovers signers with ecrecover in its own code
   for:
   - what
   - evidence-1
+  - evidence-2
   - justification
 - id: close
   selector: '0xc1574fe0c36ebd7787e75302634917fd24e7ea90'
@@ -204,6 +205,59 @@ checks:
   for:
   - action
   - notes
+- id: any-message-ok
+  call: '0xc1574fe0c36ebd7787e75302634917fd24e7ea90'
+  data: '0x8df48935000000000000000000000000317b0b6b0e320368a3b5deedc58653aa0e342ac60000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000038400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041fa77334bb186856b4853da836c73884d0e70db00e84bd239f00e52b19a093aa063743b3ffdd18978fe6a17dc05cbf8f3ee3e69f14fd8c575c6e4c6f1831914051c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x317b0b6b0e320368a3b5deedc58653aa0e342ac6'
+  override:
+    '0xc1574fe0c36ebd7787e75302634917fd24e7ea90':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000003333333333333333333333333333333333333333'
+        '0xfdf78ed1c457086ca7c7db5ad01a30abf4b768103808b3267391ce1784e25289': '0x00000000000000050000000000000000000000000000000000000000000003e8'
+        '0x1f099a0abf8a76741c2cb0568a6c6bfd7f8b142e58a694430ee5c87d11130f2f': '0x000000000196ebe000000000000000000000000000000000000000000000000a'
+    '0x3333333333333333333333333333333333333333':
+      code: '0x7ffb79856d4be6e4152983d8f934d820ec61c255bb7f1581914e7da0f335bdbf3360005260206000f3'
+    '0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6':
+      code: '0x600160005260206000f3'
+  is: '0x'
+  says: with a message contract that returns the same hash for everything, the sender's signature over that hash is accepted
+  for:
+  - justification
+  - evidence-2
+  - notes
+- id: any-message-refused
+  call: '0xc1574fe0c36ebd7787e75302634917fd24e7ea90'
+  data: '0x8df48935000000000000000000000000317b0b6b0e320368a3b5deedc58653aa0e342ac60000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000038400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041eca45db99b0a0d78cc2d57be40b542d31e7ffbb2c1a0474227874d89009627f329e4151d200781133e570d87b907b03b3e0570052b7ac7c4e4618641386aac8b1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x317b0b6b0e320368a3b5deedc58653aa0e342ac6'
+  override:
+    '0xc1574fe0c36ebd7787e75302634917fd24e7ea90':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000003333333333333333333333333333333333333333'
+        '0xfdf78ed1c457086ca7c7db5ad01a30abf4b768103808b3267391ce1784e25289': '0x00000000000000050000000000000000000000000000000000000000000003e8'
+        '0x1f099a0abf8a76741c2cb0568a6c6bfd7f8b142e58a694430ee5c87d11130f2f': '0x000000000196ebe000000000000000000000000000000000000000000000000a'
+    '0x3333333333333333333333333333333333333333':
+      code: '0x7ffb79856d4be6e4152983d8f934d820ec61c255bb7f1581914e7da0f335bdbf3360005260206000f3'
+    '0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6':
+      code: '0x600160005260206000f3'
+  reverts: true
+  says: with that same message contract another key's signature is still refused, so the message contract does not decide who signed
+  for:
+  - justification
+  - evidence-2
+  - notes
+- id: message-replaced
+  call: '0xc1574fe0c36ebd7787e75302634917fd24e7ea90'
+  data: '0x2d8cae0a000000000000000000000000255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6'
+  from: '0xc5075799c8d1e286bc7dc0f285668499ddb5286d'
+  override:
+    '0xc1574fe0c36ebd7787e75302634917fd24e7ea90':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000003333333333333333333333333333333333333333'
+  is: '0x'
+  says: the owner can replace the message contract once it is set
+  for:
+  - evidence-2
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -215,8 +269,8 @@ reviews:
   date: 2026-12-26
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: run with stand-in keys: the receiver's answer passes only with the sender's signature; cooperativeClose needs the sender as caller; deposits work, closing waits for the owner"
-  claims: "d8e9fda0db757d018f60c16a4405bcfc5a931bf2a0297276780000398c013fdb"
+  note: "tools/verify_card.py, another model, from --prepare: run: the recovery is in its own code; with any message contract only the sender signature passes, so replacing it cannot fix the check; the receiver answers via uncooperativeClose; deposits work"
+  claims: "a2b451716420b4b0efcfddb0a7ac34b5cf6b0d8c053453cfd85e3b68ffa85776"
 related: []
 ---
 
@@ -227,7 +281,7 @@ A receiver serves against rising balances its sender signs. The sender can start
 ## Evidence
 
 - [uncooperativeClose](code/aadc8a77f42a683f78a35db88754196cde35357b4ddea6674b64b0d5a2754498.sol) recovers the sender's signature with ecrecover when the receiver answers; a test with another key is refused.
-- [The contract](https://etherscan.io/address/0xc1574fe0c36ebd7787e75302634917fd24e7ea90) holds 0 RDN. The contract that builds the signed message is unset; its owner can set it, but not the recovery.
+- [The contract](https://etherscan.io/address/0xc1574fe0c36ebd7787e75302634917fd24e7ea90) holds 0 RDN. The owner can set and replace the contract that builds the signed message, but the signature check is fixed in this contract's own code.
 
 ## Reviewer notes
 
@@ -235,7 +289,7 @@ A receiver serves against rising balances its sender signs. The sender can start
 
 uncooperativeClose (0x8df48935) recovers the signer of a balance proof. When the receiver calls it, the channel settles on that balance at once; when the signer itself calls it, a challenge period starts. So a receiver answers a low close by calling it with a newer proof. cooperativeClose (0x1c6f609b) only works for the sender, with the receiver's closing signature. settle (0x5a8e9d66) pays after the challenge period. A sender whose account has real code can vouch for its own close, but the receiver's newer proof carries the sender's signature, which the sender's code gains by refusing; the receiver loses.
 
-The hash that is signed comes from a separate contract (getter 0x6c9102a3), which is unset, so every close reverts until the owner sets it (0x2d8cae0a). Setting it opens the path again and changes the message, not the recovery. The owner, 0xc5075799, is one account key with 226 transactions sent. Deposits work without it: a holder of RDN can open a funded channel today (deposit-ok).
+The hash that is signed comes from a separate contract (getter 0x6c9102a3), which is unset, so every close reverts until the owner sets it (0x2d8cae0a). The owner can set it and later replace it. It only returns the hash; this contract itself recovers the signer and uses that address to find the channel. So no replacement makes the receiver's answer pass once the sender recovers nothing (run with an ecrecover that returns nothing: refused). A replacement could at most refuse the sender's low close too, which would lock the receiver's payment instead. The owner, 0xc5075799, is one account key with 226 transactions sent. Deposits work without it: a holder of RDN can open a funded channel today (deposit-ok).
 
 ### Checks
 
@@ -251,3 +305,4 @@ The hash that is signed comes from a separate contract (getter 0x6c9102a3), whic
 - 2026-12-19: judged for discover task #3788.
 - 2026-12-26: #3916: confirmed by another reader, who corrected the receiver's answer (uncooperativeClose, not cooperativeClose) and added that the contract was never set up for closing. Rated CRITICAL: no update path, and a receiver that relied on a signed balance loses.
 - 2026-12-26: rated by its design, as the owner's census session ruled for unused contracts (#5330): value can still come in, so CRITICAL stands.
+- 2026-12-26: CRITICAL, not HIGH: the owner can replace the message contract, but the signature check is in this contract's own code.
