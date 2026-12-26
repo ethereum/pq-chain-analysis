@@ -956,6 +956,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open execute, the resolver to CommitteeVerifier (ecrecover, 9 of 15 for Base), the pools' fallback to the lane default and a simulated release from every pool settle every claim"
   claims: "336f4672fb478165f93c09e578cac2561e02868465b233e8dbfd17b23a50fad8"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover threshold quorum, router lists it, pools release on its word; pool value recomputed from feeds and syrup convertToAssets rates at the block: pools $960.6M"
+  claims: "8566f53c18d62bb0d25b00127c99f658889c786b2bbddd13490ac36e34f4ab12"
 related:
 - lockreleasetokenpool-a1f0caf8-ccip-commit-signers
 - fusdlockreleasetokenpool-37757748-ccip-commit-signers

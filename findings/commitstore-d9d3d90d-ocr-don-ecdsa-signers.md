@@ -560,6 +560,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
   claims: "cc9264ac6a465ae534e516a14c5ab87e27d60ce4bd8ffd25bc3f7445c1948ec7"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover over 6 of 16 OCR signers (f+1), isBlessed pure true, manual exec after 3,600s; figures recomputed from feeds and syrup rates at block: $48.1M once, $655.1M day, $695.7M pools"
+  claims: "ef580a0e8f77cbe035372ee43c9626405c9aa9ec6bacc4f8459296195946e04e"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 - commitstore-d9d3d90d-rotate-signer-before-migrating
