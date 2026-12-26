@@ -2,9 +2,9 @@
 id: contract-374368fb-signer-quorum
 format: 2
 title: "FBTC bridge tunnel releases WFBTC on three executors' ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Three forged executor keys release the locked WFBTC; the proxy can be upgraded."
+justification: "Three forged executor keys release the locked WFBTC; the tunnel's admin can upgrade it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -21,7 +21,7 @@ contract:
   copies: 1
   family:
   upgradeable: "yes"
-  admin:
+  admin: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
 value:
   usd: 0
   whose:
@@ -91,14 +91,92 @@ checks:
   says: "WFBTC locked in the tunnel at the pinned block: 5000 base units (0.00005 WFBTC)"
   for:
   - notes
+- id: "admin"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "getAdmin()(address)"
+  is: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  says: "the tunnel's admin"
+  for:
+  - justification
+  - action
+  - admin
+- id: "admin-slot"
+  storage: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  slot: "0xdff9804befb93196cdc556fcab159c5e49557d1a7f502451a7ef8453cb499900"
+  is: "0x0000000000000000000000000014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  says: "the Permissions admin slot holds the same admin"
+  for:
+  - admin
+  - notes
+- id: "upgrade"
+  source: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  line: 29
+  has: "function upgradeTunnel(uint64 version) public onlyProxy onlyAdmin {"
+  says: "the admin upgrades the tunnel"
+  for:
+  - evidence-3
+  - justification
+  - action
+- id: "onlyadmin"
+  source: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
+  file: "contracts/utils/Permissions.sol"
+  line: 52
+  has: "require(msg.sender == getAdmin(), \"Require admin\");"
+  says: "onlyAdmin requires the caller to be the stored admin, a direct call and not a signature"
+  for:
+  - justification
+  - notes
+- id: "upgrade-admin"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "upgradeTunnel(uint64)()"
+  args: [20250620]
+  from: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  is: "0x"
+  says: "upgradeTunnel(20250620), the hub's current version, succeeds when the admin calls it"
+  for:
+  - justification
+  - action
+  - notes
+- id: "upgrade-executor"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "upgradeTunnel(uint64)()"
+  args: [20250620]
+  from: "0x9e498dd03c5e984c105e83221aa911dec4844db5"
+  reverts_with: "Require admin"
+  says: "upgradeTunnel from another executor reverts"
+  for:
+  - notes
+- id: "upgrade-disabled"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "upgradeToAndCall(address,bytes)"
+  args: ["0x000000000000000000000000000000000000dEaD", "0x"]
+  from: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  reverts_with: "Method upgradeToAndCall disabled. Use upgradeTunnel."
+  says: "the direct UUPS upgrade is disabled, so upgradeTunnel is the upgrade path"
+  for:
+  - notes
+- id: "hub-version"
+  call: "0x690357e684f7661911ced0f857a5920e983853ab"
+  fn: "currentTBMVersion()(uint64)"
+  is: "20250620"
+  says: "the hub's current tunnel version at the block"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
 related:
 - tunnelcontract-374368fb-rotate-signer-before-migrating
+reviews:
+- who: "siriusthemaster:reader-5272, Grok"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock needs three of four executors' ECDSA signatures (LockContract.sol 158-164); upgradeTunnel is the admin's direct call and succeeds from admin 0x0014eb4a at the block."
+  claims: "c405af31c57479fd7229e7d7ed3ce7d4377fb4f396e4c7dcf4bc36cc2a79df8a"
 ---
 
 ## What happens
@@ -109,12 +187,13 @@ This tunnel holds locked WFBTC and releases it when three of its four executors 
 
 - [__checkSignature](https://etherscan.io/address/0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a#code) accepts a signature only if ecrecover returns the named executor.
 - [Active executors](https://etherscan.io/address/0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8#readProxyContract): threshold three.
+- [upgradeTunnel](https://etherscan.io/address/0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a#code) is admin-only, and the [admin](https://etherscan.io/address/0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8#readProxyContract) is 0x0014Eb4Ac6Dd1473b258d088E6EF214b2BCdc53C.
 
 ## Reviewer notes
 
 ### Mechanism
 
-updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. The EIP-1967 admin slot is empty because the proxy is a DelayedERC1967Proxy with no proxy admin; the upgrade authority is the tunnel's own admin in the Permissions storage (slot 0xdff9804b...9900), which getAdmin() returns as 0x0014Eb4Ac6Dd1473b258d088E6EF214b2BCdc53C, an account without code that is also one of the four executors. upgradeTunnel (TunnelContract.sol 29-32) is onlyProxy onlyAdmin, asks the hub 0x690357e6 for the implementation of its current TunnelBoringMachine version, and writes it to the implementation slot; upgradeToAndCall reverts "Method upgradeToAndCall disabled. Use upgradeTunnel." At the block, upgradeTunnel(20250620) from the admin succeeds and emits Upgraded to a new implementation deployed by the hub's current machine; from another executor it reverts "Require admin". The upgrade is the admin's direct call, not the executors' signed vote. Rated MEDIUM (R1/R2, the owner, 2026-12-25): a contract upgrade by the tunnel's admin, the proxy's own administration.
 
 ### Checks
 
@@ -130,7 +209,4 @@ updateExecutors (182-216) installs a new set only when the current threshold sig
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
+- 2026-12-25: confirmed for #5272 by siriusthemaster:reader-5272 (Grok). The open question is answered: the proxy is upgradeable by its admin 0x0014eb4a through upgradeTunnel, a direct call, not by the executors' signed vote. MEDIUM kept.
