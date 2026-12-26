@@ -243,4 +243,4 @@ permissioned game implementation at the block.
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract (lead from #417).
 - 2026-12-09: second reading: re-read both chains' game/VM/oracle chains and recent batches (all type 2), and that
 each factory still creates games; rated LOW, because no blob is posted.
-- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.

@@ -175,4 +175,4 @@ log read to 2,000 blocks): 3 games created, so the permissioned proposer is stil
 
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
 - 2026-12-09: second reading: re-read the games, the batcher and its nonce at the block; rated LOW, because no blob is posted.
-- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.

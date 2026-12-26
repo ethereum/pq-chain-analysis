@@ -426,5 +426,6 @@ finalizeInboundTransfer pays a token to the recipient a message names, only for 
 ### History
 
 - 2026-12-25: scaffolded at block 26700000; judgment written for #5394, payouts simulated at the card's block.
-- 2026-12-25: confirmed for #5394: the validator list, Safe owners, timelock delay, pause call and gateway guards re-read; checks added.
+- 2026-12-25: confirmed for #5394: guards re-read; checks added.
 - 2026-12-25: re-rated MEDIUM by the lead's 19:48 ruling on #5409: calldata is no fix; the owner's Safe can switch the challenge manager or upgrade the inbox, given a blob-free prover.
+- 2026-12-26: MEDIUM confirmed (the owner, 2026-12-26): calldata is no fix.

@@ -271,7 +271,7 @@ The fault-proof program rebuilds each blob of a batcher transaction from 4,096 f
 Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: that card is the stored ecrecover answer; this one is the KZG opening.
 
 - Chains read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): 24 chains' games use this oracle. Each batcher (SystemConfig `batcherHash`) had its last 50 transactions read on Blockscout: 15 chains post type-3 blob batches (OP Mainnet, Unichain and Ink permissionless, 12 more permissioned), 9 post type-2 calldata.
-- Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072; the 12 permissioned chains add roughly $14M more, not summed here.
+- Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $35,156,386 + $41,665,072; the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Dispute window: a blob a chain itself posted stays open to a forged opening, with no batcher key needed, until its window closes.
 - Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10).
@@ -282,5 +282,6 @@ Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: tha
 - 2026-12-09: `contract.project` emptied for #926 (no source line names the team); 2026-12-10: restored to `optimism`, backed
   by the Superchain Registry refs `project-registry` and `project-chain`.
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
-- 2026-12-09: team name checked for #582.
-- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-09: team checked for #582.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; tested on op-node.
+- 2026-12-26: Unichain's amount corrected; the total had it.

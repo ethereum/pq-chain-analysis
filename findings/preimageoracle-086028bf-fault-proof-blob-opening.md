@@ -15,7 +15,7 @@ contract:
   name: "PreimageOracle"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x086028bfcd378019b2c23dd37678dafa5bc7b476#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Ship a node and fault-proof program that read no blob, and set the new prestate on the games, before KZG can be broken."
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: loader
   selector: "0x086028bfcd378019b2c23dd37678dafa5bc7b476"
@@ -39,26 +39,51 @@ checks:
   says: "the contract has the function that loads one value of a blob"
   for: [what, evidence-1]
 - id: kzg-call
-  source: "0x086028bfcd378019b2c23dd37678dafa5bc7b476"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [346, 362]
   has: "0x0A, // point evaluation precompile address"
-  says: "the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
+  says: "in the source verified for a contract with the same bytecode, a value is accepted only when the point-evaluation precompile accepts it"
   for: [what, evidence-1]
 - id: stores-y
-  source: "0x086028bfcd378019b2c23dd37678dafa5bc7b476"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [374, 393]
   has: "mstore(add(ptr, 0x08), _y)"
-  says: "the claimed value y is what gets stored as the preimage"
+  says: "in the source verified for a contract with the same bytecode, the claimed value y is what gets stored as the preimage"
   for: [what, evidence-1]
 - id: read
-  source: "0x086028bfcd378019b2c23dd37678dafa5bc7b476"
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   file: src/cannon/PreimageOracle.sol
   lines: [134, 147]
   has: "dat_ = preimageParts[_key][_offset];"
-  says: "readPreimage returns the stored value"
+  says: "in the source verified for a contract with the same bytecode, readPreimage returns the stored value"
   for: [what]
+- id: name
+  source: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
+  file: src/cannon/PreimageOracle.sol
+  line: 34
+  has: "contract PreimageOracle is ISemver {"
+  says: "the source verified for a contract with the same bytecode declares the contract PreimageOracle"
+  for: [name]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000086028bfcd378019b2c23dd37678dafa5bc7b47600000000000000000000000000000000000000000000000000000000000006b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014f30000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x9d7ee62939d67db8c053aa1359978fe2a53ecf6c4d5aa7bd49999e39af50133c"
+  says: "this oracle's code, its two immutable words (bytes 1712 and 5363) zeroed, hashes to this"
+  for: [what, evidence-1, name, notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000001e1d73536a081ef2f355d29794547a9770aeb1e000000000000000000000000000000000000000000000000000000000000006b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014f30000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x9d7ee62939d67db8c053aa1359978fe2a53ecf6c4d5aa7bd49999e39af50133c"
+  says: "the verified twin's code, the same two words zeroed, hashes to the same: the same bytecode but for its immutables"
+  for: [what, evidence-1, name, notes]
 - id: game-vm
   call: "0x91fa607ed7aa03e8ca8d5784230fa1776c4b57af"
   fn: vm()(address)
@@ -176,7 +201,7 @@ The fault proofs of OP Stack chain 2436000 read L1 blob data from this contract,
 
 ## Evidence
 
-- Lines 306-393 of the [verified source](https://eth.blockscout.com/address/0x086028bfcd378019b2c23dd37678dafa5bc7b476?tab=contract) store the claimed value once precompile 0x0a accepts its KZG opening.
+- Lines 306-393 of the [source verified for a contract with the same bytecode](https://etherscan.io/address/0x1e1d73536a081ef2f355d29794547a9770aeb1e0#code) store the claimed value once precompile 0x0a accepts its KZG opening.
 - The chain's newest game runs a VM that reads this contract and names a permissioned proposer ([game](https://etherscan.io/address/0x91fa607ed7aa03e8ca8d5784230fa1776c4b57af#readContract)).
 - Its batcher posted its batches as calldata ([a batch](https://etherscan.io/tx/0x9c2ef6ddfe374fd502ba79e7a2232f4e10993845ba6e8002aa40b556410cd6b0)).
 
@@ -201,11 +226,13 @@ in #417's walk; this oracle serves one chain.
 - The chain is idle rather than retired: the SystemConfig still names the same batcher, which has sent nothing since
 block 26,358,046 (about a month before the block), and all 3 of its games (including the newest) sit unresolved
 despite a 30-minute per-side clock; no blob was ever posted in the activity the card found.
+- Code: Etherscan shows this source only as a Similar Match of 0x1e1d...b1e0. The two run the same code but for two immutable words (masked hash), so the source checks read the twin.
 - Rating: MEDIUM (the lead's ruling, #5409, 2026-12-25): calldata from the honest batcher doesn't stop a blob from its stolen key, and no setting refuses only blobs, so the fix is a new fault-proof program and prestate, set by the chain's administration.
 - Tested for #5409 on op-node at commit a0c62136: its test TestEIP4844DataAvailabilitySwitch passes (one batcher key posts calldata, then a blob; the node derives both). No chain's own node was run.
 
 ### History
 
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
-- 2026-12-09: second reading: re-read the chain's games, its batcher's activity and `status()` of its newest game; the chain is idle (no batch or resolved game since early November 2026), not retired, and never posted a blob; rated LOW, because no blob is posted.
-- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-09: second reading: the chain is idle, not retired, and never posted a blob; rated LOW.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): posting calldata is not a fix. The batcher's key is named as a guard; a blob after calldata was tested on op-node.
+- 2026-12-26: code set to bytecode: a Similar Match is not verified source.

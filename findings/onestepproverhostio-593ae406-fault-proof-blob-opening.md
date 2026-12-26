@@ -179,4 +179,4 @@ the mechanism, the batch-location fact, or the rating.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
 - 2026-12-09: second reading: confirmed the source and chain-of-calls checks and the batch log; rated LOW, because the chain posts no blob.
-- 2026-12-25: #5409: LOW to MEDIUM by the lead's ruling of 19:48 UTC: calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.
+- 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.
