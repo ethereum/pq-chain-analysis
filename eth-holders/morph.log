@@ -1,0 +1,20 @@
+Ran 1 test for test/M.t.sol:MT
+[PASS] testStall() (gas: 2531196)
+Logs:
+  limiter on: 1
+  capacity: 200000000000000000000
+  rate per day: 199999999999999929600
+  messenger ETH: 4290088343219470486519
+  USDC held: 510208933779
+  USDC counted as bridged: 510208400439
+  real verifier accepts: 0
+  revert: 0x
+  ETH paid: 200000000000000000000
+  USDT paid: 2194782889745
+  USDT left: 0
+  USDC paid: 510208400439
+  USDC left: 533340
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped
+
+Ran 1 test suite: 1 tests passed, 0 failed, 0 skipped (1 total tests)

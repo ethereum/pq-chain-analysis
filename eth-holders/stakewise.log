@@ -1,0 +1,24 @@
+Ran 2 tests for test/K.t.sol:KT
+[PASS] testEthVault() (gas: 1355914)
+Logs:
+  vault ETH: 1141191532770733891738
+  total assets: 58554987759536789476836
+  assets after the false loss: 1023055020149793344
+  attacker shares %: 98
+  put in: 100000000000000000000
+  taken out: 114454004731939269659
+  vault ETH left: 1126794108682380833355
+
+[PASS] testFox() (gas: 1328004)
+Logs:
+  vault ETH: 48729899338773590109375
+  total assets: 59878555419106745135558
+  assets after the false loss: 999203847151253809
+  attacker shares %: 99
+  put in: 100000000000000000000
+  taken out: 33928073941264896388933
+  vault ETH left: 14901825397508693720442
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped
+
+Ran 1 test suite: 2 tests passed, 0 failed, 0 skipped (2 total tests)
