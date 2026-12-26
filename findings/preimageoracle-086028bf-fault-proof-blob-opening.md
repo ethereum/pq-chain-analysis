@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart stores y after precompile 0x0a (lines 346-393); respected permissioned game's VM names this oracle; batcher posted calldata"
   claims: "85a20a4b999e129765fbd9ef06f99c1d4470d3c7e61d75ba2fda3a29610efd27"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 24 checks and the header facts re-ran ok at the card's block, contract.code included: Etherscan shows only a Similar Match of 0x1e1d7353, so bytecode is right, and the same-code checks show the twin runs the same code but for two immutable words. Keeping honest batches in calldata is not a fix while the batcher's stolen key can post a blob (the owner, 2026-12-26): the node reads every blob the batcher's account sends after Ecotone, setBatcherHash stops every batch, and none of the chain's games is resolved, so no run shows withdrawals settle with the batcher removed. MEDIUM holds by the blob-path rule."
+  claims: "f38dc31a07170df9e7675499df4c5572aafa4dc5eb7f647770048714b6a38b46"
 related: [preimageoracle-086028bf-fault-proof-precompile]
 ---
 
