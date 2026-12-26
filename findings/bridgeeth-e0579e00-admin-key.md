@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "9ba63e7601565e9843ab615c2a558af38c1f6abed6ba158b1515222869678bcb"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (BridgeEth.sol 49) needs the admin EOA's ECDSA signature but bridgeMint (ERC20.sol 362) sends only from the supply account, which holds 1 base unit; mint of 2 reverts and transfers to it are refused (line 1100)."
+  claims: "37d500ca77dca57c80d23bbd50abdc3d2dd3b94f4f876ccbea4acae21dad0b80"
 related: []
 ---
 

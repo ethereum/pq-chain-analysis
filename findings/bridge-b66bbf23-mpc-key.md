@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeProposals (Bridge.sol:320) needs verify (410-429) = ECDSA recover == _MPCAddress; endKeygen (364-370) reverts once set; paused() false; no isValidSignature or timed exit."
   claims: "744388b613a543a91c04c50e7fb3523ff380dab38c760a47dc2f2ee7bd1682f2"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (Bridge.sol 424-428) needs the once-set MPC EOA key; handler holds 6,528 USDT+201.5 USDC+256.7 DAI+0.0212 WBTC+2.3134 ETH = about $11,440 at the card's feeds, matching 'about $11,400'."
+  claims: "45fecb3ff70382cc5e8b7349e85cf4994e2870dd115205ef92648f75ebfdc798"
 related: []
 ---
 
