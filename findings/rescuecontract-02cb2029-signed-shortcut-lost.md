@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeOperation is onlyOwner and requires ECDSA.recover to equal from; the token owner's ERC-20 tokens can still be transferred directly, so PQ-19 holds; checks pass."
   claims: "d79786561cf5198ffc5808e787ce424743e06c9d0113818bbb2efa3e035b34eb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "4cdaf0e951785d32c14aa71501b21dbc37e3b60f5b0ea2c0ca18ed7eb88d14c3"
 related: []
 ---
 
@@ -158,7 +164,7 @@ A token owner signs a rescue order that the contract owner runs through executeO
 
 ### Mechanism
 
-executeOperation carries onlyOwner, so only the contract owner sends it. It requires nonce == fullfilledRescues[from] + 1, builds the EIP-712 struct hash over from, tokens, to and nonce, and reverts unless ECDSA.recover(digest, signature) == from. ECDSA.recover calls ecrecover. It then sets fullfilledRescues[from] = nonce and, for each ERC-20 token, transfers the from address's whole balance to `to` with safeTransferFrom. The signer is `from` and the caller is the owner, so a token owner whose account has real code cannot vouch in the owner's transaction and the rescue reverts; the tokens stay in the owner's wallet, and the owner can transfer the same ERC-20 tokens directly with the token's own transfer.
+executeOperation carries onlyOwner, so only the contract owner sends it. It requires nonce == fullfilledRescues[from] + 1, builds the EIP-712 struct hash over from, tokens, to and nonce, and reverts unless ECDSA.recover(digest, signature) == from. ECDSA.recover calls ecrecover. It then sets fullfilledRescues[from] = nonce and, for each ERC-20 token, transfers the from address's whole balance to `to` with safeTransferFrom. Only the owner can send executeOperation, which moves the tokens to the address the holder signed and pays the owner nothing, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -172,3 +178,4 @@ executeOperation carries onlyOwner, so only the contract owner sends it. It requ
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5007: re-judged by the owner's sender ruling of 2026-12-23: the owner sends the call and is paid nothing, so it stays no-vouch.
