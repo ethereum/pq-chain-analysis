@@ -3,8 +3,8 @@ id: multisigism-ec48e52d-signer-quorum
 format: 2
 title: "Old Hyperlane module trusts four of six ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Four forged keys pass any message; one owner can switch the one live route with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; its routes have three owners, who would each have to name another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the route to a module that checks post-quantum validator signatures."
+action: "Point the routes to a module that checks post-quantum validator signatures."
 evidence_level: source
 checks:
 - id: "vt"
@@ -201,6 +201,191 @@ checks:
   - what
   - evidence-3
   - notes
+- id: "mb-default"
+  call: "0x35231d4c2d8b8adcb5617a638a0c4548684c7c70"
+  fn: "defaultIsm()(address)"
+  is: "0xec48e52d960e54a179f70907bf28b105813877ee"
+  says: "the older Mailbox's default is this module"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "mb-owner"
+  call: "0x35231d4c2d8b8adcb5617a638a0c4548684c7c70"
+  fn: "owner()(address)"
+  is: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  says: "the Safe 0x12c5ab61 owns the older Mailbox"
+  for:
+  - justification
+  - notes
+- id: "liq-ism"
+  call: "0x9954a0d5c9ac7e4a3687f9b08c0ff272f9d0dc71"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the router 0x9954a0d5 names no module, so the Mailbox's default applies"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "liq-owner"
+  call: "0x9954a0d5c9ac7e4a3687f9b08c0ff272f9d0dc71"
+  fn: "owner()(address)"
+  is: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  says: "the router 0x9954a0d5 belongs to 0x12c5ab61"
+  for:
+  - justification
+  - evidence-3
+  - notes
+- id: "liq-sw"
+  call: "0x9954a0d5c9ac7e4a3687f9b08c0ff272f9d0dc71"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  is: "0x"
+  from: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  says: "its owner names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "liq-sw-other"
+  call: "0x9954a0d5c9ac7e4a3687f9b08c0ff272f9d0dc71"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  reverts: true
+  from: "0x2a6a1e655aa8e37c3a50c96a631a49ad9a7967d0"
+  says: "the token route's owner cannot"
+  for:
+  - justification
+  - notes
+- id: "cnt-ism"
+  call: "0xb1ab5600bb510bed4487c97ab16da9e84dda45e8"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the counter 0xb1ab5600 names no module, so the Mailbox's default applies"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "cnt-owner"
+  call: "0xb1ab5600bb510bed4487c97ab16da9e84dda45e8"
+  fn: "owner()(address)"
+  is: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "the counter 0xb1ab5600 belongs to 0xa7eccdb9"
+  for:
+  - justification
+  - evidence-3
+  - notes
+- id: "cnt-sw"
+  call: "0xb1ab5600bb510bed4487c97ab16da9e84dda45e8"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  is: "0x"
+  from: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "its owner names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "cnt-sw-other"
+  call: "0xb1ab5600bb510bed4487c97ab16da9e84dda45e8"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  reverts: true
+  from: "0x2a6a1e655aa8e37c3a50c96a631a49ad9a7967d0"
+  says: "the token route's owner cannot"
+  for:
+  - justification
+  - notes
+- id: "ica-ism"
+  call: "0xe0be420779cad6e2bea1e4f7c02f996d9ed1fcb5"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the account router 0xe0be4207 names no module, so the Mailbox's default applies"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "ica-owner"
+  call: "0xe0be420779cad6e2bea1e4f7c02f996d9ed1fcb5"
+  fn: "owner()(address)"
+  is: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "the account router 0xe0be4207 belongs to 0xa7eccdb9"
+  for:
+  - justification
+  - evidence-3
+  - notes
+- id: "ica-sw"
+  call: "0xe0be420779cad6e2bea1e4f7c02f996d9ed1fcb5"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  is: "0x"
+  from: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "its owner names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "ica-sw-other"
+  call: "0xe0be420779cad6e2bea1e4f7c02f996d9ed1fcb5"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  reverts: true
+  from: "0x2a6a1e655aa8e37c3a50c96a631a49ad9a7967d0"
+  says: "the token route's owner cannot"
+  for:
+  - justification
+  - notes
+- id: "safe-not-token"
+  call: "0x8d052eeb81477634450102e2463820744046bd6d"
+  data: "0x0e72cc06000000000000000000000000ec48e52d960e54a179f70907bf28b105813877ee"
+  reverts: true
+  from: "0x12c5ab61fe17df9c65739dba73df294708f78d23"
+  says: "the Mailbox's owner cannot switch the token route"
+  for:
+  - justification
+  - notes
+- id: "ad2-no-owner"
+  call: "0xff1137243698caa18ee364cc966cf0e02a4e6327"
+  fn: "owner()(address)"
+  reverts: true
+  says: "the second Aave adapter 0xff113724 answers no owner call"
+  for:
+  - evidence-3
+  - notes
+- id: "ad2-no-setter"
+  selector: "0xff1137243698caa18ee364cc966cf0e02a4e6327"
+  fn: "setInterchainSecurityModule(address)"
+  absent: true
+  says: "the second Aave adapter 0xff113724 has no module setter"
+  for:
+  - evidence-3
+  - notes
+- id: "test-no-owner"
+  call: "0xbc3cfeca7df5a45d61bc60e7898e63670e1654ae"
+  fn: "owner()(address)"
+  reverts: true
+  says: "the test recipient 0xbc3cfeca answers no owner call"
+  for:
+  - evidence-3
+  - notes
+- id: "test-no-setter"
+  selector: "0xbc3cfeca7df5a45d61bc60e7898e63670e1654ae"
+  fn: "setInterchainSecurityModule(address)"
+  absent: true
+  says: "the test recipient 0xbc3cfeca has no module setter"
+  for:
+  - evidence-3
+  - notes
+- id: "ad2-off-137"
+  call: "0xed42a7d8559a463722ca4bed50e0cc05a386b0e1"
+  fn: "isReceiverBridgeAdapterAllowed(address,uint256)(bool)"
+  args: ["0xff1137243698caa18ee364cc966cf0e02a4e6327", 137]
+  is: false
+  says: "Aave's controller doesn't accept 0xff113724 for chain 137 either"
+  for:
+  - notes
+- id: "ad2-off-43114"
+  call: "0xed42a7d8559a463722ca4bed50e0cc05a386b0e1"
+  fn: "isReceiverBridgeAdapterAllowed(address,uint256)(bool)"
+  args: ["0xff1137243698caa18ee364cc966cf0e02a4e6327", 43114]
+  is: false
+  says: "Aave's controller doesn't accept 0xff113724 for chain 43114 either"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -230,19 +415,19 @@ related: []
 
 ## What happens
 
-This older Hyperlane module decides whether a message is genuine: four of six validators must have signed it with ECDSA. One token route still relies on it, and it holds nothing at the block. A quantum attacker who derives four keys can fake a message and take whatever arrives there.
+This older Hyperlane module decides whether a message is genuine: four of six validators must have signed it with ECDSA. Seven contracts still rely on it, one of them a token route that holds nothing now. A quantum attacker who derives four keys can fake a message to any of them.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xec48e52d960e54a179f70907bf28b105813877ee#code) recovers each signature with ECDSA and wants four of the six validators it lists for a message from Arbitrum.
 - [One route](https://etherscan.io/address/0x8d052eeb81477634450102e2463820744046bd6d) names this module and pays out its token on a message that passes; it holds none at the block.
-- [The adapter](https://etherscan.io/address/0x6abb61beb5848b476d026c4934e8a6415e2e75a8) has no owner or module setter, so its own administration cannot switch its module; Aave's controller refuses its messages for the only chains it supports, and it holds nothing.
+- [The older Mailbox](https://etherscan.io/address/0x35231d4c2d8b8adcb5617a638a0c4548684c7c70) uses this module by default. Three more routes follow it, with two other owners, and three contracts cannot name a module at all.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(metadata, message) checks the validator set in the metadata against a stored commitment, recovers four signatures with ecrecover and matches them to that set. The module is the default of an older Mailbox, 0x35231d4c. Two recipients rely on it. The token route 0x8d052eeb names it and accepts messages from Arbitrum. The adapter 0x6abb61be has no owner or module setter, so its own administration cannot switch its module; Aave's cross-chain controller refuses messages from it for the only chains it supports (Polygon and Avalanche), and it holds nothing, so a forged message through it releases nothing. The module's owner 0x12c5ab61 can enroll other validators, but only ECDSA ones. The route releases its token, SOLID, on a passing message; it holds none at the block. Rated LOW (exposure rubric, step 3): the one route that matters answers to one owner, the account 0x2a6a1e65, who can name another module by a setter call.
+verify(metadata, message) checks the validator set in the metadata against a stored commitment, recovers four signatures with ecrecover and matches them to that set. The module is the default of an older Mailbox, 0x35231d4c. Seven contracts rely on it; ten more addresses that used this Mailbox are left out, since they are accounts, cannot receive a message or have no route left. The token route 0x8d052eeb names it and accepts messages from Arbitrum. A token router with Circle and Portal adapters (0x9954a0d5), a message counter (0xb1ab5600) and an interchain account router (0xe0be4207) name no module, so they follow the Mailbox's default, which is this one. Two old Aave adapters (0x6abb61be, 0xff113724) and a test recipient (0xbc3cfeca) have no owner and no module setter, so only the Mailbox's owner can move them. Aave's cross-chain controller refuses messages from both adapters for the only chains it supports (Polygon and Avalanche), so a forged message through them releases nothing. The module's owner 0x12c5ab61 can enroll other validators, but only ECDSA ones. The route releases its token, SOLID, on a passing message; it holds none at the block. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. The account 0x2a6a1e65 owns the token route 0x8d052eeb. The account 0xa7eccdb9 owns 0xb1ab5600 and 0xe0be4207. The Safe 0x12c5ab61 owns 0x9954a0d5, and also the Mailbox and this module: it can move every route that follows the default, but not the token route, which names this module itself.
 
 ### Checks
 
@@ -255,12 +440,12 @@ verify(metadata, message) checks the validator set in the metadata against a sto
 - Ruled out: a caller check: any account can deliver a message.
 - Ruled out: value today: the route has not been used since block 18,386,522 and holds nothing.
 - the route 0x8d052eeb: owner 0x2a6a1e65; it releases SOLID and holds none at the block
-- Aave's controller supports only chains 137 and 43114
-- the adapter 0x6abb61be: no owner and no module setter; it holds no ETH and no SOLID; Aave's controller refuses it for the only chains it supports
+- the adapters 0x6abb61be and 0xff113724: no owner and no module setter; it holds no ETH and no SOLID; Aave's controller refuses it for the only chains it supports
 - the controller 0xed42a7d8 supports only chains 137 and 43114 and does not allow the adapter on either
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
-- 2026-12-25: LOW stands under the owner's answer of 2026-12-25: the live token route is fixable, and the adapter that has no fix of its own releases nothing.
+- 2026-12-25: LOW stands under the owner's answer of 2026-12-25.
+- 2026-12-26: LOW to MEDIUM (step 3 with R1/R2, #5330): the card named two of its seven routes. The seven have three owners, and none can switch all of them.

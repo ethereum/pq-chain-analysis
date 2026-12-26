@@ -486,6 +486,64 @@ checks:
   is: true
   says: "that proposer is the Safe 0x3965ac3d, so the two count as one owner"
   for: [justification, notes]
+- id: "pulse-deployer"
+  call: "0x432d6de4502bfe1c23ba3d920207f215944bb695"
+  fn: "coinDeployer()(address)"
+  is: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  says: "the route 0x432d6de4 reads its module from this deployer"
+  for:
+  - notes
+- id: "pulse-src"
+  source: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  file: "CoinDeployer.sol"
+  lines: [68, 72]
+  has: "ism = ism_;"
+  says: "the deployer's binder can name another module, any number of times"
+  for:
+  - notes
+- id: "pulse-binder"
+  call: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  fn: "setIsm(address)()"
+  args: ["0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5"]
+  from: "0xc9227e195cfa9a474108f37053d3015e3039d68c"
+  is: []
+  says: "the call from the binder 0xc9227e19 goes through"
+  for:
+  - justification
+  - action
+  - notes
+- id: "pulse-other"
+  call: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  fn: "setIsm(address)()"
+  args: ["0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5"]
+  reverts_with: "0x52324c6a"
+  from: "0x2222222222222222222222222222222222222222"
+  says: "another account cannot"
+  for:
+  - notes
+- id: "pulse-new"
+  call: "0x72b3288863ba7d39b329667baa4878a19d4db9f7"
+  fn: "setIsm(address)()"
+  args: ["0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5"]
+  reverts_with: "0x682a9065"
+  from: "0xc9227e195cfa9a474108f37053d3015e3039d68c"
+  says: "on the newer factory's deployer the same call is refused, even from the binder: its module is set for good"
+  for:
+  - notes
+- id: "pulse-new-dep"
+  call: "0xff52c5736ad036d2a29712b0f5c12b75d7b241cf"
+  fn: "coinDeployer()(address)"
+  is: "0x72b3288863ba7d39b329667baa4878a19d4db9f7"
+  says: "the route 0xff52c573 reads its module from that newer deployer"
+  for:
+  - notes
+- id: "nes-paused"
+  call: "0x142aa41c8e766fa845c28ebf45415231f9c5e8af"
+  fn: "paused()(bool)"
+  is: true
+  says: "a module that the NES route 0x230f1e24 also requires is paused, so that route refuses every message"
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -557,7 +615,7 @@ This clone passes a message from Base when 3 of its 5 fixed validators sign it w
 
 ### Mechanism
 
-The 342-byte clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm); its validators and threshold (3 of 5) are appended to its code and cannot change, and it has no owner. recipientIsm returns the app's ISM or the default 0xb05bbc47, a static 2-of-2 aggregation of the routing ISM 0xb9343ec5 and the PausableIsm 0xcb6e681c (not paused). The routing ISM sends Base (8453) to 0x53718f08, a 1-of-2 aggregation of 0x5eb42b1b (merkle-root) and 0xeb2a48dd (message-id), the same five validators. AbstractMultisigIsm.verify recovers threshold signatures over the checkpoint digest and requires them in validator order. The forger writes the sender too, so an app's check of the sender doesn't help. Hyperlane's 6-of-10 Safe can replace the default module and 0x60cc386c can pause it, but both are outside the routes' administration and don't count as a fix. At the block 142 contracts take Base messages that this clone passes, 36 of them through a module of their own. Value basis escrow: ETH and priced tokens the routes hold, and three lockboxes (10,615.66 ezETH, at most 1,000 at a time, a limit that refills; 356,637.18 USDT; 28.51 XAUt). The ezETH route also wants one signature of a second committee, 0xec369d8e; one of the five validators here sits on it too. M0's HubPortal (0xd925c84b) sets no limit for Base; value.usd counts its 160,947,745.22 M at M's $1 peg. The twin guards the same routes: don't add the two. Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): most routes can be switched, but only by their own owners, 60 of them and so many. A timelock counts as one with the only Safe that can propose to it (0x469f45d0 with 0x3965ac3d). 30 routes are Eco's order contracts or a relay pool: their check can't change, but users can take their money back; an Eco reward only once its deadline passes with no forged proof (about $106 open). No switch was found on ten more, 0x35e0248f, 0x432d6de4, 0xff52c573, 0x5a0202cb, 0x5e8b3152, 0xa9bd5559, 0xceb9e976, 0xf2a71173 and Renzo's old 0x0b386cae and 0xdff621f9: none of them holds ETH or USDC ($0). Aero's 0x4aaff8cf has a config role of its own.
+The 342-byte clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm); its validators and threshold (3 of 5) are appended to its code and cannot change, and it has no owner. recipientIsm returns the app's ISM or the default 0xb05bbc47, a static 2-of-2 aggregation of the routing ISM 0xb9343ec5 and the PausableIsm 0xcb6e681c (not paused). The routing ISM sends Base (8453) to 0x53718f08, a 1-of-2 aggregation of 0x5eb42b1b (merkle-root) and 0xeb2a48dd (message-id), the same five validators. AbstractMultisigIsm.verify recovers threshold signatures over the checkpoint digest and requires them in validator order. The forger writes the sender too, so an app's check of the sender doesn't help. Hyperlane's 6-of-10 Safe can replace the default module and 0x60cc386c can pause it, but both are outside the routes' administration and don't count as a fix. At the block 141 contracts take Base messages that this clone passes, 35 of them through a module of their own; the NES route 0x230f1e24 is left out, since a module it needs is paused. Value basis escrow: ETH and priced tokens the routes hold, and three lockboxes (10,615.66 ezETH, at most 1,000 at a time, a limit that refills; 356,637.18 USDT; 28.51 XAUt). The ezETH route also wants one signature of a second committee, 0xec369d8e; one of the five validators here sits on it too. M0's HubPortal (0xd925c84b) sets no limit for Base; value.usd counts its 160,947,745.22 M at M's $1 peg. The twin guards the same routes: don't add the two. Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): most routes can be switched, but only by their own owners, 61 of them and so many. The timelock 0x469f45d0 counts as one with its only proposer, 0x3965ac3d. 30 routes are Eco's order contracts or a relay pool: their check can't change, but users can take their money back; an Eco reward only once its deadline passes with no forged proof (about $106 open). 0xc9227e19 switches 0x432d6de4. No switch was found on nine more, 0x35e0248f, 0xff52c573, 0x5a0202cb, 0x5e8b3152, 0xa9bd5559, 0xceb9e976, 0xf2a71173 and Renzo's old 0x0b386cae and 0xdff621f9: none of them holds ETH or USDC ($0). Aero's 0x4aaff8cf has a config role of its own.
 
 ### Checks
 
@@ -568,6 +626,7 @@ The 342-byte clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-25: counted what routes from Base release, M0's M among it, and answered the open question: 36 of 142 routes name their own module, and all but a test contract defer to the Mailbox's default, so LOW stands.
+- 2026-12-25: counted what routes from Base release, M0's M among it. LOW stands.
 - 2026-12-25: LOW to HIGH (R1/R2, the owner, 2026-12-25). Value 21,934,692 to 182,882,437: M counted at its $1 peg.
 - 2026-12-26: #5330: 61 owners to 60: the timelock 0x469f45d0 and the Safe 0x3965ac3d, its only proposer, are one party.
+- 2026-12-26: #5330: 60 owners to 61 (0xc9227e19) and 142 contracts to 141 (a paused route).

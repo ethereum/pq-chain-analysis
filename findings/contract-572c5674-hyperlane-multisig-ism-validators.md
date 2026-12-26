@@ -1,274 +1,233 @@
 ---
 id: contract-572c5674-hyperlane-multisig-ism-validators
 format: 2
-title: Retired Hyperlane Superseed ISM trusts 4-of-6 ECDSA validators a Safe controls
-status: candidate
-severity: LOW
-justification: Out of the default route now; only the owner Safe, or an app choosing it, routes Superseed to it
-  again.
+title: "Hyperlane module for Superseed trusts four of six ECDSA validator keys"
+status: confirmed
+severity: MEDIUM
+justification: "Four forged keys pass any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
-  address: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
-  project: hyperlane
-  code: bytecode
+  address: "0x572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  name: "StaticMessageIdMultisigIsm"
+  project:
+  label:
+  code: verified
   code_url: https://etherscan.io/address/0x572c56742bf8bc6629b85f24db40070e4d1b71b8#code
+  proxy_of:
   copies: 1
+  family:
+  upgradeable: "no"
+  admin: "none"
 value:
   usd: 0
-  basis: held
+  whose:
+  basis: "escrow"
 activity:
-  txs_90d: 9
+  txs_90d:
+  last:
 impact: funds-loss
-action: Keep this clone out of every route, and move Superseed validators to post-quantum keys before any reroute
-  to a new ISM.
-evidence_level: source
+action: "Point the route to a module that checks post-quantum validator signatures."
+evidence_level: bytecode
 checks:
-- id: vt
-  call: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
-  fn: validatorsAndThreshold(bytes)(address[],uint8)
-  args:
-  - 0x
-  is:
-  - - '0x0d4c1394a255568ec0ecd11795b28d1bda183ca4'
-    - '0x5450447aee7b544c462c9352bef7cad049b0c2dc'
-    - '0x55880ac03fdf15fccff54ed6f8a83455033edd22'
-    - '0x68f3a3b244f6ddc135130200a6b8729e290b4240'
-    - '0x6ff4554cffbc2e4e4230b78e526eab255101d05a'
-    - '0xdc2b87cb555411bb138d3a4e5f7832c87fae2b88'
-  - 4
-  says: the clone's fixed set is 6 validators with a threshold of 4
-  for:
-  - what
-- id: mt
-  call: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
-  fn: moduleType()(uint8)
-  is: '5'
-  says: the clone reports the multisig ISM type of its implementation
-  for:
-  - notes
-- id: clone
-  bytecode: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
-  has: 735371942d3ed75b10d77f0f4184ddc85cc35a14205af4
-  says: the runtime is a meta-proxy that delegatecalls this fixed implementation
+- id: "vt"
+  call: "0x572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x0d4c1394a255568ec0ecd11795b28d1bda183ca4", "0x5450447aee7b544c462c9352bef7cad049b0c2dc", "0x55880ac03fdf15fccff54ed6f8a83455033edd22", "0x68f3a3b244f6ddc135130200a6b8729e290b4240", "0x6ff4554cffbc2e4e4230b78e526eab255101d05a", "0xdc2b87cb555411bb138d3a4e5f7832c87fae2b88"], 4]
+  says: "the module names 6 validators and a threshold of 4"
   for:
   - evidence-1
   - what
-- id: noowner
-  call: '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
-  fn: owner()(address)
+- id: "set-in-code"
+  bytecode: "0x572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  has: "0000000000000000000000000d4c1394a255568ec0ecd11795b28d1bda183ca40000000000000000000000005450447aee7b544c462c9352bef7cad049b0c2dc00000000000000000000000055880ac03fdf15fccff54ed6f8a83455033edd2200000000000000000000000068f3a3b244f6ddc135130200a6b8729e290b42400000000000000000000000006ff4554cffbc2e4e4230b78e526eab255101d05a000000000000000000000000dc2b87cb555411bb138d3a4e5f7832c87fae2b88"
+  says: "the validators stand in the module's own code, so nothing can change them"
+  for:
+  - evidence-1
+  - upgradeable
+- id: "recover"
+  bytecode: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  has: "6020604051602081039080840390855afa"
+  says: "the implementation calls ecrecover with all remaining gas"
+  for:
+  - evidence-1
+  - what
+- id: "clone"
+  bytecode: "0x572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  has: "735371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  says: "the code is a small proxy that pushes this one implementation address"
+  for:
+  - notes
+- id: "no-owner"
+  call: "0x572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  fn: "owner()(address)"
   reverts: true
-  says: the clone has no owner function
+  says: "the module answers no owner call"
   for:
   - notes
-- id: args
-  source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
-  file: contracts/isms/multisig/StaticMultisigIsm.sol
-  line: 25
-  has: return abi.decode(MetaProxy.metadata(), (address[], uint8));
-  says: validators and threshold come from the clone's own code, so they cannot be changed
-  for:
-  - evidence-1
-  - what
-- id: recover
-  source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
-  file: contracts/isms/multisig/AbstractMultisigIsm.sol
-  lines:
-  - 86
-  - 96
-  has: address _signer = ECDSA.recover(_digest, signatureAt(_metadata, i));
-  says: verify recovers threshold ECDSA signatures and matches them to validators in order
-  for:
-  - evidence-1
-  - what
-- id: process
-  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
-  file: Mailbox.sol
-  lines:
-  - 13115
-  - 13159
-  has: 'require( ism.verify(_metadata, _message), "Mailbox: ISM verification failed" ); // Deliver the message to
-    the recipient. IMessageRecipient(recipient).handle{value: msg.value}('
-  says: process is open to anyone; after version, destination and replay checks, the recipient's ISM verify decides
-    delivery
-  for:
-  - notes
-- id: mb-owner
-  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
-  fn: owner()(address)
-  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
-  says: the Mailbox owner is a Safe
-  for:
-  - justification
-- id: safe-thr
-  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
-  fn: getThreshold()(uint256)
-  is: '6'
-  says: the owner Safe needs 6 owner signatures
-  for:
-  - notes
-- id: safe-ver
-  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
-  fn: VERSION()(string)
-  is: 1.3.0
-  says: the owner is a Safe 1.3.0
-  for:
-  - notes
-- id: setdef
-  source: '0x7b4d881c122a5e61adcffb56a2e3ce9927d53455'
-  file: Mailbox.sol
-  line: 13274
-  has: function setDefaultIsm(address _module) public onlyOwner {
-  says: the Mailbox owner replaces the default ISM by a call
-  for:
-  - action
-  - justification
-- id: default
-  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
-  fn: defaultIsm()(address)
-  is: '0xb05bbc4793d8db2b87115bb7e6304f0216a8c6eb'
-  says: the Mailbox default ISM at the block
+- id: "route-ism"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0xde523cf3"
+  is: "0x000000000000000000000000f5b0e5dbc75982a44025253612f98fbab146d161"
+  says: "the route names its own module"
   for:
   - evidence-2
-  - justification
   - what
-- id: top
-  call: '0xb05bbc4793d8db2b87115bb7e6304f0216a8c6eb'
-  fn: modulesAndThreshold(bytes)(address[],uint8)
-  args:
-  - '0x0300000001000021050000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
-  is:
-  - - '0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a'
-    - '0xcb6e681c00ef4829311b8247193e0b9f4b4918b9'
-  - 2
-  says: the default ISM requires both the routing ISM and the pausable ISM
+- id: "step-1"
+  call: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000014d20101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000006e34d5f4e90ac603e4d832282a4696219e74248000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000162c202229268970f06480beed0e8a82725a5b60000000000000000000000000ff641195ef1a21784cc2346cce932ca3192a6a78"
+  says: "0xf5b0e5db wants two of its two modules, 0xff641195 among them"
   for:
   - evidence-2
-  - justification
-  - what
-- id: route-owner
-  call: '0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a'
-  fn: owner()(address)
-  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
-  says: the routing ISM is owned by the same Safe
+- id: "step-2"
+  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000014d20101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000006e34d5f4e90ac603e4d832282a4696219e74248000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000073145ab212a639a5ac6d27d2bdc1a598f778b54d"
+  says: "for a message from Superseed, 0xff641195 hands the check to 0x73145ab2"
   for:
-  - action
-  - justification
-- id: route-set
-  source: '0xbbadb49b1fd1a0574c8d2b0589cd9b8a79452e67'
-  file: contracts/isms/routing/DomainRoutingIsm.sol
-  lines:
-  - 65
-  - 69
-  has: function set(uint32 _domain, IInterchainSecurityModule _module) external onlyOwner { _set(_domain, address(_module));
-  says: the routing ISM owner points an origin at another ISM by a call
-  for:
-  - action
-- id: pause-src
-  source: '0xcb6e681c00ef4829311b8247193e0b9f4b4918b9'
-  file: contracts/isms/PausableIsm.sol
-  lines:
-  - 28
-  - 36
-  has: function pause() external onlyOwner {
-  says: the pausable ISM rejects every message while paused; its owner pauses it
-  for:
-  - notes
-- id: paused
-  call: '0xcb6e681c00ef4829311b8247193e0b9f4b4918b9'
-  fn: paused()(bool)
-  is: false
-  says: the pausable ISM is not paused at the block
-  for:
-  - notes
-- id: pauser
-  call: '0xcb6e681c00ef4829311b8247193e0b9f4b4918b9'
-  fn: owner()(address)
-  is: '0x60cc386c85717cb51c2827a75e14826883df5da4'
-  says: the pausable ISM's owner
-  for:
-  - notes
-- id: pauser-eoa
-  code: '0x60cc386c85717cb51c2827a75e14826883df5da4'
-  is: empty
-  says: that owner is a plain key account
-  for:
-  - notes
-- id: pause-gate
-  call: '0xcb6e681c00ef4829311b8247193e0b9f4b4918b9'
-  fn: pause()()
-  from: '0x000000000000000000000000000000000000dead'
-  reverts_with: 'Ownable: caller is not the owner'
-  says: a plain address cannot pause
-  for:
-  - notes
-- id: old-default
-  call: '0xc005dc82818d67af737725bd4bf75435d065d239'
-  fn: defaultIsm()(address)
-  at: 25991000
-  is: '0x7e1cdfb6a12284fa41a2ae8dab8e6379e4f0faf1'
-  says: at block 25,991,000 the Mailbox used an earlier default ISM
-  for:
-  - what
-- id: old-route
-  call: '0x86ac485511d326d246876a68274cd934a76c8e4b'
-  fn: module(uint32)(address)
-  args:
-  - '5330'
-  at: 25991000
-  is: '0x73145ab212a639a5ac6d27d2bdc1a598f778b54d'
-  says: that tree's routing ISM sent this origin to an aggregation ISM
-  for:
-  - what
-- id: old-agg
-  call: '0x73145ab212a639a5ac6d27d2bdc1a598f778b54d'
-  fn: modulesAndThreshold(bytes)(address[],uint8)
-  args:
-  - '0x0300000001000014d20000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
-  at: 25991000
-  is:
-  - - '0x2cc6bc04bf82db1a46339a3a374171b030feb672'
-    - '0x572c56742bf8bc6629b85f24db40070e4d1b71b8'
-  - 1
-  says: which accepted the origin's messages when either clone, this one included, verified
-  for:
-  - what
-- id: old-top
-  call: '0x7e1cdfb6a12284fa41a2ae8dab8e6379e4f0faf1'
-  fn: modulesAndThreshold(bytes)(address[],uint8)
-  args:
-  - '0x0300000001000014d20000000000000000000000000000000000000000000000000000000000000001000000010000000000000000000000000000000000000000000000000000000000000001'
-  at: 25991000
-  is:
-  - - '0x07088f42391a4129b01b39e0f55bc093fd9437e0'
-    - '0x86ac485511d326d246876a68274cd934a76c8e4b'
-  - 2
-  says: the earlier default ISM required its routing ISM
-  for:
-  - what
-- id: old-route-owner
-  call: '0x86ac485511d326d246876a68274cd934a76c8e4b'
-  fn: owner()(address)
-  is: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
-  says: the earlier routing ISM is still owned by the Mailbox owner Safe
-  for:
-  - justification
-  - what
-- id: now
-  call: '0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a'
-  fn: module(uint32)(address)
-  args:
-  - '5330'
-  reverts_with: 'No ISM found for origin: 5330'
-  says: the current default ISM has no route for Superseed (domain 5330)
-  for:
-  - action
   - evidence-2
+- id: "step-3"
+  call: "0x73145ab212a639a5ac6d27d2bdc1a598f778b54d"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000014d20101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000006e34d5f4e90ac603e4d832282a4696219e74248000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000002cc6bc04bf82db1a46339a3a374171b030feb672000000000000000000000000572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  says: "0x73145ab2 wants one of its two modules, 0x572c5674 among them"
+  for:
+  - evidence-2
+  - evidence-3
+- id: "can-change"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  fn: "owner()(address)"
+  is: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  says: "the owner of the route, a Safe that needs one signature"
+  for:
   - justification
+  - action
+  - notes
+- id: "twin"
+  call: "0x2cc6bc04bf82db1a46339a3a374171b030feb672"
+  data: "0x2e0ed23400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000060000000000000000000000000d4c1394a255568ec0ecd11795b28d1bda183ca40000000000000000000000005450447aee7b544c462c9352bef7cad049b0c2dc00000000000000000000000055880ac03fdf15fccff54ed6f8a83455033edd2200000000000000000000000068f3a3b244f6ddc135130200a6b8729e290b42400000000000000000000000006ff4554cffbc2e4e4230b78e526eab255101d05a000000000000000000000000dc2b87cb555411bb138d3a4e5f7832c87fae2b88"
+  says: "the second module, with the same validators and a threshold of four"
+  for:
+  - evidence-3
+- id: "sw-1"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0x0e72cc06000000000000000000000000572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  is: "0x"
+  from: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  says: "the owner of the route 0x6e34d5f4 names another module in one call"
+  for:
+  - justification
+  - action
+  - notes
+- id: "sw-other"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  data: "0x0e72cc06000000000000000000000000572c56742bf8bc6629b85f24db40070e4d1b71b8"
+  reverts: true
+  from: "0x2222222222222222222222222222222222222222"
+  says: "another account cannot"
+  for:
+  - justification
+  - notes
+- id: "sw-ism"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  fn: "interchainSecurityModule()(address)"
+  is: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
+  says: "the route 0x6e34d5f4 names its own module"
+  for:
+  - notes
+- id: "sw-path-1"
+  call: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000014d20000000000000000000000001a135822be43bc5b6fca42a9d3b1c314c426178c000000010000000000000000000000006e34d5f4e90ac603e4d832282a4696219e742480000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000162c202229268970f06480beed0e8a82725a5b60000000000000000000000000ff641195ef1a21784cc2346cce932ca3192a6a78"
+  says: "for a message from Superseed to it, 0xf5b0e5db passes the check on to 0xff641195"
+  for:
+  - notes
+- id: "safe-t"
+  call: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  fn: "getThreshold()(uint256)"
+  is: "1"
+  says: "the route's owner is a Safe with a threshold of one"
+  for:
+  - justification
+  - notes
+- id: "safe-o"
+  call: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  fn: "getOwners()(address[])"
+  is: ["0x9c44e853894b16733e21745745b2c05df99afb78", "0x8a5a84a048f14fd8793c97b6005a2e9b54af5716", "0x91e659ab0e4eaec222be7c39f983214b92115771"]
+  says: "the Safe has three owners"
+  for:
+  - justification
+  - notes
+- id: "token"
+  call: "0x6e34d5f4e90ac603e4d832282a4696219e742480"
+  fn: "wrappedToken()(address)"
+  is: "0xc91934f40ca98a4f24af3ffae2a6381a4a418f27"
+  says: "the route mints its token TigerOG on a passing message"
+  for:
   - what
+  - evidence-2
+  - notes
+- id: "holds"
+  call: "0xc91934f40ca98a4f24af3ffae2a6381a4a418f27"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6e34d5f4e90ac603e4d832282a4696219e742480"]
+  is: "0"
+  says: "the route holds no TigerOG"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "mint-max"
+  call: "0xc91934f40ca98a4f24af3ffae2a6381a4a418f27"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args: ["0x6e34d5f4e90ac603e4d832282a4696219e742480"]
+  is: "0"
+  says: "the route's maximum mint limit for TigerOG is zero"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "mint-now"
+  call: "0xc91934f40ca98a4f24af3ffae2a6381a4a418f27"
+  fn: "mintingCurrentLimitOf(address)(uint256)"
+  args: ["0x6e34d5f4e90ac603e4d832282a4696219e742480"]
+  is: "0"
+  says: "the route can mint no TigerOG at the block"
+  for:
+  - what
+  - notes
+- id: "mint-src"
+  source: "0x9b1ff392d4f319cf346fb975339465fb4509acd7"
+  file: "HypXERC20.sol"
+  line: 53
+  has: "wrappedToken.mint(_recipient, _amountOrId);"
+  says: "on a message the route mints its token to the recipient"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: "pausable"
+  call: "0x162c202229268970f06480beed0e8a82725a5b60"
+  fn: "owner()(address)"
+  is: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  says: "the PausableIsm 0x162c2022 that the route also asks has another owner"
+  for:
+  - notes
+- id: "pause-src"
+  source: "0x162c202229268970f06480beed0e8a82725a5b60"
+  file: "PausableIsm.sol"
+  line: 32
+  has: "return true;"
+  says: "the second module passes any message unless paused"
+  for:
+  - what
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -303,30 +262,36 @@ related: []
 
 ## What happens
 
-This clone passes a Superseed message when 4 of its 6 fixed validators sign it with ECDSA. It served the Mailbox's default route until recently; the current default ISM no longer reaches it, so it is dormant unless the owner Safe routes Superseed back to it.
+This Hyperlane module decides whether a message from Superseed is genuine: four of its six validators must have signed it with ECDSA. One route trusts it; it mints TigerOG with a zero mint limit and holds none. A quantum attacker who derives four keys can fake a message and have it accepted.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers threshold ECDSA signatures and matches them to the clone's fixed validators in order.
-- The [Mailbox](https://etherscan.io/address/0xc005dc82818d67af737725bd4bf75435d065d239#code) default ISM is a newer tree whose Superseed route does not include this clone.
+- [The module](https://etherscan.io/address/0x572c56742bf8bc6629b85f24db40070e4d1b71b8#code) names its six validators and the threshold of four in its own code, so nothing can change them.
+- [One route](https://etherscan.io/address/0x6e34d5f4e90ac603e4d832282a4696219e742480) accepts messages from Superseed through this module; a passing message mints its token TigerOG, whose mint limit is zero, and it holds none.
+- [A second module](https://etherscan.io/address/0x2cc6bc04bf82db1a46339a3a374171b030feb672) can pass the same messages in its place, so its value is this same value, not more.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The clone is a meta-proxy of StaticMessageIdMultisigIsm 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; its 6 validators and threshold 4 are appended to its code and cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures over the checkpoint digest of the message id and requires them in validator order. At block 25,991,000 the Mailbox default ISM 0x7e1cdfb6a12284fa41a2ae8dab8e6379e4f0faf1 (2-of-2 of a PausableIsm and routing ISM 0x86ac485511d326d246876a68274cd934a76c8e4b) routed Superseed (5330) to 0x73145ab212a639a5ac6d27d2bdc1a598f778b54d, a 1-of-2 aggregation that included this clone. At block 26,438,999 the default ISM is 0xb05bbc4793d8db2b87115bb7e6304f0216a8c6eb, whose routing ISM 0xb9343ec5ca3e46cd47a0fb7122d733a15e88c72a has no Superseed route; a scan of all its 68 origin routes found no route to this clone. Gates before the signature check, if a route reached it again: Mailbox.process is open to anyone and checks version, destination and that the message is new; the PausableIsm must be unpaused. Who could reopen it: the Mailbox owner, a 6-of-10 Safe 1.3.0, which can set the default ISM back to 0x7e1cdfb6a12284fa41a2ae8dab8e6379e4f0faf1 or point a route at this clone; it still owns the earlier routing ISM. Any app may also name this clone as its own ISM. The Safe's owners sign with ECDSA keys, so a forger of those keys could reopen the path.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module through a module of its own. The route's own module is an aggregation of a PausableIsm, 0x162c202229268970f06480beed0e8a82725a5b60, which passes any message unless its owner pauses it, and a routing module, 0xff641195, that hands a check for Superseed to 0x73145ab212a639a5ac6d27d2bdc1a598f778b54d. An aggregation module wants one of two: this module or 0x2cc6bc04, with the same validators and the same threshold, so four validator keys are enough for the route. The route mints its token TigerOG on a passing message; its mint limit is zero at the block and it holds none. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route's own owner, 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4e90ac603e4d832282a4696219e742480). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: Funds in the clone: it holds none; nothing routes to it from the Mailbox default ISM at the block.
-- Ruled out: Closed for good: no, the owner Safe can route to it again and any app can choose it as its ISM, so the card stays as a dormant LOW.
-
-### Questions
-
-- Does any recipient name this clone (or an ISM tree containing it) as its own interchainSecurityModule at block 26,438,999? The reader's call list ends its use at block 25,883,209; a trace or recipient scan would confirm.
+- eth_getCode at block 26,700,000: 374 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() and admin() at block 26,700,000: no answer
+- Etherscan for 0x572c56742bf8bc6629b85f24db40070e4d1b71b8: verified, name StaticMessageIdMultisigIsm
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a caller check: any account can deliver a message.
+- Ruled out: a setter: the validators are part of the code.
+- the route 0x6e34d5f4e90ac603e4d832282a4696219e742480: owner 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b (a Safe with one of three signatures); it mints TigerOG with a mint limit of zero and holds none
+- the PausableIsm 0x162c202229268970f06480beed0e8a82725a5b60: its owner is 0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba, who can pause it; not counted as the fix
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: LOW stays (#5330): it was called dormant, but the TigerOG route reaches it through a module of its own. Read again at block 26,700,000; the earlier question on this is answered.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

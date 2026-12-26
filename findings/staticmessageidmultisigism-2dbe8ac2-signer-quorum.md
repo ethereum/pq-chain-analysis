@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-2dbe8ac2-signer-quorum
 format: 2
 title: "Hyperlane module for Stride trusts four of ten ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Four forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Four forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -218,7 +218,7 @@ This Hyperlane module decides whether a message from Stride is genuine: four of 
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. 3 of them mint a token on a message, which no price here counts: stTIA, stTIA, TIA. No second module can pass the same messages, so the threshold that counts for the route is four. Rated LOW (exposure rubric, step 3): all 3 routes belong to one owner, 0xec00dbb4, who names another module on each with one setter call. Hyperlane's Safe 0x562dfaac isn't counted (R1/R2, the owner, 2026-12-25).
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. 3 of them mint a token on a message, which no price here counts: stTIA, stTIA, TIA. No second module can pass the same messages, so the threshold that counts for the route is four. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): all 3 routes belong to one owner, 0xec00dbb4, who names another module on each with one setter call. Hyperlane's Safe 0x562dfaac isn't counted (R1/R2, the owner, 2026-12-25). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -237,3 +237,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: the routes' own owner decides, not Hyperlane's Safe (R1/R2, the owner, 2026-12-25; the owner's answer of 2026-12-25).
 - 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.
