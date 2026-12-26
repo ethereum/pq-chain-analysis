@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed releaser's key is on chain (its release transaction), ownership is renounced so nothing replaces it, and lock() stays open to refill custody"
   claims: "54447e1ef0cb705fb926199cfc701014e56e4d9a814a7cfb03a975346d4b3d4b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release/relayRelease pay only for the EOA releaser (nonce>=1, key exposed); setReleaser once-only, owner renounced; 0.0001 WETH lock and release amounts match the receipts; cap 1 WETH."
+  claims: "eee6eaa06064ed5b77ee8391ecfc9c5dc3637d915b421fcffdc4af2ee74da2b8"
 related:
 - contract-96c9e763-operator-release-key
 ---
