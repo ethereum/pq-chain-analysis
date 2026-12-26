@@ -11896,3 +11896,5 @@ at	key	who	step	outcome	detail
 2026-12-25T11:37:28Z	rotate-signer-before-migrating|0xff3fcda6eba25710389fad96c46dfd5119943672	reader-60	file	kept	findings/contract-ff3fcda6-rotate-signer-before-migrating.md
 2026-12-25T11:37:28Z	signed-shortcut-lost|0x06606faf4fbdc854603127a5047285228b71c493	reader-60	file	moved	findings/contract-06606faf-fixed-signer.md
 2026-12-25T11:37:28Z	signed-shortcut-lost|0x568bd0c465260d2c8ce20151590a8a6397a2b6d0	reader-60	file	moved	findings/contract-568bd0c4-fixed-signer.md
+2026-12-26T07:51:30Z	signed-shortcut-lost|0x49e0751fa6557a89379cada92250712aa529dad2	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.
+2026-12-26T07:51:30Z	signed-shortcut-lost|0x6942c0fd0d4655ba8ee1251e204103aadb6fee20	reader-60	requeue		Set aside no more: a card, a triage entry or a list of copies names this address or the code it runs. Back in its lane for a reader.

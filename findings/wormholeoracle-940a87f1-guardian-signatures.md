@@ -4,7 +4,7 @@ format: 2
 title: "LI.FI intent escrow pays solvers on forgeable Wormhole signatures"
 status: confirmed
 severity: MEDIUM
-justification: "Forged guardian signatures release open deposits; Wormhole's guardians can still change their keys."
+justification: "Forged guardian signatures release open deposits; without a proof, an order refunds only once it expires."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -92,28 +92,42 @@ checks:
   fn: "getCurrentGuardianSetIndex()(uint32)"
   is: 8
   says: "guardian set 8 is current at the block"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: "set-before"
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getCurrentGuardianSetIndex()(uint32)"
   at: 26600000
   is: 7
   says: "set 7 was current 100,000 blocks earlier, so the guardians still sign and replace their set"
-  for: [evidence-3, justification]
+  for: [notes]
 - id: "rotate"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 79
   has: "function submitNewGuardianSet(bytes memory _vm) public {"
   says: "a new guardian set is installed by a governance message"
-  for: [evidence-3, justification, action]
+  for: [notes]
 - id: "current-only"
   source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
   file: "contracts/Governance.sol"
   line: 198
   has: "if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {"
   says: "only the current guardian set signs that message"
-  for: [evidence-3, notes]
+  for: [notes]
+- id: "refund-expiry"
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrow.sol"
+  line: 443
+  has: "_validateTimestampHasPassed(order.expires);"
+  says: "refund needs only that the order has expired"
+  for: [evidence-3, justification, notes, action]
+- id: "refund-user"
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrow.sol"
+  line: 446
+  has: "_resolveLock(orderId, order.inputs, order.user, OrderStatus.Refunded);"
+  says: "the refund pays the inputs back to the order user"
+  for: [evidence-3, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -126,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
   claims: "6642944f20cc28146d2046aa99c76d7c765f988d7495c113414a57977ccb701a"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified escrow refunds an expired order to its user with no oracle, and each new order names its own input oracle, so users can leave and new orders can avoid this oracle."
+  claims: "3cd7cb5e700333e17b2185052d439ebdae2509c217c565955bb0fec8fd5a5396"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - wormholeoracle-940a87f1-rotate-signer-before-migrating
@@ -139,13 +159,13 @@ This oracle tells LI.FI's intent escrow that an order was filled on another chai
 
 - [receiveMessage](https://etherscan.io/address/0x940a87f18ceb24e58c447851cbb3a57c6fa8d52c#code) stores a fill as proven once the guardians' signatures pass; the [escrow](https://etherscan.io/address/0x00fc00edbe7c003b006f870068c548940000223e#code) pays the solver on that proof.
 - [Wormhole's core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ECDSA and needs 13 of the 19 current guardians.
-- The guardians [install a new set](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) by a message the current set signs; guardian set 8 has replaced set 7.
+- Anyone can [refund](https://etherscan.io/address/0x00fc00edbe7c003b006f870068c548940000223e#code) an open order to its user once it has expired, with no oracle; a new order can name another oracle.
 
 ## Reviewer notes
 
 ### Mechanism
 
-receiveMessage calls parseAndVerifyVM of the contract's own WormholeVerifier, which reads the guardian set from the core bridge, recovers each signature with ecrecover (144) and stores the payload hashes. The escrow's finalise calls efficientRequireProven on the oracle an order names and then sends the deposit to the solver. The owner only maps chain IDs. An order names its oracle when it is opened, so new orders can choose another. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The owner only maps chain IDs, so no call switches the consumer to another verifier. Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation, several parties acting; by the ruling on live signers, the signers are Wormhole's guardians, whose governance can change both the keys and, through the core, the verification.
+receiveMessage calls parseAndVerifyVM of the contract's own WormholeVerifier, which reads the guardian set from the core bridge, recovers each signature with ecrecover (144) and stores the payload hashes. The escrow's finalise calls efficientRequireProven on the oracle an order names and then sends the deposit to the solver. The owner only maps chain IDs. An order names its oracle when it is opened, so new orders can choose another. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover.
 
 ### Checks
 
@@ -157,8 +177,10 @@ receiveMessage calls parseAndVerifyVM of the contract's own WormholeVerifier, wh
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: deposits whose orders name another oracle.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can fix it: nobody can change this oracle's check, but users can leave by themselves: the escrow's refund needs no oracle, only that the order has expired, and each new order names the oracle it trusts. So MEDIUM under R1/R2 (the owner, 2026-12-25).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).
+- 2026-12-25: #5330: MEDIUM kept under R1/R2 (the owner, 2026-12-25), on users leaving by themselves, no longer on the Wormhole guardians.

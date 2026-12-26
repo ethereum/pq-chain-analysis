@@ -1,0 +1,88 @@
+---
+id: exchange-2a0c0dbe-forgeable-trade-signature
+format: 2
+title: "IDEX v1 sells users' deposits on trade signatures a quantum computer could forge"
+status: candidate
+severity: MEDIUM
+justification: "Forged user and admin keys drain deposits; users can withdraw, or the owner can drop the admins and move its account."
+category: quantum-exposure
+pattern: PQ-1
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208"
+  name: "Exchange"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x6b770f1a6bff9151f437f2eab907fff132dd86a5"
+value:
+  usd: 24297059
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Ask depositors to withdraw, remove every admin with setAdmin, then move the owner account to post-quantum keys."
+evidence_level: executed
+checks:
+- {"id": "maker", "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "file": "Exchange.sol", "line": 164, "has": "!= tradeAddresses[2]) throw;", "says": "a trade needs only the maker's ECDSA signature and the admin as sender", "for": ["what", "evidence-1"]}
+- {"id": "taker", "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "file": "Exchange.sol", "line": 166, "has": "!= tradeAddresses[3]) throw;", "says": "the taker's signature is checked the same way", "for": ["evidence-1", "notes"]}
+- {"id": "price", "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "file": "Exchange.sol", "line": 177, "has": "tokens[tradeAddresses[1]][tradeAddresses[2]] = safeSub(", "says": "the trade takes the maker's balance at the price the order names", "for": ["what", "notes"]}
+- {"id": "admin-only", "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "file": "Exchange.sol", "line": 89, "has": "if (msg.sender != owner && !admins[msg.sender]) throw;", "says": "trades must be sent by the owner or an admin", "for": ["what", "evidence-2", "justification"]}
+- {"id": "drop", "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "file": "Exchange.sol", "line": 85, "has": "admins[admin] = isAdmin;", "says": "the owner can remove an admin", "for": ["justification", "action"]}
+- {"id": "exit", "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "file": "Exchange.sol", "line": 113, "has": "tokens[token][msg.sender] = safeSub(tokens[token][msg.sender], amount);", "says": "withdraw pays a user from its own balance, with no signature", "for": ["justification", "action", "notes"]}
+- {"id": "owner", "call": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "fn": "owner()(address)", "is": "0x6b770f1a6bff9151f437f2eab907fff132dd86a5", "says": "the owner, which can send trades", "for": ["notes", "justification", "action"]}
+- {"id": "sender", "call": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "fn": "admins(address)(bool)", "args": ["0xa7a7899d944fe658c4b0a1803bab2f490bd3849e"], "is": true, "says": "the account that sent the last trades is still an admin", "for": ["notes"]}
+- {"id": "wait", "call": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208", "fn": "inactivityReleasePeriod()(uint256)", "is": 240, "says": "a user withdraws after 240 idle blocks", "for": ["notes"]}
+- {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208"], "is": 15492688834846810330987, "says": "the exchange holds 15,492 ETH", "for": ["whose", "evidence-3"]}
+sources:
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- exchange-2a0c0dbe-signed-shortcut-lost
+---
+
+## What happens
+
+This closed exchange still holds users' deposits. A trade needs an admin as sender and two ECDSA signatures, and takes whatever price the order names. A quantum computer that forges the admin's and a user's keys sells that user's balance for a worthless token.
+
+## Evidence
+
+- [trade](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) checks the maker's and the taker's signatures with ecrecover and nothing else about them.
+- [onlyAdmin](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) lets the owner or a listed admin send that trade; these are ordinary accounts.
+- The [exchange](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208) holds 15,492 ETH that its depositors have not withdrawn.
+
+## Reviewer notes
+
+### Mechanism
+
+trade recovers the maker (line 164) and the taker (166). The attacker is the taker, with its own key. The order names a token of the attacker's as payment, so the maker's ETH moves to the attacker's balance (177-178), which withdraw pays out after the idle wait. adminWithdraw is no use to a thief: it pays the user itself.
+
+### Checks
+
+- Executed on a fork of block 26,700,000 with test keys. The owner's account sent a trade that sold a test depositor's 100 ETH for a worthless token, and the attacker withdrew the 100 ETH. The depositor's account ran code by then: its old key still worked. Refused: another key's signature, and a sender that is no admin.
+- So a theft needs two forged accounts: one admin or the owner, and each victim. A depositor that moves its account to post-quantum keys stays exposed until it withdraws.
+- Fix: withdraw needs no signature, so every depositor can leave after 240 idle blocks. The owner can also end the path: remove the admins, then move its own account. Accounts have to migrate, so MEDIUM.
+- exchange-2a0c0dbe-signed-shortcut-lost is about a depositor whose account has code under EIP-8151; this card is about a forged key.
+- eth_getCode at block 26,700,000: 7,325 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,700,000: 0x6b770f1a6bff9151f437f2eab907fff132dd86a5
+- Sourcify for 0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208: verified, name Exchange
+- value at block 26,700,000: 15,492.69 ETH + 14 priced tokens = $24,297,059
+
+### History
+
+- 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: judgment written; the forged trade executed on a fork.

@@ -3,7 +3,7 @@ id: axelarauthweighted-3d3c73e9-rotate-signer-before-migrating
 format: 2
 title: Axelar gateway operators must rotate out before their accounts take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Breaks only if operators move their accounts to real code; the operator set can rotate first.
 category: migration-notice
 pattern: PQ-17
@@ -216,6 +216,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute (AxelarGateway.sol:512) takes any caller; operators change only in a batch they sign (553-557, 725) or a governance upgrade's setup (435-499); signed commands move the tokens"
   claims: "a8d82019111040387821730afee82aad42144c4736acc6f2eb7fb23443a2a8c0"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; only a governance upgrade of the gateway installs new operators, so HIGH, not CRITICAL, by R3/R4."
+  claims: "c2517666c24cc4d6c936ac559bae4723491fce986bea960e30e150a801392edf"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and header facts re-ran ok, no other card covers this issue; a governance upgrade of the gateway can install new operators, so only that update prevents the lock: HIGH by R3/R4."
+  claims: "c2517666c24cc4d6c936ac559bae4723491fce986bea960e30e150a801392edf"
 related: []
 ---
 
@@ -246,3 +258,4 @@ The gateway's execute calls validateProof on this module for every batch. valida
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: INFORMATIONAL to HIGH by R3/R4 (the owner, 2026-12-25), not CRITICAL: a governance upgrade of the gateway can install new operators, so only that update prevents the lock.

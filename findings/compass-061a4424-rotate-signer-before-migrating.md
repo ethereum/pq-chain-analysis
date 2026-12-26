@@ -3,7 +3,7 @@ id: compass-061a4424-rotate-signer-before-migrating
 format: 2
 title: Compass bridge stops if its largest validator moves to real code first
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if validators move to real code unreplaced; a new set needs the current set's signatures.
 category: migration-notice
 pattern: PQ-17
@@ -250,7 +250,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -276,6 +276,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. moved to rotate-signer-before-migrating (same pattern): Compass, a Gravity-style bridge, takes payouts only with ECDSA signatures of two thirds of its"
   claims: "afb1c3360008326ea47c48765e2f55ee00a4863f7e9bc182cbbfcdf002410df7"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "924cbb2ba4be7e9e4d4aaf03198267fdd10265f9d7ddfa8e2875fb224de83b92"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and header facts re-ran ok, no other card covers this issue; the largest validator is needed for every quorum, so no new set can be signed after it migrates: CRITICAL by R3/R4."
+  claims: "924cbb2ba4be7e9e4d4aaf03198267fdd10265f9d7ddfa8e2875fb224de83b92"
 related: []
 ---
 
@@ -310,3 +322,4 @@ verify_signature (lines 169-171) recovers an eth_sign digest and compares it wit
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

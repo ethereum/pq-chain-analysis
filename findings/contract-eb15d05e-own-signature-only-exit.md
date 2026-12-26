@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim about the mechanism still holds (unchanged, all re-run ok). The team name localcryptos rested only on a `ref` to the team's GitHub repository, never re-run; the runtime bytecode is unverified on Sourcify and Routescan and carries no identifying string, so nothing re-runnable names a team. contract.project is emptied and the open question is recorded; the card stays a candidate."
   claims: "40d81f86b9e55667b6de71d462a639f4d95e9f94619705e7d610a77529dbc86b"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "528e5f7d2a1ae62dba96f73be698cd4ac63f90218dbfdb26c95ad2f9c0add0a6"
 related: []
 ---
 
@@ -293,7 +299,6 @@ The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalG
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: no isValidSignature selector in the code (legacy magic checked too).
 - Ruled out: Fixed gas: the recovery helper forwards all remaining gas, so the amended price does not fail it.
-- Ruled out: The escrow-creation invitation compares with the stored relayer, which the owner (the same account) can replace: a rotate-before-migrating notice of its own, not this row's issue.
 - Ruled out: The relayer's batchRelay entry broadcasts party-signed instructions beside the direct functions: a signed-shortcut path of its own, not this row's issue.
 - Ruled out: An owner sweep of escrowed ETH: the fee withdrawal is capped by recorded fees, zero at the block.
 - Ruled out: Payouts are 2,300-gas transfers the submitter sends: a second lock for code-recipients, not rated here.
@@ -309,3 +314,5 @@ The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalG
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: project name removed, nothing re-runnable (#4199).
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+
