@@ -3,8 +3,8 @@ id: nttmanager-1e0fe9dd-rotate-signer-before-migrating
 format: 2
 title: MORPHO NTT manager locks its tokens if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -15,7 +15,7 @@ contract:
   name: NttManager
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a#code
   proxy_of: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
   copies: 1
@@ -222,6 +222,15 @@ checks:
   for:
   - what
   - justification
+- id: declared-name
+  source: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
+  file: src/NttManager/NttManager.sol
+  line: 38
+  has: contract NttManager is
+  says: the source Etherscan matches to this bytecode declares NttManager
+  for:
+  - name
+  - notes
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -266,8 +275,10 @@ The Wormhole transceiver's receiveMessage (WormholeTransceiver.sol 148) has the 
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The executor has no owner and no upgrade; its verifier is in its code.
 - Managers whose owner is a team's own account can swap transceivers by a function and are not filed.
+- Etherscan shows the implementation's source only as a Similar Match, so `code` is bytecode.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users' funds lock, and only an upgrade the guardians vote for can change the verification; that is an upgrade path.

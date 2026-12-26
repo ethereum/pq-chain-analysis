@@ -3,9 +3,8 @@ id: nftbridgeimplementation-6ffd7ede-rotate-signer-before-migrating
 format: 2
 title: Wormhole NFT bridge stops releasing NFTs if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
-  set.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' NFTs lock for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -215,3 +214,4 @@ completeTransfer runs _completeTransfer (NFTBridge.sol 105-106): the Wormhole co
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users' funds lock, and only an upgrade the guardians vote for can change the verification; that is an upgrade path.

@@ -3,9 +3,8 @@ id: bridgeimplementation-3ee18b22-rotate-signer-before-migrating
 format: 2
 title: Wormhole token bridge payouts stop if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
-  set.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money locks for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -430,3 +429,4 @@ completeTransfer and its variants (Bridge.sol 443-480) run _completeTransfer (49
 
 - 2026-12-19: filed for the bridge-verifier discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: users' escrowed transfers).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users' funds lock, and only an upgrade the guardians vote for can change the verification; that is an upgrade path.

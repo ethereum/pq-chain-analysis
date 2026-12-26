@@ -3,7 +3,7 @@ id: contract-07057258-fixed-signer
 format: 2
 title: Users who paid in cannot claim once the fixed signing key has real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: A claim needs one fixed key's signature; with real code there it is refused; users can't vouch for it or replace it.
 category: migration-notice
 pattern: PQ-17
@@ -163,3 +163,4 @@ stake (0xadc9772e) takes a stablecoin from its sender. selfCash (0x99d1d805: amo
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed: users send the key's signature and lose without it.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users lose if a signer migrates first, and the contract's own team can upgrade it.

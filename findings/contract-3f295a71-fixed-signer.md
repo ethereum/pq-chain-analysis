@@ -3,7 +3,7 @@ id: contract-3f295a71-fixed-signer
 format: 2
 title: Bridge withdrawals stop once too many validator keys have real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Validators sign each withdrawal and their own replacement; with real code there, only an upgrade gets users paid.
 category: migration-notice
 pattern: PQ-17
@@ -174,3 +174,4 @@ The address is a UUPS proxy to 0xcbe0d91b7fbd8cc9fa207759b6c659c2b781c04c. batch
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: others send the validators' signatures and users lose their withdrawals.
 - 2026-12-23: answered the open question: the implementation has upgradeToAndCall and the owner can call it (check upgrade); the bridge is not paused (check paused).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users lose if a signer migrates first, and the contract's own team can upgrade it.
