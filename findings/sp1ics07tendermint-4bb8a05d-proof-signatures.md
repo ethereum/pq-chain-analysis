@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The router uses this client for cosmoshub-0, updateClient verifies the pinned Ed25519-vote program's proof, and the cosmoshub-0 escrow holds $431,680."
   claims: "bf08925196e051ec16a4632d5229fc430e04f39a59fd3291417d7041d7ea66a3"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: updateClient (SP1ICS07Tendermint.sol 111-135, 524) accepts a proof of the pinned update program, whose tendermint verifier checks Ed25519 votes (pinned refs); router uses it for cosmoshub-0, escrow 0x0fa75c2c, paused at 26,699,384."
+  claims: "3de678915b9ff7ad011ad4fd77f171762cac0b554f9868caa19175ea96a3b41b"
 related: []
 ---
 
