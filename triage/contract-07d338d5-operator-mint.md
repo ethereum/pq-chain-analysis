@@ -215,6 +215,15 @@ checks:
   for:
   - what
   - notes
+- id: twin
+  source: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  file: TokenManagerProxy.sol
+  line: 17
+  has: contract TokenManagerProxy is BaseProxy, ITokenManagerProxy {
+  says: the source is verified at 0xf7333a9d, another token manager; this address has no verified source of its own, so its name stays empty
+  for:
+  - name
+  - notes
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -251,6 +260,7 @@ AxelarGateway.execute validates a batch with AxelarAuthWeighted, which recovers 
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation replaces only the auth module's operator set: five test keys of weight 1 with a threshold of 3. The real set is not that size; its size and threshold are on the auth module's card. Every contract runs its real code.
 - The token has no approved price, so value.usd is 0. Supply: 4,865,175,900 SHX. Its 2 DEX pools on Ethereum held $1,697,594 in all (DexScreener, 2026-12-26).
+- Etherscan shows only a Similar Match of 0xf7333a9d. The two codes have the same length and differ only at values fixed at deployment.
 - The verifier itself has a card (axelarauthweighted-3d3c73e9); this entry covers a contract that mints behind it.
 - Rated MEDIUM like the token managers that hold tokens: the fix is an upgrade that Axelar's governance approves, after the operators move to post-quantum keys.
 
