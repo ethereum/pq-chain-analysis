@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawV2 (DVFDepositContract.sol:129-132) is gated only by authorized[msg.sender] (line 42); authorize is onlyOwner (269); EOA authorized, live (logs, ETH held), no pause function."
   claims: "258d43a2f4c2a8973d5fb20ee48b572115e0d071807c22bd6c8e46eea293520c"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawV2 (129-132) pays any token to any address behind authorized[msg.sender] (42); authorized EOA has 6,449 txs; owner is a 2-of-3 ECDSA Safe; no pause; no $ figure in the text"
+  claims: "90d44129e5bb9a9f24f391ab90358d78de06ed2f6f1bf9e97559e86794127824"
 related: []
 ---
 

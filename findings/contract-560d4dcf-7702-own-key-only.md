@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks addr/own show the signed transfer needs recovery == ADDRESS, erc1271/own1271 the same for ERC-1271; deleg, nonce, bal, bal-usdt, bal-usdc back the holdings."
   claims: "521b481ab1b8dd91732701fadd904be10dcfb7bbe5ce9445b1399263421b8999"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-20 own-key checks hold in the delegate's bytecode (addr, own, own1271); value text $803 = 0.00997 ETH + USDT + USDC + 426.08 EURC at the block's Chainlink feeds ($802.55)"
+  claims: "6fe9b840f20e1474f29b995049e23262a067af0aee0a12e8f51bada8d590ba2f"
 related: []
 ---
 

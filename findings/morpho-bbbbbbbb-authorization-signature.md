@@ -204,6 +204,12 @@ reviews:
     the contract cannot change; a holder that migrates without real code stays forgeable (the dossier''s delegated
     replay). Named ''Morpho'' as its verified source does (the second refuter''s only objection, fixed by Claude).
     Refuters agree on the final card; Claude read the sheet. Waits for the study lead''s sign-off before filing.'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setAuthorizationWithSig (453-459) accepts ecrecover = authorizer, no ERC-1271; managers act via _isSenderAuthorized (468); not a proxy, no upgrade; no $ figure in the text"
+  claims: "1e556e8794f8c79ea7be8c83923f8f782f9dcd8e8fe35c87ad28ab8b37ecb5fb"
 related: []
 ---
 

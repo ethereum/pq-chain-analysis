@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks establish escrow, peer and four DVNs; verified quorumChangeAdmin/execute, ReceiveUlnBase and OFTAdapter._credit connect forged ECDSA quorums to escrow release."
   claims: "55ce6a3ea90cf74e4840783cfab1647d7ef63709c9cea0cf8c485149fa8da23c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EURC adapter holds 2,220,815.85 EURC; Optimism path needs 4 ECDSA multisig DVNs (MultiSig.sol:91,104); delegate can setConfig (EndpointV2.sol:356); $2,410,722 recomputed at block 26588000 (EURC feed 1.086)."
+  claims: "1760d5020d92317e3d3a955a3fb90af75df4d1f912a92a86fd2d389a024ebbb0"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

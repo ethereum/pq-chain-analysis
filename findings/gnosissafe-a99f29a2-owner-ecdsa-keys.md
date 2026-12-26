@@ -582,6 +582,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: five owner signatures are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "803045abe259b74bbae32e487aac624df5fbd25ca219385963c5f4fed505d50e"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkNSignatures recovers 5 of 9 ECDSA owners (GnosisSafe.sol 256-301), legacy 1271 only; text $10,404,193 matches 9 tokens' feeds+syrupUSDC rate at block 26,438,999 ($10,404,192.76)"
+  claims: "a4b0b6963a7aef729945de56541b3eef4f8a4c57a09683b3be5a6139f929e9d0"
 related: []
 ---
 
