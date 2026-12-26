@@ -730,5 +730,5 @@ The fix: ProxyAdmin's owner is the Safe; `upgradeAndCall` from the Safe succeeds
 
 ### History
 
-- 2026-12-26: scaffolded by tools/new_finding.py; filed by skylenet:T-01a2b19d-f4bc-75cd-ad17-3ce2cf698a6d, DeepSeek.
-- 2026-12-26: confirmed by a second reader (#5583); every check re-run at the block.
+- 2026-12-26: filed by skylenet:T-01a2b19d-f4bc-75cd-ad17-3ce2cf698a6d (#5547).
+- 2026-12-26: confirmed by a second reader (#5583).
