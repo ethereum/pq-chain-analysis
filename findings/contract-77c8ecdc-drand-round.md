@@ -347,6 +347,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the settle's only modulo takes the checked round value by totalTickets and the same call pays PrizePaid; the six proxy slots are empty and nothing upgrades it"
   claims: "37523578c0b52f53b67a88302a57dcfe8efa5ef5585dd9c9c539f67a46249a6c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: BLS12-381 pairing round check feeds the modulo draw (mod-total, prize-paid), fork runs show round-dependent winners, six proxy slots empty, owner cannot withdraw once a draw opens; no $ figure."
+  claims: "dcf5c17f6841ad60cc82fbc616cfc68f9bcdb94b147d38e540580ee25f40c034"
 related: []
 ---
 

@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,590,000: the buyer's claim needs the seller's ECDSA receipt and fails once the seller's account has code; the live Repair key's upgrade is the update. HIGH under R4 holds."
   claims: "7af0b25a08c8128c8b60a8ab482f4728393ee9546362bf985ff84409293b49be"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: buyer-only claim (c23ef28b) recovers the seller's ECDSA signature, no ERC-1271 selector in code or library, fork runs show refusal on zero recovery and the payout; no $ figure."
+  claims: "0d4e9a74cd33ffd2b43dda6caf2122e41d83dcd72dea8e31ee181aaf3faa921c"
 related: []
 ---
 
