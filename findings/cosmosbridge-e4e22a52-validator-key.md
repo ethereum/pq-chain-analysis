@@ -4,7 +4,7 @@ format: 2
 title: Cosmos bridge pays USDC on one whitelist validator's ECDSA signature
 status: confirmed
 severity: MEDIUM
-justification: Forging one of five validator keys drains the 839 USDC held; the fix is a validator signing it to a new bridge.
+justification: "Forging a validator key drains the USDC; the owner can point the bridge at a post-quantum vault that pays users out."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum validator signatures.
+action: "Point the bridge at a vault that checks post-quantum signatures and approves a one-time signer for each withdrawal."
 evidence_level: source
 checks:
 - id: recover
@@ -151,8 +151,12 @@ checks:
   for:
   - justification
   - action
+- id: one-time-run
+  ref: 'https://github.com/skylenet/pq-chain-analysis/blob/c9355e577f7ecbfea4c6557547050b7836046306/runs/5330-one-time-signer/output.txt'
+  says: 'a fork run at the block: test_cosmosbridge_e4e22a52 passes; the post-quantum batch pays the pool out and the other signatures are refused'
+  for: [justification, action, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -180,7 +184,7 @@ The bridge holds its users' USDC deposits, 839.41 at the block. withdraw pays an
 
 ### Mechanism
 
-deposit (CosmosBridge.sol 71) pulls any caller's tokens in. withdraw (85-100) hashes receiver, amount and nonce, recovers the signer with ecrecover (138-158) and requires IValidator(vault).isValidator(signer) (92), then transfers the USDC (97). One signature from one of the whitelist's five validators (validatorCount 5) is enough. setValidator on the whitelist is onlyOwner (21-29) and installs other ECDSA keys. At block 26,600,000 the bridge holds 839.41 USDC, exactly its recorded user deposits. The code is immutable: no proxy, no upgrade selector. The held USDC has a way out to a new deployment: a validator signs a withdrawal naming it as receiver, and withdraw pays it (97). Rated MEDIUM (exposure rubric, step 3): a new deployment, one of the bridge's validators acting.
+deposit (CosmosBridge.sol 71) pulls the depositor's tokens in. withdraw (85-100) hashes receiver, amount and nonce, recovers the signer with ecrecover (138-158) and requires IValidator(vault).isValidator(signer) (92), then transfers the USDC (97). One signature from one of the whitelist's five validators (validatorCount 5) is enough. setValidator on the whitelist is onlyOwner (21-29) and installs other ECDSA keys. At block 26,600,000 the bridge holds 839.41 USDC, exactly its recorded user deposits. The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26): the owner can hand its ownership and the vault, through setVault and transferOwnership, to a new vault that checks a post-quantum signature and, inside one payout, installs an address recovered from a made-up signature, then removes it. A fork run at the block shows it: all 839.41 USDC are paid out, while an ordinary ECDSA key's signature, a batch with the receiver changed and the made-up signature sent straight to the bridge are refused.
 
 ### Checks
 
@@ -191,10 +195,11 @@ deposit (CosmosBridge.sol 71) pulls any caller's tokens in. withdraw (85-100) ha
 - Sourcify/Blockscout for 0xe4e22a524f2b104cb71fb154f72736bd02722ff4: verified, name CosmosBridge
 - value at block 26,600,000: 0.00 ETH + 1 priced token = $839
 - Holds 839.41 USDC at block 26,600,000, exactly its recorded deposits.
-- setValidator and setVault install other ECDSA keys; they do not end the exposure.
+- setValidator installs other ECDSA keys; setVault can point the bridge at a vault that approves a one-time signer only inside a post-quantum-checked withdrawal (the fork run).
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.
+- 2026-12-26: #5330: MEDIUM kept by the one-time-signer route (the owner, 2026-12-26), no longer on a validator signing the USDC out; a fork run at the block backs it.

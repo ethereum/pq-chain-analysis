@@ -3,8 +3,8 @@ id: duckbridge-aad2458f-signer-key
 format: 2
 title: DuckBridge pays token claims on its verify key's ECDSA signature
 status: confirmed
-severity: CRITICAL
-justification: "Forging the verify key drains deposits; the owner can set only another key, and its rescue refuses registered tokens."
+severity: MEDIUM
+justification: "Forging the verify key drains deposits; the owner can hand the key to a post-quantum contract that pays users out."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum signatures.
+action: "Hand the signer setting to a contract that checks post-quantum signatures and approves a one-time signer for each payout."
 evidence_level: source
 checks:
 - id: recover
@@ -281,6 +281,10 @@ checks:
   has: '_amount.sub(_fee)'
   says: 'a deposit reverts when its fee is above its amount, so recorded fees never exceed what was paid in'
   for: [notes]
+- id: one-time-run
+  ref: 'https://github.com/skylenet/pq-chain-analysis/blob/c9355e577f7ecbfea4c6557547050b7836046306/runs/5330-one-time-signer/output.txt'
+  says: 'a fork run at the block: test_duckbridge_aad2458f passes; the post-quantum batch pays the pool out and the other signatures are refused'
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
@@ -310,7 +314,7 @@ The bridge holds deposits of the tokens its owner registers and pays cross-chain
 
 ### Mechanism
 
-transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user (834): the constructor registers two (786-809) and addToken (919-933) lets the owner add more; at block 26,600,000 indices 1 to 9 hold eight distinct tokens. transferReceipt (841-871) is external with no modifier: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no ETH and 165.52 of the token at index 4, 0x6ff1bfa1 (live, unpriced, so value.usd stays 0), and none of the other registered tokens. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees, 906-914, pays a token's whole recorded fee to the owner, and for index 4 the recorded 2,025.4 exceeds the 165.52 held, so it reverts; emergencyWithdraw refuses registered tokens, 951). Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can set only another verify key, emergencyWithdraw refuses registered tokens and withdrawFees pays only recorded fees, which cannot exceed what was paid in; the key signing the pool out is an ordinary payout, not a fix.
+transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user (834): the constructor registers two (786-809) and addToken (919-933) lets the owner add more; at block 26,600,000 indices 1 to 9 hold eight distinct tokens. transferReceipt (841-871) is external with no modifier: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no ETH and 165.52 of the token at index 4, 0x6ff1bfa1 (live, unpriced, so value.usd stays 0), and none of the other registered tokens. It is not a proxy, and it has no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees, 906-914, reverts for index 4, whose recorded fee exceeds what it holds; emergencyWithdraw, 951, refuses registered tokens). Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26): the owner can hand updateVerifyAddress to a contract with a post-quantum check that sets a one-time made-up signer for each payout; the fork run pays out all 165.52 and refuses every other signature.
 
 ### Checks
 
@@ -321,7 +325,7 @@ transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user 
 - Sourcify/Blockscout for 0xaad2458f2a279accd9f6d11fb991369f83a47b07: verified, name DuckBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - balanceOf(bridge) at block 26,600,000 for each of the eight tokens XATU transfer logs show it received, all registered: 165.52 of 0x6ff1bfa1 (index 4), 0 of the seven others.
-- updateVerifyAddress installs another ECDSA key; it does not end the exposure.
+- updateVerifyAddress installs only ECDSA keys, but run from a contract with a post-quantum check it sets a one-time signer for each payout (the fork run).
 - Project left empty: no check names the team.
 
 ### History
@@ -329,3 +333,4 @@ transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the tokens (the owner registers more than two, eight now) and the holdings (165.5 of one, not empty).
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-26: #5330: CRITICAL to MEDIUM at step 2 by the one-time-signer route (the owner, 2026-12-26): a fork run at the block shows the contract's own administration ending the forgery and paying the pool out.

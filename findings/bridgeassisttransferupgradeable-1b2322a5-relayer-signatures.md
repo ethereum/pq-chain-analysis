@@ -3,8 +3,8 @@ id: bridgeassisttransferupgradeable-1b2322a5-relayer-signatures
 format: 2
 title: WETH bridge pays transfers on its three relayers' ECDSA signatures
 status: confirmed
-severity: CRITICAL
-justification: "Forged relayer keys pay out the WETH; the manager can install only ECDSA relayers, and the clone can't be upgraded."
+severity: MEDIUM
+justification: "Forged relayer keys pay out the WETH; the manager can hand relaying to a post-quantum contract that pays users out."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a bridge that checks post-quantum relayer signatures and move the WETH and users to it.
+action: "Hand the signer setting to a contract that checks post-quantum signatures and approves a one-time signer for each payout."
 evidence_level: source
 checks:
 - id: verify
@@ -151,6 +151,10 @@ checks:
   - action
   - evidence-3
   - justification
+- id: one-time-run
+  ref: 'https://github.com/skylenet/pq-chain-analysis/blob/c9355e577f7ecbfea4c6557547050b7836046306/runs/5330-one-time-signer/output.txt'
+  says: 'a fork run at the block: test_bridgeassist_1b2322a5 passes; the post-quantum batch pays the pool out and the other signatures are refused'
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -180,7 +184,7 @@ This bridge holds WETH that users send to other chains and pays transfers arrivi
 
 ### Mechanism
 
-The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (lines 2557-2616) is whenNotPaused, refuses an unsupported source chain and a used nonce, recovers each non-empty signature with ECDSA.recover (2858) and reverts unless it equals relayers[i] (2579), requires relayerConsensusThreshold (3 of 3 at the block), and pays amount x exchangeRate less the fee through _afterFulfill (3288). setRelayers (2660-2687, MANAGER_ROLE, a 2-of-4 Safe) replaces the relayers with other ECDSA keys. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the clone cannot be upgraded and setRelayers installs only other ECDSA keys; the relayers signing the WETH to a new bridge is an ordinary payout, not a fix. Users have no withdrawal without signatures.
+The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (lines 2557-2616) is whenNotPaused, refuses an unsupported source chain and a used nonce, recovers each non-empty signature with ECDSA.recover (2858) and reverts unless it equals relayers[i] (2579), requires relayerConsensusThreshold (3 of 3 at the block), and pays amount x exchangeRate less the fee through _afterFulfill (3288). setRelayers (2660-2687, MANAGER_ROLE, a 2-of-4 Safe) replaces the relayers with other ECDSA keys. Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26): the manager Safe can hand its manager and admin roles, and with them setRelayers, to a new contract that checks a post-quantum signature and, inside one payout, installs an address recovered from a made-up signature, then removes it. A fork run at the block shows it: the relayers are replaced by one address nobody holds a key for and all 0.0501 WETH paid out, while an ordinary ECDSA key's signature, a batch with the receiver changed and the made-up signature sent straight to the bridge are refused. Users have no withdrawal without signatures.
 
 ### Checks
 
@@ -199,3 +203,4 @@ The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (li
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-26: #5330: CRITICAL to MEDIUM at step 2 by the one-time-signer route (the owner, 2026-12-26): a fork run at the block shows the contract's own administration ending the forgery and paying the pool out.
