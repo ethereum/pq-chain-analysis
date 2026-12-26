@@ -3,7 +3,7 @@ id: contract-28ba4208-fixed-signer
 format: 2
 title: Holder reward claims wait on the operator's fixed signer key vouching
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Holders' rewards leave only on the fixed signer's signature; holders cannot make that account vouch.
 category: migration-notice
 pattern: PQ-17
@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Clone with no upgrade; holders send the claim, which needs the signer stored once at initialization; rewards are the holders' (nothing owed to creator or protocol); dormant, a transfer revives it"
   claims: "058a4c3cc47d61f8da295343c27582c967f6cd76910896b4b2352d21f0fa45c7"
+- who: "siriusthemaster:reader-5393, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at the card block: fixed signer/peers with no update, rescue, or exit path; others lose funds or have them locked, so CRITICAL under R3/R4 (the owner, 2026-12-25)."
+  claims: "0cb100d88060880ff6e758685810d00b4da6ad1e4cca93e68ee830b2e05e3d22"
 related:
 - contract-0d0ae4c4-fixed-signer
 ---
@@ -232,3 +238,4 @@ Same code as the card contract-0d0ae4c4-fixed-signer; its reading of the code ap
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of contract-0d0ae4c4-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): whose filled, the collection's address and name corrected, the holders read.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
