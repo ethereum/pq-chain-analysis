@@ -3,8 +3,8 @@ id: contract-755d0e80-signer-quorum
 format: 2
 title: "UNI NTT manager releases locked UNI on forgeable Wormhole guardian keys"
 status: confirmed
-severity: MEDIUM
-justification: "Forged guardian signatures release the UNI; its owner acts only on those same signatures."
+severity: HIGH
+justification: "Forged guardian keys release the UNI; its owner acts only on a message that 13 of the 19 guardians sign."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -169,6 +169,15 @@ checks:
   for:
   - what
   - evidence-2
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -199,7 +208,7 @@ This Wormhole transfer manager holds UNI locked for other chains. It pays UNI ou
 
 ### Mechanism
 
-The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and hands the transfer to the manager, whose threshold is one; in locking mode it transfers UNI from its balance. setTransceiver and upgrade are the owner's; the owner is Wormhole's governance executor 0x23fea551, which runs any call 13 guardians sign. So the same keys also upgrade the manager. Rated MEDIUM (exposure rubric, step 3): an upgrade or a new transceiver, which the guardians can still sign for.
+The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and hands the transfer to the manager, whose threshold is one; in locking mode it transfers UNI from its balance. setTransceiver and upgrade are the owner's; the owner is Wormhole's governance executor 0x23fea551, which runs any call 13 guardians sign. So the same keys also upgrade the manager. Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many.
 
 ### Checks
 
@@ -216,3 +225,4 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and hands the t
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by the lead (#5268) on the archive node and Etherscan; MEDIUM holds under R1/R2 (the owner, 2026-12-25): the fix, a post-quantum transceiver, is a vote of Wormhole's governance, the manager's own administration.
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): the owner acts only on what 13 of the 19 guardians sign.

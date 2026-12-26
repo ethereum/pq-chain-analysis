@@ -3,8 +3,8 @@ id: contract-401e0a0f-passkey-account
 format: 2
 title: 'Smart account with one fixed passkey key a quantum attacker could forge'
 status: confirmed
-severity: MEDIUM
-justification: 'One P-256 key, fixed in the code, signs every call; its holder can only move the funds to a new account.'
+severity: HIGH
+justification: "One P-256 key, fixed in the code, signs every call; the funds stay forgeable after the holder migrates."
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -146,7 +146,7 @@ This account runs any call signed by one P-256 key, written into its code. A qua
 
 ### Mechanism
 
-Unverified, 5,364 bytes, deployed through the CREATE2 deployer 0x4e59b44847b379578588920ca78fbf26c0b4956c by 0x6aab45835a210b572047eaa73472da09cf17c82d. Selector 0x4bb4ff24 takes a list of calls, a nonce and a deadline with a signature: it requires block.timestamp <= deadline and nonce == the stored nonce, hashes with SHA-256, rejects s above the order, staticcalls 0x100 with the constant key (qx, qy), then makes the calls. Each entry is (target, value, data), and its value is sent with the call (the loop at byte 0x3ef reads the second word at 0x466 and passes it to the CALL at 0x4b7), so a signed call can send any ETH the account holds as well as tokens. No owner, no admin, no key change, no upgrade path in the selectors (qx, qy, nonce, EXECUTE_TYPEHASH, 0x1f3219a0 a digest view, 0x4bb4ff24).
+Unverified, 5,364 bytes, deployed through the CREATE2 deployer 0x4e59b44847b379578588920ca78fbf26c0b4956c by 0x6aab45835a210b572047eaa73472da09cf17c82d. Selector 0x4bb4ff24 takes a list of calls, a nonce and a deadline with a signature: it requires block.timestamp <= deadline and nonce == the stored nonce, hashes with SHA-256, rejects s above the order, staticcalls 0x100 with the constant key (qx, qy), then makes the calls. Each entry is (target, value, data), and its value is sent with the call (the loop at byte 0x3ef reads the second word at 0x466 and passes it to the CALL at 0x4b7), so a signed call can send any ETH the account holds as well as tokens. No owner, no admin, no key change, no upgrade path in the selectors (qx, qy, nonce, EXECUTE_TYPEHASH, 0x1f3219a0 a digest view, 0x4bb4ff24). Rated HIGH (step 3; the owner's census session, 2026-12-26): a user's own funds stay forgeable after the user migrates their account, in a contract that cannot change.
 
 ### Checks
 
@@ -159,3 +159,4 @@ Unverified, 5,364 bytes, deployed through the CREATE2 deployer 0x4e59b44847b3795
 
 - 2026-12-09: filed for task #465: created at block 26,486,615, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): each call's value is forwarded (bytecode); value corrected from $0 to the 6 USDC held; team question dropped (#209).
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): a user's own funds stay forgeable after the user migrates, and the code cannot change.
