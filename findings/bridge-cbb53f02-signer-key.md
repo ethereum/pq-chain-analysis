@@ -3,8 +3,8 @@ id: bridge-cbb53f02-signer-key
 format: 2
 title: Bridge pays token deposits on its verify key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the verify key drains deposits at the daily cap; the fix is a new bridge the key's holder helps users move to.
+severity: CRITICAL
+justification: "Forging one key empties the pool; the owner can only name another such key, and users have no other way out."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,8 +30,8 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum signatures.
-evidence_level: source
+action: Tell users to bridge their DYP out now, and move deposits to a new bridge that checks post-quantum signatures.
+evidence_level: executed
 checks:
 - id: recover
   source: '0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4'
@@ -91,9 +91,8 @@ checks:
   file: Bridge.sol
   line: 578
   has: uint public dailyTokenWithdrawLimitPerAccount = 600_000e18;
-  says: a daily per-account cap of 600,000 tokens bounds each drain
+  says: the code starts with a daily cap for each account, which the owner can change
   for:
-  - what
   - notes
 - id: no-upgrade
   selector: '0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4'
@@ -122,6 +121,49 @@ checks:
   for:
   - justification
   - notes
+- id: cap-now
+  call: "0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4"
+  fn: "dailyTokenWithdrawLimitPerAccount()(uint256)"
+  is: 600000000000000000000000
+  says: "the owner's current cap is 600,000 tokens a day for each account, more than the bridge holds"
+  for: [what, evidence-2, notes]
+- id: forged
+  call: "0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4"
+  data: "0xfe55892d00000000000000000000000000000000000000000000272e122d42e9211e68f00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000003ade68b100000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000001b4962d73871949231b15279216fea41c84e78d941576fffed2d6f1af5ca20c1b47cc3c1e7d213cc45a9ca6de3fa696508f7bd543747c6b77c717ec330412f679a"
+  from: "0x00000000000000000000000000000000c0ffee01"
+  is: "0x"
+  override: {"0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf"}}}
+  says: "with a test key as the verify key, one signed withdrawal pays any account all 185,022 DYP"
+  for: [what, evidence-2, justification, notes]
+- id: forged-refused
+  call: "0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4"
+  data: "0xfe55892d00000000000000000000000000000000000000000000272e122d42e9211e68f00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000003ade68b100000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000001b4962d73871949231b15279216fea41c84e78d941576fffed2d6f1af5ca20c1b47cc3c1e7d213cc45a9ca6de3fa696508f7bd543747c6b77c717ec330412f679a"
+  from: "0x00000000000000000000000000000000c0ffee01"
+  reverts_with: "invalid signature!"
+  says: "the same call is refused while the real verify key is stored"
+  for: [notes]
+- id: no-sweep
+  source: "0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4"
+  file: Bridge.sol
+  lines: [637, 639]
+  has: "// function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external noContractsAllowed onlyOwner {"
+  says: "the owner's function to take tokens out is commented out"
+  for: [evidence-3, justification, notes]
+- id: owner-sets-key
+  call: "0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4"
+  data: "0xb6e66b16000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x32d021f3cb2b86df799f462eec15147774e31d48"
+  is: "0x"
+  says: "the owner, a plain account, can name another key"
+  for: [evidence-3, notes]
+- id: contract-owner-refused
+  call: "0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4"
+  data: "0xb6e66b16000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  reverts_with: "No Contracts Allowed!"
+  override: {"0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000000": "0x000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"}}}
+  says: "a contract made the owner cannot: the bridge refuses any caller with code"
+  for: [evidence-3, justification, action, notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
@@ -139,19 +181,21 @@ related: []
 
 ## What happens
 
-The bridge holds a single token's deposits and pays withdrawals on its verify key's ECDSA signature, up to a daily per-account cap. It holds 185,022 DYP at the block. Forging the verify key drains it.
+The bridge holds 185,022 DYP that users deposited and pays them out on its verify key's ECDSA signature. A quantum attacker who recovers that key takes all of it in one withdrawal. The owner can't take the tokens out, only name another such key.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4#code) recovers the signature with ECDSA and requires the stored verify key.
-- A signed withdrawal then [transfers](https://etherscan.io/address/0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4#code) the pool's tokens to the caller.
-- [deposit](https://etherscan.io/address/0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4#code) pulls the user's own tokens in.
+- [withdraw](https://etherscan.io/address/0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4#code) recovers the signature with ECDSA, requires the stored verify key and pays the caller. No other function pays out.
+- The daily cap for one account is 600,000 DYP and the [bridge](https://etherscan.io/address/0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4) holds 185,022. One forged withdrawal took all of it in a simulation.
+- The [owner](https://etherscan.io/address/0x32d021f3cb2b86df799f462eec15147774e31d48) can only name another key: the function to take tokens out is commented out, and a contract as owner is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deposit (Bridge.sol 607-614) pulls the trusted token 0x39b46b21 from the user (611). withdraw (615-625) is open to any non-contract caller: it refuses a replayed deposit id, recovers the signature with ECDSA (652) and requires the stored verifyAddress (0x072bc875, a plain account), then pays the caller from the pool (622) within the daily per-account cap (578, 627-633). setVerifyAddress (600-602) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds 185,022 DYP (unpriced here, so the header value is $0). The code is immutable: no proxy, no upgrade selector. The pool's only exit is verify-signed withdrawals, and withdraw refuses contract callers (571), so the funds reach a new deployment only through plain accounts, within the daily cap per account, with the verify key's help. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
+deposit (Bridge.sol 607-614) pulls the trusted token 0x39b46b21 from the user (611). withdraw (615-625) refuses a replayed deposit id, recovers the signature with ECDSA (652), requires the stored verifyAddress (0x072bc875, a plain account), and pays the caller (622) within the daily cap for one account. The source starts that cap at a lower or equal figure (578); the owner has it at 600,000 at the block. A deposit is paid back only on the other chain, or here on that signature.
+
+Rated CRITICAL (exposure rubric, step 2; the owner's R1 of 2026-12-25). There is no proxy, upgrade or sweep. The owner's only functions set the verify key (600) and the cap (603) or hand over ownership. Another key is as forgeable, and signing the pool out with it is no fix. The one-time-signer route needs a contract as owner that installs a signer, pays and removes it in one transaction; noContractsAllowed (571) refuses it. The owner's plain account could name a throwaway key and have a user withdraw in a later transaction, but its own key is as forgeable, and the throwaway signature is public before the key is removed.
 
 ### Checks
 
@@ -162,9 +206,10 @@ deposit (Bridge.sol 607-614) pulls the trusted token 0x39b46b21 from the user (6
 - Sourcify/Blockscout for 0xcbb53f02d29ec2ae25e378a94dc701442b1f2aa4: verified, name Bridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The bridge holds 185,022 DYP at block 26,600,000 (not a priced token, so the header value reads $0); tokens deposited later are exposed the same way.
-- setVerifyAddress installs another ECDSA key; it does not end the exposure.
+- The forged withdrawal and the refused contract owner are simulated calls with a planted key and a planted owner.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: MEDIUM to CRITICAL (#5330, step 2): a new bridge that users move to is not a fix when only the forgeable key pays them out (R1). The cap is corrected to the one on chain.
