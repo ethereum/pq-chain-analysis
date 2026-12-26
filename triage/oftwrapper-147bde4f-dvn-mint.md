@@ -260,6 +260,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: token-supply
+  call: "0xe343167631d89b6ffc58b88d6b7fb0228795491d"
+  fn: "totalSupply()(uint256)"
+  is: "531556331610484"
+  at: 26700000
+  says: "531,556,332 USDG exist on Ethereum"
+  for: [notes]
+- id: sell-token
+  call: "0xc061caa073f3d95f80f8e5428d32d2d76f5e1622"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [0, 1, "531556331610484"]
+  is: "9766727648848"
+  at: 26700000
+  says: "this Curve pool would pay 9,766,728 USDC for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -297,7 +312,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0x147bde4f997f0d4c7544ed0c55eacf1e5e6bf9c4: verified, name OFTWrapper
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Supply: 531,556,332 USDG, $531,503,176 at DefiLlama's quote on 2026-12-26. Its 15 DEX pools on Ethereum held $26,304,852 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Supply: 531,556,332 USDG. Curve's USDC pool 0xc061caa0 would have paid 9,766,728 USDC for that many. Other pools aren't counted.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30416, 30181, 30274, 30110, 30168.

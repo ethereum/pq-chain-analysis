@@ -267,6 +267,14 @@ checks:
   says: the same call from another account is refused
   for:
   - notes
+- id: sell-token
+  call: "0x0bdb2c3af83ee1d3196fa64d3162e54624b5f6b0"
+  fn: "get_dy(int128,int128,uint256)(uint256)"
+  args: [0, 1, "37894660848648"]
+  is: "2667644329597"
+  at: 26700000
+  says: "this Curve pool would pay 2,667,644 USDT for that many"
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -304,7 +312,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Sourcify for 0xd5d5a960dc2ba87349fd7977af0cd15a2b699355: verified, name OAdapterUpgradeable
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds test keys to each verifier's signers and changes nothing else; every contract runs its real code.
-- The token has no approved price, so value.usd is 0. Held: 37,894,661 USAT, $37,843,260 at DefiLlama's quote on 2026-12-26. Its 3 DEX pools on Ethereum held $5,002,345 in all (DexScreener, 2026-12-26).
+- The token has no approved price, so value.usd is 0. Held: 37,894,661 USAT. Curve's USDT pool 0x0bdb2c3a would have paid 2,667,644 USDT for that many. Other pools aren't counted.
 - One message for the whole balance pays.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30125.
