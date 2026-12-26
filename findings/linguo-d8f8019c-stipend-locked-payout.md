@@ -1,8 +1,8 @@
 ---
 id: linguo-d8f8019c-stipend-locked-payout
 format: 2
-title: "Kleros translation escrow pays its parties by a send anyone can trigger"
-status: candidate
+title: "Kleros translation escrow pays its parties by a send someone else can trigger"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Anyone may trigger the payout and loses nothing if it fails; a coded user's claim is cleared and the ETH stays."
 category: migration-notice
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd8f8019c025c2ba6745543d9a3c338de1b98c103#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 9
+  family: '0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200'
   upgradeable: "no"
   admin:
 value:
@@ -122,13 +122,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2ace5-238a-7116-a7e4-46e449a59d89, Ergo"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acceptTranslation, reimburseRequester and withdrawFeesAndRewards are public, resolve the task or clear the contribution, then pay the stored party with an unchecked send; the push checks show a coded payee receives nothing."
+  claims: "be4edad931400d07ad072c68fe775ba740940bd507b1d44af98c44b4d7a63d49"
 related: []
 ---
 
 ## What happens
 
-This Kleros escrow holds the price of a translation and the parties' deposits, and pays them out with send in calls anyone can make. It closes the task or clears the claim whatever happens, so if the payee's account has code that can't take the 2,300-gas stipend, the ETH stays here for good.
+This Kleros escrow holds the price of a translation and the parties' deposits, and pays them out with send in calls someone else can make. It closes the task or clears the claim whatever happens, so if the payee's account has code that can't take the 2,300-gas stipend, the ETH stays here for good.
 
 ## Evidence
 
@@ -139,7 +145,7 @@ This Kleros escrow holds the price of a translation and the parties' deposits, a
 
 ### Mechanism
 
-acceptTranslation (line 334) and reimburseRequester (312) need only a passed period. They set the task to Resolved, send the price and deposits (341, 323) ignoring the result, and set the amounts to 0. withdrawFeesAndRewards (476) is public for any beneficiary: it clears the contributions (490-491, 504-505 or 511) and sends the reward (514). executeRuling pays the parties the same way in the arbitrator's call (567-577). A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. The governor's functions change parameters only; no function sends ETH elsewhere. The contract holds nothing now and still takes tasks.
+acceptTranslation (line 334) and reimburseRequester (312) need only a passed period. They set the task to Resolved, send the price and deposits (341, 323) ignoring the result, and set the amounts to 0. withdrawFeesAndRewards (476) is public for any beneficiary: it clears the contributions (490-491, 504-505 or 511) and sends the reward (514). executeRuling pays the parties the same way in the arbitrator's call (567-577). A send to an account whose code needs more than 2,300 gas fails, the caller's transaction succeeds, and nothing records the claim again. The governor's functions change parameters only; no function sends ETH elsewhere. The contract holds no ETH now and still takes tasks.
 
 ### Checks
 
@@ -157,3 +163,4 @@ acceptTranslation (line 334) and reimburseRequester (312) need only a passed per
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26709000.
 - 2026-12-25: #5413: filed as a candidate under PQ-40, for Kleros's Linguo contracts (the lead's ruling on #209, 21:04: one card per code).
+- 2026-12-26: confirmed (#5489): acceptTranslation, reimburseRequester and withdrawFeesAndRewards re-read in the verified source: they pay a stored party by an unchecked send that a caller other than the payee can trigger, and close the task or clear the claim first. INFORMATIONAL under R3: only the payee that takes code loses.

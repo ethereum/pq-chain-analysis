@@ -2,7 +2,7 @@
 id: managedvalidator-967aa9c9-signer-quorum
 format: 2
 title: Bridge mints tokens on block signatures seven forgeable keys can pass
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Seven forged keys can pass any block signature to the bridge; its 3-of-5 Safe can upgrade to another checker.
 category: quantum-exposure
@@ -690,7 +690,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Seven distinct ECDSA signers of nine, no duplicates (BaseManagedValidator 100-115); withdrawRequest trusts them (1713), withdraw mints ALICE; the 3-of-5 Safe upgrades. The 422 ALICE run passes, and reverts without test keys."
+  claims: "2e62a9bc9eeb2897ad93de29fcffb8f1ae3c1ffdaf751ce97e088628beea982d"
 related: []
 ---
 
@@ -724,4 +730,5 @@ The fix: ProxyAdmin's owner is the Safe; `upgradeAndCall` from the Safe succeeds
 
 ### History
 
-- 2026-12-26: scaffolded by tools/new_finding.py; filed by skylenet:T-01a2b19d-f4bc-75cd-ad17-3ce2cf698a6d, DeepSeek; needs a reader outside skylenet.
+- 2026-12-26: filed by skylenet:T-01a2b19d-f4bc-75cd-ad17-3ce2cf698a6d (#5547).
+- 2026-12-26: confirmed by a second reader (#5583).
