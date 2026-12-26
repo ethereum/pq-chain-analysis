@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint recovers each signature with ecrecover (869), requires stored signers (870), threshold 2 with two signers read at the block, and the contract is Ownable/ReentrancyGuard with no upgrade"
   claims: "55e806bf7864815e25264e69d528e012fd0dcb6bd4d088febb981f2f8c1ff085"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (869-881) needs 2 stored signers' ecrecover; owner setThreshold(0) makes mint revert (848) while burn stays open and no pool is held, so forgery ends; no $ in claims"
+  claims: "176615cb715ac3873062f60935e440376bc7a5f5be9d7900d318963153c00d6b"
 related: []
 ---
 
