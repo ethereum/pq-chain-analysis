@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimAsset pays against a global exit root the manager posts only after rollup.verifier.verifyProof (AgglayerManager 1263-1266); rollups 8, 13, 15 use fflonk 0x9b9671db with a 0x08 call"
   claims: "fca48c6c7c575e2a5b8c62a192c0073be4e68ce43ffbc86c928acc88754f3c4f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. At block 26,700,000 each vault would pay the bridge's vbUSDC, vbUSDT, vbWBTC and vbETH out in full; LUMIA has no pool on Ethereum. Value and rating unchanged."
+  claims: "0f0494600a14d3dfcd14873c5d0615f64e1f119ada01ce3aabb2ff72076853b2"
 related:
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof
 - fflonkverifier-0775e113-fflonk-verifier
