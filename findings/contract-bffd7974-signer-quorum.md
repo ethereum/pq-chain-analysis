@@ -3,8 +3,8 @@ id: contract-bffd7974-signer-quorum
 format: 2
 title: "Deposit contract pays out on two of three validators' forgeable ECDSA keys"
 status: confirmed
-severity: MEDIUM
-justification: "Two forged keys release the deposits; the code is fixed, so funds must move to a new contract."
+severity: CRITICAL
+justification: "Two forged keys take the deposits; no role can move them or change the check, and users get out only on those keys."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -198,6 +198,19 @@ checks:
   for:
   - justification
   - notes
+- id: "admin-needs-signatures"
+  call: "0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678"
+  data: "0x7570bbc6000000000000000000000000000000000000000000000000000000003b9aca00000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000fde0790a0e0ebcc816657746d4220fabdbe92cb900000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xfde0790a0e0ebcc816657746d4220fabdbe92cb9"
+  reverts_with: "0xf1e86aa6"
+  says: "even the admin is refused a release that no validator signed (quorum error)"
+  for: [what, evidence-3, justification, notes]
+- id: "no-upgrade-fn"
+  selector: "0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -222,19 +235,19 @@ related:
 
 ## What happens
 
-This contract holds USDT and ETH users deposited. It releases them on ECDSA signatures from two of its three stored validators. A quantum attacker who derives two of those keys can sign releases of everything to any address.
+This contract holds USDT and ETH users deposited. It releases them on ECDSA signatures from two of its three stored validators. A quantum attacker who derives two of those keys can take everything. No role can move the money or change that check, and users have no other way out.
 
 ## Evidence
 
 - [The code](https://etherscan.io/address/0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678#code) recovers each signature with ecrecover, needs two, and requires each signer to be a stored validator.
 - [A release](https://etherscan.io/tx/0x374657063c59bd4906ab6a24fe2ac5cd0d862cfe6a359f174913eeccd3e6782f) succeeded on validator signatures.
-- It holds [11,569 USDT](https://etherscan.io/address/0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678).
+- It holds [11,569 USDT](https://etherscan.io/address/0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678). The [admin](https://etherscan.io/address/0xfde0790a0e0ebcc816657746d4220fabdbe92cb9) can pause it and swap the three validators for other ECDSA keys, but cannot release anything without two of their signatures.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified. The release function (0x7570bbc6) checks a deadline, needs at least two signatures, recovers each by a STATICCALL to address 1 and requires flagged, ascending signers. 0x2f29d581 replaces the three keys, from the admin role and only while paused. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new contract must be deployed and the funds released to it; the validators still sign, last in December 2026.
+Unverified. The release function (0x7570bbc6) checks a deadline, needs at least two signatures, recovers each by a STATICCALL to address 1 and requires flagged, ascending signers. 0x2f29d581 replaces the three keys, from the admin role and only while paused. The contract isn't a proxy. Rated CRITICAL (exposure rubric, R1, the owner, 2026-12-25): the code has no upgrade, the admin (0xfde0790a, which also holds the pauser, token and fee roles) can only install other ECDSA keys, and users get out only on a signed release. A release of the whole pool that validators sign, the old ones or new ones, is an ordinary payout and not a fix. The validators last signed in December 2026.
 
 ### Checks
 
@@ -244,6 +257,8 @@ Unverified. The release function (0x7570bbc6) checks a deadline, needs at least 
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify and Etherscan for 0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678: not verified
 - value at block 26,700,000: 0.14 ETH + 1 priced token = $11,769
+- The bytecode has 43 functions and two calls that can send money out. An abstract run of the code from each function reached them only from the release (0x7570bbc6) and from lock, which pulls a deposit in.
+- Run on a fork at block 26,700,000: 301 calls over all 43 functions, as the admin and as a stranger, paused and not, moved nothing. With two test keys as validators, one release took all USDT and another all ETH; none, one, or unlisted signatures were refused. The admin could pause, install its own validators and have them sign the USDT out.
 - Ruled out: a pause in force: paused() is false.
 - Ruled out: a contract signer: no isValidSignature selector.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
@@ -252,3 +267,4 @@ Unverified. The release function (0x7570bbc6) checks a deadline, needs at least 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: a new contract the validators release the funds to).
+- 2026-12-26: re-rated MEDIUM to CRITICAL for #5330 (R1, the owner, 2026-12-25; step 2: no fix can be counted on, and users can't leave without the forgeable parts).
