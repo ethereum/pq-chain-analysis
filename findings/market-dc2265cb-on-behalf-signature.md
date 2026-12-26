@@ -486,6 +486,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf/borrowOnBehalf check ecrecover == from only (no ERC-1271, no code check); market and escrow implementation not upgradeable; borrowing open; escrow value $142,604 over the listed borrowers, whose users."
   claims: "d98434f623a501f082c7dfec0390f11fe1f02864026c791f78201fdad986eb5f"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf accepts only ecrecover==from (Market.sol:507,530), no ERC-1271, immutable market and escrow; reach $101,525 recomputed from its reach and price checks"
+  claims: "ff7d630fdd251e13e9d6065c1178719b89e16cae1fb64e15f771c7d43cbe070a"
 related: []
 ---
 
