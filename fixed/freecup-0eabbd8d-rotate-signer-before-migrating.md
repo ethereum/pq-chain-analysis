@@ -2,7 +2,7 @@
 id: freecup-0eabbd8d-rotate-signer-before-migrating
 format: 2
 title: "Cup payouts stop if the attester's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Release needs the attester's signature; the owner can replace the attester with setAttester before or after migration."
 category: migration-notice
@@ -186,11 +186,17 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3"
+- who: "skylenet:T-01a2ad2a-3061-715f-9494-63063fdbffa3, DeepSeek"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fixed: only the approver sends release, and the owner, the same live account, replaces the attester by a direct call; after the deadline the funder is refunded. Covered, INFORMATIONAL."
+  claims: "bdda708b26d7c4ead0bc23d1efcd207e0d6f06b3a1429a79c0de2839b4324455"
 related: []
 ---
 
