@@ -2,7 +2,7 @@
 id: burnwithfromminttokenpool-f00b3b06-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint reUSD on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -74,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -150,11 +164,30 @@ checks:
   has: ") public virtual onlyOwner {"
   says: "only the owner can change the router of the pool"
   for: [evidence-3, action, justification, notes]
+- id: "setratelimit-src"
+  source: "0xf00b3b06690bc7e2bc6a9ccae55d17b7cd818465"
+  file: "contracts/pools/TokenPool.sol"
+  lines: [872, 875]
+  has: "_onlyOwnerOrRateLimitAdmin();"
+  says: "the owner or the rate limit admin changes the limits"
+  for: [notes]
+- id: "limitadmin"
+  call: "0xf00b3b06690bc7e2bc6a9ccae55d17b7cd818465"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0x8eec10616802ef639ca55c98ac856553fadefbad", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is the Safe 0x8eec1061"
+  for: [notes]
 - id: "limitkind"
   call: "0x8eec10616802ef639ca55c98ac856553fadefbad"
   fn: "getThreshold()(uint256)"
   is: 3
   says: "the limit admin is a Safe that acts on 3 signatures"
+  for: [notes]
+- id: "limit-owners"
+  call: "0x8eec10616802ef639ca55c98ac856553fadefbad"
+  fn: "getOwners()(address[])"
+  is: ["0x2a3ef2fed07d025b8b1f07d99c77471d11529db9", "0x28d8af3cf7286bdc34ae80cb90093dfa4dbb0020", "0x7dd97c12abd41c53b4f2b3df6b872753f9dabcaa", "0x1f76cc0ef4605f57478f3044e703af6b0c57a297", "0x0ae4eeaffda174f84c84c22f03a28f3aab02fbdc"]
+  says: "the limit admin Safe has five owners and acts on three signatures"
   for: [notes]
 - id: "proposer"
   call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
@@ -163,12 +196,32 @@ checks:
   is: true
   says: "0x8eec1061 proposes the timelock's actions"
   for: [notes]
+- id: "executor"
+  call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x8eec10616802ef639ca55c98ac856553fadefbad"]
+  is: true
+  says: "0x8eec1061 runs the timelock's actions"
+  for: [notes]
+- id: "canceller"
+  call: "0x69ddea332723cf5407151aaf68b9b076557fca93"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x8eec10616802ef639ca55c98ac856553fadefbad"]
+  is: true
+  says: "0x8eec1061 cancels the timelock's actions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 1,100,000 reUSD mint, timelock and 3-of-5 limit Safe roles, 13 limits and value re-read."
+  claims: "989d76380e2cce25c98e530d0ce8f7bf7c093e1fdd97f066829949fe3fd1dca1"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -176,7 +229,7 @@ related:
 
 ## What happens
 
-This pool mints Re Protocol Deposit Token on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, an attacker invents such messages and mints tokens to itself. Each of its 13 limits lets out 1,100,000 at once and 26,400,000 more a day.
+This pool mints Re Protocol Deposit Token on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker mints tokens to itself. Each of its 13 limits lets out 1,100,000 at once and 26,400,000 more a day.
 
 ## Evidence
 

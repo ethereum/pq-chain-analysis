@@ -2,7 +2,7 @@
 id: burnmintwithexternalmintertokenpool-36179b34-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint USDx on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -53,6 +53,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -96,7 +110,7 @@ checks:
   data: "0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000029dbbd42639f1296000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000c7d755a9b6965f4000000000000000000000000a1fa7777974312f7d801a8880714a218f76233f80000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002000000000000000000000000029662e238cd29de1e59d0b1513ee538acac1616300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
   from: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   is: "0x0000000000000000000000000000000000000000000000000c7d755a9b6965f4"
-  says: "on the word of the off-ramp the pool mints 0.90 USDx to an account it names"
+  says: "on the word of the off-ramp the pool mints 0.9000045 USDx to an account it names"
   for: [what, evidence-1, evidence-2, justification, whose, notes]
 - id: "stranger"
   call: "0x36179b3478a74bab95af394a43092c8819008d2b"
@@ -116,6 +130,37 @@ checks:
   is: 3
   says: "the owner is a Safe that acts on 3 signatures"
   for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d"
+  fn: "getOwners()(address[])"
+  is: ["0x18417ee98f4b46c15e324ba1e0a4f2cb9fad0013", "0xae89fd944a412a3e1f6a8dec586f9a040e8d69a3", "0x79170f93ca5d2d3cb56c3cdff84015960259c41a", "0x5cf29d864b929f4388ae1bdef5aef0e10c0c639e", "0xf43778acc624f04bbb3499f13694e9d1b728ac57", "0x73a50922f75a2e4a7cdb949489738f23251b7fb7"]
+  says: "the owner Safe has six owners and acts on three signatures"
+  for: [evidence-3, notes]
+- id: "limitadmin"
+  call: "0x36179b3478a74bab95af394a43092c8819008d2b"
+  fn: "getDynamicConfig()(address,address,address)"
+  is: ["0x80226fc0ee2b096224eeac085bb9a8cba1146f7d", "0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d", "0x0000000000000000000000000000000000000000"]
+  says: "the rate limit admin is the owner Safe"
+  for: [notes]
+- id: "minter"
+  call: "0x36179b3478a74bab95af394a43092c8819008d2b"
+  fn: "getMinter()(address)"
+  is: "0x694586b6ecc7d629be1370e6fa71243f5157d8e7"
+  says: "the pool mints through the external minter 0x694586b6"
+  for: [notes]
+- id: "outstanding"
+  call: "0x694586b6ecc7d629be1370e6fa71243f5157d8e7"
+  fn: "outstanding()(uint256)"
+  is: 900004583643614523
+  says: "the minter lets one mint up to 0.9000046 USDx at the block"
+  for: [notes]
+- id: "mintcap"
+  call: "0x694586b6ecc7d629be1370e6fa71243f5157d8e7"
+  data: "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000c7d7566804d0d3c"
+  from: "0x36179b3478a74bab95af394a43092c8819008d2b"
+  reverts_with: "0x32719616"
+  says: "a mint above that room is refused"
+  for: [notes]
 - id: "setrouter"
   call: "0x36179b3478a74bab95af394a43092c8819008d2b"
   data: "0xae39a257000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead"
@@ -134,7 +179,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-6 Safe, 0.9000045 USDx mint through the capped minter from the 6-of-16 ECDSA off-ramp."
+  claims: "3e92205ab36c09eb0ca7b1a16ac5b3fa3b26a2cc037d4675abc82715bc2c6a99"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -142,19 +193,19 @@ related:
 
 ## What happens
 
-This pool mints USDx on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. One message mints up to 0.90; the cap of its minter had no more room at the block.
+This pool mints USDx on Ethereum when a CCIP off-ramp delivers a message. With six forged signer keys and one sender key of Chainlink's, a quantum attacker invents such messages and mints tokens to itself. One message mints up to 0.9000045; the cap of its minter had no more room at the block.
 
 ## Evidence
 
 - [releaseOrMint](https://etherscan.io/address/0x36179b3478a74bab95af394a43092c8819008d2b#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
-- One message mints its receiver up to 0.90 [USDx](https://etherscan.io/token/0xa1fa7777974312f7d801a8880714a218f76233f8): the call was simulated from that off-ramp.
+- One message mints its receiver up to 0.9000045 [USDx](https://etherscan.io/token/0xa1fa7777974312f7d801a8880714a218f76233f8): the call was simulated from that off-ramp.
 - The pool's [owner](https://etherscan.io/address/0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d), a Safe that acts on 3 of 6 signatures, can point it at another router.
 
 ## Reviewer notes
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The mint was simulated from that off-ramp for 0.90 USDx; from another account the same call reverts.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The mint was simulated from that off-ramp for 0.9000045 USDx; from another account the same call reverts.
 
 Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
@@ -164,10 +215,10 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0xdeb538917b1c1ae6b81550a6c42a66d818cc6d6d
-- Sourcify and Etherscan for 0x36179b3478a74bab95af394a43092c8819008d2b: not verified
+- Sourcify, Etherscan and Routescan for 0x36179b3478a74bab95af394a43092c8819008d2b: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain (now, a day): 1,200, 1,200.
-- Who sets the limits: the owner. The token is minted through 0x694586b6, whose own cap had room for 0.90 USDx at the block; the room can change.
+- Who sets the limits: the owner. The token is minted through the external minter 0x694586b6, whose outstanding cap lets one mint at most 0.9000046 USDx at the block; the cap can change.
 - No verified source: the behaviour rests on the reads and simulations above.
 
 ### History

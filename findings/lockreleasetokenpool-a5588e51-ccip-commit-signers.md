@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-a5588e51-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures release the Olympus this pool locked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release the tokens it locked; Olympus's governance can change its router, once a safe one exists."
 category: quantum-exposure
@@ -74,6 +74,20 @@ checks:
   has: "address signer = ecrecover(hashedReport, uint8(rawVs[i]) + 27, rs[i], ss[i]);"
   says: "that off-ramp recovers each commit signature with ECDSA"
   for: [what, evidence-1, notes, justification]
+- id: "membership"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 321
+  has: "if (oracle.role != Role.Signer) revert UnauthorizedSigner();"
+  says: "each recovered signer must hold the Signer role"
+  for: [what, evidence-1, notes]
+- id: "transmitter"
+  source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
+  line: 275
+  has: "transmitter.role == Role.Transmitter"
+  says: "only a configured transmitter may send a report"
+  for: [what, evidence-1, notes]
 - id: "quorum"
   source: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
   file: "src/v0.8/ccip/ocr/MultiOCR3Base.sol"
@@ -169,6 +183,18 @@ checks:
   has: "function setRouter(address router_) external override givenEnabled onlyAdminRole {"
   says: "the owner contract changes the router when the admin role asks"
   for: [evidence-3, action, justification, notes]
+- id: "roles"
+  call: "0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e"
+  fn: "ROLES()(address)"
+  is: "0x6cafd730dc199df73c16420c4fcab18e3afbfa59"
+  says: "the owner contract resolves roles at 0x6cafd730"
+  for: [notes]
+- id: "enabled"
+  call: "0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e"
+  fn: "isEnabled()(bool)"
+  is: true
+  says: "the owner policy is enabled"
+  for: [notes]
 - id: "adminrole"
   call: "0x6cafd730dc199df73c16420c4fcab18e3afbfa59"
   fn: "hasRole(address,bytes32)(bool)"
@@ -207,7 +233,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2af17-9d1c-75ac-b50d-be078971e58d, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: Olympus timelock admin and config operator, 55,000 OHM release, six limits and value re-read."
+  claims: "8fdebd79dd273dc5ced53046c9b9a25aef022602e63ce87506fa6f412957be1e"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -238,7 +270,7 @@ Rated MEDIUM: Olympus's governance timelock (a one-day delay) runs the pool thro
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,700,000: 0x2cea7b722dbd6b03f0e857d11e53ecb698cc2b4e
 - Sourcify for 0xa5588e518ce5ee0e4628c005e4edabd5e87de3ad: verified, name LockReleaseTokenPool
-- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0; the pool holds 84,605.35 OHM, which is unpriced
 - Inbound limits by source chain (now, a day): 55,000, 55,000 (on 5 chains); 11,000, 11,000.
 - Who sets the limits: the owner. Through that contract, the admin role, its config operator 0xf489f38b or a rate limiter role changes them.
 
