@@ -4,8 +4,7 @@ format: 2
 title: Employers whose accounts take real code cannot disburse through the pool
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until an employer moves its account to real code; the relayer sends disburse, so the employer
-  cannot vouch.
+justification: 'Only the relayer sends disburse and it earns nothing, so an employer with real code cannot vouch in it.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -181,12 +180,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by source and call checks at the block: disburse is onlyRelayer with the relayer address read, verifyHash recovers with ecrecover against _senderAddress and signer1, the tokens are pulled by transferFrom, there is no ERC-1271 path, and 0 ETH is held."
   claims: "9caa071f8379c941f92f93cf3b8787c24894036b80653392905070443d94dde8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The relayer sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "517e62e1e4e7361e95614ef9a6f208fd9928d2f250cd0fd56bc306ad69320ca6"
 related: []
 ---
 
 ## What happens
 
-disburse pulls an employer's tokens into the pool when the relayer sends it and the employer's ECDSA signature verifies. Only the relayer address sends disburse, so an employer whose account takes real code cannot vouch. An EIP-7702 delegation works.
+disburse pulls an employer's tokens into the pool when the relayer sends it and the employer's ECDSA signature verifies. Only the relayer address sends it, and it is paid nothing, so an employer whose account takes real code cannot vouch. An EIP-7702 delegation works.
 
 ## Evidence
 
@@ -198,7 +203,7 @@ disburse pulls an employer's tokens into the pool when the relayer sends it and 
 
 ### Mechanism
 
-PrivacyPoolClear.sol: disburse (303-333) is public onlyRelayer (311); onlyRelayer (231-234) requires msg.sender == RELAYER_ADDRESS (at the block 0x2A385426FB84b1948Dbd9E3FAFcb28Fe23c9B8eE). It checks the relayer signature with verifyHash(_hashRelayer, _v[0], _r[0], _s[0]) == signer1 (315-318) and the employer signature with verifyHash(_hash1, _v[1], _r[1], _s[1]) == _senderAddress (321-324). verifyHash (245-255) calls ecrecover over the eth-signed hash (254). Neither ERC-1271 selector is in the runtime code, so an empty recovery does not equal a nonzero employer and the require reverts. Passing pulls the employer's tokens into the pool with safeTransferFrom(_senderAddress, address(this), _value) (328) and inserts the leaves (329-332). The relayer sends and the employer's account is never called before the check, so an employer whose account has real code cannot vouch. signer1 (240-242) and RELAYER_ADDRESS (228-230) are onlyOwner; the owner is 0x53127719c4A3E24AeaA751A6e76055140db80593. The contract holds 0 ETH at the block. The census records 16 recoveries on this code, the last at block 24,599,940.
+PrivacyPoolClear.sol: disburse (303-333) is public onlyRelayer (311); onlyRelayer (231-234) requires msg.sender == RELAYER_ADDRESS (at the block 0x2A385426FB84b1948Dbd9E3FAFcb28Fe23c9B8eE). It checks the relayer signature with verifyHash(_hashRelayer, _v[0], _r[0], _s[0]) == signer1 (315-318) and the employer signature with verifyHash(_hash1, _v[1], _r[1], _s[1]) == _senderAddress (321-324). verifyHash (245-255) calls ecrecover over the eth-signed hash (254). Neither ERC-1271 selector is in the runtime code, so an empty recovery does not equal a nonzero employer and the require reverts. Passing pulls the employer's tokens into the pool with safeTransferFrom(_senderAddress, address(this), _value) (328) and inserts the leaves (329-332). Only the relayer can send disburse, and the employer's tokens go to the pool, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The contract holds 0 ETH at the block. The census records 16 recoveries on this code, the last at block 24,599,940.
 
 ### Checks
 
@@ -215,3 +220,4 @@ PrivacyPoolClear.sol: disburse (303-333) is public onlyRelayer (311); onlyRelaye
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the relayer sends the call and earns nothing, so it stays no-vouch.
