@@ -2,9 +2,9 @@
 id: onestepproverhostio-e580c033-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: candidate
-severity: MEDIUM
-justification: "No inbox setting refuses blob batches; ending the forged-opening path takes an upgrade by the chain's administration."
+status: confirmed
+severity: LOW
+justification: "The chain has stopped; one Safe ends the path with a setting, removing the poster, and withdrawals still settle."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade the challenge manager's prover or the inbox so that no KZG blob opening decides a dispute before KZG can be broken.
+action: "Remove the chain's idle batch poster with setIsBatchPoster, so that nobody can add a blob batch."
 evidence_level: source
 primitive: kzg
 checks:
@@ -139,6 +139,32 @@ checks:
   is: "0x000000000000000000000000fdb1487798e3104ac23c885f9bc94b98102ff0bd"
   says: "the inbox runs the implementation 0xfdb14877"
   for: [justification, action, notes]
+- id: "remove-poster"
+  call: "0x88d3f3f43ecd46635bd9f546be7c4d52ebc20881"
+  data: "0xbca8c7b5000000000000000000000000af5800adf22301968613c37da9c3c2a486ea915a000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000446e7df3e7000000000000000000000000c1d59449a546ba80d332de629724df8e9a9e9584000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x798fa726f0b4df564681446d051b344e3fe4a6ca"
+  is: "0x"
+  says: "one Safe can remove the batch poster through the rollup's owner contract"
+  for: [justification, action, notes]
+- id: "poster-listed"
+  call: "0xaf5800adf22301968613c37da9c3c2a486ea915a"
+  fn: "isBatchPoster(address)(bool)"
+  args: ["0xc1d59449a546ba80d332de629724df8e9a9e9584"]
+  is: true
+  says: "the account that sent the last batch is still a batch poster"
+  for: [justification, action, notes]
+- id: "safe"
+  call: "0x798fa726f0b4df564681446d051b344e3fe4a6ca"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "that Safe needs 4 signatures"
+  for: [notes]
+- id: "nothing-pending"
+  call: "0x8f98f9ae2f2836ed3a628c23311ad9976b9fbf1b"
+  fn: "latestConfirmed()(uint64)"
+  is: 2757
+  says: "the last assertion made, 2757, is confirmed: none waits"
+  for: [justification, notes]
 - id: "blob-switch"
   source: "0xfdb1487798e3104ac23c885f9bc94b98102ff0bd"
   file: "src/bridge/SequencerInbox.sol"
@@ -165,13 +191,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; chain 2911 stopped posting, nothing pending; the Safe's setIsBatchPoster passes, and I simulated a forced-in message asserted and confirmed without the poster: LOW"
+  claims: "5b38670959eaaaa154d42a7dea5a179ffc2a27c56daab2674509d0fc5c0d21de"
 related: []
 ---
 
 ## What happens
 
-This prover settles single steps of Arbitrum-stack fraud proofs. It accepts a word of an L1 blob once the KZG precompile accepts its proof, so the setup's secret opens a blob to any value. Chain 2911 relies on it; with a batch poster's key to add a blob, that wins a dispute.
+This prover settles single steps of Arbitrum-stack fraud proofs. It accepts a word of an L1 blob once the KZG precompile accepts its proof, so the setup's secret opens a blob to any value. Chain 2911, which no longer posts, relies on it; a stolen poster's key can add the blob.
 
 ## Evidence
 
@@ -183,7 +215,7 @@ This prover settles single steps of Arbitrum-stack fraud proofs. It accepts a wo
 
 ### Mechanism
 
-executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, z is fixed by the requested offset (line 235), and the value claimed at z (line 237) enters machine memory once precompile 0x0a accepts the proof (line 199). The setup's secret opens a blob commitment at that z to any value. Chain 2911: inbox 0xaf5800ad, rollup 0x8f98f9ae, challenge manager 0xe8acc0e2, entry 0xd534457d, bridge 0x73c6af70. The rollup is live and its owner is 0x88d3f3f4. The validator whitelist is off. A forged opening needs a blob batch, which only a batch poster adds; the inbox has posted only calldata. The bridge holds no ETH and 308.1540 TOPIA, its native token, which has no price.
+executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, z is fixed by the requested offset (line 235), and the value claimed at z (line 237) enters machine memory once precompile 0x0a accepts the proof (line 199). The setup's secret opens a blob commitment at that z to any value. Chain 2911: inbox 0xaf5800ad, rollup 0x8f98f9ae, challenge manager 0xe8acc0e2, entry 0xd534457d, bridge 0x73c6af70. The rollup is not paused; its owner 0x88d3f3f4 acts for one Safe, 0x798fa726 (4 of 6). The validator whitelist is off. A forged opening needs a blob batch, which only a batch poster adds; the inbox has posted only calldata. The bridge holds no ETH and 308.1540 TOPIA, its native token, which has no price.
 
 ### Checks
 
@@ -196,9 +228,11 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - Found as a copy of 0xaf3d2a6b's code (init_code_hash), walked at block 26,700,000 from entry to challenge manager to rollup, which the bridge's rollup() names.
 - Batches: the inbox's SequencerBatchDelivered logs show only calldata (data-location byte 0) after its first batch (1, the separate-event kind); none since block 23,992,948.
 - Value: the prover holds $0; the bridge's ETH and native token are read in holdings.
-- Rating (lead, #5409, 19:48): the inbox refuses blobs only on an immutable switch, and its owner's setters replace posters, keysets, sequencers or limits: the fix is an upgrade, MEDIUM.
+- Rating: LOW (the owner's blob-path rule, 2026-12-26; the lead's test for stopped chains, #209, 2026-12-25). The chain has posted no batch since block 23,992,948 and none of its 2,757 assertions waits. Simulated at the block: the owner removes the poster; a user's message is forced in after the delay, asserted by a new validator and confirmed 45,818 blocks later with its send root in the outbox; a blob from the old poster is refused.
+- No token has ever entered the chain's three token gateways (0x9e795a6b, 0xa3ce2558, 0x86b6e73a).
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 (lead, 21:27: file the live copies), as a candidate, MEDIUM by the 19:48 ruling on #5409.
+- 2026-12-26: confirmed for #5490 by a second reader; MEDIUM to LOW: one setting ends the path on a stopped chain, run at the block.
