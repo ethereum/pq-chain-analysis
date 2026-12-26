@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Robinhood Chain trusts three of four ECDSA validator keys"
 status: confirmed
 severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have two owners, who would each have to switch to another module."
+justification: "Three forged keys pass any message; its routes have three owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -421,11 +421,48 @@ checks:
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000007dca030594c6695fc24b874917d0beaa387156390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000b76eaa8b8779f377248d1e9ca78550b156f5f7fb0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
   is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003965ac3d295641e452e0ea896a086a9cd7c6c5b6000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000442f580802ada1b1e83dcaf103682c59daee904e"
-  says: "who controls one route of each owner: 2 reads, no two owners the same"
+  says: "who controls one route of two of the three owners: they are not the same"
   for:
   - justification
   - action
   - notes
+- id: "deployer-432d"
+  call: "0x432d6de4502bfe1c23ba3d920207f215944bb695"
+  fn: "coinDeployer()(address)"
+  is: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  says: "the route 0x432d6de4 names this coin deployer"
+  for: [justification, notes]
+- id: "deployer-ism"
+  call: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  fn: "ism()(address)"
+  is: "0x10668fd452d5b14fd3b7aa2db57e4a5bf7ebcdeb"
+  says: "the deployer already holds a module, the one the route returns"
+  for: [notes]
+- id: "route-432d-ism"
+  call: "0x432d6de4502bfe1c23ba3d920207f215944bb695"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x10668fd452d5b14fd3b7aa2db57e4a5bf7ebcdeb"
+  says: "the module the route returns"
+  for: [notes]
+- id: "sw-3"
+  call: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  data: "0x2e779beb000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
+  from: "0xc9227e195cfa9a474108f37053d3015e3039d68c"
+  is: "0x"
+  says: "the account 0xc9227e19 names another module for the route 0x432d6de4 in one call"
+  for: [justification, action, notes]
+- id: "sw-3-other"
+  call: "0xee3b825351e4c1ae629bccdce5253c91768a99f3"
+  data: "0x2e779beb000000000000000000000000a56e1a374bfe91885c53702d2f51ddba95f0ec5a"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x52324c6a"
+  says: "another account is refused (NotBinder)"
+  for: [notes]
+- id: "sw-3-key"
+  code: "0xc9227e195cfa9a474108f37053d3015e3039d68c"
+  is: empty
+  says: "0xc9227e19 is an account without code"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -455,7 +492,7 @@ This Hyperlane module decides whether a message from Robinhood Chain is genuine:
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x07c747b0 0.0380 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 1 of them mints a token on a message, which no price here counts: iKAS. An aggregation module wants one of two: this module or 0x80406aac, with the same validators and the same threshold, so three keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Two independent owners would each have to act: 0x3965ac3d (2 routes), 0x442f5808. Nobody can fix 0x432d6de4, 0xff52c573, which no owner can switch; they release nothing with a price ($0). Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 5 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dca0305 3.3471 ETH; 0x07c747b0 0.0380 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. 1 of them mints a token on a message, which no price here counts: iKAS. An aggregation module wants one of two: this module or 0x80406aac, with the same validators and the same threshold, so three keys are enough for the largest route. Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Three independent owners would each have to act: 0x3965ac3d (2 routes), 0x442f5808, and 0xc9227e19, which sets the module of 0x432d6de4 through its coin deployer 0xee3b8253. Nobody can fix 0xff52c573, whose module can be set only once; it releases nothing with a price ($0). Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
 
 ### Checks
 
@@ -474,3 +511,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
+- 2026-12-26: two owners to three: 0xc9227e19 can switch 0x432d6de4 (#5330). MEDIUM kept.
