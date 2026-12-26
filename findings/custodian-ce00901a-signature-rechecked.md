@@ -3,8 +3,8 @@ id: custodian-ce00901a-signature-rechecked
 format: 2
 title: Gluon Custodian exits fail if its fixed operator takes real code
 status: confirmed
-severity: HIGH
-justification: Users present operator-signed entries later; the operator is fixed and nothing else moves those funds.
+severity: CRITICAL
+justification: "Users present operator-signed entries later; the operator is fixed and nothing gets the funds out."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: exitOnHalt and withdraw need the constructor-fixed operator's ecrecover signature (Custodian.sol:491,666,710), isOn is false; users who present entries cannot make the operator vouch"
   claims: "ccf16f29cd10409b61f8908978be4f1bfe9b650e82faf87a356dcdb6b595a47c"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "d0011fecc176ea494a6d520ae9dc4961cd132440cf64cda94c76277ac479493f"
 related: []
 ---
 
@@ -230,6 +236,8 @@ It is switched off and holds 34.68 ETH. Users exit with entries the operator sig
 
 deposit (lines 554-560) records users' ETH and tokens. The contract is off (isOn false); Stoppable has only switchOff (lines 139-144), no way back on. While off, a user leaves through exitOnHalt (702-714), which calls verifySignedBy(entry.hash, signature, operator) (line 710) and requires the caller to be the entry's account, or withdraw (658-674, line 666) for a confirmed withdrawal entry under the same operator signature. recover (514-530) uses ecrecover. operator is written only in the constructor (line 491); owners can add or remove owners but not change it, and the code is not upgradeable. reclaimDepositOnHalt (588-592) needs no signature but only covers deposits not yet in a confirmed gblock. Operator 0x5ccaaae7 has no code, nonce 83,660. The signature is an argument the user supplies (lines 702-711), so users present operator-signed entries they hold; the roots they prove against are frozen because submit is whenOn (line 749) and the contract is off, so the operator cannot revoke or replace them.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -243,3 +251,5 @@ deposit (lines 554-560) records users' ETH and tokens. The contract is off (isOn
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated HIGH to CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+

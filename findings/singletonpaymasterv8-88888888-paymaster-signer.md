@@ -20,8 +20,9 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 3596
+  whose: operator
+  basis: escrow
 activity:
   txs_90d: 151727
 impact: funds-loss
@@ -85,6 +86,13 @@ checks:
   for:
   - evidence-1
   - what
+- id: "ep-deposit"
+  call: "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x888888888888ec68a58ab8094cc1ad20ba3d2402"]
+  is: 1992860497357532364
+  says: "the operator's deposit for this paymaster at EntryPoint v0.8 is 1.9929 ETH"
+  for: [notes, whose]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -98,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the value changed: the EntryPoint v0.8 records 1.9929 ETH for this paymaster at the block, which a forged sponsorship spends as gas; the rest of the card is as before."
+  claims: "65dea374ef1648842ac2ac5696b43098d40ce1b4b658636e93e3bda93f383abf"
 related: []
 ---
 
@@ -122,8 +136,10 @@ validatePaymasterUserOp (line 55) calls _validatePaymasterUserOp, which dispatch
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Users' tokens are not taken via a forged sponsorship; ERC-20 transfers pull from the operation's own sender.
+- Value: the 1.9929 ETH deposit at EntryPoint v0.8, counted as escrow: it sits in the EntryPoint, and forged sponsorships spend it as gas.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: value 0 (held) to 3,596 (escrow): the EntryPoint deposit counted, for #5321. MEDIUM kept.

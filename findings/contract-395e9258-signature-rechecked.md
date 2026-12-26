@@ -3,7 +3,7 @@ id: contract-395e9258-signature-rechecked
 format: 2
 title: TFT bridge recipients lose their mint if a signer's account takes real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A signer's migration voids pending bridge mints; the recipient loses tokens, and the owner Safe can rotate or upgrade.
 category: voided-by-migration
 pattern: PQ-15
@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mints need three stored signers' signatures recovered by ecrecover (signers, required, ecrecover-call, invalid-sig); a migrated signer stops pending mints. The owner Safe can call setSigners and upgradeTo while an outsider cannot (set-signers-owner, upgrade-owner, safe-threshold): a simple update, LOW. Every check re-ran ok."
   claims: "7cd7037b8f570cfddd2c43836a5aaa3d3f17bcb9b474075a4fa250af21b8c0e7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: a pending mint needs all three stored signers, so one migration voids it unless the live 2-of-3 Safe replaces signers or upgrades (set-signers-owner, upgrade-owner). Every check re-ran at the block."
+  claims: "6de7bae981a9674b744d46b8652e07bf4bbbcaf0425b66f71d84fcd5e72b65d6"
 related: []
 ---
 
@@ -261,21 +267,24 @@ The TFT bridge token mints to a recipient when a transaction carries three signa
 
 ### Mechanism
 
-The proxy 0x395e9258 delegates to 0x3022415b... (8,190 bytes, unverified; decompilation linked above) and handles owner calls itself. Its mint f5d124de(to, amount, txnId, signatures) rejects a used txnId, reads the three signers and required count, digests (to, amount, txnId), recovers each signature with ecrecover (its only STATICCALL, to address 1), reverts InvalidSignature on a failure, then marks the txnId used and mints. The signers sign off chain; withdraw burns tokens to another chain, so the recipient's tokens already left when a mint is sent. With real code at a signer, ecrecover returns no address and the mint reverts for good: the recipient loses the bridged tokens. The owner Safe can setSigners or upgradeTo to replace the signers or the implementation (both revert for others): a simple update, LOW. Only the signer's own code could vouch, which it will not when it gains.
+The proxy 0x395e9258 delegates to 0x3022415b... (8,190 bytes, unverified; decompilation linked above) and handles owner calls itself. Its mint f5d124de(to, amount, txnId, signatures) rejects a used txnId, reads the three signers and required count, digests (to, amount, txnId), recovers each signature with ecrecover (its only STATICCALL, to address 1), reverts InvalidSignature on a failure, then marks the txnId used and mints. The signers sign off chain; withdraw burns tokens to another chain, so the recipient's tokens already left when a mint is sent. With real code at a signer, ecrecover returns no address and the mint reverts for good: the recipient loses the bridged tokens. The owner Safe can setSigners or upgradeTo to replace the signers or the implementation (both revert for others): a simple update, but the recipient loses the mint without it, so HIGH under R4. Only the signer's own code could vouch, which it will not when it gains.
+
+Rated HIGH (R4, the owner, 2026-12-25): the recipient loses its mint without the update.
 
 ### Checks
 
 - Header: proxy 2,144 bytes with empty EIP-1967 slots; implementation slot 0x226f5b... holds 0x3022415b...; value $0; 412 calls in 90 days to 2026-12-18.
 - getSigners() returns 0x9a6c7df7..., 0x2ddcf34e..., 0x629f331d..., all code-free (nonces 545, 0, 0); GetSignaturesRequired() is 3.
-- Ran the real mint calldata against the block's state (used flag cleared): three ECRECOVER calls recover the signers over digest 0xd14d07...; the txnId is marked used, the balance and totalSupply rise, and a log is emitted. A used txnId reverts "TFT transacton ID already known"; a bad byte reverts 0x8baa579f.
 - The only STATICCALL is at pc 0x15cf, to address 1; no ERC-1271 selector (1626ba7e, 20c13b0b); other functions do not reach it.
 - Owner: owners_list() is [0x1533a6f9...]; the owner is a Safe (masterCopy 0xd9db270c...) with three code-free owners, threshold 2, nonce 4. setSigners and upgradeTo revert for a non-owner; from the owner, upgradeTo writes the implementation slot and setSigners replaces the signers.
-- Ruled out PQ-17: the signers cannot cancel a mint (updates are owner-only); the recipient's tokens already left on the source chain, so PQ-15 applies; the owner's update makes it LOW.
+- Ruled out PQ-17: the signers cannot cancel a mint (updates are owner-only); the recipient's tokens already left on the source chain, so PQ-15 applies; the owner's update prevents the loss, so HIGH under R4.
 - Ruled out fixed gas: the mint forwards Solidity's computed gas to ecrecover. Ruled out same-call use: the signatures are checked in a later mint (0x46b732f2..., sent by signer 0x9a6c7df7...).
 - The decompiled file's name is the keccak256 of the implementation's runtime at the block (064cbca3...), so it describes this code.
-- The owner controls the signer set: its setSigners and upgradeTo both succeed (setSigners rejects required above the signer count or zero) and an outsider's reverts, so it can rotate or upgrade, and LOW stands.
+- The owner controls the signer set: its setSigners and upgradeTo both succeed (setSigners rejects required above the signer count or zero) and an outsider's reverts, so it can rotate or upgrade; without it the recipient loses the mint.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000; filed from #4008.
 - 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26660000; the owner-controls-the-signers question settled from the owner's update calls (LOW).
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the recipient loses its mint without the update.
+

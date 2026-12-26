@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: an admin sends withdraw and link; withdraw pays only the signed recipient and pays the admin nothing, so the admin is a set party that earns nothing and no-vouch stays"
   claims: "bd3123e025b8c195e6d24edfd0b7bc2ef1e43b5ca9faa4f5bae3ee9ae093b65b"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "bd3123e025b8c195e6d24edfd0b7bc2ef1e43b5ca9faa4f5bae3ee9ae093b65b"
 related: []
 ---
 
@@ -209,3 +215,5 @@ deposit credits msg.value to a wallet (line 74). withdraw is onlyAdmin (line 170
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: #3673: kept with unfixed: no-vouch under the lead's ruling: only an admin sends withdraw and link, so the holder's linked keys cannot be made to vouch.
 - 2026-12-23: #4936: re-judged under the owner's sender ruling: an admin sends and earns nothing; stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

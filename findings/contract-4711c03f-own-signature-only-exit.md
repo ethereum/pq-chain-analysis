@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The relayer's real delivery passes one block before it was sent and fails with one digit changed; only the relayer can send, and the user cannot refund itself."
   claims: "fcec00b76684a43e498ee6ad9f4cdb69b311f06acd307a5ef8be05c9a818e7ca"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "fcec00b76684a43e498ee6ad9f4cdb69b311f06acd307a5ef8be05c9a818e7ca"
 related: []
 unfixed: no-vouch
 checks:
@@ -192,3 +198,5 @@ This contract receives USDC from another chain with a signed order. One relayer 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: the user signs and loses, only the relayer can send.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

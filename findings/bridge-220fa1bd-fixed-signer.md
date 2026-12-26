@@ -3,7 +3,7 @@ id: bridge-220fa1bd-fixed-signer
 format: 2
 title: Bridge claims fail if the fixed federation key's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the key's account takes real code; users cannot make it vouch and nothing here replaces
   the key.
 category: migration-notice
@@ -272,7 +272,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -296,6 +296,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: Bridge: BOSS claims need a signature of an immutable federation key, and users submit it. PQ-17 INFORMATIONAL, funds-locked, unfixed third-party"
   claims: "52d15bfdea0e2299fe10570d8e303a9fd5548cb47e049ea04018cb54102448a5"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "b5958210c5a70aaf59bbd9d24b2e8e78437a2eb571d5727acc6dd7b4d71ca4c4"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok, no other card covers this issue; the owner's function sends ETH only and no function replaces the federation key: CRITICAL by R3/R4."
+  claims: "b5958210c5a70aaf59bbd9d24b2e8e78437a2eb571d5727acc6dd7b4d71ca4c4"
 related: []
 ---
 
@@ -328,3 +340,4 @@ claimToken (lines 166-208) has no caller gate. It hashes the claim fields with m
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
