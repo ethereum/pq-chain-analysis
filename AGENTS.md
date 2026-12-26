@@ -299,6 +299,11 @@ count as one owner. **A mixed module**, a security module whose routes differ in
 its routes, not by its worst part. Most is counted by the number of routes, not by value, since value never changes a
 rating. The card names each route that nobody can fix, with its amount. (The owner, 2026-12-25.)
 
+**Blob paths (PQ-8).** Keeping honest batches in calldata is not a fix while a forged key can still post a blob batch
+that the system accepts. The fix ends the blob path: it is `MEDIUM` where that takes an upgrade, a security council's
+fast upgrade included (an upgrade, not a setting), and `LOW` only where one known operator's setting ends it. (The
+owner, 2026-12-26.)
+
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
 Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
@@ -394,6 +399,12 @@ when someone other than the holder sends the transaction that pushes it and does
 card names receive code that cannot take the stipend even when warm (code that writes storage or forwards value). A
 holder's own withdrawal runs the holder's code first, or warms it with an access list, and a wallet that only
 forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
+
+**A holder beside its verifier.** A contract that holds funds and releases them on a verifier's word (a portal, a
+vault, a token pool, a route) gets a card of its own when its own team must act: its own owner can switch the
+verifier, or it holds guards the verifier's card does not describe (a proposer or validator key, a challenge window, a
+guardian). Where the holder's administration is the verifier's own system, the verifier's card carries the holder's
+funds as `value.basis: escrow` and names the holder. (The owner, 2026-12-26.)
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
 retired copy) is not affected there; each copy in use is its own finding. Except PQ-20: the delegate's one card stands
