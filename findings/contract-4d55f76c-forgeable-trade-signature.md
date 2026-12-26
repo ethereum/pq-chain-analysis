@@ -2,7 +2,7 @@
 id: contract-4d55f76c-forgeable-trade-signature
 format: 2
 title: "An EtherDelta copy sells deposits on order signatures that could be forged"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged ECDSA orders sell deposits for nothing; the admin can stop all trades with one setting."
 category: quantum-exposure
@@ -51,7 +51,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Forged ECDSA order sells a depositor's 100 ETH, another key's order is refused, no ERC-1271, admin EOA can set accountLevelsAddr; 2,479.06 ETH at the $1,559.36 feed is $3,865,740."
+  claims: "c9e00b6def412380cc704bfa39f4db5f8818b041f2f8f28519916d81b2a7066b"
 related:
 - contract-4d55f76c-signed-shortcut-lost
 - etherdelta-8d12a197-order-signature

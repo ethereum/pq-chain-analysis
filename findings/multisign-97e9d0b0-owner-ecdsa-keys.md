@@ -2,7 +2,7 @@
 id: multisign-97e9d0b0-owner-ecdsa-keys
 format: 2
 title: RLUSD can be minted without limit on two of 31 forgeable signer keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: Two forged keys mint unlimited RLUSD; RLUSD's admin multisig can move the minter role in one call.
 category: quantum-exposure
@@ -237,7 +237,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA recover (174), weight 2 of 31 signers (read 31 on node), 1bn RLUSD mint passes with two test keys, one refused; minter role and admin revoke/grant checked; $2.41B equals supply at the $1 feed."
+  claims: "1a35710f4a878a6c3491ac54ca8186cc591d571dae7d15ad27968e208f608e1b"
 related:
 - multisign-97e9d0b0-rotate-signer-before-migrating
 - multisign-97e9d0b0-sender-gas-limits

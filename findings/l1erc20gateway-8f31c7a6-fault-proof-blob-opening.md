@@ -2,7 +2,7 @@
 id: l1erc20gateway-8f31c7a6-fault-proof-blob-opening
 format: 2
 title: "Chain 190415's gateway pays out its HPP if a forged blob opening wins"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged blob opening can win a dispute; the owner's Safe can set another prover, but a blob-free one must be built."
 category: classical-exposure
@@ -147,7 +147,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chain 190415 one-step prover accepts KZG proof (OneStepProverHostIo.sol:183); gateway holds 689.7M HPP and pays on counterpart messages; Safe 4/11 can name another prover"
+  claims: "8dd6900eedaa981387ade8e2d654855741c7688ac6cdb525a1ee88b69cdecea5"
 related:
 - onestepproverhostio-ddad5e59-fault-proof-blob-opening
 ---

@@ -2,7 +2,7 @@
 id: sequencerinbox-5fd4f8c1-da-committee-bls
 format: 2
 title: GEN chain's batch data rests on a one-member BLS committee quantum can forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged committee key hides the chain's data; the rollup's owner can end the committee path with one setting."
 category: classical-exposure
@@ -262,7 +262,19 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Keyset 0xc2c008db is live with one member and one signature (log); inbox gate checks only the registered keyset (line 634); forged vote accepted from the poster only; real vote verifies via 0x0f."
+  claims: "10c55f139fbd81d38589518ae8b9ccdc8a42d6391135b459ed98ef92a192e9fb"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: keyset-live and keyset-log show a registered one-member, one-vote keyset; batch and vote-real show a real committee vote passing EIP-2537; invalidate and set-keyset back the owner's one setting that ends the path, and the fork run record shows votes refused after it with calldata batches and withdrawals still working: LOW by the rubric's one-known-operator setting"
+  claims: "f15d763cab0cc238c97905186754ee554cb20cd7bd013a7faea7b044eacea2a9"
 related:
 - sequencerinbox-85ec1b91-da-committee-bls
 - onestepproverhostio-ddad5e59-fault-proof-blob-opening

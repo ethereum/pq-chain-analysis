@@ -2,7 +2,7 @@
 id: optimismportal2-d5ec14a8-fault-proof-blob-opening
 format: 2
 title: "World Chain's portal pays out if a forged blob opening wins a dispute"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged blob opening can win a dispute; the owner's Safe can set another game, but a blob-free one must be built."
 category: classical-exposure
@@ -216,7 +216,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: games of type 1 run the PreimageOracle KZG opening (PreimageOracle.sol:351); portal holds 4,534 ETH, bridge 824M WLD, 155 WBTC; Safe 3/6 owns the factory"
+  claims: "79ea0ead07286cb60739bc642664924e76806d02458d9676970146bbb9c9d43b"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
