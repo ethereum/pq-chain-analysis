@@ -3,8 +3,8 @@ id: duckbridge-aad2458f-signer-key
 format: 2
 title: DuckBridge pays token claims on its verify key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the verify key drains deposits at the daily cap; the fix is the key signing them to a new bridge.
+severity: CRITICAL
+justification: "Forging the verify key drains deposits; the owner can set only another key, and its rescue refuses registered tokens."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -274,8 +274,15 @@ checks:
   says: 'withdrawFees(4) from the owner reverts at the block'
   for:
   - notes
+- id: fee-capped
+  source: '0xaad2458f2a279accd9f6d11fb991369f83a47b07'
+  file: DuckBridge.sol
+  line: 837
+  has: '_amount.sub(_fee)'
+  says: 'a deposit reverts when its fee is above its amount, so recorded fees never exceed what was paid in'
+  for: [notes]
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -303,7 +310,7 @@ The bridge holds deposits of the tokens its owner registers and pays cross-chain
 
 ### Mechanism
 
-transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user (834): the constructor registers two (786-809) and addToken (919-933) lets the owner add more; at block 26,600,000 indices 1 to 9 hold eight distinct tokens. transferReceipt (841-871) is open to any caller: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no ETH and 165.52 of the token at index 4, 0x6ff1bfa1 (live, unpriced, so value.usd stays 0), and none of the other registered tokens. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees, 906-914, pays a token's whole recorded fee to the owner, and for index 4 the recorded 2,025.4 exceeds the 165.52 held, so it reverts; emergencyWithdraw refuses registered tokens, 951), so the fix is a new deployment the verify key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the verify key's holder acting.
+transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user (834): the constructor registers two (786-809) and addToken (919-933) lets the owner add more; at block 26,600,000 indices 1 to 9 hold eight distinct tokens. transferReceipt (841-871) is external with no modifier: it refuses a replayed claim, requires the token live (857), recovers the signature over (tokenIndex, from, to, amount, chainId, index, this) with ecrecover (1036) and requires the stored verifyAddress (0x29c3321c, a plain account), then pays the named recipient from the pool (866) within the daily per-token cap when one is set (861-864; the token at index 1 has none, the token at index 2 about 327,701 a day). updateVerifyAddress (873-876) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds no ETH and 165.52 of the token at index 4, 0x6ff1bfa1 (live, unpriced, so value.usd stays 0), and none of the other registered tokens. The code is not a proxy: the EIP-1967 slots are empty (the one DELEGATECALL in the code is the OpenZeppelin Address library's) and there is no upgrade selector. The pool's only exit is verify-signed claims (withdrawFees, 906-914, pays a token's whole recorded fee to the owner, and for index 4 the recorded 2,025.4 exceeds the 165.52 held, so it reverts; emergencyWithdraw refuses registered tokens, 951). Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can set only another verify key, emergencyWithdraw refuses registered tokens and withdrawFees pays only recorded fees, which cannot exceed what was paid in; the key signing the pool out is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -321,3 +328,4 @@ transferRequest (DuckBridge.sol 821-838) pulls a registered token from the user 
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the tokens (the owner registers more than two, eight now) and the holdings (165.5 of one, not empty).
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

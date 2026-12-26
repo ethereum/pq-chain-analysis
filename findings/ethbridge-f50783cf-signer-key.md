@@ -3,8 +3,8 @@ id: ethbridge-f50783cf-signer-key
 format: 2
 title: ETHBridge pays any token out on its signer key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the signer key drains whatever is deposited; the fix is the key signing it to a new bridge.
+severity: CRITICAL
+justification: "Forging the signer key drains the deposits; the owner can set only another ECDSA signer, and nothing else pays out."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -119,7 +119,7 @@ checks:
   for:
   - action
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -147,7 +147,7 @@ The bridge pays any token out to a caller on its signer key's ECDSA signature; d
 
 ### Mechanism
 
-transit (browser/ETHBridge.sol 793-797) pulls any token the depositor names (795). withdraw (799-815) is open to any caller: it refuses a reused withdraw id (800), recovers the signature over (chainId, this, token, amount, sender, withdrawId) with ECDSA (810) and requires the stored signer (0x4a626229, a plain account — the same account as owner()), then pays the caller (812). changeSigner (817-819) is onlyOwner and installs another ECDSA key. The signer can move any deposited token out by signing a withdrawal naming a recipient it chooses — the way to fund a new deployment. At block 26,600,000 the bridge holds no ETH and about 501,429,793 of the token 0x3b4f7cb9 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): a new deployment, the signer key's holder acting.
+transit (browser/ETHBridge.sol 793-797) pulls any token the depositor names (795). withdraw (799-815) is external with no modifier: it refuses a reused withdraw id (800), recovers the signature over (chainId, this, token, amount, sender, withdrawId) with ECDSA (810) and requires the stored signer (0x4a626229, a plain account — the same account as owner()), then pays the caller (812). changeSigner (817-819) is onlyOwner and installs another ECDSA key. The signer can move any deposited token out by signing a withdrawal naming a recipient it chooses — the way to fund a new deployment. At block 26,600,000 the bridge holds no ETH and about 501,429,793 of the token 0x3b4f7cb9 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can set only another signer, and only withdraw pays; the key signing the tokens to a new bridge is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -165,3 +165,4 @@ transit (browser/ETHBridge.sol 793-797) pulls any token the depositor names (795
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (about 501 million of an unpriced token, not about $0).
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

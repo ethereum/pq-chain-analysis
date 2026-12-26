@@ -3,8 +3,8 @@ id: bridgeassisttransferupgradeable-1b2322a5-relayer-signatures
 format: 2
 title: WETH bridge pays transfers on its three relayers' ECDSA signatures
 status: confirmed
-severity: MEDIUM
-justification: Forging the three relayer keys pays out the WETH; the fix is the relayers signing it out to a new bridge.
+severity: CRITICAL
+justification: "Forged relayer keys pay out the WETH; the manager can install only ECDSA relayers, and the clone can't be upgraded."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -152,7 +152,7 @@ checks:
   - evidence-3
   - justification
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -180,7 +180,7 @@ This bridge holds WETH that users send to other chains and pays transfers arrivi
 
 ### Mechanism
 
-The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (lines 2557-2616) is whenNotPaused, refuses an unsupported source chain and a used nonce, recovers each non-empty signature with ECDSA.recover (2858) and reverts unless it equals relayers[i] (2579), requires relayerConsensusThreshold (3 of 3 at the block), and pays amount x exchangeRate less the fee through _afterFulfill (3288). setRelayers (2660-2687, MANAGER_ROLE, a 2-of-4 Safe) replaces the relayers with other ECDSA keys. Rated MEDIUM (exposure rubric, step 3): the clone cannot be upgraded, and setRelayers installs only other ECDSA keys; the fix is a new bridge that the three relayers move the WETH to by signing transfers to it. Users have no withdrawal without signatures.
+The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (lines 2557-2616) is whenNotPaused, refuses an unsupported source chain and a used nonce, recovers each non-empty signature with ECDSA.recover (2858) and reverts unless it equals relayers[i] (2579), requires relayerConsensusThreshold (3 of 3 at the block), and pays amount x exchangeRate less the fee through _afterFulfill (3288). setRelayers (2660-2687, MANAGER_ROLE, a 2-of-4 Safe) replaces the relayers with other ECDSA keys. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the clone cannot be upgraded and setRelayers installs only other ECDSA keys; the relayers signing the WETH to a new bridge is an ordinary payout, not a fix. Users have no withdrawal without signatures.
 
 ### Checks
 
@@ -198,3 +198,4 @@ The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (li
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

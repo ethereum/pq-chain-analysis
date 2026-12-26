@@ -4,7 +4,7 @@ format: 2
 title: EliteBridge pays approved tokens on its signer key's ECDSA signature
 status: confirmed
 severity: MEDIUM
-justification: Forging the signer key drains the approved tokens deposited; the fix is the key signing them to a new bridge.
+justification: "Forging the signer key drains the approved tokens; the owner's failsafe can move them to a new bridge."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -113,6 +113,7 @@ checks:
   for:
   - action
   - notes
+  - justification
 - id: no-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -144,7 +145,7 @@ checks:
   - what
   - notes
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -190,3 +191,4 @@ deposit (EliteBridge.sol 272-280) pulls an owner-approved token from the user (2
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; named the 100 unpriced tokens it holds; the owner's failsafe exit re-checked.
+- 2026-12-26: #5330: MEDIUM kept under R1 (the owner, 2026-12-25), on the owner's failsafe, which moves any balance, no longer on the signing key.

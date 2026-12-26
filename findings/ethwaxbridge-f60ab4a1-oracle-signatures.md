@@ -3,8 +3,8 @@ id: ethwaxbridge-f60ab4a1-oracle-signatures
 format: 2
 title: ETHWAX bridge releases RFOX on three oracles' ECDSA signatures
 status: confirmed
-severity: MEDIUM
-justification: Forged oracle keys drain the 3,539,272 RFOX held; the fix is three oracles signing it to a new bridge.
+severity: CRITICAL
+justification: "Forged oracle keys drain the RFOX held; the owner can change only oracles and threshold, and its rescue refuses RFOX."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -124,8 +124,15 @@ checks:
   for:
   - justification
   - action
+- id: rescue-refuses
+  source: '0xf60ab4a139fca6bb30b20c5ac5bbbff64bf1b080'
+  file: contracts/ETHWAXBRIDGE.sol
+  line: 262
+  has: 'require(tokenAddress != rfox, "Token locked");'
+  says: 'the owner''s token rescue refuses RFOX, the token users lock'
+  for: [justification, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -153,7 +160,7 @@ The bridge holds 3,539,272 RFOX, all of it users' locked deposits. claim, open t
 
 ### Mechanism
 
-bridge (ETHWAXBRIDGE.sol 120-131) pulls the depositor's RFOX in (273) and adds it to totalLocked. claim (184-225) is open to any caller: it decodes the signed data (188), recovers each signature with ECDSA (202) and counts it only when the signer is a stored oracle and has not signed this claim (205-207), then needs threshold, three (215-218), and releases the RFOX to the named recipient (220, 282-287). At block 26,600,000 the bridge holds 3,539,272 RFOX, all of it totalLocked, users' deposits (the value tool prices no RFOX, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. regOracle (39) and updateThreshold (227) are onlyOwner and install other ECDSA keys. The held RFOX has a way out to a new deployment: three oracle signatures verify a claim naming any recipient, and release pays it by safeTransfer (284). Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to, the held RFOX signed out by three oracles.
+bridge (ETHWAXBRIDGE.sol 120-131) pulls the depositor's RFOX in (273) and adds it to totalLocked. claim (184-225) is external with no modifier: it decodes the signed data (188), recovers each signature with ECDSA (202) and counts it only when the signer is a stored oracle and has not signed this claim (205-207), then needs threshold, three (215-218), and releases the RFOX to the named recipient (220, 282-287). At block 26,600,000 the bridge holds 3,539,272 RFOX, all of it totalLocked, users' deposits (the value tool prices no RFOX, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. regOracle (39) and updateThreshold (227) are onlyOwner and install other ECDSA keys. The held RFOX has a way out to a new deployment: three oracle signatures verify a claim naming any recipient, and release pays it by safeTransfer (284). Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can change only the oracles and the threshold, and transferAnyERC20Token refuses RFOX; oracles signing it to a new bridge is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -171,3 +178,4 @@ bridge (ETHWAXBRIDGE.sol 120-131) pulls the depositor's RFOX in (273) and adds i
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

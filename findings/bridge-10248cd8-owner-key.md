@@ -3,8 +3,8 @@ id: bridge-10248cd8-owner-key
 format: 2
 title: Bridge pays deposits out on its owner key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the owner key drains the deposits; the fix is the key signing them to a new deployment.
+severity: CRITICAL
+justification: "Forging the owner key drains the deposits; releases need the owner's ECDSA signature, and nothing else pays out."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -127,7 +127,7 @@ checks:
   - what
   - notes
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -155,7 +155,7 @@ The bridge pays deposited tokens or ETH out only against its owner's ECDSA signa
 
 ### Mechanism
 
-release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, caller, amount, id and the bridge, and requires signedByOwner (71-77), which compares hash.recover(signature) with owner(); then it pays the tokens to the named recipient (68). releaseWETH (43-53) unwraps and sends ETH the same way (51). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge holds no WETH (and no ETH); its holdings of other tokens were not read. The code is immutable: no proxy, no upgrade selector. The pool's only exit is owner-signed releases, so the fix is a new deployment the owner key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the owner key's holder acting.
+release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, caller, amount, id and the bridge, and requires signedByOwner (71-77), which compares hash.recover(signature) with owner(); then it pays the tokens to the named recipient (68). releaseWETH (43-53) unwraps and sends ETH the same way (51). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge holds no WETH (and no ETH); its holdings of other tokens were not read. The code is immutable: no proxy, no upgrade selector. The pool's only exit is owner-signed releases. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can install only a new owner key, and only release and releaseWETH pay; that key signing the tokens out is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -172,3 +172,4 @@ release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

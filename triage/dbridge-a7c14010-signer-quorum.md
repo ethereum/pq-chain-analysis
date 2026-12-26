@@ -3,8 +3,8 @@ id: dbridge-a7c14010-signer-quorum
 format: 2
 title: DBridge pays withdrawals on three relayers' ECDSA signatures
 status: candidate
-severity: MEDIUM
-justification: Forged relayer keys pay the pooled deposits; the fix is three relayers signing the held VOW to a new bridge.
+severity: CRITICAL
+justification: "Forged relayer keys pay the pooled deposits; admins can grant only ECDSA relayer roles, and nothing else pays out."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -121,8 +121,15 @@ checks:
   says: the bridge is live, not paused
   for:
   - notes
+- id: admin-role
+  source: '0xa7c14010afa616fa23a2bb0a94d76dd57dde644d'
+  file: contracts/DBridge.sol
+  line: 128
+  has: '_grantRole(DEFAULT_ADMIN_ROLE, msg.sender);'
+  says: 'the deployer holds the admin role, which grants the other roles, the relayer role included'
+  for: [justification, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -150,7 +157,7 @@ The live bridge holds 567,038,455 VOW, about half its 1,142,857,140 supply, depo
 
 ### Mechanism
 
-deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (270) or burns them (268). bridge (298-352) requires the caller to hold RELAYER_ROLE (299) and at least three signatures (315); _verifyWithdraw (478-512) recovers each with ECDSA.recover (509) and bridge requires every recovered signer to hold RELAYER_ROLE (322-325). It marks the transaction verified (342). withdraw (440-470) then pays txn.sender by transfer (459) or mint (457). At block 26,600,000 the bridge is live (paused false) and holds 567,038,455 VOW, about half the token's 1,142,857,140 supply, pulled in by deposits (the value tool prices no VOW, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector, and it has no owner or admin getter. The held funds have a way out to a new deployment: three relayer signatures verify a withdrawal naming any sender (331), and withdraw pays it by safeTransfer (459). Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to, the held funds signed out by three relayers.
+deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (270) or burns them (268). bridge (298-352) requires the caller to hold RELAYER_ROLE (299) and at least three signatures (315); _verifyWithdraw (478-512) recovers each with ECDSA.recover (509) and bridge requires every recovered signer to hold RELAYER_ROLE (322-325). It marks the transaction verified (342). withdraw (440-470) then pays txn.sender by transfer (459) or mint (457). At block 26,600,000 the bridge is live (paused false) and holds 567,038,455 VOW, about half the token's 1,142,857,140 supply, pulled in by deposits (the value tool prices no VOW, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector, and it has no owner or admin getter. The held funds have a way out to a new deployment: three relayer signatures verify a withdrawal for any depositor address (331), and withdraw pays it by safeTransfer (459). Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the admin and governor change roles and token settings, not the pool; three relayers signing the held funds out is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -167,3 +174,4 @@ deposit (DBridge.sol 236-294) takes the depositor's tokens in by transferFrom (2
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

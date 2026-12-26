@@ -3,8 +3,8 @@ id: bridge-b323692b-oracle-signatures
 format: 2
 title: TON bridge unlocks locked tokens on six of nine oracles' ECDSA signatures
 status: confirmed
-severity: MEDIUM
-justification: Forged oracle keys unlock the locked tokens; the fix is six oracles signing the tokens out to a new bridge.
+severity: CRITICAL
+justification: "Forged oracle keys unlock every held token; no owner or upgrade changes the check, and users can't leave without it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -149,7 +149,7 @@ checks:
   for:
   - what
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -177,7 +177,7 @@ This bridge holds tokens users lock to receive wrapped tokens on TON. unlock pay
 
 ### Mechanism
 
-unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)/3 signatures, six of the nine oracles at the block, sorted by signer, each an oracle, each checked by checkSignature (SignatureChecker.sol 7-39) with a plain ecrecover; the digest is then marked finished and the voted amount paid. allowLock and disabledTokens gate only lock, not unlock. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken take the same vote, so the oracles can replace one another but not the signature scheme. Rated MEDIUM (exposure rubric, step 3): no upgrade, and a new oracle set is again ECDSA; the fix is a new bridge that six oracles move the held tokens to by signing unlocks to it. Users have no withdrawal of their own.
+unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)/3 signatures, six of the nine oracles at the block, sorted by signer, each an oracle, each checked by checkSignature (SignatureChecker.sol 7-39) with a plain ecrecover; the digest is then marked finished and the voted amount paid. allowLock and disabledTokens gate only lock, not unlock. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken take the same vote, so the oracles can replace one another but not the signature scheme. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): no upgrade and no owner; a new oracle set is again ECDSA, and six oracles signing the tokens to a new bridge is an ordinary payout, not a fix. Users have no withdrawal of their own.
 
 ### Checks
 
@@ -194,3 +194,4 @@ unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks and the TON link to the signed swap data.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.

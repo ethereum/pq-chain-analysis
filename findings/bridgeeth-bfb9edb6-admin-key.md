@@ -3,8 +3,8 @@ id: bridgeeth-bfb9edb6-admin-key
 format: 2
 title: BridgeEth pays frozen deposits on its admin key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the admin key drains the deposited tokens; the fix is the key signing them to a new bridge.
+severity: CRITICAL
+justification: "Forging the admin key drains the deposits; removeLiquidity reverts, so only the admin's ECDSA signature pays out."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -139,7 +139,7 @@ checks:
   for:
   - action
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -167,7 +167,7 @@ The bridge holds deposited tokens and pays them out on its admin key's ECDSA sig
 
 ### Mechanism
 
-freeze (contracts/BridgeBase.sol 53-66) pulls tokens from a user into the bridge (56). unFreeze (68-90) is open to any caller: it recovers the signature over (from, to, amount, nonce) with ECDSA (81) and requires the stored admin, then pays the tokens to to (84). changeAdmin (39) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds 5,546.34 of its token 0xa31b1767 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. The owner's removeLiquidity (48-51) reverts for any non-zero amount, because it subtracts from balances, which addLiquidity never writes (the result of add is dropped), so admin-signed unFreezes are the pool's only exit, so the fix is a new deployment the admin key signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, the admin key's holder acting.
+freeze (contracts/BridgeBase.sol 53-66) pulls tokens from a user into the bridge (56). unFreeze (68-90) is external with no modifier: it recovers the signature over (from, to, amount, nonce) with ECDSA (81) and requires the stored admin, then pays the tokens to to (84). changeAdmin (39) is onlyOwner and installs another ECDSA key. At block 26,600,000 the bridge holds 5,546.34 of its token 0xa31b1767 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. The owner's removeLiquidity (48-51) reverts for any non-zero amount, because it subtracts from balances, which addLiquidity never writes (the result of add is dropped), so admin-signed unFreezes are the pool's only exit. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): the owner can set only another admin key, and removeLiquidity reverts; the admin key signing the tokens out is an ordinary payout, not a fix.
 
 ### Checks
 
@@ -186,3 +186,4 @@ freeze (contracts/BridgeBase.sol 53-66) pulls tokens from a user into the bridge
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (5,546 of an unpriced token, not none); the only exit holds, since removeLiquidity always reverts.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
