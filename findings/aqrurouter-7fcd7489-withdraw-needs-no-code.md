@@ -333,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The 29.03 aqruUsdc withdrawal reverts because the vault holds no USDC, passes with USDC added, and refuses the account once it has code."
   claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: withdraw and withdrawAll refuse an account with code, the delegated staker's call is refused and passes once cleared, and the router holds the shares stated."
+  claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
 related: []
 ---
 
