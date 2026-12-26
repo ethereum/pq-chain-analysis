@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Before returning .hiphop to the zone, create a criterion with a new key and set it on the issuance with
   setGuard.
 evidence_level: source
@@ -326,6 +327,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: authorize compares ecrecover with the criterion's signer; the parent's owner switches it by createCriteria and setGuard; registration reverts now as the zone lost the ENS name"
   claims: "b74e2545e591eda9b1bb028ae39774ad685aceb3b9bf7c11d897b474c7ea4543"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed third-party is right: the registrant sends register and cannot make the signer vouch; the parent owner's key swap is the fix. The 27 checks pass (a census reader's accept before the Checks line was reworded to match)"
+  claims: "60c0920c8ae9c602fddc5e6eb81e3ff2bca37a175e645bf2db711a9745e1d0f3"
 related: []
 ---
 
@@ -347,7 +354,7 @@ PublicFoundry 0x057a...0e38 register (Base.sol lines 291-337) is open to anyone,
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: unfixed third-party: the registrant cannot make the signer vouch, but the parent's owner replaces the key by direct calls (createCriteria, then setGuard), so the key is never lost for good.
+- Coverage: the registrant sends and cannot make the signer vouch, so unfixed third-party; the parent's owner replaces the key by direct calls (createCriteria, then setGuard), which is the fix.
 - Ruled out: an ERC-1271 or code-size path for a signer with code: the guard only compares the recovered address with the stored signer (lines 45-48).
 - Ruled out: a fixed gas amount: OpenZeppelin ECDSA.recover calls ecrecover with all remaining gas.
 - Ruled out: the key already having code: the signer account has empty code and nonce 0 at the block.
@@ -358,3 +365,4 @@ PublicFoundry 0x057a...0e38 register (Base.sol lines 291-337) is open to anyone,
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-26: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: second reading (#5683): the registrant sends and cannot make the signer vouch, and a key swap by the parent's owner is no direct call that replaces the signature, so `unfixed: third-party`.
