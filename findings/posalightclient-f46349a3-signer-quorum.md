@@ -408,6 +408,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: three of five relayers sign roots and set changes only; the client holds no ETH or tokens and has no transfer function; the lane and verifier fix it in code; rated CRITICAL."
   claims: "279d8d578f0fb8a13ebaf41be7d07f9f7224a09e03f83ec0500430cc0a9b4370"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both consumers now point at endpoint 0xe420ae2e (light client 0x2802e5fa) and require that endpoint as sender, so nothing pays through this client unless an admin switches one back; LOW fits."
+  claims: "d3e5928a693755af1fe4e7c6e635a140c4f4077780ad49d28e395d7209c623bc"
 related:
 - posalightclient-f46349a3-rotate-signer-before-migrating
 ---
