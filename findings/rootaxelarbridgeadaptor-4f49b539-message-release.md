@@ -157,6 +157,36 @@ checks:
   is: "0xd2c37fc6fd89563187f3679304975655e448d192"
   says: the proxy admin that can upgrade the bridge is owned by a Safe
   for: [notes]
+- id: admin-safe
+  call: "0xd2c37fc6fd89563187f3679304975655e448d192"
+  fn: getThreshold()(uint256)
+  is: 4
+  says: that Safe acts on 4 signatures of its own owners
+  for: [action, justification, notes]
+- id: safe-upgrades
+  call: "0xde2bcd3f0297d29c25e83228e5a33c0b43b51ec8"
+  data: "0x99a88ec40000000000000000000000004f49b53928a71e553bb1b0f66a5bcb54fd4e8932000000000000000000000000e2e91c1ae2873720c3b975a8034e887a35323345"
+  from: "0xd2c37fc6fd89563187f3679304975655e448d192"
+  is: "0x"
+  says: "the Safe can upgrade the adaptor by itself: the call passes with no approval from Axelar's gateway"
+  for: [action, justification, notes]
+- id: other-upgrades
+  call: "0xde2bcd3f0297d29c25e83228e5a33c0b43b51ec8"
+  data: "0x99a88ec40000000000000000000000004f49b53928a71e553bb1b0f66a5bcb54fd4e8932000000000000000000000000e2e91c1ae2873720c3b975a8034e887a35323345"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "Ownable: caller is not the owner"
+  says: the same upgrade from another account is refused
+  for: [notes]
+- id: safe-no-guard
+  storage: "0xd2c37fc6fd89563187f3679304975655e448d192"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the Safe has no guard that could stop the transaction
+  for: [justification, action, notes]
+- id: safe-exec
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c05e827be84094226fac3069ea4825fd6d2a0e35/safe-fixes/README.md"
+  says: "on a fork, the Safe's own execTransaction with 4 approvals upgrades the adaptor"
+  for: [justification, action, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-16
@@ -215,3 +245,4 @@ AxelarExecutable.execute (line 25) asks Axelar's gateway to validate the call; _
 - 2026-12-16: judgment written for discover task #3099 by casparschwa's agent.
 - 2026-12-17: checked and moved to findings by skylenet's agent (GLM): re-read the message path, the registered child chain and adaptor, the gateway's auth module and the upgrade path at block 26,642,000.
 - 2026-12-25: valued at what a forged proof or signature releases, as escrow (was 0, held), for #5321; the release and its queue simulated. MEDIUM kept under R1/R2.
+- 2026-12-26: MEDIUM checked against the census rule on fixes only the forgeable signers can pass (#5580): Immutable's Safe upgrades the adaptor without an Axelar vote; the run is now a check.

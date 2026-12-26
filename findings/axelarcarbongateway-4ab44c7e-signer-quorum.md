@@ -172,6 +172,16 @@ checks:
   says: "a withdrawal stops only while the gateway is paused"
   for:
   - notes
+- id: safe-no-guard
+  storage: "0x69cfa6d0f45c02ae6a24db4a214013d0de4c6016"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the Safe has no guard that could stop the transaction
+  for: [justification, action, notes]
+- id: safe-exec
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c05e827be84094226fac3069ea4825fd6d2a0e35/safe-fixes/README.md"
+  says: "on a fork, the Safe's own execTransaction with 3 approvals upgrades the gateway"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -220,3 +230,4 @@ execute (AxelarCarbonExecutable) calls gateway.validateContractCall; a Withdraw 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: AxelarCarbonGateway is the most derived contract; its _authorizeUpgrade requires DEFAULT_ADMIN_ROLE, which the Safe holds and passes, so upgradeable stands. MEDIUM kept (step 3: an upgrade by the 3-signature Safe, or at Axelar).
+- 2026-12-26: checked that the Safe has no guard and can send the upgrade itself, with no Axelar vote (#5580); MEDIUM kept.
