@@ -4,7 +4,7 @@ format: 2
 title: Paused bridge vault releases deposits on two of three relay signers' ECDSA keys
 status: confirmed
 severity: MEDIUM
-justification: Two forged relay keys release the deposits once unpaused; the vault cannot be upgraded, so a new one is the fix.
+justification: Two forged relay keys take the deposits once unpaused; an owner contract with a post-quantum check can prevent it.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the vault paused and move users to a vault that checks post-quantum relay signatures.
+action: Hand ownership to a contract that checks a post-quantum signature and approves a one-time signer for each payout.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -156,8 +156,36 @@ checks:
   says: the vault holds 0.01 WETH
   for:
   - notes
+- id: only-payout
+  source: '0xe528eacd1801abf7df6c9bebf592fbe2659426d8'
+  file: OpBridgeVault.sol
+  line: 350
+  has: _safeTransfer(tokenAddress, request.recipient, netAmount);
+  says: the signed release is the only function that pays out tokens already in the vault
+  for:
+  - justification
+  - evidence-1
+  - notes
+- id: handover
+  call: '0xe528eacd1801abf7df6c9bebf592fbe2659426d8'
+  fn: transferOwnership(address)()
+  args:
+  - '0xca11bde05977b3631167028862be2a173976ca11'
+  from: '0xf4a731ce3fdea8f4be1c31bf2e733fd68cf2d456'
+  is: ''
+  says: the owner can hand its role to a contract
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-key
+  nonce: '0xf4a731ce3fdea8f4be1c31bf2e733fd68cf2d456'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - notes
 sources:
-- who: "parithosh:01a257ba-645f"
+- who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -174,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 relay ECDSA release confirmed in source (ecrecover 336, signer compare 313/317) and node (threshold 2, count 3); paused but owner can unpause, so dormant as the card states."
   claims: "3bba6b47b7186f21dfc5290d198fc1b19f56bd893145f7d27a93b4d508394175"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 ecrecover relay release (OpBridgeVault.sol 313-336) is dormant while paused; owner can unpause; one-time-signer route run on fork per #5330; no $ figure in claims"
+  claims: "7f7b36161d0b87cb6c2befa7ae17fe32863d306b4404734b51bc73c5aa092be5"
 related: []
 ---
 
@@ -191,7 +225,9 @@ This vault holds tokens users deposit to bridge out and releases tokens when two
 
 ### Mechanism
 
-releaseWithRelaySignatures (line 236, whenNotPaused) calls _releaseWithRelaySignatures, which requires relayThreshold (2) indexes and signatures and _verifyRelaySignatures (299-319): each is recovered with ecrecover (336) and must equal relaySigners[index] (313, 317); then the tokens are released. The vault is paused; setPaused (133) lets the owner, an account with an EIP-7702 delegation and nonce 93, unpause at any time, so the path is dormant, not closed. setRelaySigner (191-195) and the other setters install ECDSA keys only, and the contract has no upgrade. Deposits (375) pull users' tokens in; it holds 0.01 WETH and small amounts of other tokens. Rated MEDIUM (exposure rubric, step 3): no upgrade; the fix is a new vault that users move to.
+releaseWithRelaySignatures (line 236, whenNotPaused) calls _releaseWithRelaySignatures, which requires relayThreshold (2) indexes and signatures and _verifyRelaySignatures (299-319): each is recovered with ecrecover (336) and must equal relaySigners[index] (313, 317); then the tokens are released. The vault is paused; setPaused (133) lets the owner, an account with an EIP-7702 delegation and nonce 93, unpause at any time, so the path is dormant, not closed. setRelaySigner (191-195) and the other setters install ECDSA keys only, and the contract has no upgrade. Deposits (375) pull users' tokens in; it holds 0.01 WETH and small amounts of other tokens. Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
+
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: in one transaction it installed two made-up relay signers, unpaused, paid out all the WETH, paused and removed them. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0xf4a731ce is a key-held account with 93 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
@@ -203,8 +239,10 @@ releaseWithRelaySignatures (line 236, whenNotPaused) calls _releaseWithRelaySign
 - value at block 26,600,000: 0.00 ETH + 4 priced tokens = $26
 - Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
 - Project left empty: no check names the team.
+- Run on a fork at block 26,700,000: the owner's and a stranger's calls moved nothing. With test keys as relays, two signatures released all the WETH once unpaused; one signature, unlisted keys, or a paused vault were refused.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked at block 26,600,000 and moved to findings; added a check of the owner's EIP-7702 delegation.
+- 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.
