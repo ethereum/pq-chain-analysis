@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks and source establish ECDSA quorums for both required and all optional DVNs, quorum-authorized admin access, and the verified-packet path to OFTAdapter token release."
   claims: "32f3622c19e9fc1899b36a29f4955ceb882be0476add8ce15130728a9b01844a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ULN for Solana (eid 30168) needs 2 required + 2-of-3 optional ECDSA DVNs with quorums 2,1 and 2,1,1; lowest set is 5 keys; adapter holds 1,792,946,946 USDe (read ok)."
+  claims: "11bf1b5ac4cb6cb420f6e24ed22e064f70bc413ecb261ed95fc0c6ab11185220"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-38027580-dvn-ecdsa-signers

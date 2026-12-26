@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks and source establish ECDSA quorums for all configured DVNs, quorum-authorized admin changes, ULN packet verification, escrow transfers, and delegate-controlled configuration."
   claims: "be63c66beafc8e0b1ac76e90211726efc2da9db591bd0fb87cbbf42a2233ee82"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ULN for eid 30383 needs 2 required + 2-of-3 optional ECDSA DVNs with quorums 2,1 and 2,1,1; lowest set is 2+1+1+1=5 keys; adapter holds 112,015,538 sUSDe (read ok)."
+  claims: "d6c7dafc26e86f998d8585685d38edc1b6897c37baa8b2b814d411fd3c7b81e1"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-38027580-dvn-ecdsa-signers

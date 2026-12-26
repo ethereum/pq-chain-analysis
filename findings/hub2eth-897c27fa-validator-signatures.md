@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source ties batch payouts to an ECDSA validator quorum; pinned checks and the cited execution confirm use and holdings, while guardian rescue cannot replace verification."
   claims: "26bd453c1a3c939b17d32a901768891607e298614c1cf54bf446b460d17ae021"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch (Hub2Eth.sol 791) pays after ecrecover power > threshold 2,863,311,530; balances 17,141 USDT, 3,328 USDC, 0.26 WBTC read ok; guardian panicHalt at line 1073."
+  claims: "4b980b8284cc8868297679ddefd4728f7ef89b5cc7f7072e2a55320f1edcb7ed"
 related: []
 ---
 

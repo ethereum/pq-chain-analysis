@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold at epoch 23: 12 validators, threshold 9; LBTC supply and the mailbox link read."
   claims: "53610964973d5135036f2b81487004dd013b0f9c27c44c7476868ea9a4ef2f18"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA 9-of-12 at epoch 23 (Consortium.sol 207-240) and bridge limit 300 LBTC/10,800s hold; $14.5M matches the card's LBTC price; Bascule keys' signatures are on chain (tx 0xc28bff1b)."
+  claims: "7496baf3e6259cf1a17f581ed89d6b411f56170c60f041a3846a09fabb85216a"
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---
