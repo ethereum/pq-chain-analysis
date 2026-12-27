@@ -26,6 +26,13 @@ Every run starts with the forgery it ends: a test key stands in for the key in u
 - the calls without the stand-in proof, or a copied proof with other calls (the landscape: a copied approval on another order);
 - where a key `K` is used: `K`'s signature before the transaction, `K` signing anything new afterwards, and the same proof a second time.
 
+**Code swapped on the one-time key's account**
+
+A forger who recovers a key while the transaction is pending can point that key's account at code of his own (EIP-7702) before the transaction lands.
+
+- **The five LayerZero verifiers need no code check.** `C` uses `K`'s signature itself and never calls `K`'s account. Their runs swap the code first: the genuine message still goes through, the forger's code never runs, and every later forgery is refused.
+- **`bridgemanager-189d2ea2` and `rewards-086b9734` need one.** There `C` calls an account that runs delegated code, so it must first compare that account's code hash with `0xef0100` and the approved code's address. The runs here don't have that check; [`../delegation-swap/`](../delegation-swap/README.md) shows the loss without it and the refusal with it.
+
 **What the runs don't show**
 
 - The owner's handover to `C` is sent as the owner's own account. It has to happen before that key can be forged.

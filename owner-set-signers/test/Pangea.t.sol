@@ -57,6 +57,10 @@ contract PangeaTest is Base {
         refused(THIEF, address(C), runData("wrong", c, n2), "the calls without the stand-in proof");
         Call[] memory bad = new Call[](1); bad[0] = Call(dvn, set(THIEF));
         refused(THIEF, address(C), runData("s2", bad, n2), "a copied proof with other calls");
+        // a forger who recovers K while the transaction is pending swaps the code of K's account first
+        vm.signAndAttachDelegation(address(new Snatcher()), FRESH);
+        accepted(THIEF, THIEF, "", "a forger with K's key points K's account at his own code");
+        yes(K.code.length == 23, "K's account runs the forger's code");
         accepted(ANY, address(C), runData("s2", c, n2), "one transaction: K becomes signer, passes the message, is removed; the message is delivered");
         yes(IERC20(x.coin).balanceOf(USER) > 0, "the rightful recipient holds the coins");
         eq(IPDVN(dvn).admin(), address(C), "C is still the admin");

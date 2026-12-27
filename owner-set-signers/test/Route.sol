@@ -99,3 +99,9 @@ contract Base {
     function commitData(Pkt memory p) internal pure returns (bytes memory) { return abi.encodeCall(IULN.commitVerification, (p.header, p.payloadHash)); }
     function receiveData(Pkt memory p) internal pure returns (bytes memory) { return abi.encodeCall(IEndpoint.lzReceive, (Origin(p.eid, p.sender, p.nonce), p.app, p.guid, p.message, "")); }
 }
+
+// a forger's code for K's account: whatever calls K takes over the verifier or names the forger as signer
+contract Snatcher {
+    event Called();
+    fallback() external payable { emit Called(); revert("the forger's code ran"); }
+}
