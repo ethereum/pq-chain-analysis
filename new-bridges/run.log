@@ -1,0 +1,131 @@
+Ran 3 tests for test/Bridges.t.sol:KoreTest
+[PASS] test_228e764f_btc() (gas: 801269)
+Logs:
+  the bridge may NOT mint its token today: the test grants it the role
+  refused: two forged signatures sent by an account without the relayer role (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  refused: the same, once another account is a relayer (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  ok: the relayer itself sends them
+  ok: the bridge minted its token
+
+[PASS] test_2e8ec51f_lockmint() (gas: 772000)
+Logs:
+  the bridge may mint its token today
+  refused: two forged signatures sent by an account without the relayer role (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  refused: the same, once another account is a relayer (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  ok: the relayer itself sends them
+  ok: the bridge minted one wrapped coin
+
+[PASS] test_f3bc6fc9_vault() (gas: 616787)
+Logs:
+  refused: two forged signatures sent by an account without the relayer role (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  refused: the same, once another account is a relayer (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  ok: the relayer itself sends them
+  ok: the vault paid 1 ETH, put there for the test
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 34.36ms (34.11ms CPU time)
+
+Ran 2 tests for test/Bridges.t.sol:LockTest
+[PASS] test_8ac0785b() (gas: 1369802)
+Logs:
+  held by the bridge (whole tokens): 1000000000
+  refused: a release signed by keys that are not the signers (0x8baa579f)
+  ok: with test keys as the two signers, any account's forged release pays
+  ok: the thief holds one percent of the supply
+  refused: a second forged release the same day (0xcc70389d)
+  ok: C becomes the admin and removes both forgeable signers
+  ok: C is the admin
+  refused: the old admin setting the signers (0x82b42900)
+  refused: a release forged with the old keys (0x8baa579f)
+  refused: the fresh keys' release before the transaction (0x8baa579f)
+  refused: the calls without the stand-in proof (stand-in PQ check failed)
+  ok: one transaction: fresh signers, one release, signers removed
+  ok: the rightful recipient is paid
+  refused: a release forged with the fresh keys afterwards (0x8baa579f)
+  refused: the same proof a second time (stand-in PQ check failed)
+
+[PASS] test_97d5621b() (gas: 2188805)
+Logs:
+  ok: the bridge is paused today
+  held by the bridge (whole tokens): 1000000000
+  refused: a release signed by keys that are not the signers (0x8baa579f)
+  ok: with test keys as the two signers, any account's forged release pays
+  ok: the thief holds one percent of the supply
+  refused: a second forged release the same day (0xcc70389d)
+  ok: C becomes the admin and removes both forgeable signers
+  ok: C is the admin
+  refused: the old admin setting the signers (0x82b42900)
+  refused: a release forged with the old keys (0x8baa579f)
+  refused: the fresh keys' release before the transaction (0x8baa579f)
+  refused: the calls without the stand-in proof (stand-in PQ check failed)
+  ok: one transaction: fresh signers, one release, signers removed
+  ok: the rightful recipient is paid
+  refused: a release forged with the fresh keys afterwards (0x8baa579f)
+  refused: the same proof a second time (stand-in PQ check failed)
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 25.43ms (25.30ms CPU time)
+
+Ran 2 tests for test/Bridges.t.sol:RuneTest
+[PASS] test_5cdd25ef() (gas: 6143951)
+Logs:
+  ok: a coin launched and bought out on the fork graduates
+  ok: a guardian in use
+  ok: a guardian in use
+  ok: a guardian in use
+  ok: two guardian signatures confirm the coin, from any account
+  refused: a mint signed by keys that are not guardians (0x274cf401)
+  ok: with two test keys as guardians, any account's forged deposit mints
+  ok: the thief holds the coins a holder had moved to Bitcoin
+  refused: a forged mint above what holders moved out (0x9e361bd1)
+  ok: C becomes the owner and removes every forgeable guardian
+  ok: C is the owner
+  refused: the old owner adding a guardian (0x118cdaa7)
+  refused: a mint forged with the old keys (0x274cf401)
+  refused: the fresh keys' mint before the transaction (0x274cf401)
+  refused: the calls without the stand-in proof (stand-in PQ check failed)
+  ok: one transaction: fresh guardians, one mint, guardians removed
+  ok: the rightful recipient is paid
+  refused: a mint forged with the fresh keys afterwards (0x274cf401)
+  refused: the same proof a second time (stand-in PQ check failed)
+
+[PASS] test_6fbca6ee() (gas: 6087857)
+Logs:
+  ok: a coin launched and bought out on the fork graduates
+  ok: a guardian in use
+  ok: a guardian in use
+  ok: a guardian in use
+  ok: two guardian signatures confirm the coin, from any account
+  refused: a mint signed by keys that are not guardians (0x274cf401)
+  ok: with two test keys as guardians, any account's forged deposit mints
+  ok: the thief holds the coins a holder had moved to Bitcoin
+  refused: a forged mint above what holders moved out (0x9e361bd1)
+  ok: C becomes the owner and removes every forgeable guardian
+  ok: C is the owner
+  refused: the old owner adding a guardian (0x118cdaa7)
+  refused: a mint forged with the old keys (0x274cf401)
+  refused: the fresh keys' mint before the transaction (0x274cf401)
+  refused: the calls without the stand-in proof (stand-in PQ check failed)
+  ok: one transaction: fresh guardians, one mint, guardians removed
+  ok: the rightful recipient is paid
+  refused: a mint forged with the fresh keys afterwards (0x274cf401)
+  refused: the same proof a second time (stand-in PQ check failed)
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 33.61ms (33.46ms CPU time)
+
+Ran 2 tests for test/Locks.t.sol:LocksTest
+[PASS] test_c533cb95() (gas: 310869)
+Logs:
+  ok: the one signer in use is the owner's own account
+  refused: a signer's signature sent by an account other than the owner (Not the owner)
+  refused: another key's signature sent by the owner (Signature Verification Failed)
+  refused: the signer's signature sent by the owner, after it passed the check ()
+
+[PASS] test_fb210ac2() (gas: 404151)
+Logs:
+  ok: the one signer in use is the owner's own account
+  refused: a signer's signature sent by an account other than the owner (Not the owner)
+  refused: another key's signature sent by the owner (Signature Verification Failed)
+  refused: the signer's signature sent by the owner, after it passed the check ()
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 18.40ms (18.22ms CPU time)
+
+Ran 4 test suites in 113.16ms (111.80ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
