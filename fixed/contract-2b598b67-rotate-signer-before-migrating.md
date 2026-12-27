@@ -45,6 +45,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 1-of-2 fixed-owner wallet using ecrecover with fixed executor and no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
   claims: "87ee78aa88148d4139931c1e295edceeae7fb9c08a169ec16ae020104be2d70e"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the fixed executor 0xe70df3d9 sends the signed call (a stranger''s call reverts no-permission); it calls an owner''s wallet first, which vouches for its signature.'
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the stored executor may call execute: stranger-no-permission passes on the node (no-permission); fixed owner set, no setter or ERC-1271, zero recovery is no owner; every other claim backed"
+  claims: "59b7069a2d4ea081629e8894d02af87e484146db4a9b70bc2a2c54bf6a58b316"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A census reader (StampB) accepted this card with its caller-gate check; only that check's says text was shortened to the 140-character limit, same meaning; every check passes on the node."
+  claims: "b341360c2f8f3a46cef255931de7e977612c78087a592d5758c95bd3ae013160"
 related: []
 primitive: ecrecover
 checks:
@@ -185,6 +202,14 @@ checks:
   selector: '0x2b598b671a2090028c646b33724c0b6af8921e39'
   fn: isValidSignature(bytes32,bytes)
   absent: true
+- id: stranger-no-permission
+  call: '0x2b598b671a2090028c646b33724c0b6af8921e39'
+  data: '0xf12d394f00000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000dd8ae9e18af1de571ee21f82bb707816753e5a3c000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000018ae5ec99b2eab2a7c66223f25b108486738cc0144d8a05b5e6316e274c832dda00000000000000000000000000000000000000000000000000000000000000013da09da83f6deb1722c6442bd7b95752134c384ecfc8990a9d34256e695332160000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: no-permission
+  says: a real past execute input (tx 0xc7998b33, same code) sent from a stranger reverts no-permission at the caller gate
+  for:
+  - notes
 ---
 
 ## What happens
