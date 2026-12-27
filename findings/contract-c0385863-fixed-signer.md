@@ -3,8 +3,8 @@ id: contract-c0385863-fixed-signer
 format: 2
 title: "Bridge withdrawals stop if three of its seven council keys take real code"
 status: confirmed
-severity: CRITICAL
-justification: "Five of seven stored signers must sign; users can't make one vouch, and only the signers' signatures replace one."
+severity: HIGH
+justification: "Five of seven stored signers must sign, and users can't make one vouch; only the signers can install a new check."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -34,6 +34,52 @@ unfixed: third-party
 action: "Replace a council key, by five signatures, before its account takes real code; keep at least five plain keys at all times."
 evidence_level: bytecode
 checks:
+- id: "new-verifier"
+  call: "0xc03858631a160fa1baf6054d4ad734e386952d0e"
+  data: "0x47f5be0f0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000019745b800000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000999999999999999999999999999999999999999900000000000000000000000000000000000000000000000000000000000001453e95aba7abc34fea44ef1747501ca00849ee01dd8796fb20dab4079cc542cb375fd00e6389f6dd5b81a4f07d62c0f142bdec1301ef01711f70ccbb3269a339971cbae7dac6232153dd6acb6ca635d904687de9a93a40773044c6cedfe2eb1bddde145a4adfa4174e4fb129d7683bb5a8a736dc2d9e0e73b2171190b0c45ed3ec1a1bef3b8f878cfd4cf8f4fc3ccdb37893319c58fbf9e14411ce79aac7865311a6fb68e3d9148dd634eb7bc4b40eb60533a80be6ccbe098e4292ea55b8bbb768dee91bb0096f0588d5a7801ca1d764443896735c5debae1f9b78a36312aadac9e35ee2301b50cf445709df7fc5a4d9dc1e26736c91f0b42f8b20e355c5080705d246891bbd6774027997580cb4ee2bb57f75fd1897398a28cf6d7844e27016fff3d741b15e394dabac4bdea14129bc4af3fbe6b2f3f57f563ec1f4092896a9587d1fdc401b000000000000000000000000000000000000000000000000000000"
+  override:
+    "0xc03858631a160fa1baf6054d4ad734e386952d0e":
+      stateDiff:
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d3f": "0x0000000000000000000000009e7ee1b9d2cee0f728705efdcbbf36a890d10605"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d40": "0x0000000000000000000000005efb00f30cb8e8761d36542a812ff26374fee48f"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d41": "0x0000000000000000000000005a136aa703e05a91112ec6f278e51aa1c6a367ec"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d42": "0x0000000000000000000000002dd3ba46ed2d7062f6f89da12156d88dfa9600b2"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d43": "0x00000000000000000000000050ccc5135c1dae2f9f2c316b54dde1ddf2ef1733"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d44": "0x0000000000000000000000007767af4b2b8b3d873ff76c72e209d3ce4294f3ea"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d45": "0x000000000000000000000000fec29519390291c89d357b1bd8c4a7e524b230b5"
+    "0x9999999999999999999999999999999999999999":
+      code: "0x00"
+  is: "0x"
+  says: "with stand-in council keys, five signatures pass operation 4, which queues a new verifier"
+  for:
+  - justification
+  - notes
+- id: "new-verifier-four"
+  call: "0xc03858631a160fa1baf6054d4ad734e386952d0e"
+  data: "0x47f5be0f0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000019745b800000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000999999999999999999999999999999999999999900000000000000000000000000000000000000000000000000000000000001043e95aba7abc34fea44ef1747501ca00849ee01dd8796fb20dab4079cc542cb375fd00e6389f6dd5b81a4f07d62c0f142bdec1301ef01711f70ccbb3269a339971cbae7dac6232153dd6acb6ca635d904687de9a93a40773044c6cedfe2eb1bddde145a4adfa4174e4fb129d7683bb5a8a736dc2d9e0e73b2171190b0c45ed3ec1a1bef3b8f878cfd4cf8f4fc3ccdb37893319c58fbf9e14411ce79aac7865311a6fb68e3d9148dd634eb7bc4b40eb60533a80be6ccbe098e4292ea55b8bbb768dee91bb0096f0588d5a7801ca1d764443896735c5debae1f9b78a36312aadac9e35ee2301b50cf445709df7fc5a4d9dc1e26736c91f0b42f8b20e355c5080705d246891b00000000000000000000000000000000000000000000000000000000"
+  override:
+    "0xc03858631a160fa1baf6054d4ad734e386952d0e":
+      stateDiff:
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d3f": "0x0000000000000000000000009e7ee1b9d2cee0f728705efdcbbf36a890d10605"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d40": "0x0000000000000000000000005efb00f30cb8e8761d36542a812ff26374fee48f"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d41": "0x0000000000000000000000005a136aa703e05a91112ec6f278e51aa1c6a367ec"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d42": "0x0000000000000000000000002dd3ba46ed2d7062f6f89da12156d88dfa9600b2"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d43": "0x00000000000000000000000050ccc5135c1dae2f9f2c316b54dde1ddf2ef1733"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d44": "0x0000000000000000000000007767af4b2b8b3d873ff76c72e209d3ce4294f3ea"
+        "0xf652222313e28459528d920b65115c16c04f3efc82aaedc97be59f3f377c0d45": "0x000000000000000000000000fec29519390291c89d357b1bd8c4a7e524b230b5"
+    "0x9999999999999999999999999999999999999999":
+      code: "0x00"
+  reverts_with: "0xd6f42bea"
+  says: "with four of the same signatures it is refused"
+  for:
+  - justification
+  - notes
+- id: "new-verifier-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19c080520c3f6cfc33b52b5ad0fc9ce9712fb84f/verifier-upgrades/README.md"
+  says: "on a fork, anyone can install the queued verifier 21,600 blocks later, and the vault then asks it"
+  for:
+  - justification
+  - notes
 - id: "council"
   call: "0xc03858631a160fa1baf6054d4ad734e386952d0e"
   fn: "getCouncilMembers()(address[])"
@@ -349,7 +395,7 @@ Users deposit tokens in this bridge vault and withdraw them with signatures of f
 
 ### Mechanism
 
-Unverified code, read from bytecode, a decompilation and calls. The withdrawal 0x30fa9d6e takes a batch root, a token, an amount, a recipient, a Merkle proof, the source chain and the signatures; it passes them to the verifier (0xa8d87c62), which recovers each with ecrecover and counts different council members up to the threshold. Any account can send it. Changes go through one function, 0x47f5be0f, with an operation number from 0 to 11, a deadline and signatures: each of the 12 operations refuses bad signatures with the same error, even from a council member. A new verifier is only queued by such an operation; 0xd754b087 then installs it. Under the amended text a user sends the withdrawal and a council key cannot vouch in it: unfixed third-party (patterns.md PQ-17).
+Unverified code, read from bytecode, a decompilation and calls. The withdrawal 0x30fa9d6e takes a batch root, a token, an amount, a recipient, a Merkle proof, the source chain and the signatures; it passes them to the verifier (0xa8d87c62), which recovers each with ecrecover and counts different council members up to the threshold. Any account can send it. Changes go through one function, 0x47f5be0f, with an operation number from 0 to 11, a deadline and signatures: each of the 12 operations refuses bad signatures with the same error, even from a council member. Operation 4 queues a new verifier; 0xd754b087, open to anyone, installs it 21,600 blocks later (new-verifier-run). So the council can upgrade its own signature check. Under the amended text a user sends the withdrawal and a council key cannot vouch in it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -372,3 +418,4 @@ Unverified code, read from bytecode, a decompilation and calls. The withdrawal 0
 - 2026-12-24: title no longer says for good; a deposit check added; confirmed by a second reader.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (0x47f5be0f).
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
+- 2026-12-27: CRITICAL to HIGH by the owner's rule (R4, 2026-12-25): an upgrade is an update path even when only the same signers can vote for it, and the council can install a new verifier in this vault.
