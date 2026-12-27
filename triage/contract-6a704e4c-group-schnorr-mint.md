@@ -3,8 +3,8 @@ id: contract-6a704e4c-group-schnorr-mint
 format: 2
 title: Bridged Monero token mints on a Schnorr key a quantum attacker could recover
 status: candidate
-severity: MEDIUM
-justification: A forged group signature would authorize mints; the token cannot change, so the fix is a new token holders move to.
+severity: CRITICAL
+justification: "A forged group signature mints without limit; the token and its registry cannot change, and minting is open."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -178,7 +178,7 @@ zXMR is a token for Monero. It mints only under a batch root that a custody clus
 
 ### Mechanism
 
-Verified source (ZXMR.sol). authorize (75-85) reads the key bound to a slot in CustodyRegistry 0xa59b (line 77), folds the batch's leaves into a root and checks a Schnorr signature over (chain id, token, slot, root) with _schnorr (119-128): e = keccak(r, px, keccak(m)) mod n, then one ecrecover with px as r computes sG - eA and compares its address with r. A passing root is marked authorized (82). claim (87-95) mints a leaf of an authorized root to the recipient it names, once per deposit id. burn (105-112) destroys tokens and names a Monero address. With the secret behind a slot's key, anyone signs a root of their own leaves and mints. The registry binds a slot's key once (CustodyRegistry.sol 55-59), and the token has no owner, proxy or upgrade, so neither can switch the scheme.
+Verified source (ZXMR.sol). authorize (75-85) reads the key bound to a slot in CustodyRegistry 0xa59b (line 77), folds the batch's leaves into a root and checks a Schnorr signature over (chain id, token, slot, root) with _schnorr (119-128): e = keccak(r, px, keccak(m)) mod n, then one ecrecover with px as r computes sG - eA and compares its address with r. A passing root is marked authorized (82). claim (87-95) mints a leaf of an authorized root to the recipient it names, once per deposit id. burn (105-112) destroys tokens and names a Monero address. With the secret behind a slot's key, anyone signs a root of their own leaves and mints. The registry binds a slot's key once (CustodyRegistry.sol 55-59), and the token has no owner, proxy or upgrade, so neither can switch the scheme. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does.
 
 ### Checks
 
@@ -190,8 +190,9 @@ Verified source (ZXMR.sol). authorize (75-85) reads the key bound to a slot in C
 ### History
 
 - 2026-12-09: reported; created at block 26,494,126, after the study's snapshot (task #465).
-- 2026-12-10: the mint path is read from the verified source for #960 by casparschwa (authorize and claim); what a burn releases on Monero stays open, so the entry stays a candidate, MEDIUM proposed.
-- 2026-12-11: for #1019 a non-Claude reader looked for the release rule off chain and found no public node code or documentation, and no on-chain instance (supply 0, no transfers). The question is now one line for the team; the entry stays a candidate on it.
+- 2026-12-10: the mint path is read from the verified source for #960 by casparschwa (authorize and claim).
+- 2026-12-11: for #1019 a non-Claude reader looked for the release rule off chain and found none; the entry stays a candidate on it.
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.
 
 ### Questions
 
