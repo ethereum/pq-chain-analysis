@@ -795,7 +795,7 @@ def write_counted(out: Path, delegate: str, block: int, listed: list[str], query
 GUARDIAN_STORAGE = "0x44da3a8051ba88eab0440db3779cab9d679ae76f"  # every Argent wallet version keeps its guardians here
 ARGENT_MODULE = "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
 ZERO = "0x" + "0" * 40
-OWN = re.compile(r"^(guardiancount|guardians|guardian\d+-[a-z-]+|unlocked|no-recovery|owner-call)$")  # read per wallet, never asked
+OWN = build.COPY_OWN  # read per wallet, never asked
 NUMBER = "zero one two three four five six seven eight nine ten eleven twelve".split()
 WALLET_FN = "wallet()(address,uint64,uint256,bool,address,uint32,uint64)"  # Loopring: owner, ..., locked, ...
 
