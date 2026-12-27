@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-22b8b1ea-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures could release RUBT once a chain opens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures release tokens once a chain is open; its owner can change the router, once a safe one exists."
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner timelock (delay 0) has live proposer+executor hasRole for a 2-of-3 Safe, no guard; fork run schedules and executes setRouter via execTransaction (1 approval fails). No chain open: MEDIUM holds."
+  claims: "66b443a8c2fba7659f7834854808126af1771adc1c128bf1c4e51b71277eb839"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
