@@ -2,7 +2,7 @@
 id: contract-2beba454-signature-rechecked
 format: 2
 title: "Slashes of WSRO bonds fail once the bonded account takes real code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A bonded account with real code escapes its slash; no update path, but only its own bond is at stake."
 category: voided-by-migration
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Slash re-recovers two signed statements by raw ecrecover (bytecode checks), no ERC-1271, no setter or upgrade; only the bonder's own 20,000 WSRO is at stake and nothing locks, so MEDIUM follows."
+  claims: "0e9b569dcff7141525d48c12804cd5dd081cece661f0ac4d9ac46a60512a0da0"
 related: []
 ---
 

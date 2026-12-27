@@ -2,9 +2,9 @@
 id: contract-31bb2850-rotate-signer-before-migrating
 format: 2
 title: Token gas sponsor stops if its signer moves to real code first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Sponsored operations stop only if the signer's account takes real code; the owner can name another first.
+justification: Only sponsored operations stop, and only until the owner names another signer by a direct call.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -37,9 +37,14 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real operation passes and fails with another signer stored; 0xb61f882a passes from the owner Safe (signer not its owner) and reverts for another account"
+  claims: "72b1d93972eee311f7445d96f2a87de604370c0362e63c04ecc86626238e5513"
 related: []
-unfixed: no-vouch
 checks:
 - id: signer
   storage: '0x31bb2850e721b39b191e762c2154984484ceb094'
@@ -75,6 +80,7 @@ checks:
   reverts_with: '0x118cdaa70000000000000000000000002222222222222222222222222222222222222222'
   says: another account cannot
   for:
+  - justification
   - notes
 - id: no-1271
   bytecode: '0x31bb2850e721b39b191e762c2154984484ceb094'
@@ -101,6 +107,16 @@ checks:
   is: '324034547040682'
   says: the operator has 0.0003 ETH deposited at EntryPoint v0.7
   for:
+  - notes
+- id: owner-not-signer
+  call: '0x812fd31f86f489dbfbaec02e0ba9967f7d289268'
+  fn: isOwner(address)(bool)
+  args:
+  - '0xc137a5d7f75eaf96b759399f3c9d461a7fa8de3c'
+  is: false
+  says: the signer is not an owner of the Safe that owns the sponsor, so the owner's call does not need the signer's key
+  for:
+  - justification
   - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
@@ -143,7 +159,7 @@ checks:
 
 ## What happens
 
-This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail until the owner names another signer. The check runs in the bundler's validation, where the key's own code can't vouch.
+This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail. The key can't vouch in the bundler's validation, but a direct call from the owner replaces it.
 
 ## Evidence
 
@@ -154,7 +170,7 @@ This sponsor pays gas for wallet operations that its signing key approved. If th
 
 ### Mechanism
 
-Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, recovers the paymaster signature with a call to the ecrecover precompile and compares the result with slot 4. A mismatch returns a failed signature and the EntryPoint rejects the operation. The owner replaces the signer with a function with selector 0xb61f882a. The recovery runs before any code of the signer, so no vouch can be set.
+Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, recovers the paymaster signature with a call to the ecrecover precompile and compares the result with slot 4. A mismatch returns a failed signature and the EntryPoint rejects the operation. The owner replaces the signer with a function with selector 0xb61f882a. The recovery runs before any code of the signer, so no vouch can be set. The owner's direct replacement is a way that needs no vouch, so the amended text covers it. The owner is a Safe whose owners do not include the signer.
 
 ### Checks
 
@@ -172,3 +188,4 @@ Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, re
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: covered (the owner replaces the signer by a direct call); unfixed removed and confirmed by a second reader.

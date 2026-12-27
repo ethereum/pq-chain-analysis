@@ -2,9 +2,9 @@
 id: candidepaymaster07v4-cad1de65-rotate-signer-before-migrating
 format: 2
 title: 'CandidePaymaster07V4: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Sponsored operations stop only if the signer's account takes real code; the owner can name another first.
+justification: Only sponsored operations stop, and only until the owner names another signer by a direct call.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -37,9 +37,14 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CandidePaymaster07V4.sol:108 checks SIGNER_ROLE on the recovery; grantRole passes from the owner Safe (signer not its owner) and reverts for another account"
+  claims: "d71c4fc9c012c3320db02b6cbfb8a3f95e12816114fd1bdcff373247d8ece282"
 related: []
-unfixed: no-vouch
 checks:
 - id: recover
   source: '0xd5343f7b4a27c91e93189793063ea14f92856671'
@@ -137,6 +142,7 @@ checks:
   reverts_with: '0xe2517d3f00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000000'
   says: another account cannot
   for:
+  - justification
   - notes
 - id: deposit
   call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
@@ -146,6 +152,16 @@ checks:
   is: '48548716311605188'
   says: the operator has 0.0485 ETH deposited at the EntryPoint
   for:
+  - notes
+- id: owner-not-signer
+  call: '0x47a4cae03f76923b7df0ddc89eb1b01c1099d0df'
+  fn: isOwner(address)(bool)
+  args:
+  - '0x3cfdc212769c890907bce93d3d8c2c53de6a7a89'
+  is: false
+  says: the signer is not an owner of the Safe that owns the sponsor, so the owner's call does not need the signer's key
+  for:
+  - justification
   - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
@@ -157,7 +173,7 @@ checks:
 
 ## What happens
 
-This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail until the owner names another signer. The check runs in the bundler's validation, where the key's own code can't vouch.
+This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail. The key can't vouch in the bundler's validation, but a direct call from the owner replaces it.
 
 ## Evidence
 
@@ -168,7 +184,7 @@ This sponsor pays gas for wallet operations that its signing key approved. If th
 
 ### Mechanism
 
-_validatePaymasterUserOp (CandidePaymaster07V4.sol, line 108) recovers the signer of the sponsorship and returns a failed signature unless it holds SIGNER_ROLE. The EntryPoint then rejects the operation. grantRole is the owner's call, behind a plain caller check, but a vouch is not possible: the recovery runs before any code of the signer.
+_validatePaymasterUserOp (CandidePaymaster07V4.sol, line 108) recovers the signer of the sponsorship and returns a failed signature unless it holds SIGNER_ROLE. The EntryPoint then rejects the operation. grantRole is the owner's call, behind a plain caller check, but a vouch is not possible: the recovery runs before any code of the signer. The owner's direct replacement is a way that needs no vouch, so the amended text covers it. The owner is a Safe whose owners do not include the signer.
 
 ### Checks
 
@@ -187,3 +203,4 @@ _validatePaymasterUserOp (CandidePaymaster07V4.sol, line 108) recovers the signe
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: covered (the owner replaces the signer by a direct call); unfixed removed and confirmed by a second reader.

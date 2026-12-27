@@ -2,9 +2,9 @@
 id: atsremotepaymaster-004e1f5a-rotate-signer-before-migrating
 format: 2
 title: 'ATSRemotePaymaster: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Sponsored operations stop only if the signer's account takes real code; the owner can name another first.
+justification: Only sponsored operations stop, and only until the owner names another signer by a direct call.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -37,9 +37,14 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ATSRemotePaymaster.sol:333 compares the recovery with the stored signer; setBackendSigner passes from the owner Safe (signer not its owner) and reverts for another account"
+  claims: "9d372254349fafcae8ffa69c587f5bbf5d0fb2cfc60a6c63a06a561829b0bc01"
 related: []
-unfixed: no-vouch
 checks:
 - id: src
   source: '0x004e1f5ab1b7bf85412b11628ca7a8c73cd8ad53'
@@ -84,6 +89,7 @@ checks:
   reverts_with: '0x118cdaa70000000000000000000000002222222222222222222222222222222222222222'
   says: another account cannot
   for:
+  - justification
   - notes
 - id: no-1271
   bytecode: '0x004e1f5ab1b7bf85412b11628ca7a8c73cd8ad53'
@@ -110,6 +116,16 @@ checks:
   is: '17779139610842584'
   says: the operator has 0.0178 ETH deposited at EntryPoint v0.8
   for:
+  - notes
+- id: owner-not-signer
+  call: '0xb42f545bf8ab1a1ba968e21a32e553d25fdf8e6d'
+  fn: isOwner(address)(bool)
+  args:
+  - '0x06cb6e5393d9c9c807a57bbdf3aba015948b294f'
+  is: false
+  says: the signer is not an owner of the Safe that owns the sponsor, so the owner's call does not need the signer's key
+  for:
+  - justification
   - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
@@ -152,7 +168,7 @@ checks:
 
 ## What happens
 
-This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail until the owner names another signer. The check runs in the bundler's validation, where the key's own code can't vouch.
+This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail. The key can't vouch in the bundler's validation, but a direct call from the owner replaces it.
 
 ## Evidence
 
@@ -163,7 +179,7 @@ This sponsor pays gas for wallet operations that its signing key approved. If th
 
 ### Mechanism
 
-validatePaymasterUserOp hands the operation to _signatureOk (contracts/ATSRemotePaymaster.sol, 292-303), which compares the recovered address with backendSigner (333). A mismatch returns a failed signature and the EntryPoint rejects the operation. The owner replaces the signer with setBackendSigner. The recovery runs before any code of the signer, so no vouch can be set.
+validatePaymasterUserOp hands the operation to _signatureOk (contracts/ATSRemotePaymaster.sol, 292-303), which compares the recovered address with backendSigner (333). A mismatch returns a failed signature and the EntryPoint rejects the operation. The owner replaces the signer with setBackendSigner. The recovery runs before any code of the signer, so no vouch can be set. The owner's direct replacement is a way that needs no vouch, so the amended text covers it. The owner is a Safe whose owners do not include the signer.
 
 ### Checks
 
@@ -180,3 +196,4 @@ validatePaymasterUserOp hands the operation to _signatureOk (contracts/ATSRemote
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: covered (the owner replaces the signer by a direct call); unfixed removed and confirmed by a second reader.
