@@ -953,16 +953,18 @@ def selftest_twin() -> list[str]:
         # try, its own source settles nothing. Blockscout says no here, so only Etherscan could verify it.
         key = os.environ.get("ETHERSCAN_API_KEY")
         os.environ["ETHERSCAN_API_KEY"] = "k"  # second_sources reads it here
-        for silent, expected in ((1, (False, "")), (3, None)):
+        rows = ({}, {"SourceCode": None}, {"SourceCode": False})  # incomplete records are silence too
+        partial = [{"status": "1", "result": [{"ContractName": "Coin", **r}]} for r in rows]
+        for silent, expected, body in ((1, (False, ""), None), (3, None, None), *((1, (False, ""), b) for b in partial)):
             calls = []
 
-            def quiet(url, silent=silent, calls=calls):
+            def quiet(url, silent=silent, calls=calls, body=body):
                 if "blockscout" in url:
                     return 200, {"creation_status": "success"}
                 if "etherscan" in url:
                     calls.append(url)
                     if len(calls) <= silent:
-                        return 200, None
+                        return 200, body
                 return get(url)
             nf.http_get = quiet
             try:
@@ -970,7 +972,7 @@ def selftest_twin() -> list[str]:
             except nf.VerificationOutage:
                 got = None
             if got != expected:
-                wrong.append(f"selftest: Etherscan silent {silent} times on a twin: {got}, expected {expected or 'an outage'}")
+                wrong.append(f"selftest: Etherscan silent {silent} times ({body}) on a twin: {got}, expected {expected or 'an outage'}")
         os.environ.pop("ETHERSCAN_API_KEY")
         if key is not None:
             os.environ["ETHERSCAN_API_KEY"] = key

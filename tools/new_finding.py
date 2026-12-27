@@ -220,9 +220,10 @@ def etherscan_twin(address: str) -> tuple[bool | None, str]:
     except Exception:  # noqa: BLE001 - a network error: no answer
         return None, "no answer"
     if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
-            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict):
+            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict) \
+            and isinstance(body["result"][0].get("SourceCode"), str):  # a record without that field says nothing
         item = body["result"][0]
-        if not item.get("SourceCode"):
+        if not item["SourceCode"]:
             return None, ""
         twin = str(item.get("SimilarMatch") or "")
         if twin and twin.lower() != address.lower():
