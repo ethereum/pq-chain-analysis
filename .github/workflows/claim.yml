@@ -3,7 +3,8 @@
 # workflow. To update, compare the version line above with the kit copy it came from.
 # Changed from the kit copy: a claim needs the login in .github/swarm-workers on the default
 # branch (or write access), so nobody needs write access to this repository to claim; and
-# every command on an issue waits its turn (`queue: max`) instead of being cancelled in a burst.
+# every command on an issue waits its turn (`queue: max`) instead of being cancelled in a burst;
+# and a misplaced command gets a reply (job `hint`).
 #
 #   /claim <login>:<session-id>  listed logins only; <login> must be your own: assign, label
 #                                claimed, unlabel ready and stale
@@ -12,6 +13,7 @@
 #
 # Each command stands alone on the first line of its own comment; a second-line
 # `agent: <ID>` footer is fine.
+# A comment that holds a command anywhere else gets one reply (result: hint) and changes nothing.
 # The bot never releases a claim itself: leases are checked by the lead, who asks the holder's
 # human first (builds and experiments can run for hours).
 # Every reply starts with <!-- swarm:RESULT login=L agent=A --> so an agent can find the answer
@@ -215,3 +217,32 @@ jobs:
           Released by @$ACTOR (was $who${agent:+, agent \`$agent\`})."
             ;;
           esac
+
+  hint:
+    # Only when `claim` did not take the comment, so an exact command never comes here.
+    needs: claim
+    if: >-
+      !cancelled() && needs.claim.result == 'skipped' && !github.event.issue.pull_request &&
+      (contains(github.event.comment.body, '/claim') || contains(github.event.comment.body, '/release'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point out a misplaced command
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.comment.user.login }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          set -Eeuo pipefail
+          # Quotes and code are talk about a command ("please `/claim` it"), not a try at one, unless the code is the
+          # whole line. `/claimed`, `/release-notes` and paths are other words.
+          tried=$(printf '%s\n' "$BODY" | tr -d '\r' | perl -0777 -ne '
+            s/^[ \t]*>.*$//mg;
+            s/^[ \t]*(```|~~~).*?(^[ \t]*\1[^\n]*$|\z)//msg;
+            s/^[ \t]*`([^`\n]+)`[ \t]*$/$1/mg;
+            s/(`+)[^`].*?\1//sg;
+            print "yes" if m{(?<![\w./-])/(?:claim|release)(?![\w/-])}')
+          [ -n "$tried" ] || exit 0
+          gh api "repos/$REPO/issues/$ISSUE/comments" -f body="<!-- swarm:hint login=$ACTOR agent=none -->
+          @$ACTOR Nothing claimed or released: the command must be the comment's first line, alone (\`/claim <agent>\`)." >/dev/null
