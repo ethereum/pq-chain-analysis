@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Landscape.sol makes both verifiers immutables, claim verifies the Honk proof and places via entities, the placement tx succeeded, and 12 of 110 are placed."
   claims: "2b0cc9f0b643fa7fe343f17c4ede5e80b354f94a423ccba83aa87a8f43d9e118"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is the only caller of entities.place and always asks orderSigner; the owner can set a contract there (ERC-1271), and the fork run refuses a forged proof without its approval."
+  claims: "419e6819cff6b66137424cd6383688eaf7b9714460cdb05bd80738528af982d2"
 related: []
 ---
 
