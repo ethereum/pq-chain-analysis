@@ -260,6 +260,27 @@ checks:
   says: the address itself holds 0 wei; the deposit sits at the EntryPoint
   for:
   - notes
+- id: no-setter-verifying
+  selector: '0x63df3915a65b0222af715238c17a2fd2e9a19ec7'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner
+  for:
+  - notes
+- id: no-setter-update
+  selector: '0x63df3915a65b0222af715238c17a2fd2e9a19ec7'
+  fn: updateSigner(address)
+  absent: true
+  says: the code has no updateSigner
+  for:
+  - notes
+- id: no-setter-change
+  selector: '0x63df3915a65b0222af715238c17a2fd2e9a19ec7'
+  fn: changeSigner(address)
+  absent: true
+  says: the code has no changeSigner
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -292,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ParagonPaymaster compares an ECDSA recovery with an immutable verifyingSigner and never asks it through ERC-1271; the check runs in EntryPoint validation sent by a bundler, so a signer with real code cannot vouch (no-vouch), and the owner withdraws the deposit by a direct call."
   claims: "6fe31271ab29facf9529e118894fca70cb029fcfac816667dbce8a35f124cacf"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed no-vouch holds: verifyingSigner is an immutable set in the constructor, three setter selectors absent, so only an upgrade or a new deployment replaces it."
+  claims: "e271d5298065a1d874fc18d4bf1e0869aef31cdfdf49ee1271be2e0c66c8fd1c"
 related: []
 ---
 
@@ -321,9 +348,10 @@ BasePaymaster.validatePaymasterUserOp (BasePaymaster.sol lines 26-30) requires m
 - Ruled out: A direct call that sponsors without a signature: only the EntryPoint can call validatePaymasterUserOp (BasePaymaster.sol lines 28, 110), and success needs the recovered address to equal verifyingSigner.
 - Ruled out: Value: the address itself holds 0 wei and the tool reads value.usd 0; its 0.186 ETH EntryPoint deposit is gas money the owner withdraws with withdrawTo (onlyOwner, BasePaymaster.sol lines 72-74).
 - Ruled out: Copies: the dossier lists this address alone (copies 1, no code family).
-- Ruled out: Replay as evidence: none is in the dossier; evidence rests on the verified source and chain reads at the block.
+- Ruled out: replay evidence: none in the dossier.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: no-vouch stands (#5704): immutable signer, no setter.
