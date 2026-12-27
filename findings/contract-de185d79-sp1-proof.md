@@ -3,8 +3,8 @@ id: contract-de185d79-sp1-proof
 format: 2
 title: A test NFT bridge mints on SP1 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: 'A forged membership proof mints a bridged NFT to the wrong owner; the IBC router''s timelock can migrate the client.'
+severity: MEDIUM
+justification: 'A forged proof mints a bridged NFT to the wrong owner; the router can switch only once a new client is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all checks ok and the tx trace shows submitBatch verifying an SP1 Groth16/BN254 proof via the router's client before Proven/claim mints; no duplicate filed"
   claims: "8dab9ddd23866c5c02625d4aee9e836d5a0046ab04dbc57235e1fa08ffe833cf"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the router's timelock (3 days) can migrate cosmoshub-0, but only to a client nobody has built; the gateway owner's freeze is not the bridge's own fix; decompiled test bridge."
+  claims: "c80e7ef7cfbb213e8317cf79e0d08ab569a88c699ffc6881fde9ee45a3b16e03"
 related: []
 ---
 
@@ -163,7 +169,7 @@ This unverified contract is a test copy of BadBridge: anyone submits a batch of 
 
 ### Mechanism
 
-The decompiled code and the batch's call tree show BadBridge's flow: submitBatch (0x76b1905c) asks the router for client cosmoshub-0 (getClient), reads its consensus state hash and verifier, calls the gateway's verifyProof, and emits Proven(tokenId, recipient) for each entry; claim (0x04951891) mints a proven token. Its collection is named ReeceBadTest. A forged membership proof against a real consensus root names any recipient for an unproven token. The client's verifier is immutable, but the router's authority can migrate cosmoshub-0 to another client: migrateClient needs the AccessManager's admin role, held by a timelock with a three-day delay. The gateway's owner can also freeze the route. One known operator: LOW.
+The decompiled code and the batch's call tree show BadBridge's flow: submitBatch (0x76b1905c) asks the router for client cosmoshub-0 (getClient), reads its consensus state hash and verifier, calls the gateway's verifyProof, and emits Proven(tokenId, recipient) for each entry; claim (0x04951891) mints a proven token. Its collection is named ReeceBadTest. A forged membership proof against a real consensus root names any recipient for an unproven token. The client's verifier is immutable, but the router's authority can migrate cosmoshub-0 to another client: migrateClient needs the AccessManager's admin role, held by a timelock with a three-day delay. The gateway's owner can also freeze the route. The new client has to be built first: MEDIUM. A freeze by Succinct isn't this app's fix.
 
 ### Checks
 
@@ -181,3 +187,4 @@ The decompiled code and the batch's call tree show BadBridge's flow: submitBatch
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: identified as a test copy of BadBridge from its decompiled code, its Proven events and the call tree of transaction 0x1c70b53d (Xatu traces, then an archive node).
 - 2026-12-09: rated LOW (step 2): the router's timelock can migrate the client it reads, and the gateway's owner can freeze the route.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

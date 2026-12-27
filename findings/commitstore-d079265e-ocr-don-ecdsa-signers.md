@@ -2,7 +2,7 @@
 id: commitstore-d079265e-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP's older Neo X lane accepts message roots signed by 6 forgeable keys"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
@@ -274,7 +274,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: router lists this Neo X off-ramp and newer OffRamp 2.0.0 0x408428bc, enabled for the chain; USD1 limit decoded 23.1 cap, ~0 left, 1 wei/s; value is LINK only ($2,507,248)"
+  claims: "dba64492afca26398f4afcb7a49c8f39d8445efff9b5a1ae0919fb11fc4d76d6"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
