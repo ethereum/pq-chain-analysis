@@ -19,7 +19,7 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 27998622
+  usd: 28367161
   whose: users
   basis: held
 activity:
@@ -107,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: execute requires at least threshold signatures, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "d822d5108d245a15dd6b38d414a74bb5a3f3c80dcc52d6de9ca110c7fdff4dee"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute ecrecovers owners against an immutable constructor set (SimpleMultiSig-v2.0.1.sol:71,75,92,119); no change function; header value.usd $28,367,161 recomputed at block 26438999 (4,269.79 ETH + 14 tokens)."
+  claims: "b2c117549636f586e0f013205e722501df3c064856c337107a4e90f5289f1b95"
 related: []
 ---
 
@@ -137,3 +143,4 @@ execute (line 82) requires sigR.length >= threshold (line 92), allows executor =
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: value recounted with the prices of #5500.

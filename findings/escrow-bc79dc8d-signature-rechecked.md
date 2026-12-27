@@ -325,3 +325,4 @@ EIP-1167 clone of Escrow (0x59f2b254d440e366a694ceaa307e651df79be3d7), deployed 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000 and judged from verified source and state at that block.
 - 2026-12-24: read again by parithosh:01a257b2-46d3: release and ruling simulated on a funded escrow, both open questions answered, MEDIUM kept.
+- 2026-12-26: #5638: at block 26,714,000 the escrow is still unfunded and holds nothing, so nobody has a stake; its buyer and its seller have no code.
