@@ -2,7 +2,7 @@
 id: nttmanager-50885ed2-guardian-mint
 format: 2
 title: Q can be minted on forged Wormhole guardian signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 13 forged keys mint Q; the owner can require a second verifier once a post-quantum one exists.
 category: quantum-exposure
@@ -328,7 +328,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 13 test keys mint 184,467,440,737 Q through Wormhole's real contracts, 12 mint nothing; the 2-of-3 Safe (no guard) can add a second transceiver: MEDIUM, nothing PQ to add yet."
+  claims: "0a57bb2d56ed3754d961a4921072f1ba586ec747ec345df3da0d95baad7af259"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
