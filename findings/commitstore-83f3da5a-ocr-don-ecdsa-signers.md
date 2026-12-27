@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LOW holds: router isOffRamp true for this OP Mainnet off-ramp; newer OffRamp 2.0.0 0x408428bc also listed and enabled for the chain; f+1=6 of 16 ecrecover, RMN always true; timelock owns router"
   claims: "d979df188416ac3e561abae3f488938f80e926facf7110260b28e1f218ada981"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: router lists this off-ramp and OffRamp 2.0.0 (enabled for OP Mainnet); $4,153,173 recomputed at feeds (WETH box, SHIB, 35.94 rsETH; within $102); rsETH limit 35.94 of 42, 1e-18/s refill"
+  claims: "0812faf414e080ece94ad3315c69793faea1c6e30676c79289fd566f7cc9802f"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
