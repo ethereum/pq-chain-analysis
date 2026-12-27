@@ -263,10 +263,39 @@ def second_sources(address: str) -> tuple[dict[str, str] | None, str, str, str]:
     return None, "", "", "; ".join(whys)
 
 
+def routescan_own(address: str, args: str) -> tuple[bool | None, str]:
+    """Whether Routescan's source with constructor arguments ARGS was recorded for ADDRESS: (True, "") when an account
+    created it directly and that transaction's input ends with them, (False, why) when such an input ends otherwise,
+    (None, why) when the creation record is incomplete or the creation went through another contract. Routescan marks
+    no Similar Match: it serves a twin's record whole, constructor arguments included, as this address's (#5784)."""
+    args = args.lower().removeprefix("0x")
+    base = f"{ROUTESCAN}?module="
+    try:
+        status, body = http_get(f"{base}contract&action=getcontractcreation&contractaddresses={address}")
+        rows = body.get("result") if status == 200 and isinstance(body, dict) else None
+        row = rows[0] if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) else {}
+        tx = str(row.get("txHash") or "")
+        if str(row.get("contractAddress") or "").lower() != address.lower() or not re.fullmatch(r"0x[0-9a-fA-F]{64}", tx):
+            return None, f"Routescan HTTP {status}, no creation record to tell its source from a twin's"
+        status, body = http_get(f"{base}proxy&action=eth_getTransactionByHash&txhash={tx}")
+        result = body.get("result") if status == 200 and isinstance(body, dict) else None
+        data = str(result.get("input") or "").lower() if isinstance(result, dict) else ""
+        if not data or "to" not in result or "contractFactory" not in row:
+            return None, f"Routescan HTTP {status}, no complete creation record to tell its source from a twin's"
+    except Exception as e:  # noqa: BLE001 - a network error: no answer
+        return None, f"Routescan {type(e).__name__} on the creation record: {str(e)[:60]}"
+    if result["to"] is not None or row["contractFactory"]:
+        return None, "created through another contract, whose input does not show its constructor arguments: unsettled"
+    if data.endswith(args):  # a plain deployment's input is the creation code, its constructor arguments last
+        return True, ""
+    return False, "Routescan's source names constructor arguments this address was not created with (a twin's)"
+
+
 def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, str] | None, str, str]:
     """(files, name, why) from an Etherscan-style getsourcecode (Routescan, or Etherscan with its key). Empty files
     mean explicitly unverified; None means no usable answer. Preserve source paths and contents, including
-    Etherscan's extra-braced standard JSON input."""
+    Etherscan's extra-braced standard JSON input. Routescan's source with constructor arguments counts only when they
+    are this address's own (routescan_own): a twin's is empty, a creation it cannot read leaves no answer (#5784)."""
     query = f"module=contract&action=getsourcecode&address={address}"
     url = f"{ETHERSCAN}{query}&apikey={os.environ.get('ETHERSCAN_API_KEY', '')}" if site == "Etherscan" else f"{ROUTESCAN}?{query}"
     try:
@@ -281,6 +310,13 @@ def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, 
         if isinstance(name, str) and isinstance(source, str):
             if not name and not source and "ContractName" in item:
                 return {}, "", ""
+            args = item.get("ConstructorArguments")
+            if site == "Routescan" and source.strip() and isinstance(args, str) and args.strip().removeprefix("0x"):
+                own, why = routescan_own(address, args.strip())
+                if own is False:
+                    return {}, "", ""
+                if own is None:
+                    return None, "", why
             if source.strip():
                 if source.lstrip().startswith("{"):
                     try:
