@@ -210,5 +210,6 @@ Who relies on it: the peer who accepted payments on the newer state. Without mig
 
 ### History
 
-- 2026-12-20: Written by script from the reviewed card of the same code (contract-89df760b-signature-rechecked), by tools/copies.py.
+- 2026-12-20: copied by tools/copies.py from the reviewed card of the same code (contract-89df760b-signature-rechecked).
+- 2026-12-27: reviewed on its own and confirmed at CRITICAL with checks of its own (#5710), so it no longer follows that card.
 - 2026-12-27: confirmed by another reader. Rated by its design, as the owner's census session ruled for unused contracts (#5330): value can still come in, so CRITICAL stands.
