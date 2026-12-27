@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane limits match: 3 lanes 2,518.5 savETH, above the 1,702.1 held; owner a plain account 0xd4d23209 (nonce 240); setRouter is owner-only (node); MEDIUM holds"
   claims: "3e2bd63db7ccee3f5daef87007205c8b838801ef5d6b4c22fa463922d2b99075"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays an off-ramp the router lists (lines 1354, 2476); off-ramp 0x418dcbcf runs only roots CommitStore 0x9f592c28 accepts on f+1 ECDSA signatures (OCR2Base.sol:228, 256)"
+  claims: "555ecdb29cf3bd82ad8253d67ca7a3dd3ea2ab4883a8e4317caff093621e7901"
 related:
 - commitstore-9f592c28-rotate-signer-before-migrating
 ---

@@ -264,6 +264,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Safe 4 of 7 (owners listed, no guard); owner's setRouter works, stranger refused; 1.1M + 26.4M/day matches; MEDIUM holds"
   claims: "2cea49921574137899899a53ce197c3eb18230721915681974242e2359f47fe5"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays an off-ramp the router lists (TokenPool.sol:231, LockReleaseTokenPool.sol:74); off-ramp 0x26d3681d recovers F+1 commit signatures by ecrecover (MultiOCR3Base.sol:288, 318)"
+  claims: "7ce0e024914b4fad1f4122746c78f0e46aad35fad5f56d7f20885a207f03ed5b"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

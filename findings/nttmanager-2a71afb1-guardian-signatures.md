@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes and matches the source: threshold 1, one Wormhole transceiver, core bridge quorum 13 of 19 via ecrecover, burning mode mints unbacked RLUSD; the owner can upgrade, so MEDIUM fits."
   claims: "b55a0f55ba33f5261b72cd167f85c38640ee9bd2e19b49c28c04240b9805e53d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: In burning mode with threshold 1 and one Wormhole transceiver, executeMsg mints RLUSD (NttManager.sol:637) once the core bridge verifies 13 of 19 guardian signatures (Messages.sol:93)"
+  claims: "71f4130f9b1a9efbef21ac41c303450dfd2e4711e0ccd19ff6b58b9eb3d81309"
 ---
 
 ## What happens
