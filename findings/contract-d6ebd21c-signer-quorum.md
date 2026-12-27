@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: release() ecrecovers six of eight guardians with no proxy or upgrade; fork run at 26061447 releases 9 USDT (8.991 + 0.009 fee) on six keys and refuses five; custody 0 now, as stated."
   claims: "294e16e167da013f1fe9c440021112f732cd82adb281b4ab8a82ea73ffaae51f"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: all 20 checks pass; bridge releases need six of eight guardians' ECDSA signatures, and no path replaces that quorum."
+  claims: "294e16e167da013f1fe9c440021112f732cd82adb281b4ab8a82ea73ffaae51f"
 related:
 - contract-d6ebd21c-fixed-signer
 ---
