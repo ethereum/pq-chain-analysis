@@ -3,8 +3,8 @@ id: stealthnameresolver-c143f537-signer-key
 format: 2
 title: "Name resolver accepts answers on a listed key's forgeable signature"
 status: confirmed
-severity: LOW
-justification: "A forged answer moves nothing here; the registry's owner can replace the key by a direct call."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; no function here can bring a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Deploy a resolver that checks a post-quantum gateway signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
 evidence_level: source
 checks:
 - id: "recover"
@@ -97,13 +97,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: name resolver accepts answers on a listed key's forgeable signature."
   claims: "3a613b9c4597d7b3035766af695a8a45e029f9728be36f9bb40b9de8678382a3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "4a0211d24fa11452b01a2b28102919a97c424321d3b7bb9c9dbfd4f96289de07"
 related:
 - stealthnameresolver-c143f537-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's. The contract holds nothing.
+This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
@@ -114,7 +120,7 @@ This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA
 
 ### Mechanism
 
-The callback resolveWithProof (35-46) recovers the signer of the answer with ECDSA and requires the registry's isGatewaySigner. setGatewaySigner is the registry owner's. The signed path is live: a gateway signer is registered and resolveWithProof is open to any account. Rated LOW (exposure rubric): an auxiliary check through which nothing the contract holds can be taken.
+The callback resolveWithProof (35-46) recovers the signer of the answer with ECDSA and requires the registry's isGatewaySigner. setGatewaySigner is the registry owner's. The signed path is live: a gateway signer is registered and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu), so it is rated by design: the fix belongs to whoever points a name at it. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -131,3 +137,4 @@ The callback resolveWithProof (35-46) recovers the signer of the answer with ECD
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.
