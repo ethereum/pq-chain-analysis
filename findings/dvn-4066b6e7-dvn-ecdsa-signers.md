@@ -124,6 +124,21 @@ checks:
   at: 26700000
   says: "0x02f9d861 can change the verifiers of 0xff1d88e3"
   for: [justification, action, notes]
+- id: "uses-3"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000302275e3dbaa05917516d7138f2f900a71dd623d000000000000000000000000000000000000000000000000000000000000759d"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000020000000000000000000000004066b6e7bfd761b579902e7e8d03f4feb9b9536e000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x302275e3 requires this verifier for messages from endpoint 30109"
+  for: [justification, action, notes]
+- id: "owner-3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x302275e3dbaa05917516d7138f2f900a71dd623d"]
+  is: "0xa6724f792002d5677a7bc370986e1b580b8773e7"
+  at: 26700000
+  says: "0xa6724f79 can change the verifiers of 0x302275e3"
+  for: [justification, action, notes]
 - id: declared-name
   source: '0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e'
   file: contracts/uln/dvn/DVN.sol
@@ -189,7 +204,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN holds no material balance of its own at the block (ETH 0, 1 HEX read); no exit of user deposits exists in it.
 - Ruled out: Not upgradeable; no proxy admin read.
-- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 three applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
+- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 three applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show all three applications and their two owners. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 - Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
 ### History
