@@ -3,8 +3,8 @@ id: dvn-4cf40b43-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The keys alone forge messages to three empty adapters; one owner can drop this verifier."
+severity: MEDIUM
+justification: 'The keys alone forge messages to three empty adapters; one owner can switch once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 of 3 signers; the USDC, WBTC and WETH adapters require it alone, hold none of their tokens, and answer to 0x39ace7e3"
   claims: "95d2fc5135ae4d4efbcb8b1f47687bf3c4246a397eb7b67e8bf7d36fe4e4ad0d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 verifier is the sole verifier of USDC, WBTC, WETH adapters of one owner, who can drop it (checked, other refused); adapters hold 0 today but release user locks, so by design MEDIUM follows."
+  claims: "9057151426079f9119983f4f5bfbb9ed5e692dd04f7b65dc9abb15a7e7c3f6da"
 related: []
 ---
 
@@ -240,7 +246,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 176) checks MultiSig.verifySignatures: exa
 
 The adapters are 0x426882f0 (USDC), 0x605b8621 (WBTC) and 0xa8768fae (WETH), each for endpoints 30110 and 30401. They release what users lock in them. All three were empty at the block.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -259,3 +265,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
