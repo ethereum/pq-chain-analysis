@@ -154,6 +154,119 @@ checks:
 - {"id": "respected-type", "call": "0xbeb5fc579115071764c7423a4f12edde41f106ed", "fn": "respectedGameType()(uint32)", "is": 9, "says": "OP Mainnet's portal settles on games of type 9", "for": ["notes"]}
 - {"id": "open-game", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "gameType()(uint32)", "is": 9, "says": "a recent game of that type", "for": ["notes"]}
 - {"id": "no-proposer", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "proposer()(address)", "reverts": true, "says": "it has no proposer role: anyone may post a state", "for": ["notes"]}
+- id: fixer-not-ossified
+  call: '0x76943c0d61395d8f2edf9060e1533529cae05de6'
+  fn: proxy__getIsOssified()(bool)
+  is: 'false'
+  says: the bridge proxy is not ossified, so its admin can still upgrade it
+  for:
+  - notes
+  - justification
+- id: fixer-agent-role-executor
+  call: '0x9895f0f17cc1d1891b6f18ee0b483b6f221b37bb'
+  fn: hasPermission(address,address,bytes32)(bool)
+  is: 'true'
+  args:
+  - '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  - '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+  - '0xcebf517aa4440d1d125e0355aae64401211d0848a23c02cc5d29a14822580ba4'
+  says: Lido's governance executor 0x23E0 holds the Agent's EXECUTE_ROLE
+  for:
+  - notes
+- id: fixer-agent-role-voting
+  call: '0x9895f0f17cc1d1891b6f18ee0b483b6f221b37bb'
+  fn: hasPermission(address,address,bytes32)(bool)
+  is: 'false'
+  args:
+  - '0x2e59a20f205bb85a89c53f1936454680651e618e'
+  - '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+  - '0xcebf517aa4440d1d125e0355aae64401211d0848a23c02cc5d29a14822580ba4'
+  says: 'the Aragon Voting holds none: it reaches the Agent only through Dual Governance'
+  for:
+  - notes
+- id: fixer-executor-owner
+  call: '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  fn: owner()(address)
+  is: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  says: that executor is owned by the Dual Governance timelock
+  for:
+  - notes
+- id: fixer-timelock-executor
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: getAdminExecutor()(address)
+  is: '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  says: the timelock runs that executor
+  for:
+  - notes
+- id: fixer-timelock-governance
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: getGovernance()(address)
+  is: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  says: its governance is the Dual Governance contract
+  for:
+  - notes
+- id: fixer-timelock-submit-delay
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: getAfterSubmitDelay()(uint32)
+  is: '259200'
+  says: a proposal waits three days before it can be scheduled
+  for:
+  - notes
+- id: fixer-timelock-schedule-delay
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: getAfterScheduleDelay()(uint32)
+  is: '86400'
+  says: and one more day before anyone executes it
+  for:
+  - notes
+- id: fixer-no-emergency
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: isEmergencyModeActive()(bool)
+  is: 'false'
+  says: emergency mode, which would block execution, is off
+  for:
+  - notes
+- id: fixer-dg-proposer
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  fn: isProposer(address)(bool)
+  is: 'true'
+  args:
+  - '0x2e59a20f205bb85a89c53f1936454680651e618e'
+  says: the Aragon Voting, run by LDO holders, is Dual Governance's proposer
+  for:
+  - notes
+- id: fixer-dg-normal
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  fn: getEffectiveState()(uint8)
+  is: '1'
+  says: 'Dual Governance is in its Normal state: no veto blocks proposals'
+  for:
+  - notes
+- id: fixer-dg-cansubmit
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  fn: canSubmitProposal()(bool)
+  is: 'true'
+  says: it takes proposals now
+  for:
+  - notes
+- id: fixer-voting-submits
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  data: '0x53e51f8b000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000003e40d73eb977dc6a537af587d48316fee66e9c8c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c4b61d27f600000000000000000000000076943c0d61395d8f2edf9060e1533529cae05de60000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243ebdd0eb000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000067071206669780000000000000000000000000000000000000000000000000000'
+  from: '0x2e59a20f205bb85a89c53f1936454680651e618e'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000012'
+  says: the Voting submits a proposal that has the Agent upgrade the bridge proxy; it takes id 18
+  for:
+  - notes
+  - justification
+  - action
+- id: fixer-stranger-submit-refused
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  data: '0x53e51f8b000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000003e40d73eb977dc6a537af587d48316fee66e9c8c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c4b61d27f600000000000000000000000076943c0d61395d8f2edf9060e1533529cae05de60000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243ebdd0eb000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000067071206669780000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x7a5fff55'
+  says: any other account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -172,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 20 checks hold; new reads show OP Mainnet's portal respects type 9, a recent game is type 9, and that game has no proposer() role, backing the notes"
   claims: "9cff701ec5413c51fcc86dce1317529629744d0f6505b60b33aa1442bc2b60c6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: bridge proxy not ossified, admin is Lido's Agent, reached only via Dual Governance (Normal, no emergency, Voting proposes, 3+1 day delays); an upgrade replaces the check."
+  claims: "f595e7e31298aedfcbe06dc04339e400cda54dfe4d714b985cf38e2a9ee03804"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
@@ -209,3 +328,4 @@ OP Mainnet's portal settles withdrawals on dispute games of type 9, open to anyo
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
+- 2026-12-27: second reading (#5786): MEDIUM stands; fixer checks added.

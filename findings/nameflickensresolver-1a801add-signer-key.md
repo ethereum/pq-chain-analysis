@@ -3,8 +3,8 @@ id: nameflickensresolver-1a801add-signer-key
 format: 2
 title: "Nameflick's ENS resolver trusts answers signed with one ECDSA key"
 status: confirmed
-severity: LOW
-justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; no function here can bring a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Move the names to a resolver that keeps records on chain or checks a post-quantum signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
 evidence_level: source
 checks:
 - id: "recover"
@@ -125,6 +125,22 @@ checks:
   for:
   - notes
   - justification
+- id: left-name
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x26e709a87af02bb3007b407b93ef3197adf6de187c3663111fa751b0d5f82717"]
+  is: "0x231b0ee14048e9dccd1d247744d114a4eb5e8e63"
+  says: "the only name whose record we saw point here uses another resolver at the block"
+  for: [justification, action, notes]
+- id: registrations
+  logs: "0x1a801add97b35b17ba9968986ceacd2cd6e74834"
+  topic: "0xc59b2f4446abb8fd6e33c8164c3e3c8704b0d0c96e8782cdf91c8b6d799e5710"
+  from: 16756958
+  to: 26700000
+  count: 1
+  has: "26e709a87af02bb3007b407b93ef3197adf6de187c3663111fa751b0d5f82717"
+  says: "one contract was ever registered, by the owner of that same name"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -137,13 +153,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
   claims: "33d99bc544b2ea4fc9fbc38bdfd6567f652c52dad9618fe727b24afdc92c4460"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at 26,700,000: listed-key ECDSA in resolveWithProof; one registerContract log ever (16,756,958 to 26,700,000), and that name now uses another resolver."
+  claims: "1d1b9df9d5fafab8381473d02238938234846988614a33e2adfa106f2a4e3d72"
 related:
 - nameflickensresolver-1a801add-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key can make those names point to its own address. The contract holds no funds.
+This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
@@ -153,7 +175,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the stored gateway URL. The client then calls resolveWithProof, a view function: SignatureVerifier.verify (SignatureVerifier.sol lines 40-55) recovers the signer of the gateway's response with OpenZeppelin ECDSA.recover (ecrecover, ECDSA.sol line 152), and resolveWithProof requires signers[signer] (NameflickENSResolver.sol line 387). addSigners and removeSigners (lines 165-181, onlyOwner) edit the list. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are the answer expiry and the signer list, which holds a key without code, and the owner key that edits it has sent transactions.
+resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the stored gateway URL. The client then calls resolveWithProof, a view function: SignatureVerifier.verify (SignatureVerifier.sol lines 40-55) recovers the signer of the gateway's response with OpenZeppelin ECDSA.recover (ecrecover, ECDSA.sol line 152), and resolveWithProof requires signers[signer] (NameflickENSResolver.sol line 387). addSigners and removeSigners (lines 165-181, onlyOwner) edit the list. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name uses it at the block. One did, node 0x26e709a8, from block 16,756,969 (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu). Its owner also made the contract's only registerContract call, at 16,757,025 (check registrations counts one from deployment to the block); the name has since moved to another resolver. Anyone can point a name here or register one, but no user can be listed, so it is rated by design (the census session, #2876, 2026-12-27). Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are the answer expiry and the signer list, which holds a key without code, and the owner key that edits it has sent transactions.
 
 ### Checks
 
@@ -171,3 +193,4 @@ resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the s
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the signer list and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: no name uses it, so it is rated by design: no function here brings a post-quantum check); impact funds-loss, as the payment follows the answer.

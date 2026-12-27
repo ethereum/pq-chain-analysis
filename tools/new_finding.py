@@ -220,9 +220,10 @@ def etherscan_twin(address: str) -> tuple[bool | None, str]:
     except Exception:  # noqa: BLE001 - a network error: no answer
         return None, "no answer"
     if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
-            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict):
+            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict) \
+            and isinstance(body["result"][0].get("SourceCode"), str):  # a record without that field says nothing
         item = body["result"][0]
-        if not item.get("SourceCode"):
+        if not item["SourceCode"]:
             return None, ""
         twin = str(item.get("SimilarMatch") or "")
         if twin and twin.lower() != address.lower():
@@ -263,10 +264,39 @@ def second_sources(address: str) -> tuple[dict[str, str] | None, str, str, str]:
     return None, "", "", "; ".join(whys)
 
 
+def routescan_own(address: str, args: str) -> tuple[bool | None, str]:
+    """Whether Routescan's source with constructor arguments ARGS was recorded for ADDRESS: (True, "") when an account
+    created it directly and that transaction's input ends with them, (False, why) when such an input ends otherwise,
+    (None, why) when the creation record is incomplete or the creation went through another contract. Routescan marks
+    no Similar Match: it serves a twin's record whole, constructor arguments included, as this address's (#5784)."""
+    args = args.lower().removeprefix("0x")
+    base = f"{ROUTESCAN}?module="
+    try:
+        status, body = http_get(f"{base}contract&action=getcontractcreation&contractaddresses={address}")
+        rows = body.get("result") if status == 200 and isinstance(body, dict) else None
+        row = rows[0] if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) else {}
+        tx = str(row.get("txHash") or "")
+        if str(row.get("contractAddress") or "").lower() != address.lower() or not re.fullmatch(r"0x[0-9a-fA-F]{64}", tx):
+            return None, f"Routescan HTTP {status}, no creation record to tell its source from a twin's"
+        status, body = http_get(f"{base}proxy&action=eth_getTransactionByHash&txhash={tx}")
+        result = body.get("result") if status == 200 and isinstance(body, dict) else None
+        data = str(result.get("input") or "").lower() if isinstance(result, dict) else ""
+        if not data or "to" not in result or "contractFactory" not in row:
+            return None, f"Routescan HTTP {status}, no complete creation record to tell its source from a twin's"
+    except Exception as e:  # noqa: BLE001 - a network error: no answer
+        return None, f"Routescan {type(e).__name__} on the creation record: {str(e)[:60]}"
+    if result["to"] is not None or row["contractFactory"]:
+        return None, "created through another contract, whose input does not show its constructor arguments: unsettled"
+    if data.endswith(args):  # a plain deployment's input is the creation code, its constructor arguments last
+        return True, ""
+    return False, "Routescan's source names constructor arguments this address was not created with (a twin's)"
+
+
 def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, str] | None, str, str]:
     """(files, name, why) from an Etherscan-style getsourcecode (Routescan, or Etherscan with its key). Empty files
     mean explicitly unverified; None means no usable answer. Preserve source paths and contents, including
-    Etherscan's extra-braced standard JSON input."""
+    Etherscan's extra-braced standard JSON input. Routescan's source with constructor arguments counts only when they
+    are this address's own (routescan_own): a twin's is empty, a creation it cannot read leaves no answer (#5784)."""
     query = f"module=contract&action=getsourcecode&address={address}"
     url = f"{ETHERSCAN}{query}&apikey={os.environ.get('ETHERSCAN_API_KEY', '')}" if site == "Etherscan" else f"{ROUTESCAN}?{query}"
     try:
@@ -281,6 +311,13 @@ def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, 
         if isinstance(name, str) and isinstance(source, str):
             if not name and not source and "ContractName" in item:
                 return {}, "", ""
+            args = item.get("ConstructorArguments")
+            if site == "Routescan" and source.strip() and isinstance(args, str) and args.strip().removeprefix("0x"):
+                own, why = routescan_own(address, args.strip())
+                if own is False:
+                    return {}, "", ""
+                if own is None:
+                    return None, "", why
             if source.strip():
                 if source.lstrip().startswith("{"):
                     try:
@@ -308,7 +345,8 @@ def verification(address: str) -> tuple[bool, str]:
     source is never evidence of unverified code. ANSWERED records which sites settled it.
     Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
     address (#2688); the twin goes into TWINS. While Sourcify gives no answer (a rate limit), a Similar Match, or an
-    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513)."""
+    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513). An
+    Etherscan that is silent alone is asked again, and its source never counts without that answer (#5784)."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
@@ -333,7 +371,8 @@ def verification(address: str) -> tuple[bool, str]:
             TWINS[key] = name
             ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
             return False, ""
-        if failed and (here is False or name):
+        # a twin while Sourcify is unread, or no answer from Etherscan: ask again; the last try goes on to the other sites
+        if here is False or name and (failed or pause != VERIFICATION_PAUSES[-1]):
             failed.append(f"Etherscan shows only a Similar Match of {name}" if here is False else "Etherscan gave no answer")
             why = "; ".join(failed)
             continue
@@ -353,7 +392,11 @@ def verification(address: str) -> tuple[bool, str]:
                 ANSWERED[key] = "Blockscout's v1 API"
                 return True, v1_name
             blockscout_failed = v1 is None
+        silent = bool(name)  # Etherscan never said whether its source is a twin's
         files, name, site, second_why = second_sources(address)
+        if files and silent and site == "Etherscan":
+            why = "; ".join([*failed, "Etherscan has source, but did not say whether it is a Similar Match"])
+            continue
         if files:
             ANSWERED[key] = site
             return True, name

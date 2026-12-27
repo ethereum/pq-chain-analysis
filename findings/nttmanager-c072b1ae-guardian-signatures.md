@@ -3,8 +3,8 @@ id: nttmanager-c072b1ae-guardian-signatures
 format: 2
 title: "W bridge mints tokens on forgeable Wormhole signatures"
 status: confirmed
-severity: MEDIUM
-justification: "Forged messages mint W; the owner can swap the transceiver, and the guardians their keys."
+severity: HIGH
+justification: "Forged guardian keys mint W; its owner acts only on a message that 13 of the 19 guardians sign."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Add a transceiver with post-quantum checks and raise the threshold, or ask Wormhole's guardians to change keys."
+action: "Have the guardians approve a transceiver that checks post-quantum signatures, then remove this one."
 evidence_level: source
 checks:
 - id: "transceivers"
@@ -179,6 +179,25 @@ checks:
   is: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
   says: "the manager's owner is Wormhole's governance executor"
   for: [admin]
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
+- id: "owner-acts"
+  source: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
+  file: "src/wormhole/Governance.sol"
+  line: 119
+  has: "wormhole.parseAndVerifyVM(encodedVM);"
+  says: "the manager's owner acts only after the Wormhole core verifies a guardian message"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -191,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager minting on one transceiver's approval, and only the owner's setTransceiver and upgrade calls pass, so a post-quantum transceiver can be added"
   claims: "133e5fddf45055e617ef58e3fb29c6fbdc3f6d72ed7127cdc4e4f8cfd541503b"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 24 checks re-ran ok at block 26,700,000: minting-mode manager mints on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
+  claims: "ef740ea0a12956ba3151d7f1977192a9c7ac7a6bb58b6350b5c7e3466a97ee02"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-c072b1ae-rotate-signer-before-migrating
@@ -210,7 +235,7 @@ This manager mints W when a transfer message arrives. Its only transceiver asks 
 
 ### Mechanism
 
-The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then mints the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge's address is fixed in the transceiver, and the consumer's way to add a check beside it is the owner's setTransceiver (only the owner's call passes), which can add a post-quantum transceiver and raise the threshold; the manager has no pause. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). Rated MEDIUM (exposure rubric, step 3): the fix is the guardians' key rotation plus the owner's transceiver change, several parties acting; no consumer-side change removes the existing check.
+The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and hands the payload to the manager, which counts the approval. executeMsg then mints the token to the recipient in the payload. Transfers above the inbound rate limit are queued and can be completed later, so the limit delays a theft. The core bridge's address is fixed in the transceiver, and the consumer's way to add a check beside it is the owner's setTransceiver (only the owner's call passes), which can add a post-quantum transceiver and raise the threshold; the manager has no pause. The core bridge accepts a message on 13 of the 19 current guardians' signatures, each recovered with ecrecover. The guardians replace their set by a message the current set signs, so the lasting fix sits there: post-quantum guardian keys, checked by an upgraded core bridge (see its card). The owner is Wormhole's governance contract 0x23fea551, which only runs calls that 13 of the 19 guardians sign. Rated HIGH (step 3; the owner's census session, 2026-12-26): more than ten independent guardians must act.
 
 ### Checks
 
@@ -228,3 +253,4 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the owner's transceiver and upgrade gates read at the block (only the owner's calls pass); MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's transceiver change).
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): the owner acts only on what 13 of the 19 guardians sign.
