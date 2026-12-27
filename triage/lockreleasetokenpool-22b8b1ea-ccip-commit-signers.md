@@ -151,6 +151,64 @@ checks:
   has: ") public onlyOwner {"
   says: "the owner can point the pool at another router"
   for: [evidence-3, action, justification, notes]
+- id: "proposer"
+  call: "0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x298694225dcb938240bd25e74fc7f200434a7173"]
+  is: true
+  says: "the Safe 0x29869422 holds the timelock's proposer role, which schedules an operation"
+  for: [evidence-3, action, justification, notes]
+- id: "executor"
+  call: "0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x298694225dcb938240bd25e74fc7f200434a7173"]
+  is: true
+  says: "the Safe 0x29869422 holds the timelock's executor role, which carries out an operation"
+  for: [evidence-3, action, justification, notes]
+- id: "second-executor"
+  call: "0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x361e6649e2686846c8ebbdb1e9994e024d46a0f8"]
+  is: true
+  says: "0x361e6649 holds the executor role too"
+  for: [notes]
+- id: "granted"
+  logs: "0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x000000000000000000000000298694225dcb938240bd25e74fc7f200434a7173"]
+  from: 23884114
+  to: 23884114
+  count: 1
+  says: "the timelock's deployment granted that Safe the proposer role"
+  for: [notes]
+- id: "safe-threshold"
+  call: "0x298694225dcb938240bd25e74fc7f200434a7173"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the Safe needs two approvals"
+  for: [evidence-3, notes]
+- id: "safe-owners"
+  call: "0x298694225dcb938240bd25e74fc7f200434a7173"
+  fn: "getOwners()(address[])"
+  is: ["0x4b9b215440101e2828d3fc2d8a3f6544dabcfadd", "0xc92383f1283ccee38ef8ca783a82592e643adfbb", "0x0fa5db85992ec25d3645791ff3e49b0a41a4cde2"]
+  says: "the Safe has three owners"
+  for: [evidence-3, notes]
+- id: "safe-live"
+  call: "0x298694225dcb938240bd25e74fc7f200434a7173"
+  fn: "nonce()(uint256)"
+  is: 38
+  says: "the Safe has carried out 38 transactions, so its owners can act"
+  for: [justification, notes]
+- id: "safe-guard"
+  storage: "0x298694225dcb938240bd25e74fc7f200434a7173"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the Safe has no guard that could refuse a transaction"
+  for: [notes]
+- id: "fix-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c5ad2e5642224c01e00c2abb4b0cfbd0d4c21a31/timelock-router/run.log"
+  says: "on a fork the Safe scheduled and executed setRouter through the timelock, and the pool used the new router"
+  for: [evidence-3, action, justification, notes]
 - id: "limitadmin"
   call: "0x22b8b1ea06aee07880436a90da396594350d4f19"
   fn: "getRateLimitAdmin()(address)"
@@ -176,7 +234,7 @@ This pool releases RUBT on Ethereum when a CCIP off-ramp delivers a message. At 
 
 - [releaseOrMint](https://etherscan.io/address/0x22b8b1ea06aee07880436a90da396594350d4f19#code) acts only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which accepts messages on ECDSA signatures from 6 of 16 signers.
 - The [pool](https://etherscan.io/address/0x22b8b1ea06aee07880436a90da396594350d4f19) refuses a message from that off-ramp: it lists no source chain.
-- The pool's [owner](https://etherscan.io/address/0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95), a timelock with no delay, can point it at another router.
+- The pool's [owner](https://etherscan.io/address/0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95), a timelock with no delay, can point it at another router. A [2-of-3 Safe](https://etherscan.io/address/0x298694225dcb938240bd25e74fc7f200434a7173) operates the timelock.
 
 ## Reviewer notes
 
@@ -184,7 +242,9 @@ This pool releases RUBT on Ethereum when a CCIP off-ramp delivers a message. At 
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It would then pay the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The release was simulated from that off-ramp and refused, because the pool has no source chain it can take messages from; every other account is refused too.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
+Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. The timelock's roles cannot be listed on chain; its RoleGranted and RoleRevoked logs name the Safe 0x29869422 as proposer, executor and canceller and 0x361e6649 as a second executor, and the deployer's grants were revoked. On a fork at the block the Safe scheduled setRouter and executed it in the same block, each time with two owners' approvals; with one approval, or from any other account, the call failed.
+
+Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
 ### Checks
 
@@ -200,4 +260,5 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-27: the timelock's operator named and its router change run on a fork (parithosh:01a257b2-46d3).
 - 2026-12-26: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the router, limits and owner were first read by a second script, which also sent a forged message through the off-ramp.

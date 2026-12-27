@@ -3,8 +3,8 @@ id: contract-34c2b2cf-sp1-proof
 format: 2
 title: A USDC escrow pays out on SP1 proofs that a BN254 attacker could forge
 status: confirmed
-severity: LOW
-justification: "A forged proof feeds a USDC escrow's claim check; Succinct, the gateway's owner, can freeze the route it uses."
+severity: MEDIUM
+justification: 'A forged proof passes a USDC escrow''s claim check; the escrow names this verifier in its code, so it must be replaced.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this verifier cannot change its own."
+action: 'Move deposits to a new escrow whose verifier checks a post-quantum proof.'
 evidence_level: bytecode
 checks:
 - id: selector
@@ -72,7 +72,7 @@ checks:
   bytecode: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
   has: 34c2b2cf7a64b5541bbafd99f02f0ca874114e5d
   says: escrow 0x2f7042d5 carries this contract's address in its code
-  for: [what, evidence-3]
+  for: [justification, action, what, evidence-3]
 - id: escrow-holds-usdc
   bytecode: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
   has: a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The escrow's claim re-runs as a call to this contract, then sha256 over a DarkCoin message, then ecrecover whose result must match an address the proof-attested record names; the escrow's code holds no such constant and its deposits record no signer, so a proof forger supplies its own key. The gateway owner's freeze is one setting, which is LOW."
   claims: "d3489d5e0e88aacc1cc89e06b4754805cf8a272e84bdc7eb157d65ee6a852435"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: escrow 0x2f7042d5 holds this verifier in its code (no setting); Succinct's freeze isn't its fix; the fix is a new escrow, and the escrow has refund(uint256), so users can exit."
+  claims: "96569161e69c977918fb52e5773840c029b464f34a8b00fe6a2e171ed2e7b671"
 related: []
 ---
 
@@ -144,7 +150,7 @@ This contract checks SP1 proofs through Succinct's gateway, whose v6.1.0 route r
 Unverified bytecode of 2878 bytes. Its selectors name programVKey(), SP1's verifyProof and one function that records a uint32 under a uint256 key. It checks SP1's verifyProof through Succinct's gateway, whose v6.1.0
 route is Groth16 over BN254. No CALL opcode (0xf1) runs in the contract, so a false proof cannot make it send ETH or
 call a token: it can only write its own record and logs, and it holds no ETH. The gateway's owner alone sets routes
-(addRoute and freezeRoute, both onlyOwner), so the one fix this card can name is a route freeze, not a change here.
+(addRoute and freezeRoute, both onlyOwner), but Succinct doesn't administer this contract, so that isn't its fix.
 
 ### Checks
 
@@ -164,3 +170,4 @@ call a token: it can only write its own record and logs, and it holds no ETH. Th
 - 2026-12-09: fifth reading for #850: it records a uint32 per uint256 key, no CALL runs, and the gateway owner can freeze the route; the fix path is checked, the impact is not, so it stays a candidate.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the reader is USDC escrow 0x2f7042d5, which called it (a CALL,
   missed by a static-call search) and paid a claim; rated LOW (route freeze); the escrow's claim path stays open.
+- 2026-12-26: LOW to MEDIUM: Succinct's freeze isn't this escrow's fix; the escrow holds this address in its code.

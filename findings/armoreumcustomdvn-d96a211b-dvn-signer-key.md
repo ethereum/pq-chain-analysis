@@ -3,8 +3,8 @@ id: armoreumcustomdvn-d96a211b-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges approvals for three applications of the same owner, who can drop the verifier with one call."
+severity: MEDIUM
+justification: 'The key forges approvals for three applications; their owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at ArmoreumCustomDVN.sol 226-227; all three applications require it alone and answer to 0x69009068, whose setConfig without it passes"
   claims: "7fd995c945cfbf8f2a49187e17c86f9c67de3e9c90e5313f8d83111be8de0fc2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Single ECDSA signer equals the owner/controller of 3 applications; the owner can drop this verifier by setConfig (checked, other refused), but only for another ECDSA verifier: MEDIUM follows."
+  claims: "2ea5aa3ead216c0d9a9e3e7c7068963ea01098bf7161f73a0f8602a49e7142fc"
 related: [contract-d96a211b-rotate-signer-before-migrating]
 ---
 
@@ -131,7 +137,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Th
 
 verifyPacket (lines 190-234) is open only to the operator contract 0x4beff2f7 and needs a route the owner has switched on; all routes were off when the migration notice was written. The signer, the owner of the verifier and the controller of the applications 0x12ed7508, 0x000185b9 and 0xc4f3fe37 are one account, 0x69009068. So the key opens everything here, with or without the signature check.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -150,3 +156,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
