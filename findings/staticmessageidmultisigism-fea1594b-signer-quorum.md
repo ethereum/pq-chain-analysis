@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 4 of 6 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "e3069f63718295a55e0ee3c0a0419beae0476c6db09d083d844dd3633f058cc0"
+- who: "siriusthemaster:reader-5374, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 30/30 checks ok at block 26700000: 0xfea1594b fixes 4 of 6 ECDSA validators; 2 independent route owners; expired Eco orders can be refunded (MEDIUM)."
+  claims: "49d52850bd0ecdffa243f12b9141ddafd125502cae1d6398f4d0e02772ca2ab6"
 related:
 - contract-fea1594b-fixed-signer
 ---
