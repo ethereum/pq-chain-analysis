@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xbc79dc8d36495967166c5b6fded1ade0f04be830#code
   proxy_of: "0x59f2b254d440e366a694ceaa307e651df79be3d7"
-  copies: 1
-  family:
+  copies: 7
+  family: "0x140736b4a627e2d40cc3bd9f31b38f9c393f3ca2d1fe519966a52fc109d40bc4"
   upgradeable: "no"
   admin: "0xf08153f2340b32e011f70e316896e81362939acd"
 value:
@@ -325,3 +325,4 @@ EIP-1167 clone of Escrow (0x59f2b254d440e366a694ceaa307e651df79be3d7), deployed 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000 and judged from verified source and state at that block.
 - 2026-12-24: read again by parithosh:01a257b2-46d3: release and ruling simulated on a funded escrow, both open questions answered, MEDIUM kept.
+- 2026-12-26: #5638: at block 26,714,000 the escrow is still unfunded and holds nothing, so nobody has a stake; its buyer and its seller have no code.
