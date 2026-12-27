@@ -119,6 +119,24 @@ checks:
   for:
   - evidence-2
   - notes
+- id: owner-takes-all
+  call: "0xa0d5f2481cab1b389c2e4f3324126c01e1a61094"
+  data: "0x32ba65aa000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x2191ef87e392377ec08e7c08eb105ef5448eced5"
+  is: "0x"
+  says: "clearBalance(address) succeeds for one account; on a local fork it emptied the game"
+  for:
+  - what
+  - notes
+- id: stranger-refused
+  call: "0xa0d5f2481cab1b389c2e4f3324126c01e1a61094"
+  data: "0x32ba65aa000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "only team just can activate"
+  says: "clearBalance(address) refuses anyone else"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
@@ -130,7 +148,7 @@ related: []
 
 ## What happens
 
-This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change. One account can also take it all.
 
 ## Evidence
 
@@ -147,11 +165,9 @@ The code is unverified. Its runtime code reads a code size into a test for zero 
 
 - At block 26,720,000: withdraw called by player 1 (0xe4b3a6f1556aec6de2a7c8accdfb288d2bfb3371), which has no code and has sent 4 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.000007875 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 2 players, 2 with a balance.
-
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
+- Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. clearBalance(address) lets 0x2191ef87e392377ec08e7c08eb105ef5448eced5 take the whole balance: it emptied the game on a local fork at the block, and refused a stranger. That gives a player no way out.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
+- 2026-12-27: the open question, whether another function pays a player or moves the balance, is answered from the bytecode (#5738).
