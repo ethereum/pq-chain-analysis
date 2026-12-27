@@ -82,6 +82,27 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "no recovery contract is set"
   for: [notes]
+- id: forged-payee
+  call: "0xd86505597015b858bbc760ba10ba1cfdcd0721d7"
+  data: "0xeac38da539dc27772ebce0699ac1a416cd814a8e1b970d470eebf3daea2993b1a3fe5ae800000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000120eced82f6cb2f8f0c732393e6e86a8ea79256852116d4781c434171d571b19ef1000000000000000000000000000000000000000000000000000000000000007d02000000018189aa4d710890297bee6194331bb31f00b2c2fccc08d7799274666ef3e5f45c0000000000fdffffff02fc09000000000000160014eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee3a03000000000000225120814b980f5061cf3342669a10c4bc56d1d97d8c5b9731bee0c403dfaeaf3cb3570000000000000000000000000000000000000000000000000000000000000000000000000000013af232e4646ee447e3bf79a0c82880da991992a30a548fb824ee7ca262e4131b"
+  from: "0xba3d60883b35eb8836b38af0d4780833805bf5be"
+  at: 26656975
+  override:
+    "0x4e677e6d523981d7c810a0af008dc4aeda64787c":
+      stateDiff:
+        "0x4e9040968cfaf03183bfd29cce5c53b1e91ce2953c14f7643843c2efe2686e88": "0x000000000000000000000000d86505597015b858bbc760ba10ba1cfdcd0721d7"
+        "0xf37f49b1879a87d6678b756b4d6897100b315fdd891bd2b14a745a1b05d26edb": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts_with: "0x20b48473"
+  says: "the recorded payment with another payee and a forged approval for it passes the approval and is refused by the custody policy"
+  for: [notes]
+- id: forged-payee-control
+  call: "0xd86505597015b858bbc760ba10ba1cfdcd0721d7"
+  data: "0xeac38da539dc27772ebce0699ac1a416cd814a8e1b970d470eebf3daea2993b1a3fe5ae800000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000120eced82f6cb2f8f0c732393e6e86a8ea79256852116d4781c434171d571b19ef1000000000000000000000000000000000000000000000000000000000000007d02000000018189aa4d710890297bee6194331bb31f00b2c2fccc08d7799274666ef3e5f45c0000000000fdffffff02fc09000000000000160014eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee3a03000000000000225120814b980f5061cf3342669a10c4bc56d1d97d8c5b9731bee0c403dfaeaf3cb3570000000000000000000000000000000000000000000000000000000000000000000000000000013af232e4646ee447e3bf79a0c82880da991992a30a548fb824ee7ca262e4131b"
+  from: "0xba3d60883b35eb8836b38af0d4780833805bf5be"
+  at: 26656975
+  reverts_with: "0xf354d336"
+  says: "without the forged approval the same call is refused at the approval"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -121,7 +142,9 @@ Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a car
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: reported for #5792: this contract began to use the group's approvals after the block #247 was scanned to.
+- 2026-12-27: for #5828 by skylenet: a forged approval does not change a payment's payee (the custody policy 0xcfe9ca94 refuses it); the proof of payment trusts the RISC Zero oracle, a card of its own (contract-5c744626-risc0-groth16-oracle). Candidate kept with a narrower question.
 
 ### Questions
 
-- Can a forged approval take users' shares out of the escrow, for example through a recovery contract? None is set, and no such call was run. Severity, impact and action wait for that.
+- Can a forged approval name, through the escrow's setters, a contract that answers a pool's calls, or a recovery contract made by the factory 0x3e850192, and take escrowed shares with it? Shares leave only by a burn after a proven payment, which the custody policy ties to the requests' scripts (run at block 26,656,975), or by a refund to the request's owner.
+- If not, is this LOW (nothing can be taken through the check) or not affected? Asked of the lead on #5828.
