@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: only the oracle may post an issuer root and 12 RootUpdated events in the 90 days to the block show the registry in use; a forged issuer key passes root-valid"
   claims: "94a0692364e360fe61e33fca5c68756e7473b6ac06f96aefcfc5ace73dcf1c29"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "7966b3c7a43310f539081277dc1d009cbb6310a24daced8e537c04890a3264fb"
 related: []
 ---
 

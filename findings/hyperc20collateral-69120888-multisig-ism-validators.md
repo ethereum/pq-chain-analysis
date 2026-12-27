@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the route's own module path for Base reaches the 3-of-5 multisig ISM that recovers ECDSA; release pays collateral to the message's recipient"
   claims: "e8c5d0763a46b735d00b4fe07f104ad464c69ccb80a17b8dc4131697f226e9ff"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "ec3f861b86b188529c70ebc4722424fae806f6d466e3286a5d894870b1c47fd4"
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 ---

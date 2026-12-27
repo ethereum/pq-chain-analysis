@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: locking mode, threshold 1, one Wormhole transceiver, isPaused false; unlock line pays from the balance; gset-keys and quorum show 13 of 19 ECDSA guardians"
   claims: "520ee550bcf6a63f4e903beea262ff0c324ffe7607e893b4a08cdd807b0fb11c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "b5e2f8f3280a22c1635a4af54db2b2b319ae7336a4570da670b154fd960176f7"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

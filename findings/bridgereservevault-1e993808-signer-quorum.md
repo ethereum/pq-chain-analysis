@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and node agree: release pays the pool on two stored signers' ecrecover signatures; the vault is paused, empty and immutable, so the fix is a new deployment."
   claims: "446c96963e4c8a11929306bffd76841cf74a1345221d901a1f1e7a06e844b200"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "94a5360fb0334cffa48b780a5538e7241094e65aa4b455babbf52f4c61dc1d12"
 related: []
 ---
 

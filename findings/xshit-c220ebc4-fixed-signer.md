@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. XSHIT pays buyers from its own reserve against a voucher of an immutable relayer key. PQ-17 notice, INFORMATIONAL, funds-locked. The refuter wanted unf"
   claims: "33e2afd6bd31f6e92171757c195d96ce3a759b81d25cd8cc9a6545e02722e083"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "afb3cf05987c5cbf5fabdb9b6215ad2ec7479d210eb834e2c17436e89c564bba"
 related: []
 ---
 

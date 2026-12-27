@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: family is the hash of the implementation code 0x85cbc70d; the list's two proxies run it; the census's other three accounts are the implementations, not addresses in use."
   claims: "9765d2ff70f80e58d5d6994e6c1a1f2d180ee9133588d4046503cf0c65fb3041"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "cbc863ebd6a0103c20e2870903992af4436b7a48204ac137a229b0727a63449a"
 related:
 - predepositguarantee-7b49b203-bls-deposit-signature
 ---

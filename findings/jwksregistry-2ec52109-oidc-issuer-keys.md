@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: no UpdatedKey event from creation leaves the key store empty, so nothing passes isRegisteredKey today; one operator schedules a key to open the path"
   claims: "6610aecb70c32f5090c5939ffd6370792f9da108e21ac89e732f8011561f2772"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "c476879af12152e6458f051d3253b2908363b01f8411dab813aac6992bcd03d9"
 related: []
 ---
 

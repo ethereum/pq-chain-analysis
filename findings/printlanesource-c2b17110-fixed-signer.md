@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers lose the prints of a key with real code; another key enters Pyth's verifier only by a message with Wormhole guardian signatures, which the call check shows"
   claims: "66e0952665efef69ab77ee3ef2cd4bdf8444971e368a66519d94696c65fa2110"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "c7c85f13b39d54ca3572c92ddd3e9ab3be06a67f73eb4035047c6fc4c598173c"
 related: [printlanesource-1e6af43d-rotate-signer-before-migrating, printlanesource-badee271-fixed-signer]
 ---
 

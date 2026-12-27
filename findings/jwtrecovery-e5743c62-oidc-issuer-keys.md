@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verifier has code but no ModuleInstalled event ever fired and its key registry is empty, so recovery cannot run until a key is registered and the module installed"
   claims: "fdd526b1cbce894cedbf518e4d0ee5a6b7728daf06e11774ba8f259dc32b9fc0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "811ff1ecde54fd0cd037809274df84d09f9bb46edb9ba87d4bada4aafecfe3c7"
 related: []
 ---
 

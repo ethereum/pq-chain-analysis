@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 6.65M ARCA; owner a plain account 0x98136248 (nonce 62); setRouter is owner-only (node); MEDIUM holds"
   claims: "02f75fb352e40f8c93562544dc129d74c841347000ad421d938bc69e36ef1ddb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "2b9e0f0acf85986b6ea03249fd736000e0734c66cdface8949172c9154c141ed"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The oracle stores the precompile's answer for a caller-chosen input (loader), so the address that took code can be anyone's, the cheater's own included, and only its own code could vouch; the empty answer comes from code, not gas. The rating is unchanged."
   claims: "bbf8e03e6c607996d048f7cfdc3df7a51bb6b6df0ccaa27b0773ba2a5c3b93f1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this address has no verified source of its own and the card quotes none; the issue, rating and other claims hold as the checks show."
+  claims: "8148e822a7a6472f6fdc23ae7832994dc818fef9a365816e83938188b325ec44"
 related: []
 ---
 

@@ -425,6 +425,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: LUSD held by Scroll's standard ERC20 gateway, in raw token units., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "52b2461128fcf360ed321bc5cf9c72e50dbbd726e14205006d2ac78f5208a536"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "01399bc44e9be7ebf8f0e8f4e8aa5615280f71ab1c106ac40295ffa1e36e4f19"
 related: []
 ---
 

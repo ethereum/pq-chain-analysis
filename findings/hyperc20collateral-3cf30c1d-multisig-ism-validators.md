@@ -440,6 +440,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the default module routes Base to 3-of-5 and BSC to 4-of-6 ECDSA multisigs; handle pays the FUEL held; route Safe can set the module; nothing on the path paused."
   claims: "a61cfd04e9e9c92bb9a5454f1d73e3a20184fb7a058d60f87f18d31d9fe10ed5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "0b9fe97a140b2194ee150c05f455aa99ad07958c67647345003950f485d82b2a"
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 - contract-eb2a48dd-hyperlane-multisig-ism-validators

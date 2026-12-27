@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signers are written only in the constructor and only the oracle sends withdrawals; depositors lose, though one fixed address can take the funds"
   claims: "d458bb8c1b16afdd1be3fed77986db36e24436a06d6539807fcfa596775631c7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "8868f0fe407a2233f59e5c0f1bc6fe2c6fe5658b8fd5ee734b7ac1b9d2bbe868"
 related: []
 ---
 

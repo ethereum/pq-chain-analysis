@@ -313,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 2M + 2M/day matches; MEDIUM holds"
   claims: "f0ea62bd30e211fd8bfe8febe3f3de0d01468c7a6c5e7c1b2a6cbebb5b78a3e1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "558c70b7de578dd2c7c2bce96a5f264a486b3fa4bc33f7f13f0fb4e04f158537"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

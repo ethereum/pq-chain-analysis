@@ -441,6 +441,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Mailbox delivers only after the default module, whose domain-999 path ends in 2-of-3 ECDSA multisigs; handle pays WBTC held; owner Safe can set the module; path live."
   claims: "f990066cc4ac231ac55a3ea2eced2fe50039d7306c490f78d27089e638ea8dbf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "47b573d23c79b446dadadac62e557d46abac1f587ca274a9665f309059d92d29"
 related: []
 ---
 
