@@ -113,17 +113,35 @@ contract KoreTest is Base {
     address constant ADMIN = 0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4; uint256 constant OLD2 = uint256(keccak256("the second forgeable key in use"));
     function start(address b) internal { vm.createSelectFork(vm.envString("RPC"), 26724900); vm.prank(ADMIN); IKore(b).addSigner(vm.addr(OLD)); vm.prank(ADMIN); IKore(b).addSigner(vm.addr(OLD2)); }
     function s2(bytes32 d) internal pure returns (bytes[] memory s) { s = new bytes[](2); s[0] = sig(OLD, ethHash(d)); s[1] = sig(OLD2, ethHash(d)); }
-    function finish(address b, bytes memory data) internal {
-        refused(THIEF, b, data, "two forged signatures sent by an account without the relayer role");
-        bytes32 r = IKore(b).RELAYER_ROLE(); vm.prank(ADMIN); IKore(b).grantRole(r, ANY);
-        refused(THIEF, b, data, "the same, once another account is a relayer");
-        accepted(ANY, b, data, "the relayer itself sends them");
+    // forged: the same call for the thief; genuine: for the user. RELAYER stands for an account an admin has made a relayer.
+    uint256 constant RELAYER = uint256(keccak256("the relayer's own key"));
+    function finish(address b, bytes memory genuine, bytes memory forged, function() external view returns (uint256) got) internal {
+        refused(THIEF, b, forged, "two forged signatures sent by an account without the relayer role");
+        bytes32 r = IKore(b).RELAYER_ROLE(); address rel = vm.addr(RELAYER); vm.prank(ADMIN); IKore(b).grantRole(r, rel);
+        uint256 s = vm.snapshotState();
+        accepted(rel, b, forged, "a forger who holds the relayer's key as well sends them from its account"); yes(got() > 0, "the thief is paid");
+        vm.revertToState(s);
+        // the fix: C, with its own check, becomes the admin and the only relayer
+        PQOwner C = new PQOwner(); bytes32 n2 = keccak256("n2");
+        vm.prank(ADMIN); IKore(b).grantRole(bytes32(0), address(C));
+        Call[] memory h = new Call[](3);
+        h[0] = Call(b, abi.encodeWithSignature("revokeRole(bytes32,address)", bytes32(0), ADMIN)); h[1] = Call(b, abi.encodeWithSignature("revokeRole(bytes32,address)", r, rel)); h[2] = Call(b, abi.encodeCall(IKore.grantRole, (r, address(C))));
+        Call[] memory c = new Call[](1); c[0] = Call(b, genuine);
+        bytes32 n1 = commit("s2", c, n2); C.arm(commit("s1", h, n1));
+        accepted(ANY, address(C), runData("s1", h, n1), "C becomes the only admin and the only relayer");
+        refused(rel, b, forged, "the forged signatures sent from the old relayer's account");
+        refused(ADMIN, b, abi.encodeCall(IKore.grantRole, (r, THIEF)), "the old admin naming a relayer");
+        Call[] memory bad = new Call[](1); bad[0] = Call(b, forged);
+        refused(THIEF, address(C), runData("s2", bad, n2), "the forged signatures sent through C without its approval");
+        accepted(ANY, address(C), runData("s2", c, n2), "the payout C approved, on the signers' ordinary signatures");
+        yes(got() == 0, "the thief has nothing");
     }
+    address tokU; function gotEth() external view returns (uint256) { return THIEF.balance; } function gotTok() external view returns (uint256) { return IERC20(tokU).balanceOf(THIEF); }
     function test_f3bc6fc9_vault() public { address b = 0xF3BC6Fc90a2C1D1Cf2E8c7F255474152c23fa38E; start(b); vm.deal(b, 1 ether);
-        finish(b, abi.encodeCall(IKore.releaseFromBurn, (7, 1, address(0), USER, 1 ether, s2(IKore(b).releaseDigest(7, 1, address(0), USER, 1 ether))))); yes(USER.balance == 1 ether, "the vault paid 1 ETH, put there for the test"); }
+        finish(b, abi.encodeCall(IKore.releaseFromBurn, (7, 1, address(0), USER, 1 ether, s2(IKore(b).releaseDigest(7, 1, address(0), USER, 1 ether)))), abi.encodeCall(IKore.releaseFromBurn, (7, 2, address(0), THIEF, 1 ether, s2(IKore(b).releaseDigest(7, 2, address(0), THIEF, 1 ether)))), this.gotEth); yes(USER.balance == 1 ether, "the vault paid 1 ETH, put there for the test"); }
     function canMint(address b, address tok) internal { bytes32 r = keccak256("BRIDGE_ROLE"); bool has = IKore(tok).hasRole(r, b); emit log(has ? "the bridge may mint its token today" : "the bridge may NOT mint its token today: the test grants it the role"); if (!has) { vm.prank(ADMIN); IKore(tok).grantRole(r, b); } }
     function test_2e8ec51f_lockmint() public { address b = 0x2E8ec51f3f7b230bC211A06fC51A8be4B0A15A23; start(b); address w = 0x35754624E8E4B50253598b1cBC546288CdA72030; canMint(b, w);
-        finish(b, abi.encodeCall(IKore.mintFromLock, (7778, 1, address(0), USER, 1 ether, s2(IKore(b).mintDigest(7778, 1, w, USER, 1 ether))))); yes(IERC20(w).balanceOf(USER) == 1 ether, "the bridge minted one wrapped coin"); }
+        tokU = w; finish(b, abi.encodeCall(IKore.mintFromLock, (7778, 1, address(0), USER, 1 ether, s2(IKore(b).mintDigest(7778, 1, w, USER, 1 ether)))), abi.encodeCall(IKore.mintFromLock, (7778, 2, address(0), THIEF, 1 ether, s2(IKore(b).mintDigest(7778, 2, w, THIEF, 1 ether)))), this.gotTok); yes(IERC20(w).balanceOf(USER) == 1 ether, "the bridge minted one wrapped coin"); }
     function test_228e764f_btc() public { address b = 0x228e764F4E54C52C67e2F3d45B0675076155437D; start(b); canMint(b, IKore(b).wKBTC()); 
-        finish(b, abi.encodeCall(IKore.submitPegIn, ("tx", 0, USER, 1e8, s2(IKore(b).pegInDigest("tx", 0, USER, 1e8))))); yes(IERC20(IKore(b).wKBTC()).balanceOf(USER) > 0, "the bridge minted its token"); }
+        tokU = IKore(b).wKBTC(); finish(b, abi.encodeCall(IKore.submitPegIn, ("tx", 0, USER, 1e8, s2(IKore(b).pegInDigest("tx", 0, USER, 1e8)))), abi.encodeCall(IKore.submitPegIn, ("tx2", 0, THIEF, 1e8, s2(IKore(b).pegInDigest("tx2", 0, THIEF, 1e8)))), this.gotTok); yes(IERC20(IKore(b).wKBTC()).balanceOf(USER) > 0, "the bridge minted its token"); }
 }

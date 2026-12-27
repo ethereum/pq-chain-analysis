@@ -1,28 +1,46 @@
 Ran 3 tests for test/Bridges.t.sol:KoreTest
-[PASS] test_228e764f_btc() (gas: 801269)
+[PASS] test_228e764f_btc() (gas: 1866643)
 Logs:
   the bridge may NOT mint its token today: the test grants it the role
   refused: two forged signatures sent by an account without the relayer role (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
-  refused: the same, once another account is a relayer (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
-  ok: the relayer itself sends them
+  ok: a forger who holds the relayer's key as well sends them from its account
+  ok: the thief is paid
+  ok: C becomes the only admin and the only relayer
+  refused: the forged signatures sent from the old relayer's account (AccessControl: account 0x055871fd0a40bbd6020bddb065344dba17f2b7e2 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  refused: the old admin naming a relayer (AccessControl: account 0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000)
+  refused: the forged signatures sent through C without its approval (stand-in PQ check failed)
+  ok: the payout C approved, on the signers' ordinary signatures
+  ok: the thief has nothing
   ok: the bridge minted its token
 
-[PASS] test_2e8ec51f_lockmint() (gas: 772000)
+[PASS] test_2e8ec51f_lockmint() (gas: 1876027)
 Logs:
   the bridge may mint its token today
   refused: two forged signatures sent by an account without the relayer role (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
-  refused: the same, once another account is a relayer (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
-  ok: the relayer itself sends them
+  ok: a forger who holds the relayer's key as well sends them from its account
+  ok: the thief is paid
+  ok: C becomes the only admin and the only relayer
+  refused: the forged signatures sent from the old relayer's account (AccessControl: account 0x055871fd0a40bbd6020bddb065344dba17f2b7e2 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  refused: the old admin naming a relayer (AccessControl: account 0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000)
+  refused: the forged signatures sent through C without its approval (stand-in PQ check failed)
+  ok: the payout C approved, on the signers' ordinary signatures
+  ok: the thief has nothing
   ok: the bridge minted one wrapped coin
 
-[PASS] test_f3bc6fc9_vault() (gas: 616787)
+[PASS] test_f3bc6fc9_vault() (gas: 1512070)
 Logs:
   refused: two forged signatures sent by an account without the relayer role (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
-  refused: the same, once another account is a relayer (AccessControl: account 0x8b6b41fc977792ff7aceb0b47fcf5a01de8fd707 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
-  ok: the relayer itself sends them
+  ok: a forger who holds the relayer's key as well sends them from its account
+  ok: the thief is paid
+  ok: C becomes the only admin and the only relayer
+  refused: the forged signatures sent from the old relayer's account (AccessControl: account 0x055871fd0a40bbd6020bddb065344dba17f2b7e2 is missing role 0xe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4)
+  refused: the old admin naming a relayer (AccessControl: account 0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000)
+  refused: the forged signatures sent through C without its approval (stand-in PQ check failed)
+  ok: the payout C approved, on the signers' ordinary signatures
+  ok: the thief has nothing
   ok: the vault paid 1 ETH, put there for the test
 
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 34.36ms (34.11ms CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 20.50s (20.50s CPU time)
 
 Ran 2 tests for test/Bridges.t.sol:LockTest
 [PASS] test_8ac0785b() (gas: 1369802)
@@ -62,7 +80,7 @@ Logs:
   refused: a release forged with the fresh keys afterwards (0x8baa579f)
   refused: the same proof a second time (stand-in PQ check failed)
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 25.43ms (25.30ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 516.61ms (516.47ms CPU time)
 
 Ran 2 tests for test/Bridges.t.sol:RuneTest
 [PASS] test_5cdd25ef() (gas: 6143951)
@@ -109,7 +127,7 @@ Logs:
   refused: a mint forged with the fresh keys afterwards (0x274cf401)
   refused: the same proof a second time (stand-in PQ check failed)
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 33.61ms (33.46ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 613.91ms (613.76ms CPU time)
 
 Ran 2 tests for test/Locks.t.sol:LocksTest
 [PASS] test_c533cb95() (gas: 310869)
@@ -126,6 +144,6 @@ Logs:
   refused: another key's signature sent by the owner (Signature Verification Failed)
   refused: the signer's signature sent by the owner, after it passed the check ()
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 18.40ms (18.22ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 505.05ms (504.96ms CPU time)
 
-Ran 4 test suites in 113.16ms (111.80ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
+Ran 4 test suites in 22.15s (22.14s CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
