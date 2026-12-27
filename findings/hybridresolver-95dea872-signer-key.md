@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: hybrid resolver accepts answers on a listed key's forgeable signature."
   claims: "d1717efa01f4a1a53f420f7dc4189dbbbd729f4f73b6d8fb7fbd3a81ef62f675"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at 26,700,000: listed-key ECDSA in resolveWithProof, owner Safe 2-of-3 with no guard, and nlayer.group's owner Safe with no fuses can repoint its names."
+  claims: "44e63cddca257a35d516de7803edd331fd8eb9631967cdfb87c1234180db2b87"
 related:
 - hybridresolver-95dea872-rotate-signer-before-migrating
 ---
