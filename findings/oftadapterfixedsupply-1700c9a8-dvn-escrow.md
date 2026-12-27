@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x1700c9a8b7761da105966efc6b02900b6a62bb33"
-  name: "OFTAdapterFixedSupply"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x1700c9a8b7761da105966efc6b02900b6a62bb33#code
   proxy_of:
   copies: 1
@@ -135,7 +135,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0x057f2a872fccd5e28873bdecd293ae82062ae355
-- Sourcify/Blockscout for 0x1700c9a8b7761da105966efc6b02900b6a62bb33: verified, name OFTAdapterFixedSupply
+- Etherscan shows source for 0x1700c9a8b7761da105966efc6b02900b6a62bb33 only as a Similar Match of 0x061b5a2a74fead15ffc45ecb8a18f6fd6b7d0a04 (OFTAdapterFixedSupply), so this address has no verified source of its own.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Config read for eid 30184 only; owner() is 0x057f2a872fccd5e28873bdecd293ae82062ae355.
 
@@ -144,3 +144,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xa807235b3c54b5628b77d880cfa1c4fb8fbfd295"
-  name: "RewardsController"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xa807235b3c54b5628b77d880cfa1c4fb8fbfd295#code
   proxy_of: "0x8c251fc58b248a56aa558a1dfa5970655af8a36f"
   copies: 1
@@ -31,10 +31,10 @@ activity:
   last:
 impact: funds-loss
 action: Ask the user's account through ERC-1271 before ECDSA in the signed claims, before the first asset is configured.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover
-  source: '0x8c251fc58b248a56aa558a1dfa5970655af8a36f'
+  source: "0xbbbc99f64c27a6dbced86b540f0373fd5829158b"
   file: src/contracts/rewards/RewardsDistributor.sol
   line: 254
   has: address signer = ECDSA.recover(hash, sig.v, sig.r, sig.s);
@@ -44,7 +44,7 @@ checks:
   - evidence-1
   - justification
 - id: is-user
-  source: '0x8c251fc58b248a56aa558a1dfa5970655af8a36f'
+  source: "0xbbbc99f64c27a6dbced86b540f0373fd5829158b"
   file: src/contracts/rewards/RewardsDistributor.sol
   line: 256
   has: require(signer == user, InvalidSigner(signer, user));
@@ -61,7 +61,7 @@ checks:
   - evidence-1
   - what
 - id: permit-claim
-  source: '0x8c251fc58b248a56aa558a1dfa5970655af8a36f'
+  source: "0xbbbc99f64c27a6dbced86b540f0373fd5829158b"
   file: src/contracts/rewards/RewardsDistributor.sol
   lines:
   - 98
@@ -72,7 +72,7 @@ checks:
   - what
   - evidence-2
 - id: direct-claim
-  source: '0x8c251fc58b248a56aa558a1dfa5970655af8a36f'
+  source: "0xbbbc99f64c27a6dbced86b540f0373fd5829158b"
   file: src/contracts/rewards/RewardsDistributor.sol
   lines:
   - 70
@@ -82,7 +82,7 @@ checks:
   for:
   - notes
 - id: configure
-  source: '0x8c251fc58b248a56aa558a1dfa5970655af8a36f'
+  source: "0xbbbc99f64c27a6dbced86b540f0373fd5829158b"
   file: src/contracts/rewards/RewardsController.sol
   lines:
   - 85
@@ -123,6 +123,24 @@ checks:
   for:
   - evidence-3
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000008c251fc58b248a56aa558a1dfa5970655af8a36f"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xfb4b37a865ae2bb31f4d714d84e2f83b20079d9e4524a99714746cb2c0403b6a"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000bbbc99f64c27a6dbced86b540f0373fd5829158b"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xfb4b37a865ae2bb31f4d714d84e2f83b20079d9e4524a99714746cb2c0403b6a"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, notes, what]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -144,9 +162,9 @@ This rewards controller lets a user claim rewards to any receiver with an ECDSA 
 
 ## Evidence
 
-- [_checkSignature](https://etherscan.io/address/0x8c251fc58b248a56aa558a1dfa5970655af8a36f#code) recovers the signer with ECDSA and requires it to be the user; the code never asks the user's account.
-- [claimAllRewardsPermit](https://etherscan.io/address/0x8c251fc58b248a56aa558a1dfa5970655af8a36f#code) sends the user's rewards to the receiver named in the signed message.
-- [configureAssetWithRewards](https://etherscan.io/address/0x8c251fc58b248a56aa558a1dfa5970655af8a36f#code) is the admin's way to add an asset; [this controller](https://etherscan.io/address/0xa807235b3c54b5628b77d880cfa1c4fb8fbfd295#events) lists no asset.
+- [_checkSignature](https://etherscan.io/address/0xbbbc99f64c27a6dbced86b540f0373fd5829158b#code) recovers the signer with ECDSA and requires it to be the user; the code never asks the user's account.
+- [claimAllRewardsPermit](https://etherscan.io/address/0xbbbc99f64c27a6dbced86b540f0373fd5829158b#code) sends the user's rewards to the receiver named in the signed message.
+- [configureAssetWithRewards](https://etherscan.io/address/0xbbbc99f64c27a6dbced86b540f0373fd5829158b#code) is the admin's way to add an asset; [this controller](https://etherscan.io/address/0xa807235b3c54b5628b77d880cfa1c4fb8fbfd295#events) lists no asset.
 
 ## Reviewer notes
 
@@ -160,7 +178,7 @@ claimAllRewardsPermit and claimSelectedRewardsPermit (RewardsDistributor.sol, li
 - EIP-1967 implementation slot at block 26,590,000: 0x8c251fc58b248a56aa558a1dfa5970655af8a36f
 - EIP-1967 admin slot at block 26,590,000: 0x763a2369a9e88ef13b5c8737ee16608ca1cc4403
 - Sourcify/Blockscout for 0xa807235b3c54b5628b77d880cfa1c4fb8fbfd295: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout for 0x8c251fc58b248a56aa558a1dfa5970655af8a36f: verified, name RewardsController
+- Etherscan shows source for 0x8c251fc58b248a56aa558a1dfa5970655af8a36f only as a Similar Match of 0xbbbc99f64c27a6dbced86b540f0373fd5829158b, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out under EIP-8151: a user whose account takes code keeps the direct claim; a migration notice at most.
 - Ruled out: a fixed gas amount on the recovery.
@@ -170,3 +188,4 @@ claimAllRewardsPermit and claimSelectedRewardsPermit (RewardsDistributor.sol, li
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
 - 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.

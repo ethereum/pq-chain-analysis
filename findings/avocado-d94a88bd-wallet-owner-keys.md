@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xd94a88bd610d7f7ef33667b1255da6697ad0b105"
-  name: "Avocado"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xd94a88bd610d7f7ef33667b1255da6697ad0b105#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Add a post-quantum contract signer and raise required signers to two, or move the funds to a post-quantum wallet.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: impl
   call: '0xd94a88bd610d7f7ef33667b1255da6697ad0b105'
@@ -180,7 +180,7 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,590,000: 0xc208cab2e8ee1169058801b58f123f025845d57e
-- Sourcify/Blockscout for 0xd94a88bd610d7f7ef33667b1255da6697ad0b105: verified, name Avocado
+- Etherscan shows source for 0xd94a88bd610d7f7ef33667b1255da6697ad0b105 only as a Similar Match of 0xe95ec44a32cfca82cd9b88e267c4c0d68ec5127a (Avocado), so this address has no verified source of its own.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - _avoImpl() gives the logic; the proxy keeps it in slot 0, outside EIP-1967, so proxy_of and upgradeable stay empty.
 - Ruled out under EIP-8151: a signer with code goes to ERC-1271, so moving to code does not lock this wallet.
@@ -191,3 +191,4 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
 - 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
