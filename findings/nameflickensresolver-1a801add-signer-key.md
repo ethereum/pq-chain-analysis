@@ -135,11 +135,11 @@ checks:
 - id: registrations
   logs: "0x1a801add97b35b17ba9968986ceacd2cd6e74834"
   topic: "0xc59b2f4446abb8fd6e33c8164c3e3c8704b0d0c96e8782cdf91c8b6d799e5710"
-  from: 16757025
-  to: 16757025
+  from: 16756958
+  to: 26700000
   count: 1
   has: "26e709a87af02bb3007b407b93ef3197adf6de187c3663111fa751b0d5f82717"
-  says: "a registerContract call in this block is for that same name"
+  says: "one contract was ever registered, by the owner of that same name"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -169,7 +169,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the stored gateway URL. The client then calls resolveWithProof, a view function: SignatureVerifier.verify (SignatureVerifier.sol lines 40-55) recovers the signer of the gateway's response with OpenZeppelin ECDSA.recover (ecrecover, ECDSA.sol line 152), and resolveWithProof requires signers[signer] (NameflickENSResolver.sol line 387). addSigners and removeSigners (lines 165-181, onlyOwner) edit the list. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name uses it at the block. One did, node 0x26e709a8, from block 16,756,969 (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu). Its owner also made the contract's only registerContract call, at 16,757,025 (all the contract's logs up to the block, Xatu); the name has since moved to another resolver. Anyone can point a name here or register one, but no user can be listed, so it is rated by design (the census session, #2876, 2026-12-27). Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are the answer expiry and the signer list, which holds a key without code, and the owner key that edits it has sent transactions.
+resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the stored gateway URL. The client then calls resolveWithProof, a view function: SignatureVerifier.verify (SignatureVerifier.sol lines 40-55) recovers the signer of the gateway's response with OpenZeppelin ECDSA.recover (ecrecover, ECDSA.sol line 152), and resolveWithProof requires signers[signer] (NameflickENSResolver.sol line 387). addSigners and removeSigners (lines 165-181, onlyOwner) edit the list. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name uses it at the block. One did, node 0x26e709a8, from block 16,756,969 (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu). Its owner also made the contract's only registerContract call, at 16,757,025 (check registrations counts one from deployment to the block); the name has since moved to another resolver. Anyone can point a name here or register one, but no user can be listed, so it is rated by design (the census session, #2876, 2026-12-27). Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are the answer expiry and the signer list, which holds a key without code, and the owner key that edits it has sent transactions.
 
 ### Checks
 
