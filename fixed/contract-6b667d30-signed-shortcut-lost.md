@@ -1,10 +1,10 @@
 ---
 id: contract-6b667d30-signed-shortcut-lost
 format: 2
-title: Recovery signature is checked with ecrecover against a stored key
-status: candidate
+title: Accounts must replace the recovery key here before it takes real code
+status: confirmed
 severity: INFORMATIONAL
-justification: A recovery signature stops counting once the stored recovery address takes real code.
+justification: Breaks only if a stored key's account takes real code; the account can name another recovery address first.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action:
+action: "Tell each account to replace a recovery address by a direct call before that address takes real code."
 evidence_level: bytecode
 checks:
 - id: impl-constant
@@ -118,19 +118,99 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: the same signature fails for another operation hash
   for: [what]
+- id: controller-passes
+  call: "0x6b667d30b7c5c204b3053259b9da831a5026a5f5"
+  data: "0xf551e2ee000000000000000000000000bebebebebebebebebebebebebebebebebebebebe2222222222222222222222222222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffff00000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000041aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041445a46a14b6d2241ce0e5835c23e865e1050dc352e14349a0338be978f05fd072adc14d089c570fb8cf4a0260468ffe4115bf78b52687301d5bb839c4c98f66b1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000a11ce"
+  override:
+    "0x6b667d30b7c5c204b3053259b9da831a5026a5f5":
+      stateDiff:
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298e": "0x00000000000000000000dead0000000000000000000000000000000000010102"
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298d": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+        "0x6203dd68657862fa26bd7c4a12a3a2b3bbf2220be739d51860c5d12e036c38ec": "0x0000010100000000000000001ddefcd7f2fea9941ab605ae189d41bac75159f2"
+    "0xe54ebc48a6f431826db3b54fb5dc013f4b50104b":
+      code: "0x600160005260206000f3"
+  is: "0x1626ba7e00000000000000000000000000000000000000000000000000000000"
+  says: "with the operator's signature stubbed as good, isValidSignatureWithSender accepts the stored controller's signature"
+  for: [what, notes]
+- id: controller-other-fails
+  call: "0x6b667d30b7c5c204b3053259b9da831a5026a5f5"
+  data: "0xf551e2ee000000000000000000000000bebebebebebebebebebebebebebebebebebebebe2222222222222222222222222222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffff00000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000041aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410924ad7f6928d26cc43c0c350ba2e3d6ccac57e8802f756d24920930f57ccdd72f976f161ccda1e233ee3c8101f2a9c40f35bf0fe9ad81e28843169fc5deec701c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000a11ce"
+  override:
+    "0x6b667d30b7c5c204b3053259b9da831a5026a5f5":
+      stateDiff:
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298e": "0x00000000000000000000dead0000000000000000000000000000000000010102"
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298d": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+        "0x6203dd68657862fa26bd7c4a12a3a2b3bbf2220be739d51860c5d12e036c38ec": "0x0000010100000000000000001ddefcd7f2fea9941ab605ae189d41bac75159f2"
+    "0xe54ebc48a6f431826db3b54fb5dc013f4b50104b":
+      code: "0x600160005260206000f3"
+  is: "0xffffffff00000000000000000000000000000000000000000000000000000000"
+  says: "it refuses the same call signed by another key"
+  for: [what, notes]
+- id: replace-recovery
+  call: "0x6b667d30b7c5c204b3053259b9da831a5026a5f5"
+  data: "0x1b42dcd1000000000000000000000000777777777777777777777777777777777777777700000000000000000000000000000000000000000000000000000000000151800000000000000000000000000000000000000000000000000000000000000e10"
+  from: "0x00000000000000000000000000000000000a11ce"
+  override:
+    "0x6b667d30b7c5c204b3053259b9da831a5026a5f5":
+      stateDiff:
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298e": "0x00000000000000000000dead0000000000000000000000000000000000010102"
+        "0x523c080f9cdf6d90065a60807c3b820ed7dd7ca3e5f255e7e3d0a4b13ecfe220": "0x000000000000000000000000964c8d456ac55019e02b7d6d39cce54716d84045"
+        "0x523c080f9cdf6d90065a60807c3b820ed7dd7ca3e5f255e7e3d0a4b13ecfe221": "0x0000000000000000000000000000000000000000000000000000000000015180"
+  is: "0x"
+  says: "the account replaces its recovery address by a direct call"
+  for: [action, justification, notes]
+- id: request-by-recovery
+  call: "0x6b667d30b7c5c204b3053259b9da831a5026a5f5"
+  data: "0xe24ba26500000000000000000000000000000000000000000000000000000000000a11ce"
+  from: "0x964c8d456ac55019e02b7d6d39cce54716d84045"
+  override:
+    "0x6b667d30b7c5c204b3053259b9da831a5026a5f5":
+      stateDiff:
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298e": "0x00000000000000000000dead0000000000000000000000000000000000010102"
+        "0x523c080f9cdf6d90065a60807c3b820ed7dd7ca3e5f255e7e3d0a4b13ecfe220": "0x000000000000000000000000964c8d456ac55019e02b7d6d39cce54716d84045"
+        "0x523c080f9cdf6d90065a60807c3b820ed7dd7ca3e5f255e7e3d0a4b13ecfe221": "0x0000000000000000000000000000000000000000000000000000000000015180"
+  is: "0x"
+  says: "the recovery address starts a recovery by a direct call"
+  for: [notes]
+- id: request-by-other
+  call: "0x6b667d30b7c5c204b3053259b9da831a5026a5f5"
+  data: "0xe24ba26500000000000000000000000000000000000000000000000000000000000a11ce"
+  from: "0x1111111111111111111111111111111111111111"
+  override:
+    "0x6b667d30b7c5c204b3053259b9da831a5026a5f5":
+      stateDiff:
+        "0x9ee878158fd03ad640d4a0705a30c697ca9fe067e51ec5dde8bf6b55f41c298e": "0x00000000000000000000dead0000000000000000000000000000000000010102"
+        "0x523c080f9cdf6d90065a60807c3b820ed7dd7ca3e5f255e7e3d0a4b13ecfe220": "0x000000000000000000000000964c8d456ac55019e02b7d6d39cce54716d84045"
+        "0x523c080f9cdf6d90065a60807c3b820ed7dd7ca3e5f255e7e3d0a4b13ecfe221": "0x0000000000000000000000000000000000000000000000000000000000015180"
+  reverts_with: "0xb3040ce6"
+  says: "another account cannot start it"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the recovery address or controller that signs an operation can send it to the EntryPoint from its own wallet, which vouches first; the module takes the operation from the account itself and sets no list of senders. The account also replaces the recovery address by a direct call."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stored recovery address and controller count by ecrecover alone; the account replaces the first by a direct call; a holder can send its own operation and vouch. Checks re-ran."
+  claims: "e6b7988aa3958afe8fa28213998979fdd0016c1790f986c03a509364d97093a4"
 related: []
 ---
 
 ## What happens
 
-The module's user-operation check accepts a recovery-signed operation only if ecrecover returns the account's stored recovery address. Once that address takes real code, its signature no longer counts and recovery by signature stops.
+This smart-account module accepts a recovery operation only when its signature recovers to the recovery address the account stored. If that address takes real code, its wallet can send the operation to the EntryPoint itself, so it runs first and vouches; the account can also name another address.
 
 ## Evidence
 
@@ -143,6 +223,10 @@ The module's user-operation check accepts a recovery-signed operation only if ec
 
 An ERC-7579 style validator module (it exposes validateUserOp, isValidSignatureWithSender, operatorOf, controllerOf, recoveryOf) that delegatecalls 0x5fe31dbb. Its 0x60843031 recovers a signature (ecrecover at pc 0x1ff), compares it (EQ, pc 0x2ab) with its first argument and returns a bool. Traced on a local fork, validateUserOp (caller = userOp.sender = the account) in the signature mode whose first word is 0xff passes that helper the low 160 bits of the word at keccak(account, 8), which recoveryOf returns. It is neither operatorOf (keccak(account, 0) + 2, bits 16 up) nor controllerOf (keccak(account, 1)); the pass and fail runs below tell the three apart. That mode only allows token transfers to the recovery address in the operation's call data.
 
+The other two calls of the helper compare with the account's controller (controllerOf), a second signer beside the operator, when one is set and both its mode bytes are 1: pc 0x2189 in isValidSignatureWithSender, which was run, and pc 0x326a in validateUserOp, read in the disassembly only (the address loaded from keccak(account, 1) is the one passed on).
+
+requestRecovery(account) is open to the recovery address alone. It writes the times of a request and moves nothing, so it is not a direct way to the signed operation. The account replaces its recovery address with 0x1b42dcd1(address, uint64, uint64).
+
 ### Checks
 
 - Header facts: the family counts 1 address at block 26,590,000; it holds nothing.
@@ -152,14 +236,8 @@ An ERC-7579 style validator module (it exposes validateUserOp, isValidSignatureW
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-10: proxy_of read from the proxy runtime's embedded implementation constant; upgradeable set from the same read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
-- 2026-12-10: read the helper and the router's call into it at the block. parithosh:01a25b36-9d47 (Zhipu (GLM)).
-- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
-- 2026-12-11: rebased on #1563's reading; this reading keeps the validator-module reading; the per-caller mapped signer is the lead for the open question.
-- 2026-12-11: #1841: answered on a local fork: validateUserOp passes the account's recoveryOf address to the helper, not operatorOf or controllerOf. Pattern moved from PQ-19 to PQ-17: the recovered address is compared with a stored key and no direct call for the same act is shown. Action emptied: whether the account can replace the recovery address is open.
+- 2026-12-10: proxy_of and upgradeable set from the proxy runtime; helper and router read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-11: second reading (#1386, #1563): runtime matched the node; question narrowed.
+- 2026-12-11: #1841: answered on a local fork: validateUserOp passes the account's recoveryOf address to the helper, not operatorOf or controllerOf. Moved from PQ-19 to PQ-17: no direct call for the same act is shown.
 - 2026-12-13: #1974 (parithosh:01a257b2-46d3): no call into the module in the study's traces; requestRecovery checks msg.sender against the recovery address.
-
-### Questions
-
-- Does requestRecovery, called by the recovery address itself, do what the signed recovery mode does (PQ-19), or only start a timed request (PQ-17)? No account has it installed.
-- isValidSignatureWithSender reaches the helper at pc 0x2189 only after a second module check (a delegatecall to 0xe54ebc48, selector 0x2a996871) accepts a signature; its compare target, and a third helper call at pc 0x326a, are unread.
+- 2026-12-27: both questions answered and confirmed. requestRecovery only starts a timed request (PQ-17 stays); the two unread compares are the controller's. The amended text covers it: a stored key's holder can send the operation itself, so its wallet vouches first.
