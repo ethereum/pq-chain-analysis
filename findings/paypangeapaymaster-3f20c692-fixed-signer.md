@@ -57,6 +57,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unfixed no-vouch holds: verifyingSigner is an immutable, no setter selector exists, and the check runs in bundler validation of someone else's operation."
   claims: "11500085b5d590fbe521222987bc405492a83493bb7fbda33f0d96f26ed91c68"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at 26,690,000; the new same-code pair hashes this paymaster's code and its copy's to the same 0x669ca0e5, so the copies may carry those checks. Nothing else changed."
+  claims: "dedf74ee47bd58b85ada9d2a0eda98612447e16cc7656c471ba37cd75d2ab366"
 related: []
 unfixed: no-vouch
 checks:

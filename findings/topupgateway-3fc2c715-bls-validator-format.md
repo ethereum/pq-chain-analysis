@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold at the block (CLValidatorVerifier source, the staking-router read and the proxy admin re-read); no other finding covers this address."
   claims: "59867832224ae323ce401b4af3c9135666d36d6dbcdfd682db3d11d936e84a2b"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at 26,588,000; the new same-code pair hashes this gateway's code and its copy's to the same 0x2b9cce48, so the copies may carry those checks. Nothing else changed."
+  claims: "a6c4fdbbecd581d64a6e99cf6f0fefcb5d03635f4d8570c90508439c898c3384"
 related: []
 ---
 
