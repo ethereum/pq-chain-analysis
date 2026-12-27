@@ -394,6 +394,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Immutable payoutAuthorizer recovered by ECDSA with no ERC-1271 path; unsigned funder exits stay; no other card."
   claims: "6dd5e63d7f7cef36f27ee7c9825a291535e6ae5ac3a3783fb987e5b23719b876"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: After any payout, funderPayout and withdrawAfterTimeout revert, and the DAO is immutable zero, so a paid bounty leaves only on the fixed authorizer's ECDSA signature."
+  claims: "91e8a9bbd5ea18b1f543b091715c4e53ae7070f10dabfcfe5e05e3b546f0a6eb"
 related: []
 ---
 
