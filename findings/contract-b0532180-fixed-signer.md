@@ -12,10 +12,10 @@ as_of: 2026-12-21
 block: 26680000
 contract:
   address: "0xb0532180ab0f63dd017fe0620ab5af10cc5dec3c"
-  name:
+  name: "PublicInvoiceExecutor"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb0532180ab0f63dd017fe0620ab5af10cc5dec3c#code
   proxy_of:
   copies: 1
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The issuer is a constant among five functions, none a setter; the real payment passes and a changed signature is refused. The payer sends and loses."
   claims: "0d872cc0da59d70af725b3bebb4fb518df21d94c6a9ac1ea5729311df47bed16"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The address has verified source on Etherscan now, so code and name follow it; the issue, rating and other claims hold as the checks show."
+  claims: "a441b29a523563955192892572bd6cb487cd0f597c450bc8bc2a97d10c7c4da1"
 related: []
 ---
 
@@ -157,7 +163,7 @@ pay (0x9c9a840c) takes an invoice (id, payer, merchant, amount, token, fee, dead
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,680,000: no answer
-- Sourcify and Routescan for 0xb0532180ab0f63dd017fe0620ab5af10cc5dec3c: not verified
+- Etherscan for 0xb0532180ab0f63dd017fe0620ab5af10cc5dec3c: verified now, name PublicInvoiceExecutor; the card was read from the bytecode.
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
 
 - The issuer constant is pushed for the compare after the digest (the bytecode check), and issuer() returns the same address.
@@ -169,3 +175,4 @@ pay (0x9c9a840c) takes an invoice (id, payer, merchant, amount, token, fee, dead
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the code and the state at the block.
 - 2026-12-23: confirmed for task #4706 from the code, and the real payment run again with a changed signature and with another key.
+- 2026-12-27: code facts corrected (#5760): this address has verified source on Etherscan now, under the name PublicInvoiceExecutor. Nothing else changes.

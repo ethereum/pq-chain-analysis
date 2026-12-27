@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x9aa9aa0530a6af70ee7bc47cf1240100f514b065"
-  name: "GensynTokenOFTAdapter"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x9aa9aa0530a6af70ee7bc47cf1240100f514b065#code
   proxy_of:
   copies: 1
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned reads and verified source establish ECDSA DVN quorums, the 3-required-plus-1-optional receive gate, escrow transfers, and delegate-controlled configuration."
   claims: "5ac09c054e50f256a0aad52167aa6b4948b56aa3965b1f7494d5ff0e13d2dbb5"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds, the name and code facts included: the code is a Similar Match on Etherscan, so code: bytecode is right."
+  claims: "e885d2a9cebcf4c94f4951d53ab7d15c69e0f0d482e288886e21f1864a6d5a20"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
@@ -149,7 +155,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0x2bb4b7e6e83fa6b77d0143dad631843cb73dca02
-- Sourcify/Blockscout for 0x9aa9aa0530a6af70ee7bc47cf1240100f514b065: verified, name GensynTokenOFTAdapter
+- Etherscan shows source for 0x9aa9aa0530a6af70ee7bc47cf1240100f514b065 only as a Similar Match of 0xe7b74ff92b650f383a7d2ce1e22db110efe1e50f (GensynTokenOFTAdapter), so this address has no verified source of its own.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Config read for eid 30110 only; owner() is 0x2bb4b7e6e83fa6b77d0143dad631843cb73dca02.
 
@@ -158,3 +164,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
