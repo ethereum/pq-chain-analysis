@@ -130,7 +130,7 @@ related: []
 
 ## What happens
 
-This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
 
 ## Evidence
 
@@ -147,11 +147,9 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 - At block 26,720,000: withdraw called by player 6 (0xd00483fe39976177d267a3de521eb361fe43ed8d), which has no code and has sent 445 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0484 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 8 players, 2 with a balance.
-
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
+- Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. No function lets an owner take the balance.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
+- 2026-12-27: the open question, whether another function pays a player or moves the balance, is answered from the bytecode (#5738).

@@ -2,9 +2,9 @@
 id: contract-8c277b3e-frost-approved-deposits
 format: 2
 title: A Bitcoin pool credits deposits on one signing group's recoverable key
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: "A forged group approval alone credits nothing; a changed recipient is refused, and the Bitcoin proof is its own guard"
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: liveness
+action: Move the group's approvals, and the custody key that holds the Bitcoin, to post-quantum signatures along with the proof oracle.
 evidence_level: trace
 checks:
 - id: approver
@@ -102,30 +102,68 @@ checks:
   at: 26643110
   reverts_with: "deposit allocation commitment"
   says: "without the forged approval it fails at the same check, before the approval is asked"
+  for: [what, justification, notes]
+- id: guard-runs
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/3315983a1c02f39b1ac728b161333a20b9d93daf/frost-guards/output.txt"
+  says: "the recorded runs: the changed recipient is refused with and without a forged approval"
+  for: [justification, notes]
+- id: custody-key
+  call: "0x94185d6b576b40d1ed3b3de87ead5001cfea7272"
+  data: "0x7c6259c66302d309b377edfd90c725b62e43d6059613b634ce60c5051086d6e84b1e2d55"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020814b980f5061cf3342669a10c4bc56d1d97d8c5b9731bee0c403dfaeaf3cb357"
+  says: "key-generation session 0x6302d309 published the group key 0x814b980f, the Taproot key the credited deposit pays"
+  for: [evidence-3, action, notes]
+- id: custody-session
+  storage: "0x5cf59aef9ba74de6b710c943a111b81a1549d17e"
+  slot: "0x0"
+  is: "0x6302d309b377edfd90c725b62e43d6059613b634ce60c5051086d6e84b1e2d55"
+  says: "the batch contract names that session"
+  for: [evidence-3, notes]
+- id: approval-key
+  storage: "0x4e677e6d523981d7c810a0af008dc4aeda64787c"
+  slot: "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563"
+  is: "0x554e6746a413c22a31ee4e9e0da5a9d3b42a38f2cdb3fc29d186d30c9320491f"
+  says: "the approval contract stores another 32-byte key"
+  for: [evidence-3, notes]
+- id: no-recovery-binding
+  call: "0x8c277b3e253e70ddd295fa18ac83a15b3c8ea265"
+  data: "0x8f1185be0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000c0de1"
+  reverts_with: "recovery binding"
+  says: "the wallet registration for a recovery contract is refused: the escrow names none"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
-related: [contract-4e677e6d-frost-approved-withdrawal]
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forged-recipient and its control both refuse a changed recipient at 26,643,110; custody-key and approval-key show the Bitcoin's key differs from the approval key"
+  claims: "84f3155287f03e63e4ae997de33e85d129d23379a634fbcdb5f1ddfef2930d01"
+related: [contract-4e677e6d-frost-approved-withdrawal, contract-5c744626-risc0-groth16-oracle]
 ---
 
 ## What happens
 
-This contract turns Bitcoin deposits into a pool's shares: it checks that the deposit was mined and that a 2-of-2 signing group approved it. The group signs with one secp256k1 key. A quantum attacker who recovers that key can approve operations in the group's place.
+This contract turns Bitcoin deposits into a pool's shares once the deposit is proven mined and a 2-of-2 signing group approves it. A forged approval alone gains nothing: a changed recipient is refused. Taking funds also needs a forged Bitcoin proof, which the proof oracle's card covers.
 
 ## Evidence
 
 - The [code](https://etherscan.io/address/0x8c277b3e253e70ddd295fa18ac83a15b3c8ea265#code) uses up an approval of the [approval contract](https://etherscan.io/address/0x4e677e6d523981d7c810a0af008dc4aeda64787c#code) before it acts.
 - [The one deposit credited so far](https://etherscan.io/tx/0xe2d9fb64347717c45dc99825f3f619bba5cb3eb587e427f7952e26125b4f3f32) uses up an approval of that contract; with the approval taken out, the same call is refused.
+- The Bitcoin it pays sits under another group key, published by the [key-generation contract](https://etherscan.io/address/0x94185d6b576b40d1ed3b3de87ead5001cfea7272#code), which a quantum attacker can recover too.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a card of its own (contract-4e677e6d-frost-approved-withdrawal). A 2-of-2 FROST group signs one secp256k1 Schnorr signature over an operation; the coordinator 0x1e7aaacb checks it and 0x4e677e6d records the operation as approved, for one named contract to use once. 0x99873609 takes a Bitcoin transaction, its inclusion proof and an operation hash; it uses up the approval, has the deposit book 0xd9c6ad47 check the proof, and tells the pool 0xad083319 to mint. Two setters, one for a transfer gateway and one for an admission contract, work once each on an approval alone, and both are set.
+Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, has its own card (contract-4e677e6d-frost-approved-withdrawal). A 2-of-2 FROST group signs one secp256k1 Schnorr signature over an operation; 0x4e677e6d records it as approved, for one named contract to use once. 0x99873609 takes a Bitcoin transaction, its inclusion proof and an operation hash; it uses up the approval, has the deposit book 0xd9c6ad47 check the proof, and tells the pool 0xad083319 to mint. The deposit book takes Bitcoin chain heads from the adapter 0x851e3642, which reads the RISC Zero oracle 0x5c744626; its card (contract-5c744626-risc0-groth16-oracle, MEDIUM) carries what a forged proof could take. A changed recipient is refused ("deposit allocation commitment") with or without a forged approval. The transfer gateway and admission setters work once each, and both are set. The wallet registration (0x8f1185be) is open only to the recovery contract the escrow 0xd8650559 names, and it names none.
+
+The deposit's Taproot output key 0x814b980f is the group key that key-generation session 0x6302d309 published in 0x94185d6b, and the batch contract 0x5cf59aef names that session; the approval contract stores another key (0x554e6746). A quantum attacker who recovers the custody key spends the Bitcoin without this contract. That is not this contract's path, and the rating does not count it.
 
 ### Checks
 
@@ -135,7 +173,8 @@ Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a car
 - owner() and admin() at block 26,720,000: no answer
 - Sourcify and Etherscan for 0x8c277b3e253e70ddd295fa18ac83a15b3c8ea265: not verified
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
-- Read from the decompiled bytecode and from the traces of the transactions; no source is verified.
+- Read from the decompiled bytecode and transaction traces.
+- The forged-recipient runs are at block 26,643,110, one block before the deposit was credited, after which it is used up.
 - The system is small: 826 satoshi of shares in all at the block, and the group's deployer and two participants have sent every approved operation.
 
 ### History
@@ -143,8 +182,5 @@ Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a car
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: reported for #5792: this contract began to use the group's approvals after the block #247 was scanned to.
 - 2026-12-27: for #5828 by skylenet: a forged approval does not change a deposit's recipient (the transfer gateway refuses it either way); the Bitcoin proof trusts the RISC Zero oracle, a card of its own (contract-5c744626-risc0-groth16-oracle). Candidate kept with a narrower question.
-
-### Questions
-
-- Is the group's key also the key of the Bitcoin address deposits pay? If so, a key holder can deposit, mint, and spend the Bitcoin back; does that count as taken through this contract? A run (block 26,643,110) shows a forged approval cannot change a deposit's recipient, and both setters are set for good.
-- With that, is this LOW (nothing can be taken through the check) or not affected? Asked of the lead on #5828.
+- 2026-12-27: the owner's census session ruled on #5828: LOW (step 3, nothing can be taken through the check; the combined loss is the oracle card's).
+- 2026-12-27: confirmed for #5828 by skylenet: the custody key is session 0x6302d309's, not the approval contract's.

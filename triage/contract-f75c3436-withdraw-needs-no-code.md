@@ -65,9 +65,9 @@ checks:
 - id: caller-with-code
   call: "0xf75c34362034bef5a1a49b5d4441516796919d85"
   data: "0x3ccfd60b"
-  from: "0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf"
+  from: "0xd060ab4b5b2bebbf36dabbebf389594123b4f995"
   override:
-    "0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf":
+    "0xd060ab4b5b2bebbf36dabbebf389594123b4f995":
       code: "0x00"
   reverts_with: "sorry humans only"
   says: "the same call reverts at the code-size check once the player's account has code"
@@ -79,21 +79,21 @@ checks:
 - id: caller-without-code
   call: "0xf75c34362034bef5a1a49b5d4441516796919d85"
   data: "0x3ccfd60b"
-  from: "0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf"
+  from: "0xd060ab4b5b2bebbf36dabbebf389594123b4f995"
   is: "0x"
   says: "withdraw called from the player's address, which has no code, succeeds"
   for:
   - evidence-2
   - justification
 - id: player-code
-  code: "0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf"
+  code: "0xd060ab4b5b2bebbf36dabbebf389594123b4f995"
   is: "empty"
   says: "the player's account has no code today"
   for:
   - evidence-2
 - id: player-nonce
-  nonce: "0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf"
-  is: 9
+  nonce: "0xd060ab4b5b2bebbf36dabbebf389594123b4f995"
+  is: 5
   says: "the player's key has sent transactions"
   for:
   - notes
@@ -101,23 +101,41 @@ checks:
   call: "0xf75c34362034bef5a1a49b5d4441516796919d85"
   fn: "pIDxAddr_(address)(uint256)"
   args:
-  - "0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf"
-  is: 1
-  says: "the address is player 1 of this game"
+  - "0xd060ab4b5b2bebbf36dabbebf389594123b4f995"
+  is: 11
+  says: "the address is player 11 of this game"
   for:
   - notes
 - id: player-vaults
   call: "0xf75c34362034bef5a1a49b5d4441516796919d85"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
   args:
-  - 1
+  - 11
   is:
+  - 187823142514275
+  - 912676178720600
   - 0
-  - 0
-  - 1704075275000000
-  says: "player 1 has 0.0017 ETH of winnings, dividends and referral rewards to withdraw"
+  says: "player 11 has 0.0011 ETH of winnings, dividends and referral rewards to withdraw"
   for:
   - evidence-2
+  - notes
+- id: owner-takes-all
+  call: "0xf75c34362034bef5a1a49b5d4441516796919d85"
+  data: "0x6cbc2ded"
+  from: "0x987a990482dbd2b678781ee0552dfcbe3cf2c82b"
+  is: "0x"
+  says: "endGame() succeeds for one account; on a local fork it emptied the game"
+  for:
+  - what
+  - notes
+- id: stranger-refused
+  call: "0xf75c34362034bef5a1a49b5d4441516796919d85"
+  data: "0x6cbc2ded"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "msg sender is not the administrator"
+  says: "endGame() refuses anyone else"
+  for:
+  - what
   - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -130,12 +148,12 @@ related: []
 
 ## What happens
 
-This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change. One account can also take it all.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0xf75c34362034bef5a1a49b5d4441516796919d85#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
-- [Player 1](https://etherscan.io/address/0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf) can withdraw its 0.0017 ETH today; with code on its account the same call reverts with "sorry humans only".
+- [Player 11](https://etherscan.io/address/0xd060ab4b5b2bebbf36dabbebf389594123b4f995) can withdraw its 0.0011 ETH today; with code on its account the same call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -145,13 +163,11 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 ### Checks
 
-- At block 26,720,000: withdraw called by player 1 (0xbb3d35a6b4e0f0b259c54c3a4021a8fd68f01bbf), which has no code and has sent 9 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0017 ETH.
+- At block 26,720,000: withdraw called by player 11 (0xd060ab4b5b2bebbf36dabbebf389594123b4f995), which has no code and has sent 5 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0011 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 10 players, 2 with a balance.
-
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
+- Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. endGame() lets 0x987a990482dbd2b678781ee0552dfcbe3cf2c82b take the whole balance: it emptied the game on a local fork at the block, and refused a stranger. That gives a player no way out.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
+- 2026-12-27: the open question, whether another function pays a player or moves the balance, is answered from the bytecode (#5738).
