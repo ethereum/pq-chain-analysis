@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
-  name: DualVerifier
+  name:
   project: zksync
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x4d335c5c08fec91a39965351abb6e315ad2e9ff3#code
   copies: 1
   upgradeable: 'no'
@@ -27,10 +27,10 @@ activity:
   txs_90d: 0
 impact: funds-loss
 action: Point the chain at a verifier that checks the hash-based STARK proof directly through a protocol upgrade.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: route-type
-  source: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  source: "0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: uint256 verifierType = _proof[0];
   line: 51
@@ -38,7 +38,7 @@ checks:
   for:
   - what
 - id: route-fflonk
-  source: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  source: "0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: return FFLONK_VERIFIER.verify(_publicInputs, _extractProof(_proof));
   line: 53
@@ -48,7 +48,7 @@ checks:
   - justification
   - what
 - id: route-plonk
-  source: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  source: "0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: return PLONK_VERIFIER.verify(_publicInputs, _extractProof(_proof));
   line: 55
@@ -58,7 +58,7 @@ checks:
   - justification
   - what
 - id: immut-f
-  source: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  source: "0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: IVerifierV2 public immutable FFLONK_VERIFIER;
   line: 18
@@ -69,7 +69,7 @@ checks:
   - justification
   - what
 - id: immut-p
-  source: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  source: "0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: IVerifier public immutable PLONK_VERIFIER;
   line: 21
@@ -78,7 +78,7 @@ checks:
   - evidence-2
   - what
 - id: ctor
-  source: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  source: "0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: constructor(IVerifierV2 _fflonkVerifier, IVerifier _plonkVerifier)
   line: 31
@@ -221,6 +221,24 @@ checks:
   says: Pinned ETH / USD round; positive answer and at most two days old, as new_finding.Value requires.
   for:
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000004d335c5c08fec91a39965351abb6e315ad2e9ff3000000000000000000000000000000000000000000000000000000000000006d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000be0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000021e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002d30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000035b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003f60000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xb3307c3c7badcaf429798fccb6dcabbb74f741f0ff635e1348d07f4ce8478e0e"
+  says: "this contract's code, its 7 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000a0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43000000000000000000000000000000000000000000000000000000000000006d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000be0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000021e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002d30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000035b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003f60000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xb3307c3c7badcaf429798fccb6dcabbb74f741f0ff635e1348d07f4ce8478e0e"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, justification, what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -247,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A withdrawal from a chain is paid by the vault and charged to that chain's balance., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "02013519480435a8d7082e0f55b74d934c473895d3c06288fd8600bd63057b01"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "d94b3f7e5d5458418257dad86ff6e62b8dd525e9e6161951e02824d3a60bf412"
 related: []
 ---
 
@@ -256,8 +280,8 @@ This contract routes each batch proof to a fixed FFLONK or PLONK verifier chosen
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x4d335c5c08fec91a39965351abb6e315ad2e9ff3#code) sends type-0 proofs to FFLONK_VERIFIER and type-1 proofs to PLONK_VERIFIER.
-- [FFLONK_VERIFIER](https://etherscan.io/address/0x4d335c5c08fec91a39965351abb6e315ad2e9ff3#code) and PLONK_VERIFIER are immutable, fixed in the constructor.
+- [verify](https://etherscan.io/address/0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43#code) sends type-0 proofs to FFLONK_VERIFIER and type-1 proofs to PLONK_VERIFIER.
+- [FFLONK_VERIFIER](https://etherscan.io/address/0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43#code) and PLONK_VERIFIER are immutable, fixed in the constructor.
 
 ## Reviewer notes
 
@@ -267,6 +291,7 @@ The chain's ExecutorFacet calls getVerifier(), which returns this DualVerifier f
 
 ### Checks
 
+- Etherscan shows source for 0x4d335c5c08fec91a39965351abb6e315ad2e9ff3 only as a Similar Match of 0xa0c9ba3598b841ff8a1ff91fb1423ed29d4c7b43 (DualVerifier), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract has no owner and no upgrade path; its legs cannot be swapped in place.
 - Ruled out: The contract itself holds no funds.
@@ -278,3 +303,4 @@ The chain's ExecutorFacet calls getVerifier(), which returns this DualVerifier f
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued by escrow: its chains' balances in the shared vault, $274.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
