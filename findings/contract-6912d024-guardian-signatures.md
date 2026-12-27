@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the release path, custody balance, transceiver and upgrade gates read at the block; the code-fact line fails only because this environment lacks an Etherscan key, so its Similar-Match twin check cannot settle and Routescan serves the twin's source unmarked, while the gate's environment settles it not verified and the bytecode value follows the lead's 10:34 ruling"
   claims: "707a62de61b939d2e70de4da7f367a291e4a5882be87679c95dfd5e3a4b871d0"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 27 checks re-ran ok at block 26,700,000: locking-mode manager pays out on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
+  claims: "5e453b6eaf93195771a82517e4ff613b62f496fa0d3626a2ead6e84459750d78"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-6912d024-rotate-signer-before-migrating

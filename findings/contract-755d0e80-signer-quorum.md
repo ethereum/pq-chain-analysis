@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: one Wormhole transceiver at threshold 1, locking mode, the core's 13-of-19 ecrecover, 81,466 UNI held, and the governance executor as owner; MEDIUM by step 3, a governance vote."
   claims: "5cc7e54bdf8457f606009dd1782ac377bb4c2016bcdd47fd87d008506cb2cc07"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks re-ran ok at block 26,700,000: locking-mode manager pays out on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
+  claims: "7534fae200a7173b0996cbee6df10b266af3a2ab309e6026e038f7314c50507f"
 related:
 - nttmanager-755d0e80-rotate-signer-before-migrating
 ---

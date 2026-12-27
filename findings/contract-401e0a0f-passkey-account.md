@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode at 26590000: 0x4bb4ff24 checks via 0x100 with the pushed constant qx/qy (0x362-0x3a4), reverts on failure, bumps nonce, then CALLs each entry with value; no other selectors change it"
   claims: "d8497a311c9a65d7ccabdc2073f139fe699e9a7a4adabcc05e098c66223a2090"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 11 checks re-ran ok at block 26,590,000: runs calls signed by one P-256 key fixed in its code, checked at precompile 0x100; no owner, key change or upgrade."
+  claims: "280a36268bb490d4c0942c51a04fe1d1adcfcd1aa72cb4c58bdb1fb33ad2ec05"
 related: []
 ---
 

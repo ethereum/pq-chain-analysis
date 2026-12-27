@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the token bridge holds 48,661 WETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "990e80be28127de18c677df158ba998f6362140aa037a950008019785b3685b4"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26,438,999: parseAndVerifyVM needs quorum 13 of 19 guardian ECDSA signatures; upgrades and guardian-set changes run only on governance VAAs the current set signs."
+  claims: "ed8ed44492b93483002870ac11984f5bd852e03c6be154013e12bf751ce57804"
 related: []
 ---
 
