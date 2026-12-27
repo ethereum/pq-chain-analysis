@@ -3,8 +3,8 @@ id: evmzkmptvalidator-276816f1-proof-verifier
 format: 2
 title: zkBridge receipt validator accepts BN254 proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: "The oracle's default zk validator is forgeable, but its 3-of-N owner Safe can replace it any time via a setter."
+severity: MEDIUM
+justification: 'The oracle''s Safe can switch validators, but only to one that checks post-quantum proofs, which must be built first.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Set a different default zk validator (setDefaultZkValidator) before anyone calls verify() with a forged proof."
+action: 'Build hash-based receipt proofs and have the oracle''s owner Safe set the new validator with setDefaultZkValidator.'
 evidence_level: source
 checks:
 - id: verify
@@ -97,6 +97,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyTx returns the receipt only after a BN254 Groth16 check (EvmZkMptValidator.sol 24, verifier 132); oracle 0x8ddf05f9 uses it by default, and its 3-of-N Safe can replace it (V2 415)"
   claims: "c580ad198b3c28fa2c1be2e46c65d4cfd95541f87ab9c1e477639745ebe1e201"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: oracle owner Safe (3-of-N) can call setDefaultZkValidator, but only to a validator with post-quantum proofs, which nobody has built; verifyTx is dormant but is the default."
+  claims: "dbe852500d15a82aafe370df4b2f813c4192ef4d8318b41d4697892eb755f10f"
 related: []
 ---
 
@@ -125,8 +131,7 @@ at whatever receive library the destination OApp uses. The oracle's owner (a 3-o
 getThreshold, shared with the sibling zkBridge oracles already carded) can replace the default zk validator at any
 time with setDefaultZkValidator (ZkBridgeOracleV2.sol 415, onlyOwner, no restriction once set -- unlike the ACE's
 setProof for the AZTEC validators, which refuses to modify an existing proof id); its proxy admin (0xe16d...46b0d,
-live) can also upgrade the whole oracle. A known operator can fix this by changing a setting, which the Severity
-rubric rates LOW.
+live) can also upgrade the whole oracle. The setting can only name another validator, and one with post-quantum proofs has to be built first: MEDIUM.
 
 ### Checks
 
@@ -142,3 +147,4 @@ rubric rates LOW.
   and active, though verify() itself has never been called); rated MEDIUM (reachable, owner/admin can fix), confirmed.
 - 2026-12-09: re-rated for #666 by CPerezz:01a257f1 from MEDIUM to LOW; the oracle owner Safe (3-of-N) can replace
   the default zk validator at any time via setDefaultZkValidator, a known operator changing a setting.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

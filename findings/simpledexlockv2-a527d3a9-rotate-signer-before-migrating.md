@@ -3,7 +3,7 @@ id: simpledexlockv2-a527d3a9-rotate-signer-before-migrating
 format: 2
 title: SimpleDexLockV2 releases stop if Wormhole guardians take real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: "If seven guardians' accounts take real code, solvers who delivered aren't paid; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: users are refunded without a guardian; the solver who delivered isn't paid, and only the guardians' 13-of-19 vote prevents it. Card corrected to say so. Checks re-ran."
   claims: "8760b06b399c420d26299713b499f9a48d4c890c8c140dd0a3497f20027cf045"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "1358222a4a168f9d0b881542d4da048214e48b8e85de1a9993963906aaced1d1"
 related: []
 unfixed: third-party
 checks:
@@ -193,3 +199,4 @@ releaseFunds is open to anyone and pays the solver named in a release message th
 - 2026-12-21: #4222 (third reader): confirmed; the solver delivers before the release is signed and the guardians can withhold it without migrating, so PQ-17 stands; impact funds-loss, for the solver, since users refund.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
 - 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

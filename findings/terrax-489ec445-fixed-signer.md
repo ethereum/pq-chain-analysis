@@ -3,7 +3,7 @@ id: terrax-489ec445-fixed-signer
 format: 2
 title: 'TerraX deposits lock if its deployer key''s account takes real code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Depositors need the fixed key''s signature to withdraw; they can''t make it vouch, and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
@@ -154,6 +154,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and withdrawEth are the only exits for 49.9M TITANX, and both need the constructor-set s_owner; depositors send and lose: funds-locked"
   claims: "2fd744ec2598c1e93f17fd66d88138656cf9461cb6714b9fd10ed40acd0d03fd"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "d9b1c23a9efe05eaac7d9d9dde72887bbe23b492bb7549af590134d6690441c6"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok, no other card covers this issue; the owner's functions move no tokens and the signer is fixed at deployment: CRITICAL by R3/R4."
+  claims: "d9b1c23a9efe05eaac7d9d9dde72887bbe23b492bb7549af590134d6690441c6"
 related: []
 ---
 
@@ -185,3 +197,4 @@ withdraw (contracts/TerraX.sol 294-339) and withdrawEth (349-387) hash msg.sende
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: depositors lose and cannot make the key vouch, and no direct call replaces it.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -4,8 +4,7 @@ format: 2
 title: AFRi holders whose accounts take real code lose relayed meta-transfers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only the relayed signed path; a holder whose account takes real code keeps direct transfer
-  and approve.
+justification: 'An admin sends the signed call and is paid nothing, so a holder with real code cannot vouch; direct calls stay.'
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -266,6 +265,15 @@ checks:
   says: the owner is not an admin
   for:
   - notes
+- id: "pays"
+  source: "0x147f07dddd5a3bca6c21f480ad13a9e19a82c7e5"
+  file: "AFRi.sol"
+  line: 4193
+  has: "_transfer(from, address(this), gasCostUSD);"
+  says: "the gas charge goes to the token contract, not to the admin"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -295,12 +303,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: AFRi's metaTransfer and metaApprove are onlyAdmin, recover the holder's EIP-712 signature with ECDSA and compare it with the holder, while transfer and approve stay open directly; the admin sends the call so the holder's code cannot vouch, unfixed no-vouch; reader correction answered the open admin question: two admins are set at the block (isAdmin true for both, false for the owner); no other card covers this contract."
   claims: "2c800213f8349766739aff7eb031cd41366c782770073fa568717303f1d1ff2b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin sends the call and earns nothing: the gas charge stays in the token contract, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "37af87925f892d8085e6bb794d88e2b427f010552ccab7757fd302c0543f2fa3"
 related: []
 ---
 
 ## What happens
 
-AFRi is an ERC20 token. An admin calls metaTransfer or metaApprove on a holder's signature, checked against the holder. A holder whose account takes real code loses this path; an EIP-7702 delegation still works. The admin sends it, so the holder's code cannot vouch; direct transfer and approve stay.
+AFRi is an ERC20 token. An admin calls metaTransfer or metaApprove on a holder's signature. The gas cost it charges stays in the token contract, so the admin earns nothing and a holder with real code cannot vouch in its call. Direct transfer and approve stay.
 
 ## Evidence
 
@@ -312,7 +326,7 @@ AFRi is an ERC20 token. An admin calls metaTransfer or metaApprove on a holder's
 
 ### Mechanism
 
-AFRi is an ERC20 token at 0x147f… (verified source, not a proxy). metaTransfer (AFRi.sol lines 4156-4196) and metaApprove (lines 4198-4238) are onlyAdmin: line 4116 requires _admins[msg.sender]. Each hashes an EIP-712 struct with _hashTypedDataV4, recovers the signer with ECDSA.recover (hash.recover(signature), lines 4180 and 4222), and requires signer == from (line 4181) or signer == owner (line 4223). On a match it marks the nonce used, transfers tokens or sets the allowance, and moves gasCostUSD in AFRi to the contract (lines 4190-4193 and 4232-4235). ECDSA.recover calls ecrecover (line 940); no ERC-1271 path exists. The holder keeps direct transfer (lines 4250-4252, super.transfer) and approve (lines 4258-4260). Under EIP-8151 ecrecover returns no address once the recovered account has real code, so a holder whose account takes real code cannot use the relayed path; an EIP-7702 delegation still recovers. An admin sends the call, not the holder, and the function makes no call to the holder before the recovery (lines 4165-4181), so the holder's code cannot run first to vouch and the sender does not warm or vouch for it. The owner (0xeb92…, EOA, nonce 3) can add admins with addAdmin (lines 4123-4129); at the block two admins are set (0x0a55…, 0x41c4…), the owner is not one.
+AFRi is an ERC20 token at 0x147f… (verified source, not a proxy). metaTransfer (AFRi.sol lines 4156-4196) and metaApprove (lines 4198-4238) are onlyAdmin: line 4116 requires _admins[msg.sender]. Each hashes an EIP-712 struct with _hashTypedDataV4, recovers the signer with ECDSA.recover (hash.recover(signature), lines 4180 and 4222), and requires signer == from (line 4181) or signer == owner (line 4223). On a match it marks the nonce used, transfers tokens or sets the allowance, and moves gasCostUSD in AFRi to the contract (lines 4190-4193 and 4232-4235). ECDSA.recover calls ecrecover (line 940); no ERC-1271 path exists. The holder keeps direct transfer (lines 4250-4252, super.transfer) and approve (lines 4258-4260). Under EIP-8151 ecrecover returns no address once the recovered account has real code, so a holder whose account takes real code cannot use the relayed path; an EIP-7702 delegation still recovers. Only an admin can send these calls. gasCostUSD goes to the token contract, which has no function that pays it out, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The owner (0xeb92…, EOA, nonce 3) can add admins with addAdmin (lines 4123-4129); at the block two admins are set (0x0a55…, 0x41c4…), the owner is not one.
 
 ### Checks
 
@@ -320,7 +334,6 @@ AFRi is an ERC20 token at 0x147f… (verified source, not a proxy). metaTransfer
 - Ruled out: A stored-key comparison: the recovered address is compared with the from argument (line 4181) or the owner argument (line 4223), not with a stored key; onlyAdmin checks msg.sender separately (line 4116).
 - Ruled out: An ERC-1271 path: no isValidSignature selector is in the code; ECDSA.recover is the only check.
 - Ruled out: A signature rechecked later: the signature is checked in the same call that acts on it (lines 4164-4196 and 4206-4238); no stored signature is read later.
-- Ruled out: A fixed gas amount: ecrecover is called through Solidity with all remaining gas (line 940); no gas is fixed.
 - Ruled out: A direct call for the same act: transfer and approve stay open to the holder (lines 4250-4260), so the signed path is a shortcut, not the only exit.
 - Ruled out: A closed path: the owner is a live EOA with no code (nonce 3), and two admins are set at the block: 0x0a55… (AdminAdded, block 23,499,996) and 0x41c4… (AdminAdded, block 24,751,290), isAdmin true for both and false for the owner; addAdmin and removeAdmin stay with the owner (lines 4123-4135).
 - Ruled out: A proxy or upgrade path: the EIP-1967 implementation slot is empty and the code has no upgrade selector; the code is fixed.
@@ -330,3 +343,4 @@ AFRi is an ERC20 token at 0x147f… (verified source, not a proxy). metaTransfer
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: an admin sends the call and earns nothing: the gas charge stays in the token contract, so it stays no-vouch.

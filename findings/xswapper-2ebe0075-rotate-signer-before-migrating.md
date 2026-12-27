@@ -3,7 +3,7 @@ id: xswapper-2ebe0075-rotate-signer-before-migrating
 format: 2
 title: Users' swap refunds lock once every validator's account takes real code
 status: candidate
-severity: HIGH
+severity: CRITICAL
 justification: Users submit validator signatures they cannot make vouch; only validators' own signatures replace a
   validator.
 category: migration-notice
@@ -292,6 +292,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 24 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (its supervisor's setValidator), so HIGH by R4 (the lead's reading, 2026-12-25)."
   claims: "ec47ef1e6b8d4aace7abfb2eeebd904629cc5539978688b7ad4143f0d4aa1c9d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 24 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (the supervisor's setValidator, and the swapper sets its supervisor only in its constructor); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "3c85eb6d59895c8db8bd109220f2ec630829ec8de7aa5fc48a8c8819d8136ce1"
 related: []
 ---
 
@@ -324,3 +330,4 @@ refund (XSwapper.sol 336-351) and claim (316-334), like batchClaim and lockClose
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party. The manager question answered: 0x51c289a2 holds ROLE_MANAGER at the block and is a live key.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (its supervisor's setValidator).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

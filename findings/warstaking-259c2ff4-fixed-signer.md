@@ -3,7 +3,7 @@ id: warstaking-259c2ff4-fixed-signer
 format: 2
 title: Stakers' Rota tokens lock if the fixed exit signer's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Stakers send the fixed signer's signature to exit; only its own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
@@ -248,6 +248,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: leaveWar (WarStaking.sol:958-1004) needs ECDSA.recover to equal SIGNER (921), which no owner setter (1039-1065) writes; 83 Rota held, token 5 staked: stakers lose"
   claims: "2ba888fb9fe00fccd7cec77120e9625fa249bee2331b290444c3a7f9fbf59af9"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "3e0c1291ede4d2404d900ac744cccf9b54fd327c6382e4a8215febd97644b079"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and header facts re-ran ok, no other card covers this issue; no owner function writes SIGNER or moves tokens out: CRITICAL by R3/R4."
+  claims: "3e0c1291ede4d2404d900ac744cccf9b54fd327c6382e4a8215febd97644b079"
 related: []
 ---
 
@@ -282,3 +294,4 @@ leaveWar hashes the caller, the token ids, the random numbers and the battle ind
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: stakers send the fixed signer's signature, and only that key's own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks and source establish ECDSA quorums for both required and all optional DVNs, quorum-authorized admin access, and the verified-packet path to OFTAdapter token release."
   claims: "32f3622c19e9fc1899b36a29f4955ceb882be0476add8ce15130728a9b01844a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ULN for Solana (eid 30168) needs 2 required + 2-of-3 optional ECDSA DVNs with quorums 2,1 and 2,1,1; lowest set is 5 keys; adapter holds 1,792,946,946 USDe (read ok)."
+  claims: "11bf1b5ac4cb6cb420f6e24ed22e064f70bc413ecb261ed95fc0c6ab11185220"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-38027580-dvn-ecdsa-signers
@@ -130,7 +136,7 @@ related:
 
 ## What happens
 
-This LayerZero adapter holds 1,792,946,946 USDe and releases them on a verified cross-chain transfer. Its Solana pathway needs 2 required DVNs plus 2 of 3 optional DVNs; 1 of the required ones checks ECDSA signer keys, which a quantum computer could forge to release the escrow.
+This LayerZero adapter holds 1,792,946,946 USDe and releases them on a verified cross-chain transfer. Its Solana pathway needs 2 required DVNs plus 2 of 3 optional DVNs. All five check ECDSA signer keys, and five forged keys meet the lowest quorums that release the escrow.
 
 ## Evidence
 
@@ -141,7 +147,7 @@ This LayerZero adapter holds 1,792,946,946 USDe and releases them on a verified 
 
 ### Mechanism
 
-An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30168 (Solana), the library 0xc02ab410 (default: false) requires 2 DVNs (0x589dedbd, 0x8bd47cbd) and 2 of 3 optional DVNs (0x38027580, 0x394fe818, 0xa59ba433), 32 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xe8dc0fab can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30168 (Solana), the library 0xc02ab410 (default: false) requires 2 DVNs (0x589dedbd, 0x8bd47cbd) and 2 of 3 optional DVNs (0x38027580, 0x394fe818, 0xa59ba433), 32 confirmations. All five are LayerZero verifier contracts with ECDSA signers: quorum 2 at 0x589dedbd and 0x38027580, 1 at the other three; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xe8dc0fab can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
 ### Checks
 
@@ -158,3 +164,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum, including 0x8bd47cbd; other pathways are outside this claim.
+- 2026-12-26: all five verifiers named as ECDSA (quorums 2, 1, 2, 1, 1); a fork run with six test keys paid out the whole balance, and one verifier fewer was refused on the USDe adapter.

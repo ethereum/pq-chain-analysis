@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xb5f7504bc2464cd9a7adfd72ee8fd4a00a3c7b2e#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: "0x5d3881936cb19d550762f3aa0c16cf943850151a778af0fe24c5be0d2e745bee"
   upgradeable: "no"
   admin: "0xa71a51a4863a2f9c2a83a9feb284595020cc80a7"
 value:
@@ -208,3 +208,4 @@ At the block: no whale holds the round; the checks give it a stand-in whale with
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: moved from PQ-42 to PQ-40 and confirmed by a second reader (#5053): the claim pays the same account with transfer, so the pot is stuck too.
 - 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.
+- 2026-12-26: #5638: at block 26,714,000 no whale is stored and the contract holds nothing: nobody has a stake.

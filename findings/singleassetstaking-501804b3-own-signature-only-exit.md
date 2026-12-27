@@ -373,6 +373,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Transfer-agent-only transferStakes recovers the staker's ECDSA with no ERC-1271 path; exit stays direct; no other card for this proxy."
   claims: "dd18971632894356e6da65288d6ac5c6f7b45cd0e4717d2fe6e7e19f64070201"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The transfer agent sends the call and is paid nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "697b1589304dade7ae5959c475be45dafe2b15a4fae01b083eb9e0922b408b5d"
 related: []
 ---
 
@@ -390,7 +396,7 @@ Stake transfers to a new account need the transfer agent and the staker's ECDSA 
 
 ### Mechanism
 
-SingleAssetStaking runs behind the proxy 0x501804b374ef06fa9c427476147ac09f1551b9a0 (implementation 0x3675c3521f8a6876c8287e9bb51e056862d1399b). transferStakes (SingleAssetStaking.sol 462-494) requires msg.sender == transferAgent (469), hashes the personal-message prefix over "tran", address(this), _frmAccount and _dstAccount (477-487), requires ecrecover(hash, v, r, s) == _frmAccount (488), then moves userStakes[_frmAccount] to _dstAccount and deletes the old record (491-492). Only the transfer agent sends it, and no code of _frmAccount runs before the recovery (469-488), so under the amended EIP-8151 the staker cannot vouch: unfixed no-vouch. exit (424-451) is a direct call by msg.sender that pays ended stakes, so a staker with real code keeps a way to withdraw; it loses only moving its staking position to another account. An EIP-7702 delegation still recovers. At the block: transferAgent 0x449e0b5564e0d141b3bc3829e74ffa0ea8c08ad5 is an account with no code (nonce 3,827); paused is false; totalOutstanding and the OGN held are about 7.85 million. The governor 0x35918cde7233f2dd33fa41ae3cb6ae0e42e0e69f (a contract) can replace the agent (setTransferAgent, 519) and upgrade the proxy (upgradeTo, proxy source 423).
+SingleAssetStaking runs behind the proxy 0x501804b374ef06fa9c427476147ac09f1551b9a0 (implementation 0x3675c3521f8a6876c8287e9bb51e056862d1399b). transferStakes (SingleAssetStaking.sol 462-494) requires msg.sender == transferAgent (469), hashes the personal-message prefix over "tran", address(this), _frmAccount and _dstAccount (477-487), requires ecrecover(hash, v, r, s) == _frmAccount (488), then moves userStakes[_frmAccount] to _dstAccount and deletes the old record (491-492). Only the transfer agent can send transferStakes, which moves the stakes between the staker's accounts and pays the agent nothing, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. An EIP-7702 delegation still recovers. At the block: transferAgent 0x449e0b5564e0d141b3bc3829e74ffa0ea8c08ad5 is an account with no code (nonce 3,827); paused is false; totalOutstanding and the OGN held are about 7.85 million. The governor 0x35918cde7233f2dd33fa41ae3cb6ae0e42e0e69f (a contract) can replace the agent (setTransferAgent, 519) and upgrade the proxy (upgradeTo, proxy source 423).
 
 ### Checks
 
@@ -410,3 +416,4 @@ SingleAssetStaking runs behind the proxy 0x501804b374ef06fa9c427476147ac09f1551b
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: the transfer agent sends the call and is paid nothing, so it stays no-vouch.

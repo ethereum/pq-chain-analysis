@@ -3,7 +3,7 @@ id: nonkiclaim-2fc04781-fixed-signer
 format: 2
 title: NONKI rewards lock up if the fixed claim signer moves to real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: The signer is fixed in the code and its signature is the way NONKI leaves; only its migration breaks
   claims.
 category: migration-notice
@@ -267,7 +267,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -292,6 +292,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: NonkiClaim: NONKI claims need a signature of a key fixed in the code, and claimants submit it. PQ-17 INFORMATIONAL, funds-locked, unfixed third-p"
   claims: "9007f12eb6ebbfe4c123c6123c124f44e5b8d284838073fa6d6025e487e83693"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "eb951131a0f9bcf1daee8643ded322e443baf48a453481f9c45f2e5836d1344f"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok, no other card covers this issue; the owner's setters do not change the signer and no other function moves the NONKI: CRITICAL by R3/R4."
+  claims: "eb951131a0f9bcf1daee8643ded322e443baf48a453481f9c45f2e5836d1344f"
 related: []
 ---
 
@@ -329,3 +341,4 @@ The path is live by its guards at the block: a probe signed by another key reach
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

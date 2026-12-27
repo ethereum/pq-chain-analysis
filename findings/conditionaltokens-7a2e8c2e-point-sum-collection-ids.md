@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: getCollectionId adds BN254 points with ecAdd, getPositionId hashes only collateral and ID; the f4 byte sits in metadata, no DELEGATECALL, no owner."
   claims: "ab1e14608ebc38be5af2febc7b10eee5cb65c928045fc7fe6a30ba1bea4182b5"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getCollectionId hashes and adds BN254 points, getPositionId hashes only collateral and ID, the metadata byte is no DELEGATECALL, and the contract holds $0 with no owner."
+  claims: "ab1e14608ebc38be5af2febc7b10eee5cb65c928045fc7fe6a30ba1bea4182b5"
 related: [conditionaltokens-c59b0e4d-point-sum-collection-ids]
 ---
 

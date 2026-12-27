@@ -3,7 +3,7 @@ id: ethertipgateway-888a0f7d-fixed-signer
 format: 2
 title: Ethertip withdrawals stop if the fixed validator key moves to real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the validator account takes real code; the key is set once and nothing can replace it.
 category: migration-notice
 pattern: PQ-17
@@ -146,7 +146,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -171,6 +171,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw pays a user's tip balance only on a voucher from the fixed validator key; the user sends and cannot make it vouch, so unfixed third-party; all checks pass at block 26,438,999."
   claims: "515b7a2586f47eb9a123d296c34d55ec54a0a9b03df15de7e4599f0a5ad91a4a"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "0038ee9a373e2cf1cff72ce6705fd586061f48aec7bf8e93b20edf1796a4d909"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks and header facts re-ran ok, no other card covers this issue; the validator is set only in the constructor and register moves no ETH: CRITICAL by R3/R4."
+  claims: "0038ee9a373e2cf1cff72ce6705fd586061f48aec7bf8e93b20edf1796a4d909"
 related: []
 ---
 
@@ -203,3 +215,4 @@ withdraw (lines 35-48) hashes (validator, id, value), recovers the signer of its
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

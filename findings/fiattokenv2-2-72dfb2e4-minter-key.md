@@ -4,7 +4,7 @@ format: 2
 title: Circle's cirBTC mints from one EOA minter a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: One EOA minter minted in the window; the masterMinter's owner can grant and revoke the mint role, so one key fixes it.
+justification: One EOA mints up to its allowance; three more EOAs, all replaceable by a direct call, control minters and code.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Remove the EOA minter, add a contract that verifies post-quantum signatures, and move the owner and masterMinter keys to PQ accounts.
+action: Replace the EOA minter, then move the masterMinter's owner, the token owner and the proxy admin to post-quantum accounts.
 evidence_level: source
 primitive: ecrecover
 checks:
@@ -212,6 +212,34 @@ checks:
   has: 'function updateRescuer(address newRescuer) external onlyOwner'
   says: only the owner can set the rescuer
   for: [notes]
+- id: sell-supply
+  call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+  fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
+  args: ["0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e", "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", 100, "70215352404", 0]
+  is: "9766059163"
+  says: "Uniswap v3's pool 0xcceef8a17d01e0097bd1ab51687754c86456363b would pay 97.66 WBTC for as many cirBTC as exist"
+  for: [evidence-3, notes]
+- id: master-hands-over
+  call: "0xc0cc159c07a99eecc35c36f25fe7c1aeeb3587a2"
+  data: "0xf2fde38b000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x51834d9b4b25c470aea8d54f800a18db2da42256"
+  is: "0x"
+  says: "the masterMinter's owner can hand it over"
+  for: [justification, action, notes]
+- id: owner-hands-over
+  call: "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e"
+  data: "0xf2fde38b000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xd50154994eac780c571ff5f7cec0ef2e60085182"
+  is: "0x"
+  says: "so can the token owner"
+  for: [justification, action, notes]
+- id: admin-hands-over
+  call: "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e"
+  data: "0x8f283970000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0xc9cee9efa5180597bb850a642aa75e5ec3b5a9bd"
+  is: "0x"
+  says: "and the proxy admin"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a26390-9365-75ba-89e4-13210dced431, DeepSeek"
   date: 2026-12-11
@@ -230,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: EOA minter live with a 1,186.65 cirBTC allowance, minted in the window, not paused; the masterMinter's owner alone grants and revokes the mint role."
   claims: "1c48e51d9ee543276e3f4ee573b965bddb4cc9f5a46e14b532246cc70f4a304d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The masterMinter's owner, the token owner and the proxy admin can each hand over by a direct call. LOW stands (#1838)."
+  claims: "31ec797da04bc7167ffade0bcd3c36c032d82c3dc27ae6e97b7c6d3aa78ffaf6"
 related: []
 ---
 
@@ -241,7 +275,7 @@ Circle's cirBTC mints through configured minters up to an allowance. One minter 
 
 - [mint](https://etherscan.io/address/0x43506849d7c04f9138d1a2050bbf3a0c054402dd#code) is `onlyMinters`, and 0x7c4ffcf6acb55aa3e3dbb6d0867a6e95c881e26b is a minter with no code.
 - [This transaction](https://etherscan.io/tx/0x1eecc96ca2e6a1b92281cc1b352f27d5ba438db632b35b4985677e1b6627fc0f) called the token directly and minted 20.61 cirBTC.
-- [cirBTC](https://etherscan.io/token/0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e) has 702.15352404 tokens outstanding, an upper bound of about $32.9M at the block's BTC price, not funds held.
+- [cirBTC](https://etherscan.io/token/0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e) has 702.15 tokens outstanding, about $32.9M at the block's BTC price. For that many forged ones, Uniswap's [WBTC pool](https://etherscan.io/address/0xcceef8a17d01e0097bd1ab51687754c86456363b) would pay 97.66 WBTC.
 
 ## Reviewer notes
 
@@ -256,9 +290,12 @@ cirBTC is a FiatTokenProxy at 0x72dfb2e4 whose ZeppelinOS implementation slot ho
 - Ruled out: a capped, closed mint. The minter's allowance is 1,186.65109339 cirBTC, larger than the 702.15352404 supply, and the token is not paused at the block.
 - The value is the token's whole supply at the block's BTC/USD price (702.15352404 cirBTC, $46,864.95 per BTC); the study's transfer scan shows no token ever sent to the contract, and it holds no ETH.
 - Ruled out: an armed rescue. rescuer() is the zero address at the block, so rescueERC20 (lines 54-59) cannot run; updateRescuer (lines 66-73) is onlyOwner, so the owner could arm it.
+- What a forger can sell: Lending markets, Uniswap v4 and other venues aren't counted.
+- LOW assumes that key moves to an account with post-quantum authorisation before an attack (the lead, #1838). A forger who already has it can undo a new minter.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26,590,000; judgment written from the verified source, the minter, owner and masterMinter calls, and the mint transaction.
 - 2026-12-11: confirmed by parithosh:01a25b38-d1bd; backed the not-paused and holds-nothing sentences with call checks (paused, rescuer, the ETH balance) and read the rescue path (unarmed at the block).
 - 2026-12-11: re-rated MEDIUM to LOW per the lead's ruling on #1838: step 3, one known operator changing a setting — the masterMinter's owner grants and revokes the mint role (precedent tectonicvalidator-78fdede8).
+- 2026-12-26: the three other keys' moves and a pool quote added (#5330); rating and value unchanged.

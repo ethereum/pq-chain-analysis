@@ -3,7 +3,7 @@ id: snpbridgereleasevault-02e60f97-fixed-signer
 format: 2
 title: SNP depositors' claims lock if two fixed validators take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Depositors send fixed validators' seals; only the validators' own accounts can vouch, and the vault has
   no upgrade.
 category: migration-notice
@@ -265,6 +265,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: seal, bit, imm, quorum and noupgrade settle it: fresh claims need 3 seals from immutable V0-V3, ZeroSigner/UnknownSigner revert, and depositors send the claims"
   claims: "df7434020502aa70c2fe3c2c68ef6ba60755dc76ff8391a596da49d4c7a3cd65"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "96964199e39999e8dfb189739c686122e19d1ff8a77b0700f78e0dacac7ad123"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and header facts re-ran ok, no other card covers this issue; the validators are immutable, rescue refuses SNPAD, and there is no upgrade: CRITICAL by R3/R4."
+  claims: "96964199e39999e8dfb189739c686122e19d1ff8a77b0700f78e0dacac7ad123"
 related: []
 ---
 
@@ -294,3 +306,4 @@ _verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals, which require
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: depositors send the fixed validators' seals, and only the validators' own accounts could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

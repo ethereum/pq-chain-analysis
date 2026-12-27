@@ -3,7 +3,7 @@ id: claimablenftvault-aac01e44-fixed-signer
 format: 2
 title: ClaimableNftVault claim vouchers stop if the owner's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the owner's account takes real code; the NFTs held then lock and claimants cannot
   claim.
 category: migration-notice
@@ -285,7 +285,7 @@ checks:
   - notes
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -318,6 +318,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card holds: claim needs the immutable owner's ECDSA voucher; the vault holds 3 approved-collection NFTs and 0 ETH, so if the owner's account takes real code unprepared they lock."
   claims: "80a927b5e7b7c4f26998539f930dd1fb164d83f9e27ca0f8f68476f30a7d6c60"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "b5ecdfce1ac7e7c6a51eaacbe8a9aeea71d2f4be499216e9289f895239cf3bf2"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks and header facts re-ran ok, no other card covers this issue; the owner is immutable and the owner claiming them out is the signer acting, not a fix: CRITICAL by R3/R4."
+  claims: "b5ecdfce1ac7e7c6a51eaacbe8a9aeea71d2f4be499216e9289f895239cf3bf2"
 related: []
 ---
 
@@ -343,13 +355,14 @@ ClaimableNftVault is verified source, not a proxy (no DELEGATECALL or upgrade se
 - Ruled out: an ERC-1271 path for an owner with real code: claim calls ECDSA.recover only (line 46), and the runtime code has no isValidSignature(bytes32,bytes) selector (no1271).
 - Ruled out: a setter or upgrade for the owner: immutable (line 12), set only in the constructor (line 25), not a proxy; upgradeable no.
 - Ruled out: a fixed gas amount: claim calls the Solidity built-in ecrecover through ECDSA.recover (ECDSA.sol line 148), which forwards all gas.
-- Ruled out: a path closed for good: the owner account has no real code and nonce 31 (owner-code, owner-nonce), so it can still sign; addCollection (lines 31-33) lets the owner approve collections.
+- Ruled out: a path closed for good: the owner has no code and nonce 31 (owner-code, owner-nonce), so it can still sign; addCollection (lines 31-33) lets the owner approve collections.
 - Ruled out: a payout without a signature: withdraw (lines 56-62) is onlyOwner and sends the vault's ETH to the owner, not to claimants.
 - Ruled out: a voucher re-checked later: the voucher is used only in the claim that transfers the NFT.
 - Ruled out: the owner's account vouching in a claimant's transaction: claim calls no account of the owner (claim-path); the owner sending its own claim receives the NFT itself (claim-transfer).
-- Ruled out: the NFTs not at stake: the vault holds 3 NFTs of the approved Sketchy Ape Book Club collection at the block (held-nfts, collection-approved, collection-name); claim is the only NFT exit (claim-transfer, withdraw).
+- Ruled out: the NFTs not at stake: the vault holds 3 NFTs of the approved collection at the block (held-nfts, collection-approved, collection-name); claim is the only NFT exit (claim-transfer, withdraw).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

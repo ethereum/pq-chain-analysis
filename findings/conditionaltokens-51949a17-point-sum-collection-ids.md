@@ -100,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: getCollectionId hashes to a BN254 point and adds with ecAdd, getPositionId hashes only collateral and ID; no owner function."
   claims: "198592b3771c6abf249df242f271a6975a97205e30205e3a84fde15e10bd6560"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getCollectionId hashes and adds BN254 points, getPositionId hashes only collateral and ID, and the contract holds $114 with no owner function."
+  claims: "198592b3771c6abf249df242f271a6975a97205e30205e3a84fde15e10bd6560"
 related: [conditionaltokens-c59b0e4d-point-sum-collection-ids]
 ---
 

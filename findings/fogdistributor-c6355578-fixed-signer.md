@@ -3,7 +3,7 @@ id: fogdistributor-c6355578-fixed-signer
 format: 2
 title: FOG claims stop if the fixed verifier's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Receivers send the fixed verifier's signature; only the verifier's own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
@@ -151,6 +151,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (FOGDistributor.sol:40-65) pays the receiver only if ECDSA.recover equals the immutable verifier (14, 37, 59); no setter or rescue, so receivers lose and cannot make it vouch"
   claims: "77e8c7dfba1e0a1dcb508caf1a87d524d50225b9e3bd96ffc0eb850e84bec6ca"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "87859a0aa1f52fdee5bcf1c3a5bec4d79c9677e762312a178f3c7e84d3b95000"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks and header facts re-ran ok, no other card covers this issue; the verifier is immutable and the contract has no setter or upgrade: CRITICAL by R3/R4."
+  claims: "87859a0aa1f52fdee5bcf1c3a5bec4d79c9677e762312a178f3c7e84d3b95000"
 related: []
 ---
 
@@ -179,3 +191,4 @@ claim (lines 40-65) builds an EIP-712 digest of receiver, amount and deadline, r
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: receivers send the fixed verifier's signature, and only the verifier's own account could vouch.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

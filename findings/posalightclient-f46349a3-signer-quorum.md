@@ -1,10 +1,10 @@
 ---
 id: posalightclient-f46349a3-signer-quorum
 format: 2
-title: Darwinia light client takes roots on three forgeable relayer signatures
+title: Darwinia's first light client takes roots on three forgeable signatures
 status: confirmed
-severity: CRITICAL
-justification: Three forged keys fake any message; relayers can only swap keys, and sign no payout that moves funds.
+severity: LOW
+justification: Both bridge contracts behind this client refuse its messages now; their admins could switch them back.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
-action: Move the contracts that read this client to one that checks post-quantum signatures.
+impact: liveness
+action: Never point the two bridge contracts back to the endpoint this client serves, and keep new contracts off it.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -150,9 +150,7 @@ checks:
   ok: 'true'
   says: the last import this client accepted, in block 17,092,951
   for:
-  - evidence-2
-  - justification
-  - action
+  - notes
 - id: asked
   tx: '0xc04eaa91b52605267caa3d3a7951c281833c9e5987f5d95c8b517b6287745228'
   ok: 'true'
@@ -223,7 +221,6 @@ checks:
   is: '0'
   says: the light client holds no ETH at the block
   for:
-  - evidence-3
   - what
   - justification
   - notes
@@ -236,7 +233,6 @@ checks:
   has: latest_message_root = commitment.message_root;
   says: the relayer-signed import stores only the block number and the message root
   for:
-  - evidence-3
   - what
   - justification
   - action
@@ -250,7 +246,6 @@ checks:
   has: relayers[_relayer] = relayers[SENTINEL];
   says: the relayer-signed set change rewrites the relayer list and count only
   for:
-  - evidence-3
   - justification
   - notes
 - id: verifier
@@ -270,15 +265,131 @@ checks:
   - justification
   - action
   - notes
-- id: no-transfer
-  selector: '0xf46349a32ca70c0b9ffbd19937fb1623e7f3db19'
-  fn: transfer(address,uint256)
-  absent: true
-  says: the code has no token transfer function
-  for:
-  - evidence-3
-  - what
-  - justification
+- id: "old-lane"
+  call: "0x4e210866d089856a8a0435965fefee19640487e5"
+  fn: "VERIFIER()(address)"
+  is: "0x1632822223f75599daed9045fead2e93c6b41cb7"
+  says: "the lane that delivers messages trusts the verifier that reads this client"
+  for: [what, notes]
+- id: "old-endpoint"
+  call: "0x9bc1c7567ddbcaf2212185b6665d755d842d01e4"
+  fn: "inboundLane()(address)"
+  is: "0x4e210866d089856a8a0435965fefee19640487e5"
+  says: "this endpoint passes on the messages of that lane"
+  for: [what, notes]
+- id: "old-callees"
+  call: "0x9bc1c7567ddbcaf2212185b6665d755d842d01e4"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0x90753073214e51464983fa1109c0af25023e18af68c70d66fc572842c1a4c667"]
+  is: 2
+  says: "the endpoint can call two contracts"
+  for: [what, justification, notes]
+- id: "callee-1"
+  call: "0x9bc1c7567ddbcaf2212185b6665d755d842d01e4"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0x90753073214e51464983fa1109c0af25023e18af68c70d66fc572842c1a4c667", "0"]
+  is: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  says: "the first is the token factory"
+  for: [what, notes]
+- id: "callee-2"
+  call: "0x9bc1c7567ddbcaf2212185b6665d755d842d01e4"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0x90753073214e51464983fa1109c0af25023e18af68c70d66fc572842c1a4c667", "1"]
+  is: "0x5f8d4232367759bce5d9488d3ade77fcff6b9b6b"
+  says: "the second is the liquidity bridge"
+  for: [what, notes]
+- id: "factory-moved"
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "messageEndpoint()(address)"
+  is: "0xe420ae2e32bd218f240fd52176267e669c0622a4"
+  says: "the token factory obeys a newer endpoint only"
+  for: [what, evidence-2, justification, action, notes]
+- id: "lp-moved"
+  call: "0x5f8d4232367759bce5d9488d3ade77fcff6b9b6b"
+  fn: "localEndpoint()(address)"
+  is: "0xe420ae2e32bd218f240fd52176267e669c0622a4"
+  says: "the liquidity bridge obeys the same newer endpoint only"
+  for: [what, evidence-2, justification, action, notes]
+- id: "lp-refuses"
+  source: "0xd4d94a7ddf49be9917dd89ac136149d5dcb44717"
+  file: "LpSub2EthBridge.sol"
+  line: 1898
+  has: "localEndpoint == msg.sender"
+  says: "the liquidity bridge refuses a message from any other endpoint"
+  for: [justification, notes]
+- id: "factory-refuses"
+  source: "0x1928c29b8ecd6c877a2e6bef01bd50c72e1be0cc"
+  file: "Erc20Sub2EthMappingTokenFactory.sol"
+  line: 2177
+  has: "messageEndpoint == msg.sender"
+  says: "the token factory refuses a message from any other endpoint"
+  for: [justification, notes]
+- id: "factory-setter"
+  source: "0x1928c29b8ecd6c877a2e6bef01bd50c72e1be0cc"
+  file: "Erc20Sub2EthMappingTokenFactory.sol"
+  line: 2353
+  has: "function setMessageEndpoint(address _messageEndpoint) external onlyAdmin"
+  says: "the token factory admin can change its endpoint in one call"
+  for: [evidence-3, justification, action, notes]
+- id: "factory-admin"
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0x9729b62c1a280a968a683045fd5bbd60b97be4a6b7b0a5b624c9bbc54d6f3b59", "0"]
+  is: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  says: "the token factory admin"
+  for: [evidence-3, action, notes]
+- id: "factory-admins"
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0x9729b62c1a280a968a683045fd5bbd60b97be4a6b7b0a5b624c9bbc54d6f3b59"]
+  is: 1
+  says: "it is the only admin"
+  for: [evidence-3, notes]
+- id: "multisig-two"
+  call: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  fn: "required()(uint256)"
+  is: 2
+  says: "that admin is a multisig that needs two confirmations"
+  for: [evidence-3, notes]
+- id: "multisig-owners"
+  call: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  fn: "getOwners()(address[])"
+  is: ["0x00e3993566b34e5367d1c602439997bd08c11ff7", "0x52386be2397e8eac26298f733b390684203fb580", "0x570fca2c6f902949dbb90664be5680fec94a84f6"]
+  says: "it has three owners"
+  for: [evidence-3, notes]
+- id: "lp-setter"
+  source: "0xd4d94a7ddf49be9917dd89ac136149d5dcb44717"
+  file: "LpSub2EthBridge.sol"
+  line: 1922
+  has: "function updateMessageEndpoint(address _localEndpoint, address _remoteEndpoint) external onlyDao"
+  says: "the liquidity bridge admin can change its endpoint in one call"
+  for: [evidence-3, justification, action, notes]
+- id: "lp-admin"
+  call: "0x5f8d4232367759bce5d9488d3ade77fcff6b9b6b"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0x9729b62c1a280a968a683045fd5bbd60b97be4a6b7b0a5b624c9bbc54d6f3b59", "0"]
+  is: "0x88a39b052d477cfde47600a7c9950a441ce61cb4"
+  says: "the liquidity bridge admin"
+  for: [evidence-3, action, notes]
+- id: "lp-admins"
+  call: "0x5f8d4232367759bce5d9488d3ade77fcff6b9b6b"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0x9729b62c1a280a968a683045fd5bbd60b97be4a6b7b0a5b624c9bbc54d6f3b59"]
+  is: 1
+  says: "it is the only admin"
+  for: [evidence-3, notes]
+- id: "lp-admin-account"
+  code: "0x88a39b052d477cfde47600a7c9950a441ce61cb4"
+  is: delegation
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  says: "that admin is one account, with an EIP-7702 delegation"
+  for: [evidence-3, notes]
+- id: "received"
+  call: "0x4e210866d089856a8a0435965fefee19640487e5"
+  fn: "inboundLaneNonce()(uint64,uint64)"
+  is: [47, 48]
+  says: "the last message the lane delivered is number 48"
+  for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-24
@@ -297,43 +408,47 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: three of five relayers sign roots and set changes only; the client holds no ETH or tokens and has no transfer function; the lane and verifier fix it in code; rated CRITICAL."
   claims: "279d8d578f0fb8a13ebaf41be7d07f9f7224a09e03f83ec0500430cc0a9b4370"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both consumers now point at endpoint 0xe420ae2e (light client 0x2802e5fa) and require that endpoint as sender, so nothing pays through this client unless an admin switches one back; LOW fits."
+  claims: "d3e5928a693755af1fe4e7c6e635a140c4f4077780ad49d28e395d7209c623bc"
 related:
 - posalightclient-f46349a3-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This light client stores a Darwinia message root when three of its five relayers sign it with ECDSA, and Darwinia's message contract trusts that root. A quantum attacker who derives three relayer keys can store a false root. The relayers sign no payout; the client holds no ETH or tokens.
+This light client stores a Darwinia message root when three of its five relayers sign it with ECDSA, and Darwinia's first message lane trusts that root. A quantum attacker who derives three relayer keys can fake a message. The two bridge contracts behind that lane moved to a newer one and refuse it.
 
 ## Evidence
 
 - [Source](https://etherscan.io/address/0xf46349a32ca70c0b9ffbd19937fb1623e7f3db19#code): a zero recovery reverts (line 166), and only listed relayers count (line 465).
-- The [last root](https://etherscan.io/tx/0x4ff532fcc2057488d35de4e13733eefb570e9157e5cd825b8b26f498f9a8e146) was imported in April 2023.
-- The [client](https://etherscan.io/address/0xf46349a32ca70c0b9ffbd19937fb1623e7f3db19) holds no ETH, and its signed calls only store roots or change the set.
+- The [token factory](https://etherscan.io/address/0xfbad806bdf9cec2943be281fb355da05068de925#readProxyContract) and the [liquidity bridge](https://etherscan.io/address/0x5f8d4232367759bce5d9488d3ade77fcff6b9b6b#readProxyContract) obey a newer endpoint, not the one this client serves.
+- One call can point each back: the factory by a [multisig](https://etherscan.io/address/0x4710573b853fdd3561cb4f60ec9394f0155d5105) with two of three owners, the liquidity bridge by [one account](https://etherscan.io/address/0x88a39b052d477cfde47600a7c9950a441ce61cb4).
 
 ## Reviewer notes
 
 ### Mechanism
 
-import_message_commitment (529-544) checks the nonce and _check_relayer_signatures (459-465): threshold (3) signatures, each recovered with ECDSA, a listed relayer, rising order. add_relayer, remove_relayer, swap_relayer and change_threshold take the same signatures; nothing else writes the set. No owner, no proxy. The last root was imported in block 17,092,951. Darwinia's message verifier 0x1632822223f75599daed9045fead2e93c6b41cb7 reads this client's root to prove the messages it delivers; it last did so in block 17,092,978. The relayers can replace each other; no function changes the ECDSA check, and the message lane 0x169f28bf fixes its verifier at construction. Under the 00:04 ruling it stays CRITICAL: the code, the check and the lane's verifier are fixed, and the relayers sign message roots and set changes only, no payout; the client holds no ETH or tokens.
+import_message_commitment (529-544) checks the nonce and _check_relayer_signatures (459-465): threshold (3) signatures, each recovered with ECDSA, a listed relayer, rising order. add_relayer, remove_relayer, swap_relayer and change_threshold take the same signatures; nothing else writes the set. No owner, no proxy. The last root was imported in block 17,092,951; Darwinia's verifier 0x16328222 last read it in block 17,092,978. Inbound lane 0x4e210866 delivers its messages to endpoint 0x9bc1c756, which can call two contracts: token factory 0xfbad806b and liquidity bridge 0x5f8d4232. Both now take messages from endpoint 0xe420ae2e only, whose light client is 0x2802e5fa (its own card). Rated LOW (exposure rubric, step 3): the newer path exists and nothing can be taken through this one.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 6,710 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0xf46349a32ca70c0b9ffbd19937fb1623e7f3db19: verified, name POSALightClient
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- eth-bal: the client holds 0 ETH at block 26,700,000; its code has no transfer(address,uint256) selector
-- import_message_commitment writes only the block number and the message root (lines 540-542); add_relayer rewrites the relayer list and count only (lines 307-310)
-- VERIFIER() on 0x169f28bf is 0x1632822223f75599daed9045fead2e93c6b41cb7; LIGHT_CLIENT() on the verifier is this client; both fixed in code
+- Run on a fork at the block, with three test relayers written into each client: a forged withdrawal of a user's 100,025 locked RING is delivered through this client's lane and the liquidity bridge refuses it ("invalid endpoint"); the same message through the newer client pays the forger.
+- Switching back, on the same fork: 0x88a39b05 calls updateMessageEndpoint on the liquidity bridge, and the forged withdrawal through this client then pays the 100,025 RING. Multisig 0x4710573b can switch the token factory with setMessageEndpoint. The old endpoint still lists both contracts. A stranger is refused on both.
+- No message waits in the old lane: its sender on Darwinia (0xca3749c8, read at Darwinia block 14,398,723) has sent 48 and all 48 are confirmed; the last one delivered here is number 48. In the other direction 79 of 79 are confirmed.
 - Ruled out: an owner that could replace the relayers: owner() doesn't answer.
-- Ruled out: a payout by the relayers: their signed calls move no funds, and the client holds no ETH or tokens.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: kept CRITICAL under the lead's ruling on live signers on #5187: the code and check are fixed, and the relayers sign no payouts.
-- 2026-12-25: confirmed at CRITICAL under the 00:04 ruling: the relayers sign message roots and set changes only, and the client holds no ETH or tokens; no payout path.
+- 2026-12-25: kept CRITICAL under the ruling on live signers (#5187): the code and check are fixed.
+- 2026-12-26: re-rated CRITICAL to LOW (exposure rubric, step 3): the contracts behind this client were switched to a newer endpoint, and refused a forged message in a fork test.

@@ -163,7 +163,7 @@ checks:
   line: 241
   has: ") external nonReentrant onlyValidatorOrPriorityMode onlySettlementLayer {"
   says: "only a validator submits proofs, unless the chain is in priority mode"
-  for: [what, notes]
+  for: [notes]
 - id: "false-batch-pays"
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   data: "0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000004a0000000000000000000000000d7f9f54194c633f36ccd5f3da84ad4a1c38cb2cb00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000018474beea820000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000014400000000000000000000000000000000000000000000000000000000000f42410000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000800a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000386c0960f9bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000787f39fb0ee28acd8ba0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d7f9f54194c633f36ccd5f3da84ad4a1c38cb2cb00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000018474beea820000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000014400000000000000000000000000000000000000000000000000000000000f42420000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000800a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000386c0960f9bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000787f39fb0ee28acd8b90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
@@ -344,6 +344,113 @@ checks:
   is: "0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711"
   says: "chain 50104 still uses the older verifier"
   for: [notes]
+- id: "timelock-is-validator"
+  call: "0x32400084c286cf3e17e7b677ea9583e60a000324"
+  fn: "isValidator(address)(bool)"
+  args: ["0x2e5110cf18678ec99818bfaa849b8c881744b776"]
+  is: true
+  says: "Era takes batches from this timelock"
+  for: [what, notes, evidence-2, evidence-3]
+- id: "timelock-code"
+  storage: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000026c45df28dabb4dc43fc980913c0501cbc3d69f2"
+  says: "the timelock runs the verified ValidatorTimelock code"
+  for: [notes]
+- id: "delay-24h"
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  fn: "getExecutionDelay(address)(uint32)"
+  args: ["0x32400084c286cf3e17e7b677ea9583e60a000324"]
+  is: 86400
+  says: "a batch of Era waits 86,400 seconds, 24 hours, between its commitment and its execution"
+  for: [what, notes, evidence-3]
+- id: "delay-enforced"
+  source: "0x26c45df28dabb4dc43fc980913c0501cbc3d69f2"
+  file: "contracts/state-transition/validators/ValidatorTimelock.sol"
+  lines: [347, 348]
+  has: "if (block.timestamp < commitBatchTimestamp + delay) { revert TimeNotReached(commitBatchTimestamp + delay, block.timestamp);"
+  says: "the timelock refuses to execute a batch before the delay has passed"
+  for: [what, notes, evidence-3]
+- id: "delay-safe-refused"
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  data: "0xc84c8f4c00000000000000000000000032400084c286cf3e17e7b677ea9583e60a0003240000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x4e4943346848c4867f81dfb37c4ca9c5715a7828"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "Era's Safe cannot shorten the delay"
+  for: [notes]
+- id: "delay-governance"
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  data: "0xc84c8f4c00000000000000000000000032400084c286cf3e17e7b677ea9583e60a0003240000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
+  is: "0x"
+  says: "ZKsync's governance contract can change the delay"
+  for: [notes]
+- id: "safe-shortcut"
+  call: "0x2cf3bd6a9056b39999f3883955e183f655345063"
+  data: "0x69340beb0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000032400084c286cf3e17e7b677ea9583e60a000324000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044f4560a6600000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002e5110cf18678ec99818bfaa849b8c881744b776000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044b1819c2b00000000000000000000000032400084c286cf3e17e7b677ea9583e60a000324000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00000000000000000000000000000000000000000000000000000000"
+  from: "0x4e4943346848c4867f81dfb37c4ca9c5715a7828"
+  is: "0x"
+  says: "one call from the Safe switches the Airbender proof off and names a new validator on the timelock"
+  for: [what, notes, evidence-2, justification]
+- id: "validator-other-refused"
+  call: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  data: "0xb1819c2b00000000000000000000000032400084c286cf3e17e7b677ea9583e60a000324000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "another account cannot name a validator"
+  for: [notes]
+- id: "approvals-code"
+  storage: "0xdc26b08f0335b68721f64001c38b05d0bc9b539d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000068545205071116fda0b887e91e334ba40e98376a"
+  says: "the usual validator contract runs the verified EraMultisigValidator code"
+  for: [notes]
+- id: "approvals-three"
+  call: "0xdc26b08f0335b68721f64001c38b05d0bc9b539d"
+  fn: "threshold()(uint256)"
+  is: 3
+  says: "the usual route needs three approvals before a batch executes"
+  for: [what, notes, evidence-2]
+- id: "approvals-check"
+  source: "0x68545205071116fda0b887e91e334ba40e98376a"
+  file: "contracts/state-transition/validators/EraMultisigValidator.sol"
+  lines: [206, 207]
+  has: "if (getApprovals(approvedHash) < threshold) { revert NotEnoughSignatures();"
+  says: "only this contract, one step above the timelock, asks for the approvals"
+  for: [what, notes, evidence-2]
+- id: "approvals-above"
+  call: "0xdc26b08f0335b68721f64001c38b05d0bc9b539d"
+  fn: "validatorTimelock()(address)"
+  is: "0x2e5110cf18678ec99818bfaa849b8c881744b776"
+  says: "the usual route forwards to the timelock, where the Safe names a validator directly"
+  for: [what, notes, evidence-2]
+- id: "council"
+  call: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
+  fn: "securityCouncil()(address)"
+  is: "0x29d2e773a31c07d375c50f0110422832bd044d08"
+  says: "ZKsync's governance contract takes freezes from this Security Council"
+  for: [what, notes, evidence-3]
+- id: "council-freeze"
+  call: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
+  data: "0x314e6ebe"
+  from: "0x29d2e773a31c07d375c50f0110422832bd044d08"
+  is: "0x"
+  says: "the Security Council can freeze the chains at once"
+  for: [what, notes, evidence-3]
+- id: "freeze-soft"
+  source: "0xad417a02cd56e535703404ded7c8c5bafe088dee"
+  file: "src/ProtocolUpgradeHandler.sol"
+  line: 60
+  has: "uint256 internal constant SOFT_FREEZE_PERIOD = 12 hours;"
+  says: "a soft freeze lasts 12 hours"
+  for: [what, notes, evidence-3]
+- id: "freeze-hard"
+  source: "0xad417a02cd56e535703404ded7c8c5bafe088dee"
+  file: "src/ProtocolUpgradeHandler.sol"
+  line: 64
+  has: "uint256 internal constant HARD_FREEZE_PERIOD = 7 days;"
+  says: "a hard freeze lasts 7 days, so a freeze only delays"
+  for: [what, notes, evidence-3]
 - id: "author"
   source: "0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8"
   file: "contracts/state-transition/verifiers/EraMultiProofVerifier.sol"
@@ -363,18 +470,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both proofs required at the block (requiredProofSystems 3, none off); GkrWhirVerifier has no precompile call; setter only via the 4-of-7 Safe; governance cut route and payout read"
   claims: "507b151cff1f5dcb6f6d9fff8027c99acbd266835bdc825b01c47058bd16e070"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe's call switches off the second proof and names a validator on the timelock; batches wait 24 hours, governance alone changes the delay, and the Council freeze lasts 12 hours or 7 days."
+  claims: "1ba737eb357e52e62f947aee2e7f52e3dc0d414951b2a4285a44e81c3a36c8d4"
 related: [l1nativetokenvault-bed1eb54-snark-proof-release, dualverifier-5d5d33b1-bn254-batch-proof]
 ---
 
 ## What happens
 
-ZKsync Era needs two proofs per batch: one over the BN254 curve, one hash-based. A quantum attacker forges the first, and with four forged keys of Era's admin Safe switches off the second. A validator's key then proves a false batch, which withdraws Era's $78 million from the shared vault.
+ZKsync Era needs two proofs per batch: one over the BN254 curve, one hash-based. An attacker forges the first and, with four forged keys of Era's admin Safe, switches off the second and names a validator. A false batch then withdraws Era's $78 million after 24 hours. A freeze only delays it.
 
 ## Evidence
 
 - [This verifier](https://etherscan.io/address/0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8#code) wants both an [FFLONK proof](https://etherscan.io/address/0xfd04b4a61ad6fb5778a370ae39f6150017fb6533#code), which ends in a BN254 pairing, and an [Airbender proof](https://etherscan.io/address/0x82dbeaaa3812a37120662ec8ad9249566e62fa4b#code). Neither is switched off.
-- [setProofSystemStatus](https://etherscan.io/address/0x824395c2973754f3c40c0f5184fb97a576271848#code) lets Era's admin switch a proof off. Its [Safe](https://etherscan.io/address/0x4e4943346848c4867f81dfb37c4ca9c5715a7828), four of seven signatures, can do it in one call.
-- The [vault](https://etherscan.io/address/0xbed1eb542f9a5aa6419ff3deb921a372681111f6) records 35,564.43 ETH, 19.5 million USDC and 2.0 million USDT for Era, and pays withdrawals proven against its batches.
+- Four of its seven owners let Era's admin [Safe](https://etherscan.io/address/0x4e4943346848c4867f81dfb37c4ca9c5715a7828) [switch a proof off](https://etherscan.io/address/0x824395c2973754f3c40c0f5184fb97a576271848#code) and name its own validator on the [timelock](https://etherscan.io/address/0x2e5110cf18678ec99818bfaa849b8c881744b776), past the [three approvals](https://etherscan.io/address/0xdc26b08f0335b68721f64001c38b05d0bc9b539d) usually needed.
+- The [timelock](https://etherscan.io/address/0x2e5110cf18678ec99818bfaa849b8c881744b776) holds a batch 24 hours; ZKsync's [Security Council](https://etherscan.io/address/0x29d2e773a31c07d375c50f0110422832bd044d08) can freeze Era then, which delays but doesn't fix. The [vault](https://etherscan.io/address/0xbed1eb542f9a5aa6419ff3deb921a372681111f6) records 35,564 ETH, 19.5m USDC and 2.0m USDT for Era.
 
 ## Reviewer notes
 
@@ -382,21 +495,23 @@ ZKsync Era needs two proofs per batch: one over the BN254 curve, one hash-based.
 
 verify (EraMultiProofVerifier) asks the calling chain which proof systems it has switched off (line 67), then checks each one still required: the FFLONK proof with 0xfd04b4a6 (line 73), whose check ends in the BN254 pairing precompile, and the Airbender proof (line 82), which must already be recorded in 0x82dbeaaa. Only GkrWhirVerifier 0xf1c0b250 records it (line 113), after checking a GKR proof with WHIR commitments built on keccak, against a setup whose code hash is fixed. So today a forged BN254 proof alone moves nothing: the path is dormant, not closed.
 
-Two things reopen it. setProofSystemStatus on Era's contract is open only to its admin 0x2cf3bd6a, which forwards calls only for the Safe 0x4e494334 (four of seven owners, plain key accounts, no module). It refuses to switch off both proofs, but with the Airbender proof off the FFLONK proof is enough. Second, the chain type manager's owner, ZKsync's governance contract 0xe30dca30, can cut Era's contract directly (executeUpgrade) and so replace its verifier. The attacker still needs a validator's key to submit a proof (Executor line 241). The false batch's messages then withdraw from the shared vault, up to what its tracker records for Era.
+Two things reopen it. setProofSystemStatus on Era's contract is open only to its admin 0x2cf3bd6a, which forwards calls only for the Safe 0x4e494334 (four of seven owners, plain key accounts, no module). With the Airbender proof off, the FFLONK proof is enough. Second, ZKsync's governance contract 0xe30dca30 can cut Era's contract directly (executeUpgrade) and so replace its verifier. No validator key is needed: the admin also grants validator roles on the timelock 0x2e5110cf, which skips 0xdc26b08f, the contract above it that asks for three one-time-key approvals. The false batch's messages then withdraw what the tracker records for Era.
 
-Rated MEDIUM (R1/R2, the owner, 2026-12-25; the lead, #5321, 12:37 UTC). The fix is ZKsync's own administration: a governance upgrade to a verifier without the BN254 proof, or the Safe switching that proof off while its owners move to post-quantum accounts. The Safe's switch alone is not a fix, since the same forgeable Safe can switch it back. The hash-based verifier already runs.
+Three things slow this and are not a fix. The timelock holds each batch 24 hours; only ZKsync's governance can change that. In that time the Security Council can freeze the chains, 12 hours or 7 days. The approvals stop only a validator of the usual route.
+
+Rated MEDIUM (R1/R2, the owner, 2026-12-25). The fix is ZKsync's own: a governance upgrade to a verifier without the BN254 proof, or the Safe switching it off while its owners move to post-quantum accounts; the switch alone is not, since the forgeable Safe can switch it back.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 2,824 bytes; not a proxy (no slot, no DELEGATECALL, no upgrade selector); verified on Routescan as EraMultiProofVerifier.
-- GkrWhirVerifier (20,389 bytes) walked opcode by opcode: one CALL (markVerified, line 2754), no STATICCALL, DELEGATECALL or CALLCODE, so no curve precompile. The Airbender contract makes no outside call.
-- Both verifier legs and GkrWhirVerifier are immutable; none has a setter.
-- Value: ETH and the 25 priced tokens the tracker records for Era, as escrow; the vault's card (0xbed1eb54) counts the same money: don't add them up.
-- The payout was simulated with a stand-in for the check of a message against Era's batches; no real proof can be forged.
-- The older verifier 0x5d5d33b1 still serves chains 232, 325, 388, 2741 and 50104 at the block, so its card stays.
+- eth_getCode at block 26,700,000: 2,824 bytes; not a proxy; verified on Routescan as EraMultiProofVerifier.
+- GkrWhirVerifier walked opcode by opcode: one CALL (markVerified), so no curve precompile. It and both verifier legs are immutable.
+- Value: ETH and the 25 priced tokens the tracker records for Era, as escrow; the vault's card (0xbed1eb54) counts the same money.
+- Run on a fork at the block, with only the pairing's answer replaced: four test keys on the Safe, a new validator, the open batches reverted, a false batch committed and proven, 24 hours, then all recorded ETH, USDC and USDT paid. Refused: three keys, the real pairing, the second proof left on, a payout before 24 hours, and any payout after a freeze.
+- The older verifier 0x5d5d33b1 still serves chains 232, 325, 388, 2741 and 50104 at the block.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5321: Era used 0x5d5d33b1 before this verifier.
-- 2026-12-25: confirmed on #5366: GkrWhirVerifier's code, the Safe's modules and owners, the governance cut route and the value read at the block; MEDIUM kept.
+- 2026-12-25: confirmed on #5366; MEDIUM kept.
+- 2026-12-26: run end to end for #5321; the 24-hour wait, the freeze and the Safe's own validator added; a validator's key is not needed. MEDIUM kept.

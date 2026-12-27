@@ -3,7 +3,7 @@ id: contract-756b1622-fixed-signer
 format: 2
 title: Depositors cannot withdraw once the owner key's account has real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Each withdrawal needs the owner's signature; with real code there, depositors cannot vouch for it or replace it.
 category: migration-notice
 pattern: PQ-17
@@ -45,6 +45,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The owner's withdrawal passes one block before it was sent and fails with one digit changed; only the owner signs, no function replaces the owner, and the depositor's ETH stays locked."
   claims: "00965c871aeea5299062716537212b80604c8a491704dbf984cd5fdc7d3d7481"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "6e1d175509cd144f46bd9d748dbf51b4c01779aa711fd8ba2041e4b34bf4e202"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks and header facts re-ran ok, no other card covers this issue; the owner is set at deployment, no setter exists and the owner has no exit either: CRITICAL by R3/R4."
+  claims: "6e1d175509cd144f46bd9d748dbf51b4c01779aa711fd8ba2041e4b34bf4e202"
 related: []
 unfixed: third-party
 checks:
@@ -192,3 +204,4 @@ deposit() credits the caller. withdraw(bytes) (0x0968f264) wants a deposit of th
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: the depositor sends the owner's signature and loses.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
