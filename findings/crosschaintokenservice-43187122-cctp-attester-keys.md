@@ -349,6 +349,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Service trusts only the CCTP messenger (line 113), threshold 2 ECDSA attesters, mints/WETH release simulated; $1,559.36 ETH/USD matches Chainlink at block, 1,742.25 WETH gives $2.72M."
   claims: "e040de760c91b9b80b09a8c344f34cab286b6dd257c1c65c05f089a99a013429"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 29 checks hold; new rateLimit 135 cirBTC per 21,600 s and minterAllowance 489.58 cirBTC match the notes, which now value only the 1,742.25 WETH"
+  claims: "6f8f4015a40e445e35541b1f115f72387da82279250c9590f497cfa56b315428"
 related:
 - messagetransmitterv2-81d40f21-attester-keys
 ---

@@ -62,6 +62,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Same Keeper path: 6 of 11 ECDSA oracles set the root, vault moves _totalAssets (VaultState 166/176), exits paid in ETH (VaultEnterExit 96); vault holds 1,141.19 ETH, admin upgrades."
   claims: "85792b07ff0790d52fe8f073e1c9a4144d28a1539cc14d435f2b2a46c30f86a1"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks hold; the pinned fork record shows 114.45 ETH out of 100 ETH in, and unclaimed reads most of the ETH set aside for earlier exits"
+  claims: "788866508ba32e5832d506a2a5296d10ebaf152d7e3d27292576a6b5261289ff"
 related:
 - keeper-6b581546-forgeable-rewards-root
 - ethvault-e6d8d8ac-stored-bls-key

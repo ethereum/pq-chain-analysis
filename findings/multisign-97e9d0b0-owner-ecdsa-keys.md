@@ -246,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA recover (174), weight 2 of 31 signers (read 31 on node), 1bn RLUSD mint passes with two test keys, one refused; minter role and admin revoke/grant checked; $2.41B equals supply at the $1 feed."
   claims: "1a35710f4a878a6c3491ac54ca8186cc591d571dae7d15ad27968e208f608e1b"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 19 checks hold; the admin multisig lists 11 signers with a quorum weight of 7, and RLUSD gives the NttManager 0x2a71afb1 the minter role"
+  claims: "331d6f247669880bac5cbf493ba6f4542af8a770c3c221af8e0012ec3cf8f703"
 related:
 - multisign-97e9d0b0-rotate-signer-before-migrating
 - multisign-97e9d0b0-sender-gas-limits

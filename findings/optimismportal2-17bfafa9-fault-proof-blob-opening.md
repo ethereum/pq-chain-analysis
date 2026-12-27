@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Zircuit portal games read PreimageOracle KZG openings (:351); lockbox holds 746 ETH, bridge 2.83B ZRC, 187 weETH; Safe 4/11 is challenger, guardian and factory owner"
   claims: "8334c7d1aa7bffa9634d16bf6d1a207003699ff639eef1f34f477af4711654e4"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 31 checks hold; the new owner() reads show the Safe 0x4a496227 owns Mode's and Zora's proxy admins, as the notes say"
+  claims: "017825d3cb2bc0a7585b3a626755729e91e0054a5f2dfbd682264c585e2ecf24"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---

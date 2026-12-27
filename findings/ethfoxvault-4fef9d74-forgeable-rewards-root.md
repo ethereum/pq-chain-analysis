@@ -62,6 +62,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Keeper ECDSA-recovers oracles (KeeperOracles 99), 6 of 11 set the root, vault moves _totalAssets by it (VaultState 113/122), pays exits in ETH (VaultEnterExit 120); vault holds 48,730 ETH."
   claims: "2776bb8d1d2bab44233e4923a756ba69bed8d2cea8dceb7930074ca8729870d0"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks hold; the pinned fork record (eth-holders/README.md at d63ab6d) shows 100 ETH in, 33,928.07 ETH out and 14,901.83 ETH left, as the notes say"
+  claims: "68e67ba7e118556c0022579acc61b2635c3d1233726efcfd2de4c4213b5c4315"
 related:
 - keeper-6b581546-forgeable-rewards-root
 ---

@@ -64,6 +64,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Liquidation needs a shortfall at oracle price (497, 745, 791); ETH feed reads an OCR2 aggregator that ecrecovers f+1 signatures, minAnswer 1; 9,457 ETH collateral reads on node; $25.8M matches feeds."
   claims: "fd8d5c742547141d2b0a595675e30039c1878c9e378aaac9db127b5633e8e87e"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 18 checks hold; the pinned fork record shows the ten largest debtors liquidated for 12,604.41 ETH and 127.80 WBTC, 5,815,699, as the notes say"
+  claims: "2d02047afed8334a54c3e7c6833068978e11a18d73811a6b1d80dcb8f7439fca"
 related:
 - cometwithextendedassetlist-a17581a9-oracle-committee-price
 ---

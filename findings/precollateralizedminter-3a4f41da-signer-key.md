@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Line 66 requires an ECDSA-recovered MINTER_ROLE holder, line 69 mints signed amount; 1bn USDf mint passes with a test key, refused without; USDf supply 1.464B at 0.9958 feed is about $1.46B."
   claims: "03df900b387bfdec4af6785daeeda77371640434b5ed73711260906677e0f148"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 15 checks hold; hasRole reads the Safe 0x1e482b60 as admin without the mint-signer role, and key-code reads 0x6cbf64be as a plain account"
+  claims: "1f44bb657ca691db80919af4cc668be4403e16db38d5d7c3355faf45b4adc360"
 related:
 - precollateralizedminter-3a4f41da-rotate-signer-before-migrating
 ---
