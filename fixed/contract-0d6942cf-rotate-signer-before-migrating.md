@@ -45,6 +45,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 3-of-5 fixed-owner multisig using ecrecover with no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
   claims: "7c6f9169c9ec1d3cf9c3ba3005b5e94f2f74d4b4f0f8f3b48a363af6f8ee52a0"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: a five-owner wallet with no deposit accounting: whoever sends the owners'' signed call calls each migrated owner''s wallet first, which vouches (PQ-17''s own case).'
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: five fixed owners, threshold 3, no setter or ERC-1271; plain-owners-wallet shows six selectors and a bare STOP fallback, no deposit accounting; anyone may submit, owners hold the signatures"
+  claims: "b3f988b657bcc48351683f02b4a3b3c8a3acdb82f1b09d44aa3563ea1f50a9ee"
+- who: "CPerezz:census-01a28342, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A census reader (StampB) accepted this card with its caller-gate check; only that check's says text was shortened to the 140-character limit, same meaning; every check passes on the node."
+  claims: "20bd76795936b379e307ca509061fbb6050b1357bbe2d8612f0941d2367d2d10"
 related: []
 primitive: ecrecover
 checks:
@@ -201,6 +218,12 @@ checks:
   selector: '0x0d6942cf33c95074fdd4cfed84b7fd75e8d1ad90'
   fn: isValidSignature(bytes32,bytes)
   absent: true
+- id: plain-owners-wallet
+  bytecode: '0x0d6942cf33c95074fdd4cfed84b7fd75e8d1ad90'
+  has: 6080604052600436106100595760003560e01c80630ae4a5841461005c578063239bdf801461035c57806342cde4e8146103ec578063aa5df9e214610417578063affed0e014610492578063f9fbd554146104bd5761005a565b5b005b
+  says: 'the dispatcher has six selectors (execute, threshold, owners, nonce, two getters) and a fallback that stops: no deposit or balance function'
+  for:
+  - notes
 ---
 
 ## What happens
