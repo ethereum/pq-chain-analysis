@@ -1,0 +1,23 @@
+fork at block: 26600000, chain id 1
+fresh one-time signer K (never used on chain): 0xD1606AA9d3A9Dcc04BB6CF07B9ed30ba16a9aFD8, nonce 0, code size 0
+before: owner 0x7edcf153429ac4eba16001911e18d5d544ef88b9 code size 0, nonce 14; isSigner(owner)=true, isSigner(constructor signer 0x2f0b0c7648885be036d074913a2ddeb09f428301)=true, nonce 0
+bridge holds 210000000000000000000 [2.1e20] of the token
+delegate code D: 0x24f41a7903c3f68ecac69be0310ba42078523642
+new signer contract C: 0xbce782277ccc5ddf86c1d858472c17746e60205b
+(a) addSigner is gated by onlySigner (SignerRole.sol line 61), msg.sender must be in the set; from a stranger: - server returned an error response: error code 3: execution reverted: SignerRole: caller does not have the Signer role,
+(b) renounceSigner is gated the same way (Roles.remove, line 26): from a stranger: - server returned an error response: error code 3: execution reverted: Roles: account does not have role, data: "0x08c37
+control: K's signature is refused while K is not in the set (direct withdraw from K): - server returned an error response: error code 3: execution reverted: sign error, data: "0x08c379a000000000000000000000
+--- setup by the live signers, plain calls gated on msg.sender (no delay, no signature)
+the owner adds C to the signer set: status               1 (success) 
+the owner renounces its own (forgeable) signer role: status               1 (success) 
+the constructor-supplied signer renounces its role: status               1 (success) 
+after setup: isSigner(owner)=false, isSigner(constructor signer)=false, isSigner(C)=true
+control: the payout without the stand-in post-quantum proof is refused: - server returned an error response: error code 3: execution reverted: stand-in PQ check failed, data: "0x08c379a0000000
+ONE transaction (type 4, sent by a relayer, authorization signed by K): status               1 (success) type                 4 
+bridge holds after: 0; recipient: 210000000000000000000 [2.1e20]
+signer set after: isSigner(K)=false, isSigner(C)=true, isSigner(owner)=false, isSigner(constructor signer)=false
+K's code after: 0xef010024f41a7903c3f68ecac69be0310ba42078523642
+replay of K's now-public signature after the transaction: - server returned an error response: error code 3: execution reverted: Already Executed, data: "0x08c379a000000000000000
+K signs a new withdrawal after the transaction (the exposed key, no longer in the set): - server returned an error response: error code 3: execution reverted: sign error, data: "0x08c379a000000000000000000000
+K cannot add signers either (not in the set): - server returned an error response: error code 3: execution reverted: SignerRole: caller does not have the Signer role,
+the former owner cannot add signers any more: - server returned an error response: error code 3: execution reverted: SignerRole: caller does not have the Signer role,
