@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: As this contract, one upgrade call to each of the four managers makes it pay out all its AAVE, PEPE, MORPHO or BILL; from another account the calls are refused, and only AAVE has a price."
   claims: "8d9ede4a6045580dd574e06290eda9a41efddaf048506089b50fb8decc0b4ef5"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 24 checks re-ran ok at block 26,600,000 (1 written-record check skipped): runs any call a guardian-quorum governance VAA asks, upgrades of its NTT managers included; core upgrade needs 13 of 19"
+  claims: "bbc0daee0610bd1eb57d155d5f96ae45ca12b73a68280eaec31e2ed74b9e5be8"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

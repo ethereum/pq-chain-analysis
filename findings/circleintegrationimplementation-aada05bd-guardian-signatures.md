@@ -483,6 +483,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Governance VAA upgrade path is live (lines 139, 193-194, core ecrecover at Messages.sol:93, quorum 13 of set 7's 19 keys); four allowance+balance checks sum to 180.32 USDC."
   claims: "d61891da16cc48a4a7ff651fd5cf05a45aa8476cb128d8c9d2b53410b3a6f66c"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 45 checks re-ran ok at block 26,600,000 (1 written-record check skipped): redeems on guardian ECDSA quorum, upgrades only on guardian governance; a forged upgrade could pull remaining USDC allowances"
+  claims: "831a0a62f4db143169338f02659063975c94a5406506986f9ee297002f770b0b"
 related:
 - messagetransmitter-0a992d19-attester-committee
 - wormhole-98f3c9e6-guardian-signatures

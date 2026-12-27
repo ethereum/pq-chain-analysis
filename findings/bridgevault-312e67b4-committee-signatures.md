@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner and vault-of tie the vault to SuiBridge; pays-vault and ecdsa show the committee's ECDSA quorum releases it"
   claims: "2f2e980871af2e74ce372ab36e8acce108a8eb020d4d2d6e2477f9412b3b064e"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks re-ran ok at block 26,600,000: vault pays only for the Sui bridge, which pays on committee ECDSA stake; the bridge's only upgrade needs 5,001 stake, at least 29 members."
+  claims: "d8bed0b4e2065352034a4b9ded55a455ae4c9fe0ad3ecb9c4aa41f458892e3bf"
 related:
 - suibridge-da3bd1fe-committee-signatures
 ---
