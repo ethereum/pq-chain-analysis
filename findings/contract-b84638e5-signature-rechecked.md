@@ -250,13 +250,10 @@ Read from bytecode; names are ours. A player opens a match (0xcb4480b5) with the
 - The simulations put a match in the proxy's storage. That storage comes from running the real code's own steps (open, lock, claim) with test keys and a test operator key. The checks then run the last step on the node.
 - An empty recovery is shown by a signature that recovers nobody; the code path is the one a key with real code takes under EIP-8151.
 - Rated LOW: the owner, one plain account, can upgrade the contract before the fork.
-- The contract was deployed at block 26,716,566. No prize was locked in a match at the block (check locked).
-- The simulations put a match in the proxy's storage. That storage comes from running the real code's own steps (open, lock, claim) with test keys and a test operator key. The checks then run the last step on the node.
-- An empty recovery is shown by a signature that recovers nobody; the code path is the one a key with real code takes under EIP-8151.
-- Rated LOW: the owner, one plain account, can upgrade the contract before the fork.
-- The contract was deployed at block 26,716,566. No prize was locked in a match at the block (check locked).
+- The proxy was created at block 25,770,101. Its implementation at the block was created at block 26,716,565, and the owner upgraded the proxy to it one block later. No prize was locked in a match at the block (check locked).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26717100.
 - 2026-12-26: found by #5641's scan and written from bytecode and simulated matches.
+- 2026-12-27: skylenet found (#5741) that the notes gave the last upgrade's block as the deployment block; corrected, and four repeated notes removed.
