@@ -59,17 +59,17 @@ and disclosure").
   lookup.
 - Evidence: #5649, #5650, #5652.
 
-## 2026-12-26: running `tools/gate.py --local` or `review.rows sync` in a fork clone against its own main (#5594 to #5598)
+## 2026-12-26: running `tools/gate.py --local` or `review.rows sync` in a fork clone against its own main (#5649)
 
 - Tried: the gate's local check and the queue's sync in a clone whose `origin` is a fork.
-- Scope: the census session's stamp branches of 2026-12-26.
+- Scope: the census session's lane filings of 2026-12-26 (lane reader-35's first, whose clone's `origin` is a fork).
 - Yield: both compared with the fork's stale `main`, so the gate checked hundreds of commits and ran for more than 20
   minutes.
 - Retry of: no.
 - Killed by: a fork's `main` lags behind `ethereum/pq-chain-analysis`.
 - Worth retrying: yes, with `--ref` naming the upstream `main` (`--ref up/main` with a remote `up`), or an `upstream`
   remote.
-- Evidence: #5594 to #5598.
+- Evidence: #5649 (its local gate ran for more than 20 minutes before `--ref up/main`).
 
 ## 2026-12-26: counting what a pool holds as what a forger takes (#5330, #209)
 
