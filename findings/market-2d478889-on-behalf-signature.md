@@ -477,6 +477,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf/borrowOnBehalf check ecrecover == from only (no ERC-1271, no code check); market and escrow implementation not upgradeable; borrowing paused; escrow value $0 over the listed borrowers."
   claims: "6c1719210d1bac3c557e93b2d64b1b93f34dc4f01633c4e6e672edd37409f574"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: contract.code is bytecode, Etherscan shows only a Similar Match, and the runtime code matches the verified twin once the 18 immutable words are zeroed."
+  claims: "3468e4ba8ecc30914dc2654d0111102f0bbc94f3fe75d62a641239891581ea47"
 related: []
 ---
 
