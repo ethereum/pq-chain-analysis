@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Portal respects game type 1; game VM reads the PreimageOracle, which keeps blob values on the KZG precompile (351); proposer is an EOA, the Safe is sole challenger; 480.19 ETH and 9.34 WBTC read."
   claims: "e4359952948045c47bcf05154e0c3bb8e28a27a9b1869ecc971907097c8aca62"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 42 checks hold at 26,700,000; the corrected line matches tools/tokens.json, which prices USDT and DAI by feed, giving the card's $1,364,870 for the lockbox and bridge"
+  claims: "9f6bfd1cbba25915b5a2980f7b3d930818765117bc09b00ce8c38a492ea43384"
 related:
 - preimageoracle-70a3e311-fault-proof-blob-opening
 ---
