@@ -2,7 +2,7 @@
 id: contract-b44f70af-operator-signed-payout
 format: 2
 title: One ECDSA operator key signs payouts from this USDT escrow
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged operator key could sign payouts of the escrow's USDT; the fix is an upgrade its owner can make.
 category: quantum-exposure
@@ -213,12 +213,28 @@ checks:
   reverts_with: "0x118cdaa7"
   says: any other account is refused setSigner with the owner-only error
   for: [evidence-2, notes]
+- id: same-kind
+  call: "0x73c84824f3d2080f67325425ec795bc041df4e8b"
+  data: "0xb11af67c"
+  is: "0xf86babeafc0ab4ca1be978c42b0f73f88b80b9a1f3ff71fc9607c8fd14b2fd33"
+  says: the implementation returns the contractKind() value a new implementation has to return as well
+  for: [notes]
+- id: upgrade-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/93835969542e41015c7ababab7ca93c2fe14bfc8/escrow-upgrade/README.md"
+  says: on a fork the owner's one upgrade call stops the forged payout and keeps the USDT, and anyone else is refused
+  for: [action, justification, notes]
 sources:
 - who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The operator signature alone releases the pool USDT (refused/accepted pair); the owner, a plain account, upgraded it on a fork and the forged order then failed; a new ECDSA signer does not help: one administrator: MEDIUM."
+  claims: "1cc8ade3114038e16f53c3dde46ec7f1400dfde36931ca4efc820f8cc1ed8796"
 related:
 - contract-f21c573e-rotate-signer-before-migrating
 - contract-eb0b1068-quote-signer
@@ -243,6 +259,8 @@ An EIP-1967 proxy (UUPS) whose implementation reads its config from slot 0. Entr
 
 - The runs are eth_call at block 26,720,000 with a throwaway key (the well-known second test key of Foundry's anvil) and overrides: the pool slot keccak(5, keccak(2, 51)) set to 6, the escrow's USDT balance set to 6 (or 5), and the config's slot 2 set to the throwaway key's address. The digest and the order layout were read from a trace on a fork of the same block; only the order and signature are passed.
 - At the block the escrow holds no USDT and no ETH, and the signer has sent no transaction, so its public key is not yet on chain: the path is dormant and nothing is exposed today. It reopens once users fund rounds and the signer signs an order that is redeemed.
+- On a fork at the block, the owner's one upgradeToAndCall call installs a new implementation, after which the forged order is refused and the USDT stays (check upgrade-run). The escrow calls contractKind() on the new implementation and accepts it when it returns the present value (check same-kind). Nothing sits in between: the owner is a plain account. A new ECDSA signer set by the owner is paid to its forger just the same.
+- The config is a proxy too; its upgrade call passes from the same owner and fails from any other account.
 - Not read: whether any other path pays out without a signature (the one transfer site is reached from several internal callers).
 - eth_getCode at block 26,720,000: 163 bytes; Sourcify: the proxy is verified as ERC1967Proxy, the implementation is not.
 - Header facts: the family counts 1 address at block 26,720,000.
@@ -251,3 +269,4 @@ An EIP-1967 proxy (UUPS) whose implementation reads its config from slot 0. Entr
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000, from the lead #5641 left (#5737).
 - 2026-12-27: judgment written from disassembly, a trace on a fork and eth_call runs on the node; rated MEDIUM (exposure rubric, step 3: the fix is an upgrade by the config's owner). The same deployer's earlier escrow is contract-f21c573e (PQ-17, in fixed/) and its fee contract contract-eb0b1068 (PQ-4).
+- 2026-12-27: read again and confirmed for #5773, with the owner's upgrade run on a fork.

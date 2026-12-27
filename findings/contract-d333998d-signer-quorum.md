@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a module that checks post-quantum signatures and make it the default; pause the bridge if a forgery got in first."
+action: "Deploy a post-quantum module and make it the default; move ownership to a post-quantum account; pause if a forgery got in."
 evidence_level: bytecode
 checks:
 - id: vt
@@ -492,6 +492,57 @@ checks:
   - action
   - evidence-3
   - notes
+- id: fx-routing-owner
+  call: '0x0973ca0311c5603460d486ac3e37180c6e92a213'
+  fn: owner()(address)
+  is: '0x73d7297753f47414a436c1b4123c5113917a496d'
+  says: the routing module the Mailbox defaults to is owned by the same account
+  for:
+  - notes
+- id: fx-default-swap-rejects
+  call: '0x599899e6b3b1362ba2460d125756a738ec1592d6'
+  data: '0x7c39d130000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cd0300ffffff000000380000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f71000000010000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f710000000000000000000000000000000000000000000000000000000000000001a5e92f3efb6826155f1f728e162af9d7cda33a574a1153b58f03ea01cc37e5680000000000000000000000001649cbfe6ca337d4203c19d583a581cef478aa57000000000000000000000000000000000000000000000001e5b8fa8fe2ac000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Mailbox: ISM verification failed'
+  override:
+    '0x599899e6b3b1362ba2460d125756a738ec1592d6':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000067': '0x00000000000000000000000000000000000000000000000000000000000057f1'
+    '0x00000000000000000000000000000000000057f1':
+      code: '0x600060005260206000f3'
+  says: 'hypothetical: with the default module swapped for one that rejects, the Mailbox refuses the message'
+  for:
+  - notes
+  - justification
+  - action
+- id: fx-default-swap-accepts
+  call: '0x599899e6b3b1362ba2460d125756a738ec1592d6'
+  data: '0x7c39d130000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cd0300ffffff000000380000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f71000000010000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f710000000000000000000000000000000000000000000000000000000000000001a5e92f3efb6826155f1f728e162af9d7cda33a574a1153b58f03ea01cc37e5680000000000000000000000001649cbfe6ca337d4203c19d583a581cef478aa57000000000000000000000000000000000000000000000001e5b8fa8fe2ac000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  is: 0x
+  override:
+    '0x599899e6b3b1362ba2460d125756a738ec1592d6':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000067': '0x00000000000000000000000000000000000000000000000000000000000057f2'
+    '0x00000000000000000000000000000000000057f2':
+      code: '0x600160005260206000f3'
+  says: 'same, with a module that accepts: the message is delivered, so the default module is the only gate'
+  for:
+  - notes
+- id: fx-second-bridge-owner
+  call: '0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3'
+  fn: owner()(address)
+  is: '0x73d7297753f47414a436c1b4123c5113917a496d'
+  says: the other bridge, 0x250ba4e7, has the same owner
+  for:
+  - notes
+- id: fx-second-mailbox-owner
+  call: '0xbc9de608366cb445db704894ecd15e6f1581ab67'
+  fn: owner()(address)
+  is: '0x73d7297753f47414a436c1b4123c5113917a496d'
+  says: that bridge's Mailbox has the same owner
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -516,6 +567,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the module fixes 3 validators with threshold 2 via ecrecover, three chains route a DAI/USDT/USDC bridge through it, and one owner switch; the PQ-17 card is a different issue."
   claims: "ef4aef4b04ec4bae65d45642012f69e6863703ad0d17ca505bcf3e777dd688a1"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM backed: one live owner account owns Mailbox, proxy admin, bridge, routing module; default-module swap rejects/accepts as run (fx-default-swap-*); nothing to switch to yet; value matches"
+  claims: "38c477fcc30c15345b784e6bb608a46615b6fd53883406a60ef59d1bd3b3d875"
 related:
 - contract-d333998d-fixed-signer
 ---
@@ -555,3 +612,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: re-rated MEDIUM to LOW (exposure rubric, step 3): the Mailbox's owner can switch to another module with one setter call.
 - 2026-12-26: LOW to MEDIUM: no post-quantum module is deployed to switch to (the owner's reason of 2026-12-26 for LayerZero applications, applied here).
+- 2026-12-27: #5786: checks added; action corrected.
