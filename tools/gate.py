@@ -229,25 +229,13 @@ def families_named(text: object) -> set[str]:
     return {name for name, rx in FAMILIES if re.search(rx, s, re.I)}
 
 
-ROLE_WORDS = {"the", "a", "an", "reader", "refuter", "review", "finding", "author", "task", "discover"}
-
-
 def typed_family(who: object) -> str:
-    """The family a `who` line types after its last ", ": a table family, or the typed name when it is a short name
-    and not a role phrase; "" when it records none."""
+    """The canonical family a `who` line types after its last ", "; "" when the registry does not name it."""
     s = str(who or "")
     if ", " not in s:
         return ""
     said = s.rpartition(", ")[2].strip()
-    if not said:
-        return ""
-    if fam := next((name for name, rx in FAMILIES if re.match(rx, said, re.I)), ""):
-        return fam
-    if re.fullmatch(r"[A-Za-z][A-Za-z0-9.+_-]*", said) and said.lower() not in ROLE_WORDS:
-        return said.lower()
-    if re.fullmatch(r"[A-Z][A-Za-z0-9.+_-]*(?: [A-Za-z][A-Za-z0-9.+_-]*){1,2}", said):
-        return said.lower()
-    return ""
+    return next((name for name, rx in FAMILIES if re.match(rx, said, re.I)), "")
 
 
 SESSIONS = ROOT / "review" / "families.tsv"  # agent ID, family, who vouches for it, date: one row per finder session
@@ -277,7 +265,7 @@ def source_families(text: str, table: dict[str, str] | None = None) -> set[str]:
             who = who[m.end():]
         named = families_named(who) | ({f} if (f := typed_family(e.get("who"))) else set())
         if not named and (f := table.get(re.split(r"[\s,]", str(e.get("who") or "").strip(), maxsplit=1)[0])):
-            named = {f}
+            named = {canonical} if (canonical := typed_family(f"session, {f}")) else set()
         out |= named
     return out
 
@@ -1299,11 +1287,14 @@ def selftest() -> int:
                                   "  who: someone:T-1 (a scan)\n")
     assert session_src != example, "selftest is out of date: the example card's source who line"
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n", encoding="utf-8")
+        (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n"
+                                             "someone:T-2\tErgo\tsomeone\t2026-12-25\n", encoding="utf-8")
         table = sessions(Path(d) / "families.tsv")
     for name, got, want in [
         ("the sessions table read", table, {"someone:T-1": "zhipu"}),
         ("a source with no family and a row", source_families(session_src, table), {"zhipu"}),
+        ("a source whose table names an alias", source_families(session_src, {"someone:T-1": "GLM"}), {"zhipu"}),
+        ("a source whose table names a harness", source_families(session_src, {"someone:T-1": "Ergo"}), set()),
         ("a source with a typed family and a row", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-1, Claude"), table),
          {"anthropic"}),
         ("a source with no family and no row", source_families(session_src, {}), set()),
@@ -1314,9 +1305,20 @@ def selftest() -> int:
             wrong.append(f"{name}: {got}, not {want}")
     cases.append(("a HIGH card confirmed from a session in neither its sources nor the sessions table", [f("added", "findings/a.md")],
                   {"findings/a.md": stamped(session_src, "someone, DeepSeek", ok_, "test")}, {}, "counts as unknown"))
-    for fam in ("Kimi", "MiniMax", "Meta", "Mistral", "Nemotron"):
+    for fam in ("Ergo", "Reader Agent", "Kimi", "MiniMax", "Meta", "Mistral", "Nemotron", "", "reader"):
+        source = session_src.replace("someone:T-1 (a scan)", f"someone:T-1, {fam}")
+        if typed_family(f"someone, {fam}") or source_families(source, {}):
+            wrong.append(f"{fam!r} counts as a source family outside the registry")
+        cases.append((f"a HIGH card confirmed from a source typed {fam!r}", [f("added", "findings/a.md")],
+                      {"findings/a.md": stamped(source, "someone, Claude", ok_, "test")}, {}, "counts as unknown"))
         cases.append((f"a HIGH card confirmed with a review from {fam}", [f("added", "findings/a.md")],
-                      {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, None))
+                      {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, "another model family"))
+    for alias, canonical in (("Claude Opus", "anthropic"), ("GPT-5", "openai"), ("Gemini", "google"), ("Grok", "xai"),
+                             ("DeepSeek", "deepseek"), ("Qwen", "qwen"), ("GLM", "zhipu")):
+        source = session_src.replace("someone:T-1 (a scan)", f"someone:T-1, {alias}")
+        review = stamped(example, f"someone, {alias}", ok_, "another model, from --prepare")
+        if typed_family(f"someone, {alias}") != canonical or source_families(source, {}) != {canonical} or review_families(review) != {canonical}:
+            wrong.append(f"{alias} did not count as {canonical} in its stamp, source and review")
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")

@@ -6,11 +6,12 @@ Works in a temporary review/work with a database of its own scratch rows; reads 
 dossier are stubbed) and writes nothing in the registry.
 """
 
+import io
 import json
 import sqlite3
 import sys
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 
 from . import refute as F
@@ -1063,6 +1064,33 @@ def dossier_values_what_holds_something():
                 assert d.get("valuation", {}).get("valued") is True, f"{run}, {what}: {d.get('valuation')}"
 
 
+def family_register_requires_canonical():
+    """The queue check accepts registered names and aliases, and refuses a harness or a missing family."""
+    with tempfile.TemporaryDirectory() as d:
+        old, R.HERE = R.HERE, Path(d)
+        try:
+            valid = "agent\tfamily\tvouched_by\tdate\n" + "".join(
+                f"someone:T-{i}\t{family}\tsomeone\t2026-12-27\n" for i, family in enumerate(
+                    ("anthropic", "Claude", "openai", "GPT-5", "google", "Gemini", "xai", "Grok", "deepseek", "DeepSeek",
+                     "qwen", "Qwen", "zhipu", "GLM")))
+            for family in (None, "Ergo", "Reader Agent", ""):
+                text = valid if family is None else valid + f"someone:bad\t{family}\tsomeone\t2026-12-27\n"
+                (R.HERE / "families.tsv").write_text(text, encoding="utf-8")
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    try:
+                        run(R.main, "check")
+                    except SystemExit as e:
+                        code = e.code
+                    else:
+                        raise AssertionError("queue check returned without an exit code")
+                assert code == (0 if family is None else 1), (family, code, out.getvalue())
+                if family is not None:
+                    assert "review/families.tsv:16: someone:bad" in out.getvalue() and repr(family) in out.getvalue(), out.getvalue()
+        finally:
+            R.HERE = old
+
+
 def main():
     scratch()
     failed = []
@@ -1071,7 +1099,7 @@ def main():
                  file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, locked_leaves_configured_code, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
                  sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, removal_after_filing_drops_links, link_reaches_a_fixed_card,
-                 file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card,
+                 file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card, family_register_requires_canonical,
                  dossier_skips_valuing_an_implementation, dossier_skips_valuing_an_empty_address, dossier_values_what_holds_something):
         try:
             test()
