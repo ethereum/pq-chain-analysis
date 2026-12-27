@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0xf15968a096fc8f47650001585d23bee819b5affb"
 value:
-  usd: 212206
+  usd: 212231
   whose: users
   basis: escrow
 activity:
@@ -153,7 +153,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: fork replay shows a forged request moves the stand-in user's 1,000 USDC, and 75 accounts total 212,230.94 USDC plus 0.005 WETH."
+  claims: "e73047a31aa0bb18d433704e2647b0f88416afcda84427aa65249f4fd491e520"
 related:
 - forwarder-aa3e82b4-signed-shortcut-lost
 - dssvestmintable-fc0465c1-trusted-forwarder-ecdsa-only
