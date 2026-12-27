@@ -23,6 +23,7 @@ contract:
   admin: '0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67'
 value:
   usd: 539951971
+  whose: users
   basis: escrow
 activity: {}
 impact: funds-loss
@@ -344,6 +345,14 @@ checks:
   says: a credited balance is paid out of what ZkLighter holds
   for:
   - what
+- id: deposit
+  source: '0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a'
+  file: contracts/AdditionalZkLighter.sol
+  line: 104
+  has: SafeERC20.safeTransferFrom(_token, msg.sender, address(this), totalAmount);
+  says: what ZkLighter holds is users' deposits
+  for:
+  - whose
 - id: upg-start
   tx: '0x20cbce579c74a6cfdcd99221d29e58a08d63ac14f186e5a5931b84bf006969b7'
   to: '0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2'
@@ -899,7 +908,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The verifier ends in a BLS12-381 pairing on fixed setup points; ZkLighter pays withdrawals on its answer; a 3-of-5 Safe that upgraded it today can replace it"
-  claims: "6ed1dff4a1c0fd3ce8576a000d1b84a21a7235d39cc9c6e3ecdc411e31f4f8ab"
+  claims: "4f6fb8000779d8af6ef702365eaa5734ec207ac725b72d106403806fe67895db"
 related:
 - zklighter-3b4d794a-plonk-proof-release
 ---
