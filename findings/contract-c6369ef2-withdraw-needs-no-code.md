@@ -2,7 +2,7 @@
 id: contract-c6369ef2-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 10
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -119,18 +119,61 @@ checks:
   for:
   - evidence-2
   - notes
+- id: held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0xc6369ef2899122cea0436d8b19f81e3037741fd6"
+  is: 6608807999181196
+  says: "the game holds 0.0066 ETH"
+  for:
+  - whose
+- id: fee-account
+  storage: "0xc6369ef2899122cea0436d8b19f81e3037741fd6"
+  slot: "0x2"
+  is: "0x000000000000000000000000fcaec29e70d57d769e35f62c3b1563470d1766b0"
+  says: "slot 2, the account the game pays its fee shares to, holds 0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  for:
+  - whose
+- id: fee-account-id
+  call: "0xc6369ef2899122cea0436d8b19f81e3037741fd6"
+  fn: "pIDxAddr_(address)(uint256)"
+  args:
+  - "0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  is: 1
+  says: "the fee account is player 1 of this game"
+  for:
+  - whose
+- id: fee-account-vaults
+  call: "0xc6369ef2899122cea0436d8b19f81e3037741fd6"
+  fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
+  args:
+  - 1
+  is:
+  - 0
+  - 0
+  - 678157700000000
+  says: "the fee account's vaults hold 0.0007 ETH"
+  for:
+  - whose
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: withdraw refuses a caller with code and is the only payout of a player's vaults by the bytecode's ETH sends; whose is mixed from the operator's own vaults."
+  claims: "c0ae03d737c56f0bed386341b11f4e5df9185e119029e37942a4c6c4fde79013"
 related: []
 ---
 
 ## What happens
 
-This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
 
 ## Evidence
 
@@ -148,8 +191,11 @@ The code is unverified. Its runtime code reads a code size into a test for zero 
 - At block 26,720,000: withdraw called by player 1 (0xfcaec29e70d57d769e35f62c3b1563470d1766b0), which has no code and has sent 2 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0007 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 7 players, 2 with a balance.
 - Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. No function lets an owner take the balance.
+- Every CALL and SELFDESTRUCT in the runtime code, traced to the functions that reach it: withdraw alone pays a player's vaults, to the player's own address. The other ETH sends forward a name fee to the PlayerBook or pay the game's fee accounts their share of new ETH or of a round's pot. registerAgent() splits only the ETH sent with it between two stored accounts. The code has no SELFDESTRUCT.
+- Whose: the account the game pays its fee shares to, 0xfcaec29e70d57d769e35f62c3b1563470d1766b0, is player 1; its vaults hold 0.0007 ETH, 10.3% of the 0.0066 ETH held, so mixed.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
 - 2026-12-27: the open question, whether another function pays a player or moves the balance, is answered from the bytecode (#5738).
+- 2026-12-27: #5876: confirmed by a second reader (skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude), who traced every ETH send in the bytecode again: withdraw is the only payout of a player's vaults. `whose` users to mixed, by the fee account's own vaults.

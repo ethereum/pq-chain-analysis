@@ -1,5 +1,5 @@
 ---
-id: contract-564ed597-withdraw-needs-no-code
+id: contract-8d8fc363-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
 status: candidate
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-27
 block: 26720000
 contract:
-  address: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  address: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x564ed59701c58f1cf2e0fec2666295c9df8488ee#code
+  code_url: https://etherscan.io/address/0x8d8fc36358a6d9be1be89dee2ef5304328e802b0#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
-  admin:
+  admin: "0xe6ee5a4e05599a950a0cefb40314acd9533bff5d"
 value:
-  usd: 21
+  usd: 6
   whose: users
   basis: held
 activity:
@@ -34,28 +34,28 @@ action: "Tell players to withdraw their vaults before they move their accounts t
 evidence_level: onchain
 checks:
 - id: gate
-  bytecode: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  bytecode: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   has: "33803b"
   says: "the runtime code reads the code size of the caller (CALLER, then EXTCODESIZE)"
   for:
   - what
   - evidence-1
 - id: gate-reason
-  bytecode: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  bytecode: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   has: "736f7272792068756d616e73206f6e6c79"
   says: "the runtime code carries the revert reason sorry humans only"
   for:
   - what
   - evidence-1
 - id: withdraw-selector
-  selector: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  selector: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   fn: "withdraw()"
   says: "the contract has a withdraw() function"
   for:
   - what
   - evidence-1
 - id: activated
-  call: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   fn: "activated_()(bool)"
   is: true
   says: "the game is active, so withdraw passes its first check"
@@ -63,11 +63,11 @@ checks:
   - what
   - notes
 - id: caller-with-code
-  call: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   data: "0x3ccfd60b"
-  from: "0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023"
+  from: "0xf48f658606b6cdb50af3eb971c5f98aeecda093f"
   override:
-    "0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023":
+    "0xf48f658606b6cdb50af3eb971c5f98aeecda093f":
       code: "0x00"
   reverts_with: "sorry humans only"
   says: "the same call reverts at the code-size check once the player's account has code"
@@ -77,45 +77,45 @@ checks:
   - justification
   - action
 - id: caller-without-code
-  call: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   data: "0x3ccfd60b"
-  from: "0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023"
+  from: "0xf48f658606b6cdb50af3eb971c5f98aeecda093f"
   is: "0x"
   says: "withdraw called from the player's address, which has no code, succeeds"
   for:
   - evidence-2
   - justification
 - id: player-code
-  code: "0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023"
+  code: "0xf48f658606b6cdb50af3eb971c5f98aeecda093f"
   is: "empty"
   says: "the player's account has no code today"
   for:
   - evidence-2
 - id: player-nonce
-  nonce: "0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023"
-  is: 33
+  nonce: "0xf48f658606b6cdb50af3eb971c5f98aeecda093f"
+  is: 35
   says: "the player's key has sent transactions"
   for:
   - notes
 - id: player-id
-  call: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   fn: "pIDxAddr_(address)(uint256)"
   args:
-  - "0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023"
-  is: 5
-  says: "the address is player 5 of this game"
+  - "0xf48f658606b6cdb50af3eb971c5f98aeecda093f"
+  is: 3
+  says: "the address is player 3 of this game"
   for:
   - notes
 - id: player-vaults
-  call: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
   args:
-  - 5
+  - 3
   is:
   - 0
-  - 10923019717662354
+  - 1566670841269287
   - 0
-  says: "player 5 has 0.0109 ETH of winnings, dividends and referral rewards to withdraw"
+  says: "player 3 has 0.0016 ETH of winnings, dividends and referral rewards to withdraw"
   for:
   - evidence-2
   - notes
@@ -134,8 +134,8 @@ This unverified FoMo3D-style game keeps players' winnings, dividends and referra
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0x564ed59701c58f1cf2e0fec2666295c9df8488ee#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
-- [Player 5](https://etherscan.io/address/0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023) can withdraw its 0.0109 ETH today; with code on its account the same call reverts with "sorry humans only".
+- The [bytecode](https://etherscan.io/address/0x8d8fc36358a6d9be1be89dee2ef5304328e802b0#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
+- [Player 3](https://etherscan.io/address/0xf48f658606b6cdb50af3eb971c5f98aeecda093f) can withdraw its 0.0016 ETH today; with code on its account the same call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -145,11 +145,10 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 ### Checks
 
-- At block 26,720,000: withdraw called by player 5 (0xaf6192e5f5ac51e967480a7e9d1f98a0083e1023), which has no code and has sent 33 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0109 ETH.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 9 players, 2 with a balance.
+- At block 26,720,000: withdraw called by player 3 (0xf48f658606b6cdb50af3eb971c5f98aeecda093f), which has no code and has sent 35 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0016 ETH.
+- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 13 players, 12 with a balance.
 - Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. No function lets an owner take the balance.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
-- 2026-12-27: the open question, whether another function pays a player or moves the balance, is answered from the bytecode (#5738).
