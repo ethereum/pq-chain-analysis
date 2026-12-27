@@ -208,6 +208,51 @@ checks:
   for:
   - what
   - notes
+- id: proxy-before
+  code: '0xb84638e5d03ae68c5dc58408e05c001918a23fe9'
+  at: 25770100
+  is: empty
+  says: one block before block 25,770,101 the proxy address has no code
+  for:
+  - notes
+- id: proxy-created
+  code: '0xb84638e5d03ae68c5dc58408e05c001918a23fe9'
+  at: 25770101
+  is: contract
+  says: 'at block 25,770,101 the proxy address has code: it was created in that block'
+  for:
+  - notes
+- id: impl-before
+  code: '0x560c930441690b8a6b1e11bbd61fdcdb9045ffce'
+  at: 26716564
+  is: empty
+  says: one block before block 26,716,565 the implementation address has no code
+  for:
+  - notes
+- id: impl-created
+  code: '0x560c930441690b8a6b1e11bbd61fdcdb9045ffce'
+  at: 26716565
+  is: contract
+  says: 'at block 26,716,565 the implementation address has code: it was created in that block'
+  for:
+  - notes
+- id: impl-slot-before
+  storage: '0xb84638e5d03ae68c5dc58408e05c001918a23fe9'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  at: 26716565
+  is: '0x0000000000000000000000005ec44db28d61bce79ed9dc3bf4bfcbdcae8097f0'
+  says: at block 26,716,565 the proxy still ran an older implementation
+  for:
+  - notes
+- id: upgraded-event
+  logs: '0xb84638e5d03ae68c5dc58408e05c001918a23fe9'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  from: 26716566
+  to: 26716566
+  count: 1
+  says: the proxy emitted one Upgraded event in block 26,716,566, one block after the implementation was created
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-26
@@ -220,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claim recovers both players' session-key signatures (claim-dead check); an opponent's empty recovery leaves a refund only; the owner can upgrade (checked, other refused), a simple update: LOW follows."
   claims: "aa148092f0766a67f3093db182400c0e9cb2c750bcb62decae9306a2b3856c2c"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the corrected note (proxy created at 25,770,101; implementation at 26,716,565; upgraded one block later) is now backed by six checks that pass; other claims and checks unchanged and ok"
+  claims: "711c6eee4bdd2ac7aa69a29943b3b456b17de6bac0a718ffc13a25a8cc92fba4"
 related: []
 ---
 
