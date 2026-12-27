@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c#code
   proxy_of:
   copies: 1
@@ -125,6 +125,158 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x3429d03c6f7521aec737a0bbf2e5ddcef2c3ae31'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c'
+  is: 2790546414093165050677682975
+  says: "the pool holds 2,790,546,414 PIXEL"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x000000000000000000000000000000000000000000f8277896582678ac000000000000000000000000000000000000000000000000000000000000006b1aa46b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000f8277896582678ac0000000000000000000000000000000000000000000000000000bc3ac34e4741578000'
+  says: "its inbound limit for that chain lets out 300,000,000 PIXEL now and refills 299,999,998 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000f8277896582678ac0000000000000000000000000000003429d03c6f7521aec737a0bbf2e5ddcef2c3ae310000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000d7ce1e7262ce471cc3db3bcd8c3edeee6d11411500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x000000000000000000000000000000000000000000f8277896582678ac000000'
+  says: "on the off-ramp's word the pool pays 300,000,000 PIXEL to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
+- id: tl-delay
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getMinDelay()(uint256)
+  is: 10800
+  says: the timelock holds every change for three hours
+  for:
+  - notes
+  - action
+- id: tl-admin-self
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: true
+  says: the timelock holds its own admin role
+  for:
+  - notes
+- id: tl-proposer-a
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  is: true
+  says: 0xe53289f3 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-b
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e'
+  is: true
+  says: 0xd9757aa5 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  is: 2
+  says: the timelock has exactly two proposers
+  for:
+  - notes
+- id: tl-executor
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  is: true
+  says: the call proxy 0xf3e54a1f holds the executor role
+  for:
+  - notes
+  - action
+- id: tl-executor-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  is: 1
+  says: the timelock has exactly one executor
+  for:
+  - notes
+- id: tl-executor-target
+  bytecode: '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  has: 44835bbba9d40deda9b64858095ecfb2693c9449
+  says: the executor's code names the timelock as the target it forwards to
+  for:
+  - notes
+  - action
+- id: tl-bypasser
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  - '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  is: true
+  says: 0x117ec8ad holds the timelock's bypasser role
+  for:
+  - notes
+  - action
+- id: tl-bypasser-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  is: 1
+  says: the timelock has exactly one bypasser
+  for:
+  - notes
+- id: own-sets-router
+  call: '0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -137,13 +289,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays the receiver (LockReleaseTokenPool.sol:74) only for a router-listed Ronin off-ramp whose CommitStore 0xe4167750 takes roots on f+1 ecrecover signers (OCR2Base.sol:256)"
   claims: "39f157bcc2b9246aeda03f2155caea0bd0ead39b76c6715c7d9c7b8c61d1d582"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 300M + 300M/day matches; MEDIUM holds"
+  claims: "8cb9bfb6cb54e43206e8d27ee3fcdef05e569fe6f1c8f22855933e9cfb09fe53"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
 
 ## What happens
 
-This pool holds the PIXEL that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the PIXEL that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The limit lets out 300 million at once and 300 million more a day.
 
 ## Evidence
 
@@ -163,11 +321,12 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 300,000,000, 299,999,998. The pool holds 2,790,546,414 PIXEL; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

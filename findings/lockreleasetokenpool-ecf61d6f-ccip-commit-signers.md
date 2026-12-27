@@ -169,6 +169,23 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for USDf
   for:
   - project
+- id: limit
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000009d70576d8e253bcf'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "its inbound limit for that chain is off"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0xecf61d6faa3b9fae7195af3bc9891450c1733f78'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000009d70576d8e253bcf000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000088bfccff8763de6795a238000000000000000000000000fa2b947eec368f42195f24f36d2af29f7c24cec20000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000004b66431f9e5f5cd026ae48e617902207b43048d400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x66d84feded0e51aeb47ced1bb2fc0221ae8d7c12'
+  is: '0x00000000000000000000000000000000000000000088bfccff8763de6795a238'
+  says: "on the off-ramp's word the pool pays 165,319,665 USDf to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -187,13 +204,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the value re-run (#2076): all checks still pass, the balance check still backs the held USDf behind value.usd, and release still needs the router-listed off-ramp's f+1 ECDSA commit quorum with the lane uncursed."
   claims: "36b824990f29f39d98dd44ef2c2cec74a71e6f782ac1cf0a221a57296dd90282"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "0e14528984e44f8e1623cce1e2d0bc9e885db2203186f81b78ac8a5cc83dd055"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This pool holds the USDf CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the USDf CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. One such message can take everything: 3 of its 4 lanes have no limit.
 
 ## Evidence
 
@@ -217,10 +240,11 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $164,690,933
 - The pool holds 165,319,665 USDf (the balance check), priced by tools/tokens.json's USDf entry (#2076).
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 4 the router lists an off-ramp for: no limit (on 3 chains); 0.01, 0.01. The pool holds 165,319,665 USDf; the release on the widest lane, 11344663589394136015, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-12: value re-run at the block with tokens.json's USDf entry (#2076): $164,690,933, was 0.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

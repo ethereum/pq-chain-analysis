@@ -103,6 +103,44 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for GHO
   for:
   - project
+- id: held
+  call: '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x06179f7c1be40863405f374e7f5f8806c728660a'
+  is: 129746939536020168358833789
+  says: "the pool holds 129,746,940 GHO"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x06179f7c1be40863405f374e7f5f8806c728660a'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000044ae84d8e9a37444'
+  is: '0x0000000000000000000000000000000000000000000422ca8b0a00a425000000000000000000000000000000000000000000000000000000000000006b1a466300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000422ca8b0a00a42500000000000000000000000000000000000000000000000000003635c9adc5dea00000'
+  says: "its inbound limit for that chain lets out 5,000,000 GHO now and refills 86,400,000 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '4949039107694359620'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 4949039107694359620"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x06179f7c1be40863405f374e7f5f8806c728660a'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000044ae84d8e9a37444000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000422ca8b0a00a42500000000000000000000000000000040d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000201111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002000000000000000000000000026329558f08cbb40d6a4cca0e0c67b29d64a8c5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x0000000000000000000000000000000000000000000422ca8b0a00a425000000'
+  says: "on the off-ramp's word the pool pays 5,000,000 GHO to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -121,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: releaseOrMint accepts only a router-listed off-ramp for a supported lane, that off-ramp commits roots on ECDSA signers, and the pool pays the receiver; the proxy is upgradeable and no other card covers it."
   claims: "62a2a4c302469c33094feb87176981168f5244d15e78ebaee6de35caf223d8b8"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "2142744963caec9dd0503fe19f1bb40e24d939a0d584e5273e6c59750ac9e169"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - lockreleasetokenpool-1b7492c3-ccip-commit-signers
@@ -128,7 +172,7 @@ related:
 
 ## What happens
 
-This pool holds the GHO that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the GHO that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 5 million at once and 86.4 million more a day.
 
 ## Evidence
 
@@ -150,11 +194,13 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - Sourcify/Blockscout for 0x06179f7c1be40863405f374e7f5f8806c728660a: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x2ce400703dacc37b7edfa99d228b8e70a4d3831b: verified, name UpgradeableLockReleaseTokenPool
 - value at block 26,598,000: 0.00 ETH + 1 priced token = $129,705,550
-- Value: the header's $129,705,550 counts priced tokens held; the pool's GHO is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
+- Value: the header's $129,705,550 counts priced tokens held; the pool's GHO is the value at risk.
 - The off-ramp's own cards cover its commit check (same pattern, MEDIUM); this card covers what the pool pays out on it. No card or review row on this address before.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
+- Inbound limits by source chain (most at once, a day), read at the block on the 9 the router lists an off-ramp for: 5,000,000, 86,400,000 (on 9 chains). The pool holds 129,746,940 GHO; the release on the widest lane, 4949039107694359620, was simulated.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
