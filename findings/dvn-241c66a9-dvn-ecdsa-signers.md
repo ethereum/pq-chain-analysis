@@ -8,8 +8,8 @@ justification: "Forged signatures help fake messages to seven applications; thei
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x241c66a979125f230c239e79d103e0c2128c6618'
   name: DVN
@@ -24,7 +24,7 @@ value:
   whose: users
   basis: held
 activity:
-  txs_90d: 1180
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -187,3 +187,4 @@ MultiSig.verifySignatures (lines 93-112) checks _signatures.length == quorum*65 
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.

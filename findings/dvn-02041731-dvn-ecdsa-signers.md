@@ -8,8 +8,8 @@ justification: "No LayerZero application had chosen this verifier at block 26,70
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x02041731cb8cbae90838bb8632c359fc0c2b0775'
   name: DVN
@@ -24,7 +24,7 @@ value:
   whose: users
   basis: held
 activity:
-  txs_90d: 0
+  txs_90d:
 impact: funds-loss
 action: "Keep this verifier unused; an application should choose one that checks post-quantum signatures."
 evidence_level: source
@@ -153,3 +153,4 @@ MultiSig.verifySignatures(hash, signatures) (MultiSig.sol lines 93-112) first re
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: no application relies on it.
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
