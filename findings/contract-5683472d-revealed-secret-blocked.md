@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim settles from the brief's node results: secret-key maps the reveal to its committed address, replay-code reverts only with code there, refunds return deposits to the operator-depositor."
   claims: "08b0799303fbb45586429e19176f9d55855ce4c3c5905e794cbcd17a7c0aa47e"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: the runnable checks pass; the claim checks the revealed secret by ecrecover, so code at that address blocks the claim."
+  claims: "08b0799303fbb45586429e19176f9d55855ce4c3c5905e794cbcd17a7c0aa47e"
 related: []
 ---
 
