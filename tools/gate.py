@@ -1736,7 +1736,7 @@ def selftest() -> int:
         os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     # a stamp pull request merged into another open pull request's branch runs check.yml once on that branch (its new
     # head's `check` and `site`) and starts that parent's gate once; a merge into main starts the site and check.yml on
-    # main and no gate: the merge is a push by GITHUB_TOKEN, which starts no workflow
+    # main and dispatches nothing: the merge is a push by GITHUB_TOKEN, which starts no workflow
     real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers")}
     env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
     for k in env_before:
