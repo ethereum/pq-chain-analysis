@@ -4,7 +4,7 @@ format: 2
 title: Feral File token holders with real code lose transfers sent on their signature
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder's account takes real code; that holder can still transfer directly.
+justification: 'The owner or a trustee sends the signed transfer and earns nothing, so a holder with real code cannot vouch in it.'
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -255,12 +255,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A Feral File exhibition: the holder signs a transfer, only the owner or a trustee sends it, and transferFrom does the same directly: PQ-19, INFORMATION"
   claims: "a434e0e1451867597d6413c55530a2e808d07d627ba989b15e36499610f1ea85"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner or a trustee sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "19190de9803cdc7916838926451193b131ce4ae578e18ca663abd3ff9adf86d4"
 related: []
 ---
 
 ## What happens
 
-The contract's owner or a trustee can move a token on its holder's ECDSA signature. Once the holder's account takes real code, that signature is refused. Holders who are neither cannot send the call, so cannot vouch in it. The path is open; direct transfers still work.
+Feral File's contract owner or a trustee can move a token when its holder signs the transfer, and is paid nothing. Once the holder's account takes real code, that signature is refused, and the holder cannot vouch in the sender's call. The path is open; direct transfers still work.
 
 ## Evidence
 
@@ -271,7 +277,7 @@ The contract's owner or a trustee can move a token on its holder's ECDSA signatu
 
 ### Mechanism
 
-authorizedTransfer (lines 2338-2345) is onlyAuthorized: a trustee or owner() (lines 124-127). For each request _authorizedTransfer (lines 2347-2391) requires that the token exists, that `from` is its owner or approved, that the request has not expired, and that isValidRequest holds: ECDSA.recover must return `from` (lines 2320-2334). It then calls _safeTransfer, which requires `from` to own the token. A `from` with real code recovers to nothing, ECDSA.recover reverts, and the whole batch reverts with it. The holder signs and loses the signed path. A holder who is neither a trustee nor owner() does not send the call, so its account's code has not run to vouch. transferFrom and safeTransferFrom (lines 1278-1311) stay open to the holder. An EIP-7702 delegation still recovers. One trustee (0xbeb9f810862c40a144925f568b1853d72acc492f) holds 8 of the 108 tokens at the block: it can send its own signed request, so the loss described is not its own. owner() holds none.
+authorizedTransfer (lines 2338-2345) is onlyAuthorized: a trustee or owner() (lines 124-127). For each request _authorizedTransfer (lines 2347-2391) requires that the token exists, that `from` is its owner or approved, that the request has not expired, and that isValidRequest holds: ECDSA.recover must return `from` (lines 2320-2334). It then calls _safeTransfer, which requires `from` to own the token. A `from` with real code recovers to nothing, ECDSA.recover reverts, and the whole batch reverts with it. The holder signs and loses the signed path. Only a trustee or the owner can send authorizedTransfer, which moves the token and pays nobody (100 calls sent, XATU), so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. An EIP-7702 delegation still recovers. One trustee (0xbeb9f810862c40a144925f568b1853d72acc492f) holds 8 of the 108 tokens at the block: it can send its own signed request, so the loss described is not its own. owner() holds none.
 
 ### Checks
 
@@ -287,3 +293,4 @@ authorizedTransfer (lines 2338-2345) is onlyAuthorized: a trustee or owner() (li
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the owner or a trustee sends the call and earns nothing, so it stays no-vouch.

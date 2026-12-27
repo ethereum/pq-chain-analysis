@@ -4,7 +4,7 @@ format: 2
 title: Feral File token owners with real code lose signed transfers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a token owner's account takes real code; that owner can still transfer directly.
+justification: 'The owner or a trustee sends the signed transfer and earns nothing, so a holder with real code cannot vouch in it.'
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -269,12 +269,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A Feral File exhibition: the holder signs a transfer, only the owner or a trustee sends it, and transferFrom does the same directly: PQ-19, INFORMATION"
   claims: "f4f72b60b722afa493c088d6829b7f0a3112b5fef6bf3b9908947042a556fe13"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The owner or a trustee sends the call and earns nothing, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "24923488a4a2e83d18ede185f34b5160d5c813953262c0d9ecade782e6932da3"
 related: []
 ---
 
 ## What happens
 
-Feral File's contract owner or a trustee can move a token when its holder signs the transfer. Once the holder's account takes real code, that signature is refused. Other holders cannot send the call, so they cannot vouch in it. The path is open; direct transfers still work.
+Feral File's contract owner or a trustee can move a token when its holder signs the transfer, and is paid nothing. Once the holder's account takes real code, that signature is refused, and the holder cannot vouch in the sender's call. The path is open; direct transfers still work.
 
 ## Evidence
 
@@ -286,7 +292,7 @@ Feral File's contract owner or a trustee can move a token when its holder signs 
 
 ### Mechanism
 
-authorizedTransfer (lines 2542-2549) is onlyAuthorized: a trustee or owner() (lines 726-729). For each entry _authorizedTransfer (lines 2551-2595) requires that the token exists, that `from` is its owner or approved, that the request has not expired, and that isValidRequest holds: ECDSA.recover must return `from` (lines 2531-2537). It then calls _safeTransfer, which requires `from` to own the token. A `from` with real code recovers to nothing and ECDSA.recover reverts, and the whole batch with it. The signer is the one who loses the signed path. The sender is a trustee or the contract's owner, so the signer's own code has not run when the signature is checked, unless the signer is itself a trustee or owner(). The same transfer stays open to the holder through transferFrom and safeTransferFrom (lines 2789-2812), where the operator filter is skipped for the holder's own call. At the block 50 tokens exist; owner() is an account without code and one trustee is known. Calls from both reach the signature check: no pause, sale window or cap stands before it.
+authorizedTransfer (lines 2542-2549) is onlyAuthorized: a trustee or owner() (lines 726-729). For each entry _authorizedTransfer (lines 2551-2595) requires that the token exists, that `from` is its owner or approved, that the request has not expired, and that isValidRequest holds: ECDSA.recover must return `from` (lines 2531-2537). It then calls _safeTransfer, which requires `from` to own the token. A `from` with real code recovers to nothing and ECDSA.recover reverts, and the whole batch with it. The signer is the one who loses the signed path. The sender is a trustee or the contract's owner, so the signer's own code has not run when the signature is checked, unless the signer is itself a trustee or owner(). The same transfer stays open to the holder through transferFrom and safeTransferFrom (lines 2789-2812), where the operator filter is skipped for the holder's own call. At the block 50 tokens exist; owner() is an account without code and one trustee is known. Calls from both reach the signature check: no pause, sale window or cap stands before it. Only a trustee or the owner can send authorizedTransfer, which moves the token and pays nobody (25 calls sent, XATU), so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -302,3 +308,4 @@ authorizedTransfer (lines 2542-2549) is onlyAuthorized: a trustee or owner() (li
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the owner or a trustee sends the call and earns nothing, so it stays no-vouch.

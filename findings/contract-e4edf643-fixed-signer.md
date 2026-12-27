@@ -116,6 +116,20 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: no-set-verifying-signer
+  selector: '0xe4edf643884a5e0ddfe9d3bc30be2e760504bbb5'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: no setVerifyingSigner function in the code
+  for:
+  - notes
+- id: no-set-signer
+  selector: '0xe4edf643884a5e0ddfe9d3bc30be2e760504bbb5'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function in the code
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -144,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "b41f626e501cbf862318760bacfb7fe5b64e74c672ce38ab88022133b412e33a"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer is an immutable/constant with no setter: no-set-verifying-signer and no-set-signer are absent (ok); only a new deployment replaces it; validation runs in the bundler, so no-vouch holds"
+  claims: "ff204fb69eb04c9df9d8ae29331bfa872614d68b7029bdd62082588b7f5d3278"
 related: []
 ---
 
@@ -172,3 +192,4 @@ validatePaymasterUserOp (0x52b7512c), callable only by EntryPoint v0.7, hashes t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: stays no-vouch under the census ruling of #5704: key fixed in code, no direct-call setter behind an owner check.

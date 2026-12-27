@@ -12,10 +12,10 @@ as_of: 2026-12-10
 block: 26600000
 contract:
   address: "0x6d5cddb84644079f168e258d658eb5ddaf96bc7b"
-  name: "OxidePortal"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code
   proxy_of:
   copies: 1
@@ -31,14 +31,14 @@ activity:
   last:
 impact: funds-loss
 action: Tell users not to deposit here, and deploy a portal that checks post-quantum enclave signatures.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: ecdsa-w
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
   lines:
-  - 794
-  - 795
+  - 787
+  - 788
   has: address signer = ECDSA.recover(finalDigest, _teeSignature); _assertTeeActive(signer);
   says: the withdrawal finalization signature is recovered with ECDSA and must be a registered enclave key
   for:
@@ -46,16 +46,16 @@ checks:
   - evidence-1
   - justification
 - id: active
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
-  line: 757
+  line: 750
   has: require($teeBindings[_tee].pcr0Hash != bytes32(0), Errors.OxidePortal__UnregisteredTEE());
   says: a recovered address counts only if it has a stored enclave binding
   for:
   - what
   - evidence-1
 - id: pay-w
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
   lines:
   - 324
@@ -67,9 +67,9 @@ checks:
   - evidence-2
   - justification
 - id: refund-dep
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
-  line: 498
+  line: 492
   has: address signer = ECDSA.recover(finalDigest, _args.teeSignature);
   says: the frozen-deposit refund recovers an enclave signature with ECDSA
   for:
@@ -92,9 +92,9 @@ checks:
   for:
   - notes
 - id: deposit-from
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
-  line: 283
+  line: 278
   has: UNDERLYING.safeTransferFrom(msg.sender, address(this), _amount);
   says: the escrow is the depositors' own DAI
   for:
@@ -111,15 +111,15 @@ checks:
   - justification
   - action
 - id: approve
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
-  line: 149
+  line: 144
   has: function approveTeePcr0(bytes32 _pcr0Hash) external override(IOxidePortal) onlyOwner {
   says: only the owner approves an enclave image
   for:
   - evidence-3
 - id: register
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/lib/TEERegistrationLib.sol
   line: 288
   has: require(_approvedPcr0[pcr0Hash], Errors.TEERegistration__UnapprovedTEEPcr0(pcr0Hash));
@@ -155,9 +155,9 @@ checks:
   for:
   - notes
 - id: outbox
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
-  line: 326
+  line: 321
   has: OUTBOX.consume(message, Epoch.wrap(_args.epochNumber), _args.numCheckpointsInEpoch, _args.leafIndex, _args.path);
   says: a withdrawal also consumes a rollup message from a proven epoch
   for:
@@ -165,9 +165,9 @@ checks:
   - evidence-2
   - justification
 - id: refundproof
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/OxidePortal.sol
-  line: 502
+  line: 496
   has: FROZEN_DEPOSIT_REFUND_VERIFIER.verify(_args.proof, publicInputs),
   says: a refund also needs a proof the verifier accepts
   for:
@@ -190,7 +190,7 @@ checks:
   - what
   - notes
 - id: markusage
-  source: '0x6d5cddb84644079f168e258d658eb5ddaf96bc7b'
+  source: "0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6"
   file: src/core/Caps.sol
   line: 34
   has: $cachedAvailable = available - _amount;
@@ -241,6 +241,24 @@ checks:
   for:
   - justification
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000006d5cddb84644079f168e258d658eb5ddaf96bc7b000000000000000000000000000000000000000000000000000000000000038500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000488000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000005cd0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000076c000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000007930000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000088600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000b170000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000111f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000013f000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001de7000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000022340000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000265300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002d080000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000317c0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x9501d3c209623ae75d5efdc7f261ca08a7e86a2e226e105ebb654570b488d7ea"
+  says: "this contract's code, its 14 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, notes, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000007efe539d2b317f1bc206dc0913253f6cb9a8ecc6000000000000000000000000000000000000000000000000000000000000038500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000488000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000005cd0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000076c000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000007930000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000088600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000b170000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000111f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000013f000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001de7000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000022340000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000265300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002d080000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000317c0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x9501d3c209623ae75d5efdc7f261ca08a7e86a2e226e105ebb654570b488d7ea"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, notes, what, whose]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-11
@@ -253,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs an ECDSA enclave signature (794-795) and OUTBOX.consume of a proven epoch (326); the rollup's verifier holds the BN254 modulus; owner is zero; initialized and not frozen, so live"
   claims: "515e286ac2ae558f5f0bc650bd95507d9f70b168cd8a5703fb83671a7753cd0f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "1a06ff4e1583cf0b817353395e6385461f23a87d263f32e9bef95ce48d9004fd"
 related: []
 ---
 
@@ -262,8 +286,8 @@ This portal escrows users' DAI and pays a withdrawal when a registered enclave k
 
 ## Evidence
 
-- [_validateWithdrawalTeeSignature](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) recovers the signature with ECDSA and accepts any registered enclave key.
-- [withdraw](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#code) also consumes a message of a proven rollup epoch, then pays DAI; deposits are users' DAI, and it holds none today.
+- [_validateWithdrawalTeeSignature](https://etherscan.io/address/0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6#code) recovers the signature with ECDSA and accepts any registered enclave key.
+- [withdraw](https://etherscan.io/address/0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6#code) also consumes a message of a proven rollup epoch, then pays DAI; deposits are users' DAI, and it holds none today.
 - [Ownership](https://etherscan.io/address/0x6d5cddb84644079f168e258d658eb5ddaf96bc7b#readContract) is renounced and there is no upgrade; the rollup's [proof verifier](https://etherscan.io/address/0x098f47c00f4df22a8030746eb11378236c24b4bc#code) uses BN254.
 
 ## Reviewer notes
@@ -278,7 +302,7 @@ withdraw (301) checks a proven checkpoint (321), then _validateWithdrawalTeeSign
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,600,000: no answer
-- Sourcify/Blockscout for 0x6d5cddb84644079f168e258d658eb5ddaf96bc7b: verified, name OxidePortal
+- Etherscan shows source for 0x6d5cddb84644079f168e258d658eb5ddaf96bc7b only as a Similar Match of 0x7efe539d2b317f1bc206dc0913253f6cb9a8ecc6 (OxidePortal), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Checks taken over from the migration notice on the same address, re-read at block 26,600,000.
 - Project left empty: no check names the team.
@@ -288,3 +312,4 @@ withdraw (301) checks a proven checkpoint (321), then _validateWithdrawalTeeSign
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: second reader (task #1578): every payout also needs the outbox or a refund proof; text corrected, kept a candidate with the rating question.
 - 2026-12-11: third reader (task #1694): the second factor is the rollup's BN254 epoch proof, which the same attacker forges, so the entry stands and MEDIUM is kept; question closed.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

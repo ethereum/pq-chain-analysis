@@ -4,7 +4,7 @@ format: 2
 title: "Chain 4663's bridge loses its ETH if a forged blob opening wins a dispute"
 status: confirmed
 severity: MEDIUM
-justification: "A forged blob opening takes the ETH; the owner's Safe can switch the prover, but a blob-free one must be built."
+justification: "A forged blob opening takes the ETH; the owner's Safe can upgrade the inbox to refuse blob batches."
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have the rollup owner set a challenge manager whose prover reads no blob, or upgrade the inbox to refuse blob batches."
+action: "Have the rollup owner upgrade the inbox to refuse blob batches, so no state rests on a blob opening."
 evidence_level: executed
 checks:
 - id: "outbox"
@@ -331,6 +331,79 @@ checks:
   is: "empty"
   says: "the batch poster is a plain account, so its key is ECDSA"
   for: [notes]
+- id: fix-safe-executor
+  call: '0x552603b4bc1f5e896af2854548d6380f45f1b4bf'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0x7ae50886c7ea0394613aa7dcc287a5c9650784b6'
+  is: true
+  says: the owners' Safe holds the UpgradeExecutor's executor role
+  for:
+  - notes
+- id: fix-proxyadmin-owner
+  call: '0x1232813bdd40aa9d53066a880de78a4be70b90fd'
+  fn: owner()(address)
+  is: '0x552603b4bc1f5e896af2854548d6380f45f1b4bf'
+  says: the proxy admin of the bridge, inbox, outbox and dispute contract is owned by the UpgradeExecutor
+  for:
+  - notes
+- id: fix-safe-upgrades-inbox
+  call: '0x552603b4bc1f5e896af2854548d6380f45f1b4bf'
+  data: '0xbca8c7b50000000000000000000000001232813bdd40aa9d53066a880de78a4be70b90fd0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004499a88ec4000000000000000000000000bd0d173eeb87d57a09521c24388a12789f33ba96000000000000000000000000b015d78fb9b890e96fd3e23819b2c8d9fffa3cc500000000000000000000000000000000000000000000000000000000'
+  from: '0x7ae50886c7ea0394613aa7dcc287a5c9650784b6'
+  is: 0x
+  says: the Safe can have the proxy admin upgrade the inbox through the UpgradeExecutor
+  for:
+  - justification
+  - action
+- id: fix-stranger-refused
+  call: '0x552603b4bc1f5e896af2854548d6380f45f1b4bf'
+  data: '0xbca8c7b50000000000000000000000001232813bdd40aa9d53066a880de78a4be70b90fd0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004499a88ec4000000000000000000000000bd0d173eeb87d57a09521c24388a12789f33ba96000000000000000000000000b015d78fb9b890e96fd3e23819b2c8d9fffa3cc500000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: any other account is refused by the UpgradeExecutor
+  for:
+  - justification
+  - action
+- id: fix-safe-own-path
+  call: '0x7ae50886c7ea0394613aa7dcc287a5c9650784b6'
+  data: '0x6a761202000000000000000000000000552603b4bc1f5e896af2854548d6380f45f1b4bf00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000000c4bca8c7b50000000000000000000000001232813bdd40aa9d53066a880de78a4be70b90fd0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004499a88ec4000000000000000000000000bd0d173eeb87d57a09521c24388a12789f33ba96000000000000000000000000b015d78fb9b890e96fd3e23819b2c8d9fffa3cc50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004100000000000000000000000054fafc2728569b9f6099613482bbc8e47b61e47700000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x54fafc2728569b9f6099613482bbc8e47b61e477'
+  override:
+    '0x7ae50886c7ea0394613aa7dcc287a5c9650784b6':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000004': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: through the Safe's own execTransaction, with one signature standing for seven, the inbox upgrade runs
+  for:
+  - notes
+- id: fix-safe-no-guard
+  storage: '0x7ae50886c7ea0394613aa7dcc287a5c9650784b6'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: 0
+  says: the Safe has no transaction guard
+  for:
+  - notes
+- id: fix-owner-key-1
+  nonce: '0x54fafc2728569b9f6099613482bbc8e47b61e477'
+  min: 1
+  says: one Safe owner key has sent transactions
+  for:
+  - notes
+- id: fix-owner-key-2
+  nonce: '0xe94acaa305ce4df3862585ad0b8ed05c8c808d6a'
+  min: 1
+  says: a second Safe owner key has sent transactions
+  for:
+  - notes
+- id: fix-owner-safe-threshold
+  call: '0x0fc5c64074641e677fb86bce80303a2ee64344ac'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: the Safe owner that is itself a Safe acts on three signatures
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -349,6 +422,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: validators, dispute delays, blob gate and inbox setters, owner Safe and timelock, and the simulated 237,219.56 ETH payout re-read at the block."
   claims: "28819f490a86b4401fb83dbe827bf0eeb612cb86c4ebb63e076b55001e434ceb"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Justification and action now rest on passing fix-safe-upgrades-inbox and fix-stranger-refused; the Safe's executor role and ProxyAdmin ownership check out, and no check fails."
+  claims: "fb86c5de5b658657f150978062a77163e500a437c1a8c1310c3b81911079a53c"
 related: []
 ---
 
@@ -366,7 +445,7 @@ This bridge pays chain 4663's withdrawals from states its rollup confirms. A dis
 
 ### Mechanism
 
-The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes its root to the outbox 0xf0ce991e, which makes the bridge pay. Only two listed validators, both plain accounts, may post a state or open a dispute, so the attacker needs one of their keys; the list lifts if they stay idle for 201,600 blocks. It posts a false state. When the other validator disputes it, the dispute narrows to one machine step, and the attacker makes that step a read of a blob word. The prover 0xe1aafafb takes the word from a KZG opening, which the setup's secret forges for any value. Anyone may submit the last proof, and the first side proven wins; an honest validator that proves the true word first blocks the forger. The winner waits 14,400 more blocks (2 days). No amount is capped. The batch poster 0xdaa52608 is a plain account, so a forger with its key can post a blob batch of its own. Who can stop it: the owner 0x552603b4 acts for a 7-of-8 Safe at once, a timelock after 7 days; it can pause the rollup or name another dispute contract (setChallengeManager). The inbox 0xbd0d173e takes a blob batch from any listed batch poster; its owner-callable setters (time bounds, posters, keysets, sequencer, poster manager, fee pricer, buffer config) do not refuse them. Rated MEDIUM (R1/R2, the owner, 2026-12-25; the lead's 19:48 ruling on #5409): calldata is no fix; the owner's switch or inbox upgrade needs a prover that reads no blob built first.
+The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes its root to the outbox 0xf0ce991e, which makes the bridge pay. Only two listed validators, both plain accounts, may post a state or open a dispute, so the attacker needs one of their keys; the list lifts if they stay idle for 201,600 blocks. It posts a false state. When the other validator disputes it, the dispute narrows to one machine step, and the attacker makes that step a read of a blob word. The prover 0xe1aafafb takes the word from a KZG opening, which the setup's secret forges for any value. Anyone may submit the last proof, and the first side proven wins; an honest validator that proves the true word first blocks the forger. The winner waits 14,400 more blocks (2 days). No amount is capped. The batch poster 0xdaa52608 is a plain account, so a forger with its key can post a blob batch of its own. Who can stop it: the owner 0x552603b4 acts for a 7-of-8 Safe at once, a timelock after 7 days; it can pause the rollup or name another dispute contract (setChallengeManager). The inbox 0xbd0d173e takes a blob batch from any listed batch poster; its owner-callable setters (time bounds, posters, keysets, sequencer, poster manager, fee pricer, buffer config) do not refuse them. Rated MEDIUM (blob paths, the owner, 2026-12-26): only an inbox upgrade that refuses blob batches ends the path.
 
 ### Checks
 
@@ -380,5 +459,7 @@ The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes
 - 2026-12-25: scaffolded at block 26700000.
 - 2026-12-25: judgment written for #5394; payouts simulated at the card's block.
 - 2026-12-25: full dispute run on a fork by parithosh:01a257b2-46d3 (#5394).
-- 2026-12-25: confirmed for #5394: the validator list, Safe owners, timelock delay and pause call re-read; checks added.
+- 2026-12-25: confirmed for #5394: guards re-read; checks added.
 - 2026-12-25: re-rated MEDIUM by the lead's 19:48 ruling on #5409: calldata is no fix; the owner's Safe can switch the challenge manager or upgrade the inbox, given a blob-free prover.
+- 2026-12-26: MEDIUM kept (the owner, 2026-12-26).
+- 2026-12-27: #5776: only an inbox upgrade ends the blob path; the card says so.

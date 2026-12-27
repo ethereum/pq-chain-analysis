@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x231173cc90cb8486a7dbd1733b5105254316d50a#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 14
+  family: '0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d'
   upgradeable:
   admin:
 value:
@@ -230,3 +230,4 @@ What a win releases (simulated): with one false send root in the outbox, one wit
 - 2026-12-25: judgment written for #5394 as a candidate, LOW.
 - 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster and the pause named as guards; LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, the rollup is paused. Guards corrected.
+- 2026-12-26: MEDIUM confirmed (the owner, 2026-12-26): calldata is no fix.

@@ -113,6 +113,20 @@ checks:
   says: EntryPoint holds the paymaster's deposit
   for:
   - evidence-2
+- id: no-set-verifying-signer
+  selector: '0xcde0227541e6585535c8cee8fb8e1349d3254d5f'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: no setVerifyingSigner function in the code
+  for:
+  - notes
+- id: no-set-signer
+  selector: '0xcde0227541e6585535c8cee8fb8e1349d3254d5f'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function in the code
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -144,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm fixed signer 0x67575ef3, validatePaymasterUserOp with ecrecover, EntryPoint deposit, no setter/upgrade/ERC-1271; PQ-17 no-vouch fits."
   claims: "9241567a6a1a5f1b8d01ad5943b7d5639ad6ce848289df2211e8716fe78a6ef8"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer is an immutable/constant with no setter: no-set-verifying-signer and no-set-signer are absent (ok); only a new deployment replaces it; validation runs in the bundler, so no-vouch holds"
+  claims: "e9e8716531722120ac8985b9676558e610995e848ece8f948748a6c96733d202"
 related: []
 ---
 
@@ -174,3 +194,4 @@ The 6,459-byte paymaster returns verifyingSigner() 0x67575eF3 (EOA, nonce 0, no 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: stays no-vouch under the census ruling of #5704: key fixed in code, no direct-call setter behind an owner check.

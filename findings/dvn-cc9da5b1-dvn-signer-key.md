@@ -3,8 +3,8 @@ id: dvn-cc9da5b1-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of ten approvals the LA token needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of ten approvals the LA token needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xcc9da5b157ed87e24a9cf562e6a7c05d3c3decd3#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 11
+  family: '0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a'
   upgradeable: "no"
   admin:
 value:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1; LA counts it among 7 of 11 optional for Base; no other application names it; LA's 2-of-4 Safe can drop it"
   claims: "27562c30bba521c946bd1d179f4f9d93e4c53c9ae96b79232f089e1d00923b98"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: LA's 2-of-4 Safe can drop this optional verifier (drop passes, other refused); forging mint needs ten verifiers; nothing post-quantum to switch to"
+  claims: "3cea0b5d7befdeaaf6fe7ff2a9857c5f965a3aa7243d63a1680b071541a8bf44"
 related: []
 ---
 
@@ -155,7 +161,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 171) checks MultiSig.verifySignatures: exa
 
 LayerZero's registry calls this verifier Ubisoft and marks it deprecated. LA requires LayerZero Labs, Twinstake and Google, plus seven of its optional list.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -174,3 +180,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302; MOFT (0x2ed93041) does not list this verifier, so the sentence naming it is removed.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

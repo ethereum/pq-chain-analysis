@@ -13,10 +13,11 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
-  name: XSHIT
-  code: verified
+  name:
+  code: bytecode
   code_url: https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code
-  copies: 1
+  copies: 2
+  family: "0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c"
   upgradeable: 'no'
 value:
   usd: 0
@@ -26,10 +27,10 @@ activity: {}
 impact: funds-locked
 unfixed: third-party
 action: Keep the relayer account free of real code until the mint ends; this contract cannot replace that key.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   lines:
   - 103
@@ -42,7 +43,7 @@ checks:
   - justification
   - what
 - id: immutable
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   line: 42
   has: address public immutable RELAYER;
@@ -53,7 +54,7 @@ checks:
   - justification
   - what
 - id: setonce
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   line: 69
   has: RELAYER = relayer_;
@@ -63,7 +64,7 @@ checks:
   - justification
   - what
 - id: ecr
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol
   line: 148
   has: address signer = ecrecover(hash, v, r, s);
@@ -72,7 +73,7 @@ checks:
   - evidence-1
   - what
 - id: price
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   line: 30
   has: uint256 public constant MINT_PRICE       = 0.00111 ether;
@@ -80,7 +81,7 @@ checks:
   for:
   - what
 - id: fee
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   line: 111
   has: '(bool ok,) = TEAM.call{value: msg.value}("");'
@@ -89,7 +90,7 @@ checks:
   - evidence-2
   - whose
 - id: xfer
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   line: 115
   has: _transfer(address(this), msg.sender, MINT_AMOUNT);
@@ -99,7 +100,7 @@ checks:
   - what
   - whose
 - id: seed
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: contracts/XSHIT.sol
   line: 75
   has: _mint(address(this), LP_RESERVE);
@@ -107,7 +108,7 @@ checks:
   for:
   - whose
 - id: ownxfer
-  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  source: "0x719c4ea2318fdc04887268298bc72512a847e107"
   file: lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol
   lines:
   - 104
@@ -164,6 +165,24 @@ checks:
   says: the relayer has never sent a transaction
   for:
   - evidence-3
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000c220ebc4412b3be6bd7787b4fe591dba74be194e"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000719c4ea2318fdc04887268298bc72512a847e107"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, justification, what, whose]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -194,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. XSHIT pays buyers from its own reserve against a voucher of an immutable relayer key. PQ-17 notice, INFORMATIONAL, funds-locked. The refuter wanted unf"
   claims: "33e2afd6bd31f6e92171757c195d96ce3a759b81d25cd8cc9a6545e02722e083"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "afb3cf05987c5cbf5fabdb9b6215ad2ec7479d210eb834e2c17436e89c564bba"
 related: []
 ---
 
@@ -203,8 +228,8 @@ Buyers get XSHIT for 0.00111 ETH a batch only with a voucher signed by a relayer
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code) recovers the voucher's signer with ECDSA and reverts unless it is the immutable RELAYER.
-- The [contract](https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code) holds 419.97 billion of its own XSHIT, which leave only through mint; each mint's ETH goes to the team.
+- [mint](https://etherscan.io/address/0x719c4ea2318fdc04887268298bc72512a847e107#code) recovers the voucher's signer with ECDSA and reverts unless it is the immutable RELAYER.
+- The [contract](https://etherscan.io/address/0x719c4ea2318fdc04887268298bc72512a847e107#code) holds 419.97 billion of its own XSHIT, which leave only through mint; each mint's ETH goes to the team.
 - The [relayer](https://etherscan.io/address/0x32c92168cd5a7fe3c00e8501fec439fda33b82b2) has no code and has never sent a transaction.
 
 ## Reviewer notes
@@ -215,6 +240,7 @@ mint(tweetId, signature) checks the price (0.00111 ETH), the global cap of 21,00
 
 ### Checks
 
+- Etherscan shows source for 0xc220ebc4412b3be6bd7787b4fe591dba74be194e only as a Similar Match of 0x719c4ea2318fdc04887268298bc72512a847e107 (XSHIT), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch: mint uses ECDSA.recover only (XSHIT.sol line 103; ECDSA.sol line 148 calls ecrecover).
 - Ruled out: a setter or upgrade for RELAYER: it is immutable, assigned only in the constructor, and the scaffold finds no proxy and no owner.
@@ -227,3 +253,4 @@ mint(tweetId, signature) checks the price (0.00111 ETH), the global cap of 21,00
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

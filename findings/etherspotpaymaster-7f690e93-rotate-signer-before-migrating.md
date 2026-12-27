@@ -74,6 +74,39 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner
+  call: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  fn: owner()(address)
+  args: []
+  from: '0x1111111111111111111111111111111111111111'
+  is: '0x00000000000000000000000009fd4f6088f2025427ab1e89257a44747081ed59'
+  says: the owner at the block, who has no function that replaces a sponsor key
+  for:
+  - notes
+- id: signer-no-setsigner
+  selector: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function
+  for:
+  - notes
+- id: signer-no-addsigner
+  selector: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  fn: addSigner(address)
+  absent: true
+  says: no addSigner function
+  for:
+  - notes
+- id: signer-setter-refused
+  call: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  fn: setSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
+  reverts: true
+  says: 'a setSigner call by the owner reverts: no such function'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -103,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "cd55da40653a173665e151fdb30f7a5898e27c35a13dc68ff54863fee2929caa"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: the sponsor is the recovered address itself; no setSigner/addSigner exists and an owner call reverts; replacement would mean a new sponsor address, not a key replacement."
+  claims: "117f875f5ea5fc1c94aa46c471ec164856ce25852260042bc3e7cac09128be79"
 related: []
 ---
 
@@ -133,3 +172,4 @@ _validatePaymasterUserOp (EtherspotPaymaster.sol, lines 113-162) recovers sponso
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: stays unfixed: no-vouch under the census ruling of 2026-12-27 (#5704): no owner setter replaces the sponsor key; the sponsor is the recovered address itself, so nothing is replaced by a direct call.

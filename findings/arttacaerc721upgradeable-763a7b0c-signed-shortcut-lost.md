@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: mintAndTransfer recovers the owner's ECDSA signature under a factory-operator gate, while mintAndTransferByOwner stays open and the owner is not an operator."
   claims: "c03e622345dca07575da6048a8d5f45d2041758940ebd97d590d1799ed561093"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An operator of the factory sends the call and is paid nothing by the mint, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "c17d138426c7aa83191a57a0dd87248d3158d7e5b1cc989470493d0e7743312c"
 related: []
 ---
 
@@ -318,7 +324,7 @@ This collection lets its owner mint directly or sign a mint that a factory opera
 
 ### Mechanism
 
-This address is a BeaconProxy (beacon 0x0c77…b9e8, implementation 0x5f55…ca74) running ArttacaERC721Upgradeable. mintAndTransfer (ArttacaERC721Upgradeable.sol 116-135) requires msg.sender to be an operator on factory 0xEBA7…67db (120), recovers the EIP-712 mint hash with ECDSAUpgradeable.recover (122) and a second signer address from the factory's getSigner (123), and requires one of them to equal owner() (125-127). galleryId is 0, so the gallery-admin branches (128-131) are off. A passing call mints _mintData.to (141). mintAndTransferByOwner (111-114) mints for a direct call from owner(). ECDSAUpgradeable.recover reverts when ecrecover returns address(0) (ECDSAUpgradeable.sol 88-92, 152-155). EIP-8151 returns nothing for real code, so a migrated owner's signature fails and the signed mint reverts; a 7702 delegation still recovers. The owner is not a factory operator, so an operator sends the call; mintAndTransfer calls only the factory before the check, never the owner, so the owner's code cannot run first to vouch. No ERC-1271 selector exists.
+This address is a BeaconProxy (beacon 0x0c77…b9e8, implementation 0x5f55…ca74) running ArttacaERC721Upgradeable. mintAndTransfer (ArttacaERC721Upgradeable.sol 116-135) requires msg.sender to be an operator on factory 0xEBA7…67db (120), recovers the EIP-712 mint hash with ECDSAUpgradeable.recover (122) and a second signer address from the factory's getSigner (123), and requires one of them to equal owner() (125-127). galleryId is 0, so the gallery-admin branches (128-131) are off. A passing call mints _mintData.to (141). mintAndTransferByOwner (111-114) mints for a direct call from owner(). ECDSAUpgradeable.recover reverts when ecrecover returns address(0) (ECDSAUpgradeable.sol 88-92, 152-155). EIP-8151 returns nothing for real code, so a migrated owner's signature fails and the signed mint reverts; a 7702 delegation still recovers. Only a factory operator can send mintAndTransfer, and it is paid nothing by the mint, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. No ERC-1271 selector exists.
 
 ### Checks
 
@@ -327,16 +333,15 @@ This address is a BeaconProxy (beacon 0x0c77…b9e8, implementation 0x5f55…ca7
 - Ruled out: Stored-key notice (PQ-17): the compared value is owner(), and the owner keeps the same act by a direct call to mintAndTransferByOwner, so this is a lost shortcut, not a key to rotate.
 - Ruled out: Own-signature-only exit (PQ-16): mintAndTransfer mints a token to _mintData.to (141); it moves none of the signer's funds, and the tool reads $0 held.
 - Ruled out: Rechecked later (PQ-15): the signature is recovered and used in the same call; nothing is stored.
-- Ruled out: Fixed gas: ECDSAUpgradeable.recover calls ecrecover with all gas; no gas is pinned and the dossier lists no replay.
 - Ruled out: Path closed: paused() is false, the owner is live (nonce 128), and the beacon owner 0x7339… can upgrade (upgradeTo is in the beacon's code).
 - Ruled out: Unused address: the proxy is initialized (owner, name), has 24 tokens minted, and is not paused.
 - Ruled out: Gallery-admin branches: galleryId is 0, so lines 128-131 never admit a gallery admin.
 - Ruled out: Factory getSigner branch: the factory's verified source at 0xef0ce9… recovers the same signature with ECDSAUpgradeable.recover, so it fails the same way once the owner's account has real code.
 - Ruled out: Operators: the isOperator mapping has no listing function and its events were not read; the census recorded an operator call, not re-read here.
-- Ruled out: Copies: the dossier lists none; this address is the card's.
 - Ruled out: Nothing fails with nobody migrating: no replay and no gas amount pinned; the fault needs the owner's account to take real code.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: an operator of the factory sends the call and is paid nothing by the mint, so it stays no-vouch.

@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (immutable set only in the constructor); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "1a4c6b7d138ec953c6e347550e43c9cefe47fd6e665fbf2233b148260b751102"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: the signer is an immutable set in the constructor and no setVerifyingSigner or updateVerifyingSigner exists (new checks ok); the live owner has no function to replace it."
+  claims: "ac3b1f9b0a8485483977cf44d26344d500ba044dd5a24ec44348be3c1b62d851"
 related: []
 unfixed: no-vouch
 checks:
@@ -169,6 +175,20 @@ checks:
   for:
   - what
   - justification
+- id: no-setter-signer
+  selector: '0xf7fca51b1f68d201a8fdb3bd8762d024c4c9a959'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-update
+  selector: '0xf7fca51b1f68d201a8fdb3bd8762d024c4c9a959'
+  fn: updateVerifyingSigner(address)
+  absent: true
+  says: the code has no updateVerifyingSigner function
+  for:
+  - notes
 ---
 
 ## What happens
@@ -205,3 +225,4 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the signer is an immutable set in the constructor and no function replaces it, so unfixed no-vouch stands.

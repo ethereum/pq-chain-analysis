@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-26c7782c-signer-quorum
 format: 2
 title: "Hyperlane module for chain 421018 trusts five of seven ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Five forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Five forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run on the node at block 26,700,000: every check holds. The module fixes 5 of 7 validators in code, the route path resolves to it, and one owner can switch every route to another module with one call (step 3, LOW)."
   claims: "cecd04331d37ed70fb0202a3abdd2cee05428cd3c62191d573d83139dc0f0342"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0xe15c7747, controls (set on the routing module 0xff22cc07), also for the routes that name their own module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "a06e9510c2fbe333de04b9958574df6b6f20a5d86898ef1e3f0d65e4db0d7120"
 related:
 - contract-26c7782c-fixed-signer
 ---
@@ -273,7 +279,7 @@ This Hyperlane module decides whether a message from chain 421018 is genuine: fi
 
 ### Mechanism
 
-verify(metadata, message) recovers five signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xa0407f73 3,956.30 USDT; 0x4ad2d363 0.0145 WBTC; 0x2f136baa 1.52 USDC). No second module can pass the same messages, so the threshold that counts for the route is five. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xe15c7747, controls (set on the routing module 0xff22cc07), also for the routes that name their own module.
+verify(metadata, message) recovers five signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xa0407f73 3,956.30 USDT; 0x4ad2d363 0.0145 WBTC; 0x2f136baa 1.52 USDC). No second module can pass the same messages, so the threshold that counts for the route is five. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0xe15c7747, controls (set on the routing module 0xff22cc07), also for the routes that name their own module. But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -291,3 +297,4 @@ verify(metadata, message) recovers five signatures over the message's checkpoint
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

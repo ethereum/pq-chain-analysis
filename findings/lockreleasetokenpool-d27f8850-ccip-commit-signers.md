@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812#code
   proxy_of:
   copies: 1
@@ -31,10 +31,10 @@ activity:
   last:
 impact: funds-loss
 action: Move CCIP commit reports to post-quantum signatures, or point the pool at a router whose off-ramps check them.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: release
-  source: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  source: "0x0beb0e87661a15ceea56d8b7ed99e583459f48ba"
   file: LockReleaseTokenPool.sol
   line: 74
   has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
@@ -45,7 +45,7 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  source: "0x0beb0e87661a15ceea56d8b7ed99e583459f48ba"
   file: LockReleaseTokenPool.sol
   line: 67
   has: _validateReleaseOrMint(releaseOrMintIn);
@@ -53,7 +53,7 @@ checks:
   for:
   - what
 - id: onlyramp
-  source: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  source: "0x0beb0e87661a15ceea56d8b7ed99e583459f48ba"
   file: TokenPool.sol
   line: 228
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
@@ -125,6 +125,176 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x88d100432f98956b16b66df56962fd3e5ccd297a'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  is: 396269325728637624168328
+  says: "the pool holds 396,269 LUA"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x000000000000000000000000000000000000000000000218ae196b8d4f400000000000000000000000000000000000000000000000000000000000006b1aa46b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000218ae196b8d4f400000000000000000000000000000000000000000000000000000019714ed8b69ac10'
+  says: "its inbound limit for that chain lets out 9,900 LUA now and refills 9,900 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000218ae196b8d4f40000000000000000000000000000088d100432f98956b16b66df56962fd3e5ccd297a0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ce562455a389f14f54135b84749ddd81bc0bf86900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x000000000000000000000000000000000000000000000218ae196b8d4f400000'
+  says: "on the off-ramp's word the pool pays 9,900 LUA to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
+- id: tl-delay
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getMinDelay()(uint256)
+  is: 10800
+  says: the timelock holds every change for three hours
+  for:
+  - notes
+  - action
+- id: tl-admin-self
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: true
+  says: the timelock holds its own admin role
+  for:
+  - notes
+- id: tl-proposer-a
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  is: true
+  says: 0xe53289f3 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-b
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e'
+  is: true
+  says: 0xd9757aa5 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  is: 2
+  says: the timelock has exactly two proposers
+  for:
+  - notes
+- id: tl-executor
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  is: true
+  says: the call proxy 0xf3e54a1f holds the executor role
+  for:
+  - notes
+  - action
+- id: tl-executor-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  is: 1
+  says: the timelock has exactly one executor
+  for:
+  - notes
+- id: tl-executor-target
+  bytecode: '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  has: 44835bbba9d40deda9b64858095ecfb2693c9449
+  says: the executor's code names the timelock as the target it forwards to
+  for:
+  - notes
+  - action
+- id: tl-bypasser
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  - '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  is: true
+  says: 0x117ec8ad holds the timelock's bypasser role
+  for:
+  - notes
+  - action
+- id: tl-bypasser-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  is: 1
+  says: the timelock has exactly one bypasser
+  for:
+  - notes
+- id: own-sets-router
+  call: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000d27f88501e62d0bdc70b20d6ed06d8e0ff8c381200000000000000000000000000000000000000000000000000000000000002e90000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000033e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000005d2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000007ad0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000087f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000097300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001c4e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001d1000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002f4f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000033460000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x5fc7fd9b995f0d966ae3abfd8e73321c58c8c0fcbd6ade8a136ceba97037280c"
+  says: "this contract's code, its 10 immutable words zeroed, hashes to this"
+  for: [evidence-1, evidence-2, justification, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000000beb0e87661a15ceea56d8b7ed99e583459f48ba00000000000000000000000000000000000000000000000000000000000002e90000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000033e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000005d2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000007ad0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000087f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000097300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001c4e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001d1000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002f4f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000033460000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x5fc7fd9b995f0d966ae3abfd8e73321c58c8c0fcbd6ade8a136ceba97037280c"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [evidence-1, evidence-2, justification, what, whose]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -137,18 +307,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26600000; node shows getToken() is LUA, pool holds 396k LUA, is the registry's pool, and the Ronin off-ramp's ECDSA commit store is unpaused."
   claims: "c372e56555df4be58d073812f8bd7d2b27443888c87002418f267b064376b370"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 9,900 + 9,900/day matches; MEDIUM holds"
+  claims: "dfe384e1afbe3991599ef1f485bd784462c0071c798fa5222096b3482fec9755"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "8a33dbe1ebf8e8cf4a3a26329d03d8a6e515800b79e35cb241b1a22892fe56d8"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
 
 ## What happens
 
-This pool holds the LUA that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the LUA that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. The limit lets out 9,900 at once and 9,900 more a day.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812#code) in the message to its receiver.
+- [releaseOrMint](https://etherscan.io/address/0x0beb0e87661a15ceea56d8b7ed99e583459f48ba#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0x0beb0e87661a15ceea56d8b7ed99e583459f48ba#code) in the message to its receiver.
 - The pool's [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
@@ -159,15 +341,18 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 ### Checks
 
+- Etherscan shows source for 0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812 only as a Similar Match of 0x0beb0e87661a15ceea56d8b7ed99e583459f48ba (LockReleaseTokenPool), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,600,000: 19,319 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0xd27f88501e62d0bdc70b20d6ed06d8e0ff8c3812: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 9,900, 9,900. The pool holds 396,269 LUA; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

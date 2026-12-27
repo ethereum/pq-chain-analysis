@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x73c0ca080a6a22d54f0f36f057aa0b4057ac18de"
-  name: "OFTLockboxBridge"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x73c0ca080a6a22d54f0f36f057aa0b4057ac18de#code
   proxy_of:
   copies: 1
@@ -96,6 +96,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show 0 required plus 2-of-3 optional ECDSA-quorum DVNs for eid 30111; the adapter's _credit (OFTLockboxBridge.sol:122-133) transfers ALCX held (13,866) to the recipient on verified lzReceive."
   claims: "afa88e7cbda143a3041a7ff5d22fca74c8b19972ec3fc6f536e733652b5972d1"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds, the name and code facts included: the code is a Similar Match on Etherscan, so code: bytecode is right."
+  claims: "066fce86692ec7e578a6fb75fb0287bbf6a4bf7a81180abda0d173077c254d22"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -123,7 +129,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,588,000: 0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9
-- Sourcify/Blockscout for 0x73c0ca080a6a22d54f0f36f057aa0b4057ac18de: verified, name OFTLockboxBridge
+- Etherscan shows source for 0x73c0ca080a6a22d54f0f36f057aa0b4057ac18de only as a Similar Match of 0xe0d147f23906a723ae1c10753e84a486a7795471 (OFTLockboxBridge), so this address has no verified source of its own.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the endpoint called lzReceive on it, and it called ALCX.transfer in 64 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30111 only; owner() is 0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9.
@@ -133,3 +139,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: read again by CPerezz:01a1f881 (Claude, the same family as the finder's agent, by another participant): tools/verify.py passes; no DVN is required, and all three optional DVNs have a confirmed ECDSA-quorum card, matched by contract address, so the threshold of 2 is met. Corrected the 'what' sentence and the Mechanism, which counted only required DVNs (none here) and so said that 0 DVNs check ECDSA keys. Other pathways are outside this claim, so the question is closed.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
