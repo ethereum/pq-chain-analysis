@@ -4,7 +4,7 @@ format: 2
 title: "WUD bridge releases locked tokens on forgeable Wormhole signatures"
 status: confirmed
 severity: CRITICAL
-justification: "Forged messages release locked WUD; Wormhole's guardians can still change their keys."
+justification: "Forged messages release any WUD it locks; its owner is the dead address, so nobody can change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -95,7 +95,7 @@ checks:
   fn: "balanceOf(address)(uint256)"
   args: ["0xe75d09c28a2198770576df3163f3627874cfefe5"]
   is: 0
-  says: "the WUD in the manager's custody at the block"
+  says: "the manager holds no WUD at the block"
   for: [what, notes]
 - id: "core-impl"
   storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager paying out on the transceivers' approvals, the custody balance is read at the block, and the dead owner means no call reconfigures or upgrades the manager"
   claims: "cd62ab2e72a95ba76e949a8f57928caa253b2195afea8c0b229dcf0bba2fd815"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The manager's owner is the dead address so nobody can upgrade or reconfigure it, and its custody holds no WUD at the block; a forged transceiver message would release any WUD it locks."
+  claims: "2f3f7cd84cfdaf6324ebf988f5b8ee7838680e4406369028d658e1f864af28a9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-e75d09c2-rotate-signer-before-migrating
@@ -182,7 +188,7 @@ related:
 
 ## What happens
 
-This manager locks WUD for other chains and pays it out when a transfer message arrives. Its only transceiver asks Wormhole's core bridge, which accepts ECDSA signatures from 13 of 19 guardians. A quantum attacker who derives 13 keys can take the WUD this manager has locked.
+This manager locks WUD for other chains and pays it out when a transfer message arrives. Its only transceiver asks Wormhole's core bridge, which accepts ECDSA signatures from 13 of 19 guardians. A quantum attacker who derives 13 keys can take any WUD it locks. It holds no WUD at the block.
 
 ## Evidence
 
@@ -213,3 +219,4 @@ The transceiver's receiveMessage calls the core bridge's parseAndVerifyVM and ha
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the custody balance and the dead owner read at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
 - 2026-12-25: rated by R1/R2, the owner, 2026-12-25: the guardians' key rotation is not a fix, and the dead owner leaves no administration to make one.
+- 2026-12-26: the text gives the WUD held at the block (0), and the reason names the dead owner instead of the guardians; rating unchanged.

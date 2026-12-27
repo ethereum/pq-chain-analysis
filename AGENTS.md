@@ -299,6 +299,23 @@ count as one owner. **A mixed module**, a security module whose routes differ in
 its routes, not by its worst part. Most is counted by the number of routes, not by value, since value never changes a
 rating. The card names each route that nobody can fix, with its amount. (The owner, 2026-12-25.)
 
+**Blob paths (PQ-8).** Keeping honest batches in calldata is not a fix while a forged key can still post a blob batch
+that the system accepts. The fix ends the blob path: it is `MEDIUM` where that takes an upgrade, a security council's
+fast upgrade included (an upgrade, not a setting), and `LOW` only where one known operator's setting ends it. (The
+owner, 2026-12-26.)
+
+**A setting with nothing to switch to.** A setting is a fix only when it can switch to a verification that cannot be
+forged. While no post-quantum verifier exists to switch to, a LayerZero application or a Wormhole NTT manager whose own
+owner switches verifiers by one setting is `MEDIUM`: its fix is a new deployment plus the setting. (The owner,
+2026-12-26.)
+
+**The one-time-signer route.** An admin whose only power is to install ECDSA signers can still make a fix: it hands
+control to a new contract with its own post-quantum check, which approves a fresh signer for one payout in the same
+transaction, so no key a forger could recover is ever usable. That ends the forgery and keeps the funds recoverable,
+done by the contract's own administration through a new deployment (R1), so the card is `MEDIUM` where a run shows the
+route, and names it. The `CRITICAL` row's admin "who can only replace or remove keys of the same kind" is one whose
+swaps leave the forgery open. (The owner, 2026-12-26.)
+
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
 Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
@@ -321,6 +338,16 @@ patterns", picks the pattern.
 | MEDIUM | No update path, and only the operator's own money is at stake; or the affected function dies but nothing is locked (an owner, admin, disband or rescue path still moves the money, or the contract holds none by design) |
 | LOW | A simple update fixes it (a live admin or owner upgrade, a setting, a sender's gas limit) and no funds are lost or locked for good without it, or the same act stays open to the affected party by another path (the owner, 2026-12-25) |
 | INFORMATIONAL | Breaks only if a key holder moves its own account to code, and only that holder loses by it. The finding says what to do first (rotate the key, upgrade, move the funds out, exit, enter); `impact` says what happens if the holder migrates unprepared (the owner, 2026-12-25) |
+
+**Signers who replace their own keys.** A key replacement or a new signer set that only the signers whose migration
+does the harm can make, by their own vote, is not an update by a live admin or owner. That includes a guardian-set
+upgrade in a core the contract trusts (Wormhole's). The signers are the ones whose migration causes the loss, so their
+own vote is not an outside update that users can count on. With no other update path, the card is `CRITICAL`. A
+contract that its own team can upgrade or reconfigure is rated by the `HIGH` row, as before. (The owner, 2026-12-25.)
+An upgrade is an update path even when only those same signers can vote for it: an upgrade can change the
+verification, while a key replacement swaps keys of the same kind. Such a contract is rated by the `HIGH` row, and so
+is one whose upgrade is a governance decision that reaches it only as a message those signers carry. (The owner,
+2026-12-26.)
 
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
@@ -388,6 +415,12 @@ when someone other than the holder sends the transaction that pushes it and does
 card names receive code that cannot take the stipend even when warm (code that writes storage or forwards value). A
 holder's own withdrawal runs the holder's code first, or warms it with an access list, and a wallet that only
 forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
+
+**A holder beside its verifier.** A contract that holds funds and releases them on a verifier's word (a portal, a
+vault, a token pool, a route) gets a card of its own when its own team must act: its own owner can switch the
+verifier, or it holds guards the verifier's card does not describe (a proposer or validator key, a challenge window, a
+guardian). Where the holder's administration is the verifier's own system, the verifier's card carries the holder's
+funds as `value.basis: escrow` and names the holder. (The owner, 2026-12-26.)
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
 retired copy) is not affected there; each copy in use is its own finding. Except PQ-20: the delegate's one card stands

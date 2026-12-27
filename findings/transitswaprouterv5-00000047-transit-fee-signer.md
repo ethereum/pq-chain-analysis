@@ -19,7 +19,7 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 321
+  usd: 371
   whose: users
   basis: held
 activity:
@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this WETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "92e74706952ef928b74ce6b070d1945921d39225a0a98fcadda7a183f75f9f21"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Below-rate fee needs an ecrecover signature from _fee_signer binding sender, amount, fee (BaseCore.sol:129,225,229-230); onlyExecutor changeTransitProxy (158); value.usd $371 recomputed at block 26438999."
+  claims: "cc5de078de557f3b9a4cc018007e0998fa70608cb4e0f4782c10bfd82ccf7acc"
 related: []
 ---
 
@@ -152,3 +158,4 @@ Swap entries call BaseCore.calculateTradeFee (lines 121-132): if fee < amount*_a
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: value recounted with the prices of #5500.
