@@ -178,7 +178,8 @@ resolve() answers on chain only for a name whose own resolver is set in the ENS 
 ### History
 
 - 2026-12-15: filed by skylenet's agent from the discover task ethereum/pq-chain-analysis#2850, beside the EIP-8151 notice on the same contract.
+- 2026-12-27: read for #2876 by parithosh:01a257b2-46d3; no name using it was found.
 
 ### Questions
 
-- Which names in the ENS registry resolve through this contract is not established from public data: the public ENS subgraph holds no domain whose resolver record names it, and no zone's record was read naming it. The Celo gateway URL shows it serves Namespace's Celo deployment; the served zone's node is unread.
+- Does any name use this resolver? No ENS record is known to name it: a search of the registry's NewResolver logs in blocks 16,500,000 to 26,720,000 found none, and the traces in blocks 23,500,000 to 26,720,000 hold one call to it, from its deployment. No check here can show that absence, so the entry stays a candidate.
