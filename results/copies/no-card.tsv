@@ -328,6 +328,7 @@ family	address	why
 0x89b7d619d78500d0610484da0ed0da116db53754c48b37e5cc259051abbe534d	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8a6a125d70e0cc4addd4da632135ad3f7b054abd630398d7eeccd0e951892bf2	0x58aa3d34631a3246c5f314dab59b30d67132a90c	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0x8b9db205cf887b8ca94b037492c9c4965e3befd5a77efd4129e3716891a9f62e	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x8c272e4ba4e9d7960538d60f737c91e693f4f7c00f287b11fc2060d0b0af8933	0x291b079cfeb16de397be079338c43ea21239d085	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0x8c352448225aea4cb40f0bddb46d2d26bc383a362a83fb4acc0ad5d6c7bac22b	0xb8abc1490c4fd684015354d04c34a33c73536db3	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0x8c84db13deb5107e22e88af5b9d7d8df713ccd25100ae59a01f1e8336b3ec54b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8cb52bc09d17d186477de573962cec1bcbfa54c7bc258a7fe653679aafe67c29	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -503,6 +504,7 @@ family	address	why
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xc6ba1932d5ae613c266154771e230626554d63e9	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xe427ddacd5975fee51764980a47acb5f328df76f	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xf2d894c2b6c12371b37a712f28de54387192c81a	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd632d0ca9fa2aec251eee6d03f6c260d3597d7ac16e60727b161f890646956ed	0x52d942f5f9c47971499946d83657700ccd2d708a	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0xd6d49957ea906dad7af2dfd4990dda59d0374d3447e5ce4d31f3e083abf4b1e3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd7485cf542b80db30cefde6629929b2c14f5206333b0eb17c12fdb8014549274	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	*	not yet asked: tools/copies.py has not asked this family's other addresses
