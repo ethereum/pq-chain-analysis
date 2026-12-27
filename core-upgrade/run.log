@@ -1,0 +1,44 @@
+Ran 1 test for test/W.t.sol:CoreUpgrade
+[PASS] test_core_upgrade_reaches_its_users() (gas: 9366495)
+Logs:
+  upgrade signed by 12 guardians accepted: 0
+  before: a message signed by 13 guardians is valid: 1
+  upgrade signed by 13 guardians accepted: 1
+  caterc20-b4357054 (calls the core bridge): no message function tried here; it calls the same address
+  contract-1c0c8cda (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-43e5c369 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-52e26495 (calls the core bridge): no message function tried here; it calls the same address
+  contract-853046a4 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-8b782997 (calls the core bridge): no message function tried here; it calls the same address
+  contract-a4ef5efb (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-acce9a55 (calls the core bridge): no message function tried here; it calls the same address
+  contract-bc51bbb3 (calls the core bridge): no message function tried here; it calls the same address
+  contract-d89e8408 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-dbafea29 (calls the core bridge): no message function tried here; it calls the same address
+  contract-ee15eef1 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-f38c7154 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contract-fcdaa9fd (calls the core bridge): no message function tried here; it calls the same address
+  lockbox-963ad432 (calls the core bridge): redeem(bytes) refuses the ECDSA-signed message
+  mayancircle-26cafc45 (calls the core bridge): no message function tried here; it calls the same address
+  mayancircle-6731eb1c (calls the core bridge): no message function tried here; it calls the same address
+  mayancircle-875d6d37 (calls the core bridge): no message function tried here; it calls the same address
+  mayancircle-87f74e14 (calls the core bridge): no message function tried here; it calls the same address
+  mayancircle-f18f9234 (calls the core bridge): no message function tried here; it calls the same address
+  mpsfactory-28d8f451 (calls the core bridge): no message function tried here; it calls the same address
+  mpsfactory-eae6cfa1 (calls the core bridge): no message function tried here; it calls the same address
+  mpsfactory-fa829c5e (calls the core bridge): no message function tried here; it calls the same address
+  nttmanager-0b6ba3bc (calls the core bridge): receiveMessage(bytes) refuses the ECDSA-signed message
+  nttmanager-495fe6c2 (calls the core bridge): receiveMessage(bytes) refuses the ECDSA-signed message
+  nttmanager-e75d09c2 (calls the core bridge): receiveMessage(bytes) refuses the ECDSA-signed message
+  swiftsource-4bf9de6c (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  swiftsource-57a6f5cd (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  swiftsource-5bd484dd (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  swiftsource-95a479e2 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  swiftsource-c05fb021 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  swiftsource-df1ded35 (calls the core bridge): unlockSingle(bytes) refuses the ECDSA-signed message
+  contracts that call the core bridge: 32
+  of those, message functions run and refused: 17
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 63.40s (63.39s CPU time)
+
+Ran 1 test suite in 63.40s (63.40s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
