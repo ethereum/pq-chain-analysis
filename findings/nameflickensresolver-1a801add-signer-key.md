@@ -3,8 +3,8 @@ id: nameflickensresolver-1a801add-signer-key
 format: 2
 title: "Nameflick's ENS resolver trusts answers signed with one ECDSA key"
 status: confirmed
-severity: LOW
-justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; no function here can bring a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Move the names to a resolver that keeps records on chain or checks a post-quantum signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
 evidence_level: source
 checks:
 - id: "recover"
@@ -143,7 +143,7 @@ related:
 
 ## What happens
 
-This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key can make those names point to its own address. The contract holds no funds.
+This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
@@ -153,7 +153,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the stored gateway URL. The client then calls resolveWithProof, a view function: SignatureVerifier.verify (SignatureVerifier.sol lines 40-55) recovers the signer of the gateway's response with OpenZeppelin ECDSA.recover (ecrecover, ECDSA.sol line 152), and resolveWithProof requires signers[signer] (NameflickENSResolver.sol line 387). addSigners and removeSigners (lines 165-181, onlyOwner) edit the list. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are the answer expiry and the signer list, which holds a key without code, and the owner key that edits it has sent transactions.
+resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the stored gateway URL. The client then calls resolveWithProof, a view function: SignatureVerifier.verify (SignatureVerifier.sol lines 40-55) recovers the signer of the gateway's response with OpenZeppelin ECDSA.recover (ecrecover, ECDSA.sol line 152), and resolveWithProof requires signers[signer] (NameflickENSResolver.sol line 387). addSigners and removeSigners (lines 165-181, onlyOwner) edit the list. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (NewResolver logs in blocks 15,000,000 to 26,700,000, Xatu), so it is rated by design. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are the answer expiry and the signer list, which holds a key without code, and the owner key that edits it has sent transactions.
 
 ### Checks
 
@@ -171,3 +171,4 @@ resolve and addr revert with OffchainLookup (EIP-3668) pointing clients at the s
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the signer list and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.

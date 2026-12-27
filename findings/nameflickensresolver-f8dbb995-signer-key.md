@@ -3,8 +3,8 @@ id: nameflickensresolver-f8dbb995-signer-key
 format: 2
 title: "Name resolver accepts answers on one stored key's forgeable signature"
 status: confirmed
-severity: LOW
-justification: "A forged answer moves nothing here; the owner can replace the signer by a direct call."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; the fix is a new resolver, which each name's owner must pick."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Deploy a resolver that checks a post-quantum gateway signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and have each name's owner point its ENS record at it."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -97,6 +97,24 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [evidence-2, justification, action, notes]
+- id: name-resolver
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0xa8ac5a9e11e8d315f783258b527fc1e8eeee7bc7b8056aab0a1fa407a27a7852"]
+  is: "0xf8dbb995ee1a6abe1b78e1dc92ab6d9119413ec4"
+  says: "the ENS registry names this contract the resolver of the name 0xa8ac5a9e"
+  for: [evidence-3, action, justification, notes, what]
+- id: name-owner
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: owner(bytes32)(address)
+  args: ["0xa8ac5a9e11e8d315f783258b527fc1e8eeee7bc7b8056aab0a1fa407a27a7852"]
+  is: "0x4f9e155945009828f6d6b10bad350b5e1c128650"
+  says: "the owner of the name 0xa8ac5a9e in the ENS registry is 0x4f9e1559"
+  for: [evidence-3, action, justification, notes]
+- id: move-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/f0b046424fe82c82d846261fc1d287580de2ee89/gateway-resolvers/run.log
+  says: "on a fork the owner pointed the name at a new resolver, and no other account could"
+  for: [evidence-3, action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -115,18 +133,19 @@ related:
 
 ## What happens
 
-This ENS resolver sends lookups to a gateway and accepts an answer that a stored key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's. The contract holds nothing.
+This ENS resolver sends lookups to a gateway and accepts an answer that a stored key signed with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
 - [resolveWithProof](https://etherscan.io/address/0xf8dbb995ee1a6abe1b78e1dc92ab6d9119413ec4#code) recovers the answer's signer with ECDSA and requires it to be in the stored signer list.
 - The [owner](https://etherscan.io/address/0x4f9e155945009828f6d6b10bad350b5e1c128650) can store another key, which still signs with ECDSA.
+- [The ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e) names this contract the resolver of an ENS name. Its [owner](https://etherscan.io/address/0x4f9e155945009828f6d6b10bad350b5e1c128650), a key-held account, can pick another.
 
 ## Reviewer notes
 
 ### Mechanism
 
-resolve reverts with OffchainLookup for names it can't answer on chain; the client fetches from the gateway and calls resolveWithProof (NameflickENSResolver.sol 374-385), where SignatureVerifier.verify recovers the signer with ECDSA and signers[signer] is required. addSigners and removeSigners are the owner's. The signed path is live: a key is listed and resolveWithProof is open to any account. Rated LOW (exposure rubric): an auxiliary check through which nothing the contract holds can be taken.
+resolve reverts with OffchainLookup for names it can't answer on chain; the client fetches from the gateway and calls resolveWithProof (NameflickENSResolver.sol 374-385), where SignatureVerifier.verify recovers the signer with ECDSA and signers[signer] is required. addSigners and removeSigners are the owner's. The signed path is live: a key is listed and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of the name 0xa8ac5a9e, a key-held account, 0x4f9e1559, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -143,3 +162,4 @@ resolve reverts with OffchainLookup for names it can't answer on chain; the clie
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.

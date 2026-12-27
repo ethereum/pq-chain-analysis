@@ -3,8 +3,8 @@ id: offchainresolver-9acf3162-signer-key
 format: 2
 title: "Fluidkey resolver accepts answers on a listed key's forgeable signature"
 status: confirmed
-severity: LOW
-justification: "A forged answer moves nothing here; the owner can replace the key by a direct call."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; the fix is a new resolver, which each name's owner must pick."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Deploy a resolver that checks a post-quantum gateway signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and have each name's owner point its ENS record at it."
 evidence_level: source
 checks:
 - id: "proof"
@@ -73,6 +73,36 @@ checks:
   is: 3
   says: "the owner Safe needs three signatures"
   for: [justification, notes]
+- id: name-resolver
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x1868839acf4dc7b4a8c54131220b61009f91df235b0609a3769491a261b5f633"]
+  is: "0x9acf316290aaa62edafdddac48b124032c36eb3c"
+  says: "the ENS registry names this contract the resolver of fkey.id"
+  for: [evidence-3, action, justification, notes, what]
+- id: name-owner
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: owner(bytes32)(address)
+  args: ["0x1868839acf4dc7b4a8c54131220b61009f91df235b0609a3769491a261b5f633"]
+  is: "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
+  says: "the owner of fkey.id in the ENS registry is 0xdcc34c0d"
+  for: [evidence-3, action, justification, notes]
+- id: name-safe
+  call: "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
+  fn: getThreshold()(uint256)
+  is: "3"
+  says: "that owner is a Safe that needs 3 approvals"
+  for: [evidence-3, notes]
+- id: name-safe-guard
+  storage: "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the Safe has no guard that could refuse a transaction"
+  for: [notes]
+- id: move-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/f0b046424fe82c82d846261fc1d287580de2ee89/gateway-resolvers/run.log
+  says: "on a fork the owner pointed the name at a new resolver, and no other account could"
+  for: [evidence-3, action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -91,18 +121,19 @@ related:
 
 ## What happens
 
-This ENS resolver for Fluidkey accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's. The contract holds nothing.
+This ENS resolver for Fluidkey accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
 - [resolveWithProof](https://etherscan.io/address/0x9acf316290aaa62edafdddac48b124032c36eb3c#code) needs the ECDSA-recovered signer in the stored set; setSigners is owner-only.
 - The [owner](https://etherscan.io/address/0xdcc34c0da55cef7aed38bb749ad97dac12a9936c) can list another key, which still signs with ECDSA.
+- [The ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e) names this contract the resolver of fkey.id. Its [owner](https://etherscan.io/address/0xdcc34c0da55cef7aed38bb749ad97dac12a9936c), a 3-of-5 Safe, can pick another.
 
 ## Reviewer notes
 
 ### Mechanism
 
-resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (OffChainResolver.sol 97-103), which recovers the signer with ECDSA, checks the expiry and requires a listed key. The owner adds and removes keys. The signed path is live: resolveWithProof is open to any account and requires a listed signer; the owner can set signers. Rated LOW (exposure rubric): an auxiliary check through which nothing the contract holds can be taken.
+resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (OffChainResolver.sol 97-103), which recovers the signer with ECDSA, checks the expiry and requires a listed key. The owner adds and removes keys. The signed path is live: resolveWithProof is open to any account and requires a listed signer; the owner can set signers. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of fkey.id, a 3-of-5 Safe, 0xdcc34c0d, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -119,3 +150,4 @@ resolve reverts with OffchainLookup; the client fetches from the gateway and cal
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.

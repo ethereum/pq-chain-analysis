@@ -3,8 +3,8 @@ id: offchainresolver-328949ae-signer-key
 format: 2
 title: "ENS resolver at ens.squads.id trusts answers signed with one ECDSA key"
 status: confirmed
-severity: LOW
-justification: "A forged answer misdirects names it serves; the owner can add keys but remove none, and names can move."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; the fix is a new resolver, which each name's owner must pick."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Move the names to a resolver that keeps records on chain or checks a post-quantum signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and have each name's owner point its ENS record at it."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -133,6 +133,24 @@ checks:
   says: "the code has no removeSigners function"
   for:
   - justification
+- id: name-resolver
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x7fa20db15fe451979251bde76362c0b7f90c532c70e0f4952ca5ebb0b9aa77ea"]
+  is: "0x328949aef38c8643b73d10038142058844f60f0b"
+  says: "the ENS registry names this contract the resolver of squads.id"
+  for: [evidence-2, action, justification, notes, what]
+- id: name-owner
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: owner(bytes32)(address)
+  args: ["0x7fa20db15fe451979251bde76362c0b7f90c532c70e0f4952ca5ebb0b9aa77ea"]
+  is: "0x0366054b64972974bbc1814c125364a18aac0093"
+  says: "the owner of squads.id in the ENS registry is 0x0366054b"
+  for: [evidence-2, action, justification, notes]
+- id: move-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/f0b046424fe82c82d846261fc1d287580de2ee89/gateway-resolvers/run.log
+  says: "on a fork the owner pointed the name at a new resolver, and no other account could"
+  for: [evidence-2, action, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -157,17 +175,18 @@ related:
 
 ## What happens
 
-This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key can make those names point to its own address. The contract holds no funds.
+This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
 - [resolveWithProof](https://etherscan.io/address/0x328949aef38c8643b73d10038142058844f60f0b#code) recovers the gateway's signature with ECDSA and requires the signer to be on the stored list.
+- [The ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e) names this contract the resolver of squads.id. Its [owner](https://etherscan.io/address/0x0366054b64972974bbc1814c125364a18aac0093), a key-held account, can pick another.
 
 ## Reviewer notes
 
 ### Mechanism
 
-resolve reverts with OffchainLookup pointing clients to the gateway URL stored in url (ens.squads.id). setSigners (lines 205-210, onlyOwner) only adds keys; nothing removes one. initialize is closed: the constructor disables initializers (Initializable slot reads max uint64), so url and the signer list were set through setURL and setSigners by the owner. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are each answer's expiry and the signer list, which holds a key without code, and the owner key that adds keys has sent transactions.
+resolve reverts with OffchainLookup pointing clients to the gateway URL stored in url (ens.squads.id). setSigners (lines 205-210, onlyOwner) only adds keys; nothing removes one. initialize is closed: the constructor disables initializers (Initializable slot reads max uint64), so url and the signer list were set through setURL and setSigners by the owner. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of squads.id, a key-held account, 0x0366054b, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are each answer's expiry and the signer list, which holds a key without code, and the owner key that adds keys has sent transactions.
 
 ### Checks
 
@@ -186,3 +205,4 @@ resolve reverts with OffchainLookup pointing clients to the gateway URL stored i
 
 - 2026-12-24: confirmed by a second reader: the signer list and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).
 - 2026-12-24: second reader: justification corrected, the owner adds keys but no function removes one; rating unchanged.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.

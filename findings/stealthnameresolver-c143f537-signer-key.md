@@ -3,8 +3,8 @@ id: stealthnameresolver-c143f537-signer-key
 format: 2
 title: "Name resolver accepts answers on a listed key's forgeable signature"
 status: confirmed
-severity: LOW
-justification: "A forged answer moves nothing here; the registry's owner can replace the key by a direct call."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; no function here can bring a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Deploy a resolver that checks a post-quantum gateway signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
 evidence_level: source
 checks:
 - id: "recover"
@@ -103,7 +103,7 @@ related:
 
 ## What happens
 
-This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's. The contract holds nothing.
+This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
@@ -114,7 +114,7 @@ This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA
 
 ### Mechanism
 
-The callback resolveWithProof (35-46) recovers the signer of the answer with ECDSA and requires the registry's isGatewaySigner. setGatewaySigner is the registry owner's. The signed path is live: a gateway signer is registered and resolveWithProof is open to any account. Rated LOW (exposure rubric): an auxiliary check through which nothing the contract holds can be taken.
+The callback resolveWithProof (35-46) recovers the signer of the answer with ECDSA and requires the registry's isGatewaySigner. setGatewaySigner is the registry owner's. The signed path is live: a gateway signer is registered and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (NewResolver logs in blocks 15,000,000 to 26,700,000, Xatu), so it is rated by design. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -131,3 +131,4 @@ The callback resolveWithProof (35-46) recovers the signer of the answer with ECD
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
