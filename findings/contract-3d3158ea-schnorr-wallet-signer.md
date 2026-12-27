@@ -2,7 +2,7 @@
 id: contract-3d3158ea-schnorr-wallet-signer
 format: 2
 title: A smart wallet's Schnorr signer uses a key a quantum attacker could recover
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the stored key authorizes the wallet; its admin account can upgrade the implementation to fix it.
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a post-quantum signer implementation and call upgradeToAndCall from the wallet's admin account.
+action: Upgrade to a post-quantum signer from the admin account, and move the admin role off plain keys to post-quantum accounts.
 evidence_level: bytecode
 checks:
 - id: curve-check
@@ -96,12 +96,44 @@ checks:
   ok: true
   says: "the admin account upgraded the wallet to this implementation"
   for: [evidence-2, justification, action]
+- id: admin-eoa
+  code: "0xb11b37a47b120beaed9b06910d951209d5cf80f1"
+  is: empty
+  says: "the admin account that sent the upgrades is a plain key"
+  for: [admin, action, notes]
+- id: admin-upgrade
+  call: "0x3d3158ea79a204aadb379f6a77fd3fd8fad5bc03"
+  data: "0x4f1ef286000000000000000000000000bdc1ab9f29af9fa03b03c9802dc2809b91e76b8500000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb11b37a47b120beaed9b06910d951209d5cf80f1"
+  is: "0x"
+  says: "an upgrade sent by that account goes through at the block"
+  for: [justification, action, evidence-2]
+- id: admin-upgrade-control
+  call: "0x3d3158ea79a204aadb379f6a77fd3fd8fad5bc03"
+  data: "0x4f1ef286000000000000000000000000bdc1ab9f29af9fa03b03c9802dc2809b91e76b8500000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0xe2517d3f00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000"
+  says: "the same upgrade from an account without the admin role is refused"
+  for: [justification, action]
+- id: admin-role-third
+  call: "0x3d3158ea79a204aadb379f6a77fd3fd8fad5bc03"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x3066fc3d1e2707843d52c77d433e529a74033b67"]
+  is: true
+  says: "a third account, a contract, also holds the admin role"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,720,000. The implementation holds the secp256k1 curve check and an ecrecover call, answers ERC-1271, and the wallet's key point is public (PX). The proxy is EIP-1967 with a UUPS upgradeToAndCall; the plain key 0xb11b37a4 holds the admin role, sent the upgrade to this implementation, and an upgrade from it succeeds at the block while one from another account reverts with AccessControlUnauthorizedAccount. The fix is a contract upgrade by one live team: MEDIUM for PQ-12 as one wallet. The action now also moves the admin role, a side authority that can replace the signer. Bytecode-level evidence matches evidence_level and the confirmed sister card."
+  claims: "0f811d889276e3465f915567b2962545483ca82d6efda38a2ec44f36485cf2a1"
 related: [contract-40a93f68-schnorr-wallet-signer]
 ---
 
@@ -120,8 +152,11 @@ This wallet's signer is a secp256k1 public key, stored as a curve point, and it 
 
 The sister of 0x40a93f68 (contract-40a93f68-schnorr-wallet-signer), on the same implementation with a key of its own. initialize stores the point after the curve check; isValidSignature verifies a Schnorr signature against it with an ecrecover call. The implementation was replaced twice since that card was read (0x74ad27e3 at block 26,642,185, this one at 26,688,567); the curve check and the ecrecover call are still in the code.
 
+Three accounts hold the admin role at the block: the plain key 0xb11b37a4, which sent every upgrade, a Safe that one owner can use alone, and the contract 0x3066fc3d. Each can upgrade the wallet, so a forged admin key takes it too.
+
 ### Checks
 
+- Role holders from the wallet's RoleGranted and RoleRevoked logs since its creation (block 26,205,543), each checked with hasRole at block 26,720,000. An upgrade to the current implementation, sent by 0xb11b37a4, succeeds at the block; from another account it reverts with AccessControlUnauthorizedAccount.
 - eth_getCode at block 26,720,000: 141 bytes
 - EIP-1967 implementation slot at block 26,720,000: 0xbdc1ab9f29af9fa03b03c9802dc2809b91e76b85
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,720,000: no answer
@@ -134,3 +169,4 @@ The sister of 0x40a93f68 (contract-40a93f68-schnorr-wallet-signer), on the same 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
+- 2026-12-27: confirmed for #5828 by skylenet: the admin's upgrade run at the block; the action now also moves the admin role. MEDIUM unchanged.
