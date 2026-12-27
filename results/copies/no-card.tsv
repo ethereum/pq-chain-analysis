@@ -69,7 +69,6 @@ family	address	why
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb1652103c9462769cf9ec2a3f9d05983cc97cf1a	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb25b9d4216ab3d7795adf1da4d22948992490314	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb4886021f8ef9e7445f741e363bddd1aefb94894	check proposer-self gives FAIL: False here, and the card's what rest on it
-0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb747c1486d8aca1d13018b574701f325f497d198	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb8487cba63b5d3f2cfc4be74df2016f6d7bd0153	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xbc8353de02ca5dc7f0064b030eace040089af224	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xc5dfc8c6acbaadbcdccfc49ef536b4321456be15	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
