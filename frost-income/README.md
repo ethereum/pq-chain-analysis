@@ -15,3 +15,19 @@ After the distributions up to day 20,803, the first with income, the forger call
 150,000,000,000 units (18 decimals; the sums are far below a cent).
 
 The two custodians are plain accounts that have sent transactions, so their public keys are known.
+
+## New custodians end it
+
+`switch.py`, on a fresh fork at the same block (`switch-output.txt`). The registry `0x7c399e6c` asks only who sends an
+acknowledgement, so a custodian can be a contract account that checks any signature scheme.
+
+| Step | Result |
+|---|---|
+| Add a custodian with the group's approval alone | Refused (`0xcf04c1d7`) |
+| Add two contract accounts and remove the two old custodians, with the group's approval and the custodians' acknowledgements | Accepted |
+| The forged payout again, with the old custodians' keys | Refused: the acknowledgements (`0x809494e8`), then the distribution (`0x2ce87eeb`) |
+| The distributions up to day 20,803 with the new custodians, without the forger's debt | Accepted |
+| The staker `0xcb8ab2c0` claims that day's income | Paid; the forger's claim is refused |
+
+A custodian must hold a stake of the pool's token, so the new accounts stake first. Moving the present accounts themselves
+to post-quantum authorisation needs no change here, because their addresses stay the same.
