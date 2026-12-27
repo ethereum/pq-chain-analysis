@@ -328,6 +328,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Anubis eid 30465: 2 required + 1-of-2 optional ECDSA DVNs (2,2 + 1 = 5 keys); adapter holds 312.34 TSLAon; five-key simulation releases all, four refused; delegate Safe 2-of-3."
   claims: "02bbdeb411b36e951e84c807c40a2f9c125036b0859eb3160eb5b2d2c40d1251"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold at 26,700,000; getOwners on 0x8893335c lists 3 owners, matching its 2 of 3"
+  claims: "15ad9aeb06026a73dd20612256170458065e1787b97f4ea47213bcfd4c269fe4"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-3a4636e9-dvn-ecdsa-signers

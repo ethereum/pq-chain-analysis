@@ -261,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wormhole NTT manager in locking mode, one transceiver, threshold 1, guardian set 8 (13 of 19): 13 test keys release 516,554 deJAAA, 12 release nothing; owner Safe's second-transceiver fix simulated."
   claims: "8610f92d52fa394212c10f2f7062403c99abf438b146b3e80c8652ac64c943d2"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0xd9d30ab4 lists 8 owners, matching its 4 of 8"
+  claims: "3e50154f3afc68f2758d1ba66a47254334e284bbf812dc9e587512897b0cd3bd"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

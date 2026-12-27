@@ -367,6 +367,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BNB eid 30102: 4 required ECDSA DVNs (2,2,1,1 = 6 keys); adapter holds 470,269,572 STO; six-key simulation releases all, five refused; delegate Safe 4-of-6 can reset verifiers."
   claims: "e9da820e967b11b139eb432f103b4c26d99a667181639e5f9dd96157b351d873"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold at 26,700,000; getOwners on 0x0014b2f4 lists 6 owners, matching its 4 of 6"
+  claims: "3bbd2b9857f7bcea26ac92ca8061253ac4cbf9b476be1ed62c45c72070333a26"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Route names no ISM so Mailbox default applies; module needs 4 of 6 ECDSA validators; four test keys release all 227,553,820 SPA through the real Mailbox, three release nothing; 3-signature Safe sets another module."
   claims: "01a5f59750901b87a6276f9c9b9a963aa126ff2aeef979bccbdfad8b07de8ffd"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 13 checks hold at 26,700,000; getOwners on 0x86c87113 lists 5 owners, matching its 3 of 5"
+  claims: "ec3dc70b104a1770cddb02800c5857f342cb9a7af94e64bda261401a5f64aa40"
 related:
 - staticmerklerootmultisigism-7dc64c96-signer-quorum
 ---

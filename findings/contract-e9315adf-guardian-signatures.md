@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Locking-mode NTT manager, threshold 1, 13 of 19 guardians: 13 test keys release 1,729,050 RED, 12 release nothing; owner Safe (threshold 3) second-transceiver fix simulated; balance read on node."
   claims: "9c654a6df11fc88f228ef9e55edf40c57c752f059a09ce0b8ac6a3ca2cdd3a6d"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0x5754e3ef lists 5 owners, matching its 3 of 5"
+  claims: "ca122c0cb6d1651f0f0ed8f4b42582b300e96ea2b0dedd650ac9417920e9e14b"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

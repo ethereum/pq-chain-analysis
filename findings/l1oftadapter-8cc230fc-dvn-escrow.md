@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two required verifiers (2+1 keys): three test keys release 137,713 bUSD0 through the real route, one short releases nothing; config, peer, 8-signature Safe delegate and balance read on node."
   claims: "ef036450cbd0c67a916c3077e6053958b875f57de2e6b3d08a7dd34e634d5a02"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 14 checks hold at 26,700,000; getOwners on 0x6e9d65ec lists 15 owners, matching its 8 of 15"
+  claims: "845fe8e7f3fca8ed0448a2dd465ccefd57795c496c2f5898f8599c5005e1a171"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
