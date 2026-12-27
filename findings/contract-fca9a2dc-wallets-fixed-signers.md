@@ -2,7 +2,7 @@
 id: contract-fca9a2dc-wallets-fixed-signers
 format: 2
 title: "Smart wallet stops obeying its fixed key once that account takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if the key's account takes real code; it can send its own operation, so its wallet vouches first."
 category: "migration-notice"
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: wallet takes only EntryPoint v0.8, whose handleOps accepts a caller with code (check passes), so the controller vouches first (covered); funds-locked if unprepared"
+  claims: "5230a67b1c983175aadca27963bbcf70a4055ce2ac06c984af260ceb47eb684a"
 related: []
 ---
 
