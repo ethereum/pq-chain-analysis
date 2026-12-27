@@ -197,7 +197,7 @@ checks:
   says: "a delivered message mints 20 billion BUGFINDER: balance 0 to 20,000,000,000"
   for: ["what", "justification", "notes", "evidence-2", "whose"]
 - id: "route-run"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
   says: "the record of the fork run: a contract with its own check in charge, one BUGFINDER message delivered, forgeries refused"
   for: [what, justification, action, evidence-3, notes]
 sources:
@@ -229,7 +229,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Fi
 
 - The [verifier](https://etherscan.io/address/0x5db1ccc7f96c0e08e584a5c976bf7339155fd649#code) lets any account pass a message that carries one signature by the stored signer, checked with ecrecover.
 - [BUGFINDER](https://etherscan.io/address/0xe2432118b34c36d0f8f1085e57e6f923190df964) mints on such a message. Its only pool on Ethereum holds almost no ETH, so a forged mint could be sold for nearly nothing today.
-- [The verifier's owner](https://etherscan.io/address/0x75d8bd874bf1c3141d4850229daa3cbf8f5576ab) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new owner contract set a fresh one for one message; forged messages were refused.
+- [The verifier's owner](https://etherscan.io/address/0x75d8bd874bf1c3141d4850229daa3cbf8f5576ab) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new owner contract set a fresh one for one message; forged messages were refused.
 
 ## Reviewer notes
 
@@ -237,7 +237,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Fi
 
 verify (src/MultiPoolsDVN.sol line 173) recovers the signer of an eth_sign hash of header, payload hash and chain id, compares it with dvnSigner and calls ReceiveUln302.verify. The tokens mint on delivery and lzReceive checks no cap. The launch contracts 0xf78a76ad and 0xd7ad185f own the tokens and control their settings, but neither has a setConfig selector. The same key, 0xed733ba4, signs for 0x5c9e2fbe as well.
 
-Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. The owner is a plain account, so it has to hand over before its key can be forged. Nobody can move the tokens to another verifier. Retiring the signer alone is no fix: it closes the bridge and strands the tokens on other chains.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The owner is a plain account, so it has to hand over before its key can be forged. Nobody can move the tokens to another verifier. Retiring the signer alone is no fix: it closes the bridge and strands the tokens on other chains.
 
 ### Checks
 
@@ -251,7 +251,7 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 - Fork run at the block: one BUGFINDER message delivered through the new owner. Refused: messages by the old key, by the fresh key before and after it, and a copied proof.
 - Owners and delegates: three tokens belong to 0xf78a76ad and two to 0xd7ad185f; neither launch contract has a setConfig selector.
 - Tokens: BUGFINDER, TPOOL, KPRT and TEST (0x2ae35183) with about 13.5 billion each on Ethereum, and TEST (0x2bf6bd77) with none.
-- Bridge: Ethereum sent out 2 million TPOOL and took in 13.5 billion, so none sent from here is still outside. The last message is in block 25,730,788, for BUGFINDER.
+- Bridge: Ethereum sent out 2 million TPOOL and took in 13.5 billion, so none sent from here is still outside.
 - Pools: one ETH pool per token on Uniswap v4, no v2 or v3 pool. Other chains weren't read.
 - Multicall3 payout: a delivered message mints 20 billion BUGFINDER, balance 0 to 20,000,000,000 and supply 13.5 billion to 33.5 billion.
 
@@ -259,5 +259,5 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 
 - 2026-12-25: scaffolded at block 26700000 and written for #5279.
 - 2026-12-25: CRITICAL kept (R2, the owner): retiring the signer only closes the bridge.
-- 2026-12-25: confirmed by a DeepSeek reader: signer 1 of 1; five applications require it alone; the two launch contracts have no setConfig; Multicall3 payout mints 20 billion BUGFINDER.
+- 2026-12-25: confirmed by a DeepSeek reader: signer 1 of 1; five applications require it alone; the two launch contracts have no setConfig.
 - 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.

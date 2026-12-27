@@ -213,7 +213,7 @@ checks:
   says: "the owner can replace the keeper"
   for: [evidence-3, notes]
 - id: "route-run"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
   says: "the record of the fork run: a contract with its own check in charge, one MOOLS message delivered, forgeries refused"
   for: [what, justification, action, evidence-3, notes]
 sources:
@@ -239,7 +239,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. 25
 
 - The [verifier](https://etherscan.io/address/0x829310352947cc868c910dd133038bd837ef0000#code) lets any account pass a message that carries one signature by a listed signer, checked with ecrecover.
 - [MOOLS](https://etherscan.io/address/0xffdf46706c5fc8e808b9132a7ae368e31d514f82), the only one bridged often, mints on such a message. Its pools on Ethereum hold less than $1 that a forged mint could be sold for.
-- [The verifier's owner](https://etherscan.io/address/0x2391829e20d0d268a12d2841f95204cf44eaa1e3) sets the signers and the keeper. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new owner contract set a fresh signer for one message; forged messages were refused.
+- [The verifier's owner](https://etherscan.io/address/0x2391829e20d0d268a12d2841f95204cf44eaa1e3) sets the signers and the keeper. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new owner contract set a fresh signer for one message; forged messages were refused.
 
 ## Reviewer notes
 
@@ -247,7 +247,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. 25
 
 Unverified code. verify(bytes,bytes32,uint64,bytes) recovers one signer of an eth_sign hash of header, payload hash and chain id, looks it up in isValidSigner and calls ReceiveUln302.verify. Two signers are listed, 0x935c568e and 0xd251f0a8; either one is enough. The tokens (MultiPoolsToken) mint on delivery and lzReceive checks no cap. They give their settings to 0x87bcc0dd, whose only writer, configure(address), sets this verifier again and embeds it. VLAD (0xfd9c1961) alone still has an owner (0x61a4e6e6), who can call setDelegate and choose another verifier; the other 24 owners are renounced.
 
-Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. It removes both signers and takes over the keeper's role (slot 2, 0x60d28f3b), because the keeper, a plain account, can set signers too. In one transaction it then sets a fresh signer, passes one message with that signature and takes the signer out. The owner is a plain account, so it has to hand over before its key can be forged. Removing the signers alone is no fix: it closes the bridge and strands the tokens on other chains.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. It removes both signers and takes over the keeper's role (slot 2, 0x60d28f3b), because the keeper, a plain account, can set signers too. In one transaction it then sets a fresh signer, passes one message with that signature and takes the signer out. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The owner is a plain account, so it has to hand over before its key can be forged. Removing the signers alone is no fix: it closes the bridge and strands the tokens on other chains.
 
 ### Checks
 
@@ -258,9 +258,9 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 - Applications: 25, from the latest UlnConfigSet per application and chain in both receive libraries, re-read at block 26,700,000; all 25 require it alone
 - setConfig without this verifier is refused from the controller and another account; the controller 0x87bcc0dd embeds this verifier and has only configure(address)
 - Fork run at the block: one MOOLS message delivered through the new owner. Refused: messages by the old key, by the fresh key before and after it, a signer set by the old keeper, and a copied proof.
-- Bridge: Ethereum sent 14.5 billion MOOLS and took in 18.6 billion, so none sent from here remains outside; last message block 25,809,353. Eight other tokens had one to four messages, the rest none
+- Bridge: Ethereum sent 14.5 billion MOOLS and took in 18.6 billion, so none sent from here remains outside; last message block 25,809,353.
 - Pools: each token has one ETH Uniswap v4 pool; none pays ETH for a sale; no v2 or v3 pool; other chains weren't read
-- Multicall3 payout: a delivered message mints 20 billion MOOLS, balance 0 to 20,000,000,000, supply 17.576 to 37.576 billion
+- Multicall3 payout: a delivered message mints 20 billion MOOLS, balance 0 to 20,000,000,000
 
 ### History
 

@@ -195,7 +195,7 @@ checks:
   says: "a delivered message mints 1 MIGRATE: balance 0 to 1, local supply +1"
   for: ["what", "justification", "notes", "evidence-2", "whose"]
 - id: "route-run"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
   says: "the record of the fork run: a contract with its own check in charge, one MIGRATE message delivered, forgeries refused"
   for: [what, justification, action, evidence-3, notes]
 sources:
@@ -227,7 +227,7 @@ PangeaDVN approves cross-chain messages on one ECDSA signature. About 740 launch
 
 - [_quorumSigned](https://etherscan.io/address/0x5fa03555f186e53a644405817e1beac894bd6562#code) recovers the signer with ECDSA, and verify is open to any account that holds one valid signature.
 - [MIGRATE](https://etherscan.io/address/0x35eb5b01165a2bc3cc9e4cf97033bded7d0b36ea), one of these tokens, mints on a message that any two of its listed verifiers approve, this one among them.
-- [Its admin](https://etherscan.io/address/0x93620a4a7d45a770ff2e801eb84b03a7630ae8b6) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new admin contract set a fresh one for one message to MIGRATE; forged ones were refused.
+- [Its admin](https://etherscan.io/address/0x93620a4a7d45a770ff2e801eb84b03a7630ae8b6) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new admin contract set a fresh one for one message to MIGRATE; forged ones were refused.
 
 ## Reviewer notes
 
@@ -237,7 +237,7 @@ _quorumSigned (line 281-294) recovers each signature with ECDSA and checks the s
 
 739 applications list this verifier: 730 launch tokens under the factories 0x1d583e6e (332), 0x42cbf0f8 (225) and 0xf7052a4e (173), and 9 test tokens under other delegates. They accept two of five optional verifiers (Horizen, LayerZero Labs, Canary, Twinstake, this one) from BNB Chain, Solana and Base, and two of three from Robinhood Chain. The attacker can forge this one with Canary or Twinstake, one key each. The factories can't change the settings after launch; each token's owner can take them over and choose others.
 
-Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can become the admin. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. The admin is a plain account, so it has to hand over before its key can be forged. No creator has to act. The tokens take any two of their verifiers, so other pairs can still pass a message; those verifiers have cards of their own.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can become the admin. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The admin is a plain account, so it has to hand over before its key can be forged. No creator has to act. The tokens take any two of their verifiers, so other pairs can still pass a message; those verifiers have cards of their own.
 
 ### Checks
 
@@ -246,7 +246,7 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 - value at block 26,700,000: contract holds 0.00 ETH + 0 priced tokens = $0; locked pools behind the tokens hold 12.111 ETH = $18,886 at $1,559.36/ETH
 - Applications: latest UlnConfigSet event per application and chain in LayerZero's two receive libraries, re-read at the block: 739 applications, 2,180 rows with 2 of 5 optional verifiers and 736 with 2 of 3
 - Other verifiers read at the block: Horizen quorum 2 of 2 signers, LayerZero Labs 2 of 3, Canary 1 of 1, Twinstake 1 of 2
-- Locked pools: 732 Uniswap v4 pools quote these tokens in ETH; the largest, 0x6434e57e, holds 6.352 ETH and 0x373c863e 0.619 ETH
+- Locked pools: 732 Uniswap v4 pools quote these tokens in ETH
 - setConfig without this verifier is refused from the controller and another account; a token's owner can call it after taking over
 - Fork run at the block: one MIGRATE message delivered through the new admin. Refused: messages by the old key, by the fresh key before and after it, and a copied proof.
 - A delivered message to MIGRATE mints 1 MIGRATE for an account it names: balance 0 to 1 and supply +1, simulated with Multicall3
@@ -255,5 +255,5 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 ### History
 
 - 2026-12-25: scaffolded at block 26700000 and written for #5279.
-- 2026-12-25: confirmed by a second reader; applications recounted, pools measured.
+- 2026-12-25: confirmed by a second reader.
 - 2026-12-27: HIGH to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.

@@ -306,7 +306,7 @@ checks:
   says: "nor upgradeTo"
   for: [justification, notes]
 - id: "route-run"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
   says: "the record of the fork run: a contract with its own check in charge, one bridge message delivered, forgeries refused"
   for: [what, justification, action, evidence-3, notes]
 sources:
@@ -344,7 +344,7 @@ PangeaDVNV3 approves cross-chain messages on one ECDSA signature. Two bridges wi
 
 - [_quorumSigned](https://etherscan.io/address/0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f#code) recovers the signer with ECDSA, and verify is open to any account that holds one valid signature.
 - [GROYPER](https://etherscan.io/address/0x77c695ddcf01e5b00d66e928d9288673ac93e6ea) mints on a message that any two of its listed verifiers approve, this one among them; its creator can choose others.
-- [PangeaBridgeV4](https://etherscan.io/address/0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880#code) is bound to this verifier. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new admin contract set a fresh signer for one message to it; forged ones were refused.
+- [PangeaBridgeV4](https://etherscan.io/address/0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880#code) is bound to this verifier. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new admin contract set a fresh signer for one message to it; forged ones were refused.
 
 ## Reviewer notes
 
@@ -356,7 +356,7 @@ Adapters 0x2d6333e4, 0x06f2e616 and 0x7fd91f62 serve bridges 0x52a4b40f (31 coin
 
 138 applications list this verifier: 135 launch tokens (2 of 5 optional verifiers, or 2 of 3 from Robinhood Chain; factory 0x228cf77d can't change that after launch, each creator can) and the three bridge adapters (requiring this verifier and LayerZero Labs). Canary has one signer and Twinstake 1 of 2; forging this key and either mints a token.
 
-Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can become the admin. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. The admin is a plain account, so it has to hand over before its key can be forged. The bridges need this verifier, so forging LayerZero Labs' alone then gets nothing. The tokens take any two of their verifiers, so other pairs can still pass a message; those verifiers have cards of their own.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can become the admin. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The admin is a plain account, so it has to hand over before its key can be forged. The bridges need this verifier, so forging LayerZero Labs' alone then gets nothing. The tokens take any two of their verifiers, so other pairs can still pass a message; those verifiers have cards of their own.
 
 ### Checks
 
@@ -365,7 +365,6 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 - value: contract holds 0 ETH + 0 priced tokens = $0; locked pools 7.154 ETH + 32 bridge coins 0.031 ETH = 7.185 ETH ($11,204 at $1,559.36/ETH)
 - Applications: latest UlnConfigSet per application and chain in both receive libraries, re-read at the block: 138 applications, 377 rows 2 of 5, 130 rows 2 of 3, 12 requiring this verifier and LayerZero Labs
 - Pools: 104 Uniswap v4 ETH pools hold 7.154 ETH; largest 0x19993b3c 6.784 ETH
-- setConfig without this verifier is refused from the controller and another account
 - Fork run at the block: one E/ACC and one GROYPER message delivered through the new admin. Refused: messages by the old key, by the fresh key before and after it, and a copied proof.
 - A delivered message mints 1,000,000 E/ACC on 0x52a4b40f and 1,000,000 PANGEAV2 on 0x61713f12 (Multicall3)
 
@@ -373,6 +372,6 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 
 - 2026-12-25: scaffolded at block 26700000 and written for #5279.
 - 2026-12-25: HIGH to CRITICAL (R2, the owner): forged messages mint on two bridges and nobody can replace their verifiers.
-- 2026-12-25: confirmed by a second reader; applications recounted, pools measured.
-- 2026-12-26: checks added: no upgrade path. CRITICAL kept.
+- 2026-12-25: confirmed by a second reader.
+- 2026-12-26: no-upgrade checks added.
 - 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.

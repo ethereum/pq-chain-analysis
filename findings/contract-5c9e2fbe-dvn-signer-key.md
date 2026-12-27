@@ -183,7 +183,7 @@ checks:
   says: "a delivered message mints 20 billion END: balance 0 to 20,000,000,000"
   for: ["what", "justification", "notes", "evidence-2", "whose"]
 - id: "route-run"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
   says: "the record of the fork run: a contract with its own check in charge, one END message delivered, forgeries refused"
   for: [what, justification, action, evidence-3, notes]
 sources:
@@ -215,7 +215,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Fi
 
 - The [verifier](https://etherscan.io/address/0x5c9e2fbe672d29562a955b7b7cb11c804f460000#code) lets any account pass a message that carries one signature by the stored signer, checked with ecrecover.
 - [END](https://etherscan.io/address/0x39ede40a8b26962ac0b8a9ef403afd0ca0d4175b) mints on such a message. Its only pool on Ethereum holds almost no ETH, so a forged mint could be sold for nearly nothing today.
-- [The verifier's owner](https://etherscan.io/address/0x0f70a501931f921b7d5e065b90ea3b92ea1df679) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new owner contract set a fresh one for one message; forged messages were refused.
+- [The verifier's owner](https://etherscan.io/address/0x0f70a501931f921b7d5e065b90ea3b92ea1df679) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new owner contract set a fresh one for one message; forged messages were refused.
 
 ## Reviewer notes
 
@@ -223,7 +223,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Fi
 
 Unverified code. verify(bytes,bytes32,uint64,bytes) recovers the signer of an eth_sign hash of header, payload hash and chain id, compares it with dvnSigner and calls ReceiveUln302.verify. The tokens mint on delivery and lzReceive checks no cap. All five owners are renounced, and the contract that controls the settings, 0x22c16793, embeds this verifier and has only configure(address), so it can only write this same verifier again. The same key, 0xed733ba4, signs for MultiPoolsDVN 0x5db1ccc7 as well.
 
-Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. The owner is a plain account, so it has to hand over before its key can be forged. Nobody can move the tokens to another verifier. Retiring the signer alone is no fix: it closes the bridge and strands the tokens on other chains.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The owner is a plain account, so it has to hand over before its key can be forged. Nobody can move the tokens to another verifier. Retiring the signer alone is no fix: it closes the bridge and strands the tokens on other chains.
 
 ### Checks
 
@@ -245,5 +245,5 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 
 - 2026-12-25: scaffolded at block 26700000 and written for #5279.
 - 2026-12-25: CRITICAL kept (R2, the owner): retiring the signer only closes the bridge.
-- 2026-12-25: confirmed by a DeepSeek reader: signer 1 of 1; five applications require it alone; the controller embeds the verifier; Multicall3 payout mints 20 billion END.
+- 2026-12-25: confirmed by a DeepSeek reader: signer 1 of 1; five applications require it alone; the controller embeds the verifier.
 - 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.
