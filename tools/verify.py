@@ -955,6 +955,66 @@ def selftest_twin() -> list[str]:
             wrong.append("selftest: without an Etherscan key, Blockscout's answer stands")
     finally:
         nf.http_get, nf.etherscan_key, time.sleep = old
+    return wrong + selftest_routescan_twin()
+
+
+def selftest_routescan_twin() -> list[str]:
+    """Without an Etherscan key, Routescan serves a twin's record whole and unmarked: its constructor arguments are the
+    twin's (#5784). Only source whose arguments stand in this address's own creation input verifies it; a plain
+    deployment without them is not verified, and a creation that cannot be read or went through a factory settles
+    nothing. Synthetic answers: a verified control, a twin, a factory creation and an unreadable creation."""
+    own, twin, factory, unread = "0x" + "e1" * 20, "0x" + "e2" * 20, "0x" + "e3" * 20, "0x" + "e4" * 20
+    ours, theirs = "00" * 12 + "aa" * 20, "00" * 12 + "bb" * 20  # the constructor arguments: a signer each
+    init = "0x6080604052" + "00" * 40  # the creation code without its arguments
+    txs = {own: "0x" + "01" * 32, twin: "0x" + "02" * 32, factory: "0x" + "03" * 32}
+    created = {own: (None, init + ours), twin: (None, init + ours), factory: ("0x" + "f0" * 20, "0xdeadbeef")}
+
+    def get(url):
+        if "sourcify" in url:
+            return 404, {"match": None}
+        if "blockscout" in url:
+            return 200, {"creation_status": "success"}  # Blockscout: not verified, for all four
+        address = next(a for a in (own, twin, factory, unread, *txs.values()) if a in url)
+        if "getsourcecode" in url:
+            return 200, {"status": "1", "result": [{"ContractName": "Paymaster", "SourceCode": "contract Paymaster {}",
+                                                    "ConstructorArguments": theirs if address == twin else ours,
+                                                    "Proxy": "0", "Implementation": ""}]}
+        if "getcontractcreation" in url:
+            if address == unread:
+                return 500, None
+            return 200, {"status": "1", "result": [{"contractAddress": address, "txHash": txs[address],
+                                                    "contractFactory": "0x" + "f0" * 20 if address == factory else ""}]}
+        a = next(k for k, v in txs.items() if v == address)
+        return 200, {"result": {"to": created[a][0], "input": created[a][1]}}
+
+    def facts(address: str, code: str) -> list[tuple[str, str, str]]:
+        head = {"block": 1, "contract": {"address": address, "upgradeable": "no", "admin": "", "code": code,
+                                         **({"name": "Paymaster"} if code == "verified" else {})}, "checks": []}
+        return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
+
+    def read_facts(address, block, names=True, valuer=None):
+        ok, name = nf.verification(address) if names else (False, "")
+        return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
+
+    old = nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep
+    nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep = get, read_facts, lambda: "", lambda _: None
+    key = os.environ.pop("ETHERSCAN_API_KEY", None)
+    wrong = []
+    try:
+        for address, code, want in ((own, "verified", [OK, OK]), (twin, "bytecode", [OK, OK]),
+                                    (twin, "verified", [FAIL, FAIL]), (own, "bytecode", [FAIL, FAIL])):
+            got = facts(address, code)
+            if [s for _, s, _ in got] != want or any(x.startswith("could not run") for _, _, x in got):
+                wrong.append(f"selftest: Routescan {'twin' if address == twin else 'own'} source, a {code} card: {got}, expected {want}")
+        for address in (factory, unread):  # twin or not cannot be told: never verified, never a refutation
+            got = facts(address, "bytecode")
+            if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+                wrong.append(f"selftest: Routescan source whose creation cannot be matched, a bytecode card: {got}, "
+                             "expected name and code that could not run")
+    finally:
+        nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep = old
+        if key is not None:
+            os.environ["ETHERSCAN_API_KEY"] = key
     return wrong
 
 
