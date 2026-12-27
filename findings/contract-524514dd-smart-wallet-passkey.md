@@ -2,7 +2,7 @@
 id: contract-524514dd-smart-wallet-passkey
 format: 2
 title: 'Smart wallet with a passkey admin owner a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'A P-256 passkey owner is an admin of the wallet; its owners can add a post-quantum validator and remove it.'
 category: classical-exposure
@@ -143,6 +143,23 @@ checks:
   ref: 'https://github.com/okx/Wallet-Release/blob/5e957c3b3bb3df152eda795cc839895769f96543/src/consts.ts'
   says: 'OKX''s own repository maps ANDROID_PACKAGE_NAME to com.okinc.okex.gp, the package the creating assertion names as its origin'
   for: [project]
+- id: passkey-count
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/091c79b4044f740e02ae6e004f7050a8e82213e9/passkey-owners/README.md
+  says: "111,170 accounts on this logic added a built-in passkey owner, each as an admin; 20 of 20 sampled still have it"
+  for: [notes]
+- id: remove-self
+  call: "0x524514dd67ddd277777095db9c9eebd8320f715f"
+  fn: removeOwner(bytes32)()
+  args: ["0x3a3783c34c4143bb1f015f0eb5af7202e42006f7294582a3486c5969eeb0b9cf"]
+  from: "0x524514dd67ddd277777095db9c9eebd8320f715f"
+  is: "0x"
+  says: "the wallet itself can remove the passkey owner"
+  for: [action, justification]
+- id: add-selector
+  selector: "0x36d3cbd83961868398d056efbf50f5ce15528c0d"
+  fn: addOwner(bytes32,address,uint256)
+  says: "the logic has addOwner, which takes a key hash, its validator and its settings"
+  for: [action, justification]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -155,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,588,000 and the mechanism is backed by them: the wallet is an ERC-1967 proxy to the unverified logic, the disputed owner is an admin with an outside validator that carries the P-256 curve, the owner was added in the creating user operation whose only assertion is the passkey, and a second ECDSA admin owner exists. The count question is left open with what was tried and is stated not to change the rating."
   claims: "f8c0d9fb277ab4b3dc545f8d3c2b9884dcf3a88e334bb3e79416761c561474ac"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A passkey owner is an admin and its P-256 validator accepts the passkey alone; the wallet can remove it and add another validator. MEDIUM, one wallet. Every check re-ran."
+  claims: "d81bd1c50aac4cfd46fad009d2b21a682f2f21e8c244679c232cae047d4911a7"
 related: []
 ---
 
@@ -177,16 +200,15 @@ The address is an ERC-1967 proxy to unverified wallet logic 0x36d3cbd8… (eip71
 ### Checks
 
 - The creating transaction's input (handleOps on EntryPoint v0.7) holds a user-operation signature with a WebAuthn assertion (type webauthn.get, an Android app origin, package com.okinc.okex.gp) whose 64-byte point is on P-256 with keccak256(x, y) equal to the owner's key hash, computed locally, plus a 65-byte ECDSA signature.
-- Replaying validateUserOp by eth_call from the EntryPoint failed at every block tried; the reason was not found.
+- Replaying validateUserOp by eth_call from the EntryPoint failed; the reason was not found.
 - The validator read in full (2026-12-09, for #852): the passkey alone authorized the wallet's creation. Project (2026-12-09): OKX's repository maps ANDROID_PACKAGE_NAME to com.okinc.okex.gp; project set to okx.
-- Sampled: the 96 accounts on this logic holding $1,000 or more at block 26,438,999. Only this one has an owner besides its own key; none uses the built-in passkey validator. Value at block 26,588,000: $2 (about $1,000 at 26,438,999); logic and validator not verified.
+- Sampled: the 96 accounts on this logic holding $1,000 or more at block 26,438,999. Only this one has an owner besides its own key; none of those 96 uses the built-in passkey validator. Value at block 26,588,000: $2 (about $1,000 at 26,438,999); logic and validator not verified.
+
+- Counted over the whole logic to block 26,718,206: of 113,273 accounts that logged an owner, 111,170 added one with the built-in passkey validator and 2,097 one with this wallet's outside validator, all as admins. Of 20 with a built-in passkey, picked at random, all still list it as an admin. So this wallet's exposure is common on the logic, not an exception; what the others hold was not read.
 
 ### History
 
 - 2026-12-09: filed from a scan of this logic's accounts for passkey owners; scaffolded at block 26,588,000; a second reading (#338) left the validator's acceptance open.
 - 2026-12-09: checked for #852 by parithosh: closed the validator and team questions; the count question stays open.
-- 2026-12-11: for #1019 the card is settled on its own facts, which hold. No copy list for this logic exists in the study and no scan of its proxies and EIP-7702 accounts is held, so the count stays a question; it changes no rating, since value and activity never do.
-
-### Questions
-
-- How many of the logic's proxies and EIP-7702 accounts have a passkey owner: the study holds no copy list for this logic, so only a new scan counts them. Tried for #1019: the deployed-copy tools need a creation-transaction range over all history, which has not been run for this implementation; the count is left to a scan and changes no rating.
+- 2026-12-11: for #1019 the card is settled on its own facts, which hold..
+- 2026-12-27: question answered: about 111,000 accounts on this logic have an admin passkey owner. Confirmed at MEDIUM, for this wallet.
