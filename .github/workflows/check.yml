@@ -4,7 +4,8 @@ name: check
 # the queue's files (no row with two holders, a lane's files only about its own rows); then every card of the commit
 # imported into SQLite and checked against its file (tools/ingest.py, as the outreach board's server does when main
 # moves), and the public site's data built from that import. A pull request's finished run starts the gate
-# (gate.yml); the gate runs this on main after each merge it makes (workflow_dispatch).
+# (gate.yml); the gate runs this after each merge it makes (workflow_dispatch): on main, or on the branch of the pull
+# request a stamp merged into, whose gate then waits for this run's `check` and `site` on its new head.
 on:
   push:
     branches: [main]

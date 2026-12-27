@@ -20,7 +20,8 @@ on:
         description: Pull request number
         required: true
   # tools/gate.py, after it merges a stamp pull request into another open pull request's branch: that merge is a push
-  # by GITHUB_TOKEN, which starts no workflow, so the merge job starts the parent's gate with the parent's number
+  # by GITHUB_TOKEN, which starts no workflow, so the merge job runs check.yml on the parent's branch and starts the
+  # parent's gate with the parent's number
   repository_dispatch:
     types: [gate-parent]
 
