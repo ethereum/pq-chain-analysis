@@ -2,9 +2,9 @@
 id: contract-9fdb1853-rotate-signer-before-migrating
 format: 2
 title: Quote-signing gas sponsor stops if its signer moves to real code first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Sponsored operations stop only if the signer's account takes real code; the owner can name another first.
+justification: Only sponsored operations stop, and only until the owner names another signer by a direct call.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -37,9 +37,14 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovery with slot 6, which holds quoteSigner; after pause the owner's 0xcb7e8feb passes, running it reverts, and another account reverts"
+  claims: "2e8dec01343e5bbe0bf22bf4c0637dba87ddd40a01017fc4151ed31a15fc5564"
 related: []
-unfixed: no-vouch
 checks:
 - id: recover
   bytecode: '0x704d5c401e454b204c61535025bec920031e8efb'
@@ -136,6 +141,7 @@ checks:
   reverts_with: '0x118cdaa70000000000000000000000002222222222222222222222222222222222222222'
   says: another account cannot
   for:
+  - justification
   - notes
 - id: deposit
   call: '0x433709009b8330fda32311df1c2afa402ed8d009'
@@ -145,6 +151,15 @@ checks:
   is: '2400000000000000'
   says: the operator has 0.0024 ETH deposited at EntryPoint v0.9
   for:
+  - notes
+- id: signer-slot
+  storage: '0x9fdb185345dc256c9f463a5dafb89300d96ee2ef'
+  slot: '0x6'
+  is: '0x00000000730e455d5cf1df0a051e409944fef1588f47ecca0000000000000000'
+  says: slot 6 holds the signer above its low 64 bits, where the compare reads it
+  for:
+  - what
+  - evidence-1
   - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
@@ -156,7 +171,7 @@ checks:
 
 ## What happens
 
-This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail until the owner names another signer. The check runs in the bundler's validation, where the key's own code can't vouch.
+This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail. The key can't vouch in the bundler's validation, but a direct call from the owner replaces it.
 
 ## Evidence
 
@@ -167,7 +182,7 @@ This sponsor pays gas for wallet operations that its signing key approved. If th
 
 ### Mechanism
 
-Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, recovers the paymaster signature (the only call to the ecrecover precompile) and compares the result with the address in slot 6 at pc 0x40b6. The owner replaces the signer with the function 0xcb7e8feb(signer, treasury), which asks for the pause first. The recovery runs before any code of the signer, so no vouch can be set.
+Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, recovers the paymaster signature (the only call to the ecrecover precompile) and compares the result with the address in slot 6 at pc 0x40b6. The owner replaces the signer with the function 0xcb7e8feb(signer, treasury), which asks for the pause first. The recovery runs before any code of the signer, so no vouch can be set. The owner's direct replacement is a way that needs no vouch, so the amended text covers it.
 
 ### Checks
 
@@ -185,3 +200,4 @@ Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, re
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: covered (the owner replaces the signer by a direct call); unfixed removed and confirmed by a second reader.

@@ -2,9 +2,9 @@
 id: contract-7e98a993-rotate-signer-before-migrating
 format: 2
 title: Quote-priced gas sponsor stops if its signer moves to real code first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Sponsored operations stop only if the signer's account takes real code; the owner can name another first.
+justification: Only sponsored operations stop, and only until the owner names another signer by a direct call.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -37,9 +37,14 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Validation with a test key passes and with the real signer fails; setQuoteSigner passes from the owner and reverts with 0x30cd7471 for another account"
+  claims: "ab6139055acc5aa87efe4a09a1b5db6e838101c10cbc111d7035ac6bab81c3f0"
 related: []
-unfixed: no-vouch
 checks:
 - id: signer
   storage: '0x7e98a993a3510743fc90e16c81d38bd697a9d0de'
@@ -75,6 +80,7 @@ checks:
   reverts_with: '0x30cd7471'
   says: another account cannot
   for:
+  - justification
   - notes
 - id: no-1271
   bytecode: '0x7e98a993a3510743fc90e16c81d38bd697a9d0de'
@@ -141,7 +147,7 @@ checks:
 
 ## What happens
 
-This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail until the owner names another signer. The check runs in the bundler's validation, where the key's own code can't vouch.
+This sponsor pays gas for wallet operations that its signing key approved. If that key's account takes real code, its signatures stop counting and sponsored operations fail. The key can't vouch in the bundler's validation, but a direct call from the owner replaces it.
 
 ## Evidence
 
@@ -152,7 +158,7 @@ This sponsor pays gas for wallet operations that its signing key approved. If th
 
 ### Mechanism
 
-Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, recovers the paymaster signature with a call to the ecrecover precompile and compares the result with slot 1. A mismatch returns a failed signature and the EntryPoint rejects the operation. The owner replaces the signer with setQuoteSigner. The recovery runs before any code of the signer, so no vouch can be set.
+Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, recovers the paymaster signature with a call to the ecrecover precompile and compares the result with slot 1. A mismatch returns a failed signature and the EntryPoint rejects the operation. The owner replaces the signer with setQuoteSigner. The recovery runs before any code of the signer, so no vouch can be set. The owner's direct replacement is a way that needs no vouch, so the amended text covers it.
 
 ### Checks
 
@@ -169,3 +175,4 @@ Unverified; read from bytecode. validatePaymasterUserOp hashes the operation, re
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: covered (the owner replaces the signer by a direct call); unfixed removed and confirmed by a second reader.
