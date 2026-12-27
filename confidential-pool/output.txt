@@ -1,0 +1,15 @@
+generator on the curve y^2 = x^3 + 3: True
+a real user's key is on that curve: True
+its registration is a Schnorr proof of the key's discrete log to that generator: True
+a fresh test key registers: 0x
+one digit of the proof changed: {'error': 'execution reverted: Invalid registration signature!'}
+without the secret (another key's proof): {'error': 'execution reverted: Invalid registration signature!'}
+slot 5: 0x7799b0a8124cf91afd59650318c3433f80324951, the same at blocks 11,658,570 and 26,720,000: True; precompiles it names: [5, 6, 7] | SSTORE False | DELEGATECALL False
+slot 6: 0xcfcbec5e4dfcacdd47936f567330a8b4661ca102, the same at blocks 11,658,570 and 26,720,000: True; precompiles it names: [5, 6, 7] | SSTORE False | DELEGATECALL False
+slot 0 of both verifiers: 0x5cd277c8085748a4294f951fbdb686b2b257c645, the same at blocks 11,658,570 and 26,720,000: True; precompiles it names: [5, 6, 7] | SSTORE False | DELEGATECALL False
+setEpochBase(uint256): by a stranger: execution reverted: Permission denied: Only admin can change epoch base. | by the admin: ok, slots changed [8], 5 and 6 unchanged: True
+setEpochLength(uint256): by a stranger: execution reverted: Permission denied: Only admin can change epoch length. | by the admin: ok, slots changed [7], 5 and 6 unchanged: True
+setUnit(uint256): by a stranger: execution reverted: Permission denied: Only admin can change unit. | by the admin: ok, slots changed [9], 5 and 6 unchanged: True
+setSuterAgency(address): by a stranger: execution reverted: Permission denied: Only admin can change agency. | by the admin: ok, slots changed [0], 5 and 6 unchanged: True
+setTransferFeeStrategy(uint256,uint256): by a stranger: execution reverted: Permission denied: Only admin can change transfer fee strategy. | by the admin: ok, slots changed [3, 4], 5 and 6 unchanged: True
+setBurnFeeStrategy(uint256,uint256): by a stranger: execution reverted: Permission denied: Only admin can change burn fee strategy. | by the admin: ok, slots changed [1, 2], 5 and 6 unchanged: True
