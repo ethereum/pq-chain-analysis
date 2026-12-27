@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x9008d19f58aabd9ed0d60971565aa8510560ab41#code
   copies: 1
 value:
-  usd: 4637
+  usd: 5281
   whose: users
   basis: held
 activity:
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: The receiver of the proceeds comes from the signed order., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "1ee8c47db5ceee7e08913d6222ead826c03153fbfd9e6fb218e40cd476a56746"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoverOrderSigner dispatches Eip712/EthSign to ecdsaRecover (GPv2Signing.sol 148-198); no account-code check; no $ figure in the text"
+  claims: "faeef062a4a8f71b5f88e8eb0a1f5fca24a74c6481d48a283614906fac284726"
 related: []
 ---
 
@@ -141,3 +147,4 @@ settle (onlySolver) -> recoverOrderFromTrade (GPv2Signing.sol line 111) -> recov
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by the source line where the signed order names who receives the proceeds (task #2225).
+- 2026-12-26: value recounted with the prices of #5500.
