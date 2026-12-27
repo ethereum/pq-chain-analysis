@@ -324,6 +324,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show one signer; bridges pin it with LayerZero Labs and refuse adapter replacement; pools and coins hold 7.185 ETH."
   claims: "baf7dd3c6b3c1cc1501510718790ca4357d7f58d57c2f0f1463324447e6e6eca"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _quorumSigned recovers each signer by ECDSA (PangeaDVNV3.sol:302-315); setSigners (:350) only takes addresses, the other admin functions touch fees, receive libraries and the admin; no proxy slot or upgrade selector"
+  claims: "26d0bc6eccadd4d3d4d76cbe083c76ddcae75ec0f048507d39bfead5014bdc95"
 related: [pangeadvnv3-6a9f3126-rotate-signer-before-migrating]
 ---
 
