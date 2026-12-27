@@ -962,30 +962,40 @@ def selftest_routescan_twin() -> list[str]:
     """Without an Etherscan key, Routescan serves a twin's record whole and unmarked: its constructor arguments are the
     twin's (#5784). Only source whose arguments stand in this address's own creation input verifies it; a plain
     deployment without them is not verified, and a creation that cannot be read or went through a factory settles
-    nothing. Synthetic answers: a verified control, a twin, a factory creation and an unreadable creation."""
+    nothing. Synthetic answers: a verified control, a twin, a twin whose own creation code holds its arguments as a
+    constant, factory creations with and without the argument bytes, a record without a destination, and an unreadable
+    creation."""
     own, twin, factory, unread = "0x" + "e1" * 20, "0x" + "e2" * 20, "0x" + "e3" * 20, "0x" + "e4" * 20
+    inside, called, marked, partial = "0x" + "e5" * 20, "0x" + "e6" * 20, "0x" + "e7" * 20, "0x" + "e8" * 20
     ours, theirs = "00" * 12 + "aa" * 20, "00" * 12 + "bb" * 20  # the constructor arguments: a signer each
     init = "0x6080604052" + "00" * 40  # the creation code without its arguments
-    txs = {own: "0x" + "01" * 32, twin: "0x" + "02" * 32, factory: "0x" + "03" * 32}
-    created = {own: (None, init + ours), twin: (None, init + ours), factory: ("0x" + "f0" * 20, "0xdeadbeef")}
+    f0, missing = "0x" + "f0" * 20, object()
+    created = {  # address: (destination, creation input, factory marker)
+        own: (None, init + ours, ""), twin: (None, init + ours, ""), factory: (f0, "0xdeadbeef", f0),
+        inside: (None, "0x7f" + theirs + "50" + init[2:] + ours, ""),  # the twin's arguments only as a PUSH32 constant
+        called: (f0, "0x12345678" + ours, f0),  # a factory call that carries the argument bytes
+        marked: (None, init + ours, f0),  # the factory marker set beside a null destination
+        partial: (missing, init + ours, ""),  # a mismatch, but no destination to show a plain deployment
+    }
+    txs = {a: "0x" + f"{i + 1:02x}" * 32 for i, a in enumerate(created)}
 
     def get(url):
         if "sourcify" in url:
             return 404, {"match": None}
         if "blockscout" in url:
             return 200, {"creation_status": "success"}  # Blockscout: not verified, for all four
-        address = next(a for a in (own, twin, factory, unread, *txs.values()) if a in url)
+        address = next(a for a in (*created, unread, *txs.values()) if a in url)
         if "getsourcecode" in url:
             return 200, {"status": "1", "result": [{"ContractName": "Paymaster", "SourceCode": "contract Paymaster {}",
-                                                    "ConstructorArguments": theirs if address == twin else ours,
+                                                    "ConstructorArguments": theirs if address in (twin, inside, partial) else ours,
                                                     "Proxy": "0", "Implementation": ""}]}
         if "getcontractcreation" in url:
             if address == unread:
                 return 500, None
             return 200, {"status": "1", "result": [{"contractAddress": address, "txHash": txs[address],
-                                                    "contractFactory": "0x" + "f0" * 20 if address == factory else ""}]}
-        a = next(k for k, v in txs.items() if v == address)
-        return 200, {"result": {"to": created[a][0], "input": created[a][1]}}
+                                                    "contractFactory": created[address][2]}]}
+        to, data, _ = created[next(k for k, v in txs.items() if v == address)]
+        return 200, {"result": {"input": data, **({} if to is missing else {"to": to})}}
 
     def facts(address: str, code: str) -> list[tuple[str, str, str]]:
         head = {"block": 1, "contract": {"address": address, "upgradeable": "no", "admin": "", "code": code,
@@ -1002,14 +1012,16 @@ def selftest_routescan_twin() -> list[str]:
     wrong = []
     try:
         for address, code, want in ((own, "verified", [OK, OK]), (twin, "bytecode", [OK, OK]),
-                                    (twin, "verified", [FAIL, FAIL]), (own, "bytecode", [FAIL, FAIL])):
+                                    (twin, "verified", [FAIL, FAIL]), (own, "bytecode", [FAIL, FAIL]),
+                                    (inside, "bytecode", [OK, OK]), (inside, "verified", [FAIL, FAIL])):
             got = facts(address, code)
             if [s for _, s, _ in got] != want or any(x.startswith("could not run") for _, _, x in got):
-                wrong.append(f"selftest: Routescan {'twin' if address == twin else 'own'} source, a {code} card: {got}, expected {want}")
-        for address in (factory, unread):  # twin or not cannot be told: never verified, never a refutation
-            got = facts(address, "bytecode")
+                wrong.append(f"selftest: Routescan {'own' if address == own else 'twin'} source, a {code} card: {got}, expected {want}")
+        for address, code in ((factory, "bytecode"), (unread, "bytecode"), (called, "bytecode"), (marked, "bytecode"),
+                              (partial, "verified")):  # twin or not cannot be told: never verified, never a refutation
+            got = facts(address, code)
             if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
-                wrong.append(f"selftest: Routescan source whose creation cannot be matched, a bytecode card: {got}, "
+                wrong.append(f"selftest: Routescan source whose creation cannot be matched, a {code} card: {got}, "
                              "expected name and code that could not run")
     finally:
         nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep = old

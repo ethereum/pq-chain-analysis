@@ -264,9 +264,9 @@ def second_sources(address: str) -> tuple[dict[str, str] | None, str, str, str]:
 
 
 def routescan_own(address: str, args: str) -> tuple[bool | None, str]:
-    """Whether Routescan's source with constructor arguments ARGS was recorded for ADDRESS: (True, "") when the
-    arguments stand in the input of the transaction that created it, (False, why) when a plain deployment's input
-    lacks them, (None, why) when that cannot be read or the creation went through another contract. Routescan marks
+    """Whether Routescan's source with constructor arguments ARGS was recorded for ADDRESS: (True, "") when an account
+    created it directly and that transaction's input ends with them, (False, why) when such an input ends otherwise,
+    (None, why) when the creation record is incomplete or the creation went through another contract. Routescan marks
     no Similar Match: it serves a twin's record whole, constructor arguments included, as this address's (#5784)."""
     args = args.lower().removeprefix("0x")
     base = f"{ROUTESCAN}?module="
@@ -280,15 +280,15 @@ def routescan_own(address: str, args: str) -> tuple[bool | None, str]:
         status, body = http_get(f"{base}proxy&action=eth_getTransactionByHash&txhash={tx}")
         result = body.get("result") if status == 200 and isinstance(body, dict) else None
         data = str(result.get("input") or "").lower() if isinstance(result, dict) else ""
-        if not data:
-            return None, f"Routescan HTTP {status}, no creation input to tell its source from a twin's"
+        if not data or "to" not in result or "contractFactory" not in row:
+            return None, f"Routescan HTTP {status}, no complete creation record to tell its source from a twin's"
     except Exception as e:  # noqa: BLE001 - a network error: no answer
         return None, f"Routescan {type(e).__name__} on the creation record: {str(e)[:60]}"
-    if args in data:
+    if result["to"] is not None or row["contractFactory"]:
+        return None, "created through another contract, whose input does not show its constructor arguments: unsettled"
+    if data.endswith(args):  # a plain deployment's input is the creation code, its constructor arguments last
         return True, ""
-    if result.get("to") is None and not row.get("contractFactory"):
-        return False, "Routescan's source names constructor arguments this address was not created with (a twin's)"
-    return None, "Routescan's constructor arguments are not in the creating call to another contract: twin or not, unsettled"
+    return False, "Routescan's source names constructor arguments this address was not created with (a twin's)"
 
 
 def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, str] | None, str, str]:
