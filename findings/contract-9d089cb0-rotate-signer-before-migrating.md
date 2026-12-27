@@ -2,7 +2,7 @@
 id: contract-9d089cb0-rotate-signer-before-migrating
 format: 2
 title: Smart account locks if its signing key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the holder loses, and only by migrating: nothing but an operation signed by this key moves the funds.'
 category: migration-notice
@@ -30,14 +30,26 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Before the signing key's account takes real code, move the funds out or sign a change to another key.
+action: Move the funds out with an operation this key signs, before the key's account takes real code.
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Validation recovers one key and refuses another (real, other-key); only listed bundlers may send it (bundler-gate, key-unlisted); recover, executor and direct calls refuse the key"
+  claims: "014ef028b1b9a03c62b9dad640f93aaf294cd7d01def18b85a9b10af3cb7700e"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Validation recovers one key and refuses another (real, other-key); only listed bundlers may send it (bundler-gate, key-unlisted); recover, executor and direct calls refuse the key"
+  claims: "542b6d77a8212d325032ad6e9d059a8a003a2bfbd4eefc03c0365473a555e1bb"
 related: []
 unfixed: no-vouch
 checks:
@@ -103,6 +115,7 @@ checks:
   for:
   - what
   - evidence-1
+  - action
 - id: other-key
   call: '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
   data: '0x19822f7c00000000000000000000000000000000000000000000000000000000000000608297bbecbea0dbceade4ac8cab9fe336482215df79ed66f0d84f38d22a8500c400000000000000000000000000000000000000000000000000000000000000000000000000000000000000009d089cb0be23a6ab0fb7fc05d307c03492c3d81f0000000089711d383804112cbb90f71a3cf9f46a7b46ab10000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000272ff000000000000000000000000000251d1000000000000000000000000000000000000000000000000000000000000c0e500000000000000000000000005e8e6510000000000000000000000001625cc7400000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e4e9ae5c53000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000078dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000000a9059cbb0000000000000000000000008e8fd0e7302ab9e7f5e9af07eb141c1b31175eee000000000000000000000000000000000000000000000000000000001dcd65000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006200000000000000000000000000000000000000000000000000000000006b16b7f8a08f95249815ebc952f2795ddbfeabecfe047c9fef001f91738a0180fcbac8d646476d30444d419d0d45bed0f80dfcf7309b643f00e48892e4b54d163974dd701c000000000000000000000000000000000000000000000000000000000000'
@@ -144,6 +157,91 @@ checks:
   says: a transfer the account made that way
   for:
   - evidence-2
+- id: bundler-gate
+  call: '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
+  data: '0x19822f7c00000000000000000000000000000000000000000000000000000000000000608297bbecbea0dbceade4ac8cab9fe336482215df79ed66f0d84f38d22a8500c400000000000000000000000000000000000000000000000000000000000000000000000000000000000000009d089cb0be23a6ab0fb7fc05d307c03492c3d81f0000000089711d383804112cbb90f71a3cf9f46a7b46ab10000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000272ff000000000000000000000000000251d1000000000000000000000000000000000000000000000000000000000000c0e500000000000000000000000005e8e6510000000000000000000000001625cc7400000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e4e9ae5c53000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000078dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000000a9059cbb0000000000000000000000008e8fd0e7302ab9e7f5e9af07eb141c1b31175eee000000000000000000000000000000000000000000000000000000001dcd65000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006200000000000000000000000000000000000000000000000000000000006b16b7f8a08f95249815ebc952f2795ddbfeabecfe047c9fef001f91738a0180fcbac8d646476d30444d419d0d45bed0f80dfcf7309b643f00e48892e4b54d163974dd701c000000000000000000000000000000000000000000000000000000000000'
+  from: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  reverts_with: called by illegal bundler
+  says: the same validation, in a transaction no listed bundler sent, is refused
+  for:
+  - what
+  - justification
+- id: bundler-code
+  bytecode: '0x444ff616a6440b3ba06ab7224e75767c066a7354'
+  has: 63adb6624960e01b81523260048201527f00000000000000000000000058c23c1ba4a6b9a31bef2bb28434e2c42be9f5e2
+  says: the account code asks the bundler list about the transaction's origin
+  for:
+  - what
+  - notes
+- id: bundler-listed
+  call: '0x58c23c1ba4a6b9a31bef2bb28434e2c42be9f5e2'
+  fn: officialBundlerWhiteList(address)(bool)
+  args:
+  - '0x26ced4fc889d52210bd14af3bda90f7e36d10725'
+  is: true
+  says: the sender of the account's real transaction is a listed bundler
+  for:
+  - what
+  - notes
+- id: key-unlisted
+  call: '0x58c23c1ba4a6b9a31bef2bb28434e2c42be9f5e2'
+  fn: validateBundlerWhiteList(address)
+  args:
+  - '0xf3430263df27d9c411e16f1be4ee558e9b5b8e76'
+  reverts_with: called by illegal bundler
+  says: the key's own account is not a listed bundler
+  for:
+  - what
+  - justification
+- id: list-closed
+  call: '0x58c23c1ba4a6b9a31bef2bb28434e2c42be9f5e2'
+  fn: unrestrictedBundler()(bool)
+  is: false
+  says: the list is in force
+  for:
+  - what
+  - justification
+- id: list-owner
+  call: '0x58c23c1ba4a6b9a31bef2bb28434e2c42be9f5e2'
+  fn: owner()(address)
+  is: '0xa07ae4bdfa7ba8bc0e8a8525bcc768300a8970bb'
+  says: the list's owner, who sets it
+  for:
+  - notes
+- id: recover-gate
+  call: '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
+  data: '0x379f4e66000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xf3430263df27d9c411e16f1be4ee558e9b5b8e76'
+  reverts_with: '0xe07f6dc0'
+  says: recover is refused to the key's own account; only a recovery module may call it
+  for:
+  - justification
+  - notes
+- id: executor-gate
+  call: '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
+  data: '0xd691c964000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xf3430263df27d9c411e16f1be4ee558e9b5b8e76'
+  reverts_with: '0xb6a0f1a5'
+  says: executeFromExecutor is refused to an account that is not an installed executor
+  for:
+  - justification
+  - notes
+- id: no-modules
+  logs: '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
+  topic: '0xd21d0b289f126c4b473ea641963e766833c2f13866e4ff480abd787c100ef123'
+  from: 25847827
+  count: 0
+  says: the account logged no module install (ModuleInstalled) since it took this code
+  for:
+  - justification
+  - notes
+- id: manager-new
+  code: '0xc2976a6a3c54442125daf93bc1d9def8c6b19c60'
+  at: 25847826
+  is: empty
+  says: the key manager, which keeps the account's modules, did not exist before that block
+  for:
+  - notes
 - id: usdt
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
@@ -151,6 +249,26 @@ checks:
   - '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
   is: '4116442289'
   says: the account holds USDT, which is its user's
+  for:
+  - whose
+  - notes
+- id: tusd
+  call: '0x0000000000085d4780b73119b644ae5ecd22b376'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
+  is: '100000000000000'
+  says: the account holds a little TUSD, the other priced token
+  for:
+  - whose
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f'
+  is: '39914693732632738'
+  says: the account's ETH balance, read through Multicall3
   for:
   - whose
   - notes
@@ -164,7 +282,7 @@ checks:
 
 ## What happens
 
-This smart account moves its funds only on operations that one ECDSA key signed. If that key's account takes real code, its signatures stop counting and the funds are stuck. The check runs in the bundler's validation, where the key's own code can't vouch, and the key can't call the account directly.
+This smart account moves its funds only on operations that one ECDSA key signed. If that key's account takes real code, its signatures stop counting and the funds are stuck. Only listed bundlers may send its validation, so the key's code can't vouch, and the key can't call the account directly.
 
 ## Evidence
 
@@ -175,7 +293,7 @@ This smart account moves its funds only on operations that one ECDSA key signed.
 
 ### Mechanism
 
-Unverified; read from bytecode and traces. validateUserOp of the account code (0x444ff616a6440b3ba06ab7224e75767c066a7354) asks its key manager (0xc2976a6a3c54442125daf93bc1d9def8c6b19c60), which asks the account's validator (0x89711d383804112cbb90f71a3cf9f46a7b46ab10, a clone of 0x3c35…0b93). The validator recovers the ECDSA signature with the ecrecover precompile and compares the result with the key in its slot 1. execute(bytes32,bytes) accepts only the EntryPoint and the account itself. The validation runs before any code of the key, so no vouch can be set.
+Unverified; read from bytecode and traces. validateUserOp of the account code (0x444ff616a6440b3ba06ab7224e75767c066a7354) asks its key manager (0xc2976a6a3c54442125daf93bc1d9def8c6b19c60), which asks the account's validator (0x89711d383804112cbb90f71a3cf9f46a7b46ab10, a clone of 0x3c35…0b93). The validator recovers the ECDSA signature with the ecrecover precompile and compares the result with the key in its slot 1. execute(bytes32,bytes) accepts only the EntryPoint and the account itself. The account code passes tx.origin to validateBundlerWhiteList of the bundler list (0x58c2…f5e2), which refuses an unlisted origin while unrestrictedBundler is false; the key's account is not listed. So its holder cannot bundle its own operation, the validation runs before any code of the key, and no vouch can be set. No other path moves the funds: recover answers only a recovery module, executeFromExecutor only an installed executor, and no module install was logged since the account took this code and its key manager was created (block 25,847,827).
 
 ### Checks
 
@@ -185,11 +303,15 @@ Unverified; read from bytecode and traces. validateUserOp of the account code (0
 - owner() and admin() at block 26,716,700: no answer
 - Sourcify and Etherscan for 0x9d089cb0be23a6ab0fb7fc05d307c03492c3d81f: not verified
 - value at block 26,716,700: 0.04 ETH + 2 priced tokens = $4,176
+- Holdings read: USDT, TUSD and ETH, each checked; no other token of the priced list is held.
 - The run repeats the validation of the operation of block 26,578,685 at the block, once as it was and once with another key stored. The contract that lists the allowed bundlers (0x58c2…f5e2) is replaced by empty code, because it reads the sender of the transaction.
 - About 60 accounts that run this code sent operations since block 24,000,000. This one held the most of the 20 whose balances were read; the others need their own reading.
+- The bundler list's owner (0xa07a…70bb, an account without code) could list the key's account or lift the list; that is a setting of the wallet's provider, not the holder's.
+- Modules: from block 25,847,827 the account logged its upgrade, its initialisation and two events without arguments, and no ModuleInstalled. The manager logs no install. A module added without the account's event would not show.
 - Not established: whether the manager lets the holder add a second key first. The holder can always move the funds out with a signed operation.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: confirmed by a second reader; checks added for the bundler list, the recovery and executor gates, module installs and the holdings; the action narrowed to moving the funds out.
