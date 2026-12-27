@@ -3,8 +3,8 @@ id: contract-c3d74be0-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of three approvals the GMI token needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of three approvals GMI needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code hash as the cited verifier, quorum 1, the forge pair, GMI's 3-of-5 optional setting, payout-c827, and the 3-of-6 Safe's setConfig settle every claim"
   claims: "439a8a9606d8d6812b4387945352ca25289ca4136afa87c1f8ce56707d7431f3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier (ApeDVN, key public via tx 0x7d6c0fa0), GMI needs 3 of 5 verifiers; the adapter's owner can drop it (checked, other refused); only ECDSA verifiers to switch to, so MEDIUM follows."
+  claims: "f2cdf1c703bcb793526bc556b399022785c2e6ad9e00a5bdaa4bbe8e6b324c54"
 related: []
 ---
 
@@ -214,7 +220,7 @@ LayerZero's own registry calls this verifier ApeDVN. An administrator submits ap
 
 The adapter (GMIOFTAdapter) mints GMI on delivery. For endpoint 30416 it requires no single verifier, but any three of Horizen (0x38027580), LayerZero Labs (0x589dedbd), Canary (0xa4fe5a5b), Twinstake (0xa59ba433) and this one. GMI's supply on Ethereum is 269,441,906.63 GMI; a message for 1,000,000 GMI mints it. No other application on Ethereum lists this verifier.
 
-Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
+Rated MEDIUM (exposure rubric, step 3): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -231,3 +237,4 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5267.
 - 2026-12-25: confirmed for #5282: the applications rebuilt from every receive setting that names this verifier and re-read at the block; each payout or mint run with balance or supply reads around it. Rating unchanged.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
