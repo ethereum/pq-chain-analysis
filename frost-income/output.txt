@@ -1,0 +1,18 @@
+block 26720000 vault 340550000000 thief 0
+day 20797 group approval alone: REFUSED 0x2ce87eeb
+   acknowledgements ['ok', 'ok']
+day 20797 with both acknowledgements: ok | processDay: ok
+   acknowledgements ['ok', 'ok']
+day 20798 with both acknowledgements: ok | processDay: ok
+   acknowledgements ['ok', 'ok']
+day 20799 with both acknowledgements: ok | processDay: ok
+   acknowledgements ['ok', 'ok']
+day 20800 with both acknowledgements: ok | processDay: ok
+   acknowledgements ['ok', 'ok']
+day 20801 with both acknowledgements: ok | processDay: ok
+   acknowledgements ['ok', 'ok']
+day 20802 with both acknowledgements: ok | processDay: ok
+   acknowledgements ['ok', 'ok']
+day 20803 with both acknowledgements: ok | processDay: ok
+claimReimbursement by the thief: ok
+vault 150000000000 thief 190550000000
