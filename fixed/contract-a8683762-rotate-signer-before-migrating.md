@@ -45,6 +45,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 2-of-N fixed-signer multisig using ecrecover with no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
   claims: "e4e10c03213e5960391a255ea2966c96b2784c31072346248f8c52c01fa04065"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only a signer can send (msg.sender must be in the signer mapping); the sending signer calls the other signer''s wallet first, which vouches for its signature.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both signed transfers gate on a signer-mapping lookup of msg.sender (caller-signer-1/2 pass); ECDSA second signer, no setter, no 1271, balance read; whose funds stays an open question."
+  claims: "c007eaf3b8ae045087cdcfe7ebdccac91773c85856f8745e30749ec41e557a1d"
 related: []
 primitive: ecrecover
 checks:
@@ -134,6 +145,18 @@ checks:
   selector: '0xa8683762f62eec58dc4c6aa27192a5f504678f36'
   fn: isValidSignature(bytes32,bytes)
   absent: true
+- id: caller-signer-1
+  bytecode: '0xa8683762f62eec58dc4c6aa27192a5f504678f36'
+  has: 336000808273ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff166106b657
+  says: the first signed transfer function looks up msg.sender in the signer mapping (slot 0) and continues only when its flag is set
+  for:
+  - notes
+- id: caller-signer-2
+  bytecode: '0xa8683762f62eec58dc4c6aa27192a5f504678f36'
+  has: 336000808273ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff1661085a57
+  says: the second signed transfer function does the same lookup, so only a signer can send either
+  for:
+  - notes
 ---
 
 ## What happens

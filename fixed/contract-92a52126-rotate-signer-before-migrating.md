@@ -45,6 +45,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 2-of-3 fixed-owner multisig using ecrecover with no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
   claims: "f1f7c798a96b8305c1d40c58489aa3f71771a5f50cd649d61b5a912c059fae89"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: a fixed-owner wallet: the caller must be the executor argument, or anyone when it is zero; whoever sends calls each migrated owner''s wallet first, which vouches.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute passes only for msg.sender == executor argument or executor zero (caller-executor passes; Mechanism says so); 2-of-3 owner ECDSA, nonce 1, no setter, no 1271; whose funds open."
+  claims: "1f77213e4569d487b510df77586dc59ea34ad4227d91af278327d6c32e3fb78f"
 related: []
 primitive: ecrecover
 checks:
@@ -185,6 +196,12 @@ checks:
   selector: '0x92a52126d3f2d3e0ab604cfc559d70fbd9b3ea59'
   fn: isValidSignature(bytes32,bytes)
   absent: true
+- id: caller-executor
+  bytecode: '0x92a52126d3f2d3e0ab604cfc559d70fbd9b3ea59'
+  has: 3373ffffffffffffffffffffffffffffffffffffffff168273ffffffffffffffffffffffffffffffffffffffff1614806104d95750600073ffffffffffffffffffffffffffffffffffffffff168273ffffffffffffffffffffffffffffffffffffffff16145b6104e257600080fd5b
+  says: execute passes only when msg.sender equals the executor argument, or the executor argument is zero; otherwise it reverts
+  for:
+  - notes
 ---
 
 ## What happens
@@ -201,7 +218,7 @@ This unverified multisig runs a call when two of its three fixed owners sign wit
 
 ### Mechanism
 
-The runtime code is 2,530 bytes and not a proxy. Function execute(uint8[],bytes32[],bytes32[],address,uint256,bytes,address,uint256) (0xa0ab9653) requires the caller to equal the executor argument, checks the signature arrays against the threshold (getter 0x42cde4e8, 2), recovers two signers with ecrecover over a domain-separated digest of the target, value, data, executor and nonce, checks each against the owner mapping (owner count slot 3 is 3), advances the nonce (getter 0xaffed0e0, 1), then calls the target with the signed value and data. No function adds or removes an owner, changes the threshold, or upgrades the code. No counterparty acts on a signed request before it runs: it is the owners' own spend, which they can replace or leave unsubmitted, so this is a wallet's owner set (PQ-17), not a signature others relied on (PQ-15). An owner whose account takes real code recovers to nothing and stops counting; under the amended EIP-8151 its wallet vouches when the sender calls it first.
+The runtime code is 2,530 bytes and not a proxy. Function execute(uint8[],bytes32[],bytes32[],address,uint256,bytes,address,uint256) (0xa0ab9653) requires the caller to equal the executor argument, or the executor argument to be zero (then any caller may send), checks the signature arrays against the threshold (getter 0x42cde4e8, 2), recovers two signers with ecrecover over a domain-separated digest of the target, value, data, executor and nonce, checks each against the owner mapping (owner count slot 3 is 3), advances the nonce (getter 0xaffed0e0, 1), then calls the target with the signed value and data. No function adds or removes an owner, changes the threshold, or upgrades the code. No counterparty acts on a signed request before it runs: it is the owners' own spend, which they can replace or leave unsubmitted, so this is a wallet's owner set (PQ-17), not a signature others relied on (PQ-15). An owner whose account takes real code recovers to nothing and stops counting; under the amended EIP-8151 its wallet vouches when the sender calls it first.
 
 ### Checks
 

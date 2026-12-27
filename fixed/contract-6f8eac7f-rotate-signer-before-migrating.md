@@ -45,6 +45,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 2-of-3 fixed-owner vault using ecrecover with no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
   claims: "80bb47cf1a19ccb4fcfaae7d0ad2dac2a30985537fc79589065e6920104052d7"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the fixed executor (slot 3), the operator''s own wallet, can send; it calls each migrated owner''s wallet first, which vouches for its signature.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed transfer reverts unless msg.sender equals the slot-3 executor (caller-executor passes); 2-of-3 owner ECDSA, nonce 1992, no setter, no 1271, balance read; whose funds left open."
+  claims: "9ceef6434e39b1d4ef3c6d5920145f4f776335a991d3fd020304b3dfb9a51c99"
 related: []
 primitive: ecrecover
 checks:
@@ -193,6 +204,12 @@ checks:
   selector: '0x6f8eac7fd5d4c647f94be10fc7c973986f38e4c1'
   fn: isValidSignature(bytes32,bytes)
   absent: true
+- id: caller-executor
+  bytecode: '0x6f8eac7fd5d4c647f94be10fc7c973986f38e4c1'
+  has: 6003546001600160a01b031633146103d057600080fd5b
+  says: the signed transfer reads the executor from slot 3 and reverts unless msg.sender equals it
+  for:
+  - notes
 ---
 
 ## What happens
