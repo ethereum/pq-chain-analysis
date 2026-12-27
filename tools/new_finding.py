@@ -300,6 +300,30 @@ def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, 
     return None, "", f"{site} HTTP {status}" + (", not a getsourcecode answer" if status == 200 else "")
 
 
+def routescan_item(action: str, address: str) -> dict:
+    """The one record of a Routescan contract query; empty when it gives none."""
+    try:
+        status, body = http_get(f"{ROUTESCAN}?module=contract&action={action}{address}")
+        item = body["result"][0] if status == 200 and str(body.get("status")) == "1" else {}
+        return item if isinstance(item, dict) else {}
+    except Exception:  # noqa: BLE001 - no answer shows nothing
+        return {}
+
+
+def routescan_other(address: str) -> bool:
+    """True when the source Routescan returns belongs to another address: the constructor arguments it records are not
+    the end of the transaction that created this one. Only a contract created directly by an account can show it."""
+    args = str(routescan_item("getsourcecode&address=", address).get("ConstructorArguments") or "").removeprefix("0x").lower()
+    made = routescan_item("getcontractcreation&contractaddresses=", address)
+    if not args or made.get("contractFactory") != "" or not made.get("txHash"):
+        return False
+    try:
+        tx = rpc("eth_getTransactionByHash", [made["txHash"]]) or {}
+    except Exception:  # noqa: BLE001 - no node: nothing shown
+        return False
+    return "input" in tx and not tx.get("to") and not tx["input"].lower().endswith(args)
+
+
 def verification(address: str) -> tuple[bool, str]:
     """(verified, name): Sourcify or Blockscout verification, or usable source from Etherscan or Routescan, is
     positive. A negative needs Sourcify no match and Etherscan or Routescan explicitly unverified; Blockscout may be
@@ -308,7 +332,9 @@ def verification(address: str) -> tuple[bool, str]:
     source is never evidence of unverified code. ANSWERED records which sites settled it.
     Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
     address (#2688); the twin goes into TWINS. While Sourcify gives no answer (a rate limit), a Similar Match, or an
-    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513)."""
+    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513).
+    Routescan's source counts only when Etherscan says it has none, not even a twin's; else it is another address's when
+    routescan_other shows that, and unsettled when nothing does (#5784)."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
@@ -353,10 +379,20 @@ def verification(address: str) -> tuple[bool, str]:
                 ANSWERED[key] = "Blockscout's v1 API"
                 return True, v1_name
             blockscout_failed = v1 is None
+        etherscan_silent = bool(name)
         files, name, site, second_why = second_sources(address)
-        if files:
-            ANSWERED[key] = site
-            return True, name
+        if files and etherscan_key():
+            if not etherscan_silent:  # Etherscan has neither own source nor a twin's: Routescan's is this address's
+                ANSWERED[key] = site
+                return True, name
+            why = "; ".join([*failed, f"{site} has source, but Etherscan did not say whether it is a Similar Match"])
+            continue
+        if files and not any(s.startswith("Sourcify") for s in failed) and routescan_other(address):
+            ANSWERED[key] = "Sourcify and Routescan (another address's source)"
+            return False, ""
+        if files:  # it may be a twin's: asking again gives the same answer
+            why = "; ".join([*failed, "Routescan does not say whether its source is this address's own: set ETHERSCAN_API_KEY"])
+            break
         if files == {} and not any(s.startswith("Sourcify") for s in failed):
             if blockscout_failed:
                 SECOND_ONLY.add(key)
@@ -367,7 +403,7 @@ def verification(address: str) -> tuple[bool, str]:
         why = "; ".join(failed)
     if was:
         SECOND_ONLY.add(key)
-    raise VerificationOutage(f"verification unsettled for {address} after {1 + len(VERIFICATION_PAUSES)} tries: {why}")
+    raise VerificationOutage(f"verification unsettled for {address}: {why}")
 
 
 def sources_of(address: str, cache: Path | None = None) -> dict[str, str]:
