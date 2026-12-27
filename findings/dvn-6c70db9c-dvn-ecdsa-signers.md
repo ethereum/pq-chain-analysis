@@ -203,7 +203,7 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Not upgradeable per registry record
 - Holdings: no ETH at the block (eth_getBalance 0); the explorer lists no tokens now; no token balance was read. The DVN is not a pool of user deposits: it verifies messages, and OApp funds sit in OApps.
 - Exits: execute (line 176, ADMIN_ROLE) can call any target with any data (line 210), so an admin could move anything the DVN held; withdrawFeeFromUlnV2 (line 227, ADMIN_ROLE) moves only collected fees. Neither releases OApp funds. The fix is a new DVN the OApps point their configs at.

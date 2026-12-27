@@ -193,7 +193,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Contract is not upgradeable. It holds 0 ETH at the block (no priced token was listed on it by the explorer); other tokens were not read.
 - Exits: ADMIN_ROLE holders can move ETH or any token out through withdrawToken (Worker.sol line 127) and can call any target through execute, which needs a quorum signature; withdrawFee only pulls collected fees from a send library. Granting ADMIN_ROLE needs the signer quorum (quorumChangeAdmin) or an existing admin. The fix is a new DVN deployment that OApps point to.
 - Ruled out: No transactions from this DVN were recorded in the study window.

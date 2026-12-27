@@ -167,7 +167,7 @@ DVN.execute hashes each target call and checks MultiSig.verifySignatures (MultiS
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN itself holds no funds; the funds sit in the consuming OApps.
 - Ruled out: Not upgradeable: no proxy.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners, by switching. At block 26,700,000 21 applications of 12 accounts require this verifier on some route. On eleven accounts' applications a forged message can mint, or pay out what is held here (ten simulated; the eleventh is Frax's NFT Fraxiversary). Two of the eleven are Frax's, so at most ten owners are independent. Up to ten is several: MEDIUM. None checks post-quantum signatures today.

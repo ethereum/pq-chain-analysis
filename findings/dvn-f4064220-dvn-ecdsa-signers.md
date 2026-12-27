@@ -176,7 +176,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Not upgradeable; holds about no funds itself
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 13 applications with five owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0xf58f19be, 0x40907540, 0x7794de82. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 

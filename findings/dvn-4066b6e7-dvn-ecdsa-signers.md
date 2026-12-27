@@ -186,7 +186,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN holds no material balance of its own at the block (ETH 0, 1 HEX read); no exit of user deposits exists in it.
 - Ruled out: Not upgradeable; no proxy admin read.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 three applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.

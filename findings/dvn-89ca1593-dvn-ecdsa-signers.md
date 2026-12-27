@@ -173,7 +173,7 @@ DVN.execute (ADMIN_ROLE) hashes each target call and calls MultiSig.verifySignat
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN itself holds no funds; the funds sit in the OApps that require it.
 - Ruled out: Not upgradeable: no proxy or upgrade function.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 four applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.

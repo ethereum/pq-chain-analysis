@@ -157,7 +157,7 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - The DVN holds 0 ETH at the block (eth_getBalance); other tokens were not read, and the explorer lists none now. It is a verifier, not a vault: funds sit in the OApps that require it. Exits: Worker.withdrawToken (line 127) and withdrawFee (line 117) are ADMIN_ROLE-only and move whatever the DVN holds (collected fees, not user deposits); withdrawFeeFromUlnV2 (DVN.sol line 227) is ADMIN_ROLE-only and pulls fees from a message lib.
 - Ruled out: Not upgradeable.
 - Who relies on it: no application. No LayerZero application's settings name it at block 26,700,000, read from every UlnConfigSet event, and no default setting does.

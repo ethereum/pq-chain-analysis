@@ -188,7 +188,7 @@ MultiSig.verifySignatures (lines 93-112) checks _signatures.length == quorum*65 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Contract holds about $0 itself; funds sit in OApps that require this DVN.
 - Ruled out: Not upgradeable per registry data.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 four applications with four owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0x772b1d88, 0x9de1abee, 0x057f2a87. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.

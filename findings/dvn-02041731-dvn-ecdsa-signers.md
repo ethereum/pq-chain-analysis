@@ -141,7 +141,7 @@ MultiSig.verifySignatures(hash, signatures) (MultiSig.sol lines 93-112) first re
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Not upgradeable: no proxy.
 - Ruled out: The DVN itself holds no funds; the funds at risk sit in the OApps that require it.
 - Who relies on it: no application. No LayerZero application's settings name it at block 26,700,000, read from every UlnConfigSet event, and no default setting does.

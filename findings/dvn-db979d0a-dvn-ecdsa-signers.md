@@ -184,7 +184,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires signatures.length
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN itself holds no funds.
 - Ruled out: Not upgradeable; no proxy.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 nine applications with six owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0x40907540, 0xddd0050d, 0xf58f19be. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.

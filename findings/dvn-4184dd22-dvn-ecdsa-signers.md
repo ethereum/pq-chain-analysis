@@ -248,7 +248,7 @@ MultiSig.verifySignatures(hash, signatures) requires signatures.length == quorum
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Contract is not upgradeable. Holdings were not read beyond the header's value; no balance is claimed.
 - Exits (compiled functions that move funds, all admin role): withdrawFeeFromUlnV2 (DVN.sol line 227) and withdrawFee (Worker.sol line 117) pull fees from a library; withdrawToken (Worker.sol line 127) moves any token or native ETH held by the DVN. A forged quorum reaches them through quorumChangeAdmin. The DVN is not built to keep user deposits; the fix is a new DVN that OApps move to.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 one application with one owner name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.

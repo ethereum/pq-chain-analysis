@@ -201,7 +201,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Holdings: it holds 0 ETH at the block (read); the explorer lists no tokens now; other tokens were not read. The funds a forged quorum puts at risk sit in the OApps that require this DVN.
 - Ruled out: Not upgradeable.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 seven applications with four owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0x8f50bfd4, 0xd5bc4bc0, 0x516f423d. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
