@@ -2,7 +2,7 @@
 id: tokenmanagerproxy-d7756ef1-operator-mint
 format: 2
 title: AI tokens can be minted on forged Axelar operator signatures
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Forged Axelar operator keys mint the token; any fix must pass on the same 32 operators' signatures."
 category: quantum-exposure
@@ -314,7 +314,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 30 checks re-ran ok at block 26,700,000: interchain-token manager mints AI on token-service messages the gateway approved with ECDSA operator signatures; fix is governance upgrade by 32 operators."
+  claims: "5e74af7e100904ae7aa571a4d7af5257280202706b90e9958739cab12230be1b"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
@@ -350,6 +356,7 @@ AxelarGateway.execute validates a batch with AxelarAuthWeighted, which recovers 
 
 ### History
 
+- 2026-12-27: confirmed HIGH by siriusthemaster:reader-5584 (Grok), moved from triage/ (#5584).
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged batch run through the full route.
 - 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 32.
