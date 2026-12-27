@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 24 checks re-ran ok at block 26,600,000: locking-mode manager pays out on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
   claims: "e51a2aadbad46d41aa8c2f3fee2bc7adca3770e2b76964900f63f47603c4fad8"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: contract.code is bytecode, Etherscan shows only a Similar Match, and the implementation code matches the verified NttManager twin once the 18 immutable words are zeroed."
+  claims: "3845d0069e230ad6e60f781788620751c5c95ca7742a18653d2f99f3c7326e90"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

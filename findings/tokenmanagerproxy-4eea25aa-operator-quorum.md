@@ -295,6 +295,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 26 checks re-ran ok at block 26,600,000: lock/unlock manager pays out through the token service on gateway approvals signed by ECDSA operators; the fix is a governance upgrade the 31 operators sign."
   claims: "3ebea6bcad9392cd5557c2ef4698266a85e5bc50a4e58c662e7f00af950df820"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: contract.code is bytecode, Etherscan shows only a Similar Match, and the code matches the verified TokenManagerProxy twin once the 3 immutable words are zeroed."
+  claims: "ceb078d8dfca1fa9aa6b9b759939d5ee2349ff3468c1c55a1df160f4a1d42f7b"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
