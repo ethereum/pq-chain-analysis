@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock ecrecovers ascending mapped validators, threshold 2, vault unpaused (checks threshold, isval, order, notpaused); no proxy/upgrade; ETH 0 stated, tokens unread"
   claims: "ca2fc7760cb30e81e4c6d0d07a520cc29b982bae790f5f2eb844fc26372a7951"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 22 checks re-ran ok at block 26,600,000: unlock needs 2 of 3 validator ECDSA signatures; setValidators installs other ECDSA keys while paused, and locking stays open."
+  claims: "c1a8476019201286db9567e5eaea639c11b487c67ab0f60364a878fae8ac98d5"
 related: []
 ---
 

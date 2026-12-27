@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: locking mode, threshold 1, one Wormhole transceiver, isPaused false; unlock line pays from the balance; gset-keys and quorum show 13 of 19 ECDSA guardians"
   claims: "2f92a33719979430b0bf13de7175a7ceb3c59f2ac61c00052ad7703712247230"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 24 checks re-ran ok at block 26,600,000: locking-mode manager pays out on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
+  claims: "4dae07eaa302d8c9a397e02b6d33fe82fb8922c9a51af0d0c37387e8555b44c9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

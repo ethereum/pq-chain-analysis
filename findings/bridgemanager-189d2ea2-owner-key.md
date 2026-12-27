@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "f6a056d22fe829af82f8a938625b37008938309e8d6940067cb928e60b3b032c"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 10 checks re-ran ok at block 26,600,000: bridge2Eth releases or mints an NFT on the owner key's ECDSA voucher; the signer must be the owner itself, transferOwnership only installs another ECDSA key."
+  claims: "3f1bad33c0131c8d843417c19eee03554f9c4e48305837abf6740b9a1db89160"
 related: []
 ---
 
