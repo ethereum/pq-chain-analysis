@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimIDO pays the project-signed amount after ecrecover equals the stored signer, the token slot reads zero, and every check re-ran ok at the block"
   claims: "319db12436db1b3cb8a9c59add5c7927594e7ba1375dac2a4affab637963e871"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 16 checks pass; claimIDO pays the amount signed by the stored project signer via ecrecover, and no function replaces that signer."
+  claims: "0be447317ffa4f64e4cb13a2610418d7797f8b0dbba31f60b82d3d24d6928cb2"
 related:
 - vesting-df0eb812-fixed-signer
 ---

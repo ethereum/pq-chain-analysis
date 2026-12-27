@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
   claims: "fd434913892d3ddf6cb8d065964a5c4dddbf7073e41315c0b100b235d228d295"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 22 checks pass; a real DAO approval calls this BIP340 verifier, and the verifier has no owner, proxy or upgrade."
+  claims: "f401447f4f55abb9b87817a29047d6d9cfcb42b5c377f3d808ef2d518804c4d5"
 related: []
 ---
 

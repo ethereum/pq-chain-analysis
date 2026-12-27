@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and mintWithSignature check the epoch group's BLS12-381 signature (BridgeContract.sol:1480) before paying or minting; not a proxy, and the four copies hold 0 ETH and 0 WGNK."
   claims: "bb92e54e6df12a07c5c578367a739b12bff82356e7659622e8be21b2a6a42baa"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 27 checks pass; the fork log shows one new epoch stops the owner closing the bridge or setting a key, and an older epoch key pays out while open."
+  claims: "b529bcc4227c7561cfbd05ca60e5da44214a5859c4eb7a4af4b4cf33c744f748"
 related: []
 ---
 

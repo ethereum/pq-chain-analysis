@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: era-count and era-key show the single BLS era; caller-constant shows the address baked into the caller's code; every claim is check-backed and no other finding covers this address."
   claims: "0fedfecffbda2d5f7b04d8452b964da47073c1bae67c7e271afe58e730b44fce"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 16 checks pass; the era key contract has no owner, and its settlement caller embeds this address as a constant and takes orders."
+  claims: "967179d8741318ccf4760f513984eca106ddd443aa6d2d34c68cc85ace2cba54"
 related: []
 ---
 
