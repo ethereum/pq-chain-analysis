@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "01a7dcd6666b3b1bdadd642c25b5662f9454eb444948de78526eee93a5242f44"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows 'The one-time-signer route': Ownable gates transferOwnership on msg.sender (only-owner ok), and the pinned run shows the 3 NFTs moved with controls refused; the card claims no more."
+  claims: "aa9ae1d194455d3037d7d31ac4f56cb7370b3d48b26b8fef3480666fbb0eb973"
 related: []
 ---
 
