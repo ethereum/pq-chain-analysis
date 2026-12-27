@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Move ownership with transferOwnership to an account that keeps an ECDSA key before the owner's account takes
   real code.
 evidence_level: bytecode
@@ -237,12 +238,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "c16798ebff56b8ce99ce5f9257976f5a2e8878f21662bca37ba222ba2476e3b7"
-- who: "CPerezz:census-01a28342-StampF, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Covered: live owner 0x5c694c6b replaces the owner key by direct transferOwnership, others refused (xfer-owner, xfer-other, owner-nonce ok); signed path dormant; unfixed removed correctly"
-  claims: "f65e02d38cdbd473124b60f869ae4b8b159fe32ef41fda2f3dafa5372642bb12"
 related: []
 ---
 
@@ -278,4 +273,3 @@ The proxy (EIP-1967) runs implementation 0xc26040df (SmartAccount, verified on S
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
-- 2026-12-27: covered under the census session's ruling on #5704 (AGENTS.md ruling 1 of 2026-12-23): the live owner replaces the owner key by a direct transferOwnership call (xfer-owner); unfixed no-vouch removed.
