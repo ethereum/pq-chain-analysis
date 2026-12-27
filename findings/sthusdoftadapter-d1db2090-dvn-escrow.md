@@ -324,6 +324,20 @@ checks:
   at: 26700000
   says: "Uniswap v2 and v3 have no pool of it with WETH, USDC or USDT, at any of their four standard fees"
   for: [notes]
+- id: safe-owners
+  call: '0x94877640dd9e6f1e3cb56bf7b5665b7152601295'
+  fn: getOwners()(address[])
+  is:
+  - '0x97f60fb70003fcF9EDE0a7648F56FB44b19f8A82'
+  - '0x12eB20B24DAFaA2c832E414540256a192DAD9396'
+  - '0x895F7c37067f361f995Cea9A8282A97BCea0B470'
+  - '0x7afb1D3308d22639f1CE698a2985cbf22F96D94a'
+  - '0x5c1EA222E881d8073E0F7f7E8eb7D87E540f150b'
+  - '0xb7cc305117Fc27fB28F8DEC84F1EaE51C9572179'
+  says: that Safe has 6 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -336,6 +350,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Arbitrum eid 30110: 3 required + 1-of-2 optional ECDSA DVNs (1,2,1 + 1 = 5 keys); adapter holds 20,603,421 sthUSD; five-key simulation releases all, four refused; delegate Safe 4-of-6."
   claims: "7157dede69809a44c4a9254a62cceec5c9c69c3f90f88c1afc307faebb069cbe"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 14 checks hold at 26,700,000; getOwners on 0x94877640 lists 6 owners, matching its 4 of 6"
+  claims: "c642e0d9b9786ddad7e4af98393ea15c3e901b5ff9a3c34c0bc9757125e5f7f5"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-373a6e5c-dvn-ecdsa-signers

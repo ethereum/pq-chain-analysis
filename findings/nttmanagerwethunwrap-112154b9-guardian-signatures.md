@@ -233,6 +233,20 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x84bcefd5306f1729aed590410df4f8e7ee0c6890'
+  fn: getOwners()(address[])
+  is:
+  - '0x5A03Da33EF627147c763641816d7A881A335a240'
+  - '0xc00883761d9c4a48932EB2ebFC59387faB363535'
+  - '0xBfA8aaCa2E813516fc503497b3909d318961225E'
+  - '0xAe2aEE85383986631F9B47ee878f34D2155AC076'
+  - '0x218114E721b48E934790Aebfd4e2dcA085D98D1d'
+  - '0xF4B158321400d9d8EC6599b42403D14b0d207eC7'
+  says: that Safe has 6 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -245,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, quorum 13/19; manager holds 81.35 WETH, pays ETH in 13-key run, 12 nothing; owner Safe 4/6 fix check passes"
   claims: "e66e2504d2f5f2c2c51589b2fcb3145d98374e0595662bfe090d59a26e6b17d0"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0x84bcefd5 lists 6 owners, matching its 4 of 6"
+  claims: "536a3c7b3e62ee610fda40b2a99110d0b9cf85bd02ef7dbd93e9be33463b153f"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

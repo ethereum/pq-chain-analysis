@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-5bd67d8c-signer-quorum
 format: 2
 title: "Hyperlane module for chain 1404 trusts two of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Two forged keys pass any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "Two forged keys pass any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: two of three validators fixed in code; the one route holds 2 USDT; its owner names another module in one call, and another account is refused."
   claims: "67af1e973ec7b41c35778d07c48f93026302bb8cf3ea4c9f33762884ffa5e4a5"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0x406c0cf5, controls (setInterchainSecurityModule on 0x2f8fb824)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "c84c904d0cf67294f31460abd5e65d8d494b9b26f23c46a8abac3b86cbde9fde"
 related: []
 ---
 
@@ -142,7 +148,7 @@ This Hyperlane module decides whether a message from chain 1404 is genuine: two 
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0x2f8fb824 2 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is two. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0x406c0cf5, controls (setInterchainSecurityModule on 0x2f8fb824).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, through a module of its own. Value basis escrow: what those routes hold in ETH and priced tokens (0x2f8fb824 2 USDT). No module with an older card guards these routes. No second module can pass the same messages, so the threshold that counts for the route is two. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0x406c0cf5, controls (setInterchainSecurityModule on 0x2f8fb824). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -160,3 +166,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: confirmed (#5249): checks re-run at the block; the rating stands under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

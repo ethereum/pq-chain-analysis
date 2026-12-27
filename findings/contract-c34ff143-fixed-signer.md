@@ -129,6 +129,12 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-embedded
+  bytecode: '0xc34ff143eba068773e44130b781c96471fe2a3ce'
+  has: 291e87d32e40a013f8ff006b2c8050ee15401f84
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -158,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "94e7ee54a04d1b8d44fba380e07633da41be39b1ae46df7d1185e43bdd6f6d8d"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer 0x291e87d3 is in the runtime code (signer-embedded ok; getter unchanged with storage emptied), no setVerifyingSigner or setSigner; unfixed no-vouch stands. Owner equals signer."
+  claims: "024e3ed2572de03bd2677c98d2a51bc87574bcd032e4ed2d4995a4598e2d6b37"
 related: []
 ---
 
@@ -186,3 +198,4 @@ The code is unverified. Its dispatch table holds validatePaymasterUserOp, getHas
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.

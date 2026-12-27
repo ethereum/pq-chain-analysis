@@ -56,9 +56,10 @@ locked    issues rotate-signer-before-migrating and signed-shortcut-lost: a remo
           proxy on record that runs it and holds the most gets a row of its own (review/README.md, loop step 5).
 
 unreviewed  issues rotate-signer-before-migrating and signed-shortcut-lost: neither a card nor a removal (the owner,
-          2026-12-10). A row whose code (the implementation, for a proxy) has no verified source at Sourcify or
-          Blockscout, both asked and both answering clearly (an outage or a rate limit is never read as no source),
-          and that shows no use at the block: nothing held (no ETH, no token, priced or not), no call in the 90 days
+          2026-12-10). A row whose code (the implementation, for a proxy) has no verified source at Sourcify,
+          Blockscout or, with ETHERSCAN_API_KEY set, Etherscan, each answering clearly (an outage or a rate limit is
+          never read as no source; Etherscan's Similar Match is another address's source, so it does not count), and
+          that shows no use at the block: nothing held (no ETH, no token, priced or not), no call in the 90 days
           (the gateway's count or the study's), no signature recovery on record, no proxy or clone running its code,
           no card, triage entry or list of copies that names the address or the code it runs anywhere (a proxy's
           card names its logic, a pair's card its tokens: #1301), no other address of its code family in use, carded
@@ -666,15 +667,23 @@ CARD_OUTCOMES = ("kept", "re-rated", "moved", "trusted", "covered")
 
 
 def no_source(address: str) -> bool | None:
-    """True when Sourcify and Blockscout both answer that ADDRESS has no verified source, False when either has it, and
-    None when either gives no clear answer: an outage or a rate limit is never read as no source, which
-    new_finding.verification would do."""
+    """True when Sourcify, Blockscout and, with its key, Etherscan answer that ADDRESS has no verified source, False when one
+    has it, and None when one gives no clear answer: an outage or a rate limit is never read as no source. Etherscan's
+    Similar Match is a twin's source, not this address's: Blockscout, which serves it unmarked, is then not asked."""
     try:
         status, body = nf.http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=compilation")
-        if status == 200 and body and body.get("match"):
-            return False
-        if status != 404:
-            return None
+    except Exception:
+        status, body = None, None
+    if status == 200 and body and body.get("match"):
+        return False
+    here, twin = nf.etherscan_twin(address)
+    if here:
+        return False
+    if status != 404 or (here is None and twin):  # Sourcify or Etherscan gave no answer
+        return None
+    if here is False:
+        return True
+    try:
         status, body = nf.http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
     except Exception:
         return None
@@ -786,9 +795,9 @@ def requeue(back: dict[str, str], who: str) -> None:
 RECIPES = {"shortcut": ("signed-shortcut-lost", shortcut), "signer": ("rotate-signer-before-migrating", SG.signer),
            "locked": (("rotate-signer-before-migrating", "signed-shortcut-lost"), locked),
            "unreviewed": (("rotate-signer-before-migrating", "signed-shortcut-lost"), unreviewed)}
-UNREVIEWED = ("Set aside unreviewed (review/README.md, \"A fourth recipe\"): no verified source at Sourcify or Blockscout for the code it runs "
-              "({checked}), and no use at the block. No agent read this contract; requeued if its code gets verified source.")
-UNCLEAR = "Sourcify or Blockscout gave no clear answer: asked again on the next run"
+UNREVIEWED = ("Set aside unreviewed (review/README.md, \"A fourth recipe\"): no verified source of its own at Sourcify, Blockscout or "
+              "(asked with a key) Etherscan for the code it runs ({checked}), and no use at the block. No agent read this contract; requeued if its code gets verified source.")
+UNCLEAR = "Sourcify, Blockscout or Etherscan gave no clear answer: asked again on the next run"
 
 
 def prepare(key: str):

@@ -120,6 +120,35 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: no-setter-verifying-signer
+  selector: '0x99f17945cb2c88d894864c777132fa746e5d26f9'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the runtime code has no setVerifyingSigner selector
+  for:
+  - notes
+- id: no-setter-verifier
+  selector: '0x99f17945cb2c88d894864c777132fa746e5d26f9'
+  fn: setVerifier(address)
+  absent: true
+  says: the runtime code has no setVerifier selector
+  for:
+  - notes
+- id: no-setter-signer
+  selector: '0x99f17945cb2c88d894864c777132fa746e5d26f9'
+  fn: setSigner(address)
+  absent: true
+  says: the runtime code has no setSigner selector
+  for:
+  - notes
+- id: signer-setter-refused
+  call: '0x99f17945cb2c88d894864c777132fa746e5d26f9'
+  data: '0xf5cba98c000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x5c97458bc2f8e6ef2336c8b34a713993f78d7d63'
+  reverts: true
+  says: even the owner's direct call to a signer setter reverts, no such function
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -155,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "c9786f4ca6b633fc176f244fc291f6ef60dfec883eba461ad8ec1d67e9335e55"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch holds: verifyingSigner is an immutable; the new checks show no signer-setter selector and the owner's direct call reverts; transferOwnership changes only the owner (the signer's own address)"
+  claims: "f49adfd27c22e814a60aa66b8466487dfa44f4792d7a30fea273d6872d18eb91"
 related: []
 ---
 
@@ -187,3 +222,4 @@ validatePaymasterUserOp (BasePaymaster, lines 35-42) accepts calls only from the
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: #5744: stays unfixed: no-vouch under the 2026-12-27 ruling (#5704): the signer is immutable and no direct call replaces it.

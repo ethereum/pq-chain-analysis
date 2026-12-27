@@ -233,6 +233,19 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x7399d5b4c37bf167eaaf1d8ca7903f063724e35e'
+  fn: getOwners()(address[])
+  is:
+  - '0xe8C35f4Be3A3cc1517eF484C2F07Aa006BfFfC6B'
+  - '0x6E9AA2E02a3b9a13C5f554735B12F542D394C564'
+  - '0xF6ee8e198e3595E53E7B109A70e2567FAf7bd5b3'
+  - '0x9c657Ee73B7417B2EC246aF45E3ECf985b2f4Daf'
+  - '0x20C80A02C77a9f9e56e535c5E9533aFe641fe239'
+  says: that Safe has 5 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -245,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, quorum 13/19; manager holds 77.5M MXNA; 13-key run pays, 12 nothing; owner Safe 2/5 can add transceiver and raise threshold (fix check passes)"
   claims: "50805eb2c312c73cf346f49214e91e0c6c047db77226a40efe654caf4a981ce0"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0x7399d5b4 lists 5 owners, matching its 2 of 5"
+  claims: "f9dffd4713d7efb2d04b8dbc204004dc4a281a113f7eb4887788cb5790e658c5"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

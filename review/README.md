@@ -304,8 +304,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   kept, re-rated, moved, covered or left as a question. Anything else stays for a reader.
 - **A fourth recipe sets aside what no one can read** (the owner, 2026-12-10). `unreviewed` (`review/recipes.py`)
   reads every open `rotate-signer-before-migrating` and `signed-shortcut-lost` row of your lane and sets aside one
-  whose code (the implementation, for a proxy) has no verified source at Sourcify or Blockscout, both asked and both
-  answering clearly (an outage or a rate limit is never read as no source), and that shows no use at the block:
+  whose code (the implementation, for a proxy) has no verified source at Sourcify, Blockscout or, with
+  `ETHERSCAN_API_KEY` set, Etherscan, each answering clearly (an outage or a rate limit is never read as no source;
+  Etherscan's Similar Match is another address's source, so it does not count), and that shows no use at the block:
   nothing held (no ETH, no token, priced or not), no call in the 90 days, no signature recovery on record, no proxy
   or clone running its code, no card, triage entry or list of copies that names the address or the code it runs
   anywhere (a proxy's card names its logic, a pair's card its tokens: #1301), no other address of its code family in

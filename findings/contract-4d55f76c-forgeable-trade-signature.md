@@ -46,6 +46,7 @@ checks:
 - {"id": "admin-nonce", "nonce": "0x4499514831219df01cf5d6b66c76ca9d76ac4f74", "is": 165, "says": "it has sent 165 transactions, so its key is presumed live", "for": ["notes", "justification"]}
 - {"id": "withdraw", "selector": "0x4d55f76ce2dbbae7b48661bef9bd144ce0c9091b", "fn": "withdraw(uint256)", "says": "depositors withdraw ETH with a call of their own", "for": ["action", "notes"]}
 - {"id": "held", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x4d55f76ce2dbbae7b48661bef9bd144ce0c9091b"], "is": 2479058373654758448669, "says": "the exchange holds 2,479 ETH of deposits", "for": ["whose", "evidence-3", "notes"]}
+- {"id": "exit-after-halt", "call": "0x4d55f76ce2dbbae7b48661bef9bd144ce0c9091b", "fn": "withdraw(uint256)()", "args": ["7950000183418849333"], "is": [], "from": "0xca265ba510b38121adb5e09cf8243b6aef06d6f4", "override": {"0x4d55f76ce2dbbae7b48661bef9bd144ce0c9091b": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000004d55f76ce2dbbae7b48661bef9bd144ce0c9091b"}}}, "says": "with the halt set, a depositor still withdraws its 7.95 ETH", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -58,6 +59,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Forged ECDSA order sells a depositor's 100 ETH, another key's order is refused, no ERC-1271, admin EOA can set accountLevelsAddr; 2,479.06 ETH at the $1,559.36 feed is $3,865,740."
   claims: "c9e00b6def412380cc704bfa39f4db5f8818b041f2f8f28519916d81b2a7066b"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check holds at 26,700,000: forged order passes, other key refused, admin EOA sets accountLevelsAddr; new exit-after-halt shows a depositor still withdraws 7.95 ETH"
+  claims: "9fb7a3f6618eca9392f6116d447f4f6a11b7b6545bfe29e2a8af912aa7d27e06"
 related:
 - contract-4d55f76c-signed-shortcut-lost
 - etherdelta-8d12a197-order-signature
@@ -96,3 +103,4 @@ The bytecode has EtherDelta's functions. trade() hashes the order with sha256(th
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the forged trade and the halt executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Portal respects game type 1; game VM reads the PreimageOracle, which keeps blob values on the KZG precompile (351); proposer is an EOA, the Safe is sole challenger; 480.19 ETH and 9.34 WBTC read."
   claims: "e4359952948045c47bcf05154e0c3bb8e28a27a9b1869ecc971907097c8aca62"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 42 checks hold at 26,700,000; the corrected line matches tools/tokens.json, which prices USDT and DAI by feed, giving the card's $1,364,870 for the lockbox and bridge"
+  claims: "9f6bfd1cbba25915b5a2980f7b3d930818765117bc09b00ce8c38a492ea43384"
 related:
 - preimageoracle-70a3e311-fault-proof-blob-opening
 ---
@@ -266,8 +272,9 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 - The dispute itself was not played: the run left the false state unanswered. World Chain, Mode, Zora and BOB were read together; Mode's and Zora's games name the program hash 0xdead, so no opening decides them.
 - Guards, run: another account can't post a state. The guardian (0xc91482a9) blacklisting the game stops the withdrawal. Setting another game afterwards doesn't.
 - Rated MEDIUM like its siblings: only a new program ends the blob path. Blobs can't be refused by a setting.
-- Value: ETH and priced tokens of its lockbox and of the bridge 0x3f6ce1b3, as escrow. BOB's oracle card counts the same money.
+- Value: ETH and priced tokens of its lockbox and of the bridge 0x3f6ce1b3, as escrow. The stablecoins are USDT and DAI, priced by their Chainlink feeds. BOB's oracle card counts the same money.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-26: finder: the basis of the stablecoin count stated.

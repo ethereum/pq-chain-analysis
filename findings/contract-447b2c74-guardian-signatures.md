@@ -233,6 +233,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0xd557aeaf1e0cb3d226bff3b7a10c2cda9da081e7'
+  fn: getOwners()(address[])
+  is:
+  - '0x990Df21C11f82127b371102F44970E2fc6c5520A'
+  - '0x8F6b274E80D0DC7A5274Ea9696dAdceF73b4515D'
+  - '0x6466b77eeE8687639ABDbBB51eea453Bf5e7Cf30'
+  - '0xF34e845538Cc8A498eDD97d7cde16FdfEf3d4d99'
+  - '0x538a22F1e7AF49Bb040f30F95c17d928cd178A3a'
+  - '0x2b6F2D5bC8EEfCC82Fef4546Fe7ff2143A238497'
+  - '0x16b25bbAbd8aA87c29989820E721AaE739075AC4'
+  says: that Safe has 7 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -245,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wormhole NTT manager in locking mode, one transceiver, threshold 1, core bridge quorum 13 of 19 (guardian set 8): 13 test keys release 265,867 USDC, 12 release nothing; owner Safe fix simulated."
   claims: "1d7ee1e5ff34e1987c62620e759005ceb0ba00f1e3bc380d7db9f3fda0e09c27"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0xd557aeaf lists 7 owners, matching its 4 of 7"
+  claims: "0f2417acca09dd93f82f142bde15a9468e57fe811a06e78e959e1891e16b283f"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

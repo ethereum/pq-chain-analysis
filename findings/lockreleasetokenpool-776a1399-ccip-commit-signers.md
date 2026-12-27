@@ -152,6 +152,23 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for MNT
   for:
   - project
+- id: limit
+  call: '0x776a13999b56b7a1891eb0e54b0762480e1abe48'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000021e5a68cebbe19a7'
+  is: '0x00000000000000000000000000000000000000000000d3c21bcecceda1000000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000d3c21bcecceda100000000000000000000000000000000000000000000000000010f0cf064dd59200000'
+  says: "its inbound limit for that chain lets out 1,000,000 MNT now and refills 432,000,000 a day"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x776a13999b56b7a1891eb0e54b0762480e1abe48'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000021e5a68cebbe19a7000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000d3c21bcecceda10000000000000000000000000000003c3a81e81dc49a522a592e7622a7e711c06bf3540000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000f2bc410fad9fc3140c4cded7c6e5bd56ac292c9300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x00000000000000000000000000000000000000000000d3c21bcecceda1000000'
+  says: "on the off-ramp's word the pool pays 1,000,000 MNT to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -164,13 +181,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: releaseOrMint pays out after the router-listed off-ramp validates, the lane is uncursed at block, and the off-ramp's commit quorum recovers ECDSA signatures with ecrecover; the owner can change the router, so MEDIUM fits."
   claims: "696bcb2c4349cc5b81ed27c57ce801f1dd86ce70e3b56e2d6155c8930e1182bf"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "aae71b759c4eee7a18f5fed04b390cc216def2870701655cc057445374eb2e5b"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---
 
 ## What happens
 
-This pool holds the MNT that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. The off-ramp accepts messages committed on ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the MNT that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 1 million at once and 432 million more a day.
 
 ## Evidence
 
@@ -194,9 +217,10 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The header's $0 counts priced tokens only: the pool holds 5,458,416 MNT (the balance check), which tools/tokens.json does not price.
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 2 the router lists an off-ramp for: 1,000,000, 432,000,000 (on 2 chains). The pool holds 5,458,416 MNT; the release on the widest lane, 2442541497099098535, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

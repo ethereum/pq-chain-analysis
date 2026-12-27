@@ -54,6 +54,10 @@ FIXED_LINE = re.compile(r"^\*\*Fixed by:\*\* *(\S.*)$", re.M)
 FIXED_BY = ("warm-signer", "vouch")  # how the amended EIP-8151 covers a pattern (AGENTS.md, "Severity"): its cards go to fixed/
 UNFIXED = ("third-party", "no-signature", "no-vouch")  # why it does not cover one contract of such a pattern
 COPY_MARK = "Written by script from the reviewed card of the same code"  # tools/copies.py MARK: a copy card follows its parent
+COPY_OF = re.compile(re.escape(COPY_MARK) + r" \(([a-z0-9][a-z0-9-]*)\)")  # the History line names the parent's id
+# checks tools/copies.py --guardians reads per wallet (its guardians, their keys, its lock) in place of the parent's: a copy
+# may carry these beside its parent's checks, and tools/copies.py takes them from here
+COPY_OWN = re.compile(r"^(guardiancount|guardians|guardian\d+-[a-z-]+|unlocked|no-recovery|owner-call)$")
 CARD_DIRS = ("findings", "fixed")  # where a filed card lives: a finding, or a card the amended EIP-8151 covers (tools/fixed.py)
 
 
@@ -656,6 +660,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
 
     f["title"] = title or str(f.get("title") or "")
     f["_copy"] = COPY_MARK in body
+    f["_copy_of"] = m[1] if (m := COPY_OF.search(body)) else None
     f["patterns"] = [pid] if pid in patterns else []
     f["severity"] = sev if sev in SEVERITY2 else "UNRATED"
     f["contracts"] = [{"address": c["address"]}] if isinstance(c.get("address"), str) else []
@@ -666,6 +671,20 @@ def section_texts(body: str) -> tuple[str, list[tuple[str, str]]]:
     """The text before the first `## ` heading, and (heading, text) for every `## ` section."""
     chunks = re.split(r"^## (.+)$", body, flags=re.M)
     return chunks[0], [(chunks[i].strip(), chunks[i + 1]) for i in range(1, len(chunks), 2)]
+
+
+def check_copy_follows(f: dict, parent: dict, p: Problems) -> None:
+    """A copy card written by tools/copies.py says less than its parent, never more (Anon, 2026-12-08): each of its
+    checks is one of the parent's, the same id and kind, or one the script reads per wallet (COPY_OWN)."""
+    kind = lambda c: next((k for k in CHECK_KINDS if k in c), None)  # noqa: E731
+    theirs = {c.get("id"): kind(c) for c in parent.get("checks") or [] if isinstance(c, dict)}
+    extra = [str(c.get("id")) for c in f.get("checks") or [] if isinstance(c, dict) and isinstance(c.get("id"), str)
+             and not COPY_OWN.match(c["id"]) and theirs.get(c["id"], "") != kind(c)]
+    if extra:
+        p.add(f"{f['_pool']}/{f['id']}", f"check{'s' * (len(extra) > 1)} {', '.join(extra)} {'are' if len(extra) > 1 else 'is'} not among "
+                                         f"its parent {parent['id']}'s checks (same id and kind): a copy written by script says less than "
+                                         "its parent, never more. Drop the check, or make the copy a card of its own: rewrite it without "
+                                         "the script's History line and have it read a second time")
 
 
 def cross_check(findings: list[dict], p: Problems) -> None:
@@ -681,6 +700,8 @@ def cross_check(findings: list[dict], p: Problems) -> None:
             parents = [by_id[r] for r in f.get("related") or [] if r in by_id]
             if len(parents) != 1 or parents[0]["_pool"] != "fixed":
                 p.add(f"fixed/{f['id']}", "a copy card with funds at stake is in fixed/ only once the card it was written from is there")
+        if (parent := by_id.get(f.get("_copy_of") or "")) and parent["id"] in (f.get("related") or []):
+            check_copy_follows(f, parent, p)
         for r in f.get("related") or []:
             if r not in by_id:
                 p.add(f["id"], f"related {r} does not exist")
@@ -772,6 +793,10 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
                           "  note: 'fixed: a signer sends the transaction and each migrated signer''s wallet vouches first'\nrelated: []\n")
     copy_of = lambda parent: (locked.replace("id: example-fixed", "id: example-copy").replace("0x" + "5" * 40, "0x" + "4" * 40)
                               .replace("\nrelated: []\n", f"\nrelated: [{parent}]\n") + f"- 2026-12-08: {COPY_MARK} (example-fixed).\n")
+    owner_check = ('- id: owner\n  call: "0x' + "4" * 40 + '"\n  fn: owner()(address)\n  is: "0xf380166f8490f24af32bf47d1aa217fba62b6575"\n'
+                   "  says: the owner that can reset the signers\n  for: [evidence-2]\n")
+    stake = '- id: stake\n  nonce: "0x' + "4" * 40 + '"\n  min: 1\n  says: the copy has sent a transaction\n  for: [notes]\n'
+    assert owner_check in copy_of("example-fixed"), "selftest is out of date: the PQ-17 example's owner check"
     says = "  says: what the contract holds"
     says_line = text[:text.index(says)].count("\n") + 1  # in the file, counting from 1
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
@@ -823,6 +848,21 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("a copy card with funds at stake whose parent is still a finding",
          {"extra": {"findings/example-fixed.md": locked, "fixed/example-copy.md": copy_of("example-fixed")}},
          "only once the card it was written from is there"),
+        ("a copy card with a check its parent lacks",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace("- id: owner\n", stake + "- id: owner\n")}},
+         "check stake is not among its parent example-fixed's checks"),
+        ("a copy card with a parent's check id on another kind of check",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace(owner_check, owner_check.replace("  call:", "  nonce:")
+                                                                                                                 .replace("  fn: owner()(address)\n", "").replace("  is: \"0xf380166f8490f24af32bf47d1aa217fba62b6575\"", "  is: 1"))}},
+         "check owner is not among its parent example-fixed's checks"),
+        ("a copy card with fewer checks than its parent",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace(owner_check, "")}}, None),
+        ("a copy card with the script's own guardian read",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace("- id: owner\n", stake.replace("id: stake", "id: guardian3-nonce") + "- id: owner\n")}},
+         None),
+        ("a card not written by script, naming the card it follows, with a check that card lacks",
+         {"extra": {"fixed/example-fixed.md": read, "findings/example-copy.md": copy_of("example-fixed").replace("- id: owner\n", stake + "- id: owner\n")
+                    .replace(f"- 2026-12-08: {COPY_MARK} (example-fixed).\n", "")}}, None),
         ("a title over 80 characters", {"change": (ed, "title: EtherDelta trusts ECDSA-signed orders to move depositors' funds", "title: " + "x" * 90)},
          "title must be text of 20 to 80"),
         ("an Evidence bullet without a link", {"change": (ed, f"[verified source](https://etherscan.io/address/{ed_addr}#code)", "verified source")},

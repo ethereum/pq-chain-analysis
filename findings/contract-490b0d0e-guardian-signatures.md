@@ -233,6 +233,22 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0xd9d30ab47c0f096b0aa67e9b8b1624504a63e7fd'
+  fn: getOwners()(address[])
+  is:
+  - '0x4d47a7a89478745200Bd51c26bA87664538Df541'
+  - '0x080001dBE12fA46A1d7C03fa0Cbf1839E367F155'
+  - '0xE9441B34f71659cCA2bfE90d98ee0e57D9CAD28F'
+  - '0x5e7A86178252Aeae9cBDa30f9C342c71799A3EE1'
+  - '0x9eDec77dd2651Ce062ab17e941347018AD4eAEA9'
+  - '0xd55114BfE98a2ca16202Aa741BeE571765292616'
+  - '0x790c2c860DDC993f3da92B19cB440cF8338C59a6'
+  - '0xc4576CE4603552c5BeAa056c449b0795D48fcf92'
+  says: that Safe has 8 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -245,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wormhole NTT manager in locking mode, one transceiver, threshold 1, guardian set 8 (13 of 19): 13 test keys release 516,554 deJAAA, 12 release nothing; owner Safe's second-transceiver fix simulated."
   claims: "8610f92d52fa394212c10f2f7062403c99abf438b146b3e80c8652ac64c943d2"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0xd9d30ab4 lists 8 owners, matching its 4 of 8"
+  claims: "3e50154f3afc68f2758d1ba66a47254334e284bbf812dc9e587512897b0cd3bd"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

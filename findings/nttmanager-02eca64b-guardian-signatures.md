@@ -225,6 +225,12 @@ checks:
   for:
   - upgradeable
   - notes
+- id: setter-code
+  code: '0x408eebb4b16f0547f47a066afac0afeeb05ff81e'
+  is: contract
+  says: that account is a contract
+  for:
+  - evidence-3
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -237,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Locking-mode NTT manager, threshold 1, 13 of 19 guardians: 13 test keys release 244.46 DETH, 12 release nothing; owner contract's second-transceiver fix simulated; balance read on node."
   claims: "027fdbd542866141891ead69853ad1a0f0a83fe6d1546d2254eb620cd647fd41"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks hold at 26,700,000; code at 0x408eebb4 shows the account evidence-3 names is a contract"
+  claims: "b30807f19432be78429cae039c1b2b68bdeedf2d5176f0d0043d32671fd6e2f2"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

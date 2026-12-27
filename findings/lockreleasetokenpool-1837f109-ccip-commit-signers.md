@@ -125,6 +125,33 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x996d67aa9b37df96428ad3608cb21352bf1fdb90'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x1837f10926644bd263b70a3d7700ffb914fabbf0'
+  is: 24563002643868344239832214
+  says: "the pool holds 24,563,003 stZENT"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x1837f10926644bd263b70a3d7700ffb914fabbf0'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b1aa46b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "its inbound limit for that chain is off"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x1837f10926644bd263b70a3d7700ffb914fabbf0'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000014516b0a9d48b00530bc96000000000000000000000000996d67aa9b37df96428ad3608cb21352bf1fdb900000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000001baecf6752e5254bd1e3f57227eb40b572f3743600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x00000000000000000000000000000000000000000014516b0a9d48b00530bc96'
+  says: "on the off-ramp's word the pool pays 24,563,003 stZENT to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -137,13 +164,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays any off-ramp the router lists (TokenPool.sol:228, LockReleaseTokenPool.sol:74); router lists Ronin off-ramp whose commit store uses ecrecover (OCR2Base.sol:256)"
   claims: "7903fe02b73358594f4d607ea4d8ccdd5963286cccc52924f3672b47216cc758"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 24.56M stZENT; owner a plain account 0xfa366026 (nonce 21); setRouter is owner-only (node); MEDIUM holds"
+  claims: "ea0e416e8a23025986ff245160adeedf19181412e14bc892e7e1cac3b8308d29"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
 
 ## What happens
 
-This pool holds the stZENT that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the stZENT that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. One such message can take everything: its lane has no limit.
 
 ## Evidence
 
@@ -165,9 +198,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - owner() at block 26,600,000: 0xfa366026a8def1a6dcf752ba52b3d197c26e36e0
 - Sourcify/Blockscout for 0x1837f10926644bd263b70a3d7700ffb914fabbf0: verified, name LockReleaseTokenPool
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: no limit. The pool holds 24,563,003 stZENT; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

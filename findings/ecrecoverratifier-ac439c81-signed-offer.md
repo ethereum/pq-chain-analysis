@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lines 44-46 (ecrecover, maker or authorized signer), Midnight 386-387, forged take sells 2,483.86 USDC credit for 0, refused without authorization; $2,558 matches USDC plus cbBTC at $48.2k feed."
   claims: "bdb5803a290bb387751d6ac208cb6d89d83de14be5a2bdd009845ead7e84adbd"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 11 checks hold; credit and credit-2 read 2,483.86 and 53.10 USDC, maker-auth shows the first maker authorized the ratifier"
+  claims: "98ab0acb0b61c66b921c9b983716dce6e28740a5ffe00ddcd54f72a35790d450"
 related: []
 ---
 
@@ -185,7 +191,7 @@ take (Midnight.sol 363) is open to any taker. It requires that the maker authori
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0xac439c81caa6ef4c7b7e8f0110f8ce63a4b6d43e: verified, name EcrecoverRatifier
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Eight accounts ever authorized this ratifier; seven still do at the block. In the 14 markets they used, two are owed USDC (2,483.86 and 53.10); a third has 0.00018709 cbBTC of collateral and 11.60 USDC that Midnight may pull. Total about $2,558. Later deposits by these accounts would be exposed too.
+- Two makers who authorized this ratifier are owed USDC: 2,483.86 and 53.10. Later deposits by a maker who keeps the authorization would be exposed too.
 - The test key is authorized for the maker by an override of isAuthorized (slot 3); the maker does authorize another plain account, 0x9bb8d292, the same way.
 - Ruled out: Midnight's RateRatifierV1 0x14a4cd3d and PriceRatifierV1 0x5a7cbc44: their signed path only takes a call from the maker or an account it authorized.
 - Rated MEDIUM: nobody can change the check; several users each act.
@@ -194,3 +200,4 @@ take (Midnight.sol 363) is open to any taker. It requires that the maker authori
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged offer executed at the block.
+- 2026-12-26: finder: counts that no check backs dropped.

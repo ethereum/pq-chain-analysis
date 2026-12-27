@@ -191,6 +191,101 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ed6415ecd00cd83fff28dc0e0096bcb6a1b3a454/own-switch/README.md"
   says: "the record of the fork run, with its script and output"
   for: [evidence-2, evidence-3, notes]
+- id: fixer-pauseproxy-owner
+  call: '0xbe8e3e3618f7474f8cb1d074a26affef007e98fb'
+  fn: owner()(address)
+  is: '0xbe286431454714f511008713973d3b053a2d38f3'
+  says: the escrow's admin, Sky's pause proxy, is owned by the pause contract 0xbE28
+  for:
+  - notes
+- id: fixer-pause-proxy
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: proxy()(address)
+  is: '0xbe8e3e3618f7474f8cb1d074a26affef007e98fb'
+  says: that pause contract runs this pause proxy
+  for:
+  - notes
+- id: fixer-pause-authority
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: authority()(address)
+  is: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  says: the pause contract's authority is Sky's chief (SKY votes)
+  for:
+  - notes
+- id: fixer-pause-delay
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: delay()(uint256)
+  is: 172800
+  says: a plotted action waits two days
+  for:
+  - notes
+- id: fixer-chief-hat
+  call: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  fn: hat()(address)
+  is: '0x0ffb7239849a11e6e89fb63052120aba311f026c'
+  says: the chief's top spell, the one that may plot
+  for:
+  - notes
+- id: fixer-chief-approvals
+  call: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  fn: approvals(address)(uint256)
+  args:
+  - '0x0ffb7239849a11e6e89fb63052120aba311f026c'
+  is: 7619577151608863677688367365
+  says: 'SKY locked behind that spell: the vote is live'
+  for:
+  - notes
+  - justification
+- id: fixer-hat-canplot
+  call: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  fn: canCall(address,address,bytes4)(bool)
+  args:
+  - '0x0ffb7239849a11e6e89fb63052120aba311f026c'
+  - '0xbe286431454714f511008713973d3b053a2d38f3'
+  - '0x46d2fbbb'
+  is: true
+  says: the top spell may plot an action at the pause
+  for:
+  - notes
+- id: fixer-stranger-canplot
+  call: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  fn: canCall(address,address,bytes4)(bool)
+  args:
+  - '0x1111111111111111111111111111111111111111'
+  - '0xbe286431454714f511008713973d3b053a2d38f3'
+  - '0x46d2fbbb'
+  is: false
+  says: any other account may not
+  for:
+  - notes
+- id: fixer-hat-plots
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: plot(address,bytes32,bytes,uint256)()
+  args:
+  - '0xa10c7ce4b876998858b1a9e12b10092229539400'
+  - '0x37bb798dc32566a6122c6e5e1d38c1e800b9f8743ede3f3cde5684a52297adf7'
+  - '0xe1f21c67000000000000000000000000a3931d71877c0e7a3148cb7eb4463524fec27fbd00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000'
+  - '4102444800'
+  from: '0x0ffb7239849a11e6e89fb63052120aba311f026c'
+  is: 0x
+  says: the top spell plots an action, which the pause proxy then runs after the delay
+  for:
+  - notes
+  - justification
+  - action
+- id: fixer-stranger-plot-refused
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: plot(address,bytes32,bytes,uint256)()
+  args:
+  - '0xa10c7ce4b876998858b1a9e12b10092229539400'
+  - '0x37bb798dc32566a6122c6e5e1d38c1e800b9f8743ede3f3cde5684a52297adf7'
+  - '0xe1f21c67000000000000000000000000a3931d71877c0e7a3148cb7eb4463524fec27fbd00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000'
+  - '4102444800'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: ds-auth-unauthorized
+  says: any other account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -203,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Arbitrum one-step prover accepts KZG blob word (:182-192); gateways pay from escrow holding 427M sUSDS, 10.95M DAI; governance ward approve() switches, verified by calls at the block"
   claims: "efdc9b3505513c586d119374ec66b0e92d3077848603ac7f658d56bad87cf518"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: Sky's admin chain is live (pause proxy ward, 2-day pause, chief hat with 7.62e27 SKY, only the hat may plot); justification and action now rest on those reads; funds stay recoverable."
+  claims: "80c72fb06836bb141d4792aa1aefba24c68a26890ecb43b0b45253fc8b513164"
 related:
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---
@@ -239,3 +340,4 @@ Arbitrum One's disputes end in a one-step proof. A step that reads blob data acc
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-27: second reading (#5776): MEDIUM stands; checks of who acts through the pause proxy added.

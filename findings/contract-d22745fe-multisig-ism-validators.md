@@ -162,6 +162,19 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x86c87113dc3497361b7c5bad66d67303ddf4611f'
+  fn: getOwners()(address[])
+  is:
+  - '0xb35B791F5ce98eC129dB525FB89E5CE228E90a4D'
+  - '0x768b6eac9bDC2d541228c9Bc760cdAD929dE2D9F'
+  - '0xC8569b19D7a2129B7AABB71D5f06C970EEd4f1d0'
+  - '0xC6e00e0E3544C93460cdFb53E85C4528EF348265'
+  - '0xD902E6429C08670C9d97EC8E2dff56Fa79E41eF3'
+  says: that Safe has 5 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -174,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Route names no ISM so Mailbox default applies; module needs 4 of 6 ECDSA validators; four test keys release all 227,553,820 SPA through the real Mailbox, three release nothing; 3-signature Safe sets another module."
   claims: "01a5f59750901b87a6276f9c9b9a963aa126ff2aeef979bccbdfad8b07de8ffd"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 13 checks hold at 26,700,000; getOwners on 0x86c87113 lists 5 owners, matching its 3 of 5"
+  claims: "ec3dc70b104a1770cddb02800c5857f342cb9a7af94e64bda261401a5f64aa40"
 related:
 - staticmerklerootmultisigism-7dc64c96-signer-quorum
 ---
@@ -204,7 +223,6 @@ The Mailbox 0xc005dc82 delivers a message once the recipient's module accepts it
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation puts four test keys in place of four validators in the module's own code and changes nothing else.
 - The token has no approved price, so value.usd is 0. Held at block 26,700,000: 227,553,820 SPA. One message takes all of it.
-- The route also accepts messages from Arbitrum, through another committee; the same run with its keys released all the SPA too.
 - Rated MEDIUM: the setting alone only swaps one ECDSA committee for another, so a module that checks post-quantum signatures has to be deployed first, as on the other Hyperlane routes.
 
 ### History
