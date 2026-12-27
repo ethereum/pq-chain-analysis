@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-8c7e10e6-signer-quorum
 format: 2
 title: "Hyperlane module for Binance Smart Chain trusts one of two ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Five forged keys pass a message; one owner switches one route, and Renzo's token lets the old two mint nothing."
+severity: MEDIUM
+justification: "Five forged keys pass a message; one owner switches the live route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -337,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold; the old Renzo routes' modules reach this one, they and their proxy admins belong to address 1, Renzo's Safe alone sets their mint limit, held at 0; the third route's owner switches it: LOW."
   claims: "d772fadb9495520d3bb99441947371a263917c4402856a0f1347d8355dc9f7f3"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (the route 0xdfa407ed switches by a setting that one owner, 0xa9421c6f, controls (on the routing module 0xc0d005bf)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "fa13c75492577a1f1ab4a66c14fa02e81f388aa075c4a2aa023b62a88c8739b5"
 related: []
 ---
 
@@ -354,7 +360,7 @@ This Hyperlane module checks messages from Binance Smart Chain: one of its two v
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. An aggregation module wants one of two: this module or 0x345095b4, with the same validators and the same threshold, so one validator key passes this module's part of the check. 3 of the route and chain pairs also want a second committee (0x7dc64c96); there five keys are needed in all. Rated LOW (exposure rubric, step 3): the route 0xdfa407ed switches by a setting that one owner, 0xa9421c6f, controls (on the routing module 0xc0d005bf). Renzo's old routes 0x0b386cae and 0xdff621f9 reach this module through modules of their own; they and their proxy admins belong to address 1, so nobody can switch or upgrade them. Renzo's Safe 0xd1e66263 owns their token, ezETH, and its setLimits holds both routes' mint limits at 0, so nothing is minted through them; that owner counts as the routes' own administration (R2) and can set the limit back to 0 if it is raised. Renzo's live route 0xc59336d8 serves every chain they served. Messages still in flight on the old routes weren't checked.
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 3 of them reach this module, 3 through a module of their own. They hold no priced token. An aggregation module wants one of two: this module or 0x345095b4, with the same validators and the same threshold, so one validator key passes this module's part of the check. 3 of the route and chain pairs also want a second committee (0x7dc64c96); there five keys are needed in all. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route 0xdfa407ed switches by a setting that one owner, 0xa9421c6f, controls (on the routing module 0xc0d005bf). Renzo's old routes 0x0b386cae and 0xdff621f9 reach this module through modules of their own; they and their proxy admins belong to address 1, so nobody can switch or upgrade them. Renzo's Safe 0xd1e66263 owns their token, ezETH, and its setLimits holds both routes' mint limits at 0, so nothing is minted through them; that owner counts as the routes' own administration (R2) and can set the limit back to 0 if it is raised. Renzo's live route 0xc59336d8 serves every chain they served. Messages still in flight on the old routes weren't checked. But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -373,3 +379,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: the old routes are two of three, so by the owner's answer of 2026-12-25 they decide; the rating is a question.
 - 2026-12-25: candidate to confirmed (step 3, LOW): the token's owner holds the old routes at a mint limit of 0 with one setting, and the third route has one owner with a setting (the lead's reading of 2026-12-25).
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.
