@@ -153,6 +153,96 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ed6415ecd00cd83fff28dc0e0096bcb6a1b3a454/own-switch/README.md"
   says: "the record of the fork run, with its script and output"
   for: [evidence-2, evidence-3, notes]
+- id: fix-not-ossified
+  call: '0x9de443adc5a411e83f1878ef24c3f52c61571e72'
+  fn: proxy__getIsOssified()(bool)
+  is: false
+  says: the bridge proxy is not ossified, so its admin can still upgrade it
+  for:
+  - notes
+  - justification
+- id: fix-acl-executor
+  call: '0x9895f0f17cc1d1891b6f18ee0b483b6f221b37bb'
+  fn: hasPermission(address,address,bytes32)(bool)
+  args:
+  - '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  - '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+  - '0xcebf517aa4440d1d125e0355aae64401211d0848a23c02cc5d29a14822580ba4'
+  is: true
+  says: Dual Governance's executor holds the Agent's execute role
+  for:
+  - notes
+  - action
+- id: fix-executor-owner
+  call: '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  fn: owner()(address)
+  is: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  says: that executor is owned by the governance timelock
+  for:
+  - notes
+- id: fix-timelock-governance
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: getGovernance()(address)
+  is: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  says: the timelock takes proposals from Dual Governance
+  for:
+  - notes
+- id: fix-voting-proposer
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  fn: isProposer(address)(bool)
+  args:
+  - '0x2e59a20f205bb85a89c53f1936454680651e618e'
+  is: true
+  says: Lido's Aragon Voting may submit proposals to Dual Governance
+  for:
+  - notes
+- id: fix-dg-normal
+  call: '0xc1db28b3301331277e307fdcff8de28242a4486e'
+  fn: getEffectiveState()(uint8)
+  is: 1
+  says: Dual Governance is in its Normal state at the block
+  for:
+  - notes
+- id: fix-submit-delay
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: getAfterSubmitDelay()(uint32)
+  is: 259200
+  says: a submitted proposal waits three days before it can be scheduled
+  for:
+  - notes
+- id: fix-no-emergency
+  call: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  fn: isEmergencyModeActive()(bool)
+  is: false
+  says: the timelock is not in emergency mode
+  for:
+  - notes
+- id: fix-timelock-upgrades-bridge
+  call: '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  data: '0xb61d27f60000000000000000000000003e40d73eb977dc6a537af587d48316fee66e9c8c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c4b61d27f60000000000000000000000009de443adc5a411e83f1878ef24c3f52c61571e720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243ebdd0eb000000000000000000000000313819736457910ac1dd21a712a37f3d7595645a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xce0425301c85c5ea2a0873a2dee44d78e02d2316'
+  is: 0x
+  says: the timelock, through its executor and the Agent, upgrades the bridge (run with its present code)
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-executor-stranger
+  call: '0x23e0b465633ff5178808f4a75186e2f2f9537021'
+  data: '0xb61d27f60000000000000000000000003e40d73eb977dc6a537af587d48316fee66e9c8c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c4b61d27f60000000000000000000000009de443adc5a411e83f1878ef24c3f52c61571e720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243ebdd0eb000000000000000000000000313819736457910ac1dd21a712a37f3d7595645a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: any other account cannot use the executor
+  for:
+  - notes
+- id: fix-voting-direct-refused
+  call: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+  data: '0xb61d27f60000000000000000000000009de443adc5a411e83f1878ef24c3f52c61571e720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243ebdd0eb000000000000000000000000313819736457910ac1dd21a712a37f3d7595645a00000000000000000000000000000000000000000000000000000000'
+  from: '0x2e59a20f205bb85a89c53f1936454680651e618e'
+  reverts: true
+  says: 'the Aragon Voting cannot call the Agent itself: it must go through Dual Governance'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -165,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Base game 621 settles on one TEE ECDSA proof (TEEVerifier.sol:75); bridge trusts the messenger sender and transfers (L1ERC20TokenBridge.sol:97) from 24,126.70 wstETH; Agent upgrades"
   claims: "c59a2b1c486560596a3a41ab986b78b5035e6db68926482c0daceeb3a5c95c7d"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Agent is the non-ossified proxy admin; timelock, executor and Agent upgrade the bridge (fix-timelock-upgrades-bridge ok) and a stranger is refused."
+  claims: "f9ddda2ff14bd515e8fdf894da1e007453f4289e3c9dfb9709ddaaae6f61a167"
 related:
 - teeverifier-1fba0c57-tee-signer-keys
 ---
@@ -201,3 +297,4 @@ Base's portal settles withdrawals on games of type 621, which one proof decides.
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-27: second reading (#5786): MEDIUM stands; fixer checks added.

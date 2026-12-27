@@ -142,6 +142,76 @@ checks:
   override: {"0xc7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7": {"code": "0x3615602b57365f5f375f5f365f73ca11bde05977b3631167028862be2a173976ca115af43d5f5f3e3d5ff35b00"}}
   says: "with this client as it is, the same message is refused"
   for: [notes]
+- id: fix-gw-impl
+  storage: '0x27ca963c279c93801941e1eb8799c23f407d68e7'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000004ad0577c76afaef8aac23c661974340bb131426f'
+  says: the gateway runs this implementation, which names the client as an immutable
+  for:
+  - notes
+- id: fix-gw-immutable
+  source: '0x4ad0577c76afaef8aac23c661974340bb131426f'
+  file: src/Gateway.sol
+  line: 51
+  has: address public immutable BEEFY_CLIENT;
+  says: the client is fixed in the gateway's implementation, so a new implementation names another client
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-gw-verifies-v2
+  source: '0x4ad0577c76afaef8aac23c661974340bb131426f'
+  file: src/Gateway.sol
+  line: 421
+  has: if (!_verifyCommitment(commitment, headerProof, true)) {
+  says: every v2 message, upgrade included, is dispatched only once the client verifies its commitment
+  for:
+  - notes
+- id: fix-gw-upgraded
+  logs: '0x27ca963c279c93801941e1eb8799c23f407d68e7'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  from: 26377387
+  to: 26377387
+  count: 1
+  says: the gateway's implementation was replaced in block 26,377,387 (2026-11-09)
+  for:
+  - notes
+  - justification
+- id: fix-gw-upgrade-tx
+  tx: '0xa3bb0d19bce956c6b4fe1740308de6db08ed0d1ef875d27a83b24872991b08c1'
+  to: '0xf57f9e622bc12da707db20a9e21cd88f212effc1'
+  ok: true
+  says: the transaction that installed that implementation succeeded
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-gw-old-client
+  call: '0x27ca963c279c93801941e1eb8799c23f407d68e7'
+  fn: BEEFY_CLIENT()(address)
+  at: 26377386
+  is: '0x7cfc5c8b341991993080af67d940b6ad19a010e1'
+  says: 'before that upgrade the gateway named another client: an upgrade has already swapped it once'
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-gw-mode
+  call: '0x27ca963c279c93801941e1eb8799c23f407d68e7'
+  fn: operatingMode()(uint8)
+  is: 0
+  says: the gateway is in its normal mode, accepting messages
+  for:
+  - notes
+- id: fix-client-live
+  logs: '0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f'
+  topic: '0xd95fe1258d152dc91c81b09380498adc76ed36a6079bcb2ed31eff622ae2d0f1'
+  from: 26690001
+  to: 26700000
+  min: 1
+  says: the client took new commitments in the 10,000 blocks before the block
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -160,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BeefyClient.sol:313 ECDSA.recover must equal proof.account, 334-of-500 quorum; gateway names it and upgrades by proven message; release simulated; $9.37M matches tokens.json prices at the block."
   claims: "3a2a14e85d36b1cbf82f002e384d54dbd13de6fb3fb3a10367098a1a1ea69f3a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: no owner, and the gateway's own upgrade can swap the immutable client (fix-gw-old-client, fix-gw-upgraded ok); the client is live and the gateway in normal mode."
+  claims: "196fd96b158023057a5b7dfe9ebe8b23128215fa231af5da976b3de8adba17f3"
 related:
 - beefyclient-bcbebc20-rotate-signer-before-migrating
 ---
@@ -197,3 +273,4 @@ submitInitial (BeefyClient.sol 279) recovers one validator's proof with ECDSA an
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed MEDIUM: the fix is a gateway upgrade by Polkadot governance.
 - 2026-12-25: value 0 (held) to 9,368,539 (escrow): what a forged message releases, for #5321; the release simulated. MEDIUM kept under R1/R2.
+- 2026-12-27: #5798: fixer checks added.

@@ -169,6 +169,34 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for rsETH
   for:
   - project
+- id: limit
+  call: '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
+  data: '0xaf58d59f000000000000000000000000000000000000000000000000dda641cfe44aff82'
+  is: '0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed'
+  says: "its inbound limit for that chain lets out 500 rsETH now and refills 500 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '15971525489660198786'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 15971525489660198786"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
+  data: '0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000dda641cfe44aff82000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000a1290d69c65a6fe4df752f95823fae25cb99e5a70000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000aadf0bf985307b6830eaf68da6b4313a2a60fa6100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000'
+  says: "on the off-ramp's word the pool pays 500 rsETH to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -187,13 +215,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the value re-run (#2076): all checks still pass, the balance check still backs the held rsETH behind value.usd, and release still needs the router-listed off-ramp's f+1 ECDSA commit quorum with the lane uncursed."
   claims: "535a49c86f9c6f469ed03a1bf589686569b10863634176e4a121f3e29629503e"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "f7632bf0c52e9f54fa397215d81b8489c71825bee9623cd598909f91dd798d1a"
 related:
 - commitstore-9f592c28-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This pool holds the rsETH CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the rsETH CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. The widest limit lets out 500 at once and 500 more a day.
 
 ## Evidence
 
@@ -217,10 +251,11 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $18,538,797
 - The pool holds 12,085 rsETH (the balance check), priced by tools/tokens.json's rsETH entry (#2076).
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 5 the router lists an off-ramp for: 300, 300 (on 3 chains); 42.00, 9e-14; 500, 500. The pool holds 12,085 rsETH; the release on the widest lane, 15971525489660198786, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-12: value re-run at the block with tokens.json's rsETH entry (#2076): $18,538,797, was 0.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

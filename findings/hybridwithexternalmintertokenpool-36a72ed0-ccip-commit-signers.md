@@ -167,6 +167,34 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for USD1
   for:
   - project
+- id: limit
+  call: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000015980d8672ad338a'
+  is: '0x0000000000000000000000000000000000000000001232ae63c59c6d00000000000000000000000000000000000000000000000000000000000000006b18cd6b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000001232ae63c59c6d0000000000000000000000000000000000000000000000000000000dc6588bb872c28000'
+  says: "its inbound limit for that chain lets out 22,000,000 USD1 now and refills 21,954,240 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '1556008542357238666'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 1556008542357238666"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000015980d8672ad338a000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000114a553a192451d00c04db0000000000000000000000008d0d000ee44948fc98c9b98a4fa4921476f08b0d0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000f58a2e303e519f6a1b772137995871967e30391a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x000000000000000000000000000000000000000000114a553a192451d00c04db'
+  says: "on the off-ramp's word the pool pays 20,902,766 USD1 to an account the message names"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -179,13 +207,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: the pool releases USD1 from its balance for the checked lock-and-release lane after the router-listed off-ramp validates, the lane is uncursed, and the commit quorum recovers ECDSA signatures; owner can change the router, so MEDIUM fits."
   claims: "fdaa9379ca80077924fc7f72558ba05303eef9722c5786fcf861f926d1ec4ba9"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "cdae64a9f25a82d210e35de061aacb73ad621c49397cce14e966f85f80acdcf9"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---
 
 ## What happens
 
-This pool holds the USD1 that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. The off-ramp accepts messages committed on ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the USD1 that CCIP users send from Ethereum and pays it out when an off-ramp the router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. One such message can take all of it: the widest limit is above what the pool holds.
 
 ## Evidence
 
@@ -208,9 +242,10 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - Sourcify/Blockscout for 0x36a72ed0096b414521c45e3ddc9ed657d1d9c141: verified, name HybridWithExternalMinterTokenPool
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $20,881,033
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 13 the router lists an off-ramp for: 8,800,000, 8,743,680 (on 5 chains); 55,000,000, 54,933,120 (on 2 chains); 20,000,000, 19,999,872; 2,200,000, 2,185,920; 22,000,000, 21,954,240; 2e-18, 9e-14; and 2 other settings. The pool holds 20,902,766 USD1; the release on the widest lane, 1556008542357238666, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

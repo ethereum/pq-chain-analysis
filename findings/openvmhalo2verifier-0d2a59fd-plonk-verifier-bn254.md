@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
-  name: OpenVmHalo2Verifier
+  name:
   project: scroll
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x0d2a59fd7060460f07c30c2817b4e79576da01c6#code
   copies: 1
   upgradeable: 'no'
@@ -27,10 +27,10 @@ activity:
   txs_90d: 869
 impact: funds-loss
 action: Deploy a hash-based verifier and have the Scroll owner register it in the rollup verifier via updateVerifier.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: c1
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/Halo2Verifier.sol
   line: 2120
   has: success := and(eq(staticcall(gas(), 0x8, 0x64a0, 0x180, 0x64a0, 0x20), 1), success)
@@ -40,7 +40,7 @@ checks:
   - justification
   - what
 - id: c2
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/Halo2Verifier.sol
   line: 1910
   has: success := and(eq(staticcall(gas(), 0x7, 0x50c0, 0x60, 0x50c0, 0x40), 1), success)
@@ -48,7 +48,7 @@ checks:
   for:
   - evidence-3
 - id: c3
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/Halo2Verifier.sol
   line: 1915
   has: success := and(eq(staticcall(gas(), 0x6, 0x5120, 0x80, 0x5120, 0x40), 1), success)
@@ -56,7 +56,7 @@ checks:
   for:
   - evidence-3
 - id: v-verify
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/OpenVmHalo2Verifier.sol
   has: function verify(bytes calldata publicValues, bytes calldata proofData, bytes32 appExeCommit, bytes32 appVmCommit)
   line: 61
@@ -67,7 +67,7 @@ checks:
   - justification
   - what
 - id: v-self
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/OpenVmHalo2Verifier.sol
   has: if iszero(staticcall(gas(), address(), proofPtr, fullProofLength, 0, 0))
   line: 98
@@ -75,7 +75,7 @@ checks:
   for:
   - evidence-1
 - id: v-pv
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/OpenVmHalo2Verifier.sol
   has: MemoryPointer proofPtr = _constructProof(publicValues, proofData, appExeCommit, appVmCommit);
   line: 91
@@ -83,7 +83,7 @@ checks:
   for:
   - what
 - id: c1b
-  source: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  source: "0x51042e17894cd8f955439d4e22bb75b3943343c0"
   file: src/v2.0-deferral/Halo2Verifier.sol
   has: success := and(eq(mload(0x64a0), 1), success)
   line: 2121
@@ -357,6 +357,24 @@ checks:
   for:
   - notes
   - whose
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000000d2a59fd7060460f07c30c2817b4e79576da01c6"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x00dfb6855747412fa70b8a75aaa4950f1deafaace9d2a4e9923ad2e1a3589928"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000051042e17894cd8f955439d4e22bb75b3943343c0"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x00dfb6855747412fa70b8a75aaa4950f1deafaace9d2a4e9923ad2e1a3589928"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -407,6 +425,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: LUSD held by Scroll's standard ERC20 gateway, in raw token units., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "52b2461128fcf360ed321bc5cf9c72e50dbbd726e14205006d2ac78f5208a536"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "01399bc44e9be7ebf8f0e8f4e8aa5615280f71ab1c106ac40295ffa1e36e4f19"
 related: []
 ---
 
@@ -416,9 +440,9 @@ This contract checks Scroll bundle proofs with a Halo2/KZG verifier on BN254, ac
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x0d2a59fd7060460f07c30c2817b4e79576da01c6#code) packs the public values and commits into the proof and self-calls the Halo2 fallback.
-- [The fallback](https://etherscan.io/address/0x0d2a59fd7060460f07c30c2817b4e79576da01c6#code) ends with a BN254 pairing precompile call that decides success.
-- [The fallback](https://etherscan.io/address/0x0d2a59fd7060460f07c30c2817b4e79576da01c6#code) builds KZG commitments with BN254 ecmul and ecadd precompile calls.
+- [verify](https://etherscan.io/address/0x51042e17894cd8f955439d4e22bb75b3943343c0#code) packs the public values and commits into the proof and self-calls the Halo2 fallback.
+- [The fallback](https://etherscan.io/address/0x51042e17894cd8f955439d4e22bb75b3943343c0#code) ends with a BN254 pairing precompile call that decides success.
+- [The fallback](https://etherscan.io/address/0x51042e17894cd8f955439d4e22bb75b3943343c0#code) builds KZG commitments with BN254 ecmul and ecadd precompile calls.
 
 ## Reviewer notes
 
@@ -428,6 +452,7 @@ OpenVmHalo2Verifier.verify (OpenVmHalo2Verifier.sol line 61) checks lengths and 
 
 ### Checks
 
+- Etherscan shows source for 0x0d2a59fd7060460f07c30c2817b4e79576da01c6 only as a Similar Match of 0x51042e17894cd8f955439d4e22bb75b3943343c0 (OpenVmHalo2Verifier), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract holds no funds itself.
 - Ruled out: The contract is not upgradeable; the fix is repointing in MultipleVersionRollupVerifier.
@@ -439,3 +464,4 @@ OpenVmHalo2Verifier.verify (OpenVmHalo2Verifier.sol line 61) checks lengths and 
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: value set from 0 held to the Scroll bridge escrow this verifier guards ($25,850,916).
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

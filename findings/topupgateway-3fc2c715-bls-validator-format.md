@@ -112,6 +112,24 @@ checks:
   for:
   - justification
   - action
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000b08dbc68c521cd7a4318dc4c807a42beb20f1106"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4"
+  says: "this gateway's implementation hashes to this"
+  for: [notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000e7db98e60b907be785171447620c42f7d151f4d5"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4"
+  says: "so does the implementation of 0x9d10c192, its copy"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-08
@@ -136,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold at the block (CLValidatorVerifier source, the staking-router read and the proxy admin re-read); no other finding covers this address."
   claims: "59867832224ae323ce401b4af3c9135666d36d6dbcdfd682db3d11d936e84a2b"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at 26,588,000; the new same-code pair hashes this gateway's code and its copy's to the same 0x2b9cce48, so the copies may carry those checks. Nothing else changed."
+  claims: "a6c4fdbbecd581d64a6e99cf6f0fefcb5d03635f4d8570c90508439c898c3384"
 related: []
 ---
 
@@ -157,6 +181,7 @@ TopUpGateway proves each validator with CLValidatorVerifier._verifyValidator, wh
 
 ### Checks
 
+- The implementations of this gateway and of its copy 0x9d10c192 run the same code (`same-code`, `same-code-twin`), so the copy's source lines are read here.
 - eth_getCode at block 26,588,000: 2,497 bytes
 - EIP-1967 implementation slot at block 26,588,000: 0xb08dbc68c521cd7a4318dc4c807a42beb20f1106
 - EIP-1967 admin slot at block 26,588,000: 0x3e40d73eb977dc6a537af587d48316fee66e9c8c
@@ -172,3 +197,4 @@ TopUpGateway proves each validator with CLValidatorVerifier._verifyValidator, wh
 - 2026-12-08: judgment written for issue #206.
 - 2026-12-09: CPerezz:01a257ad (task #674) answered the open question from the gateway's and the staking router's
   verified sources; confirmed (rating unchanged, LOW: an upgrade by Lido's Agent).
+- 2026-12-27: `same-code` and `same-code-twin` added for the copy of #5760; nothing else changes.

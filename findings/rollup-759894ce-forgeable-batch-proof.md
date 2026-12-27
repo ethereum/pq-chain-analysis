@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ship a prover and verifier that rest on no elliptic-curve pairing, then name that verifier in the version registry."
+action: "Ship a prover and verifier that rest on no elliptic-curve pairing, then name it in the registry for batch versions 1 and 2."
 evidence_level: executed
 checks:
 - {"id": "proof-only", "source": "0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d", "file": "contracts/l1/rollup/Rollup.sol", "line": 424, "has": "_verifyProof(memPtr, _batchProof);", "says": "a batch committed with a proof is final once that proof verifies", "for": ["what", "evidence-1", "notes"]}
@@ -53,6 +53,142 @@ checks:
 - {"id": "team", "source": "0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624", "file": "contracts/libraries/verifier/ZkEvmVerifierV1.sol", "line": 10, "has": "/// @notice The verification key for the morph executor program.", "says": "the verified source names Morph", "for": ["project"]}
 - {"id": "usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0x2c8314f5aada5d7a9d32eefebfc43accabe1b289"], "is": 510208933779, "says": "the USDC gateway holds 510,208 USDC", "for": ["notes"]}
 - {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run of the stall path", "for": ["notes"]}
+- id: v2
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  fn: getVerifier(uint256,uint256)(address)
+  args:
+  - 2
+  - 99999999
+  is: '0xf5317b0ae650c32cf9a8343f4b708e460d60ecca'
+  says: batches of version 2 use a second verifier, which the Rollup also accepts
+  for:
+  - notes
+  - justification
+  - action
+- id: v0-unset
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  fn: getVerifier(uint256,uint256)(address)
+  args:
+  - 0
+  - 99999999
+  is: '0x0000000000000000000000000000000000000000'
+  says: the registry has no verifier for version 0, so a batch of that version cannot be proven
+  for:
+  - notes
+- id: v3-unset
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  fn: getVerifier(uint256,uint256)(address)
+  args:
+  - 3
+  - 99999999
+  is: '0x0000000000000000000000000000000000000000'
+  says: the registry has no verifier for version 3, so a batch of that version cannot be proven
+  for:
+  - notes
+- id: max-version
+  source: '0x213ce22b487b71ac68a1b5b12d2b93d1af30ea1d'
+  file: contracts/l1/rollup/Rollup.sol
+  line: 293
+  has: require(batchDataInput.version <= 2, "invalid version");
+  says: the Rollup accepts batch versions up to 2
+  for:
+  - notes
+  - action
+- id: hash-v1
+  call: '0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624'
+  fn: VERIFIER_HASH()(bytes32)
+  is: '0x5a093a2fcb46394f5cadfe55c44d4d572fad9cec7aeb38026b0278322ef07fac'
+  says: the version 1 verifier is the SP1 PLONK verifier with this program hash
+  for:
+  - notes
+- id: hash-v2
+  call: '0xf5317b0ae650c32cf9a8343f4b708e460d60ecca'
+  fn: VERIFIER_HASH()(bytes32)
+  is: '0x5a093a2fcb46394f5cadfe55c44d4d572fad9cec7aeb38026b0278322ef07fac'
+  says: the version 2 verifier reports the same SP1 PLONK program hash
+  for:
+  - notes
+  - action
+- id: safe-sets-v1
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  data: '0x9551230600000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000011812000000000000000000000000000000000000000000000000000000000000c0de'
+  from: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  is: 0x
+  says: the Safe can name a new verifier for version 1 from the first unfinalized batch
+  for:
+  - notes
+  - justification
+  - action
+- id: safe-sets-v2
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  data: '0x9551230600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000011846000000000000000000000000000000000000000000000000000000000000c0de'
+  from: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  is: 0x
+  says: the Safe can name a new verifier for version 2 as well, from its latest start batch
+  for:
+  - notes
+  - justification
+  - action
+- id: stranger-refused
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  data: '0x9551230600000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000011812000000000000000000000000000000000000000000000000000000000000c0de'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: 'any other account is refused: only the owner Safe can change a verifier'
+  for:
+  - notes
+- id: v2-start-floor
+  call: '0x5d1584c27b4ad233283c6da1ca1b825d6f220ec1'
+  data: '0x9551230600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000011812000000000000000000000000000000000000000000000000000000000000c0de'
+  from: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  reverts: true
+  says: a version 2 verifier cannot start before the current one (batch 71,750)
+  for:
+  - notes
+- id: rollup-open
+  call: '0x759894ced0e6af42c26668076ffa84d02e3cef60'
+  fn: paused()(bool)
+  is: false
+  says: the Rollup is not paused, so the proof-only path is open
+  for:
+  - notes
+- id: rollup-owner
+  call: '0x759894ced0e6af42c26668076ffa84d02e3cef60'
+  fn: owner()(address)
+  is: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  says: the same Safe owns the Rollup
+  for:
+  - notes
+- id: safe-nonce-now
+  call: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  fn: nonce()(uint256)
+  is: 33
+  says: the Safe has executed 33 transactions by this block
+  for:
+  - notes
+- id: safe-nonce-then
+  call: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  fn: nonce()(uint256)
+  is: 24
+  at: 25200000
+  says: 'it had executed 24 around block 25,200,000: nine more since'
+  for:
+  - notes
+- id: safe-nonce-recent
+  call: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  fn: nonce()(uint256)
+  is: 32
+  at: 26600000
+  says: 'it had executed 32 at block 26,600,000: its latest execution came within the last 100,000 blocks'
+  for:
+  - notes
+- id: safe-no-guard
+  storage: '0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the Safe has no transaction guard
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-25
@@ -71,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 19 checks hold; the pinned fork record shows 200 ETH, 2,194,782.89 USDT and 510,208.40 USDC paid out on the stall path, and the two caveats the notes repeat"
   claims: "0405a05d64e191db36658edf01356b293854351a0ff02dc6294bad50c1dfc1af"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 35 checks pass; the live 4-of-6 Safe owns the registry and can name a new verifier for both live batch versions (1 and 2); value and MEDIUM hold."
+  claims: "95818b3465f27c5f11e421119ec6d6cd9e39001aee5e6b67dbc3853e1a26b89c"
 related: []
 ---
 
@@ -109,3 +251,4 @@ commitBatchWithProof (line 382) needs a stall of rollupDelayPeriod, either since
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the stall path executed on a fork.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
+- 2026-12-27: #5798: fixer checks; the action names both live batch versions.
