@@ -13,8 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb0cdb90eddbba58468fdd4152359fc488fb82eac'
-  name: SmartAccount
-  code: verified
+  name:
+  code: bytecode
   code_url: https://etherscan.io/address/0xc26040df3b03f7b1928b3aae0d699d8153c3e648#code
   proxy_of: '0xc26040df3b03f7b1928b3aae0d699d8153c3e648'
   copies: 2
@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Move ownership with transferOwnership to an account that keeps an ECDSA key before the owner's account takes
   real code.
 evidence_level: bytecode
@@ -238,12 +237,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "c16798ebff56b8ce99ce5f9257976f5a2e8878f21662bca37ba222ba2476e3b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts match the tools now: no verified source at this address, only a Similar Match; every other fact and check re-read at the block holds"
+  claims: "a8542d5ff0e33bdb3328cadcc92a0835f147e8e1e4f13b8fc7523360ef473a9f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The admin or owner replaces the key by a direct call and others are refused, so the card is covered (#5704); the code facts match the tools"
+  claims: "358555d0ea01def6c2e45674a24e5d6411bc616544f756419f1cbf5c54a26974"
 related: []
 ---
 
 ## What happens
 
-This smart account checks a user operation's ECDSA signature against its stored owner or an added delegate; the path is dormant until the owner upgrades. Reopened, it would refuse an owner with real code: the recovery runs before any code of the owner.
+This smart account checks a user operation's ECDSA signature against its stored owner or an added delegate; the path is dormant until the owner upgrades. Reopened, it would refuse an owner with real code until the owner hands the account to a new key by a direct call.
 
 ## Evidence
 
@@ -254,7 +265,7 @@ This smart account checks a user operation's ECDSA signature against its stored 
 
 ### Mechanism
 
-The proxy (EIP-1967) runs implementation 0xc26040df (SmartAccount, verified on Sourcify and Blockscout). validateUserOp may be called only by the immutable entry point 0x7280875d (bytes at 442-489 compare CALLER with it; a call from the owner reverts 'SmartAccount: not from EntryPoint'). It hashes the user operation hash with the Ethereum signed-message prefix, recovers the signer through the precompile (PUSH1 1, GAS, STATICCALL at 5106) via OpenZeppelin ECDSA (reverts on a zero address), and returns 0 when the signer equals the owner in slot 0 or is flagged in the delegates mapping (slot 1), else 1. execute(address,uint256,bytes) accepts the account itself, the owner, the entry point or a delegate as caller, with no signature. transferOwnership and upgradeToAndCall accept the owner or the entry point. The entry point 0x7280875d runs other account code (validateUserOp present, no handleOps), names the v0.6 EntryPoint as its own entry point and has no owner, so no bundler can send user operations to this proxy today; the owner, an EOA with nonce 17, could upgrade the implementation to one with a real entry point.
+The proxy (EIP-1967) runs implementation 0xc26040df. Etherscan shows source for it only as a Similar Match of 0x78f683d20158520049590927b027c3e9553ea51d (SmartAccount), whose code is the same except for twelve immutable words. validateUserOp may be called only by the immutable entry point 0x7280875d (bytes at 442-489 compare CALLER with it; a call from the owner reverts 'SmartAccount: not from EntryPoint'). It hashes the user operation hash with the Ethereum signed-message prefix, recovers the signer through the precompile (PUSH1 1, GAS, STATICCALL at 5106) via OpenZeppelin ECDSA (reverts on a zero address), and returns 0 when the signer equals the owner in slot 0 or is flagged in the delegates mapping (slot 1), else 1. execute(address,uint256,bytes) accepts the account itself, the owner, the entry point or a delegate as caller, with no signature. transferOwnership and upgradeToAndCall accept the owner or the entry point. The entry point 0x7280875d runs other account code (validateUserOp present, no handleOps), names the v0.6 EntryPoint as its own entry point and has no owner, so no bundler can send user operations to this proxy today; the owner, an EOA with nonce 17, could upgrade the implementation to one with a real entry point.
 
 ### Checks
 
@@ -263,6 +274,7 @@ The proxy (EIP-1967) runs implementation 0xc26040df (SmartAccount, verified on S
 - Ruled out: an ERC-1271 path for an owner with code: the validation has none; only the recovered address is compared with the owner and delegates.
 - Ruled out: path closed for good: the owner is a live EOA that can upgrade the implementation (upgradeToAndCall from the owner succeeds), so the signed path can be opened again.
 - Ruled out: a fixed gas amount for the recovery: the precompile call forwards all gas (GAS before STATICCALL).
+- Covered: the live owner replaces its key with transferOwnership, a direct call (`xfer-owner`, `xfer-other`, `owner-nonce`).
 
 ### Questions
 
@@ -273,3 +285,5 @@ The proxy (EIP-1967) runs implementation 0xc26040df (SmartAccount, verified on S
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: the owner replaces the key by a direct call.
