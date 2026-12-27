@@ -2,7 +2,7 @@
 id: degodsv2-8821bee2-guardian-signatures
 format: 2
 title: DeGods' Ethereum collection mints NFTs on forgeable Wormhole guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged bridge message mints any DeGods token not yet on Ethereum; the fix is the owner Safe's upgrade.
 category: quantum-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Upgrade the collection to check bridge messages with a post-quantum verifier, or stop minting from bridge messages.
 evidence_level: source
 checks:
@@ -156,6 +156,10 @@ checks:
   for:
   - what
   - evidence-1
+- id: solana-burns
+  ref: https://github.com/softstack/Smart-Contract-Security-Audits/blob/b828cf4a23b1bd57c9e65ad8fb7587c37d5e0709/DeGods/DustLabs_DeBridge_Security_Assessment_25032023.pdf
+  says: "the audit of the team's Solana bridge program (pages 13-14): it burns the NFT, then sends the message that mints it here"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a27399-ba69-7178-b9dc-3cdc48becc09"
   date: 2026-12-14
@@ -168,13 +172,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveAndMint verifies the VAA (140), checks Solana emitter (145, 147) and mints the payload token ID to its recipient (154); token 1 is unminted; a 2-of-n Safe can upgrade"
   claims: "52d9f126606ab430f1780b64b42603a20508dbdb36c9941855a311e951b68415"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveAndMint trusts the guardians' message alone and mints its ID to its recipient; the Solana side burns first, so a forged mint strands the holder. MEDIUM: the owner Safe can upgrade."
+  claims: "96ce0f0634737b6001f5bb1c4c31365dd762c986c1bc50870aa82de1fee879f9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
 
 ## What happens
 
-The DeGods collection on Ethereum mints an NFT when a bridge message from Solana, signed with ECDSA by 13 of Wormhole's 19 guardians, names its token ID and recipient. A quantum attacker with 13 guardian keys can mint any DeGods token not yet on Ethereum to any address.
+This collection mints an NFT when a bridge message from Solana, signed with ECDSA by 13 of Wormhole's 19 guardians, names its ID and recipient. A quantum attacker with 13 guardian keys can mint any not yet here. Its real holder, whose NFT the bridge burns on Solana, can then never get it here.
 
 ## Evidence
 
@@ -186,7 +196,7 @@ The DeGods collection on Ethereum mints an NFT when a bridge message from Solana
 
 ### Mechanism
 
-receiveAndMint (BaseWormholeBridgedNft.sol 139-165) is permissionless. It calls parseAndVerifyVM on the core bridge (140), an immutable, requires emitter chain 1, Solana (145, constant at 29), and the collection's immutable Solana emitter (147), marks the message hash claimed (149-151), and mints the payload's token ID to the payload's recipient (153-154). A forger signs a message as that emitter and mints any ID not yet minted on Ethereum, a copy of a token whose original sits on Solana. A real transfer of that ID to Ethereum then fails, since an existing ID cannot be minted again. The guardians are not needed for a fix: the owner Safe (2 signatures) authorizes UUPS upgrades (94) and can replace the code. The Wormhole address and emitter are immutables, so only an upgrade changes them.
+receiveAndMint (BaseWormholeBridgedNft.sol 139-165) is permissionless. It calls parseAndVerifyVM on the core bridge (140), an immutable, requires emitter chain 1, Solana (145, constant at 29), and the collection's immutable Solana emitter (147), marks the message hash claimed (149-151), and mints the payload's token ID to the payload's recipient (153-154). A forger signs a message as that emitter and mints any ID not yet minted on Ethereum, a copy of a token whose original sits on Solana. A real transfer of that ID then fails: the team's Solana program burns the NFT first (burn_and_send) and only then sends the message, and an existing ID cannot be minted again here. The holder has burned the original and gets nothing. The guardians are not needed for a fix: the owner Safe (2 signatures) authorizes UUPS upgrades (94) and can replace the code. The Wormhole address and emitter are immutables, so only an upgrade changes them.
 
 ### Checks
 
@@ -200,12 +210,11 @@ receiveAndMint (BaseWormholeBridgedNft.sol 139-165) is permissionless. It calls 
 - NFTs are not priced; the collection holds no ETH or priced token. totalSupply() reverts, so the count of tokens minted here was not read.
 - Rated MEDIUM like the other cards whose forged message mints a token (Moonwell's WELL, Securitize's BUIDL): the fix is an upgrade by the owner.
 
+- The Solana side was read from the audit of the program (softstack, 2023-03-25), which names DeGods and Ethereum; the deployed Solana program itself was not read.
+
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26627000.
 - 2026-12-14: filed for #2554 against Sourcify source and the node at the block.
 - 2026-12-14: checked for #2585: every claim holds at the block; kept a candidate while the Solana question is open.
-
-### Questions
-
-- Does the Solana side lock or burn a token when it sends it here? If it does, a forged mint of an ID makes the real holder's later transfer of that ID fail and strands it, which would make the impact funds-locked or funds-loss; the Solana program was not read.
+- 2026-12-27: question answered: the Solana side burns the NFT before it sends the message, so a forged mint costs the real holder the token when they transfer it. impact set to funds-loss; confirmed at MEDIUM.

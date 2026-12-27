@@ -2,7 +2,7 @@
 id: contract-71ed4b61-wallet-owner-keys
 format: 2
 title: "Smart wallet obeys one fixed ECDSA key a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "One forged key runs the wallet; the key is fixed, so its holder can only move the funds to a new wallet."
 category: "quantum-exposure"
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: slot 0 is the only signer, no setter (only SSTORE writes slot 1, no DELEGATECALL); owner 0xa2263e0a has signed 523 txs; fix is moving funds; value 0, by design"
+  claims: "8762ce95e19c4a3eb5ca17c0a21a3f8594be588ce21cdb2de521c615de716594"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-6601d3ee-smart-wallet-passkey
 format: 2
 title: "Smart wallet obeys one passkey that a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "One forged P-256 key runs the wallet; its owner can only move the funds to a post-quantum wallet."
 category: "classical-exposure"
@@ -159,7 +159,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 77-byte EIP-1167 clone with one P-256 passkey (authKeyCount 1); a test P-256 key passes, the real key refuses it, last key cannot be removed; owners can only move funds out: MEDIUM follows."
+  claims: "185c22abd1cda6244cdc38d2c04b75fa3e32df642bb423c3837cfaac57aad805"
 related: []
 ---
 
