@@ -3,7 +3,7 @@ id: wormhole-f92cd566-rotate-signer-before-migrating
 format: 2
 title: 'Wormhole Solana bridge users lose payouts if guardians'' accounts take code'
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: Users submit guardian signatures; guardians with code cannot vouch there, and only guardians change the set.
 category: migration-notice
 pattern: PQ-17
@@ -660,6 +660,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 72 checks and header facts re-ran ok: ecrecover-only 13-of-19 guardian quorum, a guardian-set action rotates the set, no owner or upgrade, 2.17 WBTC held; no other card covers it."
   claims: "7997b7f35dafae8b6ea3df23981d4f26079d6ba788b29816feb4fb7556b74c03"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 72 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (a guardian-set change signed by the current set); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "fc76c805433ab3a770dad2b7944899d0a5bf5e98a92381abd36c225351a30eb5"
 related: []
 ---
 
@@ -689,11 +695,12 @@ submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set
 - Ruled out: guardians already affected: all 19 guardians of set 1 have no code and nonce 0 at the block.
 - Ruled out: an unused address: submitVAA calls in blocks 26,259,428 and 26,259,430 and a lockAssets call in block 26,335,260 succeeded; no other address runs this code.
 - Ruled out: late redemptions drawing on the WBTC: both 2026 submitVAA calls minted wrapped Solana tokens (WWT); whether unredeemed messages exist, and their value, cannot be read on Ethereum.
-- Ruled out: a break with nobody migrating: ecrecover gets all remaining gas (no fixed amount); the dossier lists no replays.
+- Ruled out: a break with nobody migrating: ecrecover gets all remaining gas.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: rewritten from re-run checks.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
-- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25).
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer on R4.

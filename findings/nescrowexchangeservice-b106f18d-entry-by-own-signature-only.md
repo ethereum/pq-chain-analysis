@@ -4,8 +4,7 @@ format: 2
 title: Depositors whose accounts take real code cannot trade or pay here
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a depositor moves its account to real code; an admin sends the calls, so the depositor
-  cannot vouch.
+justification: 'An admin sends every signed call and both fee rates are 0, so a depositor with real code cannot vouch.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -180,6 +179,22 @@ checks:
   says: the census records 18 recoveries on this code, the last at block 7,021,593
   for:
   - notes
+- id: "rate"
+  call: "0xb106f18df9c547da65c7576d613246ff45bed516"
+  fn: "makerFeeRate()(uint256)"
+  is: "0"
+  says: "the maker fee rate is 0 at the block"
+  for:
+  - what
+  - justification
+- id: "rate-taker"
+  call: "0xb106f18df9c547da65c7576d613246ff45bed516"
+  fn: "takerFeeRate()(uint256)"
+  is: "0"
+  says: "the taker fee rate is 0 at the block"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -212,12 +227,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by source checks at the block: the signed functions are onlyAdmin and recover the maker, taker, exchanger or depositor with ecrecover, the direct withdraw needs tradesLock and pays the caller's own balance, there is no ERC-1271 path, and 0 ETH is held."
   claims: "14f2e37848742cbca01e5a42dcdf28ed3dd386e4bb03ef444cf393916e058bb5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin sends the call and earns nothing: both fee rates are 0, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "275d47c369d2d07d6a0fa05e1aad08c3d1b1ac45053784bfa550fcb85f0c2649"
 related: []
 ---
 
 ## What happens
 
-trade, exchangeAndPay and tradeWithTips settle signed orders and are onlyAdmin. transfer, transferTips and withdrawByAdmin move a depositor's balance on the depositor's ECDSA signature. An admin sends them, so a depositor with real code cannot vouch; withdraw pays its own balance after tradesLock.
+trade, exchangeAndPay and tradeWithTips settle signed orders; transfer, transferTips and withdrawByAdmin move a depositor's balance on its signature. An admin sends them all and both fee rates are 0, so a depositor with real code cannot vouch; withdraw pays its own balance after tradesLock.
 
 ## Evidence
 
@@ -229,7 +250,7 @@ trade, exchangeAndPay and tradeWithTips settle signed orders and are onlyAdmin. 
 
 ### Mechanism
 
-trade (NescrowExchangeService.sol 264-311), exchangeAndPay (313-351) and tradeWithTips (353-...) are onlyAdmin (45-48: msg.sender == owner || admins[msg.sender]) and require ecrecover of the maker's (278, 327, 369) and taker's (285, 334, 378) order hashes to equal addresses[0] and addresses[1]. transfer (133-144), transferTips (118-131) and withdrawByAdmin (146-158) are onlyAdmin and require ecrecover to equal fromUser (139, 124) or user (151). Neither ERC-1271 selector is in the runtime code. withdraw (160-167) pays the caller its own balance (164-166) after tradesLocked[msg.sender] > block.number (163), which tradesLock sets for the caller only (240-242); ETH leaves by user.send (190), a 2,300-gas transfer. The admin sends the signed calls and the depositor's account is never called before the ecrecover checks, so a depositor whose account has real code cannot vouch. The contract holds 0 ETH at the block. The census records 18 recoveries on this code, the last at block 7,021,593.
+trade (NescrowExchangeService.sol 264-311), exchangeAndPay (313-351) and tradeWithTips (353-...) are onlyAdmin (45-48: msg.sender == owner || admins[msg.sender]) and require ecrecover of the maker's (278, 327, 369) and taker's (285, 334, 378) order hashes to equal addresses[0] and addresses[1]. transfer (133-144), transferTips (118-131) and withdrawByAdmin (146-158) are onlyAdmin and require ecrecover to equal fromUser (139, 124) or user (151). Neither ERC-1271 selector is in the runtime code. withdraw (160-167) pays the caller its own balance (164-166) after tradesLocked[msg.sender] > block.number (163), which tradesLock sets for the caller only (240-242); ETH leaves by user.send (190), a 2,300-gas transfer. Only an admin can send these calls. The fees would go to feeAddress, but both rates are 0 at the block, and withdrawByAdmin has none, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. The contract holds 0 ETH at the block. The census records 18 recoveries on this code, the last at block 7,021,593.
 
 ### Checks
 
@@ -246,3 +267,4 @@ trade (NescrowExchangeService.sol 264-311), exchangeAndPay (313-351) and tradeWi
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: an admin sends the call and earns nothing: both fee rates are 0, so it stays no-vouch.
