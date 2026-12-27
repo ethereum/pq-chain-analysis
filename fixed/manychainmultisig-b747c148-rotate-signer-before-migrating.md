@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot ECDSA.recover against stored signers (lines 220-231), no 1271; setConfig onlyOwner; state stated: no root, op count 0 (set up, unused)"
   claims: "7faf9be86de1c3b178bfe1db0dab81f85514c58d55da88f955f99a32b3f60c6f"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts match the node (Similar Match: bytecode, no name). Both codes hash to 0x09aae703, so the twin's source lines hold. Owner contract can setConfig; four signers have no code."
+  claims: "12e31e8cce1d3792ada346e696e0a1345058243df99da3929d702f3fcb583bf8"
 related: []
 ---
 
