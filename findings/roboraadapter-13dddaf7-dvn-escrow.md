@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 75.9M GAIA; BNB config needs 4 required DVNs, 0 optional, each an ECDSA MultiSig DVN; no other card."
   claims: "d2d6b204cfd079a8746bd2666fbc36a588fce6a54b0fae3466c92462aa87a228"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "f14d402e2ec4bc7c2125ae18ef27db0a6330f2703384cd64cb52c2e41c4de93a"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

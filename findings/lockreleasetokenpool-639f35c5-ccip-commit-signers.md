@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Avocado wallet, 6 of 12 signers listed, cast() in its code; owner's setRouter works, stranger refused; widest lane 2M + 2M/day matches; MEDIUM holds"
   claims: "12afc6806d6c058515b228b7762bdb79eea41972005c4ecb47d5a68c3206738a"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "33a4fc6ab1cfc9a3ad18d2f190be7fabb2a8b417918f7ecd0c6453ea9c1fa0d0"
 related:
 - commitstore-f7b343a1-rotate-signer-before-migrating
 ---

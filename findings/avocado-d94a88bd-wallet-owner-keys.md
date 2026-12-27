@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the owner's single ECDSA key moves the wallet, the owner cannot be removed, and it can add a contract signer or move out"
   claims: "f0f0bcab7169ec725f23e782adedc395dd0e0cd02e11d5f12068bcd36307fe5b"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "6af7db008f26e69b2a137331fa430b0e4f8df0058ea10fef77420fa927d87188"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys

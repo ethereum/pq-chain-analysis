@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Safe 4 of 7 (owners listed, no guard); owner's setRouter works, stranger refused; widest lane 2M + 2M/day and $7,805,147 reproduce; MEDIUM holds"
   claims: "8ddf03be5e470a0144ae71c1db837bb2ed580ec5990a75e6c66e8e4fd504d75d"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "8d137714b5595b81c2468db095ef1f7e98cb73b2e49c8dc10c535ceb5c70d7aa"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---
