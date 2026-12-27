@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Before a signer's account moves to real code, add another key with addSigner and remove the old one with
   removeSigner.
 evidence_level: source
@@ -186,6 +185,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x4a0dfcbf1cc8385f530a183f23706fc9ee58f2b8'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x8e865577fdf12fb8215580d424c48f944ad408e7'
+  is: []
+  says: the owner can add a signer with a direct call
+  for:
+  - notes
+- id: signer-remove-owner
+  call: '0x4a0dfcbf1cc8385f530a183f23706fc9ee58f2b8'
+  fn: removeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x8e865577fdf12fb8215580d424c48f944ad408e7'
+  is: []
+  says: the owner can remove a signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x4a0dfcbf1cc8385f530a183f23706fc9ee58f2b8'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -220,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "d38a16a7fc15eff32b2323232018eadd9148b68bb6b9680c9716deddf921714e"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: addSigner/removeSigner are onlyOwner (MultiSigner.sol 45-53), live owner succeeds, stranger refused (3 new checks ok); no $ figure; unfixed removed correctly"
+  claims: "b723347563f9ffefee50104ea76980249ee3fb3d9683d1e1b3a2ae16c7cb3e68"
 related: []
 ---
 
@@ -256,3 +291,4 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 137) and _validateERC
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census session's ruling on #5704 (AGENTS.md ruling 1 of 2026-12-23): a live owner replaces signers by a direct call behind onlyOwner; unfixed no-vouch removed.

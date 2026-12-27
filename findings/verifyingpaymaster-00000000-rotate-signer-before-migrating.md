@@ -26,7 +26,6 @@ value:
 activity:
   txs_90d: 26337
 impact: liveness
-unfixed: no-vouch
 action: Replace the verifying signer with updateVerifyingSigner before moving that key's account to real code.
 evidence_level: bytecode
 checks:
@@ -95,6 +94,25 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x000000000804ff442be7d200445362c46a008add'
+  fn: updateVerifyingSigner(address)()
+  args: &id001
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xddf32240b4ca3184de7ec8f0d5aba27dec8b7a5c'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x000000000804ff442be7d200445362c46a008add'
+  fn: updateVerifyingSigner(address)()
+  args: *id001
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -129,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "d34b19271729d6cd67f9f0158216a734bc661c959249df1c60262c880c6e4aba"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: updateVerifyingSigner (0x93b94121) is owner-only behind the proxy; the live owner replaces the signer by a direct call; owner call returns empty, a stranger reverts (new checks ok)."
+  claims: "328281a99a26ba2c34dcbb5b5b9eb6dd91992a272165fe023c49546e5e9a460a"
 related: [entrypoint-4337084d-bundle-signer-code]
 ---
 
@@ -162,3 +186,4 @@ VerifyingPaymaster, a verified implementation behind an EIP-1967 proxy; the chec
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the live owner replaces the signer by a direct call behind an owner check, so the card is covered; unfixed dropped.

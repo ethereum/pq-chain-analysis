@@ -97,6 +97,34 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: no-setter-1
+  selector: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-2
+  selector: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
+  fn: updateVerifyingSigner(address)
+  absent: true
+  says: the code has no updateVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-3
+  selector: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
+  fn: updateSigner(address)
+  absent: true
+  says: the code has no updateSigner function
+  for:
+  - notes
+- id: no-setter-4
+  selector: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
+  fn: setSigner(address)
+  absent: true
+  says: the code has no setSigner function
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -111,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "77aeb8d96c9f24c3ae8d2b38835431831f74fc81e8c8dda0620d2abcd8f83967"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Key is set in the constructor with no setter: four absent-selector checks pass; only a new deployment replaces it, so unfixed: no-vouch holds (ruling of #5704)."
+  claims: "9e6146a5887c342153eb7293f54ab02776f360b80a15ac76e238c2c33e5f3f5b"
 related: []
 ---
 
@@ -143,3 +177,4 @@ _validatePaymasterUserOp (contracts/samples/VerifyingPaymaster.sol, line 73) rec
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: stays no-vouch under the census ruling of #5704: the key is fixed in code and no setter selector is in the contract (checked); only a new deployment replaces it.

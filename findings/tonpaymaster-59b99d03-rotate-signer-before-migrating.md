@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
-unfixed: no-vouch
 action: Trust a replacement guarantor with setTrustedGuarantor before the guarantor's account moves to real code.
 evidence_level: source
 checks:
@@ -111,6 +110,33 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner-call
+  call: '0x59b99d037b56e1f75ba489ff552c3ac7a42219d8'
+  fn: owner()(address)
+  is: '0x7fd3d70fe3039f5d375b5b83ddf3bb919bee74d3'
+  says: the owner at the block
+  for:
+  - notes
+- id: signer-setter-owner
+  call: '0x59b99d037b56e1f75ba489ff552c3ac7a42219d8'
+  fn: setTrustedGuarantor(address,bool)()
+  args: &id001
+  - '0x000000000000000000000000000000000000dEaD'
+  - true
+  from: '0x7fd3d70fe3039f5d375b5b83ddf3bb919bee74d3'
+  is: []
+  says: the owner can change the trusted guarantors with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x59b99d037b56e1f75ba489ff552c3ac7a42219d8'
+  fn: setTrustedGuarantor(address,bool)()
+  args: *id001
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "150388584ecc319e14a582ec26553a0e25245926b544e83d32b17061b434c38f"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: setTrustedGuarantor is onlyOwner and the owner (EOA, nonce 11) changes guarantors by a direct call; owner call returns empty, a stranger reverts with the Ownable error (new checks ok)."
+  claims: "340c1e1759adb6598f0d9280cd60a9953d06da33f956cf36d977fe4642d9f3f7"
 related: []
 ---
 
@@ -171,3 +203,4 @@ In mode 0x01, validatePaymasterUserOp reads the guarantor from paymasterAndData,
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the live owner replaces a guarantor by a direct call behind onlyOwner, so the card is covered; unfixed dropped.

@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Install a new signer with updateVerifyingSigner before 0x13dc...dbc2 moves its account to real code.
 evidence_level: source
 checks:
@@ -159,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "9d23724fe4fb66c45b3251965690edba4cb9e2f880a829f2d6e1e97eaa82f060"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A live owner replaces the signer by a direct onlyOwner call (owner call passes, stranger refused, owner has sent transactions); covered under the #5704 ruling, so no unfixed label is correct."
+  claims: "57dc173b465f2f6162cd42f5cc071f3686c9f40b89db5d2569833d346a27adff"
 related: [entrypoint-5ff137d4-bundle-signer-code]
 ---
 
@@ -187,3 +192,4 @@ A proxy to VerifyingPaymaster. _validatePaymasterUserOp (lines 205, 265, 307) re
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census ruling of #5704 (AGENTS.md ruling 1 of 2026-12-23): a live owner replaces the signer by a direct call behind a plain owner check, shown by the card's setowner and setother checks; unfixed removed.

@@ -144,6 +144,30 @@ checks:
   for:
   - evidence-3
   - whose
+- id: signer-no-setverifying
+  selector: '0x9f921572543e880ee62cdae289bda63c06e8fdc6'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: no setVerifyingSigner function
+  for:
+  - notes
+- id: signer-no-setsigner
+  selector: '0x9f921572543e880ee62cdae289bda63c06e8fdc6'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function
+  for:
+  - notes
+- id: signer-setter-refused
+  call: '0x9f921572543e880ee62cdae289bda63c06e8fdc6'
+  fn: setVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x4e1fd68d9a41a52ab757c6f73b312979209069fd'
+  reverts: true
+  says: 'a setVerifyingSigner call by the owner reverts: no such function'
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -173,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: NativePaymaster.sol:15,32,79-80 compares ECDSA.recover with an immutable signer (no setter, not a proxy); signer has no code, entryPoint() reads v0.7; no-vouch matches the bundler example in rules"
   claims: "01124a1a10f946a0d57f8d5e3814f19eb0ac33ec517d1e81edb8b902c91c931c"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: verifyingSigner is an immutable set in the constructor; no setter and not a proxy; the owner's setVerifyingSigner call reverts; the key checked in entry-point validation."
+  claims: "851eed246b9ddf1c886ffa4b232a35a1fc33b413ee39b346221de1d8322e1f10"
 related: []
 ---
 
@@ -207,3 +237,4 @@ The entry point (v0.7 at 0x0000000071727De22E5E9d8BAf0edAc6f37da032, read from e
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: no-vouch stands (#5704): the key is fixed in code; no function or upgrade replaces it.

@@ -25,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Grant the operator role to a new key and revoke the old one before an operator's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -197,6 +196,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x9e98911f5083ca67fece3df35c677298349e8664'
+  fn: grantRole(bytes32,address)()
+  args: &id001
+  - '0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929'
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x600d8e467b5df99bc9090edb928eb6cae69f5f82'
+  is: []
+  says: the admin can grant the operator role with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x9e98911f5083ca67fece3df35c677298349e8664'
+  fn: grantRole(bytes32,address)()
+  args: *id001
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0xe2517d3f00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,6 +253,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "1cdba5dbfa2401e2862ed7f5d89f45ba97e6ba2c87245438f2c4493c07b9a41e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: the live default admin (nonce 58) grants and revokes the operator role by direct calls behind the role check; owner call returns empty, a stranger reverts (new checks ok)."
+  claims: "5e6d87ebc031d59ec4bf0eec39ffa0d6a3c44f0dc0801bb72c1385e9eef33244"
 related: []
 ---
 
@@ -270,3 +295,4 @@ Unverified code, read from bytecode. validatePaymasterUserOp (0x52b7512c, EntryP
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the live default admin replaces an operator signer by a direct call behind the role check, so the card is covered; unfixed dropped.

@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -170,6 +169,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x8e73625b88c136376afd62a40c33987d648437c9'
+  fn: setVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x95746bc44c544853547c5e4da6999bdd05ce4139'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x8e73625b88c136376afd62a40c33987d648437c9'
+  fn: setVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -190,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "434e0bcae683f08663eae97e4b2d980f899916db21098e30fb6fda78635134e8"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: setVerifyingSigner is onlyOwner, owner 0x95746bc4 succeeds by direct call through the proxy, stranger refused (new checks ok); unfixed removed correctly"
+  claims: "1dc86dd2832a1c10c471bdfea6eaddef755bd5c53a4b6adfd92f7a5eb84955c1"
 related: []
 ---
 
@@ -223,3 +248,4 @@ _verifySignature (contracts/paymaster/TalentSmartPaymaster.sol, line 297) recove
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census session's ruling on #5704 (AGENTS.md ruling 1 of 2026-12-23): a live owner replaces the signer by a direct call behind onlyOwner; unfixed no-vouch removed.

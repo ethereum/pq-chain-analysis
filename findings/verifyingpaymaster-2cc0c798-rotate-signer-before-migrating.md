@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Set a new verifyingSigner with updateVerifyingSigner before moving the signer's account to real code.
 evidence_level: source
 checks:
@@ -116,6 +115,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x2cc0c7981d846b9f2a16276556f6e8cb52bfb633'
+  fn: updateVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xddf32240b4ca3184de7ec8f0d5aba27dec8b7a5c'
+  is: ''
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x2cc0c7981d846b9f2a16276556f6e8cb52bfb633'
+  fn: updateVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -144,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "29d59bbb5e9766b2de2bc96538607911a9b555eefe6af13f8600ab4073471a12"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A live owner replaces the signer by a direct onlyOwner call (owner call passes, stranger refused, owner has sent transactions); covered under the #5704 ruling, so no unfixed label is correct."
+  claims: "28598eb143519493e915fa9ac6b703e95d179c417ef318e83bb1d099fd7b9f7a"
 related: [entrypoint-00000000-bundle-signer-code]
 ---
 
@@ -172,3 +197,4 @@ VerifyingPaymaster (proxy 0x2cc0c798, implementation 0xb4e809ab) compares verify
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census ruling of #5704 (AGENTS.md ruling 1 of 2026-12-23): a live owner replaces the signer by a direct call behind a plain owner check; unfixed removed.

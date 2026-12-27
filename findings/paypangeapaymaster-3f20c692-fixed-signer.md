@@ -51,6 +51,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only family and copies changed: the address runs one of the six codes of study family c24b5a05c34850eed31fc7c31f4a893f, and the family's list has 27 addresses in use at the card's block, this one among them. Every other claim is as confirmed in #5016, and all checks re-ran ok at the block."
   claims: "d72e4e5107bc9385437e21ad2a8b72f9f4060d670ceb071f746135bfb9ce457d"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed no-vouch holds: verifyingSigner is an immutable, no setter selector exists, and the check runs in bundler validation of someone else's operation."
+  claims: "11500085b5d590fbe521222987bc405492a83493bb7fbda33f0d96f26ed91c68"
 related: []
 unfixed: no-vouch
 checks:
@@ -195,6 +201,27 @@ checks:
   for:
   - what
   - justification
+- id: no-setter-verifying
+  selector: '0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner
+  for:
+  - notes
+- id: no-setter-update
+  selector: '0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d'
+  fn: updateSigner(address)
+  absent: true
+  says: the code has no updateSigner
+  for:
+  - notes
+- id: no-setter-change
+  selector: '0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d'
+  fn: changeSigner(address)
+  absent: true
+  says: the code has no changeSigner
+  for:
+  - notes
 ---
 
 ## What happens
@@ -231,3 +258,4 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
 - 2026-12-24: copies set to 27 with family c24b5a05c34850eed31fc7c31f4a893f, the published list for #4991: its code is one of that study family's six.
+- 2026-12-27: stays unfixed: no-vouch under the census session ruling of 2026-12-27 (#5704): the signer is an immutable and no setter exists (selectors absent).

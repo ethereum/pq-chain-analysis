@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
-unfixed: no-vouch
 action: Replace the signing authority with setSigningAuthority before that key's account takes real code.
 evidence_level: bytecode
 checks:
@@ -227,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "ad4259016a0927432191f4e2b8d457596abf322a49bde668372263dd9dac5571"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed removed is right: live owner 0x11b89263 (67 txs) replaces the key via setter 0xb7737ac1; setter-owner passes, setter-other reverts 0x118cdaa7 (Ownable); text and action agree"
+  claims: "4afc219d52bd330e29e57269cbeac9a355bbed0afab4bea049c2a9c83d806fa2"
 related: []
 ---
 
@@ -259,3 +264,4 @@ Unverified code; read from the disassembly, with a decompiler's output as a lead
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census ruling of #5704 (2026-12-23 ruling 1): a live owner replaces the signer by a direct call behind a plain owner check; `unfixed: no-vouch` removed.

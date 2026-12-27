@@ -26,7 +26,6 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with updateVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -90,6 +89,39 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner-call
+  call: '0x2bd45d293f1e3b790f2923fb36782170b559d84c'
+  fn: owner()(address)
+  is: '0x4f0cf2a1d11de183e989ff6287cc0973670f0583'
+  says: the owner at the block
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x4f0cf2a1d11de183e989ff6287cc0973670f0583'
+  is: 35
+  says: the owner is a live account that has sent transactions
+  for:
+  - notes
+- id: signer-setter-owner
+  call: '0x2bd45d293f1e3b790f2923fb36782170b559d84c'
+  fn: updateVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x4f0cf2a1d11de183e989ff6287cc0973670f0583'
+  is: ''
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x2bd45d293f1e3b790f2923fb36782170b559d84c'
+  fn: updateVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -104,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "677ac9ab2f1b79416ba4897be4eff06645aa2c5a38dadfaa21be59e2deb1d6b2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A live owner replaces the signer by a direct onlyOwner call (owner call passes, stranger refused, owner has sent transactions); covered under the #5704 ruling, so no unfixed label is correct."
+  claims: "415a33af252ba8b4e840876342a6e6883ed7f8a6f98d332da3994bba2e319b66"
 related: []
 ---
 
@@ -136,3 +174,4 @@ _validatePaymasterUserOp (src/VerifyingPaymaster.sol, line 181) recovers a signe
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census ruling of #5704 (AGENTS.md ruling 1 of 2026-12-23): a live owner replaces the signer by a direct call behind a plain owner check; unfixed removed.

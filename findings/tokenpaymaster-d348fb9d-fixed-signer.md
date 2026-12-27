@@ -125,6 +125,20 @@ checks:
   for:
   - evidence-3
   - what
+- id: no-setter-signer
+  selector: '0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-update
+  selector: '0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2'
+  fn: updateVerifyingSigner(address)
+  absent: true
+  says: the code has no updateVerifyingSigner function
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -149,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each claim rests on a passing check: immutable verifyingSigner, ECDSA-only validation, zero owner and deposit as read; the WithoutSig path stays an open question."
   claims: "7aaf17f1e398de62acbc5b4f2557b17ef08085c3dd3bfc196fe6e01354038513"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: verifyingSigner is an immutable set in the constructor and setVerifyingSigner/updateVerifyingSigner are absent from the code (new checks ok); the owner is zero."
+  claims: "0cf7b4fc07446003234057eea8c598d91e6f935254c5416b70b3227427f85059"
 related: []
 ---
 
@@ -184,3 +204,4 @@ validatePaymasterUserOp (lines 140-183) reads the token, exchange rate and valid
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the signer is an immutable set in the constructor and no function replaces it, so unfixed no-vouch stands.

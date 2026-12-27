@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Add a new signer with addSigner and remove each old one with removeSigner before a signer's account takes
   real code.
 evidence_level: bytecode
@@ -326,6 +325,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-admin
+  call: '0xb942ec944a432ef9985cee4abc6996ad151a79e0'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xd32d67bab2a34ae75df1d3067bd31ff28def4c7d'
+  is: 0x
+  says: the admin can add a replacement signer with a direct call
+  for:
+  - notes
+- id: signer-remover-manager
+  call: '0xb942ec944a432ef9985cee4abc6996ad151a79e0'
+  fn: removeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x7ec82680e07c518ac87e079a28ddbe132c312453'
+  is: 0x
+  says: the manager can remove a signer with a direct call
+  for:
+  - notes
+- id: signer-remover-stranger
+  call: '0xb942ec944a432ef9985cee4abc6996ad151a79e0'
+  fn: removeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0xe2517d3f0000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone without a role is refused removing a signer
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -345,6 +374,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "2f297063b75a95d77b9a6a15c5aa16f255b46f46df6b963b7fc4802712bbb405"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: admin 0xD32d and manager 0x7EC8 (accounts without code, presumed live) call addSigner/removeSigner directly behind roles; a role-less caller is refused; all new checks ok."
+  claims: "4042fc370fecab52655a0db7a3106e815e8250f312fd4f772637e1408fc3b385"
 related: []
 ---
 
@@ -383,3 +418,4 @@ ERC-4337 paymaster on EntryPoint v0.8 (entryPoint() = 0x4337084d9e255ff0702461cf
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered, not no-vouch, under the census ruling of 2026-12-27 (#5704): the admin or manager replaces a signer by a direct call behind a role check (replayed on a fork: addSigner then removeSigner flip signers[]).

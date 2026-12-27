@@ -25,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with updateSigner before moving that key's account to real code.
 evidence_level: source
 checks:
@@ -247,6 +246,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x141a05efc8e2fd76adcba43cec83ec82c6f90203'
+  fn: updateSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xec4a97ba3a94c47a80e6decf1cd0aa8dba7606e0'
+  is: []
+  says: the owner Safe can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x141a05efc8e2fd76adcba43cec83ec82c6f90203'
+  fn: updateSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa7'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -287,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "252cb2f69f1130b43f6c48820af33423c7d6e510bf20f900de33fcd28145533f"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: covered holds: updateSigner is onlyOwner and the owner Safe replaces the signer (owner call ok, stranger reverts 0x118cdaa7), so a missing unfixed is correct."
+  claims: "29e1ca570ca090ef8420936ce7adf5e76d4af9f680642b068495be5ba0b15b91"
 related: []
 ---
 
@@ -321,3 +346,4 @@ validatePaymasterUserOp (BasePaymaster.sol, lines 25-32) accepts calls from the 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered by the census session ruling of 2026-12-27 (#5704), from AGENTS.md ruling 1 of 2026-12-23: the owner Safe replaces the signer with updateSigner behind onlyOwner, so unfixed: no-vouch is removed.

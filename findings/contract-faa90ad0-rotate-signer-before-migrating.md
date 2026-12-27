@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Have the owner set a new signer with function 0x8459a93d before the signer's account takes real code.
 evidence_level: bytecode
 checks:
@@ -139,6 +138,22 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0xfaa90ad0d25932ac82cce3408b8fdab406b076ae'
+  data: '0x8459a93d000000000000000000000000000000000000000000000000000000000000dEaD'
+  from: '0xe9e55774070082d2453787eaef29263b57f89fe6'
+  is: 0x
+  says: the owner can replace the signer (slot 2) with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0xfaa90ad0d25932ac82cce3408b8fdab406b076ae'
+  data: '0x8459a93d000000000000000000000000000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused with OwnableUnauthorizedAccount
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -163,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "2c136f8353b6dc2d46a3324227d1468eff141dd6b7ffdfb7cea9c4f1e6bdb4a0"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: owner 0xe9e5 (account key, nonce 98) replaces the slot-2 signer by a direct owner-only call; a stranger gets OwnableUnauthorizedAccount; both new checks ok; no unfixed claim left."
+  claims: "12372d11c3e8b8cb7e35ecfcd4275aade59b37fd6ddd26b27ec59895c62cc332"
 related: []
 ---
 
@@ -194,3 +215,4 @@ Unverified UUPS proxy. In validatePaymasterUserOp the implementation hashes an E
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered, not no-vouch, under the census ruling of 2026-12-27 (#5704) and AGENTS.md ruling 1 of 2026-12-23: a live owner replaces the signer by a direct call behind an owner check (setter 0x8459a93d writes slot 2).

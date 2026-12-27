@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Have the admin add a new signer with addSigner and remove the old one before that signer's account takes
   real code.
 evidence_level: source
@@ -241,6 +240,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x61168640c3deff5b1ff7d4e0b10201365ce32555'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x65eba8f07b3380c9abf4e385ea3e228770e37859'
+  is: []
+  says: the admin and manager can add a signer with a direct call
+  for:
+  - notes
+- id: signer-remove-owner
+  call: '0x61168640c3deff5b1ff7d4e0b10201365ce32555'
+  fn: removeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x65eba8f07b3380c9abf4e385ea3e228770e37859'
+  is: []
+  says: the admin and manager can remove a signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x61168640c3deff5b1ff7d4e0b10201365ce32555'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0xe2517d3f0000000000000000000000001111111111111111111111111111111111111111241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -279,6 +308,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "37ef00280e30f36b7f8a4eaad1d3381023eb31b916becc621080917ab4ac7130"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: addSigner/removeSigner behind admin-or-manager role; 0x65eba8f0 (nonce 188) succeeds by direct call, stranger refused (new checks ok); unfixed removed correctly"
+  claims: "0402ff329e34b1b1ea672a47e74c14321305367a5c867c62e8d48d9dcf7d390c"
 related: []
 ---
 
@@ -310,3 +345,4 @@ validatePaymasterUserOp accepts only verifying mode or ERC-20 mode (SingletonPay
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census session's ruling on #5704 (AGENTS.md ruling 1 of 2026-12-23): a live admin replaces signers by a direct call behind a role check; unfixed no-vouch removed.
