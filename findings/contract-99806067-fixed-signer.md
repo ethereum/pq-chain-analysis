@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (bytecode constant, no setter in decompiled code); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "4022adb04d0b3831e8164e26168e8f887e9bcb6148938692ee586f150b455b21"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer 0xfa93357e is in the runtime code (signer-embedded ok; getter still returns it with all storage emptied), no setter, so unfixed no-vouch stands."
+  claims: "e1fb4540ef7c063c6bbca3f64aa59a0b1056c29761e25534bb7b820454a02537"
 related: []
 unfixed: no-vouch
 checks:
@@ -166,6 +172,12 @@ checks:
   for:
   - what
   - justification
+- id: signer-embedded
+  bytecode: '0x99806067128d44df33edd0a1bffc5ebbcacde06f'
+  has: fa93357e17355b134120472eca3242d6ecee65b9
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 ---
 
 ## What happens
@@ -201,3 +213,4 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the decompiled code, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.

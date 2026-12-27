@@ -114,6 +114,12 @@ checks:
   says: EntryPoint holds the paymaster's 0.0725 ETH deposit
   for:
   - evidence-2
+- id: signer-embedded
+  bytecode: '0xa91f07f8897755fa041ba2e850b17b1243e227ab'
+  has: ec825984e53c966a99af8bb4b4fe39d84d851649
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -151,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The paymaster recovers the operation's paymaster signature with ecrecover in validatePaymasterUserOp and requires the fixed signer 0xec825984, an account without code; signer() is pure and no setter, upgrade or ERC-1271 path exists. Validation runs inside a bundler's handleOps on EntryPoint v0.8, so the signer isn't the sender: by the owner's ruling of 2026-12-23 a paymaster's verifier is no-vouch. The owner withdraws the 0.0725 ETH deposit by a direct call, so nothing is locked: liveness, INFORMATIONAL. family 0xbd3365a0 and copies 2 match its list with contract-494ca978."
   claims: "318d2cb8eede8aa11bf4d3ff49ae4b36b790f81d068ee29ba12255e1b64b9bf5"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer 0xec825984 is in the runtime code (signer-embedded ok; getter unchanged with storage emptied), no setSigner or upgrade, so unfixed no-vouch stands; owner only withdraws."
+  claims: "9cd41a820deaf212aa4738626ee16f158cdebebea9c54e672bf7116405f220a1"
 related: []
 ---
 
@@ -183,3 +195,4 @@ The 4,377-byte paymaster returns signer() 0xEC825984 and owner() 0x8c5EE3f9 (EOA
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: copies set to 2 with family 0xbd3365a0db2d3d37a1c50a77f04b071f4bb51a84f760fa7641c2e4b042f304cd, the published list for #4991: contract-494ca978 runs the same code at the block.
 - 2026-12-24: confirmed by the lead (#5035): its list with contract-494ca978 names it (family `0xbd3365a0…`, copies 2); a paymaster's verifier is `no-vouch` (the owner's ruling of 2026-12-23).
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.

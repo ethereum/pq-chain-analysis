@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Replace any allowed signer key with updateAllowedSigners before moving that signer's account to real code.
 evidence_level: source
 checks:
@@ -268,6 +267,39 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x7fd9f00dffc93fde1ae66fbdf8e553fc114152da'
+  fn: updateAllowedSigners(address[],bool[])()
+  args:
+  - - '0x000000000000000000000000000000000000dEaD'
+  - - true
+  from: '0x4c3e28cd788190f4641c5a8c41561f557a2709d3'
+  is: 0x
+  says: the owner can allow a replacement signer with a direct call
+  for:
+  - notes
+- id: signer-clear-owner
+  call: '0x7fd9f00dffc93fde1ae66fbdf8e553fc114152da'
+  fn: updateAllowedSigners(address[],bool[])()
+  args:
+  - - '0x000000000000000000000000000000000000dEaD'
+  - - false
+  from: '0x4c3e28cd788190f4641c5a8c41561f557a2709d3'
+  is: 0x
+  says: the owner can clear a signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x7fd9f00dffc93fde1ae66fbdf8e553fc114152da'
+  fn: updateAllowedSigners(address[],bool[])()
+  args:
+  - - '0x000000000000000000000000000000000000dEaD'
+  - - true
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused with OwnableUnauthorizedAccount
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -305,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "e48c36119b717f0deddee5c814f40ceb197ae4ab765537619a5d5a128c26f1e5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: the owner, a live 3-of-5 Safe 1.4.1 (nonce 2, no guard or module guard at the block), sets or clears signers by a direct onlyOwner call; a stranger is refused; all new checks ok."
+  claims: "5842bb6c2adbbf9129ed7c9529b845f24ddda44cd36f4345d2a938cbe01f1102"
 related: []
 ---
 
@@ -339,3 +377,4 @@ validatePaymasterUserOp in BasePaymaster.sol (lines 35-42) requires the EntryPoi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered (#5704).

@@ -59,6 +59,32 @@ checks:
   is: empty
   says: "the signer account has no code at the block, so an ECDSA key controls it"
   for: [evidence-3, justification]
+- id: no-signer-setter
+  selector: '0x7b40d0ac94ae485d0b0b7f107560fd49c215dc41'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner function
+  for:
+  - notes
+- id: signer-not-in-storage
+  call: '0x7b40d0ac94ae485d0b0b7f107560fd49c215dc41'
+  fn: verifyingSigner()(address)
+  override:
+    '0x7b40d0ac94ae485d0b0b7f107560fd49c215dc41':
+      state:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  is: '0xb867ae9cbddf380d97a48932894ee5ac9fc54237'
+  says: 'with all storage cleared the getter still gives the signer: it is in the code'
+  for:
+  - notes
+- id: owner-cannot-set
+  call: '0x7b40d0ac94ae485d0b0b7f107560fd49c215dc41'
+  data: '0xf5cba98c000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x25fa2a4a722d1a8cb941eefda5a0fdab9a011f20'
+  reverts: true
+  says: 'even the owner cannot call a signer setter: the call reverts'
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
@@ -71,6 +97,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol 25, 32, 83: immutable verifyingSigner set in constructor, checked with ECDSA.recover; no setter; signer has no code; not the sender: no-vouch"
   claims: "eaafe73ae7f9e45ca5cabd8338086b6a7c62c80a0614c35baea7393c32681c11"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed no-vouch holds: verifyingSigner is immutable (line 25), no setVerifyingSigner selector, a setter call reverts even from the owner, getter survives cleared storage (new checks ok)"
+  claims: "bd8a19a7db1c3868a20c1c028a74982d6b83b527e08e514846efdb7cb895fa88"
 related: []
 ---
 
@@ -101,3 +133,4 @@ SponsorPaymaster inherits the standard VerifyingPaymaster. VerifyingPaymaster.so
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-19: confirmed by a second reader (#3777): the immutable verifyingSigner (VerifyingPaymaster.sol lines 25, 32, 83) has no setter; the owner's functions are the standard stake, deposit and ownership ones.
+- 2026-12-27: stays unfixed no-vouch under the census session's ruling on #5704: the signer is an immutable and no setter or upgrade exists, so no direct call replaces it.

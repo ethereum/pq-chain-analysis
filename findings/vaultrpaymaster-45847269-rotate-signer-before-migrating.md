@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Install a new signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -152,6 +151,25 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x458472697cda6d584901b324d917d6b93da22f69'
+  fn: setVerifyingSigner(address)()
+  args: &id001
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x7336976bb59b044bd3e4079d7361f329efb8d50a'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x458472697cda6d584901b324d917d6b93da22f69'
+  fn: setVerifyingSigner(address)()
+  args: *id001
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -186,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "c66cdae8566d738f9fcdf8a1e951837f260016f22c1a13e51d156b4506e479a0"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: setVerifyingSigner is onlyOwner (source 107-111) and the live owner replaces the signer by a direct call; owner call returns empty, a stranger reverts with the Ownable text (new checks ok)."
+  claims: "719455464114cab28558c4e7cda8d6b7dded073bf12f61e60d2fd8f78cb76d16"
 related: []
 ---
 
@@ -218,3 +242,4 @@ validatePaymasterUserOp (BasePaymaster, lines 26-30) requires the EntryPoint 0x5
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the live owner replaces the signer by a direct call behind onlyOwner, so the card is covered; unfixed dropped.

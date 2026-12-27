@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Replace the verifier with setVerifier before moving the current verifier's account to real code.
 evidence_level: source
 checks:
@@ -260,6 +259,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x9d6ac51b972544251fcc0f2902e633e3f9bd3f29'
+  fn: setVerifier(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xf6731de143cd04d7e9aebe3b1b00adbbd4710249'
+  is: []
+  says: the owner can replace the verifier with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x9d6ac51b972544251fcc0f2902e633e3f9bd3f29'
+  fn: setVerifier(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -296,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "faea48b5c2e85b5b52262003b9340f2eb155506b83c79165b66b531ee8ed01e8"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered, no unfixed: owner 0xf6731de1 (no code, nonce 135) replaces the verifier by a direct setVerifier call behind onlyOwner; the new owner call passes and a stranger reverts with Ownable"
+  claims: "9e3a67508c7c8c3863993dc655064e91d61552b169e9e83b7a3e7dc57508a083"
 related: []
 ---
 
@@ -321,7 +346,7 @@ validatePaymasterUserOp (BasePaymaster.sol lines 26-30) is called by the EntryPo
 - Ruled out: an ERC-1271 path for a verifier with real code: neither isValidSignature selector is in the runtime code, and the one recovery call is ECDSA.recover at VerifyingPaymaster.sol line 111.
 - Ruled out: a direct path without a signature: the only check in _validatePaymasterUserOp is verifier == ECDSA.recover(hash, signature) (line 111), and its failure sets sigFailed (line 112); setVerifier (lines 44-46) is the only writer of verifier.
 - Ruled out: a signature checked after another party relied on it: the paymaster checks it in the same validatePaymasterUserOp call that decides the sponsorship.
-- Ruled out: a fixed gas amount: ECDSA.sol line 152 calls Solidity's ecrecover builtin with no assembly gas cap; the dossier has no scan, replay or use leads.
+- Ruled out: a fixed gas amount: ECDSA.sol line 152 calls Solidity's ecrecover builtin with no assembly gas cap.
 - Ruled out: a path closed or unset: verifier() and owner() are accounts without code at the block (nonces 0 and 135), and setVerifier is onlyOwner.
 - Ruled out: a dormant contract with no way back: the EntryPoint deposit is 0, so an operation with a nonzero prefund reverts AA31 before validatePaymasterUserOp; deposit() is public payable, so it can be funded again.
 - Ruled out: a copy or an implementation: this address is not a proxy and one address runs this code.
@@ -331,3 +356,4 @@ validatePaymasterUserOp (BasePaymaster.sol lines 26-30) is called by the EntryPo
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered (#5704): owner-only setVerifier.

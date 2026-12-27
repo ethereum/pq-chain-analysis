@@ -139,6 +139,39 @@ checks:
   says: the owner is an account without code
   for:
   - notes
+- id: owner
+  call: '0x9f47b0277b44d44aa9575c7f0e0e961651a27c9f'
+  fn: owner()(address)
+  args: []
+  from: '0x1111111111111111111111111111111111111111'
+  is: '0x000000000000000000000000a07ae4bdfa7ba8bc0e8a8525bcc768300a8970bb'
+  says: the owner at the block, who has no function that replaces the signer
+  for:
+  - notes
+- id: signer-no-setverifying
+  selector: '0x9f47b0277b44d44aa9575c7f0e0e961651a27c9f'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: no setVerifyingSigner function
+  for:
+  - notes
+- id: signer-no-setsigner
+  selector: '0x9f47b0277b44d44aa9575c7f0e0e961651a27c9f'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function
+  for:
+  - notes
+- id: signer-setter-refused
+  call: '0x9f47b0277b44d44aa9575c7f0e0e961651a27c9f'
+  fn: setVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xa07ae4bdfa7ba8bc0e8a8525bcc768300a8970bb'
+  reverts: true
+  says: 'a setVerifyingSigner call by the owner reverts: no such function'
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -167,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyingSigner is immutable, set only in the constructor (FreeGasPaymaster.sol:21,26-27), checked only by ECDSA in validatePaymasterUserOp (134-140); a bundler's validation is no-vouch"
   claims: "c63366eba01f412551229387b9a26fd7a20ef58839c63923d483afd1509c3246"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: verifyingSigner is an immutable in the runtime code, no setter, not a proxy; the owner's setVerifyingSigner call reverts; checked in a bundler's validation."
+  claims: "21f94b8fbc28020e8799e932df1cf5aef29e73d6287aeb20074d82d90496dcd3"
 related: []
 ---
 
@@ -203,3 +242,4 @@ validatePaymasterUserOp (lines 127-144) reads a time word from paymasterAndData[
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: stays unfixed: no-vouch under the census ruling of 2026-12-27 (#5704): the key is fixed in code and no function or upgrade replaces it.

@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -123,6 +122,32 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner-nonce
+  nonce: '0xd5777b750437a21b0f22a32e7e6bc2e82289172d'
+  min: 1
+  says: 'the owner has sent transactions: a live key'
+  for:
+  - notes
+- id: signer-setter-owner
+  call: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xd5777b750437a21b0f22a32e7e6bc2e82289172d'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa7'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "ce3b35547ed080a8e72ab623eb27890f7d28096c00485485b3d9515a11acf770"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: covered holds: addSigner and removeSigner are onlyOwner, the live owner (7702-delegated, still a direct caller) adds a signer, a stranger reverts 0x118cdaa7."
+  claims: "641e720205a9f9884f5d923bdd7703336b031d5519b4f61722dcb5a3f86558d3"
 related: []
 ---
 
@@ -180,3 +211,4 @@ validatePaymasterUserOp routes to _validateVerifyingMode or _validateERC20Mode (
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered by the census session ruling of 2026-12-27 (#5704), from AGENTS.md ruling 1 of 2026-12-23: the owner (a delegated account, still a live key) replaces signers behind onlyOwner, so unfixed: no-vouch is removed.

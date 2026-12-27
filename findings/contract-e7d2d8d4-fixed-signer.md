@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (constant; only an owner upgrade changes it); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "289db105a1975d603eaefa32f789e1a68597194cc4c66955c92a7926d8d53516"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer is a constant in implementation 0x38a94deb with no setter (no-set-* ok); only the owner's proxy upgrade replaces it, so no-vouch holds under the ruling; all claims backed"
+  claims: "3947171b2e02cba4fd710857f0070de55a929c455c399d19299d7f7e834f1526"
 related: []
 unfixed: no-vouch
 checks:
@@ -185,6 +191,20 @@ checks:
   for:
   - what
   - justification
+- id: no-set-verifying-signer
+  selector: '0x38a94debfa939d46d68b154397ad215d941211a3'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: no setVerifyingSigner function in the code
+  for:
+  - notes
+- id: no-set-signer
+  selector: '0x38a94debfa939d46d68b154397ad215d941211a3'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function in the code
+  for:
+  - notes
 ---
 
 ## What happens
@@ -221,3 +241,4 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the decompiled code, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-27: stays no-vouch under the census ruling of #5704: key replaced only by an upgrade, no direct-call setter behind an owner check.

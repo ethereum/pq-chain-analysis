@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (immutable set only in the constructor); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "e85fdee718a1ddc5451547a96e527b5da2d93b728c498e86fbc965bb59b1fd3f"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Key is set in the constructor with no setter: four absent-selector checks pass; only a new deployment replaces it, so unfixed: no-vouch holds (ruling of #5704)."
+  claims: "0b7e153ba9795c76466ee4b33be4cefdab6f7d0c50e27e515d9a23fafa5e79f7"
 related: []
 unfixed: no-vouch
 checks:
@@ -189,6 +195,34 @@ checks:
   for:
   - what
   - justification
+- id: no-setter-1
+  selector: '0x2207649c7b4108282fb94b438fd40c5d115bb76a'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-2
+  selector: '0x2207649c7b4108282fb94b438fd40c5d115bb76a'
+  fn: updateVerifyingSigner(address)
+  absent: true
+  says: the code has no updateVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-3
+  selector: '0x2207649c7b4108282fb94b438fd40c5d115bb76a'
+  fn: updateSigner(address)
+  absent: true
+  says: the code has no updateSigner function
+  for:
+  - notes
+- id: no-setter-4
+  selector: '0x2207649c7b4108282fb94b438fd40c5d115bb76a'
+  fn: setSigner(address)
+  absent: true
+  says: the code has no setSigner function
+  for:
+  - notes
 ---
 
 ## What happens
@@ -224,3 +258,4 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-27: stays no-vouch under the census ruling of #5704: the key is fixed in code and no setter selector is in the contract (checked); only a new deployment replaces it.

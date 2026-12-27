@@ -25,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Install a new signer with setSigner before 0x18d5...8294 moves its account to real code.
 evidence_level: source
 checks:
@@ -157,6 +156,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: setSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  is: 0x
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: setSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused with OwnableUnauthorizedAccount
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -185,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "e4dd73f3d0bb131dee99a2f373954a137764ec2c9966becc972fdcbdcbcca464"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: owner 0x18d5 (no code, nonce 1, also the signer) calls owner-only setSigner directly; a stranger gets OwnableUnauthorizedAccount; both new checks ok; a fork replay changed signer()."
+  claims: "7df3fd9e23df32a5c0f5f4ed641bb924e58badcd3c0223f99aaaf49a94488e57"
 related: []
 ---
 
@@ -213,3 +238,4 @@ A proxy to NotusPaymaster. validatePaymasterUserOp for EntryPoint v0.6 and v0.7 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered, not no-vouch, under the census ruling of 2026-12-27 (#5704): the live owner replaces the signer by a direct call to setSigner behind onlyOwner.

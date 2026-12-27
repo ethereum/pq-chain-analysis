@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Add a replacement signer with addSigner, then remove the old key with removeSigner, before that signer's
   account takes real code.
 evidence_level: source
@@ -209,6 +208,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0xbe191fafa7ac005d0ac2c9c6c2a733657f5da658'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x58499c480558646c0b49baac1f4f17e299a63283'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0xbe191fafa7ac005d0ac2c9c6c2a733657f5da658'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa7'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "5dae64b1ad54bf5e065035f00c896d7b9afecc9d17b82cb1bf689ba2c5ba5da0"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: covered holds: addSigner is onlyOwner, the live owner adds a signer by a direct call (owner ok, stranger reverts 0x118cdaa7), so a missing unfixed is correct."
+  claims: "3433ee0a33712898d9e01872be88557a17b979bde25a43a0766061a44b505a7e"
 related: []
 ---
 
@@ -284,3 +309,4 @@ BasePaymaster.validatePaymasterUserOp (BasePaymaster.sol:35-42) is the EntryPoin
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered (#5704): owner-only addSigner replaces the key.

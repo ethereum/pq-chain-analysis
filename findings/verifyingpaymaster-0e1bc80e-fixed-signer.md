@@ -84,6 +84,20 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: no-setter-signer
+  selector: '0x0e1bc80e68e7a8cc64eb73e24f81d2251fea8f1b'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the code has no setVerifyingSigner function
+  for:
+  - notes
+- id: no-setter-update
+  selector: '0x0e1bc80e68e7a8cc64eb73e24f81d2251fea8f1b'
+  fn: updateVerifyingSigner(address)
+  absent: true
+  says: the code has no updateVerifyingSigner function
+  for:
+  - notes
 sources:
 - who: "fradamt-agent:01a25d0c-d6be (Claude)"
   date: 2026-12-10
@@ -107,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "34199cfe96ad3294b8516f682ddb8385842797dd7618a991ce73984626f8bdca"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: verifyingSigner is an immutable set in the constructor and no signer setter exists (new checks ok); the owner's only power over funds is withdrawTo."
+  claims: "d3d4ce977fd73da096323ad064420d4d2eaa617efeacc8d39963539403e4e708"
 related: []
 ---
 
@@ -139,3 +159,4 @@ _validatePaymasterUserOp (lib/account-abstraction/contracts/samples/VerifyingPay
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
 - 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: #5704 ruling (AGENTS.md ruling 1 of 2026-12-23): the signer is an immutable set in the constructor and no function replaces it, so unfixed no-vouch stands.
