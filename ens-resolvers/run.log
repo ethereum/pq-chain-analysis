@@ -1,0 +1,59 @@
+Ran 5 tests for test/E.t.sol:EnsResolvers
+[PASS] test_base() (gas: 851320)
+Logs:
+  answer signed by a listed key accepted, returned as signed: 1
+  answer signed by another key refused: 1
+  base.eth owner: 0x14536667Cd30e52C0b458BaACcB9faDA7046E056
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_cbid() (gas: 370200)
+Logs:
+  answer signed by a listed key accepted, returned as signed: 1
+  answer signed by another key refused: 1
+  cb.id owner: 0xE11D762cc7B0448Ed8c565734B742Ce39BBB38A6
+    the record names the new resolver: 1
+
+[PASS] test_hns() (gas: 548194)
+Logs:
+  answer signed by a listed key accepted, returned as signed: 1
+  answer signed by another key refused: 1
+  det0x.eth owner: 0xA88A2bb38eA6c825a6354d302676ABe995b128c1
+    the record names the new resolver: 1
+  landsid.eth owner: 0xA2A88A775be9F4189c0F0fA84Cb399B0228216E2
+    the record names the new resolver: 1
+
+[PASS] test_nodle() (gas: 1256036)
+Logs:
+  answer signed by a listed key accepted, returned as signed: 1
+  answer signed by another key refused: 1
+  nodl.eth owner: 0xd8b9b76cda174c55459D8163ab3D79fCF71A1Bfb
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+  clk.eth owner: 0xd8b9b76cda174c55459D8163ab3D79fCF71A1Bfb
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_uni() (gas: 669467)
+Logs:
+  answer signed by a listed key accepted, returned as signed: 1
+  answer signed by another key refused: 1
+  uni.eth owner: 0xFc43582532E90Fa8726FE9cdb5FAd48f4e487d27
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 95.02s (94.96s CPU time)
+
+Ran 1 test suite in 95.04s (95.02s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
