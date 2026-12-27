@@ -43,6 +43,9 @@ family	address	why
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xecd4d3e14f9f5f3f17f5db9243f948a4a5cff0b7	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xef8c2bd4dba6db7aff8aa482e43320b2f79f3d11	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xf8cedcb201da4ddd163cb845ae5220624e96d1b0	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x0a1a48995fd263ac66fed41b128462c1ee8b4f1e0a21df8f182949a4611465c1	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x0a1a48995fd263ac66fed41b128462c1ee8b4f1e0a21df8f182949a4611465c1	0x3e0eb7207fb4a2ab42a9e1128a9b1b1660b34a3f	check forge gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0x0a1a48995fd263ac66fed41b128462c1ee8b4f1e0a21df8f182949a4611465c1	0xc68c4f5b04c34234c184e3044f60e32a57111a23	check forge gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
 0x0b1af97aa237c12e208b993c6462f4b92205a0a70b28a546f7f04129c66e7abd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x0b2f097dd40aac072a745ce5e47a097dd342c4b09e191cb1b04576598f45746a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -221,6 +224,13 @@ family	address	why
 0x7cedb53b726d44969937181334ea55bd575ec6403669f3a57dbeef1b8393af71	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7db4ddc5dcd1fe6012840c0db869c96a924ba4cd127ad65f593498630f9d3019	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7df12796777a35d8b0844f1e5cb544d3c5e3804b093fbd50a310eb484b7f29a4	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	0x11a347746520664057467cbe46e8b5505fbc5055	check forge gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it	PQ-4
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	0x11a347746520664057467cbe46e8b5505fbc5055	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	0x4d45727d2de5ffc811e6a161c3a7233a2ea2e0e7	check forge gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it	PQ-5
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	0x4d45727d2de5ffc811e6a161c3a7233a2ea2e0e7	check quorum gives FAIL: 3 here, and the card's what, justification rest on it	PQ-4
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	0x7cc59b5062a8291804a21a2a793c6ce9ea2f0eb9	check forge gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it	PQ-5
+0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a	0x7cc59b5062a8291804a21a2a793c6ce9ea2f0eb9	check quorum gives FAIL: 3 here, and the card's what, justification rest on it	PQ-4
 0x7f7dcda429bc71ed2fe0d0133c62cb0930a56f45aa9c947cf7b8fde4dd4486dd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7f939213c1104c30960f6c10b711229985fb6b8457c3c450cd023bd88b95521a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8030962c58e9577d2918c7260bf05a72cbd056fc0ced46bbf5164a930e2be041	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -407,6 +417,37 @@ family	address	why
 0xdf3eae567ba7b9378c08e9313d44be0c1c7a51223a829c8a6ac7719be9ba4833	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe1d03b214acdd68e65ca06dff0470777e8f711d5f4378c80fa98abf0cc01cb86	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe30810dcae34a534cdfc614fd14457cba2b2063956f5859eb7c13692f75554a0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x04584d612802a3a26b160e3f90341e6443ddb76a	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x04584d612802a3a26b160e3f90341e6443ddb76a	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x28af4dadbc5066e994986e8bb105240023dc44b6	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x28af4dadbc5066e994986e8bb105240023dc44b6	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x395b14700812cccc38b8e64f0a06ce2045fe9ba3	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x395b14700812cccc38b8e64f0a06ce2045fe9ba3	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x5fddd320a1e29bb466fa635661b125d51d976f92	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x5fddd320a1e29bb466fa635661b125d51d976f92	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x87048402c32632b7c4d0a892d82bc1160e8b2393	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x87048402c32632b7c4d0a892d82bc1160e8b2393	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x972ed7bd3d42d9c0bea3632992ebf7e97186ea4a	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0x972ed7bd3d42d9c0bea3632992ebf7e97186ea4a	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xa1bc1b9af01a0ec78883aa5dc7decdce897e1e76	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xa1bc1b9af01a0ec78883aa5dc7decdce897e1e76	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xacde1f22eeab249d3ca6ba8805c8fee9f52a16e7	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xacde1f22eeab249d3ca6ba8805c8fee9f52a16e7	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xb19a9370d404308040a9760678c8ca28affbbb76	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xb19a9370d404308040a9760678c8ca28affbbb76	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xce97511db880571a7c31821eb026ef12fcac892e	check forge gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xce97511db880571a7c31821eb026ef12fcac892e	check quorum gives FAIL: 2 here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xdd7b5e1db4aafd5c8ec3b764efb8ed265aa5445b	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xdd7b5e1db4aafd5c8ec3b764efb8ed265aa5445b	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xdeb742e71d57603d8f769ce36f4353468007fc02	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xdeb742e71d57603d8f769ce36f4353468007fc02	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xe2c7ef85606263217943ad122df38e1003a051e6	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xe2c7ef85606263217943ad122df38e1003a051e6	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xe4193136b92ba91402313e95347c8e9fad8d27d0	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xe4193136b92ba91402313e95347c8e9fad8d27d0	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xeede111103535e473451311e26c3e6660b0f77e1	check quorum gives FAIL: 1 here, and the card's what, justification rest on it	PQ-5
+0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9	0xeede111103535e473451311e26c3e6660b0f77e1	check signer gives FAIL: False here, and the card's what rest on it	PQ-4
 0xe35cae8b95fcdfabddbc4f0ad13de2e8a2cb98c4f963e5b9c21e3b29dacc53a1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe4562775ec429326d96706e082ab1cdafe5962eea0ca6944e2d09d39f3aacf24	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe4de7a1d45fce6898b029f6640254b0bbe8c60fbce9f0003570ed51cae108501	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
