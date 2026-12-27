@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: lock/unlock manager (tm-code) with unlimited allowance to ITS, which is unpaused and acts on gateway approvals the auth module checks with ECDSA"
   claims: "35b77641ed63dcf5141f6d00f1a161190116c18f6dc980ca729dd71ac244390e"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 25 checks re-ran ok at block 26,600,000: lock/unlock manager pays out through the token service on gateway approvals signed by ECDSA operators; the fix is a governance upgrade the 31 operators sign."
+  claims: "3156d579bbec629b6fd8ee62b9a421bb250535f8b8354d6bc380706938681f97"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---

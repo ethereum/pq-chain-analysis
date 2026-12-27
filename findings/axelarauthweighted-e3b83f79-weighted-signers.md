@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: authModule() is 0x3d3c73e9, the previous implementation names this module, governance's upgrade back passes and another account's is refused; the signature path is ecrecover to a weight threshold"
   claims: "e00b9102385d2dc0477b5ca596e2c9ffcdbb684ca2a3afadd940db9e666b3da4"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 14 checks re-ran ok at block 26,700,000: dormant old auth module, still ECDSA weighted operators; governance can restore it, and governance proposals arrive in batches the 32 operators sign."
+  claims: "4df0f7e39a10b5db6fe858efbfc888fed4850414d9467b2b028340eeaac7b667"
 related: []
 ---
 
