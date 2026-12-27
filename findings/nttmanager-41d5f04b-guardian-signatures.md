@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, quorum 13/19; manager holds 3.72 DBIT; 13-key run pays, 12 nothing; owner-only upgrade (ManagerBase.sol:323) and setting; switch-other reverts"
   claims: "3c684a4fa028b40adc3d275f98dd1cca74d99fdd442375c8b5f70cc0054cfd74"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks hold at 26,700,000; code at 0x83a8414b shows the account evidence-3 names is a contract"
+  claims: "56f0f7b60cb0b4e1fad7fdad220686878cdb4ea47c87e77f8cc47d5bcfe722ee"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

@@ -284,6 +284,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, quorum 13/19; holds 492M XBG; inbound limit 1,000,000 then queue after 24h (NttManager.sol:260), so limit only delays; owner Safe 2/4 fix check passes"
   claims: "b4b9269931a2e48af03bca15859e1fb7f9224a4792141175172ea5bdb896305f"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 20 checks hold at 26,700,000; getOwners on 0x0885acf4 lists 4 owners, matching its 2 of 4"
+  claims: "15b37cdd79104ee785eaefb20025a41617a544c18d126d4c3cceb4876153bd2b"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

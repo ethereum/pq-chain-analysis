@@ -351,6 +351,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Base route needs 4 required DVNs (6 keys); 6-key run releases 1.46M PT-siUSD, 5 nothing; delegate 0x2ad631f7 can set verifiers (switch passes, others revert)"
   claims: "f5d2619684776a6130b0a98c915edd8e3930339443d13133e72b0b3b5eb90461"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 11 checks hold at 26,700,000; code at 0x2ad631f7 shows the account evidence-3 names is a contract"
+  claims: "d13ef256c0402837be201d2f99432097e7d187c298f0ecc0edebfa6e35b2c8cf"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

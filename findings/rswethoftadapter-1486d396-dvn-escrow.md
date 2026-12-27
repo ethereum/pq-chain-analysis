@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Base route needs 3 required DVNs (4 keys); 4-key run releases all 61.63 rswETH, 3 nothing; delegate Safe 4/7 can set verifiers (switch passes, others revert)"
   claims: "c7d2dffd4be3726a63c56cf511f2b07ab40a3f735f1fb9daa4e748a723cabf99"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 13 checks hold at 26,700,000; getOwners on 0x20fdf475 lists 7 owners, matching its 4 of 7"
+  claims: "fc8ebd11158e707f920a94c4af7039bbb14f2292dbda58df92560c0b6ed3e794"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-a4fe5a5b-dvn-ecdsa-signers
