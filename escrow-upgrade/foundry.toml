@@ -1,0 +1,9 @@
+[profile.default]
+src='test'
+test='test'
+out='/tmp/hs/h6am-out'
+cache_path='/tmp/hs/h6am-cache'
+libs=[]
+solc='/tmp/solcbin/0.8.30'
+optimizer=true
+via_ir=true
