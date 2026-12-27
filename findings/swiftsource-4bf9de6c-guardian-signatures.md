@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source fixes the Wormhole core, pauses only new orders, and requires a verified message to unlock, refund or rescue, so a forged quorum takes open deposits and users cannot exit."
   claims: "aeccd05fbea88a4f6e195b2705a8f35e3b7c500aaa6b6a72bee849d8939a755c"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SwiftSource unlocks pay the deposit once the core bridge verifies the message (13 of 19 guardians, ecrecover); order-taken pays a new 1 WETH order to a stranger, order-kept refuses it"
+  claims: "a08026ad9770587b773030ae5739d5c0a920da946379475b74c5f5d7a9a4c0de"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - swiftsource-4bf9de6c-rotate-signer-before-migrating

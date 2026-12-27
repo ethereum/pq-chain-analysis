@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: check_validator_signatures recovers each validator with ecrecover and needs two thirds of the power, submit_batch pays the receivers named in the signed batch, and there is no proxy or upgrade. The other card at this address is PQ-17, a different issue."
   claims: "07fed4f1a37b2a145395f958188480fd36acea207e96f9729cc6d26b6c6f4ed3"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: check_validator_signatures needs ecrecover to return each validator and two thirds of the power; submit_batch pays named receivers; send_token_to_paloma takes deposits; no owner, proxy or setter"
+  claims: "7f384d7ef95eeee3849bb21003dc59b89c51d3b1809ab3c6066a55d758277d21"
 related:
 - compass-evm-b01cc20f-rotate-signer-before-migrating
 ---

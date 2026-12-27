@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Decompiled unlocks use the fixed Wormhole core, the guardian only pauses new orders, and refunds and rescues need a verified message, so a forged quorum takes open deposits and users cannot exit."
   claims: "4a3e999d6c384c424a52a003d50461459c0135e80ba5ee7359d5ea94f4c83123"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: decompiled unlocks call the core bridge parseAndVerifyVM (13 of 19 guardians, ecrecover); order-taken pays a new order to a stranger with only that check replaced, order-kept refuses it"
+  claims: "86b0f34885a4744f47b60d419b201aabcc3ab4f85439ab089c605aa1f8d49694"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-ee15eef1-rotate-signer-before-migrating
