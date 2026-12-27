@@ -1,0 +1,330 @@
+{
+ "0x7a956fd329d0c616f2d1dde98bb35694f397df46": {
+  "name": "contract-7a956fd3-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xf6e22abb52013aab032c496e5edd313d1b533323",
+  "oc": "eoa",
+  "setter": "changeVerifyingSigner(address)",
+  "data": "0xa0ad70d3000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x5bb1125f293de98927aef30a6c8726b98c07cbdd": {
+  "name": "gastankpaymaster-5bb1125f-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x09fd4f6088f2025427ab1e89257a44747081ed59",
+  "oc": "deleg",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x8b1f6cb5d062aa2ce8d581942bbb960420d875ba": {
+  "name": "candidepaymaster07-8b1f6cb5-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x3cfdc212769c890907bce93d3d8c2c53de6a7a89",
+  "oc": "eoa",
+  "setter": "transferOwnership(address)",
+  "data": "0xf2fde38b000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xa8151918eac3818deb713d3dbbb7930329fe86ed": {
+  "name": "candidepaymaster08-a8151918-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x3cfdc212769c890907bce93d3d8c2c53de6a7a89",
+  "oc": "eoa",
+  "setter": "transferOwnership(address)",
+  "data": "0xf2fde38b000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xa4fd0dd242f7e51caee98de78d93d5b717b542e3": {
+  "name": "singletonpaymasterv7-a4fd0dd2-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xeb7a5de7924946082520fc2b3d953fdf12684804",
+  "oc": "deleg",
+  "setter": "addSigner(address)",
+  "data": "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x00000f79b7faf42eebadba19acc07cd08af44789": {
+  "name": "verifyingsingletonpaymaster-00000f79-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x129443ca2a9dec2020808a2868b38dda457eacc7",
+  "oc": "eoa",
+  "setter": "setSigner(address)",
+  "data": "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xb5739957afd931fedfb25fb18e2eabe3c69801c5": {
+  "name": "multitokenpaymaster-b5739957-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x09fd4f6088f2025427ab1e89257a44747081ed59",
+  "oc": "deleg",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x2baff11b8a235150bfae2af8d944816efbcdd1d4": {
+  "name": "tokenpaymaster-2baff11b-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x8ede5103b180b1c07bec48da17d4e0c0d12d58f5",
+  "oc": "eoa",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xca944fb73fa5191969014ded9bb075381d59c7de": {
+  "name": "candidepaymaster09v4-ca944fb7-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x3cfdc212769c890907bce93d3d8c2c53de6a7a89",
+  "oc": "eoa",
+  "setter": "transferOwnership(address)",
+  "data": "0xf2fde38b000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143": {
+  "name": "contract-d9af4ce3-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xdcd85ded75e992164c8ff0666c5a46a0944a6b2f",
+  "oc": "role",
+  "setter": "grantRole(OPERATOR_ROLE,address)",
+  "data": "0x2f2ff15d97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x3fe285dcd76bcce4ac92d38a6f2f8e964041e020": {
+  "name": "candidepaymaster-3fe285dc-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x3cfdc212769c890907bce93d3d8c2c53de6a7a89",
+  "oc": "eoa",
+  "setter": "transferOwnership(address)",
+  "data": "0xf2fde38b000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x0926338cedeeb18eab6ee28235f74cbf643e59e5": {
+  "name": "contract-0926338c-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xf6e22abb52013aab032c496e5edd313d1b533323",
+  "oc": "eoa",
+  "setter": "changeVerifyingSigner(address)",
+  "data": "0xa0ad70d3000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x2e09b76865a54f4b6966c9cf854de41af2cc6ce4": {
+  "name": "contract-2e09b768-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x8a8d1a63ef12e9899f1dc4eeeb9b6d6272db504b",
+  "oc": "eoa",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xfba48e92c2702bb8a96d8a8293c7b1aca72e39d7": {
+  "name": "contract-fba48e92-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x914d3091db393f462caa1c686b6075724646f2d1",
+  "oc": "code171",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0xb87ed21b5e9ff8899fa7d46c29832aca7eeb4355": {
+  "name": "erc20paymasterwithmarkup-b87ed21b-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x95746bc44c544853547c5e4da6999bdd05ce4139",
+  "oc": "deleg",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x8a216d289e3b7bda9a72eecf13bd0b75d882955d": {
+  "name": "teafipaymaster-8a216d28-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x600d8e467b5df99bc9090edb928eb6cae69f5f82",
+  "oc": "role",
+  "setter": "grantRole(OPERATOR_ROLE,address)",
+  "data": "0x2f2ff15d97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x8b43a01d58490f94f4fe897d1bead7ee1430da9c": {
+  "name": "contract-8b43a01d-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xdcd85ded75e992164c8ff0666c5a46a0944a6b2f",
+  "oc": "role",
+  "setter": "grantRole(OPERATOR_ROLE,address)",
+  "data": "0x2f2ff15d97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x5e6ce32bb6fa47001cf87f2f9e07d5fd3de57990": {
+  "name": "multitokenpaymaster-5e6ce32b-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x09fd4f6088f2025427ab1e89257a44747081ed59",
+  "oc": "deleg",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x9b7fbf505863af3a4a0103430a89ae46df28dde0": {
+  "name": "abstraxnpaymaster-9b7fbf50-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x3fff03852a6ebb812141f480678608392534f929",
+  "oc": "role",
+  "setter": "addSigner(address)",
+  "data": "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x0a8cd7a0e3f70baa801acc2d576be05bfd8b4b1e": {
+  "name": "atsremotepaymaster-0a8cd7a0-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xb42f545bf8ab1a1ba968e21a32e553d25fdf8e6d",
+  "oc": "code171",
+  "setter": "setBackendSigner(address)",
+  "data": "0x36f95670000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x00000072a5f551d6e80b2f6ad4fb256a27841bbc": {
+  "name": "biconomysponsorshippaymaster-00000072-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x129443ca2a9dec2020808a2868b38dda457eacc7",
+  "oc": "eoa",
+  "setter": "setSigner(address)",
+  "data": "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x1805262288a1e931ea3fca239d206f2f3ce93c16": {
+  "name": "bronpaymaster-18052622-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xa5b7329fd4bb374672c4dda903ec4758c4be4ad7",
+  "oc": "eoa",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x1b41ffaca6450020e0e6c757db91fcbef327dce1": {
+  "name": "bronpaymaster-1b41ffac-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xa5b7329fd4bb374672c4dda903ec4758c4be4ad7",
+  "oc": "eoa",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x7cc0949bdde73c17eb56e46e636c01432e3242e9": {
+  "name": "bronpaymaster-7cc0949b-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x5854e29a297489be56f2b7eca4cc1126be8af9ee",
+  "oc": "eoa",
+  "setter": "setVerifyingSigner(address)",
+  "data": "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x36f4aa64673568782461bf03c75462f8ef0a1b76": {
+  "name": "candidepaymaster06-36f4aa64-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x3cfdc212769c890907bce93d3d8c2c53de6a7a89",
+  "oc": "eoa",
+  "setter": "transferOwnership(address)",
+  "data": "0xf2fde38b000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x0b1d11e34e3e8a6e3958b7657fc335f9505a64a4": {
+  "name": "chainlesspaymaster-0b1d11e3-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x18d53b8a3b31a247604ab8aec13980688e8d8294",
+  "oc": "eoa",
+  "setter": "setSigner(address)",
+  "data": "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x05b07f492dc2f2f98ebbd7e7817afe5256d3976f": {
+  "name": "contract-05b07f49-rotate-signer-before-migrating",
+  "block": 26590000,
+  "owner": "0x899c9031d08f8c488468911f0a1c21e9a64b3cc9",
+  "oc": "deleg",
+  "setter": "proposeSigner(address)",
+  "data": "0x3f8a2b2c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x0804c76639a56c10bdaf79c328cf139005352b6e": {
+  "name": "contract-0804c766-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xc9d0fc2d76ef867241bac8748f97ead142b69fa4",
+  "oc": "eoa",
+  "setter": "setSigner(address)",
+  "data": "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x0ca70b6e1617b156c4bf773f072bd2ec6111902b": {
+  "name": "contract-0ca70b6e-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x610b463d2f57d2e0d9e785a7ff423fbae36f0624",
+  "oc": "eoa",
+  "setter": "setSignerStatus(address,bool)",
+  "data": "0x8d0abcda000000000000000000000000abababababababababababababababababababab0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ "0x1c6ad754810b4385ec3c46b0340e2954350c3e00": {
+  "name": "contract-1c6ad754-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xbe4c70a00dcc0c0757257740e4e6f3f57d9a7c85",
+  "oc": "eoa",
+  "setter": "0x05b1737e(address)",
+  "data": "0x05b1737e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x1fc1032dd0a8702fb4b0ee93fbb746e151df7625": {
+  "name": "contract-1fc1032d-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x5a9dd5c3f9836b0c76b40f14bfbe9cf742b828fd",
+  "oc": "eoa",
+  "setter": "addSigner(address)",
+  "data": "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x3f093ed7e851ddac90b7f77e6580f7343e209d3c": {
+  "name": "contract-3f093ed7-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a",
+  "oc": "role",
+  "setter": "addSigner(address)",
+  "data": "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x40b68ad4e74d91d2406351f44005b53957cf45a3": {
+  "name": "contract-40b68ad4-rotate-signer-before-migrating",
+  "block": 26590000,
+  "owner": "0x899c9031d08f8c488468911f0a1c21e9a64b3cc9",
+  "oc": "deleg",
+  "setter": "setSigner(address)",
+  "data": "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x4500a1fbae335f5e20fa85c70daa98a89fad6415": {
+  "name": "contract-4500a1fb-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x978e92477ff613c307e25bf0ed1d50e9483782c4",
+  "oc": "eoa",
+  "setter": "setVoucherSigner(address)",
+  "data": "0xaf6e40d0000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x49f26881b5ea4d3f3d451c7faa4bca1b4aebcd97": {
+  "name": "contract-49f26881-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x5a9dd5c3f9836b0c76b40f14bfbe9cf742b828fd",
+  "oc": "eoa",
+  "setter": "addSigner(address)",
+  "data": "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x5d0ae8cbad6a88eda0fbe5e916992f9aed417bbb": {
+  "name": "contract-5d0ae8cb-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xc87d11ae8c11a4c5a7ba3ea48827bffaecae1920",
+  "oc": "eoa",
+  "setter": "0xfb2a7e83(address,uint32)",
+  "data": "0xfb2a7e83000000000000000000000000abababababababababababababababababababab0000000000000000000000000000000000000000000000000000000000000e10"
+ },
+ "0x68e50ec6d463ca2857224bf33d3c7f171d9346b3": {
+  "name": "contract-68e50ec6-rotate-signer-before-migrating",
+  "block": 26590000,
+  "owner": "0x899c9031d08f8c488468911f0a1c21e9a64b3cc9",
+  "oc": "deleg",
+  "setter": "proposeSigner(address)",
+  "data": "0x3f8a2b2c000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x6c5626b9760c1d2adcc0bd10449186ad6d99b4ac": {
+  "name": "contract-6c5626b9-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x6102c626c816184fb545fa75c595d9a7ddfd8f17",
+  "oc": "code171",
+  "setter": "0x451263f4",
+  "data": "0x451263f4000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x7b3d6f627011db3125f33540b9123f91b61935d8": {
+  "name": "contract-7b3d6f62-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xff92e5f9ceb79fa83978dd6f61e5b8e5718c464a",
+  "oc": "eoa",
+  "setter": "setVoucherSigner(address)",
+  "data": "0xaf6e40d0000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x83bc02b92cf932e75b1cb6c580893472b2f4ced6": {
+  "name": "contract-83bc02b9-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0xb3deab7cd39bcb244da0c88bd75d771fc054b1f6",
+  "oc": "role",
+  "setter": "addSigner(address)",
+  "data": "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+ },
+ "0x8f421f3b1be7d12c5df2be6e56f64df5e73b3981": {
+  "name": "contract-8f421f3b-rotate-signer-before-migrating",
+  "block": 26438999,
+  "owner": "0x38cead400a1cec1cbb81827bdd923a54665e60e9",
+  "oc": "eoa",
+  "setter": "setSigningAuthority(address)",
+  "data": "0xb7737ac1000000000000000000000000abababababababababababababababababababab"
+ }
+}

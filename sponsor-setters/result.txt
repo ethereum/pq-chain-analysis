@@ -1,0 +1,50 @@
+contract-7a956fd3-rotate-signer-before-migra changeVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('65c3f00c', 'abababab')}
+gastankpaymaster-5bb1125f-rotate-signer-befo setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('7081ed59', 'abababab')}
+   new owner accepts REV
+candidepaymaster07-8b1f6cb5-rotate-signer-be transferOwnership(address) stranger REV owner ok () changed {'owner()': ('de6a7a89', 'abababab')}
+   new owner accepts ok
+candidepaymaster08-a8151918-rotate-signer-be transferOwnership(address) stranger REV owner ok () changed {'owner()': ('de6a7a89', 'abababab')}
+singletonpaymasterv7-a4fd0dd2-rotate-signer- addSigner(address) stranger REV owner ok () changed {'signers(address)': ('00000000', '00000001')}
+verifyingsingletonpaymaster-00000f79-rotate- setSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('584e4e73', 'abababab')}
+multitokenpaymaster-b5739957-rotate-signer-b setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('dabbd39a', 'abababab')}
+tokenpaymaster-2baff11b-rotate-signer-before setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('f93dfc0e', 'abababab')}
+   new owner accepts ok
+candidepaymaster09v4-ca944fb7-rotate-signer- transferOwnership(address) stranger REV owner ok () changed {'owner()': ('de6a7a89', 'abababab')}
+contract-d9af4ce3-rotate-signer-before-migra grantRole(OPERATOR_ROLE,address) stranger REV owner ok () changed {'hasRole(OPERATOR_ROLE,address)': ('00000000', '00000001')}
+   new owner accepts REV
+candidepaymaster-3fe285dc-rotate-signer-befo transferOwnership(address) stranger REV owner ok () changed {'owner()': ('de6a7a89', 'abababab')}
+contract-0926338c-rotate-signer-before-migra changeVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('643e59e5', 'abababab')}
+contract-2e09b768-rotate-signer-before-migra setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('72db504b', 'abababab')}
+contract-fba48e92-rotate-signer-before-migra setVerifyingSigner(address) stranger REV owner ok ('safe 3/4 guard 000000',) changed {'verifyingSigner()': ('99038374', 'abababab')}
+erc20paymasterwithmarkup-b87ed21b-rotate-sig setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('05ce4139', 'abababab')}
+teafipaymaster-8a216d28-rotate-signer-before grantRole(OPERATOR_ROLE,address) stranger REV owner ok () changed {'hasRole(OPERATOR_ROLE,address)': ('00000000', '00000001')}
+contract-8b43a01d-rotate-signer-before-migra grantRole(OPERATOR_ROLE,address) stranger REV owner ok () changed {'hasRole(OPERATOR_ROLE,address)': ('00000000', '00000001')}
+multitokenpaymaster-5e6ce32b-rotate-signer-b setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('b1e3b848', 'abababab')}
+abstraxnpaymaster-9b7fbf50-rotate-signer-bef addSigner(address) stranger REV owner ok () changed {'signers(address)': ('00000000', '00000001')}
+atsremotepaymaster-0a8cd7a0-rotate-signer-be setBackendSigner(address) stranger REV owner ok ('safe 2/3 guard 000000',) changed {'backendSigner()': ('b5fdb1a0', 'abababab')}
+biconomysponsorshippaymaster-00000072-rotate setSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('584e4e73', 'abababab')}
+bronpaymaster-18052622-rotate-signer-before- setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('1fe72ffd', 'abababab')}
+bronpaymaster-1b41ffac-rotate-signer-before- setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('1fe72ffd', 'abababab')}
+bronpaymaster-7cc0949b-rotate-signer-before- setVerifyingSigner(address) stranger REV owner ok () changed {'verifyingSigner()': ('66d285c7', 'abababab')}
+   new owner accepts REV
+candidepaymaster06-36f4aa64-rotate-signer-be transferOwnership(address) stranger REV owner ok () changed {'owner()': ('de6a7a89', 'abababab')}
+chainlesspaymaster-0b1d11e3-rotate-signer-be setSigner(address) stranger REV owner ok () changed {'signer()': ('8e8d8294', 'abababab')}
+   apply after 3600 REV Revert { gas_used: 21568, output: 0x2a35a324000000000000000000000000000000000000
+   apply after 172800 ok 
+contract-05b07f49-rotate-signer-before-migra proposeSigner(address) stranger REV owner ok () changed {'signer()': ('00000000', 'abababab')}
+contract-0804c766-rotate-signer-before-migra setSigner(address) stranger REV owner ok () changed {'signer()': ('42b69fa4', 'abababab')}
+contract-0ca70b6e-rotate-signer-before-migra setSignerStatus(address,bool) stranger REV owner ok () changed {'0x040c6e14': ('00000000', '00000001')}
+contract-1c6ad754-rotate-signer-before-migra 0x05b1737e(address) stranger REV owner ok () changed {'verifyingSigner()': ('8c01e825', 'abababab')}
+contract-1fc1032d-rotate-signer-before-migra addSigner(address) stranger REV owner ok () changed {'signers(address)': ('00000000', '00000001')}
+contract-3f093ed7-rotate-signer-before-migra addSigner(address) stranger REV owner ok () changed {'signers(address)': ('00000000', '00000001')}
+contract-40b68ad4-rotate-signer-before-migra setSigner(address) stranger REV owner ok () changed {'signer()': ('00000000', 'abababab')}
+contract-4500a1fb-rotate-signer-before-migra setVoucherSigner(address) stranger REV owner ok () changed {'voucherSigner()': ('483782c4', 'abababab')}
+contract-49f26881-rotate-signer-before-migra addSigner(address) stranger REV owner ok () changed {'signers(address)': ('00000000', '00000001')}
+contract-5d0ae8cb-rotate-signer-before-migra 0xfb2a7e83(address,uint32) stranger REV owner ok () changed {'isIssuerActive(address)': ('00000000', '00000001')}
+   apply after 3600 REV Revert { gas_used: 21503, output: 0x2a35a324000000000000000000000000000000000000
+   apply after 172800 ok 
+contract-68e50ec6-rotate-signer-before-migra proposeSigner(address) stranger REV owner ok () changed {'signer()': ('cb647c5a', 'abababab')}
+contract-6c5626b9-rotate-signer-before-migra 0x451263f4 stranger REV owner ok ('safe 2/3 guard 000000',) changed {'0x040c6e14': ('00000000', '00000001')}
+contract-7b3d6f62-rotate-signer-before-migra setVoucherSigner(address) stranger REV owner ok () changed {'voucherSigner()': ('9cd25858', 'abababab')}
+contract-83bc02b9-rotate-signer-before-migra addSigner(address) stranger REV owner ok () changed {'signers(address)': ('00000000', '00000001')}
+contract-8f421f3b-rotate-signer-before-migra setSigningAuthority(address) stranger REV owner ok () changed {'signingAuthority()': ('665e60e9', 'abababab')}
