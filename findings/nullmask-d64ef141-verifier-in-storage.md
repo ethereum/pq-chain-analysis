@@ -3,8 +3,8 @@ id: nullmask-d64ef141-verifier-in-storage
 format: 2
 title: 'Nullmask''s shielded pool pays out on proofs a quantum computer could forge'
 status: confirmed
-severity: LOW
-justification: 'A forged withdrawal proof drains the pool; its admin can point the stored verifier elsewhere.'
+severity: MEDIUM
+justification: 'A forged withdrawal proof drains the pool; its admin can switch only once a post-quantum verifier is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Nullmask.sol:1223-1252 gates payouts on the stored Honk verifier's BN254 pairing; setVerifiers and the pinned controller checks establish admin replacement."
   claims: "5e25336d7d041795fe77ebd8bbd02a2dacb47297e84e9b0e44a0948f1a0d592f"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setVerifiers (Nullmask.sol:967) is callable by the 2-of-3 admin Safe and replaces the BN254 verifiers: a setting naming a verifier kind, MEDIUM; value.usd $39,614 = 18.76 ETH + 12,673 USDT at feeds."
+  claims: "27a55133333813f88cc5799ed254732f41b9bdad5efe14fb883b5ae7e6ac93d8"
 related: []
 ---
 
@@ -144,7 +150,7 @@ This shielded pool holds ETH and USDT and pays a withdrawal once the verifier wh
 
 ### Mechanism
 
-shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _verifyProof with the stored shieldedWithdrawalVerifier (line 1236), which reverts unless IVerifier(verifier).verify returns true (line 1449), then pays the recipient (_payWithdrawal). The verifier is a generated Honk verifier over BN254 whose final step calls precompile 0x08 (ShieldedWithdrawalVerifier.sol line 1902). setVerifiers (line 967) lets the admin (the upgrade controller's authorised caller) replace all three verifiers, so the fix is one setting once a post-quantum verifier exists.
+shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _verifyProof with the stored shieldedWithdrawalVerifier (line 1236), which reverts unless IVerifier(verifier).verify returns true (line 1449), then pays the recipient (_payWithdrawal). The verifier is a generated Honk verifier over BN254 whose final step calls precompile 0x08 (ShieldedWithdrawalVerifier.sol line 1902). setVerifiers (line 967) lets the admin (the upgrade controller's authorised caller) replace all three verifiers, so the fix is a new verifier plus one setting.
 
 ### Checks
 
@@ -162,3 +168,4 @@ shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _ver
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
 - 2026-12-09: confirmed the controller's 2-of-3 admin and its authorization at the pinned block; retained LOW for one operator's setting change.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
