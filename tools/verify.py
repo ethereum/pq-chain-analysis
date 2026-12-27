@@ -1251,19 +1251,23 @@ def selftest_challenge() -> list[str]:
             if not key and any("etherscan.io" in u for u in asked):
                 wrong.append("selftest: Etherscan asked without a key")
             got = code_fact(none, "bytecode")
-            if got != (OK, f"file bytecode, not verified on Sourcify and {site}"):
+            if key == "rate-limited":  # Etherscan was asked and did not answer: nothing settles, and the line says why (#5829)
+                if got[0] != FAIL or not got[1].startswith("could not run") or "no answer from Etherscan (Max rate limit reached)" not in got[1]:
+                    wrong.append(f"selftest: Etherscan rate-limited, Routescan says not verified, a bytecode card: {got}")
+            elif got != (OK, f"file bytecode, not verified on Sourcify and {site}"):
                 wrong.append(f"selftest: Blockscout challenged, {site} says not verified, a bytecode card: {got}")
             got = code_fact(none, "verified")
             if got[0] != FAIL or not got[1].startswith("could not run"):
                 wrong.append(f"selftest: Blockscout challenged, {site}'s negative refuted a verified card: {got}")
             _SOURCES.clear()
-            if sources_of(none, None) != {}:
+            if key != "rate-limited" and sources_of(none, None) != {}:
                 wrong.append("selftest: Blockscout challenged and a second source's negative: the source read settles as empty")
             try:
                 run_check({"source": none, "file": "Coin.sol", "line": 1, "has": "contract"}, 1, {})
                 wrong.append(f"selftest: Blockscout challenged, {site}'s negative refuted a source check")
-            except SourceOutage:
-                pass
+            except SourceOutage as e:
+                if key == "rate-limited" and "no answer from Etherscan (Max rate limit reached)" not in str(e):
+                    wrong.append(f"selftest: Etherscan rate-limited, a source check does not say so: {e}")
     finally:
         os.environ.pop("ETHERSCAN_API_KEY", None)
         (nf.http_get, nf.read_facts, time.sleep), nf.urllib.request.urlopen = old, old_open
