@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (immutable set only in the constructor); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "c3866332f5ce4c5baeb5080256e6b51f7883480c1aa72ae1caca6d0b2eab4e60"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts now match the node: Similar Match only, so bytecode and no name. same-code checks hash both codes equal with the two signer words zeroed, so the twin's source lines hold here."
+  claims: "04c9e7b56c4f2a9a4af3fb654c0539d0676f39ca8671f83830366d498d6b7844"
 related: []
 unfixed: no-vouch
 checks:
