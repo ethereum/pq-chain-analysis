@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: '0x9d10c192fb0595d98365b1c35e343f7e56b8429b'
-  name: TopUpGateway
+  name: null
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x9d10c192fb0595d98365b1c35e343f7e56b8429b#code
   proxy_of: '0xe7db98e60b907be785171447620c42f7d151f4d5'
   copies: 2
@@ -31,10 +31,10 @@ activity:
   last: null
 impact: liveness
 action: Upgrade the gateway to rebuild the nine-field validator record with its 32-byte XMSS key before the fork.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: eight-leaves
-  source: '0xe7db98e60b907be785171447620c42f7d151f4d5'
+  source: "0xb08dbc68c521cd7a4318dc4c807a42beb20f1106"
   file: contracts/0.8.25/CLValidatorVerifier.sol
   line: 65
   has: bytes32[8] memory leaves;
@@ -43,7 +43,7 @@ checks:
   - what
   - evidence-1
 - id: bls-root
-  source: '0xe7db98e60b907be785171447620c42f7d151f4d5'
+  source: "0xb08dbc68c521cd7a4318dc4c807a42beb20f1106"
   file: contracts/0.8.25/CLValidatorVerifier.sol
   line: 66
   has: leaves[0] = BLS12_381.pubkeyRoot(_w.pubkey);
@@ -52,7 +52,7 @@ checks:
   - what
   - evidence-1
 - id: wc-second
-  source: '0xe7db98e60b907be785171447620c42f7d151f4d5'
+  source: "0xb08dbc68c521cd7a4318dc4c807a42beb20f1106"
   file: contracts/0.8.25/CLValidatorVerifier.sol
   line: 67
   has: leaves[1] = _expectedWithdrawalCredentials;
@@ -82,6 +82,24 @@ checks:
   for:
   - justification
   - action
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000e7db98e60b907be785171447620c42f7d151f4d5"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4"
+  says: "this contract's code hashes to this"
+  for: [evidence-1, evidence-2, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000b08dbc68c521cd7a4318dc4c807a42beb20f1106"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [evidence-1, evidence-2, what]
 sources:
 - who: parithosh:01a257b2-5f1e
   date: 2026-12-08
@@ -98,8 +116,8 @@ This gateway tops up Lido validators after proving each validator's record again
 
 ## Evidence
 
-- The [gateway](https://etherscan.io/address/0xe7db98e60b907be785171447620c42f7d151f4d5#code) rebuilds a validator from eight leaves, the first the root of a BLS key.
-- The [gateway](https://etherscan.io/address/0xe7db98e60b907be785171447620c42f7d151f4d5#code) puts the expected withdrawal credentials in the second leaf.
+- The [gateway](https://etherscan.io/address/0xb08dbc68c521cd7a4318dc4c807a42beb20f1106#code) rebuilds a validator from eight leaves, the first the root of a BLS key.
+- The [gateway](https://etherscan.io/address/0xb08dbc68c521cd7a4318dc4c807a42beb20f1106#code) puts the expected withdrawal credentials in the second leaf.
 - Under [EIP-8530](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#validator) the record holds a 32-byte XMSS key, then vrf_root, then the withdrawal credentials.
 
 ## Reviewer notes
@@ -110,6 +128,7 @@ The same code family as 0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374 (the same cod
 
 ### Checks
 
+- Etherscan shows source for 0xe7db98e60b907be785171447620c42f7d151f4d5 only as a Similar Match of 0xb08dbc68c521cd7a4318dc4c807a42beb20f1106, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Every other check of that card was asked here at block 26,588,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (proxy-admin, proxy-impl) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check locator and what rests on it (notes), because it gives FAIL: 0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374.
@@ -120,3 +139,4 @@ The same code family as 0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374 (the same cod
 ### History
 
 - 2026-12-20: Written by script from the reviewed card of the same code (topupgateway-3fc2c715-bls-validator-format), by tools/copies.py; no reader has read this address.
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.

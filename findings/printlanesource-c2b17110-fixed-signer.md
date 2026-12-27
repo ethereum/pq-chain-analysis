@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xc2b1711041926c5184031dc04a019d9071d05fd6"
-  name: "PrintLaneSource"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code
   proxy_of:
   copies: 1
@@ -32,38 +32,38 @@ activity:
 impact: liveness
 unfixed: third-party
 action: 'Have Pyth list a replacement signing key in its verifier before its current key takes real code.'
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: ecrecover
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/libraries/PythProCheck.sol
   line: 144
   has: pop(staticcall(gas(), 1, m, 0x80, 0, 0x20))
   says: a print's signer is recovered by the ecrecover precompile only
   for: [evidence-1, what]
 - id: rule
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/libraries/PythProCheck.sol
   line: 179
   has: if (signer == pin && pin != address(0)) return true;
   says: the pinned key passes, and any other signer is asked of Pyth's verifier
   for: [evidence-1, what]
 - id: isvalid
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/libraries/PythProCheck.sol
   line: 181
   has: mstore(0, shl(224, 0xd5f50582)) // isValidSigner(address)
   says: the verifier is asked isValidSigner for a signer that is not the pin
   for: [what, action]
 - id: post
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/PrintLaneSource.sol
   line: 108
   has: if (!pinOnly && !PythProCheck.signerOk(s, address(0), VERIFIER)) revert BadPullSigner();
   says: a posted print is kept only when its signer passes that rule
   for: [what, notes]
 - id: pinimmut
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/PythProBase.sol
   line: 32
   has: address internal immutable PIN;
@@ -75,7 +75,7 @@ checks:
   says: the print-posting entry point is in the runtime
   for: [what, evidence-2]
 - id: pinonly
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/PrintLaneSource.sol
   line: 107
   has: bool pinOnly = !verify && s == PIN && block.timestamp <= PIN_UNTIL && l & OFF == 0;
@@ -104,7 +104,7 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
 - id: who-sends
-  source: '0xc2b1711041926c5184031dc04a019d9071d05fd6'
+  source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: 'src/propamm/PrintLaneSource.sol'
   line: 103
   has: 'function post(bytes calldata u, bool verify) external {'
@@ -150,6 +150,24 @@ checks:
   - what
   - justification
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000c2b1711041926c5184031dc04a019d9071d05fd60000000000000000000000000000000000000000000000000000000000000074000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004ef0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xcc6e92b7e2b83a6dfdba9452848d3818df5517ff0b7837df57215cd5d70fbc71"
+  says: "this contract's code, its 2 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000004a36d583406f59b75b9c921fa197c7079434feed0000000000000000000000000000000000000000000000000000000000000074000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004ef0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xcc6e92b7e2b83a6dfdba9452848d3818df5517ff0b7837df57215cd5d70fbc71"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, justification, notes, what]
 sources:
 - who: "skylenet:01a26141-773e-73fc-8448-f1b9387575c2"
   date: 2026-12-10
@@ -168,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers lose the prints of a key with real code; another key enters Pyth's verifier only by a message with Wormhole guardian signatures, which the call check shows"
   claims: "66e0952665efef69ab77ee3ef2cd4bdf8444971e368a66519d94696c65fa2110"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "c7c85f13b39d54ca3572c92ddd3e9ab3be06a67f73eb4035047c6fc4c598173c"
 related: [printlanesource-1e6af43d-rotate-signer-before-migrating, printlanesource-badee271-fixed-signer]
 ---
 
@@ -177,8 +201,8 @@ This price source keeps a Pyth Pro print only if a pinned Pyth key, or a key Pyt
 
 ## Evidence
 
-- A print's signer comes from the ecrecover precompile and passes on the pin or through the verifier ([PythProCheck.sol:144](https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code)).
-- The pinned key is an immutable set at deployment ([PythProBase.sol:32](https://etherscan.io/address/0xc2b1711041926c5184031dc04a019d9071d05fd6#code)).
+- A print's signer comes from the ecrecover precompile and passes on the pin or through the verifier ([PythProCheck.sol:144](https://etherscan.io/address/0x4a36d583406f59b75b9c921fa197c7079434feed#code)).
+- The pinned key is an immutable set at deployment ([PythProBase.sol:32](https://etherscan.io/address/0x4a36d583406f59b75b9c921fa197c7079434feed#code)).
 
 ## Reviewer notes
 
@@ -188,6 +212,7 @@ post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the print
 
 ### Checks
 
+- Etherscan shows source for 0xc2b1711041926c5184031dc04a019d9071d05fd6 only as a Similar Match of 0x4a36d583406f59b75b9c921fa197c7079434feed (PrintLaneSource), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,590,000: 3,477 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -204,3 +229,4 @@ post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the print
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: second reading (#1506): same verified code as printlanesource-1e6af43d; config, the verifier's listing of the pin and the pin's code read at the block; confirmed.
 - 2026-12-24: #4903: moved back from fixed/ with unfixed third-party: another key is listed only by a message signed by the Wormhole guardians, which is no direct replacement (the lead on #4989).
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
