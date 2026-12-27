@@ -16,7 +16,8 @@ contract:
   name: MetaCraftVNode
   code: verified
   code_url: https://etherscan.io/address/0x33fb159d24b455273b415ee19b135d30e67e21ec#code
-  copies: 1
+  copies: 2
+  family: '0x4a2d80b54c639fd03ea617a4b42c4d3485cc1f47f93e0f6b59f16d8320c6d7ed'
   upgradeable: 'no'
 value:
   usd: 0

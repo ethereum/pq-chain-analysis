@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x67899664446ccfadf75e0d3f5668be262acd1069"
-  name: "HypERC20Collateral"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x67899664446ccfadf75e0d3f5668be262acd1069#code
   proxy_of: "0x8cfec459f62055ed3104a577c6613522c10b55c4"
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Point the route's security module at a post-quantum verifier once one exists, or stop accepting transfers from domain 1633970780."
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: token
   call: '0x67899664446ccfadf75e0d3f5668be262acd1069'
@@ -87,7 +87,7 @@ checks:
   - what
   - evidence-1
 - id: handle
-  source: '0x8cfec459f62055ed3104a577c6613522c10b55c4'
+  source: "0x2f0fe761c8decb9ddb74875e1f0a124b127d32cb"
   file: Router.sol
   line: 100
   has: ) external payable virtual override onlyMailbox {
@@ -96,7 +96,7 @@ checks:
   - what
   - evidence-1
 - id: release
-  source: '0x8cfec459f62055ed3104a577c6613522c10b55c4'
+  source: "0x2f0fe761c8decb9ddb74875e1f0a124b127d32cb"
   file: HypERC20Collateral.sol
   line: 100
   has: wrappedToken.safeTransfer(_recipient, _amount);
@@ -271,7 +271,7 @@ checks:
   - action
   - notes
 - id: set-ism
-  source: '0x8cfec459f62055ed3104a577c6613522c10b55c4'
+  source: "0x2f0fe761c8decb9ddb74875e1f0a124b127d32cb"
   file: MailboxClient.sol
   line: 101
   has: function setInterchainSecurityModule(
@@ -480,6 +480,24 @@ checks:
   says: the route's own pausable module 0x52d10c47 has the same owner as the default one
   for:
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000008cfec459f62055ed3104a577c6613522c10b55c4000000000000000000000000000000000000000000000000000000000000066300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000f900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000111a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000019bb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000020a7000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000023290000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xb53cdaea58c76d0b7b6f346694b2c3d5071bb9f2199bb6f7929b2f12cd95d9d4"
+  says: "this contract's code, its 6 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000002f0fe761c8decb9ddb74875e1f0a124b127d32cb000000000000000000000000000000000000000000000000000000000000066300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000f900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000111a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000019bb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000020a7000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000023290000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xb53cdaea58c76d0b7b6f346694b2c3d5071bb9f2199bb6f7929b2f12cd95d9d4"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, justification, notes, what]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
@@ -492,6 +510,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the 3-of-3 module passes a domain-1633970780 message on a 2-of-3 ECDSA multisig; blacklist and pause gates pass; handle pays USDC held; route Safe owns the setter."
   claims: "6c46cb1f7d27ada241d02edc51f31e708e1a218c3907ca1e65cc889666f1dc9d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "d957e87235c88ce0657812fb67ce1536c0a56f6ef3af70a3c4b99128bf3990af"
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 - contract-eb2a48dd-hyperlane-multisig-ism-validators
@@ -503,7 +527,7 @@ This Hyperlane warp route holds about 193,828 USDC as collateral and pays it to 
 
 ## Evidence
 
-- The [route](https://etherscan.io/address/0x8cfec459f62055ed3104a577c6613522c10b55c4#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has routers enrolled on four origins, domain 1633970780 and Base among them.
+- The [route](https://etherscan.io/address/0x2f0fe761c8decb9ddb74875e1f0a124b127d32cb#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has routers enrolled on four origins, domain 1633970780 and Base among them.
 - For a domain-1633970780 message its 3-of-3 module reaches the Mailbox default and [a 2-of-3 multisig](https://etherscan.io/address/0xe50d5fc69b9eda8697d1d4233796971503f62943), checking [ECDSA](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) signatures.
 - It holds about 193,828 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x67899664446ccfadf75e0d3f5668be262acd1069).
 
@@ -515,11 +539,10 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 2,882 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0x8cfec459f62055ed3104a577c6613522c10b55c4
 - EIP-1967 admin slot at block 26,590,000: 0x568c65bbdaf08e0cce564db8a9e9fcac90f5edda
 - Sourcify/Blockscout/Routescan for 0x67899664446ccfadf75e0d3f5668be262acd1069: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout/Routescan for 0x8cfec459f62055ed3104a577c6613522c10b55c4: verified, name HypERC20Collateral
+- Etherscan shows source for 0x8cfec459 only as a Similar Match of 0x2f0fe761: the same code but for immutable words (`same-code`), so the source lines are read there.
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $193,807
 - Read with a message from each listed domain: version 3, sender the enrolled router, recipient the route; the routing modules decide by origin.
 - The blacklist module's role is read from its selectors (blacklistedIds(bytes32), blacklist(bytes32[])), not from verified source.
@@ -528,6 +551,6 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 
 ### History
 
-- 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
 - 2026-12-13: #2332 (parithosh:01a257b2-46d3): read all four origins: domain 1633970780 passes on 2 of 3 keys, fewer than the Base set the card named; title, what, evidence, justification and action now name it. Guards read (checks g-*). Confirmed.
+- 2026-12-27: source facts corrected (#5760).

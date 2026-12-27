@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xbddfe5b9cde12d562708fb1357c63c0e462de53d"
-  name: "Avocado"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xbddfe5b9cde12d562708fb1357c63c0e462de53d#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Add a post-quantum contract signer and raise required signers to two, or move the funds to a post-quantum wallet.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: impl
   call: '0xbddfe5b9cde12d562708fb1357c63c0e462de53d'
@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Avocado wallet's ecrecover-first signer check with its ERC-1271 fallback, its 7702-delegated code-less owner and the single-signature any-call are read in verified source"
   claims: "d1542d82e9ff0b3de57d46fe7cf402c0498f500346b31c529751ff4eac6b6339"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "a80a646d0d02e844eaf9833ff6bfa4e7090fbac79b87c7a41e5fb4f3e97d1fd8"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys
@@ -198,6 +204,7 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 
 ### Checks
 
+- Etherscan shows source for 0xbddfe5b9cde12d562708fb1357c63c0e462de53d only as a Similar Match of 0xe95ec44a32cfca82cd9b88e267c4c0d68ec5127a (Avocado), so this address has no verified source of its own.
 - eth_getCode at block 26,590,000: 327 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - a 327-byte proxy: it delegatecalls the Avocado logic its code names, and no EIP-1967 impl, admin or beacon slot is set
@@ -214,3 +221,4 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
 - 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

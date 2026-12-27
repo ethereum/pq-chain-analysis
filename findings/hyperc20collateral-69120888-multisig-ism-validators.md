@@ -12,10 +12,10 @@ as_of: 2026-12-10
 block: 26600000
 contract:
   address: "0x6912088890254e69970baedb03284fb3d8fbcda0"
-  name: "HypERC20Collateral"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x6912088890254e69970baedb03284fb3d8fbcda0#code
   proxy_of: "0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a"
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Point the route's security module for Base at a post-quantum verifier once one exists, or stop accepting Base transfers.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: token
   call: '0x6912088890254e69970baedb03284fb3d8fbcda0'
@@ -78,7 +78,7 @@ checks:
   - what
   - evidence-1
 - id: handle
-  source: '0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a'
+  source: "0xdc7c8d8b408c50879379c5ce8210f8e268bb6e32"
   file: Router.sol
   line: 100
   has: ) external payable virtual override onlyMailbox {
@@ -87,7 +87,7 @@ checks:
   - what
   - evidence-1
 - id: release
-  source: '0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a'
+  source: "0xdc7c8d8b408c50879379c5ce8210f8e268bb6e32"
   file: HypERC20Collateral.sol
   line: 100
   has: wrappedToken.safeTransfer(_recipient, _amount);
@@ -202,7 +202,7 @@ checks:
   - action
   - notes
 - id: set-ism
-  source: '0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a'
+  source: "0xdc7c8d8b408c50879379c5ce8210f8e268bb6e32"
   file: MailboxClient.sol
   line: 101
   has: function setInterchainSecurityModule(
@@ -210,6 +210,24 @@ checks:
   for:
   - action
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000905d9368cf8a337c420bfb87705d2cdbb4e1c26a"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x8943ea4cb033504d713f7a1fc2db45d7d7fc0286bff323a1a05f7e5c2d8dfd12"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000dc7c8d8b408c50879379c5ce8210f8e268bb6e32"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x8943ea4cb033504d713f7a1fc2db45d7d7fc0286bff323a1a05f7e5c2d8dfd12"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, justification, notes, what]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -222,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the route's own module path for Base reaches the 3-of-5 multisig ISM that recovers ECDSA; release pays collateral to the message's recipient"
   claims: "e8c5d0763a46b735d00b4fe07f104ad464c69ccb80a17b8dc4131697f226e9ff"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "ec3f861b86b188529c70ebc4722424fae806f6d466e3286a5d894870b1c47fd4"
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 ---
@@ -232,7 +256,7 @@ This Hyperlane warp route holds about 59,298 USDC as collateral and pays it to t
 
 ## Evidence
 
-- The [route](https://etherscan.io/address/0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has a router enrolled on Base.
+- The [route](https://etherscan.io/address/0xdc7c8d8b408c50879379c5ce8210f8e268bb6e32#code) pays its collateral to the recipient in a message the [Mailbox](https://etherscan.io/address/0x7b4d881c122a5e61adcffb56a2e3ce9927d53455#code) delivers, and has a router enrolled on Base.
 - For a Base message its security modules reach the [multisig module](https://etherscan.io/address/0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5), which needs 3 of 5 validators' [ECDSA signatures](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code).
 - It holds about 59,298 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x6912088890254e69970baedb03284fb3d8fbcda0).
 
@@ -248,7 +272,7 @@ Mailbox.process checks the message's version, destination and novelty, then requ
 - EIP-1967 implementation slot at block 26,600,000: 0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a
 - EIP-1967 admin slot at block 26,600,000: 0x2e02836c339cb13dc55a1c7a1e25725f4567874a
 - Sourcify/Blockscout for 0x6912088890254e69970baedb03284fb3d8fbcda0: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout for 0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a: verified, name HypERC20Collateral
+- Etherscan shows source for 0x905d9368cf8a337c420bfb87705d2cdbb4e1c26a only as a Similar Match of 0xdc7c8d8b408c50879379c5ce8210f8e268bb6e32, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,600,000: 0.00 ETH + 1 priced token = $59,295
 - Found as a recipient in the Mailbox's Process logs in six 1,000-block windows between blocks 26,149,001 and 26,600,000.
 - Routes read with a dummy message from Base to Ethereum: the routing modules on the path decide by origin only.
@@ -258,3 +282,4 @@ Mailbox.process checks the message's version, destination and novelty, then requ
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.

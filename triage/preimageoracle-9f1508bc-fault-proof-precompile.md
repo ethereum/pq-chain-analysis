@@ -12,10 +12,10 @@ as_of: 2026-12-17
 block: 26650000
 contract:
   address: "0x9f1508bc2a6a899481bd539811e75d1296a20bc5"
-  name: "PreimageOracle"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x9f1508bc2a6a899481bd539811e75d1296a20bc5#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact:
 action: "Apply the same pre-8151 fix the live oracles need before any dispute game uses this copy."
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: code
   code: "0x9f1508bc2a6a899481bd539811e75d1296a20bc5"
@@ -78,7 +78,7 @@ This copy of OP's PreimageOracle stores a precompile's answer for a caller-chose
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,650,000: no answer
-- Sourcify/Blockscout/Routescan for 0x9f1508bc2a6a899481bd539811e75d1296a20bc5: verified, name PreimageOracle
+- Etherscan shows source for 0x9f1508bc2a6a899481bd539811e75d1296a20bc5 only as a Similar Match of 0x1fb8cdfc6831fc866ed9c51af8817da5c287add3 (PreimageOracle), so this address has no verified source of its own.
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - activity (txs_90d=0, last=None) given by the caller
 - Found by the task #3541 scan: loader-signature scan (4-arg loader); the trace index (XATU, mainnet, to the scan block) holds no call to this address in the 90 days to block 26,650,000.
@@ -93,3 +93,4 @@ This copy of OP's PreimageOracle stores a precompile's answer for a caller-chose
 
 - No dispute game reads this oracle at the block; if one is deployed against it, the impact becomes what the live PreimageOracle findings describe.
 - Which team owns this copy is not established (no owner() or admin() answer, no project named in its verified source).
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
