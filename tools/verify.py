@@ -949,12 +949,111 @@ def selftest_twin() -> list[str]:
                 pass
             if etherscan_up and nf.verification(own) != (True, "Coin"):
                 wrong.append("selftest: Sourcify 429: source verified at this address on Etherscan stays verified")
+        # Etherscan silent on the twin question, then answering (#5784): the next try reads the twin; silent on every
+        # try, its own source settles nothing. Blockscout says no here, so only Etherscan could verify it.
+        key = os.environ.get("ETHERSCAN_API_KEY")
+        os.environ["ETHERSCAN_API_KEY"] = "k"  # second_sources reads it here
+        rows = ({}, {"SourceCode": None}, {"SourceCode": False})  # incomplete records are silence too
+        partial = [{"status": "1", "result": [{"ContractName": "Coin", **r}]} for r in rows]
+        for silent, expected, body in ((1, (False, ""), None), (3, None, None), *((1, (False, ""), b) for b in partial)):
+            calls = []
+
+            def quiet(url, silent=silent, calls=calls, body=body):
+                if "blockscout" in url:
+                    return 200, {"creation_status": "success"}
+                if "etherscan" in url:
+                    calls.append(url)
+                    if len(calls) <= silent:
+                        return 200, body
+                return get(url)
+            nf.http_get = quiet
+            try:
+                got = nf.verification(twin_only)
+            except nf.VerificationOutage:
+                got = None
+            if got != expected:
+                wrong.append(f"selftest: Etherscan silent {silent} times ({body}) on a twin: {got}, expected {expected or 'an outage'}")
+        os.environ.pop("ETHERSCAN_API_KEY")
+        if key is not None:
+            os.environ["ETHERSCAN_API_KEY"] = key
         nf.http_get = get
         nf.etherscan_key = lambda: ""
         if nf.verification(twin_only) != (True, "Coin"):  # without a key the answer is the sites' as before
             wrong.append("selftest: without an Etherscan key, Blockscout's answer stands")
     finally:
         nf.http_get, nf.etherscan_key, time.sleep = old
+    return wrong + selftest_routescan_twin()
+
+
+def selftest_routescan_twin() -> list[str]:
+    """Without an Etherscan key, Routescan serves a twin's record whole and unmarked: its constructor arguments are the
+    twin's (#5784). Only source whose arguments stand in this address's own creation input verifies it; a plain
+    deployment without them is not verified, and a creation that cannot be read or went through a factory settles
+    nothing. Synthetic answers: a verified control, a twin, a twin whose own creation code holds its arguments as a
+    constant, factory creations with and without the argument bytes, a record without a destination, and an unreadable
+    creation."""
+    own, twin, factory, unread = "0x" + "e1" * 20, "0x" + "e2" * 20, "0x" + "e3" * 20, "0x" + "e4" * 20
+    inside, called, marked, partial = "0x" + "e5" * 20, "0x" + "e6" * 20, "0x" + "e7" * 20, "0x" + "e8" * 20
+    ours, theirs = "00" * 12 + "aa" * 20, "00" * 12 + "bb" * 20  # the constructor arguments: a signer each
+    init = "0x6080604052" + "00" * 40  # the creation code without its arguments
+    f0, missing = "0x" + "f0" * 20, object()
+    created = {  # address: (destination, creation input, factory marker)
+        own: (None, init + ours, ""), twin: (None, init + ours, ""), factory: (f0, "0xdeadbeef", f0),
+        inside: (None, "0x7f" + theirs + "50" + init[2:] + ours, ""),  # the twin's arguments only as a PUSH32 constant
+        called: (f0, "0x12345678" + ours, f0),  # a factory call that carries the argument bytes
+        marked: (None, init + ours, f0),  # the factory marker set beside a null destination
+        partial: (missing, init + ours, ""),  # a mismatch, but no destination to show a plain deployment
+    }
+    txs = {a: "0x" + f"{i + 1:02x}" * 32 for i, a in enumerate(created)}
+
+    def get(url):
+        if "sourcify" in url:
+            return 404, {"match": None}
+        if "blockscout" in url:
+            return 200, {"creation_status": "success"}  # Blockscout: not verified, for all four
+        address = next(a for a in (*created, unread, *txs.values()) if a in url)
+        if "getsourcecode" in url:
+            return 200, {"status": "1", "result": [{"ContractName": "Paymaster", "SourceCode": "contract Paymaster {}",
+                                                    "ConstructorArguments": theirs if address in (twin, inside, partial) else ours,
+                                                    "Proxy": "0", "Implementation": ""}]}
+        if "getcontractcreation" in url:
+            if address == unread:
+                return 500, None
+            return 200, {"status": "1", "result": [{"contractAddress": address, "txHash": txs[address],
+                                                    "contractFactory": created[address][2]}]}
+        to, data, _ = created[next(k for k, v in txs.items() if v == address)]
+        return 200, {"result": {"input": data, **({} if to is missing else {"to": to})}}
+
+    def facts(address: str, code: str) -> list[tuple[str, str, str]]:
+        head = {"block": 1, "contract": {"address": address, "upgradeable": "no", "admin": "", "code": code,
+                                         **({"name": "Paymaster"} if code == "verified" else {})}, "checks": []}
+        return [r for r in check_facts(head, {"names": True}) if r[0] in ("contract.name", "contract.code")]
+
+    def read_facts(address, block, names=True, valuer=None):
+        ok, name = nf.verification(address) if names else (False, "")
+        return {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "verified": ok, "name": name}, []
+
+    old = nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep
+    nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep = get, read_facts, lambda: "", lambda _: None
+    key = os.environ.pop("ETHERSCAN_API_KEY", None)
+    wrong = []
+    try:
+        for address, code, want in ((own, "verified", [OK, OK]), (twin, "bytecode", [OK, OK]),
+                                    (twin, "verified", [FAIL, FAIL]), (own, "bytecode", [FAIL, FAIL]),
+                                    (inside, "bytecode", [OK, OK]), (inside, "verified", [FAIL, FAIL])):
+            got = facts(address, code)
+            if [s for _, s, _ in got] != want or any(x.startswith("could not run") for _, _, x in got):
+                wrong.append(f"selftest: Routescan {'own' if address == own else 'twin'} source, a {code} card: {got}, expected {want}")
+        for address, code in ((factory, "bytecode"), (unread, "bytecode"), (called, "bytecode"), (marked, "bytecode"),
+                              (partial, "verified")):  # twin or not cannot be told: never verified, never a refutation
+            got = facts(address, code)
+            if len(got) != 2 or any(s != FAIL or not x.startswith("could not run") for _, s, x in got):
+                wrong.append(f"selftest: Routescan source whose creation cannot be matched, a {code} card: {got}, "
+                             "expected name and code that could not run")
+    finally:
+        nf.http_get, nf.read_facts, nf.etherscan_key, time.sleep = old
+        if key is not None:
+            os.environ["ETHERSCAN_API_KEY"] = key
     return wrong
 
 
@@ -1152,19 +1251,23 @@ def selftest_challenge() -> list[str]:
             if not key and any("etherscan.io" in u for u in asked):
                 wrong.append("selftest: Etherscan asked without a key")
             got = code_fact(none, "bytecode")
-            if got != (OK, f"file bytecode, not verified on Sourcify and {site}"):
+            if key == "rate-limited":  # Etherscan was asked and did not answer: nothing settles, and the line says why (#5829)
+                if got[0] != FAIL or not got[1].startswith("could not run") or "no answer from Etherscan (Max rate limit reached)" not in got[1]:
+                    wrong.append(f"selftest: Etherscan rate-limited, Routescan says not verified, a bytecode card: {got}")
+            elif got != (OK, f"file bytecode, not verified on Sourcify and {site}"):
                 wrong.append(f"selftest: Blockscout challenged, {site} says not verified, a bytecode card: {got}")
             got = code_fact(none, "verified")
             if got[0] != FAIL or not got[1].startswith("could not run"):
                 wrong.append(f"selftest: Blockscout challenged, {site}'s negative refuted a verified card: {got}")
             _SOURCES.clear()
-            if sources_of(none, None) != {}:
+            if key != "rate-limited" and sources_of(none, None) != {}:
                 wrong.append("selftest: Blockscout challenged and a second source's negative: the source read settles as empty")
             try:
                 run_check({"source": none, "file": "Coin.sol", "line": 1, "has": "contract"}, 1, {})
                 wrong.append(f"selftest: Blockscout challenged, {site}'s negative refuted a source check")
-            except SourceOutage:
-                pass
+            except SourceOutage as e:
+                if key == "rate-limited" and "no answer from Etherscan (Max rate limit reached)" not in str(e):
+                    wrong.append(f"selftest: Etherscan rate-limited, a source check does not say so: {e}")
     finally:
         os.environ.pop("ETHERSCAN_API_KEY", None)
         (nf.http_get, nf.read_facts, time.sleep), nf.urllib.request.urlopen = old, old_open
