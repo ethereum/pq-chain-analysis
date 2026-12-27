@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xe3ee69895834ba3971ca1bac9126be1636fd2ece'
   name: AntidrainWeb
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5#code
   copies: 267
   family: '0x939ba9b9cdfd66ccbabd6c336e7ae6706f8a4e7b7ef23f8265355dba657137c9'
@@ -25,7 +25,7 @@ activity:
   txs_90d: 0
 impact: funds-locked
 action: Keep the EIP-7702 delegation, or move the account's ETH out first, before this account takes real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: deleg
   code: '0xe3ee69895834ba3971ca1bac9126be1636fd2ece'
@@ -59,7 +59,7 @@ checks:
   file: src/AntidrainWeb.sol
   line: 24
   has: contract AntidrainWeb {
-  says: the verified logic is AntidrainWeb
+  says: the matched source names the logic AntidrainWeb
   for:
   - name
   - what
@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 267, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
   claims: "cd0fd9f3dc19d19ab8ffcd15c1232615c8131e8240408fa15b0ba82d1595f06e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: On Ethereum the delegate's source is only a match of the same address on other chains, so bytecode is right; the issue, rating and other claims hold as the checks show."
+  claims: "afb51ca760dba9076f8bd2c14b1c6874231f1cdd833a9d5957572a88ce290cf0"
 related: []
 ---
 
@@ -182,7 +188,7 @@ This account runs AntidrainWeb through an EIP-7702 delegation, which keeps worki
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5#code) answers ERC-1271 with yes only when the signature recovers the account itself.
+- The [logic](https://etherscan.io/address/0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5#code) answers ERC-1271 with yes only when the signature recovers the account itself.
 - Its [rescue service](https://etherscan.io/address/0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5#code) moves an account's tokens, NFTs or a rescue only on a signature that recovers to that account.
 - The [account](https://etherscan.io/address/0xe3ee69895834ba3971ca1bac9126be1636fd2ece) delegates to this logic, has nonce 118 and holds about 0.00045 ETH.
 
@@ -190,10 +196,11 @@ This account runs AntidrainWeb through an EIP-7702 delegation, which keeps worki
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5 (verified). isValidSignature (line 317) answers yes only when _recover returns the account itself. The delegate also runs a rescue relay at its own address: moveERC20, moveNFT and rescue recover a signature over the account's request and require it to be that account (lines 394, 453, 736), then call executeMoveERC20, executeMoveNFT or executeRescue on the account, which answer only the delegate's own address (line 525 and the like). The relay's guards at the block: paused() is false and blocked(account) is false; the owner 0x1b42529ac1f527e457e520fb9db2db65819ab6c4 (nonce 78) can pause or block through pause and blockAccount, set only at the delegate's own address. firstRescued(account) is true: the account has used the relay. _recover gives the precompile all remaining gas. As a delegation the account keeps recovering under EIP-8151; if it took this logic as real code, ecrecover would return nothing for it, the relay's delegation check would also refuse it, and EIP-3607 would stop it sending, so its ETH would stay.
+The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5. isValidSignature (line 317) answers yes only when _recover returns the account itself. The delegate also runs a rescue relay at its own address: moveERC20, moveNFT and rescue recover a signature over the account's request and require it to be that account (lines 394, 453, 736), then call executeMoveERC20, executeMoveNFT or executeRescue on the account, which answer only the delegate's own address (line 525 and the like). The relay's guards at the block: paused() is false and blocked(account) is false; the owner 0x1b42529ac1f527e457e520fb9db2db65819ab6c4 (nonce 78) can pause or block through pause and blockAccount, set only at the delegate's own address. firstRescued(account) is true: the account has used the relay. _recover gives the precompile all remaining gas. As a delegation the account keeps recovering under EIP-8151; if it took this logic as real code, ecrecover would return nothing for it, the relay's delegation check would also refuse it, and EIP-3607 would stop it sending, so its ETH would stay.
 
 ### Checks
 
+- Etherscan shows source for the delegate on Ethereum only as a match of the same address on other chains, such as Arbitrum, where it is verified. The source lines are read from that match.
 - Header facts: this address alone, at block 26,438,999; 267 accounts delegate to this code.
 - Ruled out: another key moving the account's assets: each relay path compares the recovered signer with the account (lines 394, 453, 736), and the account's execute functions answer only the delegate's own address (line 525).
 - Ruled out: breaks-by-itself: _recover calls ecrecover with all remaining gas (line 999); no fixed gas amount.
@@ -204,5 +211,6 @@ The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aa
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: rewritten from re-run checks.
 - 2026-12-24: copies 268 -> 267, every account on the delegate at block 26,438,999 (#3670).
+- 2026-12-27: code facts corrected (#5760): the delegate has no verified source of its own here.
