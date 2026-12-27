@@ -3,9 +3,8 @@ id: sp1verifier-70303aa3-groth16-bn254-proof
 format: 2
 title: Bridge host trusts a Groth16 BN254 proof a quantum computer can forge
 status: candidate
-severity: LOW
-justification: A forged proof passes any update; the host manager's Safe or governance points the host at a new
-  client, a setting.
+severity: MEDIUM
+justification: 'A forged proof passes any update; the host can switch only once a client with a post-quantum route is built.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -296,6 +295,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: client/router/beefy: host 0x620128e2's consensus client routes SP1 proofs to the verifier using this address; IntentGatewayV2's host() is that host; gateway 19.16 USD"
   claims: "3f0736c7fd8814dbd66604fca1581b6e4013894ffd0550c98c754faff65cb08b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Host consensus client is router->SP1 beefy->this Groth16 BN254 verifier; host manager (2-of-2 Safe, or governance via one relayer key) sets a new client: a verifier-kind setting, MEDIUM; $19 escrow."
+  claims: "1a21021a92465a3c2f587506495ec08b6ba5669de38c5e495958e5589213c87d"
 related: []
 ---
 
@@ -334,3 +339,4 @@ SP1Verifier.verifyProof (SP1VerifierGroth16.sol 51-81) checks the selector, exit
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at IntentGatewayV2's escrow (was 0, held).
+- 2026-12-26: MEDIUM: needs a new client (#209).

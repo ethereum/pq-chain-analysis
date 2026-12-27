@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0xcba28b38103307ec8da98377fff9816c164f9afa"
 value:
-  usd: 1785109148
+  usd: 1878060466
   whose: users
   basis: held
 activity:
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: borrow needs _isHealthy at oracle price (Morpho.sol:258,518,535); oracle scales immutable BASE_FEED_1, Chainlink BTC/USD, whose OCR aggregator takes f+1 ecrecover sigs (OCR2Aggregator:665,677)"
   claims: "2355b1d500307e7883607b93d783979272ad0a39afd9b8f08cd13559c00bdd3e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Borrow health reads the market oracle (Morpho.sol:518,535); oracle scales the OCR BTC/USD answer, ecrecover over f+1 signatures (OCR2Aggregator.sol:665,677); $1,878,060,466 and 38.9M idle USDC recomputed."
+  claims: "958459592adeabdb42d549299e3eddeb0d293b7bb0cce706e407e1ea0213bcb1"
 related:
 - morpho-bbbbbbbb-authorization-signature
 - morpho-bbbbbbbb-oracle-committee-price-strusd
@@ -203,9 +209,10 @@ borrow (line 235) requires _isHealthy (line 258), which reads IOracle(marketPara
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0xcba28b38103307ec8da98377fff9816c164f9afa
 - Sourcify/Blockscout for 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb: verified, name Morpho
-- value at block 26,600,000: 0.00 ETH + 31 priced tokens = $1,785,109,148
+- value at block 26,600,000: the priced tokens it holds, EURC and the syrup tokens now among them = $1,878,060,466
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-26: value recounted with the prices of #5500.

@@ -3,8 +3,8 @@ id: tokenmanagerproxy-d7756ef1-operator-mint
 format: 2
 title: AI tokens can be minted on forged Axelar operator signatures
 status: candidate
-severity: MEDIUM
-justification: Forged Axelar operator signatures mint the token; the fix is an upgrade through Axelar's governance.
+severity: HIGH
+justification: "Forged Axelar operator keys mint the token; any fix must pass on the same 32 operators' signatures."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -215,6 +215,100 @@ checks:
   for:
   - what
   - notes
+- id: op-set
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26699848
+  to: 26699848
+  has: '0x00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000480000000000000000000000000000000000000000000000000000000000000df080000000000000000000000000000000000000000000000000000000000000020'
+  says: the operator set stored at block 26,699,848 has 32 members and a threshold of 57,096
+  for:
+  - justification
+  - notes
+- id: op-set-current
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26699849
+  count: 0
+  says: no other set was stored up to the finding's block, so those 32 operators sign the batches
+  for:
+  - justification
+  - notes
+- id: gw-governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: only AxelarServiceGovernance can upgrade the gateway to another auth module
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-by-operators
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/executable/AxelarExecutable.sol
+  line: 46
+  has: if (!gateway().validateContractCall(commandId, sourceChain, sourceAddress, payloadHash))
+  says: a governance proposal reaches Ethereum only as a call the gateway approved, in a batch the operators signed
+  for:
+  - justification
+  - notes
+- id: gov-operator
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 79
+  - 82
+  has: 'if (!operatorApprovals[proposalHash]) revert NotApproved();'
+  says: the governance's own operator account runs only proposals approved that way
+  for:
+  - justification
+  - notes
+- id: no-other-minter
+  logs: '0x2598c30330d5771ae9f983979209486ae26de875'
+  topic: '0x34e73c57659d4b6809b53db4feee9b007b892e978114eda420d2991aba150143'
+  from: 21900845
+  to: 21900845
+  has: '0x000000000000000000000000d7756ef16bb257cb5c84ed8103d221d619b1b44f'
+  says: the token service handed its minter role to this manager
+  for:
+  - justification
+  - notes
+- id: role-gate
+  source: '0x2598c30330d5771ae9f983979209486ae26de875'
+  file: contracts/utils/Minter.sol
+  line: 31
+  has: 'function transferMintership(address minter_) external onlyRole(uint8(Roles.MINTER)) {'
+  says: only a minter can pass on the minter role, so nobody else can remove this manager
+  for:
+  - justification
+  - notes
+- id: its-not-minter
+  call: '0x2598c30330d5771ae9f983979209486ae26de875'
+  fn: isMinter(address)(bool)
+  args:
+  - '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  is: false
+  says: the token service itself no longer holds the role
+  for:
+  - notes
+- id: first-minters
+  logs: '0x2598c30330d5771ae9f983979209486ae26de875'
+  topic: '0x34e73c57659d4b6809b53db4feee9b007b892e978114eda420d2991aba150143'
+  from: 18894536
+  to: 18894536
+  count: 3
+  says: 'three minters were named at deployment: the token service, the deployer and the zero address'
+  for:
+  - notes
+- id: deployer-not-minter
+  call: '0x2598c30330d5771ae9f983979209486ae26de875'
+  fn: isMinter(address)(bool)
+  args:
+  - '0x83a93500d23fbc3e82b410ad07a6a9f7a0670d66'
+  is: false
+  says: the deployer gave the role up
+  for:
+  - notes
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -252,9 +346,10 @@ AxelarGateway.execute validates a batch with AxelarAuthWeighted, which recovers 
 - The simulation replaces only the auth module's operator set: five test keys of weight 1 with a threshold of 3. The real set is not that size; its size and threshold are on the auth module's card. Every contract runs its real code.
 - The token has no approved price, so value.usd is 0. Supply: 22,070,782,823,145 AI.
 - The verifier itself has a card (axelarauthweighted-3d3c73e9); this entry covers a contract that mints behind it.
-- Rated MEDIUM like the token managers that hold tokens: the fix is an upgrade that Axelar's governance approves, after the operators move to post-quantum keys.
+- Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 32 operators and at least 19 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26). The token has no owner: its minters are this manager and the zero address, and its deployer keeps no role. The token service can set a flow limit, which only closes the route.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged batch run through the full route.
+- 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 32.
