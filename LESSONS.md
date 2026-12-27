@@ -6,6 +6,33 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-27: new-code passes of six first-list questions last asked on 12-19 and 12-20 (#5764, #5765, #5766)
+
+- Tried: scanning code created or first called after the earlier passes' block with their signals. Oracle consumers
+  whose signers are constants, and operator networks (#5764). Reward distributors, staking and rebase oracles, and DA
+  committees (#5765). Batch settlement of other parties' ECDSA-signed orders (#5766).
+- Scope: blocks 26,660,000 to about 26,720,800 (26,669,000 for operator networks): 295,307 contracts created, 48,724
+  distinct codes, and the older contracts first called in the window. Recoveries matched in both byte forms, rerun
+  after #5645's second form.
+- Yield: 0. The one signed price consumer was an unused UUPS implementation. The bridge leads went to #5740.
+- Retry of: #3665, #3695, #3912, #3844, #3846, #3856, #3859, #4054.
+- Killed by: -
+- Worth retrying: yes, for code deployed later. Two shapes have no selector to match: a consumer whose signed payload
+  rides on calldata, which needs a source scan (#5771), and a batch that packs its signatures into one `bytes` or
+  passes `v, r, s` as words.
+- Evidence: #5764, #5765, #5766 (skylenet, 2026-12-27 10:03 to 10:41).
+
+## 2026-12-27: accounts with something at stake in the PQ-15, PQ-20, PQ-26 and PQ-40 entries added since #5638 (#5741)
+
+- Tried: for each entry added since 2026-12-26 19:57 UTC, the accounts with something at stake, and whether each has
+  code or a delegation.
+- Scope: 21 entries (PQ-40 had none), read at block 26,720,600.
+- Yield: 0. No account with something at stake is refused today: a bonder with an EIP-7702 delegation still recovers.
+- Retry of: #5097.
+- Killed by: -
+- Worth retrying: yes, for entries added later.
+- Evidence: #5741 (skylenet, 2026-12-27 09:21).
+
 ## 2026-12-27: counting a timelock owner's setting as a fix without showing who can act through it (#5640, #5711)
 
 - Tried: rating a CCIP pool MEDIUM because its owner, a timelock, can change the router
@@ -20,7 +47,9 @@ and disclosure").
   then `execute` after the delay. When the holder is a Safe, send both through its own `execTransaction`, so its guard
   runs: two `sp1journalverifier` cards were rejected for skipping that guard (#5627, #5676). If no live holder can be
   shown, the setting is no fix.
-- Evidence: #5640, #5711, #5627, #5676, #209 (parithosh, 2026-12-27 01:21).
+- Evidence: #5640, #5711, #5627, #5676, #209 (parithosh, 2026-12-27 01:21). It recurred in #5776: three of the 12 most
+  valuable MEDIUM cards filed since 12-25 named a timelock or a registry and nobody who acts through it (corrected in
+  #5785; MEDIUM stood on all three).
 
 ## 2026-12-26: `/claim` or `/release` placed after other text (#4589, #4141)
 
