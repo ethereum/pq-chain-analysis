@@ -949,11 +949,31 @@ def selftest_twin() -> list[str]:
                 pass
             if etherscan_up and nf.verification(own) != (True, "Coin"):
                 wrong.append("selftest: Sourcify 429: source verified at this address on Etherscan stays verified")
-        # Etherscan silent on the twin question and answering a moment later: the other sites' source settles nothing (#5760)
-        calls = []
-        nf.http_get = lambda url: (calls.append(url) or (200, None)) if "etherscan" in url and len(calls) < 1 else get(url)
-        if nf.verification(twin_only) != (False, ""):
-            wrong.append(f"selftest: Etherscan silent once: {nf.verification(twin_only)}, expected the twin on the next try")
+        # Etherscan silent on the twin question, then answering (#5784): the next try reads the twin; silent on every
+        # try, its own source settles nothing. Blockscout says no here, so only Etherscan could verify it.
+        key = os.environ.get("ETHERSCAN_API_KEY")
+        os.environ["ETHERSCAN_API_KEY"] = "k"  # second_sources reads it here
+        for silent, expected in ((1, (False, "")), (3, None)):
+            calls = []
+
+            def quiet(url, silent=silent, calls=calls):
+                if "blockscout" in url:
+                    return 200, {"creation_status": "success"}
+                if "etherscan" in url:
+                    calls.append(url)
+                    if len(calls) <= silent:
+                        return 200, None
+                return get(url)
+            nf.http_get = quiet
+            try:
+                got = nf.verification(twin_only)
+            except nf.VerificationOutage:
+                got = None
+            if got != expected:
+                wrong.append(f"selftest: Etherscan silent {silent} times on a twin: {got}, expected {expected or 'an outage'}")
+        os.environ.pop("ETHERSCAN_API_KEY")
+        if key is not None:
+            os.environ["ETHERSCAN_API_KEY"] = key
         nf.http_get = get
         nf.etherscan_key = lambda: ""
         if nf.verification(twin_only) != (True, "Coin"):  # without a key the answer is the sites' as before

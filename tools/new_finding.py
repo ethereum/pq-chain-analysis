@@ -308,8 +308,8 @@ def verification(address: str) -> tuple[bool, str]:
     source is never evidence of unverified code. ANSWERED records which sites settled it.
     Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
     address (#2688); the twin goes into TWINS. While Sourcify gives no answer (a rate limit), a Similar Match, or an
-    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513). So an
-    Etherscan that is silent alone is asked again before they are believed (#5760)."""
+    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513). An
+    Etherscan that is silent alone is asked again, and its source never counts without that answer (#5784)."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
@@ -334,7 +334,7 @@ def verification(address: str) -> tuple[bool, str]:
             TWINS[key] = name
             ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
             return False, ""
-        # a twin while Sourcify is unread, or no answer from Etherscan: ask again; the last try takes the other sites' word
+        # a twin while Sourcify is unread, or no answer from Etherscan: ask again; the last try goes on to the other sites
         if here is False or name and (failed or pause != VERIFICATION_PAUSES[-1]):
             failed.append(f"Etherscan shows only a Similar Match of {name}" if here is False else "Etherscan gave no answer")
             why = "; ".join(failed)
@@ -355,7 +355,11 @@ def verification(address: str) -> tuple[bool, str]:
                 ANSWERED[key] = "Blockscout's v1 API"
                 return True, v1_name
             blockscout_failed = v1 is None
+        silent = bool(name)  # Etherscan never said whether its source is a twin's
         files, name, site, second_why = second_sources(address)
+        if files and silent and site == "Etherscan":
+            why = "; ".join([*failed, "Etherscan has source, but did not say whether it is a Similar Match"])
+            continue
         if files:
             ANSWERED[key] = site
             return True, name
