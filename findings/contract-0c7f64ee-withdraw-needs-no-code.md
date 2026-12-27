@@ -2,7 +2,7 @@
 id: contract-0c7f64ee-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw refuses it."
 category: migration-notice
@@ -142,13 +142,19 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: withdraw refuses a caller with code and is the only payout of a player's vaults; the one-account sweep is the only other exit of the balance."
+  claims: "9cd9ef3b6655993d240040285f0d27bbdfdc642231f9e6dd47a59c4854df2a2e"
 related: []
 ---
 
 ## What happens
 
-This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change. One account can also take it all.
+This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change. One account can also take it all.
 
 ## Evidence
 
@@ -166,8 +172,10 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,720,000: withdraw called by player 2 (0x000779f69bf39d4df8f007275cf3f90a9a07adc1), which has no code and has sent 377 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0072 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 3 players, 2 with a balance.
 - Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. sendAllEth(address) lets 0x9cd3cb22587c30902bab31038569d270ea28a0ec take the whole balance: it emptied the game on a local fork at the block, and refused a stranger. That gives a player no way out.
+- Every CALL and SELFDESTRUCT in the runtime code, traced to the functions that reach it: withdraw alone pays a player's vaults, to the player's own address; sendAllEth(address) is the one other way the balance leaves, to the account the note names. The other ETH sends forward a name fee to the PlayerBook or pay the game's fee accounts their share.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
 - 2026-12-27: the open question, whether another function pays a player or moves the balance, is answered from the bytecode (#5738).
+- 2026-12-27: #5876: confirmed by a second reader (skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude), who traced every ETH send in the bytecode again: withdraw is the only payout of a player's vaults, and the one-account sweep is the only other exit.
