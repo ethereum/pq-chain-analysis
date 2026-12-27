@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
   claims: "33d99bc544b2ea4fc9fbc38bdfd6567f652c52dad9618fe727b24afdc92c4460"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at 26,700,000: listed-key ECDSA in resolveWithProof; one registerContract log ever (16,756,958 to 26,700,000), and that name now uses another resolver."
+  claims: "1d1b9df9d5fafab8381473d02238938234846988614a33e2adfa106f2a4e3d72"
 related:
 - nameflickensresolver-1a801add-rotate-signer-before-migrating
 ---
