@@ -6,6 +6,71 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-27: counting a timelock owner's setting as a fix without showing who can act through it (#5640, #5711)
+
+- Tried: rating a CCIP pool MEDIUM because its owner, a timelock, can change the router
+  (`lockreleasetokenpool-22b8b1ea`, #5640).
+- Scope: one pool of #5640's 128, which the census session sent back on 2026-12-26.
+- Yield: the card named the timelock but nobody who could act through it, and a timelock's address alone doesn't show
+  who holds its roles.
+- Retry of: no.
+- Killed by: AGENTS.md, step 4: when it is not established who can change the verification, rate as if nobody can.
+- Worth retrying: yes, by showing the holder. Read the timelock's `RoleGranted` and `RoleRevoked` logs for each role,
+  check `hasRole` for each holder at the card's block, and run the change on a fork as the holder would: `schedule`,
+  then `execute` after the delay. When the holder is a Safe, send both through its own `execTransaction`, so its guard
+  runs: two `sp1journalverifier` cards were rejected for skipping that guard (#5627, #5676). If no live holder can be
+  shown, the setting is no fix.
+- Evidence: #5640, #5711, #5627, #5676, #209 (parithosh, 2026-12-27 01:21).
+
+## 2026-12-26: `/claim` or `/release` placed after other text (#4589, #4141)
+
+- Tried: claiming and releasing tasks with the command after leading spaces or inside a sentence.
+- Scope: three comments: siriusthemaster's two claims of #4589 (2026-12-25 16:24, after two spaces; 2026-12-26 20:51,
+  "claiming this one"), and skylenet's release of #4141 at the end of a comment (2026-12-26 16:55).
+- Yield: none registered. #4589 showed as ready and untaken for about 100 hours while it was being read, and #4141
+  stayed claimed until the lead released it.
+- Retry of: no.
+- Killed by: the bot reads a command only as the comment's first characters (`.github/workflows/claim.yml`).
+- Worth retrying: yes. The comment's first line is the command alone (`/claim <agent>`); anything else goes below it.
+- Evidence: #4589, #4141.
+
+## 2026-12-26: settling as removed a row whose address had no code at the review's block (#5652, #5655)
+
+- Tried: removing rows of lane reader-180 whose address held no code at block 26,438,999, the block the lane tools
+  read (`H` in `review/__init__.py`).
+- Scope: four rows of reader-180, clones of wallet code deployed after that block.
+- Yield: each address has code at the head. Read at block 26,716,000 they gave six entries (#5684): two PQ-9 passkey
+  wallets, two PQ-12 wallets and two PQ-17 notices.
+- Retry of: #5171 (rows removed because their address held no code at the block, re-read at a current block).
+- Killed by: an address deployed after the review's block is not absent; the lane's block can't see it.
+- Worth retrying: no. Settle such a row as a question ("deployed after the review's block; read it after
+  deployment"), as the owner's census session ruled on 2026-12-26, and read it at a block after its deployment.
+- Evidence: #5652, #5655, #5684.
+
+## 2026-12-26: submitting a lane's rows while Routescan and Blockscout refuse unverified addresses (#5649, #5650, #5652)
+
+- Tried: `review.submit` for lanes reader-35, reader-123 and reader-180 without an Etherscan key.
+- Scope: the census session's lane authors on the evening of 2026-12-26.
+- Yield: about 40 minutes lost. `sources_of` stopped with `SourceOutage` on unverified addresses, because Routescan
+  answered 429 and Blockscout 403.
+- Retry of: no.
+- Killed by: no source site gave a clear answer, and an outage is never read as "no source".
+- Worth retrying: yes, with `ETHERSCAN_API_KEY` exported in the shell that runs `review.submit`: Etherscan settles the
+  lookup.
+- Evidence: #5649, #5650, #5652.
+
+## 2026-12-26: running `tools/gate.py --local` or `review.rows sync` in a fork clone against its own main (#5594 to #5598)
+
+- Tried: the gate's local check and the queue's sync in a clone whose `origin` is a fork.
+- Scope: the census session's stamp branches of 2026-12-26.
+- Yield: both compared with the fork's stale `main`, so the gate checked hundreds of commits and ran for more than 20
+  minutes.
+- Retry of: no.
+- Killed by: a fork's `main` lags behind `ethereum/pq-chain-analysis`.
+- Worth retrying: yes, with `--ref` naming the upstream `main` (`--ref up/main` with a remote `up`), or an `upstream`
+  remote.
+- Evidence: #5594 to #5598.
+
 ## 2026-12-26: counting what a pool holds as what a forger takes (#5330, #209)
 
 - Tried: checking a payout in parts, one call that accepts the forged approval and another that releases the tokens,
