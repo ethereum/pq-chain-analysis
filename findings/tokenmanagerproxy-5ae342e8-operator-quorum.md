@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Move Axelar's gateway to post-quantum operator signatures, through an upgrade its governance approves.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: type
   call: '0x5ae342e85367d36a20392297284ffb9db5bf63f3'
@@ -155,7 +155,7 @@ checks:
   - evidence-2
   - justification
 - id: tm-impl
-  source: '0x5ae342e85367d36a20392297284ffb9db5bf63f3'
+  source: "0xf7333a9d101f7644fc8e754eb26a029d01dee025"
   file: TokenManagerProxy.sol
   line: 71
   has: implementation_ = _tokenManagerImplementation(interchainTokenService, implementationType);
@@ -259,6 +259,24 @@ checks:
   for:
   - name
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000005ae342e85367d36a20392297284ffb9db5bf63f3000000000000000000000000000000000000000000000000000000000000011d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001a8000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002340000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x52c2421410b9d394d2cce19390cb56abff8361188bc09ce8992fc1c075b2f85e"
+  says: "this contract's code, its 3 immutable words zeroed, hashes to this"
+  for: [notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000f7333a9d101f7644fc8e754eb26a029d01dee025000000000000000000000000000000000000000000000000000000000000011d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001a8000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002340000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x52c2421410b9d394d2cce19390cb56abff8361188bc09ce8992fc1c075b2f85e"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -305,7 +323,7 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 - no EIP-1967 slot: TokenManagerProxy takes its implementation from the token service for its type; implementation() is the lock/unlock TokenManager 0x8832f038 (check tm-code).
 - InterchainTokenService.execute is whenNotPaused; paused() is false at the block (check its-paused).
 - owner() and admin() at block 26,615,000: no answer
-- Sourcify/Blockscout/Routescan for 0x5ae342e85367d36a20392297284ffb9db5bf63f3: verified, name TokenManagerProxy
+- Etherscan shows source for 0x5ae342e85367d36a20392297284ffb9db5bf63f3 only as a Similar Match of 0xf7333a9d101f7644fc8e754eb26a029d01dee025 (TokenManagerProxy), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,615,000: 0.00 ETH + 1 priced token = $150,365
 - Found among the token service's TokenManagerDeployed logs (lock/unlock type), ranked by what each manager holds at the block; tokenManagerAddress(tokenId) names this address.
 - Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 33 operators and at least 20 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
@@ -316,3 +334,4 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26615000.
 - 2026-12-13: judgment filled for #2247 from verified source and reads at the block.
 - 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 33.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
