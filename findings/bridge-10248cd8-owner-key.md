@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridge.sol has only release (68) and releaseWETH (51) as exits, both gated by signedByOwner (76) with no other owner withdraw, pause or timed path; cited lines and amounts match."
   claims: "1e1a86f2dbb1f9a880946d59fed030650f58a5726e851aef222bce52850a08ce"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the owner (EOA, nonce 6) can hand ownership to a PQ-checked contract by a direct call, and the cited fork run shows a fresh key pay a release and hand ownership back."
+  claims: "7edf1720a4709cee588ad9a85fe5253b8665cc529983a6a8746081d0778b0d7e"
 related: []
 ---
 
