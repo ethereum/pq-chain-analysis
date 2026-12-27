@@ -97,6 +97,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: name resolver accepts answers on a listed key's forgeable signature."
   claims: "3a613b9c4597d7b3035766af695a8a45e029f9728be36f9bb40b9de8678382a3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "4a0211d24fa11452b01a2b28102919a97c424321d3b7bb9c9dbfd4f96289de07"
 related:
 - stealthnameresolver-c143f537-rotate-signer-before-migrating
 ---

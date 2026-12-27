@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: fluidkey resolver accepts answers on a listed key's forgeable signature."
   claims: "69784e7aba1a72c2c371e52e56a2b81f38691ba3cec087e36a708fbd9a0e8ccf"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; Two names use it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "f5c24a510ffd1b3eb233645db026d3a69326c2851ec97115b3a9fbcf233f06b7"
 related:
 - offchainresolver-9acf3162-rotate-signer-before-migrating
 ---

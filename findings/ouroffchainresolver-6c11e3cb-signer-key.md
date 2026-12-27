@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof recovers with ECDSA (SignatureVerifier.sol 41) and needs a marked signer (92-94); ENS names it gabhru.eth's resolver; setSigner is the owner's"
   claims: "7944f7caaf1f7a3c4a8bc38d8564f12053184a0f02451681cb36999c2289f138"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; One name uses it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "8a6937d6ad2aa83ca7c5c4b5f500338e3a7f066ab7a9857005fae37200b98fcd"
 related:
 - ouroffchainresolver-6c11e3cb-rotate-signer-before-migrating
 ---

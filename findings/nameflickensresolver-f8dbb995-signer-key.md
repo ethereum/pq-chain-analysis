@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: name resolver accepts answers on one stored key's forgeable signature."
   claims: "1806ed3e788cf37a646a3c3a5bfaa7aaee95847dfcd22e35b49a8814fe42e569"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; One name uses it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "2932c197d53f6e72aa4d6072ab0331408fa9454027c3dfe80e5743dc91d60760"
 related:
 - nameflickensresolver-f8dbb995-rotate-signer-before-migrating
 ---

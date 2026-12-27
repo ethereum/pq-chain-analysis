@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof (43-54) recovers with ECDSA, needs a registry-listed signer and an unexpired answer, and only returns data; the registry's owner sets signers"
   claims: "b390fbf9c0bd624cb7ad4213affc79edd4bcbc9578a62fbd7cc9e6a0e5c8c7e2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "b01d39c4d38493686a5ec44f78711262c27506b35b8733faf55bd797e270dcfc"
 related:
 - stealthnameresolver-9556d898-rotate-signer-before-migrating
 ---

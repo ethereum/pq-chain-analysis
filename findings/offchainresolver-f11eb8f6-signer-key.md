@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: x402card.eth resolver accepts answers on a forgeable ECDSA signature."
   claims: "318d85d0316b9c71f088adf0c7816fae60f9e9e9e8e64ed29706edf5abc5a2c4"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; Two names use it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "316da79de2219dd8c745a29a1d88714e423651215cf0d7881ffd27323ba6c022"
 related:
 - offchainresolver-f11eb8f6-rotate-signer-before-migrating
 ---

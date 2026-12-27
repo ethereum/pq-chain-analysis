@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof accepts an answer from an enabled ECDSA signer; only name lookups depend on it and the 2-of-3 Safe owner can change signers: LOW fits."
   claims: "73d46895745628da9c534923bce071f4b4adf4b1496ebd7331bb9aed17005ec3"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; One name uses it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "3050d19f7688727eb87794583608de9216708e6c023a66fb47c07fe9c5e9f6e6"
 related:
 - contract-5bf038c1-rotate-signer-before-migrating
 ---
