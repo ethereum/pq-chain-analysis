@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 25 checks re-ran ok at block 26,700,000: verifySignatures sums committee ECDSA stake, 3,334 for a transfer; the only upgrade needs 5,001 stake, at least 29 members."
   claims: "2faf743f60b4e955e03ea5d99cdc985e809fce9826785435d641ad367701c7d3"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: initialize lists 96 members with 9,133 stake; two blocklisted members hold 97, so 9,036 count. The 16 largest active stakes sum to 3,368, above the 3,334 transfer threshold."
+  claims: "431d0ed0c00ad126b8bde9e3d537ac1a453cddd04456e5fcb510083255708a2e"
 related:
 - bridgecommittee-ee2d5247-signer-upgrade-only
 ---
