@@ -1,0 +1,18 @@
+fork at block: 26600000
+fresh one-time signer K (never used on chain): 0xeDa764742B9dd884921399C9FE21326a18835D1d, nonce 0, code size 0
+delegate code D: 0x24f41a7903c3f68ecac69be0310ba42078523642
+new owner contract C: 0xbce782277ccc5ddf86c1d858472c17746e60205b
+(a) transferOwnership is gated by msg.sender == owner() (OpenZeppelin Ownable, Ownable.sol line 69 onlyOwner, line 51 _checkOwner): from a stranger: Error: server returned an error response: error code 3: execution reverted: Ownable: caller is not the owner, 
+owner before: 0x098112Ba806D1F6F0E013D46084d567f32DF0D50
+held before: Arties 2, Crash 1
+the current owner hands the manager to C (plain call, gated by msg.sender): status               1 (success) 
+owner now: 0xbcE782277Ccc5Ddf86c1d858472C17746E60205B
+control: K's signature while C owns the manager is refused (direct pull from K): Error: server returned an error response: error code 3: execution reverted: Not signed by owner, data: "0x08c3
+control: the payout without the stand-in post-quantum proof is refused: Error: server returned an error response: error code 3: execution reverted: stand-in PQ check failed, data: "0
+ONE transaction (type 4, sent by a relayer, authorization signed by K): status               1 (success) type                 4 
+owner after: 0xbcE782277Ccc5Ddf86c1d858472C17746E60205B  (C is 0xbce782277ccc5ddf86c1d858472c17746e60205b)
+held after: Arties 0, Crash 0; recipient: Arties 2, Crash 1
+K's code after: 0xef010024f41a7903c3f68ecac69be0310ba42078523642
+replay of K's now-public signature after the transaction (nonce used, owner is C): Error: server returned an error response: error code 3: execution reverted: Not signed by owner, data: "0x08c3
+K signs a fresh mint of a new token after the transaction (the exposed key, owner is C): Error: server returned an error response: error code 3: execution reverted: Not signed by owner, data: "0x08c3
+K, whose key the transaction exposed, cannot pass ownership (owner is C): Error: server returned an error response: error code 3: execution reverted: Ownable: caller is not the owner, 

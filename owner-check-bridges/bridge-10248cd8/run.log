@@ -1,0 +1,16 @@
+fork at block: 26600000
+fresh one-time signer K (never used on chain): 0x57AeDA2DDCe5C8a0A95481014b48d9DbA5465b22, nonce 0, code size 0
+delegate code D: 0x24f41a7903c3f68ecac69be0310ba42078523642
+new owner contract C: 0xbce782277ccc5ddf86c1d858472c17746e60205b
+owner before: 0x012116f5156dA0adc1b677D6bd4563E041627BA0
+renBTC held: 1000
+the current owner hands the bridge to C: status               1 (success) 
+owner now: 0xbcE782277Ccc5Ddf86c1d858472C17746E60205B
+control: a signature by K while C owns the bridge is refused (K is not owner; direct release): Error: server returned an error response: error code 3: execution reverted: invalid signature, data: "0x08c379
+control: the payout without the stand-in post-quantum proof is refused: Error: server returned an error response: error code 3: execution reverted: stand-in PQ check failed, data: "0
+ONE transaction (type 4, sent by a relayer, authorization signed by K): status               1 (success) type                 4 
+owner after: 0xbcE782277Ccc5Ddf86c1d858472C17746E60205B  (C is 0xbce782277ccc5ddf86c1d858472c17746e60205b)
+renBTC held by bridge after: 0; recipient: 1000
+K's code after: 0xef010024f41a7903c3f68ecac69be0310ba42078523642
+replay of K's now-public signature after the transaction (id used, owner is C): Error: server returned an error response: error code 3: execution reverted: invalid signature, data: "0x08c379
+K, whose key the transaction exposed, can no longer be a valid signer (owner is C): Error: server returned an error response: error code 3: execution reverted: Ownable: caller is not the owner, 
