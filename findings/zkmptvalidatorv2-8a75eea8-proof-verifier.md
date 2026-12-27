@@ -3,8 +3,8 @@ id: zkmptvalidatorv2-8a75eea8-proof-verifier
 format: 2
 title: "zkBridge receipt validator accepts Groth16 proofs a quantum computer forges"
 status: candidate
-severity: LOW
-justification: "The oracle's owner Safe can point it at another validator with setZKMptValidator: one known operator changes a setting."
+severity: MEDIUM
+justification: 'The oracle''s Safe can switch validators, but only to one that checks post-quantum proofs, which must be built first.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidatorV2 21-30) requires a Groth16 proof on 0x08 (MptVerifier 135); node: oracle 0x58ad3a43 names it, verify (115-118) passes to the ULN (151); 3-of-n Safe can reset (305)"
   claims: "710da4253171d9487fe86990f09b0bc792f2697283fc7118f6db1619b1b5dc70"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle's setZKMptValidator (onlyOwner) is held by a 3-of-5 Safe (I read 5 owners); verify() is open to anyone, so a forged Groth16 proof delivers a false packet: a verifier-kind setting, MEDIUM."
+  claims: "c9881d0bd1900c329158953aac7290d0cc5efdca3b351382fa6ce569637899ff"
 related: []
 ---
 
@@ -138,7 +144,7 @@ This validator checks Groth16 proofs over BN254 that a receipt and log sit in a 
 
 ### Mechanism
 
-validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs, hashes the inputs into one and requires verifyProof (MptVerifier, pairing at 135). The zkBridge oracle 0x58ad3a43 (implementation 0x789d52c1) set it as its validator at block 19,095,135; verify (115-118) requires the proven log hash to equal the payload hash, then _verify checks the block with the updater and calls the receive library's verify (151). A forged proof delivers a false packet. The owner, a 3-of-5 Gnosis Safe, can set another validator with setZKMptValidator (305): LOW, one known operator changing a setting.
+validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs, hashes the inputs into one and requires verifyProof (MptVerifier, pairing at 135). The zkBridge oracle 0x58ad3a43 (implementation 0x789d52c1) set it as its validator at block 19,095,135; verify (115-118) requires the proven log hash to equal the payload hash, then _verify checks the block with the updater and calls the receive library's verify (151). A forged proof delivers a false packet. The owner, a 3-of-5 Gnosis Safe, can set another validator with setZKMptValidator (305): MEDIUM, because a validator with post-quantum proofs has to be built first.
 
 ### Checks
 
@@ -163,3 +169,4 @@ validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs
 ### Questions
 
 - Which applications still name this oracle, and what they hold: one validateMPT call was traced, at block 19,333,497.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

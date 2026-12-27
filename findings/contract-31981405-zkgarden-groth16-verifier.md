@@ -3,9 +3,8 @@ id: contract-31981405-zkgarden-groth16-verifier
 format: 2
 title: Shielded pool checks Groth16 proofs a quantum attacker could forge
 status: candidate
-severity: LOW
-justification: 'Pairing proofs fall to a CRQC; the admin''s owner can pause every call to the pool by a setting:
-  LOW.'
+severity: MEDIUM
+justification: 'A forged proof drains the pool. A pause only locks it, so the fix is an upgrade to a post-quantum verifier.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -25,8 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Pause the pool through admin contract 0x7288b013 (pause), from its owner 0x0105290a, until it verifies post-quantum
-  proofs.
+action: 'Upgrade the pool to a post-quantum verifier; until then, a pause stops forged and honest withdrawals alike.'
 evidence_level: bytecode
 checks:
 - id: pairing
@@ -126,6 +124,12 @@ reviews:
   note: 're-rated: Quantum exposure (PQ-7): a pool holding 29.13 DAI checks Groth16 proofs on BN254; the EOA owning
     the proxy admin can pause the proxy, stopping every proof-gated withdrawal: one known operator closes the forgeable
     path by a setting, LOW. Re-rated MEDIUM to LOW. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: pool is upgradeable, admin owner is one EOA; I confirmed on node its upgrade(proxy,impl) passes from the owner and reverts from a stranger; a pause is no fix; verifier needs new code."
+  claims: "edb7c068b9b1ee94b0a6814be713a6af83d2ed55808d913abdca37e9320c8e1a"
 related: []
 ---
 
@@ -153,3 +157,4 @@ PausableUpgradableProxy 0x31981405 delegates to unverified implementation 0x3250
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: LOW to MEDIUM: a pause closes the pool with users' funds inside, which AGENTS.md doesn't count as a fix.
