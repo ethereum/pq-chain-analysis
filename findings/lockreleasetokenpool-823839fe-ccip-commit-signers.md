@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x823839fe57d4c594bf9500c60c9551352a19d89d#code
   proxy_of:
   copies: 1
@@ -31,10 +31,10 @@ activity:
   last:
 impact: funds-loss
 action: Move CCIP commit reports to post-quantum signatures, or point the pool at a router whose off-ramps check them.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: release
-  source: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  source: "0xede803b34b30c8de6a128de57b855263cd8c55bc"
   file: .sol
   line: 2476
   has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
@@ -45,7 +45,7 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  source: "0xede803b34b30c8de6a128de57b855263cd8c55bc"
   file: .sol
   line: 2467
   has: _validateReleaseOrMint(releaseOrMintIn);
@@ -53,7 +53,7 @@ checks:
   for:
   - what
 - id: onlyramp
-  source: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  source: "0xede803b34b30c8de6a128de57b855263cd8c55bc"
   file: .sol
   line: 1354
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
@@ -125,6 +125,59 @@ checks:
   for:
   - evidence-3
   - action
+- id: held
+  call: '0x1c00c3e03c3a10a0c1d9b6d1a42e797d7cb4147a'
+  fn: balanceOf(address)(uint256)
+  args: 
+  - '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  is: 6650291968944319153729616
+  says: "the pool holds 6,650,292 ARCA"
+  for:
+  - what
+  - notes
+- id: limit
+  call: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  data: '0xaf58d59f0000000000000000000000000000000000000000000000005ffb1764e3994092'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b1aa46b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "its inbound limit for that chain is off"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000580410cce15e9cd3670500000000000000000000000001c00c3e03c3a10a0c1d9b6d1a42e797d7cb4147a0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a9a6be8ba72237c92ac4eeb77bf481fb1f61824c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9a3ed7007809cfd666999e439076b4ce4120528d'
+  is: '0x0000000000000000000000000000000000000000000580410cce15e9cd367050'
+  says: "on the off-ramp's word the pool pays 6,650,292 ARCA to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.5.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.5.1"
+  for:
+  - name
+  - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000823839fe57d4c594bf9500c60c9551352a19d89d00000000000000000000000000000000000000000000000000000000000002ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003230000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000077f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008510000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000094500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001b8800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002dc70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000301c0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x747e8b4427c11f7435098ba59e54aa14e0f1a9c583805362150e69d22893a3ce"
+  says: "this contract's code, its 8 immutable words zeroed, hashes to this"
+  for: [evidence-1, evidence-2, justification, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000ede803b34b30c8de6a128de57b855263cd8c55bc00000000000000000000000000000000000000000000000000000000000002ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003230000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000077f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008510000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000094500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001b8800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002dc70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000301c0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x747e8b4427c11f7435098ba59e54aa14e0f1a9c583805362150e69d22893a3ce"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [evidence-1, evidence-2, justification, what, whose]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -137,18 +190,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26600000; node shows getToken() is ARCA, pool holds 6.65M ARCA, is the registry's pool, and the Ronin off-ramp's ECDSA commit store is unpaused."
   claims: "2c49eff717e64e6ea7fdd5c32267dd83b737df227ad4318f9ab67b60a728403e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 6.65M ARCA; owner a plain account 0x98136248 (nonce 62); setRouter is owner-only (node); MEDIUM holds"
+  claims: "02f75fb352e40f8c93562544dc129d74c841347000ad421d938bc69e36ef1ddb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "2b9e0f0acf85986b6ea03249fd736000e0734c66cdface8949172c9154c141ed"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
 
 ## What happens
 
-This pool holds the ARCA that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The Ronin off-ramp executes messages under roots committed with ECDSA signatures, so a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the ARCA that CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures, so a quantum attacker who derives enough signer keys invents them. One such message can take everything: its lane has no limit.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x823839fe57d4c594bf9500c60c9551352a19d89d#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0x823839fe57d4c594bf9500c60c9551352a19d89d#code) in the message to its receiver.
+- [releaseOrMint](https://etherscan.io/address/0xede803b34b30c8de6a128de57b855263cd8c55bc#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0xede803b34b30c8de6a128de57b855263cd8c55bc#code) in the message to its receiver.
 - The pool's [owner](https://etherscan.io/address/0x98136248735933385819236398e2ab75852485eb) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
@@ -159,15 +224,18 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 ### Checks
 
+- Etherscan shows source for 0x823839fe57d4c594bf9500c60c9551352a19d89d only as a Similar Match of 0xede803b34b30c8de6a128de57b855263cd8c55bc (LockReleaseTokenPool), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,600,000: 18,717 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x98136248735933385819236398e2ab75852485eb
-- Sourcify/Blockscout for 0x823839fe57d4c594bf9500c60c9551352a19d89d: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x823839fe57d4c594bf9500c60c9551352a19d89d: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Found by listing the token admin registry's pools that support Ronin. Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: no limit. The pool holds 6,650,292 ARCA; the release on the widest lane, 6916147374840168594, was simulated.
 - Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

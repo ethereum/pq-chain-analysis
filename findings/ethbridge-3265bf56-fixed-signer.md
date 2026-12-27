@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: convertFrom, open to anyone, requires ecrecover to equal the immutable bridgeOwner and is the only exit; the bridge holds 37,524,667 ZIG at the block"
   claims: "15320fd59196380ccbcb6cb734f1aecb8e86ec230110ae404da2c9d6d5d0f9a3"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: all 18 checks pass; convertFrom pays only on the immutable bridgeOwner signature, and the bridge holds the escrowed ZIG."
+  claims: "15320fd59196380ccbcb6cb734f1aecb8e86ec230110ae404da2c9d6d5d0f9a3"
 related: []
 ---
 

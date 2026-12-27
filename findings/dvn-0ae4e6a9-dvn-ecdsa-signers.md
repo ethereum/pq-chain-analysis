@@ -16,7 +16,8 @@ contract:
   project: layerzero
   code: verified
   code_url: https://etherscan.io/address/0x0ae4e6a9a8b01ee22c6a49af22b674a4e033a23d#code
-  copies: 1
+  copies: 34
+  family: '0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9'
   upgradeable: 'no'
 value:
   usd: 0

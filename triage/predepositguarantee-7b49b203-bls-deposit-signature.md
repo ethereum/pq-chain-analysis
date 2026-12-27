@@ -13,10 +13,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: '0x7b49b203a100e326b84886dcc0e2c426f9b8cbbd'
-  name: PredepositGuarantee
+  name:
   project: lido
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x7b49b203a100e326b84886dcc0e2c426f9b8cbbd#code
   proxy_of: '0x85cbc70d06cfd02d176c7e8474636cf9fca414ea'
   copies: 2
@@ -32,7 +32,7 @@ activity:
   last: null
 impact: liveness
 action: Ship a post-quantum predeposit path before the fork, or retire this deployment if Lido no longer uses it.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: deposit-sig
   source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
@@ -136,9 +136,11 @@ The same code family as 0xd38500c184a15fef3c82a321587cf0051e243999 (the same cod
 
 ### Checks
 
+- Etherscan shows source for 0x85cbc70d06cfd02d176c7e8474636cf9fca414ea only as a Similar Match of 0xda24b1fa8a453f5b720c15891dbfbd3b1402592c, so this address has no verified source of its own.
 - Every other check of that card was asked here at block 26,660,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (no-eth) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 
 ### History
 
 - 2026-12-20: Written by script from the reviewed card of the same code (predepositguarantee-d38500c1-bls-deposit-signature), by tools/copies.py; no reader has read this address.
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.

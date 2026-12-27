@@ -15,7 +15,7 @@ contract:
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x0f1bac2ea0311130da778c1ca287204338739f73#code
   proxy_of:
   copies: 1
@@ -169,6 +169,93 @@ checks:
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for apyUSD
   for:
   - project
+- id: limit
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  data: '0xaf58d59f00000000000000000000000000000000000000000000000001bab8fb6197c9e7'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db40000000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000001a784379d99db40000000000000000000000000000000000000000000000000000001413ebe18ba7c962f'
+  says: "its inbound limit for that chain lets out 2,000,000 apyUSD now and refills 2,000,000 a day"
+  for:
+  - what
+  - notes
+- id: ramp-widest
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: 
+  - '124615329519749607'
+  - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: true
+  says: "the router lists off-ramp 0x26d3681d for that chain, 124615329519749607"
+  for:
+  - what
+  - notes
+- id: pays
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000001bab8fb6197c9e7000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000001a784379d99db4000000000000000000000000000000038eeb52f0771140d10c4e9a9a72349a329fe8a6a0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020efbaede44d5c399bd504057723ca4cadc96b39961258a7504cc494c6266304bf00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
+  is: '0x00000000000000000000000000000000000000000001a784379d99db40000000'
+  says: "on the off-ramp's word the pool pays 2,000,000 apyUSD to an account the message names"
+  for:
+  - what
+  - notes
+- id: type
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  fn: typeAndVersion()(string)
+  is: "LockReleaseTokenPool 1.6.1"
+  says: "the contract calls itself LockReleaseTokenPool 1.6.1"
+  for:
+  - name
+  - notes
+- id: safe-threshold
+  call: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: the Safe acts on 4 signatures
+  for:
+  - notes
+  - action
+- id: safe-owners
+  call: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  fn: getOwners()(address[])
+  is:
+  - '0x6c927e5b7b895e7f41fbe8b35328ad2d5e324e79'
+  - '0xb51f89dea7df709cebb4809b40c6431361e61d0d'
+  - '0x5db416bcfc1a8b5b921f55c1e078d1f39194e99f'
+  - '0xd6bb3f9718d4f30ed2851c713275def7529d1411'
+  - '0xcfcf3c9ed3d97db54c99bdd197e59952a0973f6e'
+  - '0xb98cd8c868cf00cea934977dbe4ac090e808fb87'
+  - '0xd66a0fc924fab7476d35afe5941856ef76ba0839'
+  says: the Safe has 7 owners, listed here
+  for:
+  - notes
+  - action
+- id: safe-no-guard
+  storage: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the Safe has no transaction guard set
+  for:
+  - notes
+- id: own-sets-router
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -187,13 +274,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the value re-run (#2076): all checks still pass, the balance check still backs the held apyUSD behind value.usd, and release still needs the router-listed off-ramp's f+1 ECDSA commit quorum with the lane uncursed."
   claims: "ade542c33c3625c2b59260021588f59ec350695f952e4d06e405ead6e37885e1"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Safe 4 of 7 (owners listed, no guard); owner's setRouter works, stranger refused; widest lane 2M + 2M/day and $7,805,147 reproduce; MEDIUM holds"
+  claims: "8ddf03be5e470a0144ae71c1db837bb2ed580ec5990a75e6c66e8e4fd504d75d"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This pool holds the apyUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. The off-ramp takes messages only under roots its commit store holds, on ECDSA signatures; a quantum attacker who derives enough signer keys can release the pool's tokens.
+This pool holds the apyUSD CCIP users send from Ethereum and pays it out when an off-ramp its router lists delivers a message. Such messages rest on ECDSA signatures a quantum attacker can forge. The widest limit lets out 2 million at once and 2 million more a day.
 
 ## Evidence
 
@@ -213,14 +306,15 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,590,000: 0xf9862efc1704ac05e687f66e5cd8c130e5663ce2
-- Sourcify/Blockscout for 0x0f1bac2ea0311130da778c1ca287204338739f73: verified, name LockReleaseTokenPool
+- Sourcify/Blockscout for 0x0f1bac2ea0311130da778c1ca287204338739f73: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $7,805,147
 - The pool holds 5,935,349 apyUSD (the balance check), priced by tools/tokens.json's apyUSD entry (#2076).
 - No card or review row on this address before.
-- Inbound rate limits were not read; other lanes the router lists for this pool were not read.
+- Inbound limits by source chain (most at once, a day), read at the block on the 4 the router lists an off-ramp for: 1,600,000, 1,600,000 (on 2 chains); 2,000,000, 2,000,000; 100,000, 100,000. The pool holds 5,935,349 apyUSD; the release on the widest lane, 124615329519749607, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-12: value re-run at the block with tokens.json's apyUSD entry (#2076): $7,805,147, was 0.
+- 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.

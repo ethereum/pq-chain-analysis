@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e#code
   proxy_of: null
-  copies: 30
+  copies: 78
   family: '0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e'
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: \"all need signers of this set\": by getConfig neither the sibling nor the bypasser reaches quorum without these 39 signers, and they and this multisig are the timelock's only proposers and bypasser"
   claims: "fad57acbfbf0bdda2e4a88e0d5de8761e725a72c8415ce472efb1294a3e2e640"
+- who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs at block 26,660,000 as stated: setRoot's ECDSA.recover, setConfig onlyOwner via the RBACTimelock, both proposers' and the bypasser's configs"
+  claims: "3fcb67da74b8622db8b19efcbe35794adbbe97da2650cf7c3619ff6c72afc979"
 related: []
 unfixed: third-party
 checks:
@@ -865,3 +871,4 @@ setRoot recovers each signature with ECDSA.recover and requires the root group q
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4277: copies 30: the addresses that run this code and hold ETH or were called between blocks 26,032,000 and 26,680,000 (Xatu); 29 other addresses on this code are in use; none passes both of this card's proposer checks, so none gets a copy card and all go to a hand reading. The same change corrects which of the two proposers' signer sets contains the other.
+- 2026-12-27: #5761: copies 78: every address that runs this code at the block (Xatu's contract table, 81 addresses, 78 in use); the 48 not counted before fail this card's proposer checks and have a line of no-card.tsv each.
