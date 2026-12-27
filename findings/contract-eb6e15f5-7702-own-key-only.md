@@ -1,8 +1,8 @@
 ---
 id: contract-eb6e15f5-7702-own-key-only
 format: 2
-title: 'Signature-check logic accepts only the account''s own key'
-status: candidate
+title: "Account's funds lock if it takes this unverified logic as real code"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Its logic runs calls only for the account itself and accepts only its own signature; nothing else can move its ETH if it takes this code for real"
+  claims: "7ab9f1fecf880c1d7a893ebe666bc7c338555d5f4ac302d63f3e32f46ea98dd7"
 related: []
 ---
 
@@ -131,3 +137,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26721494.
 - 2026-12-27: #5774: filed as a candidate from the delegates that are new since block 26,700,000.
+- 2026-12-27: #5828: confirmed by a reader outside the finder's sessions, who disassembled the delegate again: six entry points, one CALL behind CALLER equal to ADDRESS, one precompile STATICCALL, no storage access. The account itself deployed the delegate, in block 26,712,519. The title now says what goes wrong.

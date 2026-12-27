@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x36c12872c10637d7a8d9f4d12ba2d44b3e65e9ec'
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x898fdb23cf1b4ac89718f711348f2a571f13b30f#code
   copies: 10
   family: '0x265bef8872df544bcb5c35f4ea7d21b15398c53f37e1b72ed6e5e563b9fa1303'
@@ -26,7 +26,7 @@ activity:
 impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to account logic that accepts another key, before this account takes
   real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: deleg
   code: '0x36c12872c10637d7a8d9f4d12ba2d44b3e65e9ec'
@@ -56,7 +56,7 @@ checks:
   - evidence-2
   - what
 - id: raw
-  source: '0x898fdb23cf1b4ac89718f711348f2a571f13b30f'
+  source: "0x37143270497cf373c358f9e2c05233a285dc87e1"
   file: TSmartAccount7702.sol
   line: 2924
   has: return address(this) == recovered && err == ECDSA.RecoverError.NoError;
@@ -67,7 +67,7 @@ checks:
   - justification
   - what
 - id: uop
-  source: '0x898fdb23cf1b4ac89718f711348f2a571f13b30f'
+  source: "0x37143270497cf373c358f9e2c05233a285dc87e1"
   file: TSmartAccount7702.sol
   line: 4344
   has: if (!_rawSignatureValidation(userOpHash, userOp.signature)) {
@@ -77,13 +77,31 @@ checks:
   - evidence-1
   - what
 - id: exec
-  source: '0x898fdb23cf1b4ac89718f711348f2a571f13b30f'
+  source: "0x37143270497cf373c358f9e2c05233a285dc87e1"
   file: TSmartAccount7702.sol
   line: 4303
   has: require(msg.sender == ENTRY_POINT || msg.sender == address(this), Unauthorized(msg.sender));
   says: execute accepts only the EntryPoint or the account itself
   for:
   - what
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000898fdb23cf1b4ac89718f711348f2a571f13b30f0000000000000000000000000000000000000000000000000000000000000945000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000009990000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xe5ececd9d799dc01aae380496eb78d4c7140a5f36b8a2716bb680d283f8318c2"
+  says: "the delegate's code, its 2 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000037143270497cf373c358f9e2c05233a285dc87e10000000000000000000000000000000000000000000000000000000000000945000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000009990000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xe5ececd9d799dc01aae380496eb78d4c7140a5f36b8a2716bb680d283f8318c2"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, justification, what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -118,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 10, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
   claims: "624f7be2fa21442f6c3c1f6435566fb5e7bae9e9c1380cd6fb4a0fa3a9e6c911"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The delegate has no verified source of its own; its code hashes to the same value as the verified contract the lines are read at. The issue, rating and other claims hold."
+  claims: "61a8e6d86f9afee2ca1ab113aaacf81627d7c8d2caf8b4fa7122fa140c2c71e5"
 related: []
 ---
 
@@ -127,7 +151,7 @@ This account runs TSmart account logic, which accepts a signature only when it r
 
 ## Evidence
 
-- [The logic](https://etherscan.io/address/0x898fdb23cf1b4ac89718f711348f2a571f13b30f#code) accepts a user operation only if its signature recovers to the account's own address.
+- [The logic](https://etherscan.io/address/0x37143270497cf373c358f9e2c05233a285dc87e1#code) accepts a user operation only if its signature recovers to the account's own address.
 - [The account](https://etherscan.io/address/0x36c12872c10637d7a8d9f4d12ba2d44b3e65e9ec) delegates to that logic, has sent 155 transactions and holds about 0.57 ETH.
 
 ## Reviewer notes
@@ -138,6 +162,7 @@ validateUserOp (lines 4325-4362) is callable only by the EntryPoint (0x4337084D9
 
 ### Checks
 
+- Etherscan shows source for the delegate 0x898fdb23cf1b4ac89718f711348f2a571f13b30f only as a Similar Match of 0x37143270497cf373c358f9e2c05233a285dc87e1, which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999; 10 accounts delegate to this code.
 - Ruled out: a stored owner or second key: the logic has none; the only key is address(this) (lines 2919-2925).
 - Ruled out: an ERC-1271 path for the account with code: isValidSignature checks the same own-key recovery (lines 4164-4180).
@@ -149,3 +174,4 @@ validateUserOp (lines 4325-4362) is callable only by the EntryPoint (0x4337084D9
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: copies 14 -> 10, every account on the delegate at block 26,438,999 (#3670).
+- 2026-12-27: code facts corrected (#5760): the delegate has no verified source of its own on Ethereum. Nothing else changes.
