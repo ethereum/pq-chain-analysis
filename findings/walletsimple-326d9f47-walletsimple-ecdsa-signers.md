@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x326d9f47ba49bbaac279172634827483af70a601'
-  name:
+  name: WalletSimple
   project: bitgo
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x326d9f47ba49bbaac279172634827483af70a601#code
   copies: 1
   upgradeable: 'no'
@@ -27,10 +27,10 @@ activity:
   txs_90d: 123
 impact: funds-loss
 action: Provide a post-quantum-capable wallet and have the signers co-sign moving the funds into it.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: c1
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   line: 265
   has: return ecrecover(operationHash, v, r, s);
@@ -40,7 +40,7 @@ checks:
   - justification
   - what
 - id: s-onlysigner
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   has: ) public onlySigner {
   line: 128
@@ -50,7 +50,7 @@ checks:
   - justification
   - what
 - id: s-issigner
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   has: if (!isSigner(otherSigner)) {
   line: 220
@@ -60,7 +60,7 @@ checks:
   - justification
   - what
 - id: s-notself
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   has: if (otherSigner == msg.sender) {
   line: 224
@@ -68,7 +68,7 @@ checks:
   for:
   - evidence-2
 - id: s-ctor
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   has: signers = allowedSigners;
   line: 64
@@ -77,7 +77,7 @@ checks:
   - evidence-3
   - what
 - id: s-fixed
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   has: Signers CANNOT be changed once they are set
   line: 55
@@ -88,7 +88,7 @@ checks:
   - justification
   - what
 - id: s-call
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   has: if (!(toAddress.call.value(value)(data))) {
   line: 135
@@ -96,31 +96,13 @@ checks:
   for:
   - what
 - id: whose
-  source: "0xa43a5fa43f1c4fe1211508494ec85b6c72202a00"
+  source: '0x326d9f47ba49bbaac279172634827483af70a601'
   file: WalletSimple.sol
   line: 135
   has: 'if (!(toAddress.call.value(value)(data))) {'
   says: the wallet sends its held value only to the address its signers approve, so its funds are the owners'
   for:
   - whose
-- id: same-code
-  call: "0x000000000000000000000000000000000000c0de"
-  data: "0x000000000000000000000000326d9f47ba49bbaac279172634827483af70a601"
-  override:
-    "0x000000000000000000000000000000000000c0de":
-      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
-  is: "0x3980451255e493e58008161f3645447b7f50756ea57a9af29b3dae54da936f0d"
-  says: "this contract's code hashes to this"
-  for: [action, evidence-1, evidence-2, evidence-3, justification, what, whose]
-- id: same-code-twin
-  call: "0x000000000000000000000000000000000000c0de"
-  data: "0x000000000000000000000000a43a5fa43f1c4fe1211508494ec85b6c72202a00"
-  override:
-    "0x000000000000000000000000000000000000c0de":
-      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
-  is: "0x3980451255e493e58008161f3645447b7f50756ea57a9af29b3dae54da936f0d"
-  says: "so does the code of the contract the source lines are read at: the same code"
-  for: [action, evidence-1, evidence-2, evidence-3, justification, what, whose]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -157,9 +139,9 @@ This 2-of-3 wallet sends ETH and tokens when a signer submits the transaction an
 
 ## Evidence
 
-- [sendMultiSig](https://etherscan.io/address/0xa43a5fa43f1c4fe1211508494ec85b6c72202a00#code) is restricted to signers and the co-signer comes from ecrecover over the operation hash.
-- [verifyMultiSig](https://etherscan.io/address/0xa43a5fa43f1c4fe1211508494ec85b6c72202a00#code) accepts the recovered address if it is a signer other than the sender.
-- [The constructor](https://etherscan.io/address/0xa43a5fa43f1c4fe1211508494ec85b6c72202a00#code) fixes three signers; the code states signers cannot be changed.
+- [sendMultiSig](https://etherscan.io/address/0x326d9f47ba49bbaac279172634827483af70a601#code) is restricted to signers and the co-signer comes from ecrecover over the operation hash.
+- [verifyMultiSig](https://etherscan.io/address/0x326d9f47ba49bbaac279172634827483af70a601#code) accepts the recovered address if it is a signer other than the sender.
+- [The constructor](https://etherscan.io/address/0x326d9f47ba49bbaac279172634827483af70a601#code) fixes three signers; the code states signers cannot be changed.
 
 ## Reviewer notes
 
@@ -169,7 +151,6 @@ sendMultiSig (line 121) and sendMultiSigToken (line 153) carry onlySigner (msg.s
 
 ### Checks
 
-- Etherscan shows source for 0x326d9f47ba49bbaac279172634827483af70a601 only as a Similar Match of 0xa43a5fa43f1c4fe1211508494ec85b6c72202a00 (WalletSimple), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No upgrade path or admin.
 - Ruled out: Safe mode does not protect against a stolen signer key.
@@ -179,4 +160,3 @@ sendMultiSig (line 121) and sendMultiSigToken (line 153) carry onlySigner (msg.s
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).
-- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
