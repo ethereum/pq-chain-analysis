@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa80f2401c8ae7d95c7995295dc2c0d651f25fd60'
-  name: BLSApkRegistry
+  name:
   project: manta
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f#code
   proxy_of: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
   copies: 1
@@ -29,10 +29,10 @@ activity:
 impact: liveness
 action: Move operator attestations to a post-quantum scheme in a new implementation before re-enabling the finality
   shortcut.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: c1
-  source: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
+  source: "0x59a6f1539fc71d340e3e9efa92e85509722b7259"
   file: src/bls/BLSApkRegistry.sol
   line: 110
   has: BN254.pairing(
@@ -41,7 +41,7 @@ checks:
   - evidence-3
   - what
 - id: c6
-  source: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
+  source: "0x59a6f1539fc71d340e3e9efa92e85509722b7259"
   file: src/libraries/BN254.sol
   line: 236
   has: success := staticcall(pairingGas, 8, input, mul(12, 0x20), out, 0x20)
@@ -51,7 +51,7 @@ checks:
   - justification
   - what
 - id: c7
-  source: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
+  source: "0x59a6f1539fc71d340e3e9efa92e85509722b7259"
   file: lib/openzeppelin-contracts-upgradeable/contracts/access/OwnableUpgradeable.sol
   line: 102
   has: function transferOwnership(address newOwner) public virtual onlyOwner {
@@ -60,7 +60,7 @@ checks:
   - action
   - justification
 - id: chk-sig
-  source: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
+  source: "0x59a6f1539fc71d340e3e9efa92e85509722b7259"
   file: src/bls/BLSApkRegistry.sol
   has: function checkSignatures(bytes32 msgHash
   line: 128
@@ -69,7 +69,7 @@ checks:
   - evidence-1
   - what
 - id: chk-pair
-  source: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
+  source: "0x59a6f1539fc71d340e3e9efa92e85509722b7259"
   file: src/bls/BLSApkRegistry.sol
   has: BN254.safePairing(
   line: 178
@@ -78,13 +78,31 @@ checks:
   - evidence-2
   - what
 - id: chk-valid
-  source: '0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f'
+  source: "0x59a6f1539fc71d340e3e9efa92e85509722b7259"
   file: src/bls/BLSApkRegistry.sol
   has: require(signatureIsValid
   line: 150
   says: an invalid pairing result reverts
   for:
   - evidence-1
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000008ad2384aaf9525bd7b4d3f73e8cc07421af2046f0000000000000000000000000000000000000000000000000000000000001fe4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000020380000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x60069632546c9a08eff2da1e5d64cce33eefc9ad807755f8bc417888483f0dcb"
+  says: "this contract's code, its 2 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000059a6f1539fc71d340e3e9efa92e85509722b72590000000000000000000000000000000000000000000000000000000000001fe4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000020380000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x60069632546c9a08eff2da1e5d64cce33eefc9ad807755f8bc417888483f0dcb"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -120,9 +138,9 @@ This registry checks BN254 BLS quorum signatures from Manta's finality operators
 
 ## Evidence
 
-- [checkSignatures](https://etherscan.io/address/0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f#code) accepts a quorum only if the BN254 pairing verifies.
-- [trySignatureAndApkVerification](https://etherscan.io/address/0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f#code) runs the pairing precompile on the aggregate key.
-- [registerBLSPublicKey](https://etherscan.io/address/0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f#code) checks key possession with a BN254 pairing.
+- [checkSignatures](https://etherscan.io/address/0x59a6f1539fc71d340e3e9efa92e85509722b7259#code) accepts a quorum only if the BN254 pairing verifies.
+- [trySignatureAndApkVerification](https://etherscan.io/address/0x59a6f1539fc71d340e3e9efa92e85509722b7259#code) runs the pairing precompile on the aggregate key.
+- [registerBLSPublicKey](https://etherscan.io/address/0x59a6f1539fc71d340e3e9efa92e85509722b7259#code) checks key possession with a BN254 pairing.
 
 ## Reviewer notes
 
@@ -132,6 +150,7 @@ FinalityRelayerManager.VerifyFinalitySignature calls BLSApkRegistry.checkSignatu
 
 ### Checks
 
+- Etherscan shows source for 0x8ad2384aaf9525bd7b4d3f73e8cc07421af2046f only as a Similar Match of 0x59a6f1539fc71d340e3e9efa92e85509722b7259, which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Holds no ETH or tokens.
 - Ruled out: Oracle hook removed in Manta Pacific's current L2OutputOracle, so the withdrawal window cannot be shortened.
@@ -140,3 +159,4 @@ FinalityRelayerManager.VerifyFinalitySignature calls BLSApkRegistry.checkSignatu
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.

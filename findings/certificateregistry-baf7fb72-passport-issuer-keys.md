@@ -12,10 +12,10 @@ as_of: 2026-12-15
 block: 26639000
 contract:
   address: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
-  name: "CertificateRegistry"
+  name:
   project: zkpassport
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xbaf7fb72b8d1024f67f3e636db84c9639059e05d#code
   proxy_of:
   copies: 1
@@ -31,31 +31,31 @@ activity:
   last:
 impact: liveness
 action: Plan to trust only post-quantum issuer certificates in the registry root once passport issuers adopt them.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: oracle-only
-  source: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
+  source: "0x6863e9a6ff2d313fdee00869ea09b56006423c98"
   file: "src/RegistryInstance.sol"
   line: 112
   has: "require(msg.sender == oracle, \"Not authorized: oracle only\");"
   says: "only the oracle may post a new root"
   for: [what, evidence-1, justification]
 - id: batch-update
-  source: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
+  source: "0x6863e9a6ff2d313fdee00869ea09b56006423c98"
   file: "src/RegistryInstance.sol"
   line: 204
   has: "function batchUpdateRoots(RootInput[] calldata roots) external onlyOracle whenNotPaused {"
   says: "roots are posted by the oracle"
   for: [evidence-1, notes]
 - id: set-oracle
-  source: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
+  source: "0x6863e9a6ff2d313fdee00869ea09b56006423c98"
   file: "src/RegistryInstance.sol"
   line: 412
   has: "function setOracle(address newOracle) external onlyAdmin {"
   says: "the admin can replace the oracle"
   for: [notes, action]
 - id: root-valid
-  source: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
+  source: "0x6863e9a6ff2d313fdee00869ea09b56006423c98"
   file: "src/RegistryInstance.sol"
   line: 281
   has: "function isRootValid(bytes32 root, uint256 timestamp) external view returns (bool) {"
@@ -75,8 +75,8 @@ checks:
   says: "registry id 1, the certificate registry, is the issuer-root registry at the block"
   for: [what, evidence-2, notes]
 - id: team
-  source: "0xbaf7fb72b8d1024f67f3e636db84c9639059e05d"
-  file: "src/CertificateRegistry.sol"
+  source: "0x6863e9a6ff2d313fdee00869ea09b56006423c98"
+  file: "src/CircuitRegistry.sol"
   line: 2
   has: "// Copyright © 2025 ZKPassport"
   says: "the source names ZKPassport"
@@ -88,6 +88,24 @@ checks:
   min: 1
   says: "the oracle posted certificate roots in the 90 days to the block: the registry is in use"
   for: [notes]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000baf7fb72b8d1024f67f3e636db84c9639059e05d"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x191cebc80847b45aa5a3b62baf33819de273dd6c2363a654f8b2a7fb39a0e911"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000006863e9a6ff2d313fdee00869ea09b56006423c98"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x191cebc80847b45aa5a3b62baf33819de273dd6c2363a654f8b2a7fb39a0e911"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-16
@@ -110,8 +128,8 @@ This registry keeps the root of the passport and ID-card issuer certificates tha
 
 ## Evidence
 
-- [batchUpdateRoots](https://etherscan.io/address/0xbaf7fb72b8d1024f67f3e636db84c9639059e05d#code) and the other root setters run only for the registry's oracle.
-- [isRootValid](https://etherscan.io/address/0xbaf7fb72b8d1024f67f3e636db84c9639059e05d#code) is what verifiers ask, and the root registry names this contract as its certificate registry.
+- [batchUpdateRoots](https://etherscan.io/address/0x6863e9a6ff2d313fdee00869ea09b56006423c98#code) and the other root setters run only for the registry's oracle.
+- [isRootValid](https://etherscan.io/address/0x6863e9a6ff2d313fdee00869ea09b56006423c98#code) is what verifiers ask, and the root registry names this contract as its certificate registry.
 
 ## Reviewer notes
 
@@ -125,7 +143,7 @@ The root registry's registry id 1 is this contract. Its oracle posts Merkle root
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - admin() at block 26,639,000: 0x9cf1e6240f7e38c95eef14707395f5366687b502
-- Sourcify/Blockscout/Routescan for 0xbaf7fb72b8d1024f67f3e636db84c9639059e05d: verified, name CertificateRegistry
+- Etherscan shows source for 0xbaf7fb72b8d1024f67f3e636db84c9639059e05d only as a Similar Match of 0x6863e9a6ff2d313fdee00869ea09b56006423c98 (named CircuitRegistry there), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,639,000: 0.00 ETH + 0 priced tokens = $0
 - eth_getLogs RootUpdated from block 26,000,000 to 26,639,000: at least one event
 
@@ -133,3 +151,4 @@ The root registry's registry id 1 is this contract. Its oracle posts Merkle root
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
 - 2026-12-16: confirmer (parithosh:01a25f3a-cd7a, Zhipu (GLM)) read RootUpdated logs for the 90 days to the card block: the oracle posted roots. Impact set to liveness; the registry holds no funds and gates app decisions only.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

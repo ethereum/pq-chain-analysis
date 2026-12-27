@@ -12,10 +12,10 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: "0x5431da1e79ecca31714bf2e8094b24e3ce4c3e7d"
-  name: "PreimageOracle"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x5431da1e79ecca31714bf2e8094b24e3ce4c3e7d#code
   proxy_of:
   copies: 1
@@ -125,6 +125,7 @@ Fault proofs for the OP Stack chain OpenLedger Mainnet read recovered signers fr
 
 ### Checks
 
+- Etherscan shows source for 0x5431da1e79ecca31714bf2e8094b24e3ce4c3e7d only as a Similar Match of 0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b (PreimageOracle), so this address has no verified source of its own.
 - Block 26,438,999: every factory that created games in the 90 days to the block, its respected game, the game's `vm()` and the VM's `oracle()` ([consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json)). This contract serves 1 chain: OpenLedger Mainnet (permissioned, 2160 games in 90 days, $0).
 - Value is what a false root could release: each chain's portal, ETH lockbox and standard bridge at the block, ETH and the priced tokens ([values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json); addresses from the chain's SystemConfig where it answers, else from the Superchain registry or L2BEAT); not established for OpenLedger Mainnet (portal not found).
 - Executed with `eth_simulateV1` at the block and the study's behaviour wrapper at `0x01` ([script](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/scripts/s1_check.py)). The contract has never received a transaction, so no preimage was ever loaded on mainnet.
@@ -134,3 +135,4 @@ Fault proofs for the OP Stack chain OpenLedger Mainnet read recovered signers fr
 - 2026-11-25: reported and executed (study eip-8151-impact, area S: static flag, manufactured calls, dispute game factories).
 - 2026-11-25: reviewed by a refuter agent; value evidence committed and two value notes corrected; settled as reproduced.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

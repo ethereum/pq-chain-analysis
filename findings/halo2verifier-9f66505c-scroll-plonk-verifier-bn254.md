@@ -12,9 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x9f66505cb1626d06b50ef2597f41de6686e8f79a'
-  name: Halo2Verifier
+  name:
   project: scroll
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x9f66505cb1626d06b50ef2597f41de6686e8f79a#code
   copies: 1
   upgradeable: 'no'
@@ -488,6 +488,7 @@ ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) checks bundle proofs t
 
 ### Checks
 
+- Etherscan shows source for 0x9f66505cb1626d06b50ef2597f41de6686e8f79a only as a Similar Match of 0xd1638c0c7bd6bf49d655d855d353ac8b4f949582 (Halo2Verifier), so this address has no verified source of its own.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not-affected (no batch reaches it): rejected because the Scroll Safe could register this wrapper again with one updateVerifier call (reuse).
 - Ruled out: Other timelock proposers may exist: the role is not enumerable, and only the Scroll Safes named in public lists were tested.
@@ -497,3 +498,4 @@ ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) checks bundle proofs t
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

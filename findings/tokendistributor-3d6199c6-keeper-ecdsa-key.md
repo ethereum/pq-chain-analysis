@@ -12,10 +12,10 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86'
-  name: TokenDistributor
+  name: null
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86#code
   proxy_of: null
   copies: 1
@@ -31,11 +31,11 @@ activity:
   last: null
 impact: funds-loss
 action: Move keeper authority to post-quantum keys; the owner replaces keepers with setAuthorizedKeeper.
-evidence_level: source
+evidence_level: bytecode
 primitive: ecrecover
 checks:
 - id: claim
-  source: '0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86'
+  source: "0x865e1268f8a5fe2021216ddbe2becabd5aba7595"
   file: src/token-distributor/TokenDistributor.sol
   line: 60
   has: external onlyKeeper {
@@ -45,7 +45,7 @@ checks:
   - evidence-1
   - justification
 - id: payout
-  source: '0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86'
+  source: "0x865e1268f8a5fe2021216ddbe2becabd5aba7595"
   file: src/token-distributor/TokenDistributor.sol
   line: 67
   has: IERC20(_tokenAddress).safeTransfer(_account, _amount);
@@ -55,7 +55,7 @@ checks:
   - evidence-1
   - justification
 - id: keeper-gate
-  source: '0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86'
+  source: "0x865e1268f8a5fe2021216ddbe2becabd5aba7595"
   file: src/access/KeeperManager.sol
   line: 46
   has: if (!authorizedKeepers[_ERC2771MsgSender()]) {
@@ -64,7 +64,7 @@ checks:
   - what
   - notes
 - id: setter
-  source: '0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86'
+  source: "0x865e1268f8a5fe2021216ddbe2becabd5aba7595"
   file: src/access/KeeperManager.sol
   line: 61
   has: function setAuthorizedKeeper(address _keeper, bool _authorized) external onlyOwner {
@@ -118,7 +118,7 @@ checks:
   for:
   - whose
 - id: owner-withdraw
-  source: '0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86'
+  source: "0x865e1268f8a5fe2021216ddbe2becabd5aba7595"
   file: src/token-distributor/TokenDistributor.sol
   line: 113
   has: function withdrawERC20(address _recipient, uint256 _amount, address _tokenAddress) external onlyOwner {
@@ -126,6 +126,24 @@ checks:
   for:
   - whose
   - justification
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000003d6199c6f6091fb215c1a1c906b08a4bfcc3ac86"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xa1496b3a395deb02baf3d2d2a5dc1fe65f5511895058c8ab503fffdbc4fc46df"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, notes, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000865e1268f8a5fe2021216ddbe2becabd5aba7595"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xa1496b3a395deb02baf3d2d2a5dc1fe65f5511895058c8ab503fffdbc4fc46df"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, justification, notes, what, whose]
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
@@ -154,8 +172,8 @@ This distributor pays out any token it holds to any account when an authorized k
 
 ## Evidence
 
-- [claimERC20](https://etherscan.io/address/0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86#code) sends any amount of any token to the account named, and only checks that the caller is a keeper.
-- [setAuthorizedKeeper](https://etherscan.io/address/0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86#code) lets the owner add or remove keepers.
+- [claimERC20](https://etherscan.io/address/0x865e1268f8a5fe2021216ddbe2becabd5aba7595#code) sends any amount of any token to the account named, and only checks that the caller is a keeper.
+- [setAuthorizedKeeper](https://etherscan.io/address/0x865e1268f8a5fe2021216ddbe2becabd5aba7595#code) lets the owner add or remove keepers.
 
 ## Reviewer notes
 
@@ -172,7 +190,7 @@ State at the block: one keeper, 0xfb563bc096b4c747071ee6c46f101ad876471034, is a
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,438,999: 0x1548c73d55e3d3000b5351852790b05fc67d2b28
-- Sourcify/Blockscout/Routescan for 0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86: verified, name TokenDistributor
+- Etherscan shows source for 0x3d6199c6f6091fb215c1a1c906b08a4bfcc3ac86 only as a Similar Match of 0x865e1268f8a5fe2021216ddbe2becabd5aba7595 (TokenDistributor), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,438,999: 0.00 ETH + 1 priced token = $1,039; the SNX is the operator's to distribute, since the owner can withdraw it and no user has a claim on it, so `whose` is operator
 - Read: isTrustedForwarder(Infinex forwarder) true at the block, the owner (scaffold), authorizedKeepers for the keeper read from its authorization log, the claim transaction's calldata. Keepers are a mapping, so the read is for the one keeper the deployment's log names.
 
@@ -180,3 +198,4 @@ State at the block: one keeper, 0xfb563bc096b4c747071ee6c46f101ad876471034, is a
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-15: read again for confirmation; the keeper read at the block and its signed claim found, `whose` set to operator, the keeper question settled.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
