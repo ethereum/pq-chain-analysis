@@ -3,8 +3,8 @@ id: contract-2e47dccd-frost-approved-income
 format: 2
 title: A Bitcoin pool's income rules rest on one signing group's recoverable key
 status: candidate
-severity:
-justification:
+severity: CRITICAL
+justification: Three forged keys pay the income to the forger; the vault and the contracts it asks can't be changed.
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -29,9 +29,9 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
-evidence_level: trace
+impact: funds-loss
+action: Deploy a new vault behind an approval that checks post-quantum signatures and send the income there.
+evidence_level: executed
 checks:
 - id: approver
   bytecode: "0x2e47dccdeb2b28dc7a2671db3fd2238a67c49cad"
@@ -77,6 +77,36 @@ checks:
   is: 340550000000
   says: "the vault holds pool shares worth 34 satoshi at 18 decimals"
   for: [what, notes]
+- id: fork-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/dc4afc820ba15d63afa807225bf32b7607836eb8/frost-income/README.md
+  says: "a forged approval alone is refused; with both custodians' acknowledgements the forger claims a day's income"
+  for: [what, evidence-3, justification, notes]
+- id: custodian-1
+  code: "0xba3d60883b35eb8836b38af0d4780833805bf5be"
+  is: empty
+  says: "the first custodian is a plain account"
+  for: [notes]
+- id: custodian-1-key
+  nonce: "0xba3d60883b35eb8836b38af0d4780833805bf5be"
+  min: 1
+  says: "it has sent transactions, so its public key is known"
+  for: [justification, notes]
+- id: custodian-2-key
+  nonce: "0x200e2e1cefd40708a43fa4ec88d6c9c3fcbebc58"
+  min: 1
+  says: "so has the second"
+  for: [justification, notes]
+- id: no-setter
+  selector: "0x2e47dccdeb2b28dc7a2671db3fd2238a67c49cad"
+  fn: "transferOwnership(address)"
+  absent: true
+  says: "the vault has no owner to hand over"
+  for: [justification, action]
+- id: registry-fixed
+  bytecode: "0x2e47dccdeb2b28dc7a2671db3fd2238a67c49cad"
+  has: "7c399e6c6dbfc361fd7f8e3eaf1fe1e70882cc5e"
+  says: "the custodian registry is a constant of the code too"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -88,18 +118,19 @@ related: [contract-4e677e6d-frost-approved-withdrawal]
 
 ## What happens
 
-This vault holds the fee income of a Bitcoin pool and pays it to stakers. Its settings and each day's distribution need an approval that a 2-of-2 signing group gives with one secp256k1 key. A quantum attacker who recovers that key can approve operations in the group's place.
+This vault holds the fee income of a Bitcoin pool and pays it to stakers. Its settings and each day's distribution need an approval that a 2-of-2 signing group gives with one secp256k1 key. A quantum attacker with that key and the two custodians' account keys can pay the income to itself.
 
 ## Evidence
 
 - The [code](https://etherscan.io/address/0x2e47dccdeb2b28dc7a2671db3fd2238a67c49cad#code) uses up an approval of the [approval contract](https://etherscan.io/address/0x4e677e6d523981d7c810a0af008dc4aeda64787c#code) before it acts.
 - [The approved operation](https://etherscan.io/tx/0xaa7cc1df4d7c4763896b5000c7efb6e9ebbe2d0b4ed391827de959edef88b092) that set the vault's income source uses up an approval of that contract; with the approval taken out, the same call is refused.
+- [On a fork](https://github.com/ethereum/pq-chain-analysis/blob/dc4afc820ba15d63afa807225bf32b7607836eb8/frost-income/README.md), a forged approval with both custodians' acknowledgements paid a day's income to the forger; the approval alone was refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a card of its own (contract-4e677e6d-frost-approved-withdrawal). A 2-of-2 FROST group signs one secp256k1 Schnorr signature over an operation; the coordinator 0x1e7aaacb checks it and 0x4e677e6d records the operation as approved, for one named contract to use once. Three kinds of call use an approval here: approving a token, setting the two addresses income comes from, and starting a day's distribution, which also adds reimbursements owed to named accounts (claimReimbursement pays them). Each also asks the custodian registry 0x7c399e6c for an acknowledgement of the operation by both custodians, sent from their own accounts, so a forger needs those two account keys as well.
+Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a card of its own (contract-4e677e6d-frost-approved-withdrawal). A 2-of-2 FROST group signs one secp256k1 Schnorr signature over an operation; the coordinator 0x1e7aaacb checks it and 0x4e677e6d records the operation as approved, for one named contract to use once. Three kinds of call use an approval here: approving a token, setting the two addresses income comes from, and starting a day's distribution, which also adds reimbursements owed to named accounts (claimReimbursement pays them). Each also asks the custodian registry 0x7c399e6c for an acknowledgement of the operation by both custodians, sent from their own accounts, so a forger needs those two account keys as well. The custodians' registry and the approval contract are constants, and adding or removing a custodian asks for the same approval and acknowledgements (tried on the fork: refused with the approval alone). Rated CRITICAL (exposure rubric): pooled income taken with forged keys, and nobody can change the check.
 
 ### Checks
 
@@ -116,7 +147,4 @@ Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a car
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: reported for #5792: this contract began to use the group's approvals after the block #247 was scanned to.
-
-### Questions
-
-- Can a forged approval, with both custodians' acknowledgements forged as transactions, pay the vault's income to an outsider (a distribution that adds a reimbursement)? The code suggests it; no such call was run. Severity, impact and action wait for that.
+- 2026-12-27: the open question answered on a fork (what a forged approval pays out); severity, impact and action filled.

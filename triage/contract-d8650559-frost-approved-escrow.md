@@ -124,4 +124,4 @@ Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a car
 
 ### Questions
 
-- Can a forged approval take users' shares out of the escrow, for example through a recovery contract? None is set, and no such call was run. Severity, impact and action wait for that.
+- Tried on a fork at the block, with a forged approval: naming the attacker as recovery contract, deposit registry, callback registry or pool is refused, and the recorded payment can't be recorded again. A payment of the forger's choice takes effect here only once Bitcoin has mined it. Could a real recovery contract, which only the factory 0x3e850192 deploys, pay waiting shares to a forger? Severity, impact and action wait for that.

@@ -124,4 +124,4 @@ Part of the Bitcoin custody system whose approval contract, 0x4e677e6d, is a car
 
 ### Questions
 
-- A mint also needs a proven Bitcoin transaction. Is there a deposit a forger can prove that did not pay the pool? Severity, impact and action wait for that.
+- Tried on a fork at the block, with a forged approval: naming the attacker as transfer gateway or admission contract is refused, because both are set for good, and the credited deposit can't be credited again. A new mint also needs a proven Bitcoin transaction to the group's address. Could a forger who controls that address send a deposit, mint, and take the Bitcoin back? Severity, impact and action wait for that.
