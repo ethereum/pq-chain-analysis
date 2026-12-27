@@ -3,8 +3,8 @@ id: contract-dc324f45-signer-quorum
 format: 2
 title: "Hyperlane module for chain 3501 trusts one ECDSA validator key"
 status: confirmed
-severity: LOW
-justification: "One forged key passes any message; the route's owner can switch it to another module with a setting."
+severity: MEDIUM
+justification: "One forged key passes any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 1 validator with threshold 1; route 0x29ebf8d8 holds 10,226.08 JFIN, paid out by a made-up message; the route's owner switches it with setInterchainSecurityModule."
   claims: "4703d4d1beb8f0071185d14b1edb15d4a5be2b52eb107792a3e4854211637bd6"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (the route's own owner, 0x124f5438, can name another module for it with one setter call (setInterchainSecurityModule on 0x29ebf8d8)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "751ae14d864c718e98d019501f3b5abd5ae6259073d50eb5483e8e8fb108415e"
 related: []
 ---
 
@@ -200,7 +206,7 @@ This Hyperlane module decides whether a message from chain 3501 is genuine: its 
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module by naming it directly. The route holds no priced token; it holds a token with no price here: 10,226.08 JFIN. An aggregation module wants one of two: this module or 0x97add996, with the same validators and the same threshold, so one validator key is enough for the route. The route transfers its token JFIN to the recipient on a passing message. Rated LOW (exposure rubric, step 3): the route's own owner, 0x124f5438467d5d685bf3c54ecf13b1a535062f72, can name another module for it with one setter call (setInterchainSecurityModule on 0x29ebf8d8b218ec47b9935b9ea77fb00899f8ab5e).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module by naming it directly. The route holds no priced token; it holds a token with no price here: 10,226.08 JFIN. An aggregation module wants one of two: this module or 0x97add996, with the same validators and the same threshold, so one validator key is enough for the route. The route transfers its token JFIN to the recipient on a passing message. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route's own owner, 0x124f5438467d5d685bf3c54ecf13b1a535062f72, can name another module for it with one setter call (setInterchainSecurityModule on 0x29ebf8d8b218ec47b9935b9ea77fb00899f8ab5e). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -220,3 +226,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 - 2026-12-25: MEDIUM to LOW (step 3): the route's own owner, 0x124f5438467d5d685bf3c54ecf13b1a535062f72, can switch it to another module with a setting.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
 - 2026-12-25: stands under the owner's answers of 2026-12-25: one owner, no route left unfixed.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.
