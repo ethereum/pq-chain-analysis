@@ -2,7 +2,7 @@
 id: dvn-d42306df-dvn-signer-key
 format: 2
 title: "LayerZero verifier counted by a test token rests on one forgeable key"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The key forges one of five approvals a token with no supply needs; its owner can drop it with one call."
 category: quantum-exposure
@@ -54,12 +54,19 @@ checks:
 - {"id": "app-name", "call": "0x2ed930413c744823c4c8677b594d7209f5fd8a91", "fn": "name()(string)", "is": "MyOFT", "says": "the application is a token named MyOFT", "for": ["what", "evidence-2"]}
 - {"id": "app-supply", "call": "0x2ed930413c744823c4c8677b594d7209f5fd8a91", "fn": "totalSupply()(uint256)", "is": 0, "says": "MyOFT has no supply on Ethereum", "for": ["what", "notes"]}
 - {"id": "owner-eoa", "code": "0x56b0a1ec5932f6cf6662bf85f9099365faaf3ecd", "is": "empty", "says": "the account that sets MyOFT's verifiers has no code", "for": ["evidence-3", "notes"]}
+- {"id": "arbitrum-other-key", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/56c2a6736363e6024180036d2419af5aad53bc25/dvn-signers/README.md", "says": "the 16 approvals sent to the counterpart on Arbitrum recover to another key", "for": ["notes"]}
 sources:
 - who: "skylenet:T-01a2b3de-a242-75f1-bfd3-59b1945cda95"
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One signer and a quorum of one; the forge pair shows the key alone names an administrator; only MyOFT's current settings list it, and its owner can drop it."
+  claims: "369260b528e0b8208b71150fbc7d9c64908db9df11d25c2cb32d920e1f1f16b6"
 related: []
 ---
 
@@ -77,7 +84,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 ### Mechanism
 
-An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. setSigner takes an address, so the operator can only change to another ECDSA key. MyOFT's settings for endpoints 30110 and 30184 require four verifiers (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433) and any one of 34 optional ones, this one among them. A forged approval counts only with the four required ones forged too.
+LayerZero's own registry calls this verifier Zenrock and marks it deprecated. An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. setSigner takes an address, so the operator can only change to another ECDSA key. MyOFT's settings for endpoints 30110 and 30184 require four verifiers (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433) and any one of 34 optional ones, this one among them. A forged approval counts only with the four required ones forged too. The signer has sent no transaction on Ethereum, and this verifier has submitted no approval there. Its counterpart on Arbitrum (0x3b65e87e) names the same signer, but another key signed all 16 approvals sent to it. So no signature by this key was found: an attacker waits for its first one, or takes one from a chain not read here.
 
 Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
 
@@ -89,12 +96,10 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - XATU traces from block 26,040,000 to 26,710,999 show no call into this verifier and no call from it.
 - The proof uses a test key whose signer slot is set by a state override, and Multicall3 for the reads before and after. setConfig was simulated with the same settings less this verifier, from MyOFT's delegate and from another account.
 - value at block 26,710,000: 0.00 ETH + 0 priced tokens = $0.
+- Second reading: of every mainnet log from block 19,700,000 whose data holds this address, the only receive settings are ReceiveUln302's, and of the applications they set, only MyOFT lists it now.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26710000.
 - 2026-12-26: judgment written for issue #5637; proposed LOW.
-
-### Questions
-
-- The signer has sent no transaction, and this verifier has submitted no approval on Ethereum. Has its key signed on any chain, so that its public key is known?
+- 2026-12-27: read again for #5637; the question on the signer's public key answered in Mechanism.
