@@ -17,3 +17,16 @@ Read for seven tokens: USDC, USDT, WETH, WBTC, rETH, AAVE and UNI. Swap's approv
 **OTC wrapper** (`otc_execute_order.py`, output `otc_execute_order.txt`). A stand-in buyer with 1,000 USDC approved places a new order, and the listed market maker `0x54c39a7f` fills it with USDC collateral. All 32 WETH and WBTC runs pass (puts and calls, 130,000 and 400,000 USDC of collateral, two expiries), and the buyer's 1,000 USDC go to the market maker less a fee of about 46 USDC. The third listed underlying, `0x3832d2f0`, has no price any more, so its eight runs stop at `placeOrder`.
 
 `role.py` reads the node; set its address in `U`.
+
+**Cega** (`0x7a67d5eb`). The last recorded status of all 506 vaults, from the router's `CommonVaultStatusUpdated` and `VaultStatusUpdated` logs of blocks 18,670,829 to 26,650,000:
+
+| Last status | Vaults |
+|---|---|
+| Deposits open | 6 |
+| Awaiting settlement | 6 |
+| Settled | 1 |
+| Fees collected | 1 |
+| Withdrawal queue processed | 240 |
+| Zombie | 252 |
+
+None is in "traded", the status in which the final price is first read. `getVault` shows all six in "awaiting settlement" as defaulted, and `settleVault` refuses a defaulted vault. Five of them use Pyth and hold nothing; the sixth, `0xda210be5`, holds 1.108 units of its asset and uses Pendle, not Pyth. The router's last log of a vault's status is at block 21,535,507.
