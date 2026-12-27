@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
-  name: "BridgeContract"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x28e80e7746def30dd5549b7e4b224bcab2271510#code
   proxy_of:
   copies: 1
@@ -31,38 +31,38 @@ activity:
   last:
 impact: funds-loss
 action: Deploy a bridge that checks post-quantum signatures and move the funds; new BLS group keys do not help.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: withdraw
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1449
   has: "function withdraw(WithdrawalCommand calldata cmd) external nonReentrant onlyNormalOperation {"
   says: withdraw releases ETH or tokens on a signed command
   for: [what, evidence-1]
 - id: sig
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1480
   has: "if (!_verifyBLSSignature(groupKey, messageHash, cmd.signature)) {"
   says: the command needs the epoch group's BLS signature
   for: [what, evidence-1]
 - id: pay
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1497
   has: "IERC20(cmd.tokenContract).safeTransfer(cmd.recipient, cmd.amount);"
   says: a verified withdrawal pays the signed recipient
   for: [what, evidence-1]
 - id: mint
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1551
   has: "_mint(cmd.recipient, cmd.amount);"
   says: mintWithSignature mints WGNK on the same kind of signature
   for: [what, evidence-1]
 - id: rotate
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1426
   has: "require(_verifyTransitionSignature(prevGroupKeyStruct, newGroupKeyStruct, validationSig, epochId - 1), \"Invalid transition signature\");"
@@ -86,7 +86,7 @@ checks:
   says: the bridge's source chain is the Gonka chain
   for: [notes]
 - id: wrapped-gonka
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1308
   has: 'constructor(bytes32 _gonkaChainId, bytes32 _ethereumChainId) ERC20("Wrapped Gonka", "WGNK") {'
@@ -98,6 +98,24 @@ checks:
   is: 0
   says: no WGNK has been minted at the block
   for: [notes]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000028e80e7746def30dd5549b7e4b224bcab2271510"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x7cd3c5f1705e27cf10e5d45c1bfd5d3d9413c074ad2e6fa4da70a4916dc96a75"
+  says: "this contract's code hashes to this"
+  for: [evidence-1, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000972a7a92d92796a98801a8818bcf91f1648f2f68"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x7cd3c5f1705e27cf10e5d45c1bfd5d3d9413c074ad2e6fa4da70a4916dc96a75"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [evidence-1, notes, what]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -110,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and mintWithSignature check the epoch group's BLS12-381 signature (BridgeContract.sol:1480) before paying or minting; not a proxy, and the four copies hold 0 ETH and 0 WGNK."
   claims: "bb92e54e6df12a07c5c578367a739b12bff82356e7659622e8be21b2a6a42baa"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "795bc75d5e03c22362696c6f65047ea15a301f87857428a5d4fe2458f1a2850b"
 related: []
 ---
 
@@ -135,6 +159,7 @@ deployment users move to; it holds nothing at the block.
 
 ### Checks
 
+- Etherscan shows source for 0x28e80e7746def30dd5549b7e4b224bcab2271510 only as a Similar Match of 0x972a7a92d92796a98801a8818bcf91f1648f2f68 (BridgeContract), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Block 26,588,000: the source lines (Blockscout), the pairing marker, no implementation slot; the scaffold's value.
 - Activity from XATU traces.
 
@@ -143,3 +168,4 @@ deployment users move to; it holds nothing at the block.
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
 - 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
