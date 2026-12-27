@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: Set and rotate the signer through the delayed proposal before its account takes code, or give that code an ERC-1271 answer.
 evidence_level: bytecode
 checks:
@@ -104,6 +103,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x05b07f492dc2f2f98ebbd7e7817afe5256d3976f"
+  data: "0x3f8a2b2c000000000000000000000000abababababababababababababababababababab"
+  from: "0x899c9031d08f8c488468911f0a1c21e9a64b3cc9"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (proposeSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x05b07f492dc2f2f98ebbd7e7817afe5256d3976f"
+  data: "0x3f8a2b2c000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call and applySigner the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -128,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers against a stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; the signed path is dormant at the block."
   claims: "bfc70cc0ae4d2481cd3407901e6688480ae94efae960fde1e1de6225c86e2067"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "4ff23680a6778d4a748e979787328cd0cafec5a913e41aa00d15b3674b586ebc"
 related: []
 ---
 
@@ -152,6 +175,7 @@ validatePaymasterUserOp reads the stored signer (slot 4) and checks the paymaste
 - The signed path is dormant: signer zero, pendingSigner zero, and no deposit at the EntryPoint. The owner, an EIP-7702-delegated account whose direct calls keep working, can propose a signer and apply it after the delay; anyone can fund the deposit.
 - Ruled out: a direct twin. The signer's signature authorizes sponsorship for others; no function lets the signer act directly instead.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- Covered: the owner 0x899c…3cc9 replaces the signer by proposeSigner, a direct call, then applySigner (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
@@ -159,3 +183,4 @@ validatePaymasterUserOp reads the stored signer (slot 4) and checks the paymaste
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-11: confirmed on #1553; the signed function and the ECDSA-then-ERC-1271 order decoded from bytecode, the path called dormant (not closed), and withdrawTo, absent from the code, dropped from the evidence; rating stands.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

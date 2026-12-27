@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Have the owner add a new signer with addSigner and remove the old one before its account takes real code.
 evidence_level: bytecode
 checks:
@@ -142,6 +141,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x49f26881b5ea4d3f3d451c7faa4bca1b4aebcd97"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x5a9dd5c3f9836b0c76b40f14bfbe9cf742b828fd"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (addSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x49f26881b5ea4d3f3d451c7faa4bca1b4aebcd97"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "6ad4d6aa5fea80023dd5f875744d3455d1aef56bf55aa8013160a7c835781906"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "338898b0ccb11f518ee5d568830cd7526f9f65bf5fa33e8188b69a683e824c50"
 related: []
 ---
 
@@ -192,9 +215,11 @@ The code is unverified. validatePaymasterUserOp is in its dispatch table; builds
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a break with nobody migrating: not tested; the code is unverified and no replay is listed.
+- Covered: the owner 0x5a9d…28fd replaces the signer by addSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

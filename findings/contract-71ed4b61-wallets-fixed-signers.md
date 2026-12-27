@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: "funds-locked"
+impact: "liveness"
 action: "Move the wallet's funds out before the key's account takes code that can't vouch for its signatures."
 evidence_level: "executed"
 checks:
@@ -118,6 +118,13 @@ checks:
   is: "0x"
   says: this EntryPoint runs a bundle sent by a caller with code, so the owner can send its own operation
   for: [what, justification]
+- id: no-deposit
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  fn: balanceOf(address)(uint256)
+  args: ["0x71ed4b6158aa715a99b5f3b5bea561021fb37bb6"]
+  is: 0
+  says: the wallet has no deposit in EntryPoint v0.7
+  for: [notes]
 sources:
 - study: ecrecover-caller-census
   who: "parithosh:01a257b2-46d3, Claude"
@@ -131,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: wallet takes only EntryPoint v0.7, whose handleOps accepts a caller with code, so the owner vouches first (covered); owner has only a 7702 delegation; funds-locked if unprepared"
   claims: "5cc2c97195351cf27130fc50bcee599f260521afebe3b46c77764e60158abc39"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner in slot 0 is the only signer, no setter; EntryPoint v0.7 takes handleOps from a caller with code, so the owner vouches; no deposit, ETH or token: liveness."
+  claims: "580c042258b2631ab1616bb7e50ea8d92a11b0dd36e8aa4adbd87b8b85c8ef4a"
 related: []
 ---
 
@@ -160,9 +173,11 @@ Unverified, 1,794 bytes, no proxy. validateUserOp takes only EntryPoint v0.7, re
 - value at block 26,716,000: 0.00 ETH + 0 priced tokens = $0
 - Copies: 0x363c2eb9 has the same code. The owner 0xa2263e0a is an EIP-7702 account, which still recovers.
 - Its one use is a validation in a trace of tx 0xc88b2ee9; the operation around it reverted.
+- Nothing at stake: the wallet holds no ETH or priced token, has no EntryPoint deposit and has run no operation, so its impact is liveness.
 - Covered by the amended EIP-8151: the owner can send its own operation to EntryPoint v0.7, which takes handleOps from a caller with code, and the wallet's code never reads the transaction's origin.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716000.
 - 2026-12-26: read for #5655; the review could not read it at its own block, where it had no code yet.
+- 2026-12-27: sorted for #5758: covered by the vouch, the owner sends its own operation; impact funds-locked to liveness, as nothing is at stake (check no-deposit).

@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. A user of the wallet sends the call and is not the holder of the Volta key, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "80f620aa5feec57598167a1288722bee43116cb629b420478bd05934af9e4413"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
+  claims: "be96c316cf7766e1a199957f0d415f39b1b82a7a26384571445cec1e40267a9d"
 related: []
 ---
 
@@ -265,10 +271,10 @@ The proxy runs the unverified VoltaAccount implementation, an ERC-4337 account o
 
 - Header facts: this address alone, at block 26,438,999; 57 addresses run this code.
 - Ruled out: ERC-1271 for owners with code: the only STATICCALLs go to proxiableUUID, the EntryPoint (balanceOf, getNonce), the account itself and the precompile.
-- Ruled out: a key already off: the Volta key 0x8952...f2e1 has no code and nonce 0, so it is presumed live; the dossier's recoveries for this address include it, last at block 20,315,500 (a lead).
-- Ruled out: a direct call by an owner: updateOwners and upgradeTo revert 'account: not from EntryPoint'.
-- Ruled out: the two other owners can be replaced by updateOwners; with a threshold of 2 both must sign, so either moving to real code unprepared also stops the multi-signature path (a rotate notice the reader may link).
+- Ruled out: a key already off: the Volta key 0x8952...f2e1 has no code and nonce 0, so it is presumed live.
+- Ruled out: the two other owners can be replaced by updateOwners; with a threshold of 2 both must sign, so either moving to real code unprepared also stops the multi-signature path.
 - Ruled out: copies: 56 other proxies run this implementation with their own owners; this card states this address only. Nothing called it in the 90 days; it holds 0.127 ETH.
+- Stays `no-vouch`: a user of the wallet does not hold the Volta key, and only an upgrade that key signs can replace it (`upgsel`, `onlyep-upg`, `keepvolta`).
 
 ### Questions
 
@@ -280,3 +286,4 @@ The proxy runs the unverified VoltaAccount implementation, an ERC-4337 account o
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: a user of the wallet sends the call and is not the holder of the Volta key, so it stays no-vouch.
+- 2026-12-27: read again under the ruling on #5704: stays.

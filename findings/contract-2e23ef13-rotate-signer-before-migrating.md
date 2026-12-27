@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x52b7512c dispatches to 0x869; recovery STATICCALL to address 1 at 0x12f4; key fixed in code, no setter among owner functions; paymaster signer is not the sender: no-vouch"
   claims: "b109d5ea1d5eedfbe11924e35eb273604a840e183f6e9cc2b4b9ee259f02af21"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
+  claims: "6ecef3e6ab3e7dcfdd0ad3114f0940bb68b2d15730c3918bb8effcaa5b7e2a92"
 related: []
 ---
 
@@ -113,9 +119,11 @@ The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecreco
 - Header facts: this address alone, at block 26,660,000; not a proxy, no EIP-1967 slots; value 0.
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - The runtime code was decompiled from bytecode at the block; the key address appears in the code and the getter returns it on chain.
+- Stays `no-vouch`: the signer is fixed in the code (`key-code`), and the owner has no setter for it (`no-signer-setter`).
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that no function sets the signer.
+- 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.

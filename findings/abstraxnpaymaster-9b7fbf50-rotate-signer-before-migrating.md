@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one before moving a signer's account to real code.
 evidence_level: source
 checks:
@@ -135,6 +134,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x9b7fbf505863af3a4a0103430a89ae46df28dde0"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x3fff03852a6ebb812141f480678608392534f929"
+  is: "0x"
+  says: the admin replaces the signer by a direct call (addSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x9b7fbf505863af3a4a0103430a89ae46df28dde0"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
+- id: admin-role
+  call: "0x9b7fbf505863af3a4a0103430a89ae46df28dde0"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x3fff03852a6ebb812141f480678608392534f929"]
+  is: true
+  says: this account holds the default admin role at the block
+  for: [action, notes]
+- id: admin-live
+  nonce: "0x3fff03852a6ebb812141f480678608392534f929"
+  min: 1
+  says: the admin account has sent transactions
+  for: [action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -168,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer-set member in the bundler's transaction, where the signer's code cannot run first, so no vouch can be set; unfixed no-vouch holds."
   claims: "8a69ca1491ea2cee397b092952ccfeeb636948448e7881758ed1fed45c94f148"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "ae7ba53479a6c608e79347513412b323b79f7ddffcb88d56b0ee2d6cc5eec0da"
 related: []
 ---
 
@@ -192,13 +227,17 @@ validatePaymasterUserOp (only the EntryPoint 0x0000000071727De22E5E9d8BAf0edAc6f
 - Ruled out: a direct path without a signature: validatePaymasterUserOp is EntryPoint-only and both modes need a recovered signer.
 - Ruled out: a proxy or upgrade path: no DELEGATECALL and empty proxy slots (scaffold read); the code is not upgradeable.
 - Ruled out: a gas amount fixed in the code: the recovery goes through OpenZeppelin ECDSA, which uses plain ecrecover with all gas.
+- Covered: the admin 0x3fff…f929 replaces the signer by addSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
+
+- Role holders: RoleGranted fired only at deployment, for 0x3fff…f929, which got the admin and the manager role (`admin-role`).
 
 ### Questions
 
-- Which accounts hold DEFAULT_ADMIN_ROLE and MANAGER_ROLE, and which keys are in signers at the block: role grants and signer changes are only in the event logs (RoleGranted, SignerAdded, SignerRemoved).
+- Which keys are in signers at the block: the contract has emitted no signer event, so any signer was set at deployment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live admin replaces the signer by a direct call.

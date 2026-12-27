@@ -23,7 +23,6 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
-unfixed: no-vouch
 action: Replace a signer with addSigner and removeSigner before that signer's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -116,6 +115,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x3f093ed7e851ddac90b7f77e6580f7343e209d3c"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a"
+  is: "0x"
+  says: the admin replaces the signer by a direct call (addSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x3f093ed7e851ddac90b7f77e6580f7343e209d3c"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
+- id: admin-role
+  call: "0x3f093ed7e851ddac90b7f77e6580f7343e209d3c"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a"]
+  is: true
+  says: this account holds the default admin role at the block
+  for: [action, notes]
+- id: admin-live
+  nonce: "0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a"
+  min: 1
+  says: the admin account has sent transactions
+  for: [action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -146,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer key in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "474265096bfe90a5f25c5261c1b6759aae9034943512560bb2795089270df1f7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "d42934b1b88add127dab4d54d3054eee2b875320b49883cb4e6d1fadc81c5765"
 related: []
 ---
 
@@ -168,15 +203,15 @@ The code is unverified; this is read from the bytecode (OpenZeppelin-style ECDSA
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with real code: the bytecode has neither 0x1626ba7e nor 0x20c13b0b.
-- Ruled out: a signer set that nothing can change: addSigner and removeSigner exist, gated by two roles; who holds them is not established (see questions).
+- Ruled out: a signer set that nothing can change: addSigner and removeSigner exist, gated by two roles.
 - Ruled out: the bundler allowlist (isBundlerAllowed) compares the transaction sender, not a recovered signature, so it is not this issue.
+- Covered: the admin 0x39c8…773a replaces the signer by addSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
-### Questions
-
-- Who holds DEFAULT_ADMIN_ROLE (0x00..00) and MANAGER_ROLE (0x241ecf16...1b08) on 0x3f093ed7e851ddac90b7f77e6580f7343e209d3c at block 26,438,999? Needs the RoleGranted and RoleRevoked logs of this address from its deployment; hasRole on the transaction sender 0x433702256B464248DcbE403C1334757BE4eD9F26 and the signer is false for both roles. With no live holder nobody can replace the signer and the issue is fixed-signer, not rotate-signer.
+- Role holders: by the RoleGranted and RoleRevoked logs, 0x39c8…773a held both roles at the block (`admin-role`). It handed them to another account at blocks 26,550,648 to 26,550,723.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live admin replaces the signer by a direct call.

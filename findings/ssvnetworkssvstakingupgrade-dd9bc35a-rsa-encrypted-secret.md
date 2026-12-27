@@ -2,7 +2,7 @@
 id: ssvnetworkssvstakingupgrade-dd9bc35a-rsa-encrypted-secret
 format: 2
 title: SSV Network publishes validator key shares under breakable RSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A cluster quorum's RSA-2048 operator keys decrypt SSV's published shares, rebuilding validator keys; upgrade and rotate.
 category: classical-exposure
@@ -172,12 +172,22 @@ checks:
   has: "@author SSV Labs"
   says: the verified source names SSV Labs as the author
   for: [project]
+- id: recount
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/8ee12e69c4c41f819ea6f6aea3e65a003f0b632e/ssv-recount/README.md
+  says: "a second count at the block: 61,071 validators and 5,171,254 ETH active as noted; 1,305 with 0x00 credentials against 1,245"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c"
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and logs re-read at the block; totals recounted from another source match; shares are published under RSA-2048 keys, and MEDIUM follows the census ruling"
+  claims: "a6313b36206ca2c26047c8fee5e9c1eb36afd965d7a9f118d72af7c3c8f2d5f8"
 related: []
 ---
 
@@ -195,7 +205,7 @@ SSV Network publishes each operator's RSA-2048 public key and every validator's 
 
 ### Mechanism
 
-`registerOperator` stores only `keccak256(publicKey)` and emits `OperatorAdded(id, owner, publicKey, fee)`; the interface calls it "used for encrypting validator shares" (SSVOperators.sol:46-63, ISSVOperators.sol:16). `registerValidator` emits `ValidatorAdded(owner, operatorIds, pk, shares, cluster)` (SSVValidators.sol:147-150); shares are not stored: `validatorPKs[keccak256(pk, owner)]` holds only `keccak256(operatorIds) | 1` (ValidatorLib.sol:57). Operator count is 4, 7, 10 or 13 (ValidatorLib.sol:22-31). The SSV node parses shares as a 96-byte signature, a 48-byte share key and a 256-byte encrypted key per operator (`encryptedKeyLength = 256`, handlers.go:29,168-181). The SDK encrypts each share private key to the operator's RSA key with RSAES-PKCS1-v1_5 (utils.ts:54); operator keys are RSA-2048 (`keySize = 2048`, rsa_encryption.go:22). Splitting uses F = (n-1)/3 and degree n-F-1: n-F shares reconstruct the key, 3/5/7/9 of 4/7/10/13 (Threshold.ts:91-93). The BLS key signs exits, slashable messages, and for a 0x00 validator a withdrawal-address change (consensus-specs capella process_bls_to_execution_change).
+`registerOperator` stores only `keccak256(publicKey)` and emits `OperatorAdded(id, owner, publicKey, fee)` (SSVOperators.sol:46-63, ISSVOperators.sol:16). `registerValidator` emits `ValidatorAdded(owner, operatorIds, pk, shares, cluster)` (SSVValidators.sol:147-150); shares are not stored: `validatorPKs[keccak256(pk, owner)]` holds only `keccak256(operatorIds) | 1` (ValidatorLib.sol:57). The SSV node parses shares as a 96-byte signature, a 48-byte share key and a 256-byte encrypted key per operator (`encryptedKeyLength = 256`, handlers.go:29,168-181). The SDK encrypts each share private key to the operator's RSA key with RSAES-PKCS1-v1_5 (utils.ts:54); operator keys are RSA-2048 (`keySize = 2048`, rsa_encryption.go:22). Splitting uses F = (n-1)/3 and degree n-F-1: n-F shares reconstruct the key, 3/5/7/9 of 4/7/10/13 (Threshold.ts:91-93). The BLS key signs exits, slashable messages, and for a 0x00 validator a withdrawal-address change (consensus-specs capella process_bls_to_execution_change).
 
 `SSVNetworkSSVStakingUpgrade` inherits `SSVNetwork`; `_authorizeUpgrade` is `onlyOwner` (SSVNetwork.sol:98). No function changes an operator key or re-publishes shares, and the old events stay; an upgrade changes future encryption only. Exiting and re-depositing under a fresh key removes the exposure.
 
@@ -203,15 +213,11 @@ SSV Network publishes each operator's RSA-2048 public key and every validator's 
 
 - Block 26,639,553: proxy 0xdd9b…a4e1, implementation 0xa72a8f…08e9 (v2.0.0), admin slot empty, `owner()` 0xb350…e6b6 (Safe 1.3.0, 5-of-9, owners without code), `pendingOwner()` zero. Proxy holds 376.07 ETH and 5.31M SSV.
 - OperatorAdded from block 17,507,487: 2,368 operators; 2,335 carry an RSA-2048 key (2,323 ABI base64 PEM, 7 raw base64 PEM, 5 raw DER), 33 malformed test keys.
-- ValidatorAdded minus ValidatorRemoved: 296,953 − 234,827 = 62,126 active (4 operators 58,318, threshold 3; 7: 3,794, threshold 5; 13: 14, threshold 9; 10: 0). 61,560 have standard shares; 566 malformed (564 of 2 bytes), none on the beacon chain.
-- Beacon state at finalized slot 15,880,000 (block 26,639,553, state root 0x12d9e8…bdc5): 61,071 of 61,560 exist. 0x01: 55,986 (1,449,400 ETH effective); 0x02: 3,840 (3,684,352 ETH); 0x00: 1,245 (39,840 ETH, 32 ETH each; 1,244 active, 1 exiting). Active effective 5,171,254 ETH.
+- ValidatorAdded minus ValidatorRemoved: 296,953 − 234,827 = 62,126 active (4 operators 58,318, threshold 3; 7: 3,794, threshold 5; 13: 14, threshold 9; 10: 0). 61,560 have standard shares; 566 malformed (564 of 2 bytes), none on the beacon chain. Context, not re-run by a check; counted a second time from XATU (recount).
+- Beacon state at finalized slot 15,880,000 (block 26,639,553, state root 0x12d9e8…bdc5): 61,071 of 61,560 exist (recounted: the same, and the same active stake). 0x01: 55,986 (1,449,400 ETH effective); 0x02: 3,840 (3,684,352 ETH); 0x00: 1,245 (39,840 ETH, 32 ETH each; 1,244 active, 1 exiting). Active effective 5,171,254 ETH.
 - `value.usd` is the 0x00 stake a forged key can redirect: 39,840 ETH × ETH/USD $1,385.54226328 (Chainlink 0x5f4eC3Df…8419) = $55,200,004; 0x01/0x02 validators can be exited or slashed, not redirected.
-- `tools/find.py`: no card or row for the proxy, 0xafe8…66e4 (SSVNetworkViews) or 0xa72a…08e9.
 
 ### History
 
-- 2026-12-16: scaffolded by tools/new_finding.py at block 26639553; filed from discover task #2984 after a 10,000-block-window log scan and a beacon-state read.
-
-### Questions
-
-- Counts come from the full log scan and the beacon state; the checks re-run single events and code, not the totals.
+- 2026-12-16: scaffolded by tools/new_finding.py at block 26639553; discover task #2984.
+- 2026-12-27: the census session ruled that PQ-39 applies and MEDIUM stands (#3609). A second count from another source matches the totals, except 60 more validators with 0x00 credentials: that source lags on changes. Confirmed.
