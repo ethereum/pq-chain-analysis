@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the update manager to a registry that checks post-quantum signatures."
+action: "Point the update manager at a registry that checks post-quantum signatures, and move its admin Safe's owners to post-quantum accounts."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -191,6 +191,96 @@ checks:
   says: "the ETH / USD feed gives 1,559.36 at the block"
   for:
   - notes
+- id: fix-um-impl
+  storage: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000050c42deacd8fc9773493ed674b675be577f2634b'
+  says: the update manager runs this implementation behind its proxy
+  for:
+  - notes
+- id: fix-oracle-owner
+  call: '0xb7e8cc3f5fea12443136f0cc13d81f109b2ded7f'
+  fn: owner()(address)
+  is: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  says: the update manager owns the state oracle the bridge deposit reads
+  for:
+  - notes
+- id: fix-safe-threshold
+  call: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: the Safe that holds the manager's admin role acts on three of four owners
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-safe-owners
+  call: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  fn: getOwners()(address[])
+  is:
+  - '0x80957d62c7cc252e5dd2f8691a9afb3087f88fa1'
+  - '0x6e9f215876d210e5c8a197df598db2d8fe09f6c5'
+  - '0xbb305ba7dba4a3109e9dc0a55b740dcde083a335'
+  - '0x3bdbb422327dbd32ae593347e8b8404e77cfd040'
+  says: the Safe has four owners, all plain accounts at the block
+  for:
+  - notes
+- id: fix-safe-owner-1
+  nonce: '0x80957d62c7cc252e5dd2f8691a9afb3087f88fa1'
+  min: 100
+  says: one Safe owner key has sent over a hundred transactions
+  for:
+  - notes
+- id: fix-safe-owner-2
+  nonce: '0x6e9f215876d210e5c8a197df598db2d8fe09f6c5'
+  min: 100
+  says: a second Safe owner key has sent over a hundred transactions
+  for:
+  - notes
+- id: fix-safe-used
+  call: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  fn: nonce()(uint256)
+  is: 36
+  says: the Safe has executed 36 transactions
+  for:
+  - notes
+- id: fix-safe-no-guard
+  storage: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: 0
+  says: the Safe has no transaction guard
+  for:
+  - notes
+- id: fix-safe-upgrades-manager
+  call: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  data: '0x4f1ef28600000000000000000000000050c42deacd8fc9773493ed674b675be577f2634b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  is: 0x
+  says: the Safe can upgrade the update manager (run with its present implementation)
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-upgrade-stranger
+  call: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  data: '0x4f1ef28600000000000000000000000050c42deacd8fc9773493ed674b675be577f2634b00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: any other account is refused
+  for:
+  - notes
+- id: fix-safe-own-path
+  call: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  data: '0x6a761202000000000000000000000000b0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000644f1ef28600000000000000000000000050c42deacd8fc9773493ed674b675be577f2634b0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004100000000000000000000000080957d62c7cc252e5dd2f8691a9afb3087f88fa100000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x80957d62c7cc252e5dd2f8691a9afb3087f88fa1'
+  override:
+    '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000004': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: through the Safe's own execTransaction, with one signature standing for three, the upgrade runs
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -203,6 +293,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyUpdate accepts state updates on ECDSA validator weight above quorum; claimFor pays against that state from a deposit holding about $2.76M of users' tokens; a 3-of-4 Safe can upgrade the update manager or switch verifiers: MEDIUM fits."
   claims: "88af2c77cf26a52d042c71464ab50ef6eba5e43e5dc10f690cf9fa6a09893f77"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: the 3-of-4 Safe holds the manager's admin role and upgrades it by its own execTransaction (fix-safe-own-path ok); action now also names the Safe's owners."
+  claims: "d11196c4d5a7147ca92c698c76b16bb29cb40891eecaf6240f2db9b22b95d738"
 related:
 - validatorsregistry-72965045-rotate-signer-before-migrating
 ---
@@ -238,3 +334,4 @@ verifyUpdate (lines 74-99) recovers each signature with ECDSA, requires a stored
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at MEDIUM; value now what a forged update could release from the bridge deposit (escrow basis).
+- 2026-12-27: #5798: fixer checks; the action adds the Safe owners' move.

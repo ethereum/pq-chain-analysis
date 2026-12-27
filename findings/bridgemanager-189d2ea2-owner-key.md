@@ -3,8 +3,8 @@ id: bridgemanager-189d2ea2-owner-key
 format: 2
 title: Stacks NFT bridge mints on its owner key's ECDSA signature
 status: confirmed
-severity: MEDIUM
-justification: Forging the owner key mints unbacked collection NFTs; the fix is a new deployment users move to.
+severity: CRITICAL
+justification: "A forged owner key takes every NFT sent to the bridge and mints more; nobody can change the check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum signatures.
+action: "Bridge no NFTs here; deploy a bridge and collections that check post-quantum signatures."
 evidence_level: source
 checks:
 - id: recover
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "f6a056d22fe829af82f8a938625b37008938309e8d6940067cb928e60b3b032c"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 10 checks re-ran ok at block 26,600,000: bridge2Eth releases or mints an NFT on the owner key's ECDSA voucher; the signer must be the owner itself, transferOwnership only installs another ECDSA key."
+  claims: "3f1bad33c0131c8d843417c19eee03554f9c4e48305837abf6740b9a1db89160"
 related: []
 ---
 
@@ -147,7 +153,7 @@ The bridge hands a collection's NFT to any caller once its owner key signs the b
 
 ### Mechanism
 
-bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recovers the voucher signature with ECDSA (44) and requires owner() (46), refunds the unused fee (52), pays the fee (54) and transfers the NFT from the bridge to the caller when it exists (55-56), else mints it (58). bridge2Stacks moves the user's NFT into the bridge (NFT.sol 43). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge has seen no calls in 90 days and holds no priced value; the collections' holders bear the dilution. The code is immutable: no proxy, no upgrade selector. Rated MEDIUM (exposure rubric, step 3): the fix is a new deployment users move to.
+bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recovers the voucher signature with ECDSA (44) and requires owner() (46), refunds the unused fee (52), pays the fee (54) and transfers the NFT from the bridge to the caller when it exists (55-56), else mints it (58). bridge2Stacks moves the user's NFT into the bridge (NFT.sol 43). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge has seen no calls in 90 days and holds no priced value; the collections' holders bear the dilution. The code is immutable: no proxy, no upgrade selector. bridge2Stacks still takes NFTs in, and each collection has this bridge fixed in its code. The signer must be the owner itself, so an owner contract cannot approve one payout. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does.
 
 ### Checks
 
@@ -165,3 +171,4 @@ bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recover
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the payout (a voucher also releases NFTs the bridge holds, not only mints).
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.
