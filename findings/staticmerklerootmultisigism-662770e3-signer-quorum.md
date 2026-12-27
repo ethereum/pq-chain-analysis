@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane module for Tron trusts three of four ECDSA validator keys"
 status: confirmed
 severity: MEDIUM
-justification: "Three forged keys pass any message; its routes have six owners, who would each have to switch to another module."
+justification: "Three forged keys pass any message; its routes have five owners, who would each have to switch to another module."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -279,7 +279,7 @@ checks:
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000034000000000000000000000000000000000000000000000000000000000000003e0000000000000000000000000647c621ceb36853ef6a907e397adf18568e705430000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b000000000000000000000000000000000000000000000000000000000000000000000000000000004f7635a2f9795c10df260c2fc0a23e0f60b4829c0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000db5a42547f91d94aeb54c8bfab8b99d1003ac3fe0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000291a485fd288786728ba34052b95ddb60278ab490000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b0000000000000000000000000000000000000000000000000000000000000000000000000000000088ac0fc430130983c0ddeb4c22574056d8340ca80000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000000000000000000000000000f294f8dce5d9e1c80b9c9bca443d731f442692a50000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000048da5cb5b00000000000000000000000000000000000000000000000000000000"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000002c000000000000000000000000000000000000000000000000000000000000003400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003965ac3d295641e452e0ea896a086a9cd7c6c5b60000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003e0a78a330f2b97059a4d507ca9d8292b65b6fb500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000022ea0e66c9afe2879135f4d16b5627454c53877e000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000409dcc6874919d2194236e2f10b403e15cc7f149000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000469f45d05f8c3b3ce40d1640ffe66b795b1d2d220000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000003f13c1351ac66ca0f4827c607a94c93c82ad0913"
-  says: "who controls one route of each owner: 6 reads, no two owners the same"
+  says: "who controls one route of each owner: 6 reads; the timelock 0x469f45d0 acts for the group of the Safe 0x3965ac3d"
   for:
   - justification
   - action
@@ -300,6 +300,22 @@ checks:
   says: "the account 0xa7eccdb9 signs for the Safe 0x3965ac3d, so the two count as one owner"
   for:
   - notes
+- id: "one-proposer"
+  logs: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  from: 22949273
+  to: 22949273
+  count: 1
+  says: "the timelock that owns the route 0x88ac0fc4 named one proposer when it was set up"
+  for: [justification, notes]
+- id: "proposer"
+  call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"]
+  is: true
+  says: "that proposer is the Safe 0x3965ac3d, so the two count as one owner"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -312,6 +328,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 3 of 4 validators fixed in code; the USDT lockbox release runs at the block; six owners each switch their routes by a setter call, refused to another account."
   claims: "fb4fc67d714ee52974fdfea8a0059cdfe7878044b42743ff60ac48de9f4ee7a1"
+- who: "skylenet:T-01a2b168-96db-72f0-b387-4a2e4c8b45e4, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The timelock's PROPOSER_ROLE event is one at block 22,949,273 and the Safe holds the role, so the two count as one owner and six becomes five; MEDIUM and the other checks hold."
+  claims: "b746e74562c4c117d71e49c9a519bb9c42c4eb64c0e2afe5c11a2e199818adbf"
 related: []
 ---
 
@@ -329,7 +351,7 @@ This Hyperlane module checks messages from Tron: three of its four validators mu
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 9 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x647c621c 17,358.40 USDT; 0x4f7635a2 3.38 USDT; 0xdb5a4254 0.0000 WBTC). One of them holds a token with no price here: 678,646.99 WILC. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0x891458e8, with the same validators and the same threshold, so three validator keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Six independent owners would each have to act: 0x3965ac3d (2 routes), 0x3e0a78a3, 0x22ea0e66, 0x409dcc68, 0x469f45d0, 0x3f13c135. Accounts that share a Safe signer count as one. Nobody can change the module of Eco's order contract here (0xec03abb6), but once an order's deadline passes with no proof, any account can return its reward to its maker without a message. A forged proof before that takes the reward; about $106 was open in all of Eco's at the block. Nobody can fix 0xe2d6a63d, which no owner can switch; it releases nothing with a price ($0).
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever used Ethereum's Mailboxes; each one's module was followed at the block through routing and aggregation modules. 9 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0x647c621c 17,358.40 USDT; 0x4f7635a2 3.38 USDT; 0xdb5a4254 0.0000 WBTC). One of them holds a token with no price here: 678,646.99 WILC. Interchain accounts follow the default module too; they aren't counted. Don't add this value to others: other modules' cards count the same routes. An aggregation module wants one of two: this module or 0x891458e8, with the same validators and the same threshold, so three validator keys are enough for the largest route. 1 route also caps the amount with a rate limit (0x647c621c). The value also counts what routes release from elsewhere: 0x88ac0fc4 takes tokens from the lockbox 0x6d265c7d (300,492.78 USDT); 0x8a60e4ac takes tokens from the lockbox 0x935eaaab (2.20 USDT). Rated MEDIUM (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. Five independent owners would each have to act: 0x3965ac3d (3 routes), 0x3e0a78a3, 0x22ea0e66, 0x409dcc68, 0x3f13c135. Accounts that share a Safe signer count as one, and so does a timelock with the only Safe that can propose to it (0x469f45d0 with 0x3965ac3d). Nobody can change the module of Eco's order contract here (0xec03abb6), but once an order's deadline passes with no proof, any account can return its reward to its maker without a message. A forged proof before that takes the reward; about $106 was open in all of Eco's at the block. Nobody can fix 0xe2d6a63d, which no owner can switch; it releases nothing with a price ($0).
 
 ### Checks
 
@@ -339,11 +361,11 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - owner() and admin() at block 26,700,000: no answer
 - Etherscan for 0x662770e39bd9023c4a8f6b999b38812ac52993e1: verified, name StaticMerkleRootMultisigIsm
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: a caller check: any account can deliver a message.
-- Ruled out: a setter: the validators are part of the code.
+- Ruled out: a caller check and a setter.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: LOW to MEDIUM (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
+- 2026-12-26: #5330: six owners to five: the timelock 0x469f45d0 and the Safe 0x3965ac3d, its only proposer, are one party.

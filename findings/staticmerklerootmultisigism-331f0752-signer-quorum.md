@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-331f0752-signer-quorum
 format: 2
 title: "Hyperlane module for XLayer trusts two of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Two forged keys pass any message; the route's owner can switch it to another module with a setting."
+severity: MEDIUM
+justification: "Two forged keys pass any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: the module names 3 validators with threshold 2; route 0x6e34d5f4 mints TigerOG with a zero mint limit and holds none; the route's owner switches it with setInterchainSecurityModule."
   claims: "815a1a0c6ef1725b2a7121114c439534666882999cc6f4417c2b1a9bb7d88624"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (the route's own owner, 0xdbf7e43f, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "487f095cbbcd155e869bb36e7643ebf69054f6adfe28f5003d727cfdf71f70e5"
 related: []
 ---
 
@@ -257,7 +263,7 @@ This Hyperlane module decides whether a message from XLayer is genuine: two of i
 
 ### Mechanism
 
-verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module through a module of its own. The route's own module is an aggregation of a PausableIsm, 0x162c202229268970f06480beed0e8a82725a5b60, which passes any message unless its owner pauses it, and a routing module, 0xff641195, that hands a check for XLayer to 0xfb3c6556e6e20879ea74c2b3bdf3586a7bd25a4e. An aggregation module wants one of two: this module or 0xd6e73396, with the same validators and the same threshold, so two validator keys are enough for the route. The route mints its token TigerOG on a passing message; its mint limit is zero at the block and it holds none. Rated LOW (exposure rubric, step 3): the route's own owner, 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4e90ac603e4d832282a4696219e742480).
+verify(metadata, message) recovers two signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module through a module of its own. The route's own module is an aggregation of a PausableIsm, 0x162c202229268970f06480beed0e8a82725a5b60, which passes any message unless its owner pauses it, and a routing module, 0xff641195, that hands a check for XLayer to 0xfb3c6556e6e20879ea74c2b3bdf3586a7bd25a4e. An aggregation module wants one of two: this module or 0xd6e73396, with the same validators and the same threshold, so two validator keys are enough for the route. The route mints its token TigerOG on a passing message; its mint limit is zero at the block and it holds none. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): the route's own owner, 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b, can name another module for it with one setter call (setInterchainSecurityModule on 0x6e34d5f4e90ac603e4d832282a4696219e742480). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -278,3 +284,4 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 - 2026-12-25: MEDIUM to LOW (step 3): the route's own owner, 0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b, can switch it to another module with a setting.
 - 2026-12-25: confirmed by a second reader (#5309): checks re-run at the block; LOW by the route owner's setter (#5229).
 - 2026-12-25: stands under the owner's answers of 2026-12-25: one owner, no route left unfixed.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

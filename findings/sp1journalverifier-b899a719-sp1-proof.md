@@ -3,8 +3,8 @@ id: sp1journalverifier-b899a719-sp1-proof
 format: 2
 title: SP1JournalVerifier passes SP1 proofs that a BN254 attacker could forge
 status: confirmed
-severity: LOW
-justification: "A forged proof sets a false score root in its snapshot; Succinct, the gateway's owner, can freeze the route."
+severity: MEDIUM
+justification: 'A forged proof sets false vote weights; one account can switch in 14 days, once a new adapter is built.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; the snapshot's verifier setter can then re-point it."
+action: 'Build an adapter that checks a post-quantum proof, and schedule setZkVerifier through the Safe''s 14-day timelock.'
 evidence_level: source
 checks:
 - id: groth16-verification
@@ -148,6 +148,78 @@ checks:
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
   says: only the gateway's owner can freeze a route, which stops every proof through it
   for: [justification, action]
+- id: setter-role
+  call: '0xb496f02cf099f966ed12baa76a2a89f7e00919c6'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xb56660dd973371aa322644c54be4634423657e5045bdfd9a7a3b0b7c2a3d507e', '0x610753236320258090264ad835549d6059eb5102']
+  is: true
+  says: Safe 0x61075323 holds the snapshot's role 0xb56660dd, which setZkVerifier asks for
+  for: [justification, action, notes]
+- id: safe-owner
+  call: '0x610753236320258090264ad835549d6059eb5102'
+  fn: getOwners()(address[])
+  is: ['0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834']
+  says: that Safe has one owner, account 0x5885b93a
+  for: [notes]
+- id: safe-guard
+  storage: '0x610753236320258090264ad835549d6059eb5102'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: '0x000000000000000000000000bdaa4197cd9f021dfc71efe34d79f7e7f2680180'
+  says: the Safe has a transaction guard at 0xbdaa4197
+  for: [notes]
+- id: guard-refuses-owner
+  call: '0x610753236320258090264ad835549d6059eb5102'
+  data: '0x6a761202000000000000000000000000b496f02cf099f966ed12baa76a2a89f7e00919c60000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002496913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410000000000000000000000005885b93aabed8fa8bc56e2ab6cc38127ec77e83400000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
+  reverts_with: '0x733c785e0000000000000000000000005885b93aabed8fa8bc56e2ab6cc38127ec77e834'
+  says: with the guard in place, the owner's own Safe transaction calling setZkVerifier reverts
+  for: [notes]
+- id: timelock-module
+  call: '0x610753236320258090264ad835549d6059eb5102'
+  fn: isModuleEnabled(address)(bool)
+  args: ['0x616b848dcb6cd8a06f824f4ec2707754483cc5a7']
+  is: true
+  says: the Safe has the timelock 0x616b848d enabled as a module, which the guard doesn't check
+  for: [justification, action, notes]
+- id: timelock-proposer
+  call: '0x616b848dcb6cd8a06f824f4ec2707754483cc5a7'
+  fn: proposer()(address)
+  is: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
+  says: account 0x5885b93a, the Safe's owner, is the one that can schedule a call there
+  for: [justification, action, notes]
+- id: timelock-delay
+  call: '0x616b848dcb6cd8a06f824f4ec2707754483cc5a7'
+  fn: delay()(uint256)
+  is: 1209600
+  says: a scheduled call waits 14 days
+  for: [justification, action, notes]
+- id: owner-live
+  nonce: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
+  min: 131
+  says: that account is in use, with 131 transactions sent
+  for: [justification, notes]
+- id: owner-schedules
+  call: '0x616b848dcb6cd8a06f824f4ec2707754483cc5a7'
+  data: '0x3153823c000000000000000000000000b496f02cf099f966ed12baa76a2a89f7e00919c6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002496913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b00000000000000000000000000000000000000000000000000000000'
+  from: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
+  is: '0x57405a4dafc83b2ecb407af70c259e018a5f7deda4e856b0d50ab438f7b72944'
+  says: that account can schedule setZkVerifier through the Safe; the timelock answers with the call's id
+  for: [justification, action, notes]
+- id: timelock-executes
+  call: '0x616b848dcb6cd8a06f824f4ec2707754483cc5a7'
+  data: '0x007730400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b496f02cf099f966ed12baa76a2a89f7e00919c6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002496913528000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b00000000000000000000000000000000000000000000000000000000'
+  from: '0x5885b93aabed8fa8bc56e2ab6cc38127ec77e834'
+  override:
+    '0x616b848dcb6cd8a06f824f4ec2707754483cc5a7':
+      stateDiff:
+        '0x7535d4a50016bce8fdf9f3a72b83fbe17081eaa76e9dad70f2cfcfdcd94f2e19': '0x000000000000000000000000000000000000000000000000000000006b186f03'
+  is: '0x'
+  says: past its wait, that call runs setZkVerifier through the real Safe; the override only marks the id as ready
+  for: [justification, action, notes]
+- id: switch-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/f5efef154be87dc1aae91ad97bbe8d6e9b6b56c1/guarded-safe/result.txt
+  says: the whole sequence on a fork, scheduled by 0x5885b93a and executed 14 days later, changes zkVerifier()
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -166,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The adapter binds the journal digest and forwards to the immutable gateway; the snapshot it serves has one hook, the DAOhaus DAO whose votes carry a merkle proof against currentMerkleRoot() and whose execute moves its target's funds, so a forged root is arbitrary voting power, with nothing held there today and the gateway owner's freeze one setting away: LOW."
   claims: "38e72bc86b59ea231d8dd1d00fc95f61dfa0851f5ebda111b0c0fd9f14b497e0"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Real-guard path holds: guard sealed, but timelock module 0x616b848d (proposer 0x5885b93a, 14 days) runs setZkVerifier via the Safe; one operator, verifier-kind setting: MEDIUM."
+  claims: "7eb31c11cbaf4293f0f3cfcc7aa1036166afbb1da4b39a063c749758c705b210"
 related: []
 ---
 
@@ -189,10 +267,17 @@ the journal shape (MerkleSnapshot, SignerSyncZkModule) and says a change of gues
 the consumer's zkVerifier re-pointed (13-16). Its one consumer is snapshot 0xb496f02c (unverified, 15,141 bytes, from a
 factory), which holds it as zkVerifier() and has a setZkVerifier setter. The same-size snapshot 0x19cff740 is paid
 proof fees by the ProvingVault 0x03bd82d8; this one had 15 proofs submitted directly by account 0xccb14703 and none
-through the vault, so no payment is shown to depend on its roots. Rated LOW: the gateway's owner can freeze the route.
+through the vault, so no payment is shown to depend on its roots. Rated MEDIUM: one
+account can switch the snapshot through a 14-day timelock, but only to a new adapter, which has to be built.
 
 ### Checks
 
+- Who can switch: Safe 0x610753236320258090264ad835549d6059eb5102 holds the role setZkVerifier asks for. Its one owner,
+  0x5885b93a, can't use it directly: the Safe's sealed guard (0xbdaa4197) makes its transactions revert. The guard
+  doesn't see module calls, and the Safe has two modules: a timelock (0x616b848d) and a DAO.
+- The path: 0x5885b93a schedules the call in the timelock and executes it 14 days later. On a fork this changes
+  zkVerifier(). The DAO acts through the Safe, which can cancel a scheduled call, so forged votes could stop a late
+  switch. The DAO's own path was not run.
 - Block 26,588,000: 809 bytes, $0; not a proxy; zkVerifier() of 0xb496f02c is this adapter.
 - XATU traces, block 25,978,662 (deployment) to 26,595,000: every call into the adapter came from 0xb496f02c; the
   snapshot's 15 submitProof calls came from 0xccb14703, between blocks 25,984,768 and 26,094,112; the vault read it
@@ -204,6 +289,5 @@ through the vault, so no payment is shown to depend on its roots. Rated LOW: the
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read again for #850: its own source names its consumers and the timelocked re-point; what a forged
-  journal releases stayed open.
-- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the consumer is snapshot 0xb496f02c; rated LOW (route
-  freeze); what its roots gate stays open, so it stays a candidate.
+  journal releases stayed open; for #922, rated LOW (route freeze).
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
