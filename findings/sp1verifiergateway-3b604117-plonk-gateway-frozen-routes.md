@@ -318,6 +318,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all four routes read frozen at the block (route-*); addRoute and freezeRoute are onlyOwner (lines 37, 54) and no function unfreezes; the routed verifier ends in precompile 8"
   claims: "977a0bc866a963ee1b0d5dd45c2048c41513ded12917365bf815d697c68e1aa0"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: routes(0x5a093a2f) is open to BN254 verifier 0xc3c6ddda; stubbed, a proof passes the gateway; four pools' owners can switch verifiers (updateVerifier, setVerifier, Safes): MEDIUM."
+  claims: "d67214c97e97d0f0455c461b22b43abfc9acf38e0909476a4af958e182477cbb"
 related:
 - availbridgev1-054fd961-snark-proof-release
 - optimismportal2-ad92fa18-snark-proof-release
