@@ -226,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 115.5 WETH for all the contract's LIT. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
   claims: "6ac8684233cd0efec6b5d9ced342b79f1a516b6d794ff54b10eafde57104ea1b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyBatch trusts a PLONK verifier over BLS12-381, now 0x62fefe16; a proven batch's withdrawals are paid from this escrow; the 3-of-5 Safe can upgrade it"
+  claims: "51a91ce2aab7503d8de45094d11762ef94b8f6a122e6fb9d88c3ab7e8acbae0f"
 related:
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening
