@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Upgrade the service, or the messenger it trusts, so that a mint needs a post-quantum signature.
+action: "Upgrade the service so a mint needs a post-quantum attestation, once Circle's messenger or a new one offers it."
 evidence_level: executed
 checks:
 - id: recover
@@ -337,6 +337,85 @@ checks:
 - {"id": "cirbtc-limit", "call": "0xa1db0fda2d1bfebe2e5701fe73b252bc2b25700e", "fn": "rateLimit()(uint256)", "is": "13500000000", "says": "cirBTC's token manager lets 135 cirBTC through per window", "for": ["notes"]}
 - {"id": "cirbtc-window", "call": "0xa1db0fda2d1bfebe2e5701fe73b252bc2b25700e", "fn": "rateLimitWindow()(uint256)", "is": 21600, "says": "the window is six hours", "for": ["notes"]}
 - {"id": "cirbtc-allowance", "call": "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e", "fn": "minterAllowance(address)(uint256)", "args": ["0xa1db0fda2d1bfebe2e5701fe73b252bc2b25700e"], "is": "48958251975", "says": "cirBTC lets this token manager mint 489.58 cirBTC in all until Circle raises it", "for": ["notes"]}
+- id: service-owner
+  call: '0x431871229103b780868f8c6bb820cd16ecf942bc'
+  fn: owner()(address)
+  is: '0x568fb87a8559728007b88142688483214d678e82'
+  says: the service's owner is one account
+  for:
+  - notes
+  - justification
+  - action
+- id: owner-no-code
+  code: '0x568fb87a8559728007b88142688483214d678e82'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - notes
+- id: owner-live
+  nonce: '0x568fb87a8559728007b88142688483214d678e82'
+  min: 3
+  says: the owner has sent transactions, so its key is live
+  for:
+  - notes
+  - justification
+  - action
+- id: owner-no-pending
+  call: '0x431871229103b780868f8c6bb820cd16ecf942bc'
+  fn: pendingOwner()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: no ownership hand-over is pending
+  for:
+  - notes
+- id: upgrade-to-new
+  call: '0x431871229103b780868f8c6bb820cd16ecf942bc'
+  data: '0x4f1ef28600000000000000000000000000000000000000000000000000000000000c1c1c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x568fb87a8559728007b88142688483214d678e82'
+  override: &id001
+    '0x00000000000000000000000000000000000c1c1c':
+      code: '0x7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc60005260206000f3'
+  is: 0x
+  says: the owner can switch the service to a different implementation (a stub planted at a new address)
+  for:
+  - notes
+  - justification
+  - action
+- id: upgrade-to-new-stranger
+  call: '0x431871229103b780868f8c6bb820cd16ecf942bc'
+  data: '0x4f1ef28600000000000000000000000000000000000000000000000000000000000c1c1c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  override: *id001
+  reverts_with: '0x118cdaa7'
+  says: no other account can
+  for:
+  - notes
+- id: authorize-upgrade
+  source: '0x0931dc7af6d6b113c93016a59f3016e3405848cd'
+  file: src/CrossChainTokenService.sol
+  line: 762
+  has: function _authorizeUpgrade(address) internal override onlyOwner {}
+  says: the upgrade is gated by the owner alone, with no registry or second approval
+  for:
+  - notes
+  - justification
+  - action
+- id: manager-follows-service
+  source: '0x8c27579e24f9f19d96724e19fc059dacd1469e10'
+  file: src/proxies/TokenManagerProxy.sol
+  line: 64
+  has: return ITokenManagerImplementation(SERVICE).tokenManagerImplementation();
+  says: the EURC token manager takes its logic from the service, so a service upgrade reaches it too
+  for:
+  - notes
+  - action
+- id: manager-service
+  call: '0x8c27579e24f9f19d96724e19fc059dacd1469e10'
+  fn: SERVICE()(address)
+  is: '0x431871229103b780868f8c6bb820cd16ecf942bc'
+  says: the token manager's service is this one
+  for:
+  - notes
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -355,6 +434,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 29 checks hold; new rateLimit 135 cirBTC per 21,600 s and minterAllowance 489.58 cirBTC match the notes, which now value only the 1,742.25 WETH"
   claims: "6f8f4015a40e445e35541b1f115f72387da82279250c9590f497cfa56b315428"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: owner (account, nonce 3) upgrades by onlyOwner alone, run to a new implementation, stranger refused; manager follows the service; MEDIUM; WETH $2,716,799 and EURC about $4.6M recomputed."
+  claims: "5bd39c6a7c7f12ba35a6bbfba969687812e9d2761b52050fa445807f3c1baeda"
 related:
 - messagetransmitterv2-81d40f21-attester-keys
 ---
@@ -387,7 +472,7 @@ receiveMessage on 0x81d40f21 verifies the attestation (Attestable.sol 227-261) a
 - The simulated message reuses the body of a real EURC transfer from domain 26 with another amount and receiver, and is signed over the full CCTP message by two test keys set as attesters (slots 5 and 6).
 - Who can stop the EURC path, each run and followed by the forged message, which then mints nothing: pause() or systemPause() on the service by 0x0335894695dff4c58e59c950bcb317f488ef3ac4; pause() on the token manager by 0x6a63f402f105bc9e0fbbc6c8fec7de1c8a68ea99; setRateLimit(0) there by its operator 0x4cad66a227aa28277f91e7fa2142e03dd652f94d; removeMinter() on EURC's master minter 0x02398771 by 0xdc557ac8 or 0x81535aaf; removeTrustedDomain(26) by the service's operator 0xae7ca7e1 for that chain only. All are plain keys. pauseTokens and setRateLimits on the service revert for EURC.
 - None of these is a fix: each only closes the path, and holders on the other chains could not bring EURC back by this route. Rated MEDIUM: an upgrade.
-- Value: the 1,742.25 WETH locked in the token manager 0x8b86d0a9, at $1,559.36 (escrow). EURC and cirBTC are not in tools/tokens.json, so they are not in it: 4.31 million EURC per six hours and 31,018,440 in all before Circle must raise the allowance; 135 cirBTC per six hours and 489.58 in all.
+- Value: the 1,742.25 WETH locked in the token manager 0x8b86d0a9, at $1,559.36 (escrow). EURC is priced (Chainlink EURC / USD, 1.0683 at the block) but minted, not held, so it is not in the value: 4.31 million EURC (about $4.6 million) per six hours and 31,018,440 in all; cirBTC is not priced: 135 per six hours and 489.58 in all.
 - The value counts only the WETH held. The service also serves other tokens, which these checks leave out.
 
 ### History
@@ -395,3 +480,4 @@ receiveMessage on 0x81d40f21 verifies the attestation (Attestable.sol 227-261) a
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged mints and stop calls run with test keys.
 - 2026-12-26: finder: checks added, and a count of other tokens dropped.
+- 2026-12-27: #5798: fixer checks; value note and action corrected.
