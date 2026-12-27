@@ -2,7 +2,7 @@
 id: batchcallandsponsor-47089043-7702-own-key-only
 format: 2
 title: Account's own-key-only batch logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code hash equals the confirmed twin's; signed batch needs recovery == address(this), unsigned a self-call; stand-in run passes for its own key only; delegation and holdings re-read: PQ-20."
+  claims: "134b883d37334f270177d3fb2de66815bbf9f61aff33c1167ab25fa9835a5832"
 related:
 - contract-6972738d-7702-own-key-only
 checks:
@@ -136,6 +142,52 @@ checks:
   says: the account holds no ETH
   for:
   - evidence-3
+- id: dcode
+  code: '0x1ff3869e3172eb43858db254c592f58477c90cc9'
+  is: contract
+  bytes: 1954
+  says: the delegate holds 1,954 bytes of runtime code
+  for: [notes]
+- id: hash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args: ['0x1ff3869e3172eb43858db254c592f58477c90cc9']
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x307d16d029fc6fce1f81ea600c0ae3805d46503b7965df43dbb9c017797ebd09'
+  says: keccak256 of the delegate's runtime code, read by EXTCODEHASH in a probe the call places at an unused address
+  for: [notes, what]
+- id: twinhash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args: ['0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1']
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x307d16d029fc6fce1f81ea600c0ae3805d46503b7965df43dbb9c017797ebd09'
+  says: the same probe gives the same hash for the related card's delegate, so both run the same code
+  for: [notes, what]
+- id: own-key-passes
+  call: '0x4d68f36b3cd94504e1d07e5420e18ff2dc187706'
+  data: '0x6171d1c9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041105a211f659fdd24e05c12c83126f0748e04eb549173f78bad86e26763bd54535200db91b39a873dc0800b598994781c13581af31b3720f7c776700a056b22371c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0x4d68f36b3cd94504e1d07e5420e18ff2dc187706':
+      code: '0xef01001ff3869e3172eb43858db254c592f58477c90cc9'
+  is: '0x'
+  says: on a stand-in account with this delegation, the signed batch runs on the stand-in's own signature
+  for: [what, notes]
+- id: other-key-fails
+  call: '0x4d68f36b3cd94504e1d07e5420e18ff2dc187706'
+  data: '0x6171d1c9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041026392ed8c8436f3a700b1f03983eb3476f08b0ce5ccb7c42ad14487af88de8d37bd087b5ce9d116fe597983b11293df093ca2010ca10b0c2c9f54c324d4d90b1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0x4d68f36b3cd94504e1d07e5420e18ff2dc187706':
+      code: '0xef01001ff3869e3172eb43858db254c592f58477c90cc9'
+  reverts_with: 'Invalid signature'
+  says: the same call signed by another key is refused
+  for: [what, notes]
 ---
 
 ## What happens
@@ -156,10 +208,10 @@ The account's code is an EIP-7702 delegation to BatchCallAndSponsor. execute(cal
 
 ### Checks
 
-- At block 26,664,000: the account's code is an EIP-7702 delegation to 0x1ff3869e3172eb43858db254c592f58477c90cc9; the delegate's runtime code is 1,954 bytes and its hash equals the carded twin delegate 0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1's code. The account holds no ETH and has nonce 1.
-- Accounts on this delegate: 2. This account holds the most on the delegate (by USD value, then ETH); the other 1 accounts are its copies.
+- At block 26,664,000: the account's code is an EIP-7702 delegation to 0x1ff3869e3172eb43858db254c592f58477c90cc9; the delegate's runtime code is 1,954 bytes and its hash (checks hash, twinhash) equals that of the related card's delegate 0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1. The account holds no ETH and has nonce 1.
 - The code reading is the carded twin's (contract-6972738d-7702-own-key-only); its checks on the delegate's code are asked at this delegate, and the account's delegation and holdings are read here.
 
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (contract-6972738d-7702-own-key-only).
+- 2026-12-26: confirmed by a reader who is not the finder: every check re-run at the block, and the signed batch run on a stand-in account.
