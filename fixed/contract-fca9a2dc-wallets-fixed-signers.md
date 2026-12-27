@@ -114,6 +114,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: wallet takes only EntryPoint v0.8, whose handleOps accepts a caller with code (check passes), so the controller vouches first (covered); funds-locked if unprepared"
   claims: "5230a67b1c983175aadca27963bbcf70a4055ce2ac06c984af260ceb47eb684a"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the controller sends its own operation to EntryPoint v0.8 from its wallet, which takes handleOps from a caller with code (check handleops-open), so that wallet vouches first; a taker asking isValidSignature calls the controller's wallet first. What is at stake, the 0.0005 ETH fee deposit, is the controller's own."
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Controller in slot 0, initialize refuses a second set; EntryPoint v0.8 takes handleOps from a caller with code, so the controller vouches; covered, its own 0.0005 ETH fee deposit at stake."
+  claims: "5230a67b1c983175aadca27963bbcf70a4055ce2ac06c984af260ceb47eb684a"
 related: []
 ---
 
@@ -149,3 +160,4 @@ A 45-byte EIP-1167 clone of 0x2b893320cbcbebc660baa1ffc9c4d1b491d93302. validate
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716000.
 - 2026-12-26: read for #5655; the review could not read it at its own block, where it had no code yet.
+- 2026-12-27: sorted for #5758: covered by the vouch; moved to fixed/.
