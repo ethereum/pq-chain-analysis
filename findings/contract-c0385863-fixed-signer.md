@@ -378,6 +378,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 34 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (selector 0x47f5be0f); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
   claims: "4bfd433820314f0206cac0db96caedea81d875ff83bbffce22ba1b1e597bea78"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: 35 runnable checks pass at block 26,690,000, and a fork replay refuses the queued verifier at 26,711,600 and installs it at 26,711,601."
+  claims: "c43f120ca4fb4ca6c5473fe7bef903f86f0292b1860a7c5fa366a9b3913481df"
 related: []
 ---
 
