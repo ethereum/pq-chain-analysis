@@ -189,7 +189,7 @@ checks:
   for: [justification, notes]
 - id: fix-run
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c9834deef54aef91a8029601c5d3bffe565fc85c/ens-resolvers/run.log
-  says: "on a fork a listed key's false answer was accepted, any other key's refused, and the owner of det0x.eth or landsid.eth named another resolver"
+  says: "on a fork a listed key's false answer was accepted, any other key's refused, and both names' owners named another resolver"
   for: [what, evidence-1, evidence-3, action, justification, notes]
 sources:
 - who: "skylenet:T-01a27965-08db-77ab-82cb-28cf6edf6b5e"
@@ -202,7 +202,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The listed key alone signs the answers; a fork run accepts a false answer it signs and refuses others. Both names' owners named another resolver in the run: MEDIUM."
-  claims: "9a48a3091386b92040c6d6433b9422d63cb3853a2c73f1cf4afde39fd9925fdf"
+  claims: "75a8c60967482c0499ecaf42881b3f8ae9291963fbb740047cbff2d04f22e8da"
 related:
 - hnsidensresolver-407418e8-rotate-signer-before-migrating
 ---

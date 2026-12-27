@@ -24,7 +24,7 @@ contract:
   admin: "0xc066ff98688b4d2570e2ca249cf29b1010ea1b46"
 value:
   usd: 7
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -203,6 +203,20 @@ checks:
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c9834deef54aef91a8029601c5d3bffe565fc85c/ens-resolvers/run.log
   says: "on a fork a listed key's false answer was accepted, any other key's refused, and the owner of cb.id named another resolver"
   for: [what, evidence-1, evidence-3, action, justification, notes]
+- id: whose
+  logs: "0x514910771af9ca656af840dff83e8264ecf986ca"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006081258689a75d253d87ce902a8de3887239fe80", "0x0000000000000000000000001934fc75ad10d7eed51dc7a92773cac96a06be56"]
+  from: 22006493
+  to: 22006493
+  count: 1
+  says: "an account with over a million transactions sent the resolver's address 1 LINK by a direct transfer"
+  for: [whose, notes]
+- id: whose-sender
+  nonce: "0x6081258689a75d253d87ce902a8de3887239fe80"
+  min: 1000000
+  says: "that account has sent over a million transactions"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a27965-08db-77ab-82cb-28cf6edf6b5e"
   date: 2026-12-15
@@ -214,7 +228,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The listed key alone signs the answers; a fork run accepts a false answer it signs and refuses others. cb.id's owner named another resolver in the run, and the proxy can be upgraded: MEDIUM."
-  claims: "82025fa1c4586482d7605a9510b2b2807a87192f69480bbbc897e5cdc81fcde2"
+  claims: "31c16467bb39f16cb4c2589979aee8ce702da1fe18dd5e02ea1fcb599563faea"
 related:
 - coinbaseresolverupgradeable-1934fc75-rotate-signer-before-migrating
 ---
@@ -245,7 +259,7 @@ MEDIUM: the fix needs a new check, because the resolver recovers plain ECDSA key
 - Not shown on chain: the attacker must also deliver the answer, in place of the gateway's, to the wallet that asks.
 - Ruled out: no ERC-1271 or other fallback on the proof path; the response signature is always recovered with ecrecover and never sent to the signer's account.
 - Ruled out: no threshold on the set; one key signs alone, so the trust is one operator key (PQ-4), not a committee.
-- Ruled out: the proxy holds 7 USD in one token that could not be attributed (as the sibling notice found); no user value is pooled here. What a forged answer moves is the payments users send to the names.
+- Ruled out: no user value is pooled here. Its 7 USD is 1.00141 LINK, 1 of it sent straight to this address by a high-volume account in block 22,006,493, so it reads as a payment sent here by mistake. What a forged answer moves is the payments users send to the names.
 
 ### History
 

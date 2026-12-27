@@ -47,6 +47,7 @@ checks:
   is: "0x68747470733a2f2f63656c6f2d676174657761792e6e616d6573706163652e6e"
   says: the gateway URL starts with https://celo-gateway.namespace.n
   for:
+  - evidence-3
   - what
 - id: recover
   source: "0xab09f8c3007e526a413e4d72dd84840dbf95720b"
@@ -153,7 +154,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The one listed key alone signs the answers; a fork run accepts a false answer it signs and refuses others. The owner can only list other ECDSA keys, so MEDIUM by design."
-  claims: "3dc7fc42e5d7f271a467a9cdb857b6daa016c19659bd470ac649e2aa58c09859"
+  claims: "9ba5b2b93d82422d9f1d92aa0be8847ed110f903f033c36f0238c77be345ab82"
 related:
 - wildcardresolver-ab09f8c3-rotate-signer-before-migrating
 ---
