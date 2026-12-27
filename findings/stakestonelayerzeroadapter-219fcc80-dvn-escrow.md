@@ -341,6 +341,20 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x0014b2f46aa53077f8b7fbdb53a8288636c189c9'
+  fn: getOwners()(address[])
+  is:
+  - '0xC3eF2dB4bE0a17FF1c893986B4D39F8e71f78B7D'
+  - '0xfA1459AAbff817021B1b4eCD64B36ee8DA27b286'
+  - '0xCf1185f294de2C2B5c0aD95E8F6354c1A2604963'
+  - '0x40Bf36f4a2Ac948fA8CF5074dF1BceE57DeFc87e'
+  - '0x0b4BdB4EB192AdD9042fE39abeE2Aff33c401C2c'
+  - '0xAAf02fe8BfCb3A357bDb9c6F7C007Ec4bBae419C'
+  says: that Safe has 6 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -353,6 +367,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BNB eid 30102: 4 required ECDSA DVNs (2,2,1,1 = 6 keys); adapter holds 470,269,572 STO; six-key simulation releases all, five refused; delegate Safe 4-of-6 can reset verifiers."
   claims: "e9da820e967b11b139eb432f103b4c26d99a667181639e5f9dd96157b351d873"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold at 26,700,000; getOwners on 0x0014b2f4 lists 6 owners, matching its 4 of 6"
+  claims: "3bbd2b9857f7bcea26ac92ca8061253ac4cbf9b476be1ed62c45c72070333a26"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

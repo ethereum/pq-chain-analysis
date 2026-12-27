@@ -341,6 +341,17 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x7ff7751a4b0661e5f4830c6dda84560e118ab3a3'
+  fn: getOwners()(address[])
+  is:
+  - '0x53DC314f1ac58f97CDba5841d8768006f8dC4138'
+  - '0x19B45C2759A5e9616726da5b35da301ebf340501'
+  - '0x4B7c80E42D68FE00af2EBe063e1764954Bf1E6A7'
+  says: that Safe has 3 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -353,6 +364,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Six test keys across four required verifiers (2+2+1+1) release 8,846,919 BSB through the real route, one short releases nothing; config, peer, Safe delegate and held balance read on node."
   claims: "1cfdf9ec16c070555e4237b39ae42c82ce69fb98fd3b0a410e682561d03e3812"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold at 26,700,000; getOwners on 0x7ff7751a lists 3 owners, matching its 2 of 3"
+  claims: "a9eb76a6193bd46b50e484260069950a59f7609874808d3280d29c5b391aeb6b"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

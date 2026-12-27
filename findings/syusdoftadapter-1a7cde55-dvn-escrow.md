@@ -341,6 +341,19 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0x4fe78ef65bd8edded480efab030ba680646503c8'
+  fn: getOwners()(address[])
+  is:
+  - '0xA09A1319ace58B466D71377b958248265420Cf6c'
+  - '0x9bd53dDa93630BA2856CbbD376e3ED04D3D23d21'
+  - '0x0b241D2F1A060FEAe6968f7CeD3221D4aB29D865'
+  - '0x89CAFfDd8F3ca008aaeAA69BA85332Ca85D18D3e'
+  - '0x7eff43566b8c7491a39f81E3BF9E4d9b2D212787'
+  says: that Safe has 5 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -353,6 +366,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Katana eid 30375: 4 required ECDSA DVNs (1,2,2,1 = 6 keys); adapter holds 166,867 sYUSD; six-key simulation releases all, five refused; delegate Safe 3-of-5."
   claims: "e3ce6846e4e5cac0a23fc37c51cd8b9ad26dd4d5f28e5c15c38d4d3396cd7234"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold at 26,700,000; getOwners on 0x4fe78ef6 lists 5 owners, matching its 3 of 5"
+  claims: "082a93379c1e076e7224afc75cad1fee485c5ee21ce968de2a922d3ecac339d7"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
