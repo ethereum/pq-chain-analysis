@@ -175,7 +175,7 @@ The manager holds the NFTs users sent to the bridge and releases one, or mints i
 
 ### Mechanism
 
-sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager is not paused, holds no priced value, and holds three bridged NFTs: two of 0x5e8d34aa and one of 0xe1985f6f, the Ethereum contracts of its two collections. The code is immutable: no proxy, no upgrade selector. The owner's fallback transferCollectionOwnership (260-265) hands over a collection contract and does not move the held NFTs, so their only exit is owner-signed pulls. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is OpenZeppelin onlyOwner, gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each pull that contract first checks the fresh key's code hash (0xef0100 plus the approved code's address), then passes ownership to it in one EIP-7702 transaction, whose code signs and hands ownership back; no recoverable key stays owner.
+sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another owner by a direct call, which the route below uses. At block 26,600,000 the manager is not paused, holds no priced value, and holds three bridged NFTs: two of 0x5e8d34aa and one of 0xe1985f6f, the Ethereum contracts of its two collections. The code is immutable: no proxy, no upgrade selector. The owner's fallback transferCollectionOwnership (260-265) hands over a collection contract and does not move the held NFTs, so their only exit is owner-signed pulls. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is OpenZeppelin onlyOwner, gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each pull that contract first checks the fresh key's code hash (0xef0100 plus the approved code's address), then passes ownership to it in one EIP-7702 transaction, whose code signs and hands ownership back; no recoverable key stays owner.
 
 ### Checks
 
@@ -187,7 +187,7 @@ sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The manager holds no priced value at block 26,600,000; balanceOf on its collections' Ethereum contracts gives 2 and 1 NFTs. XATU transfer logs show no ERC-20 sent to it.
 - Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on two other contracts, not here.
-- The run did not send the first handover from the owner's own account.
+- The run sent the first handover by impersonating the owner.
 - Project left empty: no check names the team.
 
 ### History

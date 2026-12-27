@@ -163,7 +163,7 @@ The bridge pays deposited tokens or ETH out only against its owner's ECDSA signa
 
 ### Mechanism
 
-release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, caller, amount, id and the bridge, and requires signedByOwner (71-77), which compares hash.recover(signature) with owner(); then it pays the tokens to the named recipient (68). releaseWETH (43-53) unwraps and sends ETH the same way (51). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge holds no WETH (and no ETH); its holdings of other tokens were not read. The code is immutable: no proxy, no upgrade selector. The pool's only exit is owner-signed releases. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each release that contract first checks the fresh key's code hash (0xef0100 plus the approved code's address), then passes ownership to it in one EIP-7702 transaction, whose code signs the release and hands ownership back; no recoverable key stays owner. The fix is that handover plus a new bridge users move to.
+release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, caller, amount, id and the bridge, and requires signedByOwner (71-77), which compares hash.recover(signature) with owner(); then it pays the tokens to the named recipient (68). releaseWETH (43-53) unwraps and sends ETH the same way (51). transferOwnership installs another owner by a direct call, which the route below uses. At block 26,600,000 the bridge holds no WETH (and no ETH); its holdings of other tokens were not read. The code is immutable: no proxy, no upgrade selector. The pool's only exit is owner-signed releases. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each release that contract first checks the fresh key's code hash (0xef0100 plus the approved code's address), then passes ownership to it in one EIP-7702 transaction, whose code signs the release and hands ownership back; no recoverable key stays owner. The fix is that handover plus a new bridge users move to.
 
 ### Checks
 
@@ -175,7 +175,7 @@ release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, 
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The bridge holds about $0 (no ETH, no WETH) at block 26,600,000; other tokens it may hold were not read; tokens deposited later are exposed the same way.
 - Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on two other contracts, not here.
-- The run did not send the first handover from the owner's own account.
+- The run sent the first handover by impersonating the owner.
 - Project left empty: no check names the team.
 
 ### History

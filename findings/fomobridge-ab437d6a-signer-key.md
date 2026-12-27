@@ -3,8 +3,8 @@ id: fomobridge-ab437d6a-signer-key
 format: 2
 title: FomoBridge pays any token out on a signer-set ECDSA signature
 status: confirmed
-severity: CRITICAL
-justification: "Forging one signer key drains the deposits; signers add only ECDSA signers, and the owner can sweep only ETH."
+severity: MEDIUM
+justification: "Forging one signer key drains deposits; its signers can hand the set to a post-quantum contract by direct calls."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum signatures.
+action: "Move users to a bridge behind a post-quantum check; until then, keep only such a contract as signer and add a fresh key per payout."
 evidence_level: source
 checks:
 - id: recover
@@ -141,6 +141,28 @@ checks:
   says: 'The code has no upgrade function, so a fix is a new deployment'
   for:
   - action
+- id: only-signer
+  source: '0xab437d6a7ae088fe256b13539b1c2f5258cf69de'
+  file: contracts/SignerRole.sol
+  line: 53
+  has: 'require(isSigner(_msgSender()), "SignerRole: caller does not have the Signer role");'
+  says: addSigner is gated on the caller being a signer, not on a signature
+  for: [justification, action, notes]
+- id: renounce
+  source: '0xab437d6a7ae088fe256b13539b1c2f5258cf69de'
+  file: contracts/SignerRole.sol
+  lines: [65, 66]
+  has: _removeSigner(_msgSender());
+  says: renounceSigner removes the caller's own role, by a direct call
+  for: [justification, action, notes]
+- id: owner-route-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/3c57ba0a5b40404b7126c2fea91f9565c42110e5/owner-check-bridges/README.md'
+  says: 'fork run at the block: a stand-in PQ contract, alone in the set, adds a fresh key for one transaction to take the 210 FOMO; controls refused'
+  for: [justification, action, notes]
+- id: delegation-guard-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/bd22e4a61c5a411ab26db0194f6dcb110de2e93f/delegation-swap/README.md'
+  says: 'fork runs on two other route contracts: a swapped delegation is refused once the code hash of the account is checked first'
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
@@ -170,7 +192,7 @@ The bridge pays any token out to a caller on one signature from its signer set; 
 
 ### Mechanism
 
-deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38). withdraw (43-50) is external with no modifier: it refuses a reused message (45), recovers the signature over (this, sender, token, amount, fromChain, chainId, txhash) with ecrecover and requires the recovered address to be in the signer set (46), then pays the caller (47). The constructor added the deployment's signer (18-20); addSigner (contracts/SignerRole.sol 61-63) is onlySigner — signers add further ECDSA keys. The owner (0x7edcf153) is in the set at the block. withdrawETH (56-58) lets the owner sweep the bridge's ETH. At block 26,600,000 the bridge holds no ETH and 210 of the token 0x2b5d9bc8 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. The pool's only exit is signer-signed withdrawals. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): signers add only other ECDSA signers and withdrawETH moves only ETH; a signer signing the tokens to a new bridge is an ordinary payout, not a fix.
+deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38). withdraw (43-50) is external with no modifier: it refuses a reused message (45), recovers the signature over (this, sender, token, amount, fromChain, chainId, txhash) with ecrecover and requires the recovered address to be in the signer set (46), then pays the caller (47). The constructor added the deployment's signer (18-20); addSigner (contracts/SignerRole.sol 61-63) is onlySigner and renounceSigner (65-67) removes the caller, both by direct calls. The owner (0x7edcf153) is in the set at the block. withdrawETH (56-58) lets the owner sweep the bridge's ETH. At block 26,600,000 the bridge holds no ETH and 210 of the token 0x2b5d9bc8 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. The pool's only exit is signer-signed withdrawals. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): the live signers, one team, add a contract with its own post-quantum check and renounce. For each payout that contract first checks a fresh key's code hash (0xef0100 plus the approved code's address), then adds it in one EIP-7702 transaction, whose code signs the withdrawal and renounces; no recoverable key stays a signer.
 
 ### Checks
 
@@ -180,8 +202,9 @@ deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38
 - owner() at block 26,600,000: 0x7edcf153429ac4eba16001911e18d5d544ef88b9
 - Sourcify/Blockscout for 0xab437d6a7ae088fe256b13539b1c2f5258cf69de: verified, name FomoBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Holds no ETH and no priced token at block 26,600,000; balanceOf gives 210 of 0x2b5d9bc8, the only token XATU transfer logs show sent to it. withdrawETH moves only ETH, so signed withdrawals are the tokens' only exit.
-- addSigner installs further ECDSA keys; it does not end the exposure.
+- Holds no ETH and no priced token at block 26,600,000; balanceOf gives 210 of 0x2b5d9bc8, the only token XATU transfer logs show sent to it.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; run on two other contracts, not here.
+- The run sent the signers' handover by impersonating them. Constructor signer 0x2f0b has never sent a transaction: no public key on chain.
 - Project left empty: no check names the team.
 
 ### History
@@ -189,3 +212,4 @@ deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (210 of an unpriced token, not about $0); the only exit holds.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-28: #5477: CRITICAL to MEDIUM at step 3 by the one-time-signer route (the owner, 2026-12-27): addSigner and renounceSigner are gated on the caller, and a fork run shows the route paying the tokens; the route names the code-hash check.
