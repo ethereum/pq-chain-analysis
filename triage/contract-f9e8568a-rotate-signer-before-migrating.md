@@ -153,6 +153,7 @@ sources:
   verdict: reported
 reviews: []
 related:
+- contract-f9e8568a-notary-quorum
 - contract-a1b3bd40-rotate-signer-before-migrating
 - bridgeescrow-d29d3843-rotate-signer-before-migrating
 ---
