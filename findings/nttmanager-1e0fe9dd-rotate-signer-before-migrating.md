@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, locking mode, owner the governance executor and setTransceiver/upgrade onlyOwner settle it"
   claims: "fe26b90c3505ad378090ee93ee5b043952f3ee42d8d1d8443509462d3335ad13"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 21 checks re-ran ok at block 26660000 (1 written-record skipped): releases locked tokens on 13 of 19 guardian ECDSA signatures via its transceiver; owner acts only on those signatures."
+  claims: "4029115bb70139c84ff43d2b6f603e6256e2f7c67932278c8c9e7589927f904f"
 related:
 - nttmanager-1e0fe9dd-guardian-signatures
 - governance-23fea551-rotate-signer-before-migrating

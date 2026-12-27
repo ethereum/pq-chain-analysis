@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim still holds at block 26,660,000: the redemption, verification, upgrade and quorum checks all re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole's own package in the verified implementation, not only the prior ref. No other finding at this address covers the same issue (PQ-5 is a different pattern)."
   claims: "590c6998a3c361343c7fa8100ae49c3da570b33b24aa4a85533682b97ddb19e1"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks re-ran ok at block 26660000 (2 written-record checks skipped): payout needs 13 of 19 guardian ECDSA signatures submitted by others, and set changes or upgrades need the same signatures."
+  claims: "e0c187ef2d448ff729a52d3a6f22ed70d0b54061a30fe467695363007a24d491"
 related:
 - circleintegrationimplementation-aada05bd-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

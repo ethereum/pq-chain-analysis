@@ -396,6 +396,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payout runs only after wormhole().parseAndVerifyVM (Bridge.sol:495) and pays at :573; the core needs 13 of 19 recovered signatures; upgrades go through the same verification; no ERC-1271 or owner escape moves the bridge's tokens."
   claims: "cf439ca60cd7d737dfb6f4d48764d5b889c8d1dd0438d1ec69f5a47c9a764617"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 39 checks re-ran ok at block 26660000 (1 written-record checks skipped): payout needs 13 of 19 guardian ECDSA signatures submitted by others, and set changes or upgrades need the same signatures."
+  claims: "3710ee50755f5aab1b943caf9902e7408d69634a1d382dd9a1e257e6a6e046cb"
 related:
 - implementation-98f3c9e6-rotate-signer-before-migrating
 ---

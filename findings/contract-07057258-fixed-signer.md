@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selfCash mints only on the constant key's signature: the claim and prior USDT payment check out, one altered byte reverts, and only an upgrade changes the key; the claiming user cannot make it vouch."
   claims: "644e5c48fc0a4e90d3e7efaa0375be50bcca9a360351201a0f2f8789657a7c4b"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 8 checks re-ran ok at block 26680000 (1 written-record checks skipped): claim needs one fixed signing key's ECDSA signature, users submit it and cannot vouch, only an upgrade names another key."
+  claims: "d6550641e26e89bda3b8735d99a827444484879af7ed571fe88ae908acb68728"
 related: []
 unfixed: third-party
 checks:
