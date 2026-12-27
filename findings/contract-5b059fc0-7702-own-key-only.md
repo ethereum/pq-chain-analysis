@@ -15,7 +15,7 @@ contract:
   name: AstraSponsoredTransferAccount
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e#code
   proxy_of:
   copies: 2
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 action: 'Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.'
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: deleg
   code: '0x5b059fc03113d7ee39f4e74efcd757e1f7c0f8c3'
@@ -60,16 +60,16 @@ checks:
   for:
   - evidence-3
 - id: name
-  source: '0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e'
+  source: "0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29"
   file: src/AstraSponsoredTransferAccount.sol
   line: 37
   has: 'contract AstraSponsoredTransferAccount {'
-  says: the verified logic is AstraSponsoredTransferAccount
+  says: the contract with the same code as the delegate is verified as AstraSponsoredTransferAccount
   for:
   - name
   - what
 - id: own
-  source: '0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e'
+  source: "0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29"
   file: src/AstraSponsoredTransferAccount.sol
   line: 192
   has: 'if (_recover(_digest(op), signature) != address(this)) revert InvalidSignature();'
@@ -80,7 +80,7 @@ checks:
   - justification
   - what
 - id: acct
-  source: '0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e'
+  source: "0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29"
   file: src/AstraSponsoredTransferAccount.sol
   line: 170
   has: 'if (op.account != address(this)) revert NotThisAccount();'
@@ -89,7 +89,7 @@ checks:
   - evidence-2
   - what
 - id: exec
-  source: '0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e'
+  source: "0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29"
   file: src/AstraSponsoredTransferAccount.sol
   line: 175
   has: 'if (op.executor != address(0) && msg.sender != op.executor) revert NotAuthorizedExecutor();'
@@ -97,7 +97,7 @@ checks:
   for:
   - evidence-2
 - id: entry
-  source: '0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e'
+  source: "0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29"
   file: src/AstraSponsoredTransferAccount.sol
   line: 159
   has: 'function sponsoredTransfer(SponsoredTransfer calldata op, bytes calldata signature) external {'
@@ -117,6 +117,24 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000ef7d34ddf09e454c72617a2fdfedd34bbba54a2e"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2e740a3b9428e43dfc7a6bc6d177ee0cc6ecbc8509a7903c74fd7841356e3eb5"
+  says: "the delegate's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, name, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000c4a2f200f595cc4b1b0ee7713dc05d559af60b29"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x2e740a3b9428e43dfc7a6bc6d177ee0cc6ecbc8509a7903c74fd7841356e3eb5"
+  says: "so does the code of the contract the source lines are read at"
+  for: [action, evidence-1, evidence-2, justification, name, what]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
@@ -138,23 +156,23 @@ This account runs AstraSponsoredTransferAccount through an EIP-7702 delegation, 
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e#code) runs a sponsored transfer only when the signature recovers the account itself.
-- The [transfer](https://etherscan.io/address/0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e#code) must also name this account; the optional executor field only limits who may submit it.
+- The [logic](https://etherscan.io/address/0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29#code) runs a sponsored transfer only when the signature recovers the account itself.
+- The [transfer](https://etherscan.io/address/0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29#code) must also name this account; the optional executor field only limits who may submit it.
 - The [account](https://etherscan.io/address/0x5b059fc03113d7ee39f4e74efcd757e1f7c0f8c3) delegates to this logic, has nonce 91 and holds 0.000000957 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTransferAccount 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e (verified). sponsoredTransfer(op, signature) (line 159) requires op.account == address(this) (line 170), an optional executor as msg.sender (line 175), a deadline, and a signature over an EIP-712 digest whose domain is address(this); _recover checks length, low s and v, calls ecrecover and rejects zero (lines 330-350), and the result must equal address(this) (line 192). It then bumps a nonce in an ERC-7201 slot and makes two ERC-20 transfers. The other functions are empty receivers and views; there is no owner, stored key, execute or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 2 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTransferAccount 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e. sponsoredTransfer(op, signature) (line 159) requires op.account == address(this) (line 170), an optional executor as msg.sender (line 175), a deadline, and a signature over an EIP-712 digest whose domain is address(this); _recover checks length, low s and v, calls ecrecover and rejects zero (lines 330-350), and the result must equal address(this) (line 192). It then bumps a nonce in an ERC-7201 slot and makes two ERC-20 transfers. The other functions are empty receivers and views; there is no owner, stored key, execute or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 2 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
+- Etherscan shows source for the delegate 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e only as a Similar Match of 0xc4a2f200f595cc4b1b0ee7713dc05d559af60b29, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,650,000: 23 bytes (an EIP-7702 delegation to 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e)
 - the delegate 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read
 - owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0x5b059fc03113d7ee39f4e74efcd757e1f7c0f8c3: not verified
-- Sourcify/Blockscout/Routescan for 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e: verified, name AstraSponsoredTransferAccount
 - value at block 26,650,000: 0.00 ETH + 2 priced tokens = $2
 - Ruled out: another key or owner: the contract has none; its comments state no owner, no upgrade and no general execute, and the code matches.
 - Ruled out: a fixed gas amount for the recovery: the ecrecover builtin is called with all gas.
@@ -166,3 +184,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTran
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; `copies` (2) is the finder's scan count and stays unconfirmed until its list is published.
 - 2026-12-24: copies stay 2, every account on the delegate at block 26,650,000 (#3670).
+- 2026-12-27: code facts corrected (#5760): the delegate has no verified source of its own on Ethereum. Nothing else changes.
