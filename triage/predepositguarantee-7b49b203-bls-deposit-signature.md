@@ -108,6 +108,24 @@ checks:
   for:
   - whose
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000085cbc70d06cfd02d176c7e8474636cf9fca414ea"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8"
+  says: "the implementation's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000da24b1fa8a453f5b720c15891dbfbd3b1402592c"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8"
+  says: "so does the code of the contract the source lines are read at"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-19
@@ -132,15 +150,16 @@ This Lido stVaults PredepositGuarantee sends a validator's 1-ETH predeposit to t
 
 ### Mechanism
 
-The same code family as 0xd38500c184a15fef3c82a321587cf0051e243999 (the same code), whose reviewed card (predepositguarantee-d38500c1-bls-deposit-signature) gives the path through the code and the judgment.
+predeposit checks each validator's deposit signature with the EIP-2537 pairing precompile (`deposit-sig`, `pairing-precompile`), under the deposit domain computed from the genesis fork version (`domain`), before it sends the 1-ETH predeposit (`predeposit-fn`). EIP-8530 replaces BLS with XMSS and drops deposit signatures, so on its fork day the check fails and predeposits stop. The proxy's admin can upgrade it (`proxy-admin`). The card predepositguarantee-d38500c1-bls-deposit-signature, a contract that runs the same code, gives the full path and the same judgment.
 
 ### Checks
 
-- Etherscan shows source for 0x85cbc70d06cfd02d176c7e8474636cf9fca414ea only as a Similar Match of 0xda24b1fa8a453f5b720c15891dbfbd3b1402592c, so this address has no verified source of its own.
-- Every other check of that card was asked here at block 26,660,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (no-eth) from this one, the others unchanged.
+- Etherscan shows source for 0x85cbc70d06cfd02d176c7e8474636cf9fca414ea only as a Similar Match of 0xda24b1fa8a453f5b720c15891dbfbd3b1402592c, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
+- Every other check of the card predepositguarantee-d38500c1-bls-deposit-signature was asked here at block 26,660,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (no-eth) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 
 ### History
 
-- 2026-12-20: Written by script from the reviewed card of the same code (predepositguarantee-d38500c1-bls-deposit-signature), by tools/copies.py; no reader has read this address.
+- 2026-12-20: first written by tools/copies.py from predepositguarantee-d38500c1-bls-deposit-signature.
 - 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.
+- 2026-12-27: a card of its own (#5760): predepositguarantee-d38500c1-bls-deposit-signature is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.
