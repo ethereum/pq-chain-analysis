@@ -1,0 +1,12 @@
+No files changed, compilation skipped
+Ran 3 tests for test/B44.t.sol:B44
+[PASS] test_forged_order_pays() (gas: 245168)
+Logs:
+  USDT units the forged order paid: 6
+[PASS] test_new_ecdsa_signer_only_moves_the_key() (gas: 245707)
+[PASS] test_owner_upgrade_stops_it() (gas: 281935)
+Logs:
+  implementation after the owner's one call: 0x0000000000000000000000005615deb798bb3e4dfa0139dfa1b3d433cc23b72f
+  escrow USDT kept: 6
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 15.84ms (1.91ms CPU time)
+Ran 1 test suite in 25.75ms (15.84ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
