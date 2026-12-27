@@ -139,6 +139,9 @@ checks:
   has: "Synthetix: SynthetixBridgeEscrow.sol"
   says: "the verified source names Synthetix"
   for: [project]
+- {"id": "respected-type", "call": "0xbeb5fc579115071764c7423a4f12edde41f106ed", "fn": "respectedGameType()(uint32)", "is": 9, "says": "OP Mainnet's portal settles on games of type 9", "for": ["notes"]}
+- {"id": "open-game", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "gameType()(uint32)", "is": 9, "says": "a recent game of that type", "for": ["notes"]}
+- {"id": "no-proposer", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "proposer()(address)", "reverts": true, "says": "it has no proposer role: anyone may post a state", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -151,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OP game type 9 reads PreimageOracle KZG openings (:351); bridge pays from escrow holding 32.9M SNX (SynthetixBridgeToOptimism.sol:2267); owner Safe 4/7 can revoke and approve"
   claims: "913b805c82c45c9d1d4d7b375fe37ee9d6ff42a95359c6490bd6290abbb070af"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 19 checks hold; new reads show OP Mainnet's portal respects type 9, a recent game is type 9, and that game has no proposer() role, backing the notes"
+  claims: "40ec048737786601765dab85c4dd41ae4e3192afcf63b85059387a1504303710"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
@@ -188,3 +197,4 @@ OP Mainnet's portal settles withdrawals on dispute games of type 9, open to anyo
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

@@ -2,10 +2,9 @@
 id: unitagsoffchainresolver-532cbe81-forged-record-redirects-payments
 format: 2
 title: A forged uni.eth wildcard answer sends the name's payments to an attacker
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: One gateway key answers every uni.eth lookup; a quantum computer that recovers it points any name at
-  itself.
+justification: "A false answer sends a name's payments to an attacker; a Safe can point uni.eth at a new resolver."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -31,8 +30,8 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Verify the gateway's answers with a post-quantum scheme; a new deployment the zone's ENS record points at.
-evidence_level: source
+action: "Deploy a resolver that checks post-quantum signatures and point uni.eth's ENS record at it."
+evidence_level: executed
 checks:
 - id: wiring
   call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
@@ -169,24 +168,53 @@ checks:
   says: only the owner writes the set, with addSigners and removeSigners
   for:
   - action
+- id: zone-owner
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: owner(bytes32)(address)
+  args: ["0xc44f133e6a0785c89ed8a1c8652b9f02221b6590bc0f1453f4e54bdd79e54439"]
+  is: "0xfc43582532e90fa8726fe9cdb5fad48f4e487d27"
+  says: "the owner of uni.eth in the ENS registry, who can name another resolver, is 0xfc435825"
+  for: [evidence-3, action, justification]
+- id: zone-owner-owners
+  call: "0xfc43582532e90fa8726fe9cdb5fad48f4e487d27"
+  fn: getOwners()(address[])
+  is: ["0xc8c31213545f32230e0327db76df5538c2836081", "0x77f1c7f2fcacfc750c285a94e2aeae7d6b643a3a", "0x6d3e7fe543eb2d8510e04116e03d5381be320d70", "0x751d2ebe4014de8103cbfd61123167995dfe9d98", "0x01bc161f133d37ed8624f77e1dcf1671b9423c92"]
+  says: "the Safe has five owners"
+  for: [evidence-3, notes]
+- id: zone-owner-guard
+  storage: "0xfc43582532e90fa8726fe9cdb5fad48f4e487d27"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the Safe has no guard that could refuse a transaction"
+  for: [notes]
+- id: fix-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/c9834deef54aef91a8029601c5d3bffe565fc85c/ens-resolvers/run.log
+  says: "on a fork a listed key's false answer was accepted, any other key's refused, and the owner of uni.eth named another resolver"
+  for: [what, evidence-1, evidence-3, action, justification, notes]
 sources:
 - who: "skylenet:T-01a27965-08db-77ab-82cb-28cf6edf6b5e"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The listed key alone signs the answers; a fork run accepts a false answer it signs and refuses others. uni.eth's 2-of-5 Safe named another resolver in the run: MEDIUM."
+  claims: "bd3181da9ac75434326b7a354b0611c298f478b7bd22769d56c32989d6f33644"
 related: []
 ---
 
 ## What happens
 
-This resolver sends every uni.eth lookup to Uniswap's gateway and accepts an answer only when its signature recovers to a key in a stored set. Whoever recovers that pre-quantum key's secret can point any uni.eth name at their own address, and payments sent there follow the forged answer.
+This contract answers payment lookups for uni.eth names through Uniswap's gateway, and trusts any answer signed by a listed key. A quantum attacker who derives such a key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
 - [resolveWithProof](https://etherscan.io/address/0x532cbe81b2c043667753dd4b6a0eb4d5a461d162#code) recovers the gateway's signature with ECDSA and accepts the answer only when it recovers to a key in the stored set.
 - The [stored set](https://etherscan.io/address/0x532cbe81b2c043667753dd4b6a0eb4d5a461d162#code) was installed with one key at deployment, still trusted at the block: a plain key with no code that has sent no transaction. The owner, a live multisig, can change the set.
-- The [ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e) records this address as the resolver of the uni.eth zone, so its names resolve here.
+- The [ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e) names this contract the resolver of uni.eth. The [owner of uni.eth](https://etherscan.io/address/0xfc43582532e90fa8726fe9cdb5fad48f4e487d27), a 2-of-5 Safe, can name another.
 
 ## Reviewer notes
 
@@ -194,11 +222,14 @@ This resolver sends every uni.eth lookup to Uniswap's gateway and accepts an ans
 
 resolve() reverts with OffchainLookup for every lookup, naming the single gateway URL in storage; the client submits the gateway's signed response to resolveWithProof (lines 101-104). SignatureVerifierLib.verify decodes (result, expires, sig), requires expires >= block.timestamp, and recovers with OpenZeppelin's ECDSA.recover, whose low-level call is the ecrecover built-in (line 142 of the library file). The recovered address must be in the signers mapping, and the signed result is returned verbatim: whatever address, text or contenthash record was asked. The mapping is not enumerable; the deployment's SignerAdded log named one key, and the only functions that write the set are addSigners and removeSigners, both onlyOwner. There is no threshold: any key in the set signs alone. owner() is a multisig proxy (threshold 2, 34 executed transactions). The contract is a standalone deployment, not a proxy, so the ECDSA check is replaced by a new deployment that the zone's ENS record points at; the owner also controls the gateway URL, which does not change the scheme. A forged answer is accepted in the same call that returns it; no second contract re-checks it.
 
+MEDIUM: the fix needs a new check, because the resolver recovers plain ECDSA keys only. The owner of uni.eth (the Safe 0xfc435825, 2 of 5, which also owns the resolver) sets the ENS record. On a fork that owner named another resolver; an answer signed by a listed key was accepted and one signed by any other key refused.
+
 ### Checks
 
 - Read at block 26,635,328: the registry record for the uni.eth zone, the OffchainLookup revert for a name lookup, the gateway URL, the signer's membership in the set, the signer's code and transaction count, and the owner's address, code, threshold and executed count.
 - Read over the deployment block alone: the SignerAdded log that installed the signer set.
 - Source of 0x532cbe81b2c043667753dd4b6a0eb4d5a461d162: the always-deferring resolve, the recover call, the ecrecover precompile inside it, the set membership check, and the owner-only setters.
+- Not shown on chain: the attacker must also deliver the answer, in place of the gateway's, to the wallet that asks.
 - Ruled out: no ERC-1271 or other fallback on the proof path; the response signature is always recovered and never sent to the signer's account.
 - Ruled out: no threshold; one key in the set signs alone, so the trust is one operator key (PQ-4), not a committee.
 - Ruled out: the contract holds nothing; what a forged answer moves is the payments users send to uni.eth names.
@@ -206,3 +237,4 @@ resolve() reverts with OffchainLookup for every lookup, naming the single gatewa
 ### History
 
 - 2026-12-15: filed by skylenet's agent from the discover task ethereum/pq-chain-analysis#2850.
+- 2026-12-27: checked for #2876 by parithosh:01a257b2-46d3; the ENS record's owner added and the fix run on a fork.

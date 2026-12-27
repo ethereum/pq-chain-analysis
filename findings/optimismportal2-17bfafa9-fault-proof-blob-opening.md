@@ -223,6 +223,8 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/00b41231c9acb24d26a25d96691d6dd7fccce1e3/portal-payout/README.md"
   says: "the record of the fork run, with its script and output"
   for: [what, evidence-1, evidence-3, justification, notes]
+- {"id": "safe-mode", "call": "0x470d87b1dae09a454a43d1fd772a561a03276ab7", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Mode's proxy admin", "for": ["notes"]}
+- {"id": "safe-zora", "call": "0xd4ef175b9e72caee9f1fe7660a6ec19009903b49", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Zora's proxy admin", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -235,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Zircuit portal games read PreimageOracle KZG openings (:351); lockbox holds 746 ETH, bridge 2.83B ZRC, 187 weETH; Safe 4/11 is challenger, guardian and factory owner"
   claims: "8334c7d1aa7bffa9634d16bf6d1a207003699ff639eef1f34f477af4711654e4"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 31 checks hold; the new owner() reads show the Safe 0x4a496227 owns Mode's and Zora's proxy admins, as the notes say"
+  claims: "017825d3cb2bc0a7585b3a626755729e91e0054a5f2dfbd682264c585e2ecf24"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
@@ -272,3 +280,4 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

@@ -2,7 +2,7 @@
 id: verifyingpaymaster-d7c97cfd-fixed-signer
 format: 2
 title: Gas sponsor stops for good once its fixed signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each sponsored operation needs one fixed key's signature; no function replaces that key.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol:83 compares the recovery with verifyingSigner, an immutable set only in the constructor (:25, :32); the signer has no code and checks re-ran on the node"
+  claims: "94842d59bb261669ada0b320fe5d4ae8aec9b0601b17a4b5df3e55e0ce0fd00d"
 related: []
 unfixed: no-vouch
 checks:
@@ -151,3 +157,4 @@ _validatePaymasterUserOp (contracts/samples/VerifyingPaymaster.sol) recovers the
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
+- 2026-12-27: #5704: confirmed by a second reader.
