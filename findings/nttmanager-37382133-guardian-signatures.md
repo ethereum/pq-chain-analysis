@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: locking mode safeTransfers from the manager balance once one Wormhole transceiver approves, and the core bridge takes 13 of 19 ecrecover signatures; the owner can upgrade, so MEDIUM fits."
   claims: "32ea7306721913ee8fb5b449cc32a9f78097f37ee11b36fba756bb678a8d1d60"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: In locking mode with threshold 1 and one Wormhole transceiver, a message 13 of 19 guardians sign pays from the manager's 248.3M MAIV (NttManager.sol:634, Messages.sol:93)"
+  claims: "3fe91fd67e354ebf97be2e2ac70dbd0369ddcdfcbd39c8fa27aa1b940daf4960"
 ---
 
 ## What happens

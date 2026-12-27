@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sponsoredTransfer requires op.account and the recovered signer to equal address(this) (src/AstraSponsoredTransferAccount.sol:170,192); no owner, execute or ERC-1271 path"
   claims: "ebcefc4119731f7bbcb5c39128e5d70a14435249dcf660da568ee2b820134117"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sponsoredTransfer (line 159), the only function that moves funds, requires _recover(...) == address(this) (line 192); checks deleg and bal show the delegation and the ETH it holds"
+  claims: "192c80c26bdc1039b1c335f6464c0eb31034f237804d73cd55d1fa06b25f1a4c"
 related: []
 ---
 
