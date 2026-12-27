@@ -159,6 +159,8 @@ checks:
   says: a mint through this contract 6,389 blocks before the block
   for:
   - notes
+- {"id": "safe-no-key", "call": "0x3a4f41dac6000a59b79669b9356b5eb71bf4cc59", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7"], "is": false, "says": "the Safe itself may not sign mints", "for": ["notes"]}
+- {"id": "safe-admin", "call": "0x3a4f41dac6000a59b79669b9356b5eb71bf4cc59", "fn": "hasRole(bytes32,address)(bool)", "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7"], "is": true, "says": "the Safe is the admin of this contract", "for": ["notes"]}
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-25
@@ -171,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Line 66 requires an ECDSA-recovered MINTER_ROLE holder, line 69 mints signed amount; 1bn USDf mint passes with a test key, refused without; USDf supply 1.464B at 0.9958 feed is about $1.46B."
   claims: "03df900b387bfdec4af6785daeeda77371640434b5ed73711260906677e0f148"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 15 checks hold; hasRole reads the Safe 0x1e482b60 as admin without the mint-signer role, and key-code reads 0x6cbf64be as a plain account"
+  claims: "1f44bb657ca691db80919af4cc668be4403e16db38d5d7c3355faf45b4adc360"
 related:
 - precollateralizedminter-3a4f41da-rotate-signer-before-migrating
 ---
@@ -199,7 +207,7 @@ preCollateralizedMint (lines 43-71) checks the reference, amount, recipient, exp
 - owner() and admin() at block 26,700,000: no answer
 - Sourcify for 0x3a4f41dac6000a59b79669b9356b5eb71bf4cc59: verified, name PreCollateralizedMinter
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- RoleGranted events of this contract name one signing key, 0x6cbf64be, and one admin, the Safe 0x1e482b60 (4 of 6).
+- The key 0x6cbf64be is a plain account. The admin is the Safe 0x1e482b60 (4 of 6), which holds no mint role here itself.
 - The simulation writes the role of a test key (AccessControl roles at slot 0) with an override and signs a real EIP-712 digest.
 - Ruled out: an ERC-1271 path; only a recovered address counts.
 - Rated LOW: one known operator replaces the key or the minter by one call, and an account that has moved to post-quantum keys can hold USDf's minter role directly, so no new contract has to come first.
@@ -209,3 +217,4 @@ preCollateralizedMint (lines 43-71) checks the reference, amount, recipient, exp
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the mint executed with a test key.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

@@ -142,6 +142,9 @@ checks:
   reverts: true
   says: "another account cannot"
   for: [notes]
+- {"id": "safe-zircuit", "call": "0x3a317fcee068868be7628efb233170df2dd5b71d", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Zircuit's proxy admin", "for": ["notes"]}
+- {"id": "safe-mode", "call": "0x470d87b1dae09a454a43d1fd772a561a03276ab7", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Mode's proxy admin", "for": ["notes"]}
+- {"id": "safe-zora", "call": "0xd4ef175b9e72caee9f1fe7660a6ec19009903b49", "fn": "owner()(address)", "is": "0x4a4962275df8c60a80d3a25faec5aa7de116a746", "says": "the same Safe owns Zora's proxy admin", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -154,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Chain 190415 one-step prover accepts KZG proof (OneStepProverHostIo.sol:183); gateway holds 689.7M HPP and pays on counterpart messages; Safe 4/11 can name another prover"
   claims: "8dd6900eedaa981387ade8e2d654855741c7688ac6cdb525a1ee88b69cdecea5"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 20 checks hold; the new owner() reads show the Safe 0x4a496227 owns Zircuit's, Mode's and Zora's proxy admins, as the notes say"
+  claims: "f719207b67e939e09070db2bff08d6c4c0871af6587c869f999dd1616a98b978"
 related:
 - onestepproverhostio-ddad5e59-fault-proof-blob-opening
 ---
@@ -191,3 +200,4 @@ A dispute over a posted state ends in a one-step proof. A step that reads blob d
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

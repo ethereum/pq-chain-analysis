@@ -51,6 +51,7 @@ checks:
 - {"id": "admin", "call": "0x3d9819210a31b4961b30ef54be2aed79b9c9cd3b", "fn": "admin()(address)", "is": "0x6d903f6003cca6255d85cca4d3b5e5146dc33925", "says": "the admin is Compound's timelock", "for": ["justification", "action"]}
 - {"id": "set", "source": "0xbafe01ff935c7305907c33bf824352ee5979b526", "file": "contracts/Comptroller.sol", "line": 834, "has": "oracle = newOracle;", "says": "the admin can set another oracle", "for": ["justification", "action"]}
 - {"id": "team", "source": "0xbafe01ff935c7305907c33bf824352ee5979b526", "file": "contracts/Comptroller.sol", "line": 13, "has": "@author Compound", "says": "the verified comptroller names Compound", "for": ["project"]}
+- {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run: forged prices liquidate the ten largest accounts", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -63,6 +64,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Liquidation needs a shortfall at oracle price (497, 745, 791); ETH feed reads an OCR2 aggregator that ecrecovers f+1 signatures, minAnswer 1; 9,457 ETH collateral reads on node; $25.8M matches feeds."
   claims: "fd8d5c742547141d2b0a595675e30039c1878c9e378aaac9db127b5633e8e87e"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 18 checks hold; the pinned fork record shows the ten largest debtors liquidated for 12,604.41 ETH and 127.80 WBTC, 5,815,699, as the notes say"
+  claims: "2d02047afed8334a54c3e7c6833068978e11a18d73811a6b1d80dcb8f7439fca"
 related:
 - cometwithextendedassetlist-a17581a9-oracle-committee-price
 ---
@@ -99,3 +106,4 @@ liquidateBorrowAllowed needs a shortfall (line 497), which getHypotheticalAccoun
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the liquidation executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

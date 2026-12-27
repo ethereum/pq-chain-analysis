@@ -209,6 +209,9 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ed6415ecd00cd83fff28dc0e0096bcb6a1b3a454/own-switch/README.md"
   says: "the record of the fork run, with its script and output"
   for: [evidence-2, evidence-3, notes]
+- {"id": "respected-type", "call": "0xbeb5fc579115071764c7423a4f12edde41f106ed", "fn": "respectedGameType()(uint32)", "is": 9, "says": "OP Mainnet's portal settles on games of type 9", "for": ["notes"]}
+- {"id": "open-game", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "gameType()(uint32)", "is": 9, "says": "a recent game of that type", "for": ["notes"]}
+- {"id": "no-proposer", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "proposer()(address)", "reverts": true, "says": "it has no proposer role: anyone may post a state", "for": ["notes"]}
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -221,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OP game type 9 (permissionless) reads PreimageOracle KZG openings (:351); bridges pay from escrow holding 13.33M DAI, 3.95M sUSDS; governance ward approve() switches"
   claims: "b6cc55e087d1c13001da80ec375b61945c3397a1a66ea4a7ef14d284fd7c6ca5"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 29 checks hold; new reads show OP Mainnet's portal respects type 9, a recent game is type 9, and that game has no proposer() role, backing the notes"
+  claims: "18d385486283464e5a244632a29c4d185bb74c965228e857dc198aafa1de4c4a"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
@@ -257,3 +266,4 @@ OP Mainnet's portal settles withdrawals on dispute games of type 9, open to anyo
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

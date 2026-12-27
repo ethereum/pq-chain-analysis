@@ -52,6 +52,7 @@ checks:
 - {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x44c28f61a5c2dd24fc71d7df8e85e18af4ab2bd8"], "is": 2194782889445, "says": "the USDT gateway holds 2,194,782 USDT", "for": ["evidence-3", "notes"]}
 - {"id": "team", "source": "0x9774ce99e8ab3f13582bc6c2bd2832e5a25c4624", "file": "contracts/libraries/verifier/ZkEvmVerifierV1.sol", "line": 10, "has": "/// @notice The verification key for the morph executor program.", "says": "the verified source names Morph", "for": ["project"]}
 - {"id": "usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0x2c8314f5aada5d7a9d32eefebfc43accabe1b289"], "is": 510208933779, "says": "the USDC gateway holds 510,208 USDC", "for": ["notes"]}
+- {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run of the stall path", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-25
@@ -64,6 +65,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: commitBatchWithProof is permissionless after the 7-day stall (line 400, 604800), finalizes on _verifyProof alone (421-424), BN254 PLONK verifier, messenger pays on the root; $9,391,979 matches feeds."
   claims: "c00f303589d88e950052898f349a9f392469437aed496098ae19d1e3328475f5"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 19 checks hold; the pinned fork record shows 200 ETH, 2,194,782.89 USDT and 510,208.40 USDC paid out on the stall path, and the two caveats the notes repeat"
+  claims: "0405a05d64e191db36658edf01356b293854351a0ff02dc6294bad50c1dfc1af"
 related: []
 ---
 
@@ -101,3 +108,4 @@ commitBatchWithProof (line 382) needs a stall of rollupDelayPeriod, either since
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the stall path executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

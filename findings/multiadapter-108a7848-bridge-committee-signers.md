@@ -257,6 +257,12 @@ checks:
   says: Centrifuge's own deployment file names this address as its multiAdapter
   for:
   - project
+- id: root-delay
+  call: '0x7ed48c31f2fdc40d37407cbabf0870b2b688368f'
+  fn: delay()(uint256)
+  is: 172800
+  says: Centrifuge's Root makes a new admin wait two days
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -269,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Threshold 2 of LayerZero+CCIP adapters (line 223), 9-of-15 ecrecover CCIP committee, forged delivery by both mints 9,999,000 JAAA, one adapter mints nothing; set/block by Root."
   claims: "0c511c479be3a74065ce07a164440b17a94a726da06ddb8420ddb3beab76079c"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 20 checks hold; Root.delay() reads 172,800 s, two days, and the five named LayerZero verifiers each have a card on main (dvn-373a6e5c, -589dedbd, -06559ee3, -3a4636e9, -a59ba433)"
+  claims: "abd0db6e9db2dc8ff15a297da05876ee59a473721f836f5170fe171cdff32615"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -305,9 +317,12 @@ handle (line 177) finds the session named in the first two bytes of the message 
 - The fund's manager in the Hub is 0x7bf090b9, a plain key; the Hub's setAdapters is open to it if the fund's policy allows. The Hub has no blockSession for a fund: an account named as adapter manager has to call it, or Root.
 - Value: no Centrifuge share is in tools/tokens.json, so value.usd is 0. JAAA's supply is 334,127,525 shares at block 26,700,000.
 - Other funds, the same forgery run: 9,000,000 shares a message from chains 2, 3, 5 and 6 for JTRSY, 2 and 10 for ACRDX, 5 for HYB, 2 and 10 for deHYB, 10 for deCRDX; 900,000 from the smaller chains.
+- Root's delay is two days: an account that isn't an admin of Root yet has to be scheduled that long ahead before it can act through Root.
 - Rated MEDIUM: new adapters must be deployed first, then one team installs them.
+- Each of the five LayerZero verifiers (required 0x373a6e5c and 0x589dedbd; optional 0x06559ee3, 0x3a4636e9 and 0xa59ba433) has its own card, which shows its ECDSA check.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; forged transfer run with both adapters.
+- 2026-12-26: finder: the cards of the five verifiers and Root's two-day delay named.
