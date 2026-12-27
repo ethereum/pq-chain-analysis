@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 6
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with setBackendSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -101,6 +100,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x0a8cd7a0e3f70baa801acc2d576be05bfd8b4b1e"
+  data: "0x36f95670000000000000000000000000abababababababababababababababababababab"
+  from: "0xb42f545bf8ab1a1ba968e21a32e553d25fdf8e6d"
+  is: "0x"
+  says: the owner Safe replaces the signer by a direct call (setBackendSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x0a8cd7a0e3f70baa801acc2d576be05bfd8b4b1e"
+  data: "0x36f95670000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call through the owner Safe the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -115,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored backend signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "7f306566b62d73c19c4fb765c728c05355b53c8ef6e1a0a87e73e7f9ee16e616"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "fceef2fcd811ccfe605a279939b19732aa3089660b572e52eb9c57773be8bb98"
 related: []
 ---
 
@@ -141,9 +164,11 @@ _validatePaymasterUserOp (contracts/ATSRemotePaymaster.sol, line 99) recovers a 
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-17, recovering 0x76e6…b1a0; 6 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- Covered: the owner 0xb42f…8e6d replaces the signer by setBackendSigner, a direct call sent by its Safe (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

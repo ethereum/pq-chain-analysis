@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 5672
 impact: liveness
-unfixed: no-vouch
 action: Add a new issuer key and remove the old one before the issuer's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -156,6 +155,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x5d0ae8cbad6a88eda0fbe5e916992f9aed417bbb"
+  data: "0xfb2a7e83000000000000000000000000abababababababababababababababababababab0000000000000000000000000000000000000000000000000000000000000e10"
+  from: "0xc87d11ae8c11a4c5a7ba3ea48827bffaecae1920"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (0xfb2a7e83 (add an issuer)), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x5d0ae8cbad6a88eda0fbe5e916992f9aed417bbb"
+  data: "0xfb2a7e83000000000000000000000000abababababababababababababababababababab0000000000000000000000000000000000000000000000000000000000000e10"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -190,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "4ff53536925bd5964fb580d6a399122c95a0ee5d849ad116497eddddb510d89f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "3a9407c574bcccf816581fddd51ba586f86fb5b5f322667baea0260fa831f242"
 related: []
 ---
 
@@ -215,9 +238,11 @@ Unverified code, read from bytecode and a decompiler. validatePaymasterUserOp (0
 - Ruled out: a fixed gas amount for the recovery: the staticcall forwards GAS (all gas).
 - Ruled out: a rechecked signature that another party already relied on: a voucher only buys gas sponsorship for the same operation, checked at its validation; nothing is held or released later.
 - Ruled out: a tight paymaster verification gas limit under the new recovery price: no replay is listed for this code, so that is not measured here and is not claimed.
+- Covered: the owner 0xc87d…1920 replaces the signer by 0xfb2a7e83 (add an issuer), a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

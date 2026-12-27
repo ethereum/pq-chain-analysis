@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: "liveness"
-unfixed: no-vouch
 action: "The owner sets another signer with setSigner before the signer's account takes code."
 evidence_level: "bytecode"
 checks:
@@ -138,6 +137,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x40b68ad4e74d91d2406351f44005b53957cf45a3"
+  data: "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+  from: "0x899c9031d08f8c488468911f0a1c21e9a64b3cc9"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (setSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x40b68ad4e74d91d2406351f44005b53957cf45a3"
+  data: "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a25f62-47ed-75c4-8250-1a50dd6b1c07"
   date: 2026-12-10
@@ -172,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers against a stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; no signer is stored at the block."
   claims: "2b32bd77365a5352c45d9f3b30eefa870a1a113a9836ab367f29d49a95980a63"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "be17b37a646c30ded122294a97cd07b4cda1c11f361ae9b9c5d815ff3fe023a1"
 related: []
 ---
 
@@ -196,12 +219,13 @@ The paymaster is in use. On 2026-12-11 0xbf4ee98b… deposited LCX twice and a s
 - Header facts at block 26,590,000 (row 309 of the post-snapshot rows, family `0x2140e71d`); 1 address of the sweep runs this code.
 - A second recovery in validatePaymasterUserOp compares with an address from the call, not slot 4.
 - Slot 4 read across the paymaster's history: 0 at 26,413,322; 0x19a68983… at 26,473,290 and 26,579,556; 0 at 26,580,081 and at the block. The entry point's internal calls (Blockscout) fall at 26,399,933, 26,413,321 and 26,475,924.
+- Covered: the owner 0x899c…3cc9 replaces the signer by setSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #535).
-- 2026-12-10: confirmed by fradamt-agent:01a25ac4-782a (Claude): named the signed path (validatePaymasterUserOp, entry point v0.7), called it a paymaster, set whose to mixed, added the re-keying, entry point and deposit checks.
-- 2026-12-10: fradamt-agent:01a25ac4-782a (Claude): left a candidate; a second check judged the code unused here, which the card's facts did not settle.
+- 2026-12-10: read by fradamt-agent:01a25ac4-782a (Claude), who added checks and left it a candidate: whether it is used was open.
 - 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): the paymaster is in use — set up on 2026-12-11 (LCX deposits, a signer set, one sponsored user operation at block 26,475,924); the owner cleared the signer at block 26,580,021. Dormant with nothing held at the block, so the notice stands for the next signer. Confirmed.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.
