@@ -233,6 +233,18 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0xdee7fe9d8e7a18a9d6a3d90a31da44f7ab31f7a8'
+  fn: getOwners()(address[])
+  is:
+  - '0x452342aC867e283b675c3B421caE6c2b54146573'
+  - '0x51F6e2Df18908a090C39d3021488205F11d93d9C'
+  - '0x187957ef2613A1FA23Ed710269D1Cc4d5658384f'
+  - '0x898c2793635d8b4006881064bB52e386C727F614'
+  says: that Safe has 4 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -245,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, quorum 13/19; manager holds 153.6M VR; 13-key run pays, 12 nothing; owner Safe 2/4 can add transceiver and raise threshold (fix check passes)"
   claims: "0538dade0b98e1254641770dbe8eebe4903ed1b82d80fa3ade47d48c20d63a96"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 17 checks hold at 26,700,000; getOwners on 0xdee7fe9d lists 4 owners, matching its 2 of 4"
+  claims: "0e293799c0114dd9f5fae52394d240b1511d82212494a991c19cc3af12958552"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---

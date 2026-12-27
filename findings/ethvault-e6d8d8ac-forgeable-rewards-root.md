@@ -49,6 +49,7 @@ checks:
 - {"id": "held", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe6d8d8ac54461b1c5ed15740eee322043f696c08"], "is": 1141191532770733891738, "says": "the ETH the vault holds at the block", "for": ["whose", "evidence-3", "notes"]}
 - {"id": "author", "source": "0x6b5815467da09daa7dc83db21c9239d98bb487b5", "file": "contracts/keeper/Keeper.sol", "line": 16, "has": "@author StakeWise", "says": "the verified Keeper names StakeWise", "for": ["project"]}
 - {"id": "unclaimed", "call": "0xe6d8d8ac54461b1c5ed15740eee322043f696c08", "data": "0x3e1655d3", "is": "0x00000000000000000000000000000000000000000000005bcc7cbe9a599ddbc200000000000000000000000000000000000000000000003d14f1bc756c67d4b600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002065da2e536ee9aae648", "says": "most of that ETH is set aside for earlier exits", "for": ["notes"]}
+- {"id": "fork-run", "ref": "https://github.com/ethereum/pq-chain-analysis/blob/d63ab6d067b5513f09dfd70f9d8fc749b5730e58/eth-holders/README.md", "says": "the record of the fork run: 100 ETH in, 114.45 ETH out at once, the rest of the exit queued", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -61,6 +62,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Same Keeper path: 6 of 11 ECDSA oracles set the root, vault moves _totalAssets (VaultState 166/176), exits paid in ETH (VaultEnterExit 96); vault holds 1,141.19 ETH, admin upgrades."
   claims: "85792b07ff0790d52fe8f073e1c9a4144d28a1539cc14d435f2b2a46c30f86a1"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 16 checks hold; the pinned fork record shows 114.45 ETH out of 100 ETH in, and unclaimed reads most of the ETH set aside for earlier exits"
+  claims: "788866508ba32e5832d506a2a5296d10ebaf152d7e3d27292576a6b5261289ff"
 related:
 - keeper-6b581546-forgeable-rewards-root
 - ethvault-e6d8d8ac-stored-bls-key
@@ -100,3 +107,4 @@ updateRewards on the Keeper stores a root signed by six oracles. updateState on 
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the two-root attack executed on a fork.
+- 2026-12-26: finder: checks added for facts the notes stated without one.

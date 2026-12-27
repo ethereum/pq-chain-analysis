@@ -237,6 +237,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners
+  call: '0xf433c2a2d6facecdd9edd7b8ce9ceaab96f41866'
+  fn: getOwners()(address[])
+  is:
+  - '0x1fEa50c1fceAD0b583F02F55044F229543d3533a'
+  - '0xDBAB20bFb67497dF4F506D6f57Fe5A91A7bE70dc'
+  - '0x49c7602d0366Cb07377A036601228e0B9150a9b2'
+  - '0x4c626BF3e7A01867658daC228bA0750f24Fd8B39'
+  - '0xDc7c4497848A47Ad631633DFDCeAFC6a075EE09b'
+  - '0x5eE1f0cc33f0a9B4eb7E153a497243B09A578CE7'
+  - '0xC26Afb02A918940760B0da79cc10EdE68962500f'
+  says: that Safe has 7 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -249,6 +264,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two required verifiers: three test keys release 359.29 mstETH through the real route, one short releases nothing; config, peer, 3-signature Safe delegate and balance read on node."
   claims: "71ef19cf83b1d5bbd2af43dbe5c832f1e6ea8c3ab2457dbfe8342d3e06714716"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold at 26,700,000; getOwners on 0xf433c2a2 lists 7 owners, matching its 3 of 7"
+  claims: "c9e2bd52bcbda581a0fb7bccb9feb7f26133c790c074e2e5c7316abeb7e63da7"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

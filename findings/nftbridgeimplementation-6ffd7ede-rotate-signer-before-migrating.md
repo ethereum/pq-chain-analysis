@@ -3,9 +3,8 @@ id: nftbridgeimplementation-6ffd7ede-rotate-signer-before-migrating
 format: 2
 title: Wormhole NFT bridge stops releasing NFTs if seven guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
-  set.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' NFTs lock for good; only the guardians can change the keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -179,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole bridged NFTs in the verified implementation, not only the prior ref. No other finding here covers this issue (PQ-5 differs)."
   claims: "78f89e6bf702412a6a058b1385f8cbd2149b927417232df439f145aeb1ef463e"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26660000 (2 written-record checks skipped): payout needs 13 of 19 guardian ECDSA signatures submitted by others, and set changes or upgrades need the same signatures."
+  claims: "ab29365902b3c4e72d61dfcd8bbd81b74faac8e3b9deb06128cd2b29f7566f7b"
 related:
 - nftbridgeimplementation-6ffd7ede-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -215,3 +220,4 @@ completeTransfer runs _completeTransfer (NFTBridge.sol 105-106): the Wormhole co
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users' funds lock, and only an upgrade the guardians vote for can change the verification; that is an upgrade path.

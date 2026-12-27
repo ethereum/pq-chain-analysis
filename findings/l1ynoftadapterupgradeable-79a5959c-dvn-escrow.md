@@ -260,6 +260,19 @@ checks:
   at: 26700000
   says: "and lets this address withdraw nothing now"
   for: [notes]
+- id: safe-owners
+  call: '0xfcad670592a3b24869c0b51a6c6fded4f95d6975'
+  fn: getOwners()(address[])
+  is:
+  - '0x6b089833dfAFDE7243b419A80507c5e2F24082fB'
+  - '0xED586C388Af867Fa1062A8DFf20c6606A72dE7a5'
+  - '0x6A7Ff17e8347e7EAd5856c83299ACb506Cb878b3'
+  - '0xF522712DdAb999493D716eD681D8a0fb5C5FdC90'
+  - '0x92cfFf81BD9D3ca540d3ee7e7d26A67b47FdB7c8'
+  says: that Safe has 5 owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-26
@@ -272,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two required verifiers (2+1 keys): three test keys release 69.53 ynETHx through the real route, one short releases nothing; config, peer, 3-signature Safe delegate and balance read on node."
   claims: "bbb0201622d5e9116208ac28fd2730972d790918d69597845440c99f73c0d25d"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 15 checks hold at 26,700,000; getOwners on 0xfcad6705 lists 5 owners, matching its 3 of 5"
+  claims: "ce56893b85e7d0ccc787a5cc18ea04a6e888d805a36cdf94d2ea26d4416aa538"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
