@@ -127,23 +127,6 @@ checks:
   says: only the PlayerBook can set a player's address in the game
   for:
   - justification
-- id: eth-now
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args: ['0xf449e6beac410b030d4f848672505d4b35ddd415']
-  is: '0'
-  at: 26714000
-  says: the contract holds no ETH
-  for:
-  - notes
-- id: round-now
-  call: '0xf449e6beac410b030d4f848672505d4b35ddd415'
-  fn: rID_()(uint256)
-  is: '1'
-  at: 26714000
-  says: the game is still in its first round
-  for:
-  - notes
 sources:
 - who: skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek
   date: 2026-12-18
@@ -178,9 +161,7 @@ The same code family as 0xb2b30d39074c52a60283a26f238abff31fcb4217 (the same cod
 - Left out with those parts: check player-code.
 - Left out with those parts: check player-nonce.
 - Left out with those parts: check playerbook.
-- Stake (block 26,714,000): no player is owed ETH. The contract holds none, and it is still in its first round.
 
 ### History
 
 - 2026-12-24: Written by script from the reviewed card of the same code (snowstorm-b2b30d39-withdraw-needs-no-code), by tools/copies.py; no reader has read this address.
-- 2026-12-26: #5638: added who has something at stake: nobody at block 26,714,000.
