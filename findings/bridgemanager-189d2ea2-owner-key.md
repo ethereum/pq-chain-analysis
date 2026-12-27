@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 10 checks re-ran ok at block 26,600,000: bridge2Eth releases or mints an NFT on the owner key's ECDSA voucher; the signer must be the owner itself, transferOwnership only installs another ECDSA key."
   claims: "3f1bad33c0131c8d843417c19eee03554f9c4e48305837abf6740b9a1db89160"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge2Eth pays or mints on the owner key's ECDSA voucher; ownership moves by the owner's call, and the fork runs show the one-time route pays, with ownership back and a code check closing the swap."
+  claims: "d6a4d1014b3b0bb288c93f46f5c8eab59c1bbf5610e9a6c73c56f014911d0e18"
 related: []
 ---
 

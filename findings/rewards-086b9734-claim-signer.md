@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA against rewardsSigner; forged-key claim of all WETH succeeds; no upgrade slot or selector and no withdraw, so only claimants claiming protects it"
   claims: "0e597d7efcf93d25c439931fc7104892422a19988ae673c72795a4f33c4d7f2f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One forgeable key signs every claim and only setSigner changes it; the fork runs show a new owner contract pays one claim, leaves no usable key and, with the code check, refuses the swap."
+  claims: "6289cc2c4ad10aec3123df7accb60c0fce6ed54fbb45dff9e684fa6a63bbe54b"
 related:
 - rewards-086b9734-rotate-signer-before-migrating
 ---
