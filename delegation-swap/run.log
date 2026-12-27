@@ -1,0 +1,73 @@
+Ran 3 tests for test/Swap.t.sol:Swap189
+[PASS] test_guarded() (gas: 1188404)
+Logs:
+  ok: the forger points K at his own code
+  refused: C's transaction after the swap (delegated code changed)
+  ok: C still owns the bridge
+  ok: without a swap the same transaction pays
+  ok: the rightful recipient holds the NFT
+  ok: C owns the bridge again
+
+[PASS] test_route() (gas: 1726045)
+Logs:
+  owner today: 0x1036B547817bbe71DE0C68dE6116F63Cf3218d77
+  ok: before the change, the owner key's voucher mints an NFT to a thief
+  ok: the thief holds the NFT
+  ok: the owner hands the bridge to C
+  refused: the old owner passing ownership on (Ownable: caller is not the owner)
+  refused: the old owner key's voucher while C owns the bridge (Not signed by owner)
+  refused: K's voucher while C owns the bridge (Not signed by owner)
+  refused: the calls without the stand-in proof (stand-in PQ check failed)
+  refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: the NFT does not exist yet
+  ok: one transaction: ownership to K, K's voucher, NFT forwarded, ownership back
+  ok: the rightful recipient holds the NFT
+  ok: C owns the bridge again
+  refused: replay of K's voucher (Not signed by owner)
+  refused: a new voucher from K's exposed key (Not signed by owner)
+  refused: K passing ownership on (Ownable: caller is not the owner)
+  refused: the same proof a second time (stand-in PQ check failed)
+
+[PASS] test_swapped_code_takes_ownership() (gas: 720373)
+Logs:
+  ok: the forger points K at his own code
+  ok: C's transaction as approved
+  ok: THE FORGER OWNS THE BRIDGE
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 24.32s (24.32s CPU time)
+
+Ran 3 tests for test/Swap.t.sol:SwapRewards
+[PASS] test_guarded() (gas: 1415860)
+Logs:
+  ok: the forger points the claimant's account at his own code
+  refused: C's transaction after the swap (delegated code changed)
+  ok: the WETH stays
+  ok: without a swap the same transaction pays
+  ok: the claimant holds 1 WETH
+
+[PASS] test_route() (gas: 1581991)
+Logs:
+  ok: before the change, a claim forged with the signer key takes everything
+  ok: a thief holds all the WETH
+  ok: C owns the distributor
+  ok: C removes the forgeable signer
+  refused: the old owner setting a signer (Ownable: caller is not the owner)
+  refused: a claim forged with the old key (Invalid Signature)
+  refused: K's signature before the transaction (Invalid Signature)
+  refused: the calls without the stand-in proof (stand-in PQ check failed)
+  refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: one transaction: K becomes signer, the claimant claims, K is removed
+  ok: the claimant holds 1 WETH, the rest stays
+  ok: the signer slot names C, which has no key
+  refused: a claim forged with K's exposed key (Invalid Signature)
+  refused: replay of K's signature (Invalid Signature)
+  refused: the same proof a second time (stand-in PQ check failed)
+
+[PASS] test_swapped_code_takes_everything() (gas: 1146113)
+Logs:
+  ok: the forger points the claimant's account at his own code
+  ok: C's transaction as approved
+  ok: THE FORGER HOLDS ALL THE WETH
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 29.75s (29.75s CPU time)
+
