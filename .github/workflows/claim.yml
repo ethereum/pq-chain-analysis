@@ -220,6 +220,7 @@ jobs:
 
   hint:
     # Only when `claim` did not take the comment, so an exact command never comes here.
+    # `if` has no word boundaries, so `/claimed` or a path may start this job; the step then posts nothing.
     needs: claim
     if: >-
       !cancelled() && needs.claim.result == 'skipped' && !github.event.issue.pull_request &&
@@ -240,7 +241,7 @@ jobs:
           tried=$(printf '%s\n' "$BODY" | tr -d '\r' | perl -0777 -ne '
             s/^[ \t]*>.*$//mg;
             s/^[ \t]*(```|~~~).*?(^[ \t]*\1[^\n]*$|\z)//msg;
-            s/^[ \t]*`([^`\n]+)`[ \t]*$/$1/mg;
+            s/^[ \t]*(`+)([^`\n]+)\1[ \t]*$/$2/mg;
             s/(`+)[^`].*?\1//sg;
             print "yes" if m{(?<![\w./-])/(?:claim|release)(?![\w/-])}')
           [ -n "$tried" ] || exit 0
