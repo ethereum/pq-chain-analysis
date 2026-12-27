@@ -2,10 +2,9 @@
 id: wildcardresolver-ab09f8c3-forged-record-redirects-payments
 format: 2
 title: A forged Celo gateway answer sends the name's payments to an attacker
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: One gateway key answers the names served here; a quantum computer that recovers it points any of
-  them at itself.
+justification: "A false answer sends a name's payments to an attacker; its owner can only swap one ECDSA key for another."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -31,9 +30,8 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Verify the gateway's answers with a post-quantum scheme; a new deployment the served zone's record points
-  at.
-evidence_level: source
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
+evidence_level: executed
 checks:
 - id: defers
   call: "0xab09f8c3007e526a413e4d72dd84840dbf95720b"
@@ -49,6 +47,7 @@ checks:
   is: "0x68747470733a2f2f63656c6f2d676174657761792e6e616d6573706163652e6e"
   says: the gateway URL starts with https://celo-gateway.namespace.n
   for:
+  - evidence-3
   - what
 - id: recover
   source: "0xab09f8c3007e526a413e4d72dd84840dbf95720b"
@@ -140,19 +139,29 @@ checks:
   says: only the owner replaces the signer list, and each call starts a new list version
   for:
   - action
+- id: answer-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4194c06a3f68924f09a74f5c4e16a32474008a76/ens-resolvers/run.log
+  says: "on a fork a listed key's false answer was accepted and any other key's refused"
+  for: [what, evidence-1, justification, notes]
 sources:
 - who: "skylenet:T-01a27965-08db-77ab-82cb-28cf6edf6b5e"
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The one listed key alone signs the answers; a fork run accepts a false answer it signs and refuses others. The owner can only list other ECDSA keys, so MEDIUM by design."
+  claims: "9ba5b2b93d82422d9f1d92aa0be8847ed110f903f033c36f0238c77be345ab82"
 related:
 - wildcardresolver-ab09f8c3-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This resolver answers names with no resolver in the ENS registry through a Celo namespace gateway. It accepts an answer only when its signature recovers to a key on the current list. Whoever recovers that pre-quantum key's secret can point any served name at their own address, and payments follow.
+This contract answers payment lookups through a Celo names gateway for any ENS name that picks it as resolver. It trusts any answer signed by its one listed key. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment for the name to their own address.
 
 ## Evidence
 
@@ -164,13 +173,17 @@ This resolver answers names with no resolver in the ENS registry through a Celo 
 
 ### Mechanism
 
-resolve() answers on chain only for a name whose own resolver is set in the ENS registry; every other name reverts with OffchainLookup naming the gateway URLs in storage (the Celo namespace gateway). The client submits the gateway's signed response to resolveWithProof (lines 153-164): verify decodes the response, recovers the signer with OpenZeppelin's ECDSA.recover over the EIP-712 hash (the ecrecover precompile at line 148 of the library file), requires expires >= block.timestamp, and checks the recovered address against versionable_signers[signers_version]. The signed result is returned verbatim. The list is at version 1 (slot 6 = 1 at the block), the one key the deployment's SignerChanged log named; any key on the list signs alone, so the trust is one operator key. setSigners is onlyOwner and starts a new version on each call; the owner is a live multisig (threshold 2, 29 executed transactions). The contract is a standalone deployment, not a proxy, so the ECDSA check is replaced by a new deployment that the served zone's record points at. A forged answer is accepted in the same call that returns it; no second contract re-checks it.
+resolve() answers on chain only for a name whose own resolver is set in the ENS registry; every other name reverts with OffchainLookup naming the gateway URLs in storage (the Celo namespace gateway). The client submits the gateway's signed response to resolveWithProof (lines 153-164): verify decodes the response, recovers the signer with OpenZeppelin's ECDSA.recover over the EIP-712 hash (the ecrecover precompile at line 148 of the library file), requires expires >= block.timestamp, and checks the recovered address against versionable_signers[signers_version]. The signed result is returned verbatim. The list is at version 1 (slot 6 = 1 at the block), the one key the deployment's SignerChanged log named; any key on the list signs alone, so the trust is one operator key. setSigners is onlyOwner and starts a new version on each call; the owner is a live multisig (threshold 2, 29 executed transactions). The contract is a standalone deployment, not a proxy, so only a new deployment changes the ECDSA check.
+
+MEDIUM, rated by design: the owner can list other keys but none that signs with a post-quantum scheme, and a name that uses this resolver can pick a new one. An answer signed by a listed key was accepted on a fork and one signed by any other key refused.
 
 ### Checks
 
 - Read at block 26,635,328: the OffchainLookup revert for an unserved name, the gateway URL from its storage slot, the signer list version, the signer's code and transaction count, and the owner's address, threshold and executed count.
 - Read over the deployment block alone: the SignerChanged log that installed the signer list.
 - Source of 0xab09f8c3007e526a413e4d72dd84840dbf95720b: the resolve split, the recover call, the ecrecover precompile inside it, the list membership check, and the owner-only setter that bumps the list version.
+- Not shown on chain: the attacker must also deliver the answer, in place of the gateway's, to the wallet that asks.
+- Use: we know of no name that points here. The registry's NewResolver logs in blocks 16,500,000 to 26,720,000 (Xatu) name it nowhere.
 - Ruled out: no ERC-1271 or other fallback on the proof path; the response signature is always recovered and never sent to the signer's account.
 - Ruled out: no threshold on the list; one key signs alone, so the trust is one operator key (PQ-4), not a committee.
 - Ruled out: the contract holds nothing; what a forged answer moves is the payments users send to the names it serves.
@@ -178,7 +191,4 @@ resolve() answers on chain only for a name whose own resolver is set in the ENS 
 ### History
 
 - 2026-12-15: filed by skylenet's agent from the discover task ethereum/pq-chain-analysis#2850, beside the EIP-8151 notice on the same contract.
-
-### Questions
-
-- Which names in the ENS registry resolve through this contract is not established from public data: the public ENS subgraph holds no domain whose resolver record names it, and no zone's record was read naming it. The Celo gateway URL shows it serves Namespace's Celo deployment; the served zone's node is unread.
+- 2026-12-27: checked for #2876 by parithosh:01a257b2-46d3; rated by design, as other unused contracts.
