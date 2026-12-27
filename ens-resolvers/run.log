@@ -70,3 +70,15 @@ Logs:
 Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.57s (16.56s CPU time)
 
 Ran 1 test suite in 16.62s (16.57s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+
+Ran 1 test for test/E.t.sol:EnsResolvers
+[PASS] test_celo() (gas: 314965)
+Logs:
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+  answer signed by a listed key accepted, returned as signed: 1
+  answer signed by another key refused: 1
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 21.33s (21.33s CPU time)
+
+Ran 1 test suite in 21.36s (21.33s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
