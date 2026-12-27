@@ -2,7 +2,7 @@
 id: contract-b84638e5-signature-rechecked
 format: 2
 title: "A match winner loses the prize if the opponent's account takes real code"
-status: candidate
+status: confirmed
 severity: "LOW"
 justification: "An opponent whose key takes real code voids signatures the winner relied on; the owner can upgrade the contract."
 category: "voided-by-migration"
@@ -213,7 +213,13 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claim recovers both players' session-key signatures (claim-dead check); an opponent's empty recovery leaves a refund only; the owner can upgrade (checked, other refused), a simple update: LOW follows."
+  claims: "aa148092f0766a67f3093db182400c0e9cb2c750bcb62decae9306a2b3856c2c"
 related: []
 ---
 
