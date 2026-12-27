@@ -3,7 +3,7 @@ id: contract-07057258-fixed-signer
 format: 2
 title: Users who paid in cannot claim once the fixed signing key has real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: A claim needs one fixed key's signature; with real code there it is refused; users can't vouch for it or replace it.
 category: migration-notice
 pattern: PQ-17
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selfCash mints only on the constant key's signature: the claim and prior USDT payment check out, one altered byte reverts, and only an upgrade changes the key; the claiming user cannot make it vouch."
   claims: "644e5c48fc0a4e90d3e7efaa0375be50bcca9a360351201a0f2f8789657a7c4b"
+- who: "siriusthemaster:reader-5514, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 8 checks re-ran ok at block 26680000 (1 written-record checks skipped): claim needs one fixed signing key's ECDSA signature, users submit it and cannot vouch, only an upgrade names another key."
+  claims: "d6550641e26e89bda3b8735d99a827444484879af7ed571fe88ae908acb68728"
 related: []
 unfixed: third-party
 checks:
@@ -163,3 +169,4 @@ stake (0xadc9772e) takes a stablecoin from its sender. selfCash (0x99d1d805: amo
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed: users send the key's signature and lose without it.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users lose if a signer migrates first, and the contract's own team can upgrade it.

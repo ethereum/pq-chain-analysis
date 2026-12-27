@@ -3,8 +3,8 @@ id: dvn-cc35923c-dvn-ecdsa-signers
 format: 2
 title: LayerZero DVN accepts ECDSA signer quorums that a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: "Forged signatures help fake messages to four applications; the one owner can switch verifiers with one call."
+severity: MEDIUM
+justification: 'Forged signatures help fake messages to four applications; the owner can switch once a post-quantum one exists.'
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: the one owner can switch verifiers with one call."
   claims: "f5d7f12b01a058a3487744bec2ce8e1499f77f2006b42743589becb0464cfa2e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: four applications, one owner, one setting each (switch passes, other refused); it can only name a DVN and none checks post-quantum signatures"
+  claims: "c4ce7f28f53ee9966f7651214029779c71dbe28ee751ef22e6a5e8e5b5a4d301"
 related: []
 ---
 
@@ -185,3 +191,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

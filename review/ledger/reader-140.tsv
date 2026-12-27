@@ -962,3 +962,30 @@ at	key	who	step	outcome	detail
 2026-12-26T18:36:27Z	7702-own-key-only|0x128b58f93faf51806520f3af798387c0020cf89d	reader-140	author	not-affected	not-affected
 2026-12-26T18:36:55Z	7702-own-key-only|0x128b58f93faf51806520f3af798387c0020cf89d	reader-140	reader	removed	Not affected, and it rests on the code: the account's unverified batch logic has two entries. One recovers the account's own ECDSA signature; the other takes a list of calls and recovers no signature, so what the account can do doesn't depend on its signature recovering. The account holds no ETH and never received a token. The row was a question at first; the reader wrote this disproof from the refuter's re-read facts and the bytecode.
 2026-12-26T18:36:58Z	7702-own-key-only|0x128b58f93faf51806520f3af798387c0020cf89d	reader-140	file	removed	findings/128b58f9-7702-own-key-only.md
+2026-12-26T21:47:19Z	7702-own-key-only|0xd6329f869e4a992a516207c683cece00c0e6a199	reader-140	take		
+2026-12-26T21:47:19Z	7702-own-key-only|0xddf28c84c10ac27a3d12d1e611242584b0edf25d	reader-140	take		
+2026-12-26T21:47:19Z	rotate-signer-before-migrating|0x312174c16c7eccb7214bf5f2453165dfd2c497e5	reader-140	take		
+2026-12-26T21:47:19Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	take		
+2026-12-26T21:53:00Z	7702-own-key-only|0xd6329f869e4a992a516207c683cece00c0e6a199	a-d6329f86	author	finding	candidate INFORMATIONAL PQ-20 as contract-d6329f86-7702-own-key-only
+2026-12-26T21:56:08Z	7702-own-key-only|0xddf28c84c10ac27a3d12d1e611242584b0edf25d	a-ddf28c84	author	not-affected	not-affected
+2026-12-26T21:56:23Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	a-093637e3	author	finding	candidate INFORMATIONAL PQ-17 as contract-093637e3-signer-upgrade-only
+2026-12-26T21:58:01Z	7702-own-key-only|0xd6329f869e4a992a516207c683cece00c0e6a199	r-d6329f86	refuter	agree	
+2026-12-26T21:58:49Z	rotate-signer-before-migrating|0x312174c16c7eccb7214bf5f2453165dfd2c497e5	a-312174c1	author	not-affected	not-affected
+2026-12-26T21:59:04Z	7702-own-key-only|0xd6329f869e4a992a516207c683cece00c0e6a199	reader-140	reader	kept	The delegate's one entry that acts needs the account's own signature and a self-call; the only account on it. Refuter agreed.
+2026-12-26T22:00:52Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	r-093637e3	refuter	agree	
+2026-12-26T22:02:45Z	7702-own-key-only|0xddf28c84c10ac27a3d12d1e611242584b0edf25d	r-ddf28c84	refuter	agree	
+2026-12-26T22:02:50Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	author	finding	candidate INFORMATIONAL PQ-17 as contract-093637e3-signer-upgrade-only
+2026-12-26T22:03:17Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	reader	kept	A one-owner wallet whose only signature check is an ECDSA recovery compared with its stored owner, and whose owner nothing replaces. INFORMATIONAL notice, covered by the owner's own vouch. Correction by the reader: XATU shows no token transfer and one call (setup) in its whole history, so impact is liveness, and the open question is closed.
+2026-12-26T22:04:47Z	rotate-signer-before-migrating|0x312174c16c7eccb7214bf5f2453165dfd2c497e5	r-312174c1	refuter	agree	
+2026-12-26T22:08:24Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	requeue		The reader rewords the action, which claimed more than its checks show.
+2026-12-26T22:08:24Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	take		
+2026-12-26T22:08:26Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	author	finding	candidate INFORMATIONAL PQ-17 as contract-093637e3-signer-upgrade-only
+2026-12-26T22:08:27Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	reader	kept	A one-owner wallet whose only signature check is an ECDSA recovery compared with its stored owner, and whose owner nothing replaces. INFORMATIONAL notice, covered by the owner's own vouch. Corrections by the reader: XATU shows no token transfer and one call (setup) in its whole history, so impact is liveness, the action names no assets, and the open question is closed. The refuter agreed with the draft before these edits.
+2026-12-26T22:09:55Z	7702-own-key-only|0xddf28c84c10ac27a3d12d1e611242584b0edf25d	r-ddf28c84-2	refuter	agree	
+2026-12-26T22:10:43Z	7702-own-key-only|0xddf28c84c10ac27a3d12d1e611242584b0edf25d	reader-140	reader	removed	The account's own signature is needed once, to store its controller, and that is done: the set-up functions now revert before they read a signature, and the stored controller, a plain account, runs calls by direct call without one. It is the only account on this delegate. Both refuters agreed.
+2026-12-26T22:11:55Z	rotate-signer-before-migrating|0x312174c16c7eccb7214bf5f2453165dfd2c497e5	r-312174c1-2	refuter	agree	
+2026-12-26T22:19:54Z	rotate-signer-before-migrating|0x312174c16c7eccb7214bf5f2453165dfd2c497e5	reader-140	reader	removed	A two-signer wallet that asks a signer through ERC-1271 when its flag says so, and whose stored signer set is the same for either way of signing. The user's key keeps signing after its account takes real code that answers ERC-1271, with no rotation. Tested on the wallet's one real transaction. The co-signer is a contract with its own card. Both refuters agreed.
+2026-12-26T22:20:09Z	7702-own-key-only|0xd6329f869e4a992a516207c683cece00c0e6a199	reader-140	file	kept	findings/contract-d6329f86-7702-own-key-only.md
+2026-12-26T22:20:09Z	7702-own-key-only|0xddf28c84c10ac27a3d12d1e611242584b0edf25d	reader-140	file	removed	
+2026-12-26T22:20:09Z	rotate-signer-before-migrating|0x312174c16c7eccb7214bf5f2453165dfd2c497e5	reader-140	file	removed	
+2026-12-26T22:20:09Z	signer-upgrade-only|0x093637e3ee69f22a231a1e57649fc62d7d71b617	reader-140	file	kept	findings/contract-093637e3-signer-upgrade-only.md

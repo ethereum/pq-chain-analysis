@@ -254,6 +254,75 @@ checks:
   at: 26700000
   says: "Uniswap v4's USDT pool would pay 1,132 USDT for that many"
   for: [notes]
+- id: owner-owner
+  call: '0xecb7ff2892b343cb6f9bf71d0e50bd0521ba82da'
+  fn: owner()(address)
+  is: '0xe9b4a352497598c896842e0180c742d0bc1877e2'
+  says: the owner contract answers to Safe 0xe9b4a352
+  for:
+  - justification
+  - evidence-3
+  - admin
+  - notes
+- id: owner-exec
+  source: '0xecb7ff2892b343cb6f9bf71d0e50bd0521ba82da'
+  file: src/NttOwner.sol
+  lines:
+  - 35
+  - 41
+  has: function execute(address target, bytes calldata completeCalldata) external payable onlyOwner returns (bytes memory result) {
+  says: the owner contract makes any call its owner orders
+  for:
+  - evidence-3
+  - admin
+  - notes
+- id: safe-threshold
+  call: '0xe9b4a352497598c896842e0180c742d0bc1877e2'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the Safe acts on two signatures
+  for:
+  - evidence-3
+  - notes
+- id: safe-owners
+  call: '0xe9b4a352497598c896842e0180c742d0bc1877e2'
+  fn: getOwners()(address[])
+  is:
+  - '0x02ca45d242a1e2cd80f860a265e42a048c67b712'
+  - '0x9ca211e1273b19a5744d29fdcb298b760972c36e'
+  - '0xe7aba3a7d797e7b2bc359f3069ff13ae62d57dc8'
+  says: the Safe has three owners, none of them a Wormhole guardian
+  for:
+  - evidence-3
+  - notes
+- id: safe-sets
+  call: '0xecb7ff2892b343cb6f9bf71d0e50bd0521ba82da'
+  data: '0x1cff79cd00000000000000000000000050885ed2d42faad83915c8524f6288afec6444ed00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000024e5a98603000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000'
+  from: '0xe9b4a352497598c896842e0180c742d0bc1877e2'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  says: the Safe can set the manager's threshold through the owner contract
+  for:
+  - justification
+  - evidence-3
+  - notes
+- id: other-sets
+  call: '0xecb7ff2892b343cb6f9bf71d0e50bd0521ba82da'
+  data: '0x1cff79cd00000000000000000000000050885ed2d42faad83915c8524f6288afec6444ed00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000024e5a98603000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: the owner contract refuses the same call from another account
+  for:
+  - notes
+- id: safe-no-guard
+  storage: "0xe9b4a352497598c896842e0180c742d0bc1877e2"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the Safe has no guard that could stop the transaction
+  for: [justification, action, notes]
+- id: safe-exec
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c05e827be84094226fac3069ea4825fd6d2a0e35/safe-fixes/README.md"
+  says: "on a fork, the Safe's own execTransaction with 2 approvals orders the manager"
+  for: [justification, action, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -272,7 +341,7 @@ This Wormhole NTT manager mints Q on messages from other chains. Wormhole accept
 
 - In a simulation, 13 test keys make [the manager](https://etherscan.io/address/0x50885ed2d42faad83915c8524f6288afec6444ed) mint 184,467,440,737 Q through Wormhole's real contracts; with 12 signatures, nothing.
 - Its only [transceiver](https://etherscan.io/address/0x562f89c8aefb294c2bfe23d6588ca142063763a2#code) accepts what the [Wormhole core bridge](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b#code) verifies: 13 of 19 guardian signatures.
-- Its [owner](https://etherscan.io/address/0xecb7ff2892b343cb6f9bf71d0e50bd0521ba82da), a contract, can add a second transceiver and require both; the same forged message then fails.
+- Its [owner contract](https://etherscan.io/address/0xecb7ff2892b343cb6f9bf71d0e50bd0521ba82da#code), run by a [2-of-3 Safe](https://etherscan.io/address/0xe9b4a352497598c896842e0180c742d0bc1877e2), can add a second transceiver and require both; the forged message then fails.
 
 ## Reviewer notes
 
@@ -293,9 +362,10 @@ receiveMessage on the transceiver calls parseAndVerifyVM on Wormhole's core brid
 - The token has no approved price, so value.usd is 0. Supply: 5,005,972,439 Q. Uniswap v4's USDT pool would have paid 1,132 USDT for that many. Other pools aren't counted.
 - A message above the inbound limit is queued and paid in full after 24 hours, so the limit delays a drain and does not stop it.
 - The owner can also pause the manager. That closes the route and fixes nothing.
-- Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The manager's own owner makes both settings. No post-quantum transceiver exists today. The guardians are an outside party.
+- Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The manager's owner contract makes both settings on the word of one Safe (2 of 3 owners). No post-quantum transceiver exists today. The guardians are an outside party.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2026-12-26: checks added for who controls the owner contract, as the census reader asked (#5580); MEDIUM kept.
