@@ -3,8 +3,8 @@ id: bridgemanager-189d2ea2-owner-key
 format: 2
 title: Stacks NFT bridge mints on its owner key's ECDSA signature
 status: confirmed
-severity: CRITICAL
-justification: "A forged owner key takes every NFT sent to the bridge and mints more; nobody can change the check."
+severity: MEDIUM
+justification: "Forging the owner key takes every NFT sent here and mints more; a contract with another check can take ownership."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Bridge no NFTs here; deploy a bridge and collections that check post-quantum signatures."
+action: "Hand ownership to a contract that checks a post-quantum signature and lends it to a fresh key for one voucher."
 evidence_level: source
 checks:
 - id: recover
@@ -118,6 +118,24 @@ checks:
   says: 'The code has no upgrade function, so a fix is a new deployment'
   for:
   - action
+- id: "owner-moves"
+  call: "0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce"
+  data: "0xf2fde38b000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x1036b547817bbe71de0c68de6116f63cf3218d77"
+  is: "0x"
+  says: "the owner can hand ownership to another address"
+  for: [action, evidence-3, justification]
+- id: "owner-moves-other"
+  call: "0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce"
+  data: "0xf2fde38b000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [action, evidence-3, justification]
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  says: "the record of the fork run: a contract with its own check as owner, one voucher redeemed, forgeries refused"
+  for: [justification, action, evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
   date: 2026-12-10
@@ -147,13 +165,15 @@ The bridge hands a collection's NFT to any caller once its owner key signs the b
 
 - [bridge2Eth](https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code) recovers the signature with ECDSA and requires the owner, then mints the NFT to the caller.
 - A valid voucher [transfers](https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code) an NFT the bridge holds to the caller, or mints it.
-- [transferOwnership](https://etherscan.io/address/0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce#code) installs another ECDSA key.
+- Only the [owner](https://etherscan.io/address/0x1036b547817bbe71de0c68de6116f63cf3218d77) can move ownership. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new owner contract lent it to a fresh key for one voucher; forged vouchers were refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recovers the voucher signature with ECDSA (44) and requires owner() (46), refunds the unused fee (52), pays the fee (54) and transfers the NFT from the bridge to the caller when it exists (55-56), else mints it (58). bridge2Stacks moves the user's NFT into the bridge (NFT.sol 43). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge has seen no calls in 90 days and holds no priced value; the collections' holders bear the dilution. The code is immutable: no proxy, no upgrade selector. bridge2Stacks still takes NFTs in, and each collection has this bridge fixed in its code. The signer must be the owner itself, so an owner contract cannot approve one payout. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does.
+bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recovers the voucher signature with ECDSA (44) and requires owner() (46), refunds the unused fee (52), pays the fee (54) and transfers the NFT from the bridge to the caller when it exists (55-56), else mints it (58). bridge2Stacks moves the user's NFT into the bridge (NFT.sol 43). Ownership changes only by a call from the owner (OpenZeppelin Ownable). At block 26,600,000 the bridge has seen no calls in 90 days and holds no priced value; the collections' holders bear the dilution. The code is immutable: no proxy, no upgrade selector. bridge2Stacks still takes NFTs in, and each collection has this bridge fixed in its code. 
+
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). The signer must be the owner itself, and an owner contract cannot sign. But a new contract with its own check can hold ownership and, for each voucher, lend it to a fresh key in one transaction: that key's delegated code (EIP-7702) redeems its own voucher, forwards the NFT and hands ownership back. No signature passes while the contract owns the bridge. The current owner is a plain account, so it has to hand over before its key can be forged. The bridge moves nothing without a voucher, so NFTs sent here come out only this way.
 
 ### Checks
 
@@ -164,7 +184,8 @@ bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recover
 - Sourcify/Blockscout for 0x189d2ea2cf7e0073b29dd5e5108d337cef6841ce: verified, name BridgeManager
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The bridge holds no priced value at block 26,600,000, and none of its two collections' NFTs (balanceOf); XATU transfer logs show no ERC-20 sent to it. NFTs bridged to Stacks later are exposed the same way.
-- transferOwnership installs another ECDSA key; it does not end the exposure.
+- transferOwnership to another plain account leaves the exposure; to a contract with its own check it ends it.
+- Fork run at the block: one voucher redeemed through the new owner. Refused: vouchers by the old key, by the fresh key before and after the transaction, a copied proof with other calls, and the old owner taking ownership back.
 - Project left empty: no check names the team.
 
 ### History
@@ -172,3 +193,4 @@ bridge2Eth (contracts/BridgeManager.sol 40-59) is open to any caller: it recover
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the payout (a voucher also releases NFTs the bridge holds, not only mints).
 - 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.
+- 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): an owner contract cannot sign, but it can lend ownership to a fresh key for one voucher (the census ruling on #5477, 2026-12-27), run on a fork.

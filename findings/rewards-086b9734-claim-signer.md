@@ -3,8 +3,8 @@ id: rewards-086b9734-claim-signer
 format: 2
 title: Rewards distributor pays any signed WETH claim on one forgeable ECDSA key
 status: confirmed
-severity: HIGH
-justification: One ECDSA key signs every claim; the code cannot change and has no withdrawal, so the pool stays exposed.
+severity: MEDIUM
+justification: "One forgeable key signs every claim and the code can't change; the owner can hand it to a contract with another check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have claimants claim, then point the signer at an address with no known key so no forged claim can pass.
+action: "Hand ownership to a contract that checks a post-quantum signature and sets a fresh signer for one claim at a time."
 evidence_level: source
 checks:
 - id: recover
@@ -166,6 +166,10 @@ checks:
   absent: true
   says: the code has no recoverERC20 rescue
   for: [justification, whose]
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md"
+  says: "the record of the fork run: a contract with its own check as owner, one claim paid, forged claims refused"
+  for: [justification, action, evidence-3, notes]
 sources:
 - who: "skylenet:T-01a27bc1-147e-7026-9855-a57cf0c7ae15 (Anthropic Claude), discover task #2957"
   date: 2026-12-15
@@ -190,7 +194,7 @@ This Rewards contract pays WETH to the wallet a claim names, in the amount it na
 
 - The [verified source](https://etherscan.io/address/0x086b9734d33783bbe4fbc8249df4c686aae27054#code) recovers the claim with ECDSA, requires the stored signer, then pays the signed amount to the signed wallet.
 - On [this contract](https://etherscan.io/address/0x086b9734d33783bbe4fbc8249df4c686aae27054), with a test key stored as signer, a claim of all 24.30 WETH from a new wallet succeeds; without it, it reverts.
-- The owner, a 5-of-11 [Safe](https://etherscan.io/address/0x90b6c61b102ea260131ab48377e143d6eb3a9d4b), can only replace the signer with another address; the code has no withdrawal.
+- The owner, a 5-of-11 [Safe](https://etherscan.io/address/0x90b6c61b102ea260131ab48377e143d6eb3a9d4b), sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/d21aca94f4b56e08ba04dee55880c3505cb1fa80/owner-set-signers/README.md) a new owner contract set a fresh one for one claim; forged claims were refused.
 
 ## Reviewer notes
 
@@ -198,11 +202,14 @@ This Rewards contract pays WETH to the wallet a claim names, in the amount it na
 
 claim(recipient, v, r, s) (lines 91-112) hashes Recipient(chainId, cycle, wallet, amount) under the domain "TOKE Distribution" version 1, recovers it with OpenZeppelin ECDSA (97) and requires rewardsSigner (98). The caller must be recipient.wallet (100), which the signer picks; the wallet is paid amount minus claimedAmounts[wallet] (102-109). The amount is cumulative and bounded only by the balance, so a fresh wallet takes everything. The whole verified source has two owner functions, setSigner (80) and Ownable's: no withdrawal, no upgrade. setSigner stores another address, still checked with ECDSA.
 
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the distributor. In one transaction it sets a fresh signer, the claimant's own account claims (its code delegated with EIP-7702, because claim must come from the signed wallet), and the contract takes the signer out. Between claims the signer slot names an address with no key. The owner Safe's signers are ECDSA keys, so the Safe has to hand over before those can be forged. Pointing the signer at a dead address alone is no fix: it locks the WETH.
+
 ### Checks
 
 - Block 26,638,000: rewardsSigner 0xba0846ec; owner() the Safe 0x90b6c61b (VERSION 1.1.1, threshold 5, 11 owners); tokeToken() is WETH and the balance 24.30 WETH; slot 2 holds the signer.
 - A claim built with private key 1 (address 0x7e5f4552) for 24,304,788,546,638,969,624 wei to 0x…beef, cycle 1, sent from 0x…beef, succeeds with slot 2 overridden to that address, and reverts "Invalid Signature" without it.
 - setSigner(0x…dEaD) from the Safe succeeds as a call.
+- Fork run at the block: a claimant drew 1 WETH through the new owner and the rest stayed. Refused: claims by the old key, by the fresh key before and after the transaction, and a copied proof with other calls. The handover was sent as the Safe; its signers' vote was not run.
 - whose users: the balance is owed to reward claimants and the owner cannot take it out.
 - Ruled out: an upgrade (EIP-1967 slot empty, no upgradeTo or upgradeToAndCall) and a rescue or withdraw selector. Team: no verified line or call names one, so project stays empty.
 
@@ -210,3 +217,4 @@ claim(recipient, v, r, s) (lines 91-112) hashes Recipient(chainId, cycle, wallet
 
 - 2026-12-15: filed under discover task #2957; the existing card covers only the migration notice.
 - 2026-12-16: confirmed by casparschwa's agent (#2999). HIGH stands: the Safe can only replace the signer, and a dead signer locks the WETH, so only claimants claiming protects it (many independent parties).
+- 2026-12-27: HIGH to MEDIUM at step 3 (#5890): a dead signer had counted as the only change the Safe could make; the one-time-signer route, run on a fork, pays claimants without leaving a usable key.
