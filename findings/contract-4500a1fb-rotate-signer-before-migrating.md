@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 232
 impact: liveness
-unfixed: no-vouch
 action: Rotate the voucher signer with setVoucherSigner and transfer ownership to another key before the signer's
   account takes real code.
 evidence_level: bytecode
@@ -250,6 +249,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x4500a1fbae335f5e20fa85c70daa98a89fad6415"
+  data: "0xaf6e40d0000000000000000000000000abababababababababababababababababababab"
+  from: "0x978e92477ff613c307e25bf0ed1d50e9483782c4"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (setVoucherSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x4500a1fbae335f5e20fa85c70daa98a89fad6415"
+  data: "0xaf6e40d0000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -295,12 +312,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the voucher signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "4180b724e0450b32db15b779412300920d0d5a44be08d3020942cb0bff595d6d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "974e04fae620d539889a2bb7c9006a057ccc6349988cfe579c4500e01445c27f"
 related: []
 ---
 
 ## What happens
 
-An ERC-4337 token paymaster sponsors operations through the EntryPoint and takes USDC. Its voucher branch calls ecrecover with a wrong-signer revert; the voucher signer is in slot 3, and the owner is the same account. The check runs in the bundler's transaction, so no vouch can be set.
+An ERC-4337 token paymaster sponsors operations through the EntryPoint and takes USDC. Its voucher branch calls ecrecover with a wrong-signer revert; the voucher signer is also the owner. If that account takes real code, the branch stops until it sets a new signer by a direct call.
 
 ## Evidence
 
@@ -322,6 +345,7 @@ validatePaymasterUserOp (0x52b7512c) requires msg.sender to be the EntryPoint (0
 - Ruled out: The direct token path: a validate call at block 26250380 with slot 3 overridden to zero succeeds, so only the voucher branch depends on the signer.
 - Ruled out: A closed path: the contract is not paused, the EntryPoint is set and the path can be funded again, so the dormant voucher mode is not closed for good.
 - Ruled out: Value held: the paymaster holds 0 USDC and 0 ETH at the block.
+- Covered: the owner 0x978e…82c4 replaces the signer by setVoucherSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### Questions
 
@@ -333,3 +357,4 @@ validatePaymasterUserOp (0x52b7512c) requires msg.sender to be the EntryPoint (0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

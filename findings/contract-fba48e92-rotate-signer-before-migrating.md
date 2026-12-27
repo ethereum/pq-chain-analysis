@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Replace the verifying signer with setVerifyingSigner from the owner Safe before that key's account takes
   real code.
 evidence_level: bytecode
@@ -131,6 +130,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0xfba48e92c2702bb8a96d8a8293c7b1aca72e39d7"
+  data: "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+  from: "0x914d3091db393f462caa1c686b6075724646f2d1"
+  is: "0x"
+  says: the owner Safe replaces the signer by a direct call (setVerifyingSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0xfba48e92c2702bb8a96d8a8293c7b1aca72e39d7"
+  data: "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call through the owner Safe the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -168,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored verifying signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "b2f84b958683628eed6ff8178775bf4e636ad114e09e36b9a3ffc841421a0c9a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "335254037d5f7110ee171145562b7c2daf17a987cddf3b13ac70043ec6fc522b"
 related: []
 ---
 
@@ -193,6 +216,7 @@ validatePaymasterUserOp (only from EntryPoint v0.7) calls an internal check at 0
 - Ruled out: a fixed gas amount to the precompile: the only ecrecover call forwards all gas (PUSH1 0x01 GAS STATICCALL).
 - Ruled out: an unused address: this proxy is initialized, with its own owner, verifying signer and EntryPoint at the block; the implementation 0x90ece9c2 is a separate row.
 - Ruled out: a closed path: paused() is false at the block, and the signer is set.
+- Covered: the owner 0x914d…f2d1 replaces the signer by setVerifyingSigner, a direct call sent by its Safe (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### Questions
 
@@ -204,3 +228,4 @@ validatePaymasterUserOp (only from EntryPoint v0.7) calls an internal check at 0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

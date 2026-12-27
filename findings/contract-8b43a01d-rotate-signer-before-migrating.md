@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Grant the operator role to a new key and revoke the old one before moving an operator's account to real
   code.
 evidence_level: bytecode
@@ -194,6 +193,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x8b43a01d58490f94f4fe897d1bead7ee1430da9c"
+  data: "0x2f2ff15d97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929000000000000000000000000abababababababababababababababababababab"
+  from: "0xdcd85ded75e992164c8ff0666c5a46a0944a6b2f"
+  is: "0x"
+  says: the admin replaces the signer by a direct call (grantRole), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x8b43a01d58490f94f4fe897d1bead7ee1430da9c"
+  data: "0x2f2ff15d97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -227,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "86934ca2e9e991f85f08b254576008de0234eedde60dd6806ca1d300f5f5ba16"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "7f41399480ff2a34ec23071f169f5401bae2e843e977396f12c3f747adeecdcd"
 related: []
 ---
 
@@ -253,6 +276,7 @@ validatePaymasterUserOp (0x52b7512c) decodes the paymaster data (token, rate, va
 - Ruled out: operators already with code: both members of OPERATOR_ROLE have empty code and nonce 0 at the block.
 - Ruled out: an admin unable to act: the single DEFAULT_ADMIN_ROLE member is an account with an EIP-7702 delegation and nonce 197.
 - Ruled out: copies and replays: the dossier lists no copies, dependents or replays; the July 2025 lead transaction 0x87129ded... (block 22,916,072) recovered operator 0xbf52...b819 and succeeded.
+- Covered: the admin 0xdcd8…6b2f replaces the signer by grantRole, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### Questions
 
@@ -263,3 +287,4 @@ validatePaymasterUserOp (0x52b7512c) decodes the paymaster data (token, rate, va
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live admin replaces the signer by a direct call.

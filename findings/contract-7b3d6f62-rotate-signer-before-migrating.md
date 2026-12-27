@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 128
 impact: liveness
-unfixed: no-vouch
 action: Replace the voucher signer with setVoucherSigner before moving that signer's account to real code.
 evidence_level: bytecode
 checks:
@@ -149,6 +148,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x7b3d6f627011db3125f33540b9123f91b61935d8"
+  data: "0xaf6e40d0000000000000000000000000abababababababababababababababababababab"
+  from: "0xff92e5f9ceb79fa83978dd6f61e5b8e5718c464a"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (setVoucherSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x7b3d6f627011db3125f33540b9123f91b61935d8"
+  data: "0xaf6e40d0000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "94148f1fc9a33ff29462489b18bfcc35e76f0ab8f7e5cda7debcedba63bf7bf4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "8d8d5c73d494204b8fdb9cd36e32bc3dc185745f7df01a8bc2286bd6723a3290"
 related: []
 ---
 
@@ -208,9 +231,11 @@ validatePaymasterUserOp (selector 0x52b7512c) accepts calls from EntryPoint v0.7
 - Ruled out: the study's replay of the cited transaction with code at the signer: not cited, because the operation's account-creation data names the same address, so the account's own check may break too.
 - Ruled out: a rated issue: the replay under EIP-8151 alone succeeds and no fixed gas amount for the recovery was found by the scan.
 - Ruled out: the voucher as a signature others relied on: it is checked in the same call that uses it, so nobody acted on it before.
+- Covered: the owner 0xff92…464a replaces the signer by setVoucherSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.
