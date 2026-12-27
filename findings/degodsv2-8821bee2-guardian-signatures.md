@@ -177,14 +177,14 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveAndMint trusts the guardians' message alone and mints its ID to its recipient; the Solana side burns first, so a forged mint strands the holder. MEDIUM: the owner Safe can upgrade."
-  claims: "688b8065edcb3b7ea6aa726ec60b5b3c218de50700b2997a9e8946d0b9eb6f32"
+  claims: "96ce0f0634737b6001f5bb1c4c31365dd762c986c1bc50870aa82de1fee879f9"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
 
 ## What happens
 
-This collection mints an NFT when a bridge message from Solana, signed with ECDSA by 13 of Wormhole's 19 guardians, names its ID and recipient. A quantum attacker with 13 guardian keys can mint any DeGods not yet here. Its real holder, whose NFT the bridge burns on Solana, can then never get it here.
+This collection mints an NFT when a bridge message from Solana, signed with ECDSA by 13 of Wormhole's 19 guardians, names its ID and recipient. A quantum attacker with 13 guardian keys can mint any not yet here. Its real holder, whose NFT the bridge burns on Solana, can then never get it here.
 
 ## Evidence
 
