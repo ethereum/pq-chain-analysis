@@ -165,6 +165,13 @@ checks:
   is: true
   says: "the Safe 0x29869422 holds the timelock's executor role, which carries out an operation"
   for: [evidence-3, action, justification, notes]
+- id: "second-executor"
+  call: "0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x361e6649e2686846c8ebbdb1e9994e024d46a0f8"]
+  is: true
+  says: "0x361e6649 holds the executor role too"
+  for: [notes]
 - id: "granted"
   logs: "0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95"
   topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
