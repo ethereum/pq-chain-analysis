@@ -3,8 +3,8 @@ id: dvn-7af94ccd-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of two approvals a USDX adapter needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of two approvals a USDX adapter needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1; the USDX adapter requires it with LayerZero Labs, holds no USDX, and answers to 0xefcc67e0"
   claims: "654fd9f294bb36aa41aec68393d731d20881f2508ae2c06341c4d978299d99b0"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: adapter owner's setter drops this verifier (drop passes, other refused) but only to another ECDSA verifier; adapter holds 0 USDX now, rated by design"
+  claims: "29a02031322dace5b47b7260f355a0e61bb3a6177ffc24203f1d0ced74037d57"
 related: []
 ---
 
@@ -174,7 +180,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 176) checks MultiSig.verifySignatures: exa
 
 The signer 0x459b7d61 also signs for Anchorage's verifier (0x231a5c32), which guards the USAT adapter: the same recovered key opens both. The adapter releases the USDX it holds, and it holds none at the block.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -193,3 +199,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
