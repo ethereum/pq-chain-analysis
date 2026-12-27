@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submit_batch and submit_logic_call need validators' ecrecover power of two thirds; only that set replaces itself; deposits stay open though a newer bridge has 502 events and this one none"
   claims: "52fdeb900c90c384c37f815ed2a1fed83807fad8ee852aee09db6ab017ef215f"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: all 20 checks pass; batch and logic calls need the validators' ECDSA quorum, and the replaced bridge stays open."
+  claims: "52fdeb900c90c384c37f815ed2a1fed83807fad8ee852aee09db6ab017ef215f"
 related: []
 ---
 
