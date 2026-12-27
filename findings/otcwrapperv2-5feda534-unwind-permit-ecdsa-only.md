@@ -2,7 +2,7 @@
 id: otcwrapperv2-5feda534-unwind-permit-ecdsa-only
 format: 2
 title: Aevo's OTC options wrapper moves positions on users' ECDSA-only signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged user signatures sell option positions or act as any user; only an upgrade by its owner can fix it.
 category: quantum-exposure
@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0xf8368119bb1073cf01b841848725d81b542a4c19"
 value:
-  usd: 103
-  whose: operator
-  basis: held
+  usd: 968
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -207,13 +207,37 @@ checks:
   line: 3268
   has: "asset.safeTransfer(beneficiary, amountToClaim);"
   says: what the wrapper keeps is fees, which claimFees sends to the beneficiary
-  for: [whose]
+  for: [notes]
+- id: approval-top
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: allowance(address,address)(uint256)
+  args: ["0xd54f7ab07175d9effc4b72581517800b47ee7094", "0x5feda53467125c7789c30376f91082b1fcae4989"]
+  is: 708683874
+  says: "the approver with the most to lose allows the wrapper 708.68 USDC"
+  for: [what, whose, notes]
+- id: approval-top-balance
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xd54f7ab07175d9effc4b72581517800b47ee7094"]
+  is: 605852395
+  says: "that approver holds 605.85 USDC"
+  for: [what, whose, notes]
+- id: approvals
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/a37e3a89e086ed1f6e8113175e9b2183e1fc3282/option-venues/README.md
+  says: "11 accounts could lose 968.46 USDC at the block; a new order was placed and filled on a fork, and took a buyer's approved USDC"
+  for: [what, whose, notes]
 sources:
 - who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Unwind permit and relay forwarder recover by ECDSA alone; a new order still fills at the block and takes a buyer's approved USDC (968.46 left); the proxy owner can upgrade. MEDIUM."
+  claims: "5318518dcee251814d15693b10d6c4559044e10a4629a6637749336d0a614a2f"
 related:
 - minimalforwarder-28bbbfd8-signed-shortcut-lost
 ---
@@ -236,14 +260,11 @@ Path 1: sellRedeemRights (implementation lines 3280-3360) calls UnwindPermit.che
 
 ### Checks
 
-- Block 26,650,000: implementation 0x1b4e…2264; proxyOwner 0xf836…4c19 holds an EIP-7702 delegation (a live key); forwarder trusted; module wired to this proxy. No pause. A market maker is listed, WETH orders have notional bounds and an oracle price, so the paths are open. latestOrder 193; order 193 opened 2023-12-05, expired 2023-12-29. Holds $103 of fees (operator's).
+- Block 26,650,000: implementation 0x1b4e…2264; proxyOwner 0xf836…4c19 holds an EIP-7702 delegation (a live key); forwarder trusted; module wired to this proxy. No pause. A market maker is listed, WETH orders have notional bounds and an oracle price, so the paths are open. latestOrder 193; order 193 opened 2023-12-05, expired 2023-12-29. The wrapper also holds $103 of fees, the operator's, not counted in the value. The value is what 11 accounts still allow it and hold, 968.46 USDC. On a fork a new WETH or WBTC order was placed and filled with USDC collateral (32 of 32 runs), taking the buyer's 1,000 USDC. The third underlying, 0x3832d2f0, has no oracle price any more.
 - Rating: (1) a CRQC sells users' positions or spends their approved funds, also for users who migrated; (2) fix: an upgrade by the proxy owner; (3) MEDIUM.
-
-### Questions
-
-- Does executeOrder still pass its margin and collateral checks at the block (not simulated), and do any buyers or market makers still hold allowances to the wrapper?
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-17: filed for #3368, MEDIUM (exposure rubric, step 3: upgrade by the proxy owner).
+- 2026-12-27: both open questions answered (executeOrder still runs; who still has approvals); value moved from the fees it holds to those approvals; confirmed.

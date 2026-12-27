@@ -2,7 +2,7 @@
 id: p1orders-3ea6f88e-signed-order-ecdsa-only
 format: 2
 title: Retired dYdX perpetual's order filler accepts ECDSA-only maker signatures
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged order could trade a maker's margin, but final settlement blocks all trades; only an upgrade reopens them.
 category: quantum-exposure
@@ -179,12 +179,26 @@ checks:
   says: the perpetual holds 117,982.298017 USDC
   for:
   - notes
+- id: trade-refused
+  call: "0x07abe965500a49370d331ecd613c7ac47dd6e547"
+  fn: trade(address[],(uint256,uint256,address,bytes)[])()
+  args: [[], []]
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "Not permitted during final settlement"
+  says: "a trade is refused at the block"
+  for: [what, evidence-2, justification]
 sources:
 - who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: An open order counts by ecrecover alone, but the perpetual is in final settlement: trade() reverts at the block and only an upgrade reopens it. LOW. Every check re-ran."
+  claims: "cba499331b31f3955b23c450335e61fa483d7bf923aa877de04307bc322d9ee5"
 related:
 - p1orders-ac14b70a-signed-order-ecdsa-only
 - p1inverseorders-1d3cccee-signed-order-ecdsa-only
@@ -219,3 +233,4 @@ Rating: (1) at the block nothing can be taken through the check; reopened, one m
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-17: filed for #3368; proposed LOW (dormant; one known operator).
+- 2026-12-27: second reading: every check re-ran, a refused trade added, and the settlement flag read again at block 26,718,316, still set; confirmed.
