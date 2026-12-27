@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot needs 4 of 22 ECDSA signers (config, four-keys, three-keys); bypasser runs at once and takes all LINK (take-all); bypasser, proposer and admin-self back the action"
   claims: "47cf49d164067d9541ea170a34c7e7b8f2fc2d58842e98694012d5ea12f746b2"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 21 checks hold; the proposer's getConfig lists 22 signers, the same addresses as this multisig's, and getOpCount reads 2 there and 0 here"
+  claims: "e5e5d1507dcf2bdb1913b86a0f944fb0dcd47d3d8f7b85ac82fa7cd09e82b97f"
 related: []
 ---
 

@@ -57,6 +57,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade ecrecovers maker (164) and taker (166), admin-only sender (89), trade price from the order (177); owner and admin read as plain accounts on node; 15,492.69 ETH held; withdraw needs no signature."
   claims: "edb0310992a7515c2ad108abd09b8eeb921166539a6aeaf2020c1df3bdbf9db8"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks hold; the new owner-code and admin-code read no code at both, and the PQ-19 card on this address is a different issue"
+  claims: "7f3cb32dedc71e32a6b7bfc93a82b3c19332abefdb385591f033948367f6d712"
 related:
 - exchange-2a0c0dbe-signed-shortcut-lost
 ---

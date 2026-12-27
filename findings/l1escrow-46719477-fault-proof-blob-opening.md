@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OP game type 9 (permissionless) reads PreimageOracle KZG openings (:351); bridges pay from escrow holding 13.33M DAI, 3.95M sUSDS; governance ward approve() switches"
   claims: "b6cc55e087d1c13001da80ec375b61945c3397a1a66ea4a7ef14d284fd7c6ca5"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 29 checks hold; new reads show OP Mainnet's portal respects type 9, a recent game is type 9, and that game has no proposer() role, backing the notes"
+  claims: "18d385486283464e5a244632a29c4d185bb74c965228e857dc198aafa1de4c4a"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---

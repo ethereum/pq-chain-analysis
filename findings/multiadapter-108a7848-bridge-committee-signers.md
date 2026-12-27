@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Threshold 2 of LayerZero+CCIP adapters (line 223), 9-of-15 ecrecover CCIP committee, forged delivery by both mints 9,999,000 JAAA, one adapter mints nothing; set/block by Root."
   claims: "0c511c479be3a74065ce07a164440b17a94a726da06ddb8420ddb3beab76079c"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 20 checks hold; Root.delay() reads 172,800 s, two days, and the five named LayerZero verifiers each have a card on main (dvn-373a6e5c, -589dedbd, -06559ee3, -3a4636e9, -a59ba433)"
+  claims: "abd0db6e9db2dc8ff15a297da05876ee59a473721f836f5170fe171cdff32615"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

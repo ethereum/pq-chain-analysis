@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lines 44-46 (ecrecover, maker or authorized signer), Midnight 386-387, forged take sells 2,483.86 USDC credit for 0, refused without authorization; $2,558 matches USDC plus cbBTC at $48.2k feed."
   claims: "bdb5803a290bb387751d6ac208cb6d89d83de14be5a2bdd009845ead7e84adbd"
+- who: "skylenet:T-01a2b5b1-fc98-74b2-99d6-7911234e9663, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 11 checks hold; credit and credit-2 read 2,483.86 and 53.10 USDC, maker-auth shows the first maker authorized the ratifier"
+  claims: "98ab0acb0b61c66b921c9b983716dce6e28740a5ffe00ddcd54f72a35790d450"
 related: []
 ---
 
