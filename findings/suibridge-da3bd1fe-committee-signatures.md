@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 21 checks re-ran ok at block 26,588,000: transfers pay from the vault on committee ECDSA stake (3,334); the only upgrade path needs 5,001 stake, at least 29 members."
   claims: "0309352fdb141a35e5f47dc3525343244716efa3aa4d4bed060196d82d688d67"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: the same committee figures hold at block 26,588,000: 96 members, 9,133 stake, 97 blocklisted, 9,036 counting, and 16 members reach 3,368 above the 3,334 transfer threshold."
+  claims: "9daffb641323062c0b0b95e56fb80a8bc776a95d66aed6653d8e2baa0e215607"
 related: []
 ---
 
