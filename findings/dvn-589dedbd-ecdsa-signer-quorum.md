@@ -16,7 +16,8 @@ contract:
   label: 'LayerZero : DVN'
   code: verified
   code_url: https://etherscan.io/address/0x589dedbd617e0cbcb916a9223f4d1300c294236b#code
-  copies: 1
+  copies: 34
+  family: '0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9'
   upgradeable: 'no'
 value:
   usd: 6402951663

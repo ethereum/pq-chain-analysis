@@ -3,8 +3,8 @@ id: axelarservicegovernance-7acbae6c-governance-executor
 format: 2
 title: Axelar's service governance can upgrade its gateway on forgeable messages
 status: confirmed
-severity: MEDIUM
-justification: Forged operator signatures pass governance calls that upgrade the gateway and token service; the fix needs a vote.
+severity: HIGH
+justification: "Forged operator keys upgrade the gateway and token service; any fix must pass on the same 31 operators' keys."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -226,6 +226,54 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "the token service can move that manager's whole balance"
   for: [what, notes]
+- id: op-set
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26599508
+  to: 26599508
+  has: '0x00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000460000000000000000000000000000000000000000000000000000000000000e357000000000000000000000000000000000000000000000000000000000000001f'
+  says: the operator set stored at block 26,599,508 has 31 members and a threshold of 58,199
+  for:
+  - justification
+  - notes
+- id: op-set-current
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26599509
+  count: 0
+  says: no other set was stored up to the finding's block, so those 31 operators sign the batches
+  for:
+  - justification
+  - notes
+- id: gw-governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: only AxelarServiceGovernance can upgrade the gateway to another auth module
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-by-operators
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/executable/AxelarExecutable.sol
+  line: 46
+  has: if (!gateway().validateContractCall(commandId, sourceChain, sourceAddress, payloadHash))
+  says: a governance proposal reaches Ethereum only as a call the gateway approved, in a batch the operators signed
+  for:
+  - justification
+  - notes
+- id: gov-operator
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 79
+  - 82
+  has: 'if (!operatorApprovals[proposalHash]) revert NotApproved();'
+  says: the governance's own operator account runs only proposals approved that way
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a260b2-1ae4-70b5-80bc-56e07cfd48bd"
   date: 2026-12-10
@@ -250,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The value holds: as the governance, one upgrade call pays out the gateway's USDC, a stranger's is refused, and the token service can move its manager's whole USDf balance."
   claims: "3df6657b057319d83f07abbbe0cf049dcf7d86b11d8b9000c4c0c11ff25a2c55"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 27 checks re-ran ok at block 26,600,000 (1 written-record check skipped): gateway-approved calls on ECDSA operator signatures; upgrades gateway and token service; operator runs only approved proposals"
+  claims: "77f20dfa1f239dfde3eb3b6a569b7453a15d4a99ce832c4db9868d19ccd30bb4"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 ---
@@ -275,7 +329,7 @@ execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to vali
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - The gateway already has a card (axelargatewayproxymultisig-4f449524-operator-quorum, $17.3M held at its block), and the auth module has its own; this card covers the governance executor that can upgrade them. The token service's lock-and-unlock token managers are release contracts of the bridge task.
-- Rated MEDIUM by step 2 and R1/R2 (the owner, 2026-12-25; the operators' own upgrade is the contract's administration): the fix is Axelar's operators moving to post-quantum keys and a governance upgrade of the gateway to a new auth module, which the gateway holds as an immutable (several parties). This contract cannot change; the gateway can name new governance.
+- Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 31 operators and at least 20 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
 
 ### History
 
@@ -283,3 +337,4 @@ execute(commandId, sourceChain, sourceAddress, payload) asks the gateway to vali
 - 2026-12-10: second reading for #1389; MEDIUM kept. Wording of the delay, the cancel path and the action corrected; unbacked token-manager claim dropped.
 - 2026-12-12: team name checked for #2049: axelar kept, backed by the verified source (AxelarServiceGovernance.sol line 10).
 - 2026-12-25: valued at what a forged proof or signature releases, as escrow (was 0, held), for #5321; the upgrade's payout simulated. MEDIUM kept.
+- 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 31.

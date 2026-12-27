@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0xb0f09ea9ae0515c3551080d4a745c8115aa30e37"
-  name: "GLayerOFTAdapter"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xb0f09ea9ae0515c3551080d4a745c8115aa30e37#code
   proxy_of:
   copies: 1
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief.md checks all hold: token escrow held, ULN config's required DVNs (and optional threshold) are ECDSA MultiSig DVNs, endpoint delegate can reconfigure; no other card."
   claims: "603fb5c9e772b12a36c52ba08a52ad722e8321684de29efdacf06ec8783c5a40"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "319616f97da56a8c7d821d89c05007682d592be6c12f8b996c94eaa250d56d5e"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -139,7 +145,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0x6f1e3291bbaa107337a6d8e88563c5d248514efe
-- Sourcify/Blockscout for 0xb0f09ea9ae0515c3551080d4a745c8115aa30e37: verified, name GLayerOFTAdapter
+- Etherscan shows source for 0xb0f09ea9ae0515c3551080d4a745c8115aa30e37 only as a Similar Match of 0x8fa6848119b0d697bd19e22c48600aa695179eb4 (GLayerOFTAdapter), so this address has no verified source of its own.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Config read for eid 30102 only; owner() is 0x6f1e3291bbaa107337a6d8e88563c5d248514efe.
 
@@ -148,3 +154,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

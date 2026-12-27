@@ -34,35 +34,35 @@ action: "Close the bridge now, while no epoch comes in, and send users to one th
 evidence_level: executed
 checks:
 - id: withdraw
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1449
   has: "function withdraw(WithdrawalCommand calldata cmd) external nonReentrant onlyNormalOperation {"
   says: withdraw releases ETH or tokens on a signed command
   for: [what, evidence-1]
 - id: sig
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1480
   has: "if (!_verifyBLSSignature(groupKey, messageHash, cmd.signature)) {"
   says: the command needs the epoch group's BLS signature
   for: [what, evidence-1]
 - id: pay
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1497
   has: "IERC20(cmd.tokenContract).safeTransfer(cmd.recipient, cmd.amount);"
   says: a verified withdrawal pays the signed recipient
   for: [what, evidence-1]
 - id: mint
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1551
   has: "_mint(cmd.recipient, cmd.amount);"
   says: mintWithSignature mints WGNK on the same kind of signature
   for: [what, evidence-1]
 - id: rotate
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1426
   has: "require(_verifyTransitionSignature(prevGroupKeyStruct, newGroupKeyStruct, validationSig, epochId - 1), \"Invalid transition signature\");"
@@ -86,7 +86,7 @@ checks:
   says: the bridge's source chain is the Gonka chain
   for: [notes]
 - id: wrapped-gonka
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: BridgeContract.sol
   line: 1308
   has: 'constructor(bytes32 _gonkaChainId, bytes32 _ethereumChainId) ERC20("Wrapped Gonka", "WGNK") {'
@@ -111,7 +111,7 @@ checks:
   - action
   - notes
 - id: "owner-key-set"
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: "BridgeContract.sol"
   lines: [1346, 1349]
   has: ") external onlyOwner onlyAdminControl {"
@@ -121,7 +121,7 @@ checks:
   - action
   - notes
 - id: "owner-opens"
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: "BridgeContract.sol"
   line: 1381
   has: "function resetToNormalOperation() external onlyOwner onlyAdminControl {"
@@ -161,14 +161,14 @@ checks:
   says: "so the owner, like anyone, can close the bridge at once"
   for: [justification, action, notes]
 - id: "close-needs-idle"
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: "BridgeContract.sol"
   lines: [1606, 1607]
   has: "if (block.timestamp - epochMeta.submissionTimestamp <= TIMEOUT_DURATION) {"
   says: "within 30 days of an epoch nobody can close it"
   for: [justification, action, notes]
 - id: "any-stored-epoch"
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: "BridgeContract.sol"
   line: 1453
   has: "GroupKey memory groupKeyStruct = epochGroupKeys[cmd.epochId];"
@@ -179,19 +179,37 @@ checks:
   says: "on a fork, one new epoch from the latest key's holder stops the owner from closing the bridge or setting a key"
   for: [justification, action, notes]
 - id: "signers-reset-clock"
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: "BridgeContract.sol"
   line: 1426
   has: "require(_verifyTransitionSignature(prevGroupKeyStruct, newGroupKeyStruct, validationSig, epochId - 1), \"Invalid transition signature\");"
   says: "whoever signs with the latest group key can submit a new epoch"
   for: [justification, action, notes]
 - id: "clock-restarts"
-  source: "0x28e80e7746def30dd5549b7e4b224bcab2271510"
+  source: "0x972a7a92d92796a98801a8818bcf91f1648f2f68"
   file: "BridgeContract.sol"
   line: 1434
   has: "submissionTimestamp: uint64(block.timestamp),"
   says: "each new epoch starts the 30 days again"
   for: [justification, action, notes]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000028e80e7746def30dd5549b7e4b224bcab2271510"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x7cd3c5f1705e27cf10e5d45c1bfd5d3d9413c074ad2e6fa4da70a4916dc96a75"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000972a7a92d92796a98801a8818bcf91f1648f2f68"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x7cd3c5f1705e27cf10e5d45c1bfd5d3d9413c074ad2e6fa4da70a4916dc96a75"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, justification, notes, what]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -210,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 27 checks pass; the fork log shows one new epoch stops the owner closing the bridge or setting a key, and an older epoch key pays out while open."
   claims: "b529bcc4227c7561cfbd05ca60e5da44214a5859c4eb7a4af4b4cf33c744f748"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "795bc75d5e03c22362696c6f65047ea15a301f87857428a5d4fe2458f1a2850b"
 related: []
 ---
 
@@ -236,6 +260,7 @@ No fix can be counted on. The owner can only install another BLS key, and only w
 
 ### Checks
 
+- Etherscan shows source for 0x28e80e7746def30dd5549b7e4b224bcab2271510 only as a Similar Match of 0x972a7a92d92796a98801a8818bcf91f1648f2f68 (BridgeContract), which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Block 26,588,000: the source lines (Blockscout), the pairing marker, no implementation slot; the scaffold's value.
 - Activity from XATU traces.
 
@@ -247,3 +272,4 @@ No fix can be counted on. The owner can only install another BLS key, and only w
 - 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.
 - 2026-12-26: the census reader doubted the owner's route (#5633). Run again from the owner's real position, no time skipped: the owner can close the bridge today, and only while no epoch comes in. MEDIUM kept on that.
 - 2026-12-26: MEDIUM to CRITICAL (step 3): the owner's one-time-key route counts only where nothing can block it, and a forger's own epochs block it (the owner's census session, #5633).
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

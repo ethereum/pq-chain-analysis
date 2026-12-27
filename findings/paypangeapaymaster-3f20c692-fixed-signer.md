@@ -57,6 +57,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unfixed no-vouch holds: verifyingSigner is an immutable, no setter selector exists, and the check runs in bundler validation of someone else's operation."
   claims: "11500085b5d590fbe521222987bc405492a83493bb7fbda33f0d96f26ed91c68"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at 26,690,000; the new same-code pair hashes this paymaster's code and its copy's to the same 0x669ca0e5, so the copies may carry those checks. Nothing else changed."
+  claims: "dedf74ee47bd58b85ada9d2a0eda98612447e16cc7656c471ba37cd75d2ab366"
 related: []
 unfixed: no-vouch
 checks:
@@ -222,6 +228,24 @@ checks:
   says: the code has no changeSigner
   for:
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000003f20c6921abd5b6c4a42bb9f44c6a70efa34558d0000000000000000000000000000000000000000000000000000000000000134000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000009a4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000011110000000000000000000000000000000000000000000000000000000000000033"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x669ca0e57a9e005a59f98958dc099c73a7ee9c290f6af6b75945f80512850fd7"
+  says: "this contract's code, its 2 immutable words and its metadata zeroed, hashes to this"
+  for: [notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000009d0021a869f1ed3a661ffe8c9b41ec6244261d980000000000000000000000000000000000000000000000000000000000000134000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000009a4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000011110000000000000000000000000000000000000000000000000000000000000033"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x669ca0e57a9e005a59f98958dc099c73a7ee9c290f6af6b75945f80512850fd7"
+  says: "so does the code of 0x9d0021a8, one of its copies"
+  for: [notes]
 ---
 
 ## What happens
@@ -242,6 +266,7 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 
 ### Checks
 
+- This contract and its copy 0x9d0021a8 run the same code but for two immutable words and the metadata (`same-code`, `same-code-twin`), so the copies' source lines are read here.
 - eth_getCode at block 26,690,000: 4,422 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -259,3 +284,4 @@ validatePaymasterUserOp (0x52b7512c) takes calls only from EntryPoint v0.7 (0x00
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
 - 2026-12-24: copies set to 27 with family c24b5a05c34850eed31fc7c31f4a893f, the published list for #4991: its code is one of that study family's six.
 - 2026-12-27: stays unfixed: no-vouch under the census session ruling of 2026-12-27 (#5704): the signer is an immutable and no setter exists (selectors absent).
+- 2026-12-27: `same-code` and `same-code-twin` added for the copies of #5760; nothing else changes.
