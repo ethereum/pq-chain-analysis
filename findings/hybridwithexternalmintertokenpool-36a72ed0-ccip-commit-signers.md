@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: the pool releases USD1 from its balance for the checked lock-and-release lane after the router-listed off-ramp validates, the lane is uncursed, and the commit quorum recovers ECDSA signatures; owner can change the router, so MEDIUM fits."
   claims: "fdaa9379ca80077924fc7f72558ba05303eef9722c5786fcf861f926d1ec4ba9"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "cdae64a9f25a82d210e35de061aacb73ad621c49397cce14e966f85f80acdcf9"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

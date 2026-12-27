@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: releaseOrMint accepts only a router-listed off-ramp for a supported lane, that off-ramp commits roots on ECDSA signers, and the pool pays the receiver; the proxy is upgradeable and no other card covers it."
   claims: "62a2a4c302469c33094feb87176981168f5244d15e78ebaee6de35caf223d8b8"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "2142744963caec9dd0503fe19f1bb40e24d939a0d584e5273e6c59750ac9e169"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - lockreleasetokenpool-1b7492c3-ccip-commit-signers

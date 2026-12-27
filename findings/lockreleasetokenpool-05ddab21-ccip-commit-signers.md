@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: release runs only under a CommitStore root on f+1 ECDSA signers, the lane is uncursed at block, and the owner can change the router, so MEDIUM fits."
   claims: "ebb45a0454ac5ba43c90cdbf1f4d29f67bb804b5c7296afaced87da41a22d8ce"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
+  claims: "089927bd84af0901ecfb6dccc8046d15b2a77eef526872c587bd9f7d3583ce7f"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---
