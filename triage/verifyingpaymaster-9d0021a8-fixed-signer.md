@@ -13,10 +13,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: '0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98'
-  name: VerifyingPaymaster
+  name:
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98#code
   proxy_of: null
   copies: 27
@@ -32,7 +32,7 @@ activity:
   last: null
 impact: liveness
 action: null
-evidence_level: source
+evidence_level: bytecode
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-23
@@ -126,7 +126,7 @@ This paymaster pays gas for wallet operations that one fixed key signed. If that
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98#code) keeps the key as a constant, [0x4337…b0c1](https://etherscan.io/address/0x433704c40f80cbff02e86fd36bc8bac5e31eb0c1), and no function sets another.
+- The [source](https://etherscan.io/address/0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98#code) keeps the key as a constant, [0x4337…b0c1](https://etherscan.io/address/0x433704c40f80cbff02e86fd36bc8bac5e31eb0c1), and no function sets another.
 
 ## Reviewer notes
 
@@ -136,6 +136,7 @@ The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x
 
 ### Checks
 
+- Etherscan shows source for 0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98 only as a match of a contract verified on other chains, at 0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98 on Base and Optimism (VerifyingPaymaster), so this address has no verified source of its own.
 - Every other check of that card was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check real and what rests on it (evidence-1, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000004000006a21.
@@ -148,3 +149,4 @@ The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x
 ### History
 
 - 2026-12-24: Written by script from the reviewed card of the same code (paypangeapaymaster-3f20c692-fixed-signer), by tools/copies.py; no reader has read this address.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

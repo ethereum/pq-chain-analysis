@@ -13,10 +13,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: '0x885762cd197a4a3024805b541c4662f18dd332e1'
-  name: VerifyingPaymaster
+  name: null
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x885762cd197a4a3024805b541c4662f18dd332e1#code
   proxy_of: null
   copies: 27
@@ -32,7 +32,7 @@ activity:
   last: null
 impact: liveness
 action: null
-evidence_level: source
+evidence_level: bytecode
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-23
@@ -53,7 +53,7 @@ checks:
   - evidence-1
   - justification
 - id: recover
-  source: '0x885762cd197a4a3024805b541c4662f18dd332e1'
+  source: "0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98"
   file: src/VerifyingPaymaster.sol
   line: 93
   has: if (verifyingSigner != ECDSA.recover(hash, signature)) {
@@ -62,7 +62,7 @@ checks:
   - what
   - justification
 - id: constant
-  source: '0x885762cd197a4a3024805b541c4662f18dd332e1'
+  source: "0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98"
   file: src/VerifyingPaymaster.sol
   line: 25
   has: address public immutable verifyingSigner;
@@ -71,7 +71,7 @@ checks:
   - evidence-1
   - justification
 - id: ctor
-  source: '0x885762cd197a4a3024805b541c4662f18dd332e1'
+  source: "0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98"
   file: src/VerifyingPaymaster.sol
   line: 32
   has: verifyingSigner = _verifyingSigner;
@@ -80,7 +80,7 @@ checks:
   - evidence-1
   - justification
 - id: gate
-  source: '0x885762cd197a4a3024805b541c4662f18dd332e1'
+  source: "0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98"
   file: lib/account-abstraction/contracts/core/BasePaymaster.sol
   line: 149
   has: require(msg.sender == address(entryPoint), "Sender not EntryPoint");
@@ -118,6 +118,24 @@ checks:
   for:
   - what
   - justification
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000885762cd197a4a3024805b541c4662f18dd332e10000000000000000000000000000000000000000000000000000000000000134000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000009a40000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xfcc76d6594c0c8b667ee26521f835bc27c2f930a680da03d293b65cdd0653d8d"
+  says: "this contract's code, its 2 immutable words zeroed, hashes to this"
+  for: [evidence-1, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000009d0021a869f1ed3a661ffe8c9b41ec6244261d980000000000000000000000000000000000000000000000000000000000000134000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000009a40000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xfcc76d6594c0c8b667ee26521f835bc27c2f930a680da03d293b65cdd0653d8d"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [evidence-1, justification, what]
 ---
 
 ## What happens
@@ -126,7 +144,7 @@ This paymaster pays gas for wallet operations that one fixed key signed. If that
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x885762cd197a4a3024805b541c4662f18dd332e1#code) keeps the key as a constant, [0xecbc…4479](https://etherscan.io/address/0xecbc06bd5e6ecebed60196e469b7559ffc584479), and no function sets another.
+- The [source](https://etherscan.io/address/0x885762cd197a4a3024805b541c4662f18dd332e1#code) keeps the key as a constant, [0xecbc…4479](https://etherscan.io/address/0xecbc06bd5e6ecebed60196e469b7559ffc584479), and no function sets another.
 
 ## Reviewer notes
 
@@ -136,6 +154,7 @@ The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x
 
 ### Checks
 
+- Etherscan shows source for 0x885762cd197a4a3024805b541c4662f18dd332e1 only as a match of 0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98 (VerifyingPaymaster), which is verified on Base and Optimism and not here. This code and that address's code on Ethereum are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - Every other check of that card was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check real and what rests on it (evidence-1, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000004000006a21.
@@ -148,3 +167,4 @@ The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x
 ### History
 
 - 2026-12-24: Written by script from the reviewed card of the same code (paypangeapaymaster-3f20c692-fixed-signer), by tools/copies.py; no reader has read this address.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
