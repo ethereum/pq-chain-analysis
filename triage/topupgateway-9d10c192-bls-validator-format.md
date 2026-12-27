@@ -124,12 +124,12 @@ This gateway tops up Lido validators after proving each validator's record again
 
 ### Mechanism
 
-The same code family as 0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374 (the same code), whose reviewed card (topupgateway-3fc2c715-bls-validator-format) gives the path through the code and the judgment.
+The gateway proves each validator by rebuilding its record as eight leaves (`eight-leaves`): the first the root of the 48-byte BLS key (`bls-root`), the second the expected withdrawal credentials (`wc-second`). Under EIP-8530 the record has nine fields and every validator takes a new key at the fork, so the rebuilt root never matches. The proxy's admin can install a new implementation (`proxy-admin`, `proxy-impl`). The card topupgateway-3fc2c715-bls-validator-format, a gateway that runs the same code, gives the full path and the same judgment.
 
 ### Checks
 
 - Etherscan shows source for 0xe7db98e60b907be785171447620c42f7d151f4d5 only as a Similar Match of 0xb08dbc68c521cd7a4318dc4c807a42beb20f1106, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
-- Every other check of that card was asked here at block 26,588,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (proxy-admin, proxy-impl) from this one, the others unchanged.
+- Every other check of the card topupgateway-3fc2c715-bls-validator-format was asked here at block 26,588,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (proxy-admin, proxy-impl) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check locator and what rests on it (notes), because it gives FAIL: 0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374.
 - Left out with those parts: check key-length.
@@ -138,5 +138,6 @@ The same code family as 0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374 (the same cod
 
 ### History
 
-- 2026-12-20: Written by script from the reviewed card of the same code (topupgateway-3fc2c715-bls-validator-format), by tools/copies.py; no reader has read this address.
+- 2026-12-20: first written by tools/copies.py from topupgateway-3fc2c715-bls-validator-format.
 - 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.
+- 2026-12-27: a card of its own (#5760): topupgateway-3fc2c715-bls-validator-format is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.

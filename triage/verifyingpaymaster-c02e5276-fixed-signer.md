@@ -150,12 +150,12 @@ This paymaster pays gas for wallet operations that one fixed key signed. If that
 
 ### Mechanism
 
-The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x3047599efb59190d5cf9bd0058705239c2c5adfa9c3d6d8ef7bbc49a93efc3ab), whose reviewed card (paypangeapaymaster-3f20c692-fixed-signer) gives the path through the code and the judgment.
+Only the EntryPoint can call the validation (`gate`). It takes a signature from the operation's paymaster data, recovers the signer with ECDSA and compares it with `verifyingSigner`; any other signer reports a failed signature (`recover`, `tampered`). That key is an immutable the constructor sets (`constant`, `ctor`), and nothing asks the key for an ERC-1271 answer (`no-1271`). The check runs in the validation phase of handleOps, which a bundler sends, so the key's own code can't have run first: no-vouch. The owner can only take the deposit out, by a direct call (`take`). The card paypangeapaymaster-3f20c692-fixed-signer, another build of the same paymaster, gives the full path and the same judgment.
 
 ### Checks
 
-- Etherscan has no source verified at 0xc02e52766214a01cc882f4126a52532da831f5de itself on Ethereum. Its code is that of 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d, the card's contract, but for two immutable words and the metadata (`same-code`, `same-code-twin`), so the source lines are read there.
-- Every other check of that card was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
+- Etherscan has no source verified at 0xc02e52766214a01cc882f4126a52532da831f5de itself on Ethereum. Its code is that of 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d but for two immutable words and the metadata (`same-code`, `same-code-twin`), so the source lines are read there.
+- Every other check of the card paypangeapaymaster-3f20c692-fixed-signer was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check real and what rests on it (evidence-1, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000004000006a21.
 - Left out here: check take and what rests on it (whose, action, evidence-3, notes), because it gives FAIL: reverted (eth_call: {'data': '0x08c379a00000000000000000000000000000000000.
@@ -166,5 +166,6 @@ The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x
 
 ### History
 
-- 2026-12-24: Written by script from the reviewed card of the same code (paypangeapaymaster-3f20c692-fixed-signer), by tools/copies.py; no reader has read this address.
+- 2026-12-24: first written by tools/copies.py from paypangeapaymaster-3f20c692-fixed-signer.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2026-12-27: a card of its own (#5760): paypangeapaymaster-3f20c692-fixed-signer is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.
