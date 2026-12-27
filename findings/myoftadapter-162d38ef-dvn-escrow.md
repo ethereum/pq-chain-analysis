@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node: BNB Chain ULN needs required 589dedbd + 1 of optional a59ba433/d56e4eab, all ECDSA MultiSig DVNs; adapter holds 15.5M YB"
   claims: "633ef2651859d46fdc25d90bea6fc055eccaf09179e688e2e0e7484ed57eff3d"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "13380b040e6be8e33f01287ec1775b3c0e6ae33d2674f5fb2533b8d4d1b71603"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

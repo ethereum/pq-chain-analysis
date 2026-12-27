@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onboardBusQueue caches a forest root after a BN254 Groth16 check (BusTree.sol 205); pool 0x5335839b inserts only on cached roots (ForestTree.sol 68-77) and spends via main; 2-of-5 Safe owns both"
   claims: "4f994c6865bca2fe728bc0bb0d93bc602796554579ff8b5aa7e454efd465c81f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "bbf0eafadfd378556f943542be3b787961f63129c39bc21ff199cdbe3fa32b0f"
 related: [pantherpoolv1-5335839b-groth16-bn254]
 ---
 

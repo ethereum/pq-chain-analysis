@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Avocado wallet's ecrecover-first signer check with its ERC-1271 fallback, its 7702-delegated code-less owner and the single-signature any-call are read in verified source"
   claims: "d1542d82e9ff0b3de57d46fe7cf402c0498f500346b31c529751ff4eac6b6339"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "a80a646d0d02e844eaf9833ff6bfa4e7090fbac79b87c7a41e5fb4f3e97d1fd8"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys

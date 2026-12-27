@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All claims settled: _credit mints shares with no assets in (NestVaultOFT.sol:124), instantRedeem is public and exits the share token's 428 USDC, eid 30370 needs 3 required DVNs \u2014 PQ-5 fits."
   claims: "3c573b592c18bcf761d0fbee07299af5daeae86cb3cfb450e59211e803e6ae02"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "00a790876b4c0900f752f60b8e92a4bb6515f1fc89d67e443fa6ad97b0ef22cd"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

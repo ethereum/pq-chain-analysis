@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed claim recovers the user with ECDSA and pays any receiver, no asset is configured yet, and a proxy upgrade is the fix."
   claims: "f34d00fdc4f1cab1b886373736d92213eedc072c1464be8fbea56f3b83c8e6fe"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "9b324acc3a276e7c6b132e2b06b8b939ce6bc30a97f11033c425c91c9062c2d2"
 related: []
 ---
 

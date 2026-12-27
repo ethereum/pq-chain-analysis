@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node: Base ULN requires 589dedbd + 1 of optional 864b42dd/d56e4eab, all ECDSA MultiSig; adapter holds 5.39M PORTAL"
   claims: "ac0d9f0b86f6ab38209df90271e6da3b0b4348b589fe34910b11899f05decd5f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "312ff262143091094a6ff11eeff568d91bcc43e829f748f3e7e7239cd7077f00"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-864b42dd-dvn-ecdsa-signers
