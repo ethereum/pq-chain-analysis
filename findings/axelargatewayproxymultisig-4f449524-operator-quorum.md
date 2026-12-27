@@ -3,8 +3,8 @@ id: axelargatewayproxymultisig-4f449524-operator-quorum
 format: 2
 title: Axelar's gateway pays out locked tokens on keys a quantum computer could forge
 status: confirmed
-severity: MEDIUM
-justification: Forged operator signatures pay out the gateway's tokens; the fix is an upgrade through Axelar governance.
+severity: HIGH
+justification: "Forged operator keys pay out the gateway's tokens; any fix must pass on the same 32 operators' signatures."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -114,6 +114,54 @@ checks:
   says: Axelar's own deployment file lists this address as its Ethereum gateway and 0x7acbae6c as its service governance
   for:
   - project
+- id: op-set
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26592246
+  to: 26592246
+  has: '0x00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000480000000000000000000000000000000000000000000000000000000000000e3550000000000000000000000000000000000000000000000000000000000000020'
+  says: the operator set stored at block 26,592,246 has 32 members and a threshold of 58,197
+  for:
+  - justification
+  - notes
+- id: op-set-current
+  logs: '0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0'
+  topic: '0x05b53362d4afea7533e835bd99f6c0f2c251e2f08b5c461734829516519dd5ac'
+  from: 26592247
+  count: 0
+  says: no other set was stored up to the finding's block, so those 32 operators sign the batches
+  for:
+  - justification
+  - notes
+- id: gw-governance
+  call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
+  fn: governance()(address)
+  is: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  says: only AxelarServiceGovernance can upgrade the gateway to another auth module
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-by-operators
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/executable/AxelarExecutable.sol
+  line: 46
+  has: if (!gateway().validateContractCall(commandId, sourceChain, sourceAddress, payloadHash))
+  says: a governance proposal reaches Ethereum only as a call the gateway approved, in a batch the operators signed
+  for:
+  - justification
+  - notes
+- id: gov-operator
+  source: '0x7acbae6cba67d78aaf69e47000884ae00f9b2525'
+  file: contracts/governance/AxelarServiceGovernance.sol
+  lines:
+  - 79
+  - 82
+  has: 'if (!operatorApprovals[proposalHash]) revert NotApproved();'
+  says: the governance's own operator account runs only proposals approved that way
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -132,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: execute checks operator ECDSA proofs through the auth module, mintToken pays locked tokens, and only governance upgrades the gateway; no other card covers this address."
   claims: "9634affdae8fa61fa2ddc8430e7dd2cc5cb5e01c2bccce7d3f0b1567a4bf092a"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 13 checks re-ran ok at block 26,598,000 (1 written-record check skipped): execute pays out on the auth module's ECDSA operator quorum; only governance upgrades it, on calls the 32 operators approve."
+  claims: "afb633d0f83622082f6fb0ebe92a71f23bcc0d1c05cb4051c6b0e8cbc8b4447a"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
@@ -162,9 +216,10 @@ execute(input) decodes (data, proof), hashes data as an eth_sign message and cal
 - Value: the header's $17,281,849 counts ETH and priced tokens; unpriced tokens are not counted.
 - The auth module has its own cards (operator quorum and key rotation); this card covers what the gateway pays out on it. No card or review row on this address before.
 - Not filed here: the Interchain Token Service 0xb5fb4be0 (no hit) releases through token managers on calls this gateway approves; its lock-and-unlock managers are leads.
-- Rated MEDIUM: a fix needs a governance upgrade and operators with post-quantum keys (several parties).
+- Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 32 operators and at least 20 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 32.
