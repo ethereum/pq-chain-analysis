@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok: the verified source has the VAA parse, the 19-key quorum check and the guardian-set rotation, no upgrade path exists here, and the executor stores this receiver and owns PythLazer."
   claims: "7600c23ae6405f723e3aaf9abbcd71ecdb651aef0d1487ec646955bc107a8436"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 20 checks re-ran ok at block 26,438,999: parseAndVerifyVM needs a guardian ECDSA quorum of the 19 keys; no upgrade path, and the executor it serves moves only on a guardian-signed message."
+  claims: "1f325ca6ad4b66d7aa2d48781941f40433c49886d29f381d7087a9e9bc25ac2e"
 related: []
 ---
 

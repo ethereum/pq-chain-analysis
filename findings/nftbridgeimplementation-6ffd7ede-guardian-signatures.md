@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: completeTransfer verifies the VAA at the core bridge, which recovers guardian ECDSA signatures and needs a quorum, releases the NFT, and upgrades only on a guardian governance VAA; no other card covers this address."
   claims: "b3ac375906b4fc6237f185a8b39e3fd6fbd8305fd37933920bc85720d0c5caa9"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 7 checks re-ran ok at block 26,598,000 (1 written-record check skipped): completeTransfer releases NFTs on the core bridge guardian ECDSA quorum; upgrade only on a guardian governance VAA, 13 of 19"
+  claims: "27428e69aefb3fecf269c295dbc864227cdfbaf23f6fff538d35be5b37dd1f72"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - bridgeimplementation-3ee18b22-guardian-signatures

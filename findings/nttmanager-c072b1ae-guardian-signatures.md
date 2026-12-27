@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source shows the manager minting on one transceiver's approval, and only the owner's setTransceiver and upgrade calls pass, so a post-quantum transceiver can be added"
   claims: "133e5fddf45055e617ef58e3fb29c6fbdc3f6d72ed7127cdc4e4f8cfd541503b"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 24 checks re-ran ok at block 26,700,000: minting-mode manager mints on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
+  claims: "ef740ea0a12956ba3151d7f1977192a9c7ac7a6bb58b6350b5c7e3466a97ee02"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-c072b1ae-rotate-signer-before-migrating

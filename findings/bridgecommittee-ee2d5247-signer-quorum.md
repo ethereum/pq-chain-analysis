@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: the vault's escrow is read ($15.6M); the committee is fixed and the bridge pays from its vault."
   claims: "f4928322590c7160fac560068e2af12a9d2185c9b389cc4faf0cd9f18ad8e042"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 25 checks re-ran ok at block 26,700,000: verifySignatures sums committee ECDSA stake, 3,334 for a transfer; the only upgrade needs 5,001 stake, at least 29 members."
+  claims: "2faf743f60b4e955e03ea5d99cdc985e809fce9826785435d641ad367701c7d3"
 related:
 - bridgecommittee-ee2d5247-signer-upgrade-only
 ---
