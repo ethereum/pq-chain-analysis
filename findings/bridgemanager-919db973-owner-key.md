@@ -131,6 +131,10 @@ checks:
   says: 'The code has no upgrade function, so a fix is a new deployment'
   for:
   - action
+- id: delegation-guard-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/bd22e4a61c5a411ab26db0194f6dcb110de2e93f/delegation-swap/README.md'
+  says: 'fork runs on two other route contracts: a swapped delegation is refused once the code hash of the account is checked first'
+  for: [notes]
 - id: owner-route-run
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/d6ab8e53be165e2df5226bf27f42c91712ebbc42/owner-check-bridges/README.md'
   says: 'fork run at the block: a fresh key, made owner for one EIP-7702 transaction by a stand-in PQ contract, moves its 3 NFTs; controls refused'
@@ -171,7 +175,7 @@ The manager holds the NFTs users sent to the bridge and releases one, or mints i
 
 ### Mechanism
 
-sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager is not paused, holds no priced value, and holds three bridged NFTs: two of 0x5e8d34aa and one of 0xe1985f6f, the Ethereum contracts of its two collections. The code is immutable: no proxy, no upgrade selector. The owner's fallback transferCollectionOwnership (260-265) hands over a collection contract and does not move the held NFTs, so their only exit is owner-signed pulls. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is OpenZeppelin onlyOwner, gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each pull that contract passes ownership to a fresh key in one EIP-7702 transaction, whose code signs and hands ownership back; no recoverable key stays owner.
+sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the manager (131). pullFromBridge (144-174) requires checkSignature (154) — the signature recovered with ECDSA (194) must equal owner() (195) — then either mints the token (163) or transfers it out of the manager to the caller (165). transferOwnership installs another ECDSA key. At block 26,600,000 the manager is not paused, holds no priced value, and holds three bridged NFTs: two of 0x5e8d34aa and one of 0xe1985f6f, the Ethereum contracts of its two collections. The code is immutable: no proxy, no upgrade selector. The owner's fallback transferCollectionOwnership (260-265) hands over a collection contract and does not move the held NFTs, so their only exit is owner-signed pulls. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is OpenZeppelin onlyOwner, gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each pull that contract first checks the fresh key's code hash (0xef0100 plus the approved code's address), then passes ownership to it in one EIP-7702 transaction, whose code signs and hands ownership back; no recoverable key stays owner.
 
 ### Checks
 
@@ -182,7 +186,8 @@ sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the
 - Sourcify/Blockscout for 0x919db973426c200b07ad9f5bef27b97eb00ca35c: verified, name BridgeManager
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The manager holds no priced value at block 26,600,000; balanceOf on its collections' Ethereum contracts gives 2 and 1 NFTs. XATU transfer logs show no ERC-20 sent to it.
-- transferOwnership installs another owner by a direct call; the route uses that, and the run did not send the first handover from the owner's own account.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on two other contracts, not here.
+- The run did not send the first handover from the owner's own account.
 - Project left empty: no check names the team.
 
 ### History
@@ -191,3 +196,4 @@ sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; named the three NFTs it holds; the only exit holds.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
 - 2026-12-27: #5477: CRITICAL to MEDIUM at step 3 by the one-time-signer route (the owner, 2026-12-27): ownership changes by a call gated on the caller, and a fork run shows the route moving the held NFTs.
+- 2026-12-27: #5477: the route names the code-hash check on the fresh key before ownership moves; MEDIUM stands.

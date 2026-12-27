@@ -130,6 +130,10 @@ checks:
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/d6ab8e53be165e2df5226bf27f42c91712ebbc42/owner-check-bridges/README.md'
   says: 'fork run at the block: a fresh key, made owner for one EIP-7702 transaction by a stand-in PQ contract, pays 1,000 renBTC; controls refused'
   for: [justification, action, notes]
+- id: delegation-guard-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/bd22e4a61c5a411ab26db0194f6dcb110de2e93f/delegation-swap/README.md'
+  says: 'fork runs on two other route contracts: a swapped delegation is refused once the code hash of the account is checked first'
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-10
@@ -159,7 +163,7 @@ The bridge pays deposited tokens or ETH out only against its owner's ECDSA signa
 
 ### Mechanism
 
-release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, caller, amount, id and the bridge, and requires signedByOwner (71-77), which compares hash.recover(signature) with owner(); then it pays the tokens to the named recipient (68). releaseWETH (43-53) unwraps and sends ETH the same way (51). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge holds no WETH (and no ETH); its holdings of other tokens were not read. The code is immutable: no proxy, no upgrade selector. The pool's only exit is owner-signed releases. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each release that contract passes ownership to a fresh key in one EIP-7702 transaction, whose code signs the release and hands ownership back; no recoverable key stays owner. The fix is that handover plus a new bridge users move to.
+release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, caller, amount, id and the bridge, and requires signedByOwner (71-77), which compares hash.recover(signature) with owner(); then it pays the tokens to the named recipient (68). releaseWETH (43-53) unwraps and sends ETH the same way (51). transferOwnership installs another ECDSA key. At block 26,600,000 the bridge holds no WETH (and no ETH); its holdings of other tokens were not read. The code is immutable: no proxy, no upgrade selector. The pool's only exit is owner-signed releases. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): transferOwnership is gated on the caller, so the owner can hand ownership to a contract with its own post-quantum check. For each release that contract first checks the fresh key's code hash (0xef0100 plus the approved code's address), then passes ownership to it in one EIP-7702 transaction, whose code signs the release and hands ownership back; no recoverable key stays owner. The fix is that handover plus a new bridge users move to.
 
 ### Checks
 
@@ -170,7 +174,8 @@ release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, 
 - Sourcify/Blockscout for 0x10248cd8ced4341af27695f7d5fc7b66371a43f6: verified, name Bridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The bridge holds about $0 (no ETH, no WETH) at block 26,600,000; other tokens it may hold were not read; tokens deposited later are exposed the same way.
-- transferOwnership installs another owner by a direct call; the route uses that, and the run did not send the first handover from the owner's own account.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on two other contracts, not here.
+- The run did not send the first handover from the owner's own account.
 - Project left empty: no check names the team.
 
 ### History
@@ -178,3 +183,4 @@ release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
 - 2026-12-27: #5477: CRITICAL to MEDIUM at step 3 by the one-time-signer route (the owner, 2026-12-27): ownership changes by a call gated on the caller, and a fork run shows the route paying a release.
+- 2026-12-27: #5477: the route names the code-hash check on the fresh key before ownership moves; MEDIUM stands.
