@@ -26,7 +26,6 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
-unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one with removeSigner before a signer key's account moves
   to real code.
 evidence_level: bytecode
@@ -258,6 +257,20 @@ checks:
   is: "0xb3e55974ee1848f21ad8c6a85dfb3850d09cb77710a10a9abecb1fed997ea7f1"
   says: "so does the code of the contract the source lines are read at: the same code"
   for: [action, evidence-1, evidence-2, justification, what, whose]
+- id: setter-ok
+  call: "0xcce758d01775d6c9fc822a4e33b70f019dbdc963"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0xf655f84f0fa1cdd486d9479b79fe163d5e872226"
+  is: "0x"
+  says: the admin adds a signer by a direct call (addSigner), with no signature check in the paymaster
+  for: [justification, action]
+- id: setter-refused
+  call: "0xcce758d01775d6c9fc822a4e33b70f019dbdc963"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -311,12 +324,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts match the tools now: no verified source at this address, only a Similar Match; every other fact and check re-read at the block holds"
   claims: "9fbb8c0c1ef6e44df7506d02cde6ac352005c8802eb189d924b61ebe4b025fd8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The admin or owner replaces the key by a direct call and others are refused, so the card is covered (#5704); the code facts match the tools"
+  claims: "008f83a1f5c31829803bd2b8f77aeb171fe1e1f8afc13165d9e7edf727759e0f"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors an operation only when it is signed with ECDSA by a key in its signer list. If a signer's account takes real code, sponsoring stops: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
+This paymaster sponsors an operation only when it is signed with ECDSA by a key in its signer list. If a signer's account takes real code, sponsoring stops until the admin adds a new signer by a direct call. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -339,6 +358,7 @@ validatePaymasterUserOp (SingletonPaymasterV7.sol 55-66) accepts calls from the 
 - Ruled out: the family's replays: they run on the copy 0x9ea4e12b…ec6a with signer 0x3cdb4c64…fd5d, which is not shown as a signer here, so none is cited.
 - Ruled out: a project: the source names Pimlico as the code's author, which does not show who runs this deployment, so no project is set.
 - Ruled out: enumerating every signer: the mapping has no list getter; the card names the signer listed at creation and the action covers any signer.
+- Covered: the admin 0xf655…2226 replaces a signer by addSigner and removeSigner, direct calls (`setter-ok`, `setter-refused`, `remove`).
 
 ### History
 
@@ -346,3 +366,4 @@ validatePaymasterUserOp (SingletonPaymasterV7.sol 55-66) accepts calls from the 
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live admin replaces the signer by a direct call.
