@@ -675,7 +675,8 @@ def section_texts(body: str) -> tuple[str, list[tuple[str, str]]]:
 
 def check_copy_follows(f: dict, parent: dict, p: Problems) -> None:
     """A copy card written by tools/copies.py says less than its parent, never more (Anon, 2026-12-08): each of its
-    checks is one of the parent's, the same id and kind, or one the script reads per wallet (COPY_OWN)."""
+    checks is one of the parent's, the same id and kind, or one the script reads per wallet (COPY_OWN). A copy that
+    another reader confirmed with a recorded check (its `claims`, which the gate matches to the card) is a card of its own."""
     kind = lambda c: next((k for k in CHECK_KINDS if k in c), None)  # noqa: E731
     theirs = {c.get("id"): kind(c) for c in parent.get("checks") or [] if isinstance(c, dict)}
     extra = [str(c.get("id")) for c in f.get("checks") or [] if isinstance(c, dict) and isinstance(c.get("id"), str)
@@ -683,8 +684,8 @@ def check_copy_follows(f: dict, parent: dict, p: Problems) -> None:
     if extra:
         p.add(f"{f['_pool']}/{f['id']}", f"check{'s' * (len(extra) > 1)} {', '.join(extra)} {'are' if len(extra) > 1 else 'is'} not among "
                                          f"its parent {parent['id']}'s checks (same id and kind): a copy written by script says less than "
-                                         "its parent, never more. Drop the check, or make the copy a card of its own: rewrite it without "
-                                         "the script's History line and have it read a second time")
+                                         "its parent, never more. Drop the check, or make the copy a card of its own: have another reader "
+                                         "check it (a recorded check) and confirm it")
 
 
 def cross_check(findings: list[dict], p: Problems) -> None:
@@ -700,7 +701,8 @@ def cross_check(findings: list[dict], p: Problems) -> None:
             parents = [by_id[r] for r in f.get("related") or [] if r in by_id]
             if len(parents) != 1 or parents[0]["_pool"] != "fixed":
                 p.add(f"fixed/{f['id']}", "a copy card with funds at stake is in fixed/ only once the card it was written from is there")
-        if (parent := by_id.get(f.get("_copy_of") or "")) and parent["id"] in (f.get("related") or []):
+        read = f.get("status") in ("confirmed", "reproduced") and any(isinstance(r, dict) and r.get("claims") for r in f.get("reviews") or [])
+        if not read and (parent := by_id.get(f.get("_copy_of") or "")) and parent["id"] in (f.get("related") or []):
             check_copy_follows(f, parent, p)
         for r in f.get("related") or []:
             if r not in by_id:
@@ -796,6 +798,8 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     owner_check = ('- id: owner\n  call: "0x' + "4" * 40 + '"\n  fn: owner()(address)\n  is: "0xf380166f8490f24af32bf47d1aa217fba62b6575"\n'
                    "  says: the owner that can reset the signers\n  for: [evidence-2]\n")
     stake = '- id: stake\n  nonce: "0x' + "4" * 40 + '"\n  min: 1\n  says: the copy has sent a transaction\n  for: [notes]\n'
+    review_note, stamped = "  note: signer set replaced by updateSigners or reset by the owner\n", '  claims: "' + "a" * 64 + '"\n'
+    assert review_note in copy_of("example-fixed") and "\nstatus: confirmed\n" in copy_of("example-fixed"), "selftest is out of date: the PQ-17 example's review"
     assert owner_check in copy_of("example-fixed"), "selftest is out of date: the PQ-17 example's owner check"
     says = "  says: what the contract holds"
     says_line = text[:text.index(says)].count("\n") + 1  # in the file, counting from 1
@@ -850,6 +854,13 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "only once the card it was written from is there"),
         ("a copy card with a check its parent lacks",
          {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace("- id: owner\n", stake + "- id: owner\n")}},
+         "check stake is not among its parent example-fixed's checks"),
+        ("a copy card confirmed by another reader's recorded check, with a check its parent lacks",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace("- id: owner\n", stake + "- id: owner\n")
+                    .replace(review_note, review_note + stamped)}}, None),
+        ("a candidate copy card with a recorded check, and a check its parent lacks",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace("- id: owner\n", stake + "- id: owner\n")
+                    .replace(review_note, review_note + stamped).replace("\nstatus: confirmed\n", "\nstatus: candidate\n")}},
          "check stake is not among its parent example-fixed's checks"),
         ("a copy card with a parent's check id on another kind of check",
          {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed").replace(owner_check, owner_check.replace("  call:", "  nonce:")
