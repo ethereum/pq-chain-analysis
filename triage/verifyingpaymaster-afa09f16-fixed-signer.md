@@ -150,12 +150,12 @@ This paymaster pays gas for wallet operations that one fixed key signed. If that
 
 ### Mechanism
 
-The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x25d36afaf026d8b665fed4adde6bd544a8bcdda525251025bdff2777d96ff079), whose reviewed card (paypangeapaymaster-3f20c692-fixed-signer) gives the path through the code and the judgment.
+Only the EntryPoint can call the validation (`gate`). It takes a signature from the operation's paymaster data, recovers the signer with ECDSA and compares it with `verifyingSigner`; any other signer reports a failed signature (`recover`, `tampered`). That key is an immutable the constructor sets (`constant`, `ctor`), the contract has no function that sets it, and nothing asks the key for an ERC-1271 answer (`no-1271`). The owner can only move the deposit and the stake. The judgment is that of the reviewed card paypangeapaymaster-3f20c692-fixed-signer, another build of the same paymaster.
 
 ### Checks
 
 - Etherscan shows source for 0xafa09f16f79f4d0e999806b805ea6ff3996bd31a only as a match of 0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98 (VerifyingPaymaster), which is verified on Base and Optimism and not here. This code and that address's code on Ethereum are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
-- Every other check of that card was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
+- Every other check of the card paypangeapaymaster-3f20c692-fixed-signer was asked here at block 26,690,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (signer) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check real and what rests on it (evidence-1, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000004000006a21.
 - Left out here: check take and what rests on it (whose, action, evidence-3, notes), because it gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution reverted: Withdraw a.
@@ -166,5 +166,5 @@ The same code family as 0x3f20c6921abd5b6c4a42bb9f44c6a70efa34558d (code hash 0x
 
 ### History
 
-- 2026-12-24: Written by script from the reviewed card of the same code (paypangeapaymaster-3f20c692-fixed-signer), by tools/copies.py; no reader has read this address.
-- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2026-12-24: first written by tools/copies.py from paypangeapaymaster-3f20c692-fixed-signer.
+- 2026-12-27: read at this address for #5760 (parithosh:01a25a43-beea) and made a card of its own, because only a matching contract has verified source: the compared code, its source, the key, the sponsored operation and the refused signature. The code facts are corrected; the judgment stands.
