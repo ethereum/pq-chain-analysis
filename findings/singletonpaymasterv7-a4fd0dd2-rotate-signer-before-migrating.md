@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
   name: SingletonPaymasterV7
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xa4fd0dd242f7e51caee98de78d93d5b717b542e3#code
   copies: 10
   family: a6775737d2ab5a461a76a63f0d4b5bed
@@ -26,12 +26,11 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Before a signer's account moves to real code, use removeSigner so that another key can sign in its place.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover
-  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  source: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
   file: src/SingletonPaymasterV7.sol
   line: 115
   has: address recoveredSigner = ECDSA.recover(hash, signature);
@@ -57,7 +56,7 @@ checks:
   - evidence-1
   - what
 - id: match
-  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  source: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
   file: src/SingletonPaymasterV7.sol
   line: 117
   has: bool isSignatureValid = signers[recoveredSigner];
@@ -67,7 +66,7 @@ checks:
   - justification
   - what
 - id: setter
-  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  source: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
   file: src/base/MultiSigner.sol
   line: 45
   has: function removeSigner
@@ -130,7 +129,7 @@ checks:
   - justification
   - notes
 - id: guard-setter
-  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  source: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
   file: src/base/BasePaymaster.sol
   line: 25
   has: 'function deposit() public payable {'
@@ -154,7 +153,7 @@ checks:
   for:
   - what
 - id: withdraw-owner
-  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  source: '0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0'
   file: src/base/BasePaymaster.sol
   lines:
   - 34
@@ -163,6 +162,49 @@ checks:
   says: the paymaster's balance leaves only by the owner's withdrawTo
   for:
   - whose
+- id: setter-ok
+  call: "0xa4fd0dd242f7e51caee98de78d93d5b717b542e3"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0xeb7a5de7924946082520fc2b3d953fdf12684804"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (addSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0xa4fd0dd242f7e51caee98de78d93d5b717b542e3"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
+- id: name
+  source: "0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0"
+  file: src/SingletonPaymasterV7.sol
+  line: 30
+  has: "contract SingletonPaymasterV7 is "
+  says: "the source verified for a contract with the same code declares SingletonPaymasterV7"
+  for: [name]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000a4fd0dd242f7e51caee98de78d93d5b717b542e3"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x6000353f60005260206000f3"
+  is: "0x2392f03105816c728c5d72cbc3cff2550c48fd3335a5242298926cd83c3a31a8"
+  says: "this paymaster's code hash"
+  for: [name, what, evidence-1, notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000040d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x6000353f60005260206000f3"
+  is: "0x2392f03105816c728c5d72cbc3cff2550c48fd3335a5242298926cd83c3a31a8"
+  says: "the verified contract's code hash is the same, so its source is this paymaster's too"
+  for: [name, what, evidence-1, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -189,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the paymaster's balance leaves only by the owner's withdrawTo, so whose is operator; the recovery runs before any code of the signer, so unfixed no-vouch holds"
   claims: "c1033985662d31c5654973d16d23c50e7d241b6d58636cf93b3f8f246fce95a4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "7981c30612f48b88c15252dcf14881c5f75820864f17de0c74af97121a93739b"
 related: []
 ---
 
@@ -198,7 +246,7 @@ SingletonPaymasterV7 sponsors nothing: its deposit is 0, so the EntryPoint refus
 
 ## Evidence
 
-- [_validateVerifyingMode](https://etherscan.io/address/0xa4fd0dd242f7e51caee98de78d93d5b717b542e3#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
+- [_validateVerifyingMode](https://etherscan.io/address/0x40d10dc5abdbf18cc75cef7b3ef1f1ea0f86caf0#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
 - [deposit](https://etherscan.io/address/0xa4fd0dd242f7e51caee98de78d93d5b717b542e3#code) is public; the EntryPoint deposit is 0, so ops with a nonzero fee are refused and nothing is sponsored until someone funds it. Only the owner can call removeSigner.
 
 ## Reviewer notes
@@ -209,11 +257,12 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 107) recovers a signe
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
+- Header facts: this address alone, at block 26,438,999. Etherscan shows its source only as a Similar Match, so the source lines are read at 0x40d1…caf0, verified and with the same code (`same-code`, `same-code-twin`); 10 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - The signature path is dormant: entryPoint() is the v0.7 EntryPoint, whose _validatePaymasterPrepayment reverts AA31 (line 533) when the deposit cannot cover the prefund, before it calls validatePaymasterUserOp (line 538). The prefund is gas times maxFeePerGas (line 412) and the deposit is 0 at the block, so every op with a nonzero fee is refused before the signature check and the paymaster sponsors nothing. The path is not closed for good: deposit() (BasePaymaster.sol, line 25) is public and payable, so anyone can fund it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- Covered: the owner 0xeb7a…4804 replaces the signer by addSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
@@ -221,3 +270,4 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 107) recovers a signe
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

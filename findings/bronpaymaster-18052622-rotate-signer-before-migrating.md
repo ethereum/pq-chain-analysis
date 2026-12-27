@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 56
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -168,6 +167,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x1805262288a1e931ea3fca239d206f2f3ce93c16"
+  data: "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+  from: "0xa5b7329fd4bb374672c4dda903ec4758c4be4ad7"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (setVerifyingSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x1805262288a1e931ea3fca239d206f2f3ce93c16"
+  data: "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -188,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored verifying signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "2a9f63f16263c93ab894fb8ca713cdb14dab6de173d0dbfa23d6d3d1b3299c9f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "3fbc65f7d6d0dcbcdb71ebbddb7055fd8749ede5804c875157895461204d16e0"
 related: []
 ---
 
@@ -214,6 +237,7 @@ _validatePaymasterUserOp (project/contracts/BronPaymaster.sol, line 142) recover
 - The signature path is dormant: _validatePaymasterPrepayment (EntryPoint.sol, line 651) calls _tryDecrementDeposit before _callValidatePaymasterUserOp (line 665), reverting AA31 (line 662) when the deposit cannot cover the prefund; the paymaster's EntryPoint deposit is 0 at the block, so no op reaches _validatePaymasterUserOp's signature check. The path is not closed for good: deposit() (BasePaymaster.sol, line 109) is public and payable, so anyone can fund it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- Covered: the owner 0xa5b7…4ad7 replaces the signer by setVerifyingSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
@@ -221,3 +245,4 @@ _validatePaymasterUserOp (project/contracts/BronPaymaster.sol, line 142) recover
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the zero EntryPoint deposit, the AA31 gate it fails, and anyone's way to fund it; migration notice and rating stand.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

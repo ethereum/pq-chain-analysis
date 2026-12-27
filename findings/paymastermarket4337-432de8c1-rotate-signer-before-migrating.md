@@ -96,6 +96,35 @@ checks:
   says: the sponsor takes an expired campaign's budget back by its own call, with no signature
   for:
   - notes
+- id: signer-set-once
+  source: '0x429e32b897274432601cbf38383883b835d8c994'
+  file: src/GasBudgetVault.sol
+  line: 63
+  has: 'signer: signer,'
+  says: a campaign's signer is stored only when the campaign opens
+  for:
+  - notes
+- id: vault-owner-renounced
+  call: '0x429e32b897274432601cbf38383883b835d8c994'
+  fn: owner()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the vault has no owner at the block
+  for:
+  - notes
+- id: no-setter-vault
+  selector: '0x429e32b897274432601cbf38383883b835d8c994'
+  fn: setSigner(bytes32,address)
+  absent: true
+  says: the vault has no setSigner
+  for:
+  - notes
+- id: no-setter-paymaster
+  selector: '0x432de8c137b03588ae7ca36891658faa63f4aca5'
+  fn: setSigner(bytes32,address)
+  absent: true
+  says: the paymaster has no setSigner
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-19
@@ -108,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp sponsors only when the recovery equals the campaign signer (PaymasterMarket4337.sol:152-153), run by EntryPoint v0.8 in validation (:126), so no-vouch; the vault fixes a code-free signer at opening (GasBudgetVault.sol:57) and withdrawExpired needs no signature (:129)"
   claims: "45e3e03cf89770280871857bfc12e1935d71b37c33685878bc650aeb7c4c4487"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed no-vouch holds: a campaign's signer is stored only in openCampaign, the vault owner is renounced, no setSigner exists, and a paymaster verifier is not the sender."
+  claims: "fa8cc6be75a66558de38ec6a082b40359d3c1fe7f460018da7da3218d7339d87"
 related: []
 ---
 
@@ -139,3 +174,4 @@ validatePaymasterUserOp (src/PaymasterMarket4337.sol, line 122) accepts only the
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: confirmed on a second reading (#3688): the EntryPoint is the canonical v0.8, and `unfixed: no-vouch`.
+- 2026-12-27: stays unfixed: no-vouch under the census session ruling of 2026-12-27 (#5704): a campaign's signer is fixed when it opens and nothing replaces it.

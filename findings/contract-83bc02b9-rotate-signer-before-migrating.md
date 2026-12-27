@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Add a replacement signer with addSigner and remove the retiring key with removeSigner before that signing
   account takes real code.
 evidence_level: executed
@@ -218,6 +217,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x83bc02b92cf932e75b1cb6c580893472b2f4ced6"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0xb3deab7cd39bcb244da0c88bd75d771fc054b1f6"
+  is: "0x"
+  says: the admin replaces the signer by a direct call (addSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x83bc02b92cf932e75b1cb6c580893472b2f4ced6"
+  data: "0xeb12d61e000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -267,6 +284,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer-set member in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "fc15401da4e57f014d5f900d2d3ad26812e504962482090d7ad04196bee4a226"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "bc7bb7b7a72d1f7219a428174c979ad55fa2af4dc0940fb05d3c05d16b713c6f"
 related: []
 ---
 
@@ -291,10 +314,9 @@ Only the entry point can reach the validation; any other caller reverts. validat
 - Ruled out: An ERC-1271 path: the validation calls no recovered address; its only external calls go to the entry point, to a token in the token mode, and to the precompile.
 - Ruled out: A fixed recovery gas stipend: the precompile call forwards all remaining gas, so this is not the fixed-gas pattern.
 - Ruled out: A proxy or delegation: the code has no delegatecall and no EIP-7702 indicator; the scaffold read it as a plain 9,864-byte contract.
-- Ruled out: The sender-gas-limits pattern: the study lists no replay of any real transaction against this contract.
 - Ruled out: An empty signer set closing the path for good: the deployer is a stored signer and holds the manager role at the block, so a live key can still populate the set.
-- Ruled out: A second copy of this code in use elsewhere: at the block no other address ran this code, so this card describes this address alone.
-- Ruled out: A stored signer rotating its own key: the write guard reads the default-admin and manager role records and never the signers mapping (disassembly), and a caller without either role reverts (executed); the gateway strips eth_call state overrides, so an override-based probe could not be run.
+- Ruled out: A stored signer rotating its own key: the write guard reads the default-admin and manager role records and never the signers mapping (disassembly), and a caller without either role reverts (executed).
+- Covered: the admin 0xb3de…b1f6 replaces the signer by addSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### Questions
 
@@ -307,3 +329,4 @@ Only the entry point can reach the validation; any other caller reverts. validat
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live admin replaces the signer by a direct call.

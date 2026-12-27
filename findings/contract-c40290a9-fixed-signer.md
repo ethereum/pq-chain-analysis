@@ -113,6 +113,12 @@ checks:
   says: the validator holds no ETH at the block
   for:
   - evidence-2
+- id: signer-embedded
+  bytecode: '0xc40290a9eb9bc8d34c3d5dcc4016960e4fb58050'
+  has: f70da97812cb96acdf810712aa562db8dfa3dbef
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -149,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. The fixed solver key signs for operations that others send, like a paymaster's verifier, so it is not the sender and has no turn to vouch: no-vouch stays."
   claims: "c245c21b862490bfaaf759c1562b15c666068df232ad0083346aae0cfc854b62"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solver 0xf70da978 is embedded in the runtime code (signer-embedded ok; authorizedSolver() unchanged with storage emptied), no owner or setter, so unfixed no-vouch stands."
+  claims: "fb976b4ee1de700ed8e92b44ef2f11f56ef85a5c33e1c811feeafcc06cdcb5c8"
 related: []
 ---
 
@@ -180,3 +192,4 @@ The 6,098-byte validator has only view selectors: 0x071a035d, 0x2408b1bd (author
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the holder of the operation sends the call and is not the solver whose key signs, so it stays no-vouch.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.

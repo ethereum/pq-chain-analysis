@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Add a new signer with addSigner before moving a signer's account to real code.
 evidence_level: source
 checks:
@@ -99,6 +98,42 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner-nonce
+  nonce: '0x6dd80d80dad8a7b687ac4d3bfde4cbd85954fc01'
+  min: 1
+  says: 'the owner has sent transactions: a live key'
+  for:
+  - notes
+- id: signer-setter-owner
+  call: '0x6442f4729ee8c890d310ef92845d43184a12ee6a'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x6dd80d80dad8a7b687ac4d3bfde4cbd85954fc01'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x6442f4729ee8c890d310ef92845d43184a12ee6a'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x82b42900'
+  says: anyone else is refused
+  for:
+  - notes
+- id: signer-remover-owner
+  call: '0x6442f4729ee8c890d310ef92845d43184a12ee6a'
+  fn: removeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x6dd80d80dad8a7b687ac4d3bfde4cbd85954fc01'
+  is: []
+  says: the owner can also remove a signer with a direct call
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -127,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "f984ed6661e215df11988f643bab63a8913951862df32e10dcd31678c3aaa159"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: covered holds: addSigner is onlyOwner, live owner 0x6dd80d80 adds a signer by a direct call (ok), a stranger reverts 0x82b42900; the PQ-4 card is a different issue."
+  claims: "2622f09d172ad3a7337b34543a415c1536b4b0e65bb28124d4a5f11c67c132aa"
 related: []
 ---
 
@@ -159,3 +200,4 @@ _validatePaymasterUserOp recovers the sponsor with OpenZeppelin ECDSA and accept
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered by the census session ruling of 2026-12-27 (#5704), from AGENTS.md ruling 1 of 2026-12-23: the owner adds a signer with addSigner behind onlyOwner, so unfixed: no-vouch is removed; this card and its V6/V7 twin share one owner and one cause.

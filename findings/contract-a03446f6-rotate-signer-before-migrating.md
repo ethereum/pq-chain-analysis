@@ -22,7 +22,6 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
-unfixed: no-vouch
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -121,6 +120,42 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: manager-holds-role
+  call: '0xa03446f68faba25e6894fe9a9386ba829b779236'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
+  - '0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a'
+  is: true
+  says: the live EOA 0x39c8757b holds MANAGER_ROLE at the block
+  for:
+  - notes
+- id: manager-add-signer
+  call: '0xa03446f68faba25e6894fe9a9386ba829b779236'
+  fn: addSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a'
+  is: []
+  says: the manager can add a new signer with a direct call
+  for:
+  - notes
+- id: manager-remove-signer
+  call: '0xa03446f68faba25e6894fe9a9386ba829b779236'
+  fn: removeSigner(address)()
+  args:
+  - '0xb1e54d793e6bd63574ed5232af9080625eebf3d8'
+  from: '0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a'
+  is: []
+  says: the manager can remove the listed signer with a direct call
+  for:
+  - notes
+- id: manager-live
+  nonce: '0x39c8757bfac1fe1638fe8ff6dcacf9f1d5e1773a'
+  min: 1
+  says: the manager key has sent a transaction, so it is live
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -153,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "58971c35a41815d06a87f2f100e138b44e68219122e6c4a36ff93db7c29ee6d1"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Live manager 0x39c8757b (19 txs) holds MANAGER_ROLE (manager-holds-role ok) and adds or removes signers by direct role-gated calls, stranger refused; unfixed correctly removed."
+  claims: "a5784e1b0b850c15b4413580fc41c1b807fd2d3da0827716b0f185faf353f59f"
 related: []
 ---
 
@@ -191,3 +232,4 @@ validatePaymasterUserOp (callable only by EntryPoint 0.7, which the call from an
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the live manager (RoleGranted at deploy block 25,245,422) adds or removes a signer by direct calls behind a role check, so covered; unfixed removed.

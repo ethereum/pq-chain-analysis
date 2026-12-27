@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 91
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with transferOwnership before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -92,6 +91,39 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
+  fn: transferOwnership(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0xb25fe9d3e04fd2403bb3c31c76a8f8dc59ac7832'
+  is: 0x
+  says: the owner can hand the signer role to a new key with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
+  fn: transferOwnership(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: 'anyone else is refused: Ownable: caller is not the owner'
+  for:
+  - notes
+- id: signer-setter-accept
+  call: '0x51032c841e823bb487c33c9f1773b18c8d0e5209'
+  fn: acceptOwnership()()
+  args: []
+  from: '0x000000000000000000000000000000000000dEaD'
+  override:
+    '0x51032c841e823bb487c33c9f1773b18c8d0e5209':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x000000000000000000000000000000000000000000000000000000000000dead'
+  is: 0x
+  says: the new owner completes the change with acceptOwnership, so the new key becomes the signer
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -106,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "bdb68d5ea86e48a6d6f829fe823190052986a8e7411b32f5f161edf4f5f6b04c"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: the signer is owner(); owner 0xb25f (no code, nonce 10) calls transferOwnership and the new key calls acceptOwnership (Ownable2Step); a stranger is refused; new checks ok."
+  claims: "232b0d9b2e17474f9507a32e983740acab4c535e0a3294c5c6ae8532ecdb98b9"
 related: []
 ---
 
@@ -138,3 +176,4 @@ _validatePaymasterUserOp (contracts/paymaster/OpenfortPaymasterV2.sol, line 110)
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered, not no-vouch, under the census ruling of 2026-12-27 (#5704): the live owner replaces the signer by direct calls, transferOwnership then acceptOwnership, behind a plain owner check.

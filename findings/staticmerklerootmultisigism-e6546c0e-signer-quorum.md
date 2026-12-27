@@ -3,8 +3,8 @@ id: staticmerklerootmultisigism-e6546c0e-signer-quorum
 format: 2
 title: "Hyperlane module for Metis Andromeda trusts four of six ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Four forged keys pass any message; one owner runs its routes and can switch them to another module."
+severity: MEDIUM
+justification: "Four forged keys pass any message; one owner can switch every route, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: 4 of 6 validators fixed in code; the largest route holds 0.0028 ETH; one owner runs both routes and names another module in one call, refused to another account."
   claims: "7bea75c49be51867424c03c361f7b9be8e3da5664d0eede293b075ff493cd3e1"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (all these routes have one owner, 0xe584b655, who can point them at another module); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "d5bc36a2b467939b6ab33d4b5673e6765e331eadee58b8ee7e87a31e2e515349"
 related: []
 ---
 
@@ -178,7 +184,7 @@ This Hyperlane module decides whether a message from Metis Andromeda is genuine:
 
 ### Mechanism
 
-verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0xb24538e3 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xb24538e3, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated LOW (step 3 with R1/R2, the owner, 2026-12-25): all these routes have one owner, 0xe584b655, who can point them at another module. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count.
+verify(metadata, message) recovers four signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 2 of them reach this module. Value basis escrow: what those routes hold in ETH and priced tokens (0x7dac480d 0.0028 ETH). Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: the same routes already stand behind contract-eb2a48dd-hyperlane-multisig-ism-validators. The card of 0xb24538e3 counts the same routes. 2 of them mint a token on a message, which no price here counts: hMERK, hMERK. An aggregation module wants one of two: this module or 0xb24538e3, with the same validators and the same threshold, so four validator keys are enough for the largest route. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): all these routes have one owner, 0xe584b655, who can point them at another module. Hyperlane's Safe 0x562dfaac sets the Mailbox's default module, but it is outside the routes' administration and doesn't count. But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -197,3 +203,4 @@ verify(metadata, message) recovers four signatures over the message's checkpoint
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: LOW kept (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
 - 2026-12-25: confirmed (#5249): checks re-run at the block; the rating stands under R1/R2.
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

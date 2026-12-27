@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Call setVerifyingSigner with a new key before moving the signer's account to real code.
 evidence_level: source
 checks:
@@ -114,6 +113,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0x5fa32a26a1e8b8999cea0ce8876dc3359874690f'
+  fn: setVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x5c4ea3388f27feeefd1620572a5736e9eb2f1762'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x5fa32a26a1e8b8999cea0ce8876dc3359874690f'
+  fn: setVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -151,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "ee218409880ad8566000c5fc6cd032e4215ebf4c81e570d031d13463434e9b70"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: setVerifyingSigner is onlyOwner, owner 0x5c4ea338 succeeds by direct call, stranger refused (new checks ok); no $ figure; unfixed removed correctly"
+  claims: "bc1a2e2aa36b3444e89cc704f1ab10401ff8e829b3058881fb89db10b3bd209a"
 related: []
 ---
 
@@ -177,3 +202,4 @@ recover: the recovered address is compared with the stored signer. rotate: the s
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census session's ruling on #5704 (AGENTS.md ruling 1 of 2026-12-23): a live owner replaces the signer by a direct call behind onlyOwner; unfixed no-vouch removed.

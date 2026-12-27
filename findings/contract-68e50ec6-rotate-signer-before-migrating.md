@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: "Propose a new signer early: the re-key applies after a delay, so schedule it before the signer's account takes code."
 evidence_level: bytecode
 checks:
@@ -109,6 +108,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x68e50ec6d463ca2857224bf33d3c7f171d9346b3"
+  data: "0x3f8a2b2c000000000000000000000000abababababababababababababababababababab"
+  from: "0x899c9031d08f8c488468911f0a1c21e9a64b3cc9"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (proposeSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x68e50ec6d463ca2857224bf33d3c7f171d9346b3"
+  data: "0x3f8a2b2c000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call and applySigner the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -127,12 +144,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "52e8e94e8eb367c5f35b0e34d5ce1635b67b1d97a345e69468a4de6b774ca85c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "4a59f945ed3d675e99cdc057a7ba52fcde021d0a4542b194a6f94a3a20a5c23b"
 related: []
 ---
 
 ## What happens
 
-An unverified ERC-4337-style sponsorship paymaster (addStake, deposit, withdraw, linked accounts) carries a live signer that authorizes its sponsored operations, with the re-key running through a scheduled delay. no vouch can be set in the bundler's validation.
+An unverified ERC-4337-style sponsorship paymaster (addStake, deposit, withdraw, linked accounts) carries a live signer that authorizes its sponsored operations, until the signer's account takes real code. The owner replaces the signer by direct calls, after a delay.
 
 ## Evidence
 
@@ -151,6 +174,7 @@ The same paymaster design as 0x05b07f49, deployed live: the stored `signer` auth
 - guardian() reads the owner's delegated account; value $0.
 - Where the signature sits: parsePaymasterAndData, run locally on the operation's data, returns validUntil, validAfter, a rate word, a 91-byte field and the 65-byte signature, the last 65 bytes of paymasterAndData.
 - Replays at block 26,589,608, from EntryPoint v0.7: the real operation validates (validation data with validAfter, validUntil and a zero failure bit); with one signature byte changed, the failure bit is 1.
+- Covered: the owner 0x899c…3cc9 replaces the signer by proposeSigner, a direct call, then applySigner (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
@@ -158,3 +182,4 @@ The same paymaster design as 0x05b07f49, deployed live: the stored `signer` auth
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the signature is the last 65 bytes of paymasterAndData; the real operation replayed with and without a valid signature settles the signer check; question closed.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

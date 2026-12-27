@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with setPendingVerifyingSigner and rotateVerifyingSigner before that signer's account
   moves to real code.
 evidence_level: bytecode
@@ -117,6 +116,44 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0xabc7777777641b746429c25961fe99ea48797cbe'
+  fn: setPendingVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x9df059547a7e7d7f4b17ffc49915def79e641817'
+  is: []
+  says: the owner can stage a new signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0xabc7777777641b746429c25961fe99ea48797cbe'
+  fn: setPendingVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa70000000000000000000000001111111111111111111111111111111111111111'
+  says: anyone else is refused with OwnableUnauthorizedAccount
+  for:
+  - notes
+- id: signer-rotate-owner
+  call: '0xabc7777777641b746429c25961fe99ea48797cbe'
+  fn: rotateVerifyingSigner()()
+  from: '0x9df059547a7e7d7f4b17ffc49915def79e641817'
+  is: []
+  override:
+    '0xabc7777777641b746429c25961fe99ea48797cbe':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x000000000000000000000000000000000000000000000000000000000000dead'
+  says: with a signer staged, the owner installs it by a direct call, with no signature
+  for:
+  - notes
+- id: owner-live
+  nonce: '0x9df059547a7e7d7f4b17ffc49915def79e641817'
+  min: 1
+  says: the owner key has sent a transaction, so it is live
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -148,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "27195a28d4af869a3c5dfaf2f0a395400ddfdc884d8af705481ab6995e9542e0"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Live owner (nonce 2) replaces the signer by direct Ownable-gated setPendingVerifyingSigner then rotateVerifyingSigner, stranger refused, no delay; unfixed correctly removed; new checks ok."
+  claims: "543dd3c9ffd811d63202858ec406fce08da03a43c593874bdb4971fd1e6555f8"
 related: []
 ---
 
@@ -178,3 +221,4 @@ The implementation (unverified, OpenZeppelin 5.x style ECDSA errors, UUPS, Ownab
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): a live owner replaces the signer by two direct calls behind a plain owner check, so covered; unfixed removed.

@@ -3,8 +3,8 @@ id: offchainresolver-31d4bc06-signer-key
 format: 2
 title: "exe.ai's ENS resolver trusts answers signed with one ECDSA key"
 status: confirmed
-severity: LOW
-justification: "A forged answer misdirects names it serves; the signer list is fixed, but each name can move to another resolver."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; no function here can bring a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Move the names to a resolver that keeps records on chain or checks a post-quantum signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
 evidence_level: source
 checks:
 - id: "check"
@@ -113,13 +113,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signers is written only in the constructor; NewSigners at deployment names 0x80f3c988, still a codeless signer at the block"
   claims: "5dd1a429d72561dd0c0ce223299a35a491cff8ce55e418e57775137b92bc657e"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "fabda29df7189b5ac6ac363921d760bacd28d4948c95cd9b90cb64a97a6149e0"
 related:
 - offchainresolver-31d4bc06-fixed-signer
 ---
 
 ## What happens
 
-This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key can make those names point to its own address. The contract holds no funds.
+This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
@@ -129,7 +135,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing clients to the gateway URL. resolveWithProof (57-63) calls SignatureVerifier.verify, which recovers the signer with OpenZeppelin ECDSA.recover over the request and result hash (SignatureVerifier.sol 94-102) and then requires signers[signer]. The signers mapping is written only in the constructor (23-29); the contract has no setter, owner or upgrade path. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time. The path is live at the block: its only guards are each answer's expiry and the signer set, whose one key, named at deployment, has no code.
+resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing clients to the gateway URL. resolveWithProof (57-63) calls SignatureVerifier.verify, which recovers the signer with OpenZeppelin ECDSA.recover over the request and result hash (SignatureVerifier.sol 94-102) and then requires signers[signer]. The signers mapping is written only in the constructor (23-29); the contract has no setter, owner or upgrade path. Rated MEDIUM (exposure rubric): the signer list is fixed at deployment, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu), so it is rated by design: the fix belongs to whoever points a name at it. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are each answer's expiry and the signer set, whose one key, named at deployment, has no code.
 
 ### Checks
 
@@ -147,3 +153,4 @@ resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing client
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the signer set read at the block; LOW kept (exposure rubric, step 3: the check guards only name lookups, and each name owner can point the name elsewhere).
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

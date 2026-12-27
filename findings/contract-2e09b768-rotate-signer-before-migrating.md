@@ -26,7 +26,6 @@ value:
 activity:
   txs_90d: 63
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the signer key's account to real code.
 evidence_level: bytecode
 checks:
@@ -147,6 +146,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x2e09b76865a54f4b6966c9cf854de41af2cc6ce4"
+  data: "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+  from: "0x8a8d1a63ef12e9899f1dc4eeeb9b6d6272db504b"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (setVerifyingSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x2e09b76865a54f4b6966c9cf854de41af2cc6ce4"
+  data: "0xf5cba98c000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored signer key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "2b0f8bdbf4149e4e18dd212706719ccbb84f15b0c0601edefaa245a4125d7906"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "e218c05292662109001f342a1ec050571fcbfcc6863e90cdaf8e14289915e1c3"
 related: []
 ---
 
@@ -208,9 +231,11 @@ An EIP-1967 UUPS proxy for an unverified ERC-20 gas paymaster (EntryPoint v0.7).
 - Ruled out: a rechecked signature: the paymaster checks the signature only during validation of a fresh operation, so nobody holds one that is checked later.
 - Ruled out: a broken owner path: the owner replaces the signer by a direct call, which still works after its account takes real code.
 - Ruled out: the other copy of this code is not this card's subject.
+- Covered: the owner 0x8a8d…504b replaces the signer by setVerifyingSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

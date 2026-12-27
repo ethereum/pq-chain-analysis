@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 5
 impact: liveness
-unfixed: no-vouch
 action: Replace the signer with changeSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -104,6 +103,45 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner
+  call: '0x169d7775c8ae7994b26ba19600b080221c764104'
+  fn: owner()(address)
+  is: '0x1119a20fa83373598885df53be08506b7e0b6fbd'
+  says: the owner at the block
+  for:
+  - notes
+- id: owner-code
+  code: '0x1119a20fa83373598885df53be08506b7e0b6fbd'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x1119a20fa83373598885df53be08506b7e0b6fbd'
+  min: 1
+  says: 'the owner has sent a transaction: a live key'
+  for:
+  - notes
+- id: signer-setter-owner
+  call: '0x169d7775c8ae7994b26ba19600b080221c764104'
+  fn: changeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1119a20fa83373598885df53be08506b7e0b6fbd'
+  is: []
+  says: the owner can replace the signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0x169d7775c8ae7994b26ba19600b080221c764104'
+  fn: changeSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x118cdaa7'
+  says: anyone else is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -118,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
   claims: "7bf3288942afffd88ac67dfe46b7d2948a2dcc40bfba3102231028d6b655a6b6"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: covered holds: changeSigner is onlyOwner, owner 0x1119a20f is a live account without code, owner call ok and stranger reverts."
+  claims: "8c588962f564c49a7c2ddba8e9b769d0cf9e1697e7ba8ca432153f6998d51d65"
 related: []
 ---
 
@@ -150,3 +194,4 @@ validatePaymasterUserOp (contracts/Paymaster.sol, line 85) recovers a signer on 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered by the census session ruling of 2026-12-27 (#5704), from AGENTS.md ruling 1 of 2026-12-23: the owner replaces the signer with changeSigner behind onlyOwner, so unfixed: no-vouch is removed.

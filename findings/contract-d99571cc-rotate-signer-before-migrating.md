@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 6
 impact: liveness
-unfixed: no-vouch
 action: Add a new signer with addVerifyingSigner and remove the old one before moving a signer's account to real
   code.
 evidence_level: bytecode
@@ -156,6 +155,36 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: signer-setter-owner
+  call: '0xd99571cc34bfc41bf469a8f346db4d32d7e957e1'
+  fn: addVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x3a150da906a8f90d054d97187ee897a9ea32d0cd'
+  is: []
+  says: the owner can add a signer with a direct call
+  for:
+  - notes
+- id: signer-setter-stranger
+  call: '0xd99571cc34bfc41bf469a8f346db4d32d7e957e1'
+  fn: addVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: anyone else is refused
+  for:
+  - notes
+- id: signer-remove-owner
+  call: '0xd99571cc34bfc41bf469a8f346db4d32d7e957e1'
+  fn: removeVerifyingSigner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x3a150da906a8f90d054d97187ee897a9ea32d0cd'
+  is: []
+  says: the owner can remove a signer with a direct call
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -192,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "e18464241ad62e4a236189bb199d1b3c5e5aa10bdb709f6aebb825b5430d93db"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed removed is right: live owner 0x3a150da9 adds/removes signers by direct call; owner calls pass, a stranger reverts 'Ownable: caller is not the owner' (all three new checks ok)"
+  claims: "7935d4f2330910c49a65bb70a0c059a86f0ae81b0ce84ccf110fefc0fd2999be"
 related: []
 ---
 
@@ -225,3 +260,4 @@ Unverified code, read from bytecode and a decompiler. validatePaymasterUserOp (0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: covered under the census ruling of #5704 (2026-12-23 ruling 1): a live owner replaces the signer list by a direct call behind a plain owner check; `unfixed: no-vouch` removed.

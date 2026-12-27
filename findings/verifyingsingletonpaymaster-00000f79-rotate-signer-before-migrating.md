@@ -26,7 +26,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Replace the verifying signer with setSigner before the signer's account moves to real code.
 evidence_level: source
 checks:
@@ -97,6 +96,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: setter-ok
+  call: "0x00000f79b7faf42eebadba19acc07cd08af44789"
+  data: "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+  from: "0x129443ca2a9dec2020808a2868b38dda457eacc7"
+  is: "0x"
+  says: the owner replaces the signer by a direct call (setSigner), with no signature check in the paymaster
+  for: [justification, action, notes]
+- id: setter-refused
+  call: "0x00000f79b7faf42eebadba19acc07cd08af44789"
+  data: "0x6c19e783000000000000000000000000abababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: the same call from another account is refused
+  for: [justification, action, notes]
+- id: setter-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/4c8ddb7a65dab17fa3e387ba516abd482c4e39fe/sponsor-setters/README.md
+  says: "run on a fork at the block: after that call the contract reads the new signer"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -129,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "da918282ed5f53c1a5920ab6d7295ada3737df2b4a9cf2cd86aef303e33e10b9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Setter passes for the owner or admin and is refused for others at the block; the signer then reads as the new one, so the card is covered (#5704)"
+  claims: "c0223b71d7013cc0155b405ad41045d9ecb62a7f2b68512d6c28e08b372a27bc"
 related: []
 ---
 
@@ -155,6 +178,7 @@ validatePaymasterUserOp (BasePaymaster.sol, 29-36) accepts calls from the EntryP
 - Ruled out: locked funds: depositors withdraw their gas balances with withdrawTo by direct call (lines 110-123).
 - Ruled out: a fixed gas amount: the recovery is a plain ecrecover in OpenZeppelin ECDSA, with all gas forwarded.
 - Ruled out: an implementation behind proxies: the address is a plain contract with its own state (signer and owner set) and no copies.
+- Covered: the owner 0x1294…acc7 replaces the signer by setSigner, a direct call (`setter-ok`, `setter-refused`, `setter-run`).
 
 ### Questions
 
@@ -165,3 +189,4 @@ validatePaymasterUserOp (BasePaymaster.sol, 29-36) accepts calls from the EntryP
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: not `unfixed` any more, by the ruling on #5704: a live owner replaces the signer by a direct call.

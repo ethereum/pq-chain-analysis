@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
   claims: "2c325ce54aacc14780911ab5befb13af1c48ef80f2d7c61b0ab01a37825f134e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
+  claims: "2c87379b36adf57c88d3e89e172f3cf0a9520dd16513613c2fe32c0f14541542"
 related: []
 ---
 
@@ -170,9 +176,11 @@ Unverified VerifyingPaymaster (EntryPoint v0.6, 0x5ff137d4...). validatePaymaste
 - Ruled out: an ERC-1271 path for a signer with code: the replay with code at the signer reverts.
 - Ruled out: a rotation: no setter for the signer; the owner is the CREATE2 deployer, which cannot call any owner function.
 - Ruled out: a lock caused by EIP-8151: the EntryPoint deposit is already unreachable today, owner-only withdrawTo and an owner that cannot call.
+- Stays `no-vouch`: the signer is fixed in the code (`signer-const`), so nobody can replace it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.
