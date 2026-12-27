@@ -2,7 +2,7 @@
 id: reservebag-599bd943-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -152,13 +152,19 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: withdraw refuses a caller with code and pays only the player's own earnings; the bytecode's other ETH sends are the exits named."
+  claims: "2dd695176eb9926561e7ab23a4b3aaf7b829da24e489d868b30aba9be7ee17a8"
 related: []
 ---
 
 ## What happens
 
-ReserveBag is a FoMo3D-style game that keeps players' winnings and dividends and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+ReserveBag is a FoMo3D-style game that keeps players' winnings and dividends and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
 
 ## Evidence
 
@@ -175,7 +181,9 @@ withdraw (lines 671-673) carries isHuman, which reads extcodesize of the caller 
 
 - At block 26,720,000: withdraw called by player 100 (0x0a00ecd41d36c1233090f5a05d3d4a637f1de302), which has no code and has sent 83 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0098 ETH. The same code runs at 2 addresses at the block: 0x599bd943ec0babdc271a92a2303b20a140b93615, 0x76bd4f39a31f9be28eb1191717e3855957a3a7f6.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 64 players, 10 with a balance.
+- Every CALL and SELFDESTRUCT in the runtime code, traced to the functions that reach it: withdraw pays a player's own earnings, to the player's own address. withdrawTeamPerfit pays the owner its team-profit counter, which is empty at the block. The other ETH sends forward a name fee to the PlayerBook or pay the game's fee accounts their share.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
+- 2026-12-27: #5901: confirmed by a second reader (skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude), who traced every ETH send in the bytecode: withdraw pays only the player's own earnings, and the other exits are the ones named here.
