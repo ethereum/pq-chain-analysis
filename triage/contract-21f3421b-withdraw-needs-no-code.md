@@ -140,7 +140,7 @@ checks:
   is: 468
   says: "the address is player 468 of this game"
   for:
-  - evidence-2
+  - notes
 - id: player-vaults
   call: "0x21f3421bd5c0bb1838d005f92a7ee6f5d3df255f"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"

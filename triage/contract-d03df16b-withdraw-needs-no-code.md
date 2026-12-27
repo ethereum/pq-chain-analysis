@@ -105,7 +105,7 @@ checks:
   is: 4
   says: "the address is player 4 of this game"
   for:
-  - evidence-2
+  - notes
 - id: player-vaults
   call: "0xd03df16b06177acdaf48bffd363d760b47d6cd78"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
@@ -142,7 +142,7 @@ checks:
   is: 2
   says: "the delegated address is player 2"
   for:
-  - evidence-3
+  - notes
 - id: delegated-vaults
   call: "0xd03df16b06177acdaf48bffd363d760b47d6cd78"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"

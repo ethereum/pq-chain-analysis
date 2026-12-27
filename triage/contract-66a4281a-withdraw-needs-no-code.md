@@ -105,7 +105,7 @@ checks:
   is: 11
   says: "the address is player 11 of this game"
   for:
-  - evidence-2
+  - notes
 - id: player-vaults
   call: "0x66a4281a861eda423f61ce56c12891b42c279719"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
@@ -115,7 +115,7 @@ checks:
   - 10989429316365502
   - 0
   - 0
-  says: "player 11 has 0.01099 ETH of winnings, dividends and referral rewards to withdraw"
+  says: "player 11 has 0.0110 ETH of winnings, dividends and referral rewards to withdraw"
   for:
   - evidence-2
   - notes
@@ -135,7 +135,7 @@ This unverified FoMo3D-style game keeps players' winnings, dividends and referra
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x66a4281a861eda423f61ce56c12891b42c279719#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
-- [Player 11](https://etherscan.io/address/0xa2c7d1bac272788e7cdaded3ea23bd2caa8d47c4) can withdraw its 0.01099 ETH today; with code on its account the same call reverts with "sorry humans only".
+- [Player 11](https://etherscan.io/address/0xa2c7d1bac272788e7cdaded3ea23bd2caa8d47c4) can withdraw its 0.0110 ETH today; with code on its account the same call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -145,7 +145,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 ### Checks
 
-- At block 26,720,000: withdraw called by player 11 (0xa2c7d1bac272788e7cdaded3ea23bd2caa8d47c4), which has no code and has sent 454 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.01099 ETH.
+- At block 26,720,000: withdraw called by player 11 (0xa2c7d1bac272788e7cdaded3ea23bd2caa8d47c4), which has no code and has sent 454 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0110 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 50 players, 7 with a balance.
 
 ### Questions

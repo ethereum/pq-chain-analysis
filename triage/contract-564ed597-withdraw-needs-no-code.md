@@ -105,7 +105,7 @@ checks:
   is: 5
   says: "the address is player 5 of this game"
   for:
-  - evidence-2
+  - notes
 - id: player-vaults
   call: "0x564ed59701c58f1cf2e0fec2666295c9df8488ee"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
