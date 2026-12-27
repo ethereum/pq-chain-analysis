@@ -949,6 +949,11 @@ def selftest_twin() -> list[str]:
                 pass
             if etherscan_up and nf.verification(own) != (True, "Coin"):
                 wrong.append("selftest: Sourcify 429: source verified at this address on Etherscan stays verified")
+        # Etherscan silent on the twin question and answering a moment later: the other sites' source settles nothing (#5760)
+        calls = []
+        nf.http_get = lambda url: (calls.append(url) or (200, None)) if "etherscan" in url and len(calls) < 1 else get(url)
+        if nf.verification(twin_only) != (False, ""):
+            wrong.append(f"selftest: Etherscan silent once: {nf.verification(twin_only)}, expected the twin on the next try")
         nf.http_get = get
         nf.etherscan_key = lambda: ""
         if nf.verification(twin_only) != (True, "Coin"):  # without a key the answer is the sites' as before

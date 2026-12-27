@@ -308,7 +308,8 @@ def verification(address: str) -> tuple[bool, str]:
     source is never evidence of unverified code. ANSWERED records which sites settled it.
     Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
     address (#2688); the twin goes into TWINS. While Sourcify gives no answer (a rate limit), a Similar Match, or an
-    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513)."""
+    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513). So an
+    Etherscan that is silent alone is asked again before they are believed (#5760)."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
@@ -333,7 +334,8 @@ def verification(address: str) -> tuple[bool, str]:
             TWINS[key] = name
             ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
             return False, ""
-        if failed and (here is False or name):
+        # a twin while Sourcify is unread, or no answer from Etherscan: ask again; the last try takes the other sites' word
+        if here is False or name and (failed or pause != VERIFICATION_PAUSES[-1]):
             failed.append(f"Etherscan shows only a Similar Match of {name}" if here is False else "Etherscan gave no answer")
             why = "; ".join(failed)
             continue
