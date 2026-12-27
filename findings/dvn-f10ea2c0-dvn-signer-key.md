@@ -3,8 +3,8 @@ id: dvn-f10ea2c0-dvn-signer-key
 format: 2
 title: "LayerZero verifier counted by a test token rests on one forgeable key"
 status: confirmed
-severity: LOW
-justification: "The key forges one of five approvals a token with no supply needs; its owner can drop it with one call."
+severity: MEDIUM
+justification: "The key forges one of five approvals a token needs; its owner can switch only to other ECDSA verifiers today."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -65,8 +65,8 @@ reviews:
   date: 2026-12-27
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: One signer and a quorum of one; the forge pair shows the key alone names an administrator; only MyOFT's current settings list it, and its owner can drop it."
-  claims: "2a45a0dfa6f128f32b4e9d96990c6fef7243fb7a5e2a03a6f50c0ae24674e20b"
+  note: "tools/verify_card.py, another model, from --prepare: One signer, quorum one: the forge pair makes a new administrator by its key alone. Only MyOFT lists it, and its owner can name only ECDSA verifiers, so MEDIUM."
+  claims: "baa21cd7c72a2211eb3a8b66ac037865c3d806c79c49ba2428f6b70692384985"
 related: []
 ---
 
@@ -86,7 +86,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 LayerZero's own registry calls this verifier Omnicat and marks it deprecated. An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. setSigner takes an address, so the operator can only change to another ECDSA key. MyOFT's settings for endpoints 30110 and 30184 require four verifiers (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433) and any one of 34 optional ones, this one among them. A forged approval counts only with the four required ones forged too. The signer has sent no transaction on Ethereum, and this verifier has submitted no approval there. The same key signed an approval for the counterpart on Arbitrum (0xd1c70192), so its public key can be computed today.
 
-Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
+Rated MEDIUM (exposure rubric, "A setting with nothing to switch to"): MyOFT's owner can drop this verifier with one call, but the four it requires and every other one it can name today check ECDSA too, so the fix is a new verifier plus the setting. That MyOFT has no supply doesn't change the rating.
 
 ### Checks
 
@@ -103,3 +103,4 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26710000.
 - 2026-12-26: judgment written for issue #5637; proposed LOW.
 - 2026-12-27: read again for #5637; the question on the signer's public key answered in Mechanism.
+- 2026-12-27: LOW to MEDIUM: no post-quantum verifier exists to switch to (AGENTS.md, since #5481; #5634 did the same for 20 cards).
