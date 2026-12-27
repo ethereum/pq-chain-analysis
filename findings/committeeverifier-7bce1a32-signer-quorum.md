@@ -4,7 +4,7 @@ format: 2
 title: "CCIP committee verifier accepts messages on forgeable ECDSA keys"
 status: confirmed
 severity: MEDIUM
-justification: "Forged signer keys verify a fake message; the owner timelock can replace signers, not the scheme."
+justification: Forged signer keys verify a fake message; the owner timelock can require a new verifier per lane once one is built.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -972,6 +972,167 @@ checks:
   is: 100004731
   says: "Chainlink prices USDG at $1.00004731"
   for: [notes, whose]
+- id: fx-verifier-owner
+  call: '0x7bce1a3297604cafa601f05799b6ed98e8c01b7f'
+  fn: owner()(address)
+  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  says: the verifier's owner is the timelock
+  for:
+  - notes
+- id: fx-offramp-owner
+  call: '0x408428bca0e24a25ac8baac1b70f64af257717c3'
+  fn: owner()(address)
+  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  says: the off-ramp's owner is the same timelock
+  for:
+  - notes
+- id: fx-tl-admin
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: 'true'
+  says: 'the timelock administers its own roles: it is not renounced'
+  for:
+  - notes
+- id: fx-proposer-a
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  is: 'true'
+  says: a many-signer multisig holds the proposer role
+  for:
+  - notes
+- id: fx-proposer-b
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e'
+  is: 'true'
+  says: a second multisig holds the proposer role
+  for:
+  - notes
+- id: fx-executor
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  is: 'true'
+  says: the executor role is held by a call proxy
+  for:
+  - notes
+- id: fx-bypasser
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  - '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  is: 'true'
+  says: a multisig holds the bypasser role, which runs calls with no delay
+  for:
+  - notes
+- id: fx-proposer-a-ops
+  call: '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  fn: getOpCount()(uint40)
+  is: 2798
+  says: the first proposer multisig has run 2798 operations
+  for:
+  - notes
+- id: fx-proposer-b-ops
+  call: '0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e'
+  fn: getOpCount()(uint40)
+  is: 2608
+  says: the second proposer multisig has run 2608 operations
+  for:
+  - notes
+- id: fx-bypasser-ops
+  call: '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  fn: getOpCount()(uint40)
+  is: 72
+  says: the bypasser multisig has run 72 operations
+  for:
+  - notes
+- id: fx-bypass-setter
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  data: '0x0db866b1000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000408428bca0e24a25ac8baac1b70f64af257717c30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000445643a7820000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  is: 0x
+  says: as the bypasser the timelock runs the off-ramp's owner-only lane setter at once (an empty update)
+  for:
+  - notes
+  - justification
+  - action
+- id: fx-bypass-stranger
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  data: '0x0db866b1000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000408428bca0e24a25ac8baac1b70f64af257717c30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000445643a7820000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'AccessControl: account 0x1111111111111111111111111111111111111111 is missing role 0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  says: anyone else is refused
+  for:
+  - notes
+- id: fx-offramp-stranger
+  call: '0x408428bca0e24a25ac8baac1b70f64af257717c3'
+  data: '0x5643a78200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same setter is refused to anyone but the owner
+  for:
+  - notes
+- id: fx-schedule
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  data: '0xa944142d0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000007070707070707070707070707070707070707070707070707070707070707070000000000000000000000000000000000000000000000000000000000002a3000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000408428bca0e24a25ac8baac1b70f64af257717c30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000445643a7820000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  is: 0x
+  says: the proposer multisig can schedule that call with the three-hour delay
+  for:
+  - notes
+- id: fx-executor-open
+  call: '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  data: '0x6ceef48000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000070707070707070707070707070707070707070707070707070707070707070700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000408428bca0e24a25ac8baac1b70f64af257717c30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000445643a7820000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'RBACTimelock: operation is not ready'
+  says: anyone may trigger the executor proxy once a scheduled call is ready
+  for:
+  - notes
+- id: fx-lane-mandated
+  source: '0x408428bca0e24a25ac8baac1b70f64af257717c3'
+  file: contracts/offRamp/OffRamp.sol
+  line: 544
+  has: allRequiredCCVs[index++] = laneMandatedCCVs[i];
+  says: every message also needs the lane's mandated verifiers, token-only transfers included
+  for:
+  - notes
+  - justification
+  - action
+- id: fx-signer-41eadb
+  nonce: '0x41eadbc688797a02bfabe48472995833489ce69d'
+  min: 1040
+  says: a signer of the first proposer multisig, group 1, is a live key
+  for:
+  - notes
+- id: fx-signer-e062e7
+  nonce: '0xe062e7d123ac8df480c56147f911144f55c10f88'
+  min: 2441
+  says: a signer of the first proposer multisig, group 1, is a live key
+  for:
+  - notes
+- id: fx-signer-540816
+  nonce: '0x54081602645704ee2b76fee30e8b4d4f2d82d4e0'
+  min: 16
+  says: a signer of the first proposer multisig, group 2, is a live key
+  for:
+  - notes
+- id: fx-signer-15c50a
+  nonce: '0x15c50aadc2ff201fa0545996528082c9fc551eb0'
+  min: 12
+  says: a signer of the first proposer multisig, group 2, is a live key
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -996,6 +1157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover threshold quorum, router lists it, pools release on its word; pool value recomputed from feeds and syrup convertToAssets rates at the block: pools $960.6M"
   claims: "df906253fff511added49614a338e22cd7a3d5deac6dd53b82f5c7359b2d704b"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: justification and action now backed by fx-bypass-setter and fx-lane-mandated (20 fx checks ok); live timelock roles, owner-only off-ramp setter, lane-mandated verifiers always required; MEDIUM holds"
+  claims: "b75012f33886b556cdbe9d7eb9d67dc695bd585fb1b6362b49ab1ae50a92c34a"
 related:
 - committeeverifier-7bce1a32-rotate-signer-before-migrating
 ---
@@ -1031,7 +1198,8 @@ verifyMessage (CommitteeVerifier.sol, lines 85-119) checks the version tag and p
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-24: confirmed by a second reader; one source chain's signer set read, and the unbacked count of chains dropped.
+- 2026-12-24: confirmed by a second reader; one source chain's signer set read.
 - 2026-12-25: value from $0 to what the pools hold; releases simulated.
 - 2026-12-25: lock boxes added ($373,034,326 to $416,915,846).
 - 2026-12-26: syrup tokens priced and counted (#5500): $416,915,846 to $960,644,312.
+- 2026-12-27: #5776: fixer checks; justification reworded.
