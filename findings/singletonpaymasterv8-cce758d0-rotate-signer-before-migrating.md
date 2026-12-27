@@ -13,8 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
-  name: SingletonPaymasterV8
-  code: verified
+  name:
+  code: bytecode
   code_url: https://etherscan.io/address/0xcce758d01775d6c9fc822a4e33b70f019dbdc963#code
   copies: 5
   family: 777461c44065ed66a9067bd46b330a4d
@@ -29,10 +29,10 @@ impact: liveness
 unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one with removeSigner before a signer key's account moves
   to real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: verify-mode
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/SingletonPaymasterV7.sol
   lines:
   - 169
@@ -44,7 +44,7 @@ checks:
   - justification
   - what
 - id: lookup-verify
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/SingletonPaymasterV7.sol
   lines:
   - 172
@@ -57,7 +57,7 @@ checks:
   - justification
   - what
 - id: erc20-mode
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/SingletonPaymasterV7.sol
   line: 199
   has: address recoveredSigner = ECDSA.recover(hash, cfg.signature);
@@ -65,7 +65,7 @@ checks:
   for:
   - what
 - id: lookup-erc20
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/SingletonPaymasterV7.sol
   lines:
   - 201
@@ -76,7 +76,7 @@ checks:
   for:
   - what
 - id: pack
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/SingletonPaymasterV7.sol
   line: 64
   has: _requireFromEntryPoint();
@@ -85,7 +85,7 @@ checks:
   - evidence-1
   - what
 - id: ecrecover
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: ECDSA.sol
   line: 142
   has: address signer = ecrecover(hash, v, r, s);
@@ -102,7 +102,7 @@ checks:
   - evidence-1
   - what
 - id: ctor-signers
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/base/MultiSigner.sol
   lines:
   - 33
@@ -112,7 +112,7 @@ checks:
   for:
   - evidence-2
 - id: remove
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/base/MultiSigner.sol
   lines:
   - 43
@@ -123,7 +123,7 @@ checks:
   - action
   - justification
 - id: add
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/base/MultiSigner.sol
   lines:
   - 48
@@ -134,7 +134,7 @@ checks:
   - action
   - justification
 - id: gate
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/base/ManagerAccessControl.sol
   lines:
   - 20
@@ -146,7 +146,7 @@ checks:
   - action
   - justification
 - id: ctor-roles
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/base/BasePaymaster.sol
   lines:
   - 19
@@ -156,7 +156,7 @@ checks:
   for:
   - evidence-2
 - id: withdraw-admin
-  source: '0xcce758d01775d6c9fc822a4e33b70f019dbdc963'
+  source: "0xb08a048e4072c93a6558b656daf5694551d2207e"
   file: src/base/BasePaymaster.sol
   line: 35
   has: function withdrawTo(address payable withdrawAddress, uint256 amount) public onlyRole(DEFAULT_ADMIN_ROLE)
@@ -240,6 +240,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000cce758d01775d6c9fc822a4e33b70f019dbdc963"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xb3e55974ee1848f21ad8c6a85dfb3850d09cb77710a10a9abecb1fed997ea7f1"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000b08a048e4072c93a6558b656daf5694551d2207e"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xb3e55974ee1848f21ad8c6a85dfb3850d09cb77710a10a9abecb1fed997ea7f1"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, justification, what, whose]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -287,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer before any code of that signer can vouch; an admin or manager can replace it first, so the no-vouch migration notice holds."
   claims: "6487d405c2f1173ce8034ca0d7b69e70ed3e897b5a428a4616ca4bc120931918"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts match the tools now: no verified source at this address, only a Similar Match; every other fact and check re-read at the block holds"
+  claims: "9fbb8c0c1ef6e44df7506d02cde6ac352005c8802eb189d924b61ebe4b025fd8"
 related: []
 ---
 
@@ -296,7 +320,7 @@ This paymaster sponsors an operation only when it is signed with ECDSA by a key 
 
 ## Evidence
 
-- [The code](https://etherscan.io/address/0xcce758d01775d6c9fc822a4e33b70f019dbdc963#code) recovers each sponsor signature with ECDSA and fails it unless the signer is listed.
+- [The code](https://etherscan.io/address/0xb08a048e4072c93a6558b656daf5694551d2207e#code), read at a verified copy, recovers each sponsor signature with ECDSA and fails it unless the signer is listed.
 - [Creation](https://etherscan.io/tx/0x8dc716bd43ece12f3af38d5ab395f4273a46729d15879fc4443e09df513f9a4e) listed signer 0x287c…1267 and gave 0xf655…2226 the admin and manager roles.
 
 ## Reviewer notes
@@ -308,6 +332,7 @@ validatePaymasterUserOp (SingletonPaymasterV7.sol 55-66) accepts calls from the 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Etherscan shows source for this address only as a Similar Match of 0xb08a048e4072c93a6558b656daf5694551d2207e. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Ruled out: a fixed gas amount: ECDSA.recover uses the ecrecover builtin (ECDSA.sol line 142), which forwards all remaining gas.
 - Ruled out: an ERC-1271 path for signers with code: the source has none and the selector 0x1626ba7e is absent from the code.
 - Ruled out: 'no signer is set' (no SignerAdded log since creation): the constructor writes the initial signers without an event (MultiSigner.sol 33-37), and signers(0x287c00c1…1267) is true at the block.
@@ -320,3 +345,4 @@ validatePaymasterUserOp (SingletonPaymasterV7.sol 55-66) accepts calls from the 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
