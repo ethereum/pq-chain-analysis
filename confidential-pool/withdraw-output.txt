@@ -1,0 +1,11 @@
+unit 1 USDT, epoch 12 blocks; the pool holds 1 USDT
+USER starts with 50000 USDT, OTHER with 0.574325
+USER registers its key: ok
+USER approves and deposits: ok ok
+USER now has 0 USDT
+OTHER burns with a wrong secret: refused: Sigma protocol challenge equality failure. Epoch: 2226667
+the secret decrypts the balance read from the pool: true
+OTHER burns with one digit of the proof changed: refused: Inner product equality check failure.
+a third account sends the same proof: refused: Sigma protocol challenge equality failure. Epoch: 2226667
+OTHER burns with the secret: ok
+USER ends with 0 USDT, OTHER with 49500.574325 ; the pool holds 1
