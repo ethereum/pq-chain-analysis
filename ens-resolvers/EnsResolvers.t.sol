@@ -49,4 +49,6 @@ contract EnsResolvers {
         bytes memory out = IRes(r).resolveWithSig(abi.encode(result, exp, sig(K, h)), abi.encode(name, data)); require(keccak256(out) == keccak256(result)); emit log_named_uint("answer signed by a listed key accepted, returned as signed", 1);
         try IRes(r).resolveWithSig(abi.encode(result, exp, sig(BAD, h)), abi.encode(name, data)) { revert("bad accepted"); } catch { emit log_named_uint("answer signed by another key refused", 1); }
         repoint("nodl.eth owner", 0xea8dada14601fbf9f60dfac7309834e8a27dc3b1fdfd29cc914a66cde324361f, r); repoint("clk.eth owner", 0x71691213bee783e965b983e04ea3aac38f8277868655e40363711821e5422940, r); }
+    function test_cbid_upgrade() public { fork(); address r = 0x1934FC75aD10d7eEd51dc7A92773cAc96A06BE56; address n = address(new NewResolver()); ISafe s = ISafe(0x4F3a74204AB8C34be9Ca5Fca5960576e962b7A91); address pa = 0xC066ff98688b4D2570E2Ca249Cf29b1010EA1B46; bytes memory d = abi.encodeWithSignature("upgrade(address,address)", r, n);
+        (bool bad,) = pa.call(d); require(!bad, "anyone"); require(!safeExec(s, pa, d, false)); require(safeExec(s, pa, d, true)); (bool ok, bytes memory o) = r.staticcall(abi.encodeWithSignature("pq()")); require(ok && abi.decode(o, (uint256)) == 8141); emit log_named_uint("cb.id's proxy runs the new code", 1); }
 }

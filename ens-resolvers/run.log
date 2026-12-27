@@ -57,3 +57,16 @@ Logs:
 Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 95.02s (94.96s CPU time)
 
 Ran 1 test suite in 95.04s (95.02s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+
+Ran 1 test for test/E.t.sol:EnsResolvers
+[PASS] test_cbid_upgrade() (gas: 662431)
+Logs:
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+  cb.id's proxy runs the new code: 1
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.57s (16.56s CPU time)
+
+Ran 1 test suite in 16.62s (16.57s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

@@ -13,6 +13,8 @@ Each resolver answers names from an off-chain gateway and trusts whatever a key 
 1. **The attack.** A test key joins the signer list and stands in for the forged gateway key. An answer it signs is accepted and returned unchanged. The same answer signed by any other key is refused.
 2. **The fix.** The name's owner points the ENS record at a new resolver. The Safes do it through their own `execTransaction` with the threshold's number of approvals; one approval short, it fails. None of the Safes has a guard. A call from any other address is refused.
 
+cb.id's resolver is also a proxy. Its 3-of-7 Safe `0x4f3a7420` upgrades it the same way; one approval short, that fails too.
+
 The new resolver in the tests is an empty stand-in, not a post-quantum resolver.
 
 Run it with an archive node: `RPC=<node> forge test -vv --threads 1`. `run.log` is our output.
