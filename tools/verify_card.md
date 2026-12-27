@@ -107,6 +107,18 @@ candidate may leave fields empty and keep open questions: judge what it states.
    the guards read at the block (AGENTS.md, rule 7). Reject it as `unproven` when its text says it did not read whether
    the signed function can still run (a sale that ended, a cap reached, a window), or when a guard you can read says
    the path is not running and the card does not say so. A card that states the state it read is not rejected for this.
+7. Who can make the fix. Apply this step only where the rating rests on a fix: exposure MEDIUM or LOW, or
+   protocol-change LOW for a simple update. When the action, justification or rating counts on someone changing
+   the verification or signers, the card must name who acts and back it with a check that they can at the block.
+   AGENTS.md, "Severity", step 4 says "if it is not established who can change the verification, rate as if nobody
+   can"; "A fix" says the fix is made by the contract's own administration. Follow that administration through a
+   timelock, Safe, registry or governance body to the actors who can make the change: a timelock's proposer and
+   executor (role holders checked with hasRole or role logs), a Safe's threshold and owners, governance's executor.
+   For a Safe, check its guard and modules too: a call from the Safe's address alone does not show that its own
+   execution path allows the change. Check delays and other conditions on the path, and liveness where the card
+   relies on it. A key presumed live under AGENTS.md stays presumed live; executing multi-day governance is not
+   required. Reject as `unproven` when the card names only the body, with nobody shown acting through it, or lacks
+   a check that the named actor can make the change. This judges the actor claim, never the rating itself.
 Stop at the first false or unproven claim. To accept, every claim must be settled.
 
 ## Answer
