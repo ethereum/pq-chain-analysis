@@ -28,6 +28,7 @@ interface IEndpoint { function inboundNonce(address, uint32, bytes32) external v
 
 interface Vm {
     function createSelectFork(string calldata, uint256) external returns (uint256);
+    function envAddress(string calldata) external view returns (address);
     function envString(string calldata) external view returns (string memory);
     function prank(address) external;
     function prank(address, address) external;

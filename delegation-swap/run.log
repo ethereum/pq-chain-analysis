@@ -71,3 +71,25 @@ Logs:
 
 Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 29.75s (29.75s CPU time)
 
+Ran 2 tests for test/TokenBridge.t.sol:TokenBridgeTest
+[PASS] test_guarded() (gas: 1283675)
+Logs:
+  ok: the forger points K at his own code
+  refused: C's transaction after the swap (delegated code changed)
+  ok: K is not a signer and nothing left the bridge
+  ok: without a swap the same transaction pays
+  ok: the receiver is paid and K is off the list
+  refused: a withdrawal forged with K afterwards (sign error)
+
+[PASS] test_swapped_code_keeps_the_key() (gas: 1079159)
+Logs:
+  ok: the forger points K at his own code
+  ok: C's transaction as approved
+  ok: K IS STILL ON THE SIGNER LIST
+  ok: a withdrawal forged with K
+  ok: THE FORGER TOOK WHAT WAS LEFT
+  held before: 1340264305463
+  taken from the bridge: 670132152732
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 16.38s (16.36s CPU time)
+
