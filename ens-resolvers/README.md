@@ -15,6 +15,8 @@ Each resolver answers names from an off-chain gateway and trusts whatever a key 
 
 cb.id's resolver is also a proxy. Its 3-of-7 Safe `0x4f3a7420` upgrades it the same way; one approval short, that fails too.
 
+A sixth resolver, `0xab09f8c3` for Celo names, has no name we know of. Its Safe added the test key, and the resolver then accepted and refused the same two answers.
+
 The new resolver in the tests is an empty stand-in, not a post-quantum resolver.
 
 Run it with an archive node: `RPC=<node> forge test -vv --threads 1`. `run.log` is our output.
