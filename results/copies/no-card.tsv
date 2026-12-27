@@ -216,6 +216,15 @@ family	address	why
 0x784c3f49771fd8655d86c5949bf770276af2d7714ed50bdeb0b2f874fbb56d69	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7a0f40ce8e7f28dc9a09b709907cf17804885f3fe6221e0ca9cdb945ee14507b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7aebd22a3d6e702259c56a56e42fcb588867390ba249867c11d71e5cada5687a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x1e0fae2d6ca225903b81b742813e98cdbad20037	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x350608d101a83486eb1d73a98f37675a93662b14	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x50828ebb7585b5f3307f89d87e55619bacef4ed5	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x551e2501074d80e22c5ffb69b5fd8ba2939593b7	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x7e08de5a6ecc27f35361986997e69e98a2fbdcd6	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x8d78382913467cd25374c75ba918b0a723bc2544	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0xaf3d2a6b5bab7ad28785f929c6646c1498b833b6	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
+0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0xd38d1b91756f7eaad4043cb15a1d7355bed6a98c	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
 0x7b701e432908a127a4725da2d9d6ee43aaa74db193e2bf0797e18a9c9b23b887	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7c6965d737eb2b18f1cf4acc7f6c34474ec7b6995693c210bd37ea5ab7b02aa7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7cedb53b726d44969937181334ea55bd575ec6403669f3a57dbeef1b8393af71	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -394,6 +403,19 @@ family	address	why
 0xd325fc8969cf25b1b1e96d9ba34ac3d09a2d7005858e40400f36a6b7e47c34d3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd4404d65ed0563a7ccb3a149b9c392baf480b0fe9315a9ef754e0e53cfd517d8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd527a5b437a8166c2010c5c4d72f7ee0bf9e37acd2a847dadefefbfbd9ac61eb	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x11d23021da6312198c413fd4f68ce6724ba1312f	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x2ad649dad6919f4bed1381f40d98873b4e16679e	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x34da361b71484f3f6b459531852ff4a60c36fe55	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x34efcad3b02830aa915c4a0f2c652631d10968c2	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x536d8261a4e3e209c750b1f9d6afb93da9e7956b	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x5590335de7da7e06eff726ec05a3abb6086d47d3	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x58cb077416343ae67ff65c5e48585d55e4ebdbc7	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x64551358f897c9e67814b041c501ca831399603d	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x6ba4f9f60855a24343535ad1309c24beea9791ed	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x6c4322e9a0478ca7add30e561f96af379d3a22bb	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xc6ba1932d5ae613c266154771e230626554d63e9	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xe427ddacd5975fee51764980a47acb5f328df76f	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xf2d894c2b6c12371b37a712f28de54387192c81a	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6d49957ea906dad7af2dfd4990dda59d0374d3447e5ce4d31f3e083abf4b1e3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd7485cf542b80db30cefde6629929b2c14f5206333b0eb17c12fdb8014549274	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	*	not yet asked: tools/copies.py has not asked this family's other addresses
