@@ -363,6 +363,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 0.0013/day lane matches; MEDIUM holds"
   claims: "966fb10fdf74f983ae2ec9c702f1181b1ecb10cefefc5f6f7df6d1602a07cccd"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "0bd88e944351aca0acaf5bdf4ef60e29ff1fe976295edb3eed55b9e9359cc94c"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the second factor is AvoMFAManager, which recovers one ECDSA key and requires it in its own list; the only enabled key 0x3cb36b4a has no code, and the wallet asks for two signers"
   claims: "a2ddd91300daddcf8dee407f88e583bde6437c8c18e619706a6b2c208239d658"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "f208b5f62d1a054e7251a509c331ffe2c5ee140c3ff727ba2dcd14b1b58e3eb3"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys

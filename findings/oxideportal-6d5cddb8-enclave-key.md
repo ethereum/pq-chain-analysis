@@ -271,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs an ECDSA enclave signature (794-795) and OUTBOX.consume of a proven epoch (326); the rollup's verifier holds the BN254 modulus; owner is zero; initialized and not frozen, so live"
   claims: "515e286ac2ae558f5f0bc650bd95507d9f70b168cd8a5703fb83671a7753cd0f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "1a06ff4e1583cf0b817353395e6385461f23a87d263f32e9bef95ce48d9004fd"
 related: []
 ---
 
