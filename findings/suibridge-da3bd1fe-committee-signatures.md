@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SuiBridge.sol:61 verifies via BridgeCommittee ECDSA.tryRecover (:92), 3,334/10,000 stake; vault pays recipient; forged-release pays WBTC/WETH, USDT daily-limited as the card states."
   claims: "015c5d40fb52157092200d54024fd60fc0219084eee0c41401d990e696fa7c40"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 21 checks re-ran ok at block 26,588,000: transfers pay from the vault on committee ECDSA stake (3,334); the only upgrade path needs 5,001 stake, at least 29 members."
+  claims: "0309352fdb141a35e5f47dc3525343244716efa3aa4d4bed060196d82d688d67"
 related: []
 ---
 

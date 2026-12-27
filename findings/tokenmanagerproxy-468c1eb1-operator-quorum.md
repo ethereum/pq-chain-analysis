@@ -271,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: type 2 manager gives its USDf through TokenHandler to ITS recipients on gateway approvals the auth module checks with weighted operator ECDSA; service unpaused, no flow limit at the block"
   claims: "97ef018cc253fe6c1d0341eef4a7e25513595d9bb2e6b3ca746b8ca62f6fceee"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 26 checks re-ran ok at block 26,615,000: lock/unlock manager pays out through the token service on gateway approvals signed by ECDSA operators; the fix is a governance upgrade the 33 operators sign."
+  claims: "9abd5cd3af4dd9bca5f25ac0e75811b5189d84beb005b473d850065ab24e2ac9"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 - axelargatewayproxymultisig-4f449524-operator-quorum

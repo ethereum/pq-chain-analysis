@@ -459,6 +459,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateProof recovers weighted ECDSA operators (105-113); a batch with an accepted proof pays all the gateway's USDC and is refused without; ITS and Immutable's bridge act on this gateway's approvals"
   claims: "af7e50d832b5b2ea2233547a0ae96b9f2a9afcf91eabb8f9c93b39d7526cea82"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 47 checks re-ran ok at block 26,700,000: validateProof recovers weighted ECDSA operator signatures; the gateway pays out on them, and only governance upgrades it, on proposals the 32 operators sign."
+  claims: "ffdd11c05d3d9b00c61e5c06ce2e769aad7a1d9ef6ec6858df5375bb5e980f8a"
 related: []
 ---
 

@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The value holds: as the governance, one upgrade call pays out the gateway's USDC, a stranger's is refused, and the token service can move its manager's whole USDf balance."
   claims: "3df6657b057319d83f07abbbe0cf049dcf7d86b11d8b9000c4c0c11ff25a2c55"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 27 checks re-ran ok at block 26,600,000 (1 written-record check skipped): gateway-approved calls on ECDSA operator signatures; upgrades gateway and token service; operator runs only approved proposals"
+  claims: "77f20dfa1f239dfde3eb3b6a569b7453a15d4a99ce832c4db9868d19ccd30bb4"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 ---
