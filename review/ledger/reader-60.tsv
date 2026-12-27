@@ -12813,3 +12813,142 @@ at	key	who	step	outcome	detail
 2026-12-27T20:19:13Z	signed-shortcut-lost|0xd12feb665be1557a159bc0ace37db2f6a40b7308	reader-60	file	kept	findings/susdtoken-d12feb66-signed-shortcut-lost.md
 2026-12-27T20:19:13Z	signed-shortcut-lost|0xf4344bfdf0064b6366d7999f01d76557b2b29e6f	reader-60	file	kept	findings/seutoken-f4344bfd-signed-shortcut-lost.md
 2026-12-27T20:19:13Z	signed-shortcut-lost|0xf5151146e51260898c46666cbce7797072b34118	reader-60	file	kept	findings/puritoken-f5151146-signed-shortcut-lost.md
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0x0ea84468c06ed00a29af5615d2f44fe5ce950ec6	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0x3b7cb6e019b4d627f98936f0a989d538e6cf02df	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0x508f2eae915b6f0a798af88b65f91163393d908f	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0x8a4caf47f6bde46a50286412e6cb6653e4c0c168	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0xb62bd25c45478b7c4a33f5268a39f75cdcba9458	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0xbfc19b281549e8c191e3f03de3cbc1ab5e7bd84f	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0xc0f71dd0b6d2ac248172687a553e5281e51e6338	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0xd2cd43c4f6a6fa7bdfa44ee5bc486bae34f9a2aa	reader-60	take		
+2026-12-27T20:23:22Z	rotate-signer-before-migrating|0xec5c42864cb41e0e7f508cb958267045fd683381	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x040f79f35f7a3f49b809612d2fb3b7fe158cdfc5	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x04666155e9142ca706413cdecc4e8b76ab4d754c	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x162aaa4a08866410bb2d4205fb1bcfbeff3a36de	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x412a5933311c2b681b68d846e90e9ce73037d6e4	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x468b22aa278c8e019fac7d65ce398346cb2f2e90	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x5d4cb367eacdfeb9b42f86cd6f98f5a7c43bf933	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x6f48d5630f198c235262b43eec09cf5090abcda2	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0x6f66042eab4d01bc1f7c87968481bbad46a1da5b	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0xbc575b6804c33e68e0611eb32356462d11f7e145	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0xc70641481e51f4b4446affb1dcb2b430acb4ee85	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0xda3551ff4e1191f48b765077fb7677528f535599	reader-60	take		
+2026-12-27T20:23:22Z	signed-shortcut-lost|0xe3b44a5fff8df74cda421a76f6a705381461ce42	reader-60	take		
+2026-12-27T20:28:57Z	rotate-signer-before-migrating|0xb62bd25c45478b7c4a33f5268a39f75cdcba9458	a-b62bd25c	author	finding	confirmed INFORMATIONAL PQ-17 as townbridge-b62bd25c-rotate-signer-before-migrating
+2026-12-27T20:29:02Z	rotate-signer-before-migrating|0xec5c42864cb41e0e7f508cb958267045fd683381	a-ec5c4286	author	finding	confirmed INFORMATIONAL PQ-17 as therocks-ec5c4286-rotate-signer-before-migrating
+2026-12-27T20:30:21Z	rotate-signer-before-migrating|0xbfc19b281549e8c191e3f03de3cbc1ab5e7bd84f	a-bfc19b28	author	finding	confirmed INFORMATIONAL PQ-17 as kosmyk-cash-bfc19b28-rotate-signer-before-migrating
+2026-12-27T20:31:32Z	rotate-signer-before-migrating|0xd2cd43c4f6a6fa7bdfa44ee5bc486bae34f9a2aa	a-d2cd43c4	author	finding	confirmed INFORMATIONAL PQ-17 as allocatedcrowdsale-d2cd43c4-rotate-signer-before-migrating
+2026-12-27T20:35:00Z	rotate-signer-before-migrating|0xec5c42864cb41e0e7f508cb958267045fd683381	r-ec5c4286	refuter	agree	
+2026-12-27T20:36:09Z	rotate-signer-before-migrating|0xbfc19b281549e8c191e3f03de3cbc1ab5e7bd84f	r-bfc19b28	refuter	agree	
+2026-12-27T20:36:10Z	rotate-signer-before-migrating|0xd2cd43c4f6a6fa7bdfa44ee5bc486bae34f9a2aa	r-d2cd43c4	refuter	agree	
+2026-12-27T20:36:15Z	rotate-signer-before-migrating|0xb62bd25c45478b7c4a33f5268a39f75cdcba9458	r-b62bd25c	refuter	agree	
+2026-12-27T20:37:07Z	signed-shortcut-lost|0x040f79f35f7a3f49b809612d2fb3b7fe158cdfc5	a-040f79f3	author	finding	confirmed INFORMATIONAL PQ-19 as usdxtoken-040f79f3-signed-shortcut-lost
+2026-12-27T20:37:14Z	signed-shortcut-lost|0x04666155e9142ca706413cdecc4e8b76ab4d754c	a-04666155	author	finding	confirmed INFORMATIONAL PQ-19 as silovault-04666155-signed-shortcut-lost
+2026-12-27T20:37:40Z	rotate-signer-before-migrating|0xb62bd25c45478b7c4a33f5268a39f75cdcba9458	reader-60	reader	kept	One refuter agreed: withdrawals need the stored key's voucher, and the owner can replace that key by a direct call
+2026-12-27T20:37:49Z	rotate-signer-before-migrating|0xec5c42864cb41e0e7f508cb958267045fd683381	reader-60	reader	kept	One refuter agreed: mints need the stored signer's voucher, and the owner can replace it by a direct call
+2026-12-27T20:37:59Z	rotate-signer-before-migrating|0xbfc19b281549e8c191e3f03de3cbc1ab5e7bd84f	reader-60	reader	kept	One refuter agreed: only the owner's signature opens trading, and the owner can hand over ownership by a direct call
+2026-12-27T20:38:04Z	rotate-signer-before-migrating|0xd2cd43c4f6a6fa7bdfa44ee5bc486bae34f9a2aa	reader-60	reader	kept	One refuter agreed: a dormant sale with no signer set; the live owner can set one and reopen it
+2026-12-27T20:43:08Z	signed-shortcut-lost|0x468b22aa278c8e019fac7d65ce398346cb2f2e90	a-468b22aa	author	finding	confirmed INFORMATIONAL PQ-19 as koreanwoncoin-468b22aa-signed-shortcut-lost
+2026-12-27T20:43:30Z	signed-shortcut-lost|0x04666155e9142ca706413cdecc4e8b76ab4d754c	r-04666155	refuter	agree	
+2026-12-27T20:43:45Z	signed-shortcut-lost|0x162aaa4a08866410bb2d4205fb1bcfbeff3a36de	a-162aaa4a	author	finding	confirmed INFORMATIONAL PQ-19 as burnorborn-162aaa4a-signed-shortcut-lost
+2026-12-27T20:43:54Z	signed-shortcut-lost|0x040f79f35f7a3f49b809612d2fb3b7fe158cdfc5	r-040f79f3	refuter	agree	
+2026-12-27T20:44:09Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	a-4e6846d0	author	not-affected	not-affected
+2026-12-27T20:44:39Z	signed-shortcut-lost|0x412a5933311c2b681b68d846e90e9ce73037d6e4	a-412a5933	author	not-affected	not-affected
+2026-12-27T20:45:15Z	signed-shortcut-lost|0x04666155e9142ca706413cdecc4e8b76ab4d754c	reader-60	reader	kept	One refuter agreed: the shares' permit is ECDSA-only and approve stays open
+2026-12-27T20:45:16Z	signed-shortcut-lost|0x040f79f35f7a3f49b809612d2fb3b7fe158cdfc5	reader-60	reader	kept	One refuter agreed: permit is ECDSA-only and approve stays open
+2026-12-27T20:48:52Z	signed-shortcut-lost|0x96e0fd56729a859ab2c4dec71d2d6a0e06685e93	reader-60	add		A live LaunchSwap pair that runs the LaunchSwapPair code at 0x4e6846d0 through its factory 0x8ac54c56; twelve pairs run this proxy code
+2026-12-27T20:51:39Z	rotate-signer-before-migrating|0xc33d7f024d31ccd03a4286631b7aca40e845c899	reader-60	take		
+2026-12-27T20:51:39Z	signed-shortcut-lost|0x468b22aa278c8e019fac7d65ce398346cb2f2e90	r-468b22aa	refuter	agree	
+2026-12-27T20:51:39Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	reader-60	author	not-affected	not-affected
+2026-12-27T20:51:50Z	signed-shortcut-lost|0x5d4cb367eacdfeb9b42f86cd6f98f5a7c43bf933	a-5d4cb367	author	finding	confirmed INFORMATIONAL PQ-19 as lifetoken-5d4cb367-signed-shortcut-lost
+2026-12-27T20:52:06Z	signed-shortcut-lost|0x6f48d5630f198c235262b43eec09cf5090abcda2	a-6f48d563	author	finding	confirmed INFORMATIONAL PQ-19 as usdt-6f48d563-signed-shortcut-lost
+2026-12-27T20:52:38Z	signed-shortcut-lost|0x162aaa4a08866410bb2d4205fb1bcfbeff3a36de	r-162aaa4a	refuter	disagree	pattern: PQ-19 is 'Fixed by: vouch' and the card has no unfixed; the signer who loses can vouch, and anyone, the holder's own wallet included, may send delegateBySig, so the card is covered and belongs in fixed/; what-2/title/action: 'loses the signed way' and 'delegateBySig stops for them' ignore the amended vouch; they should say this happens only for a wallet that does not vouch
+2026-12-27T20:53:10Z	signed-shortcut-lost|0x468b22aa278c8e019fac7d65ce398346cb2f2e90	reader-60	reader	kept	One refuter agreed: permit is ECDSA-only and approve stays open
+2026-12-27T20:54:31Z	signed-shortcut-lost|0x412a5933311c2b681b68d846e90e9ce73037d6e4	r-412a5933	refuter	agree	
+2026-12-27T20:54:32Z	signed-shortcut-lost|0x162aaa4a08866410bb2d4205fb1bcfbeff3a36de	reader-60	reader	kept	The refuter confirms the code, state and rating. Its objection is only about the folder: the card carries no unfixed, so the sweep moves it to fixed/ like every covered card
+2026-12-27T20:56:32Z	signed-shortcut-lost|0x5d4cb367eacdfeb9b42f86cd6f98f5a7c43bf933	r-5d4cb367	refuter	agree	
+2026-12-27T20:57:06Z	signed-shortcut-lost|0xbc575b6804c33e68e0611eb32356462d11f7e145	a-bc575b68	author	finding	confirmed INFORMATIONAL PQ-19 as stgktoken-bc575b68-signed-shortcut-lost
+2026-12-27T20:57:28Z	signed-shortcut-lost|0x6f66042eab4d01bc1f7c87968481bbad46a1da5b	a-6f66042e	author	not-affected	not-affected
+2026-12-27T20:57:51Z	signed-shortcut-lost|0x6f48d5630f198c235262b43eec09cf5090abcda2	r-6f48d563	refuter	disagree	pattern: PQ-19 is 'Fixed by: vouch' and the card has no unfixed; the loser is the holder, whose account can vouch for its own permit (the spender who sends permit gains from it), so the amended text covers it and the card belongs in fixed/; what-2: 'loses permit' is stated as final; under the amended text a holder with real code keeps permit by vouching in the transaction; title: 'Tether USDT token holders' suggests Tether's own USDT; it should say a token named Tether USDT, whose only holder is
+2026-12-27T20:58:24Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	r-4e6846d0	refuter	agree	
+2026-12-27T20:58:42Z	signed-shortcut-lost|0x5d4cb367eacdfeb9b42f86cd6f98f5a7c43bf933	reader-60	reader	kept	One refuter agreed: permit and delegateBySig are ECDSA-only, and approve and delegate stay open
+2026-12-27T20:58:46Z	signed-shortcut-lost|0x6f48d5630f198c235262b43eec09cf5090abcda2	reader-60	author	finding	confirmed INFORMATIONAL PQ-19 as usdt-6f48d563-signed-shortcut-lost
+2026-12-27T20:59:34Z	signed-shortcut-lost|0x6f48d5630f198c235262b43eec09cf5090abcda2	reader-60	reader	kept	The refuter's title objection is fixed: it no longer reads as Tether's own token. Its other objection is about the folder: the card carries no unfixed, so the sweep moves it to fixed/
+2026-12-27T20:59:57Z	signed-shortcut-lost|0x412a5933311c2b681b68d846e90e9ce73037d6e4	r-412a5933-2	refuter	agree	
+2026-12-27T21:00:36Z	signed-shortcut-lost|0x412a5933311c2b681b68d846e90e9ce73037d6e4	reader-60	reader	removed	Two refuters agreed: a locked implementation; no other address runs or ever called into this code
+2026-12-27T21:01:42Z	rotate-signer-before-migrating|0xc33d7f024d31ccd03a4286631b7aca40e845c899	a-c33d7f02	author	not-affected	not-affected
+2026-12-27T21:02:08Z	signed-shortcut-lost|0xbc575b6804c33e68e0611eb32356462d11f7e145	r-bc575b68	refuter	agree	
+2026-12-27T21:02:20Z	signed-shortcut-lost|0x6f66042eab4d01bc1f7c87968481bbad46a1da5b	r-6f66042e	refuter	agree	
+2026-12-27T21:03:03Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	r-4e6846d0-2	refuter	agree	
+2026-12-27T21:04:07Z	signed-shortcut-lost|0xbc575b6804c33e68e0611eb32356462d11f7e145	reader-60	reader	kept	One refuter agreed: permit is ECDSA-only and approve stays open; no supply yet, the live owner can mint
+2026-12-27T21:04:14Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	reader-60	reader	removed	Two refuters agreed: an implementation never set up as a pair. Twelve live pairs run its code through their factory; the one that holds the most, 0x96e0fd56, has its own row
+2026-12-27T21:04:49Z	signed-shortcut-lost|0xda3551ff4e1191f48b765077fb7677528f535599	a-da3551ff	author	finding	confirmed INFORMATIONAL PQ-19 as pcs-da3551ff-signed-shortcut-lost
+2026-12-27T21:05:16Z	signed-shortcut-lost|0xc70641481e51f4b4446affb1dcb2b430acb4ee85	a-c7064148	author	finding	confirmed INFORMATIONAL PQ-19 as acurasttoken-c7064148-signed-shortcut-lost
+2026-12-27T21:05:38Z	rotate-signer-before-migrating|0xc33d7f024d31ccd03a4286631b7aca40e845c899	r-c33d7f02	refuter	agree	
+2026-12-27T21:06:57Z	signed-shortcut-lost|0x6f66042eab4d01bc1f7c87968481bbad46a1da5b	r-6f66042e-2	refuter	agree	
+2026-12-27T21:07:57Z	signed-shortcut-lost|0xe3b44a5fff8df74cda421a76f6a705381461ce42	a-e3b44a5f	author	finding	confirmed INFORMATIONAL PQ-19 as brandoncoin-e3b44a5f-signed-shortcut-lost
+2026-12-27T21:08:46Z	signed-shortcut-lost|0xda3551ff4e1191f48b765077fb7677528f535599	r-da3551ff	refuter	agree	
+2026-12-27T21:08:55Z	signed-shortcut-lost|0x6f66042eab4d01bc1f7c87968481bbad46a1da5b	reader-60	reader	removed	Two refuters agreed: a token template locked at deployment; no other address runs or ever called into this code
+2026-12-27T21:09:54Z	rotate-signer-before-migrating|0xc33d7f024d31ccd03a4286631b7aca40e845c899	r-c33d7f02-2	refuter	agree	
+2026-12-27T21:09:55Z	signed-shortcut-lost|0xc70641481e51f4b4446affb1dcb2b430acb4ee85	r-c7064148	refuter	agree	
+2026-12-27T21:09:56Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	a-0e3ff9d2	author	not-affected	not-affected
+2026-12-27T21:10:00Z	rotate-signer-before-migrating|0x0ea84468c06ed00a29af5615d2f44fe5ce950ec6	a-0ea84468	author	finding	confirmed INFORMATIONAL PQ-17 as ccxinvest-0ea84468-rotate-signer-before-migrating
+2026-12-27T21:10:08Z	signed-shortcut-lost|0xda3551ff4e1191f48b765077fb7677528f535599	reader-60	reader	kept	One refuter agreed: permit is ECDSA-only and approve stays open; none minted yet
+2026-12-27T21:11:19Z	signed-shortcut-lost|0xe3b44a5fff8df74cda421a76f6a705381461ce42	r-e3b44a5f	refuter	agree	
+2026-12-27T21:12:22Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	a-2b883b7e	author	finding	confirmed INFORMATIONAL PQ-17 as proofofautobiographicmemory-2b883b7e-rotate-signer-before-migrating
+2026-12-27T21:12:23Z	rotate-signer-before-migrating|0xc33d7f024d31ccd03a4286631b7aca40e845c899	reader-60	reader	removed	Two refuters agreed: a signer with code is asked through ERC-1271 already, so ecrecover never judges it; the diamond that uses this code is in the same position
+2026-12-27T21:12:30Z	signed-shortcut-lost|0xc70641481e51f4b4446affb1dcb2b430acb4ee85	reader-60	reader	kept	One refuter agreed: permit is ECDSA-only and approve stays open; the owner holds the whole supply
+2026-12-27T21:12:46Z	signed-shortcut-lost|0xe3b44a5fff8df74cda421a76f6a705381461ce42	reader-60	reader	kept	One refuter agreed: permit is ECDSA-only and approve stays open
+2026-12-27T21:14:17Z	rotate-signer-before-migrating|0x0ea84468c06ed00a29af5615d2f44fe5ce950ec6	r-0ea84468	refuter	agree	
+2026-12-27T21:15:01Z	rotate-signer-before-migrating|0x3b7cb6e019b4d627f98936f0a989d538e6cf02df	a-3b7cb6e0	author	finding	confirmed INFORMATIONAL PQ-17 as withdrawalvault-3b7cb6e0-rotate-signer-before-migrating
+2026-12-27T21:15:24Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	r-0e3ff9d2	refuter	agree	
+2026-12-27T21:16:19Z	rotate-signer-before-migrating|0x8a4caf47f6bde46a50286412e6cb6653e4c0c168	a-8a4caf47	author	not-affected	not-affected
+2026-12-27T21:16:22Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	r-2b883b7e	refuter	disagree	what-2/justification: mint already refuses every record today because the configured parent registry 0xf68cb9a77b0df25edd51d9b5ca16ec839060d111 has no proofStepHash and reverts (line 143, ParentProofNotCleared); the notice should state this dormancy and that the owner can restart it with setParentProofRegistry before or after rotating.
+2026-12-27T21:17:34Z	rotate-signer-before-migrating|0xc0f71dd0b6d2ac248172687a553e5281e51e6338	a-c0f71dd0	author	finding	confirmed INFORMATIONAL PQ-17 as mcityrewardclaim-c0f71dd0-rotate-signer-before-migrating
+2026-12-27T21:18:14Z	rotate-signer-before-migrating|0x0ea84468c06ed00a29af5615d2f44fe5ce950ec6	reader-60	reader	kept	One refuter agreed: withdrawals need the stored key's signature, and the owner can replace it by a direct call
+2026-12-27T21:18:47Z	rotate-signer-before-migrating|0x508f2eae915b6f0a798af88b65f91163393d908f	a-508f2eae	author	finding	confirmed INFORMATIONAL PQ-17 as offchainresolver-508f2eae-rotate-signer-before-migrating
+2026-12-27T21:19:04Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	reader-60	reader	kept	The refuter's objection is fixed: the card now says that recording already fails, because the parent registry lacks the function it asks for
+2026-12-27T21:19:25Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	reader-60	reopen		The corrected draft was one line too long: shortened
+2026-12-27T21:19:29Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	reader-60	author	finding	confirmed INFORMATIONAL PQ-17 as proofofautobiographicmemory-2b883b7e-rotate-signer-before-migrating
+2026-12-27T21:19:53Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	reader-60	reader	kept	The refuter's objection is fixed: the card now says that recording already fails, because the parent registry lacks the function it asks for
+2026-12-27T21:20:23Z	rotate-signer-before-migrating|0xc0f71dd0b6d2ac248172687a553e5281e51e6338	r-c0f71dd0	refuter	agree	
+2026-12-27T21:20:24Z	rotate-signer-before-migrating|0x3b7cb6e019b4d627f98936f0a989d538e6cf02df	r-3b7cb6e0	refuter	agree	
+2026-12-27T21:20:55Z	rotate-signer-before-migrating|0x3b7cb6e019b4d627f98936f0a989d538e6cf02df	reader-60	reader	kept	One refuter agreed: payouts need the stored signer's voucher, and the owner can replace it by a direct call
+2026-12-27T21:20:59Z	rotate-signer-before-migrating|0xc0f71dd0b6d2ac248172687a553e5281e51e6338	reader-60	reader	kept	One refuter agreed: claims need the stored signer's signature, and the owner can replace it by a direct call
+2026-12-27T21:21:10Z	rotate-signer-before-migrating|0x8a4caf47f6bde46a50286412e6cb6653e4c0c168	r-8a4caf47	refuter	agree	
+2026-12-27T21:21:28Z	rotate-signer-before-migrating|0x508f2eae915b6f0a798af88b65f91163393d908f	r-508f2eae	refuter	agree	
+2026-12-27T21:22:00Z	rotate-signer-before-migrating|0x508f2eae915b6f0a798af88b65f91163393d908f	reader-60	reader	kept	One refuter agreed: answers need a listed signer, and the owner can replace it by a direct call; the card says the resolver is dormant
+2026-12-27T21:25:51Z	rotate-signer-before-migrating|0x8a4caf47f6bde46a50286412e6cb6653e4c0c168	r-8a4caf47-2	refuter	agree	
+2026-12-27T21:26:49Z	rotate-signer-before-migrating|0x8a4caf47f6bde46a50286412e6cb6653e4c0c168	reader-60	reader	removed	Two refuters agreed: bond code never initialized, without owner or signer; nothing ever called into it
+2026-12-27T21:28:03Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	r-0e3ff9d2-2	refuter	unsure	live-copies: the code family has one other direct copy by the same deployer (runs.tsv.gz) that the removal's 'none' does not account for; its address and whether it is live could not be read
+2026-12-27T21:29:44Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	reader-60	author	not-affected	not-affected
+2026-12-27T21:31:50Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	r-0e3ff9d2-2	refuter	agree	
+2026-12-27T21:32:49Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	reader-60	reader	removed	Two refuters agreed: bridge code never initialized, without validators; the one other address with this code, 0x5009f1e9, was never used either
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0x0e3ff9d26f78e32eae78c6544d498973f44f8d32	reader-60	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0x0ea84468c06ed00a29af5615d2f44fe5ce950ec6	reader-60	file	kept	findings/ccxinvest-0ea84468-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0x2b883b7ed73ab816f83b49a4832f9fbe1853b623	reader-60	file	kept	findings/proofofautobiographicmemory-2b883b7e-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0x3b7cb6e019b4d627f98936f0a989d538e6cf02df	reader-60	file	kept	findings/withdrawalvault-3b7cb6e0-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0x508f2eae915b6f0a798af88b65f91163393d908f	reader-60	file	kept	findings/offchainresolver-508f2eae-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0x8a4caf47f6bde46a50286412e6cb6653e4c0c168	reader-60	file	removed	findings/8a4caf47-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0xb62bd25c45478b7c4a33f5268a39f75cdcba9458	reader-60	file	kept	findings/townbridge-b62bd25c-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0xbfc19b281549e8c191e3f03de3cbc1ab5e7bd84f	reader-60	file	kept	findings/kosmyk-cash-bfc19b28-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0xc0f71dd0b6d2ac248172687a553e5281e51e6338	reader-60	file	kept	findings/mcityrewardclaim-c0f71dd0-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0xc33d7f024d31ccd03a4286631b7aca40e845c899	reader-60	file	removed	findings/c33d7f02-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0xd2cd43c4f6a6fa7bdfa44ee5bc486bae34f9a2aa	reader-60	file	kept	findings/allocatedcrowdsale-d2cd43c4-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	rotate-signer-before-migrating|0xec5c42864cb41e0e7f508cb958267045fd683381	reader-60	file	kept	findings/therocks-ec5c4286-rotate-signer-before-migrating.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x040f79f35f7a3f49b809612d2fb3b7fe158cdfc5	reader-60	file	kept	findings/usdxtoken-040f79f3-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x04666155e9142ca706413cdecc4e8b76ab4d754c	reader-60	file	kept	findings/silovault-04666155-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x162aaa4a08866410bb2d4205fb1bcfbeff3a36de	reader-60	file	kept	findings/burnorborn-162aaa4a-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x412a5933311c2b681b68d846e90e9ce73037d6e4	reader-60	file	removed	findings/412a5933-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x468b22aa278c8e019fac7d65ce398346cb2f2e90	reader-60	file	kept	findings/koreanwoncoin-468b22aa-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x4e6846d0916a2a404300dbfa432fdd77eab74cd0	reader-60	file	removed	findings/4e6846d0-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x5d4cb367eacdfeb9b42f86cd6f98f5a7c43bf933	reader-60	file	kept	findings/lifetoken-5d4cb367-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x6f48d5630f198c235262b43eec09cf5090abcda2	reader-60	file	kept	findings/usdt-6f48d563-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0x6f66042eab4d01bc1f7c87968481bbad46a1da5b	reader-60	file	removed	findings/6f66042e-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0xbc575b6804c33e68e0611eb32356462d11f7e145	reader-60	file	kept	findings/stgktoken-bc575b68-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0xc70641481e51f4b4446affb1dcb2b430acb4ee85	reader-60	file	kept	findings/acurasttoken-c7064148-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0xda3551ff4e1191f48b765077fb7677528f535599	reader-60	file	kept	findings/pcs-da3551ff-signed-shortcut-lost.md
+2026-12-27T21:34:53Z	signed-shortcut-lost|0xe3b44a5fff8df74cda421a76f6a705381461ce42	reader-60	file	kept	findings/brandoncoin-e3b44a5f-signed-shortcut-lost.md
