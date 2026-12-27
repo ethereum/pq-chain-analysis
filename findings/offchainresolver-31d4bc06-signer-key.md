@@ -129,7 +129,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing clients to the gateway URL. resolveWithProof (57-63) calls SignatureVerifier.verify, which recovers the signer with OpenZeppelin ECDSA.recover over the request and result hash (SignatureVerifier.sol 94-102) and then requires signers[signer]. The signers mapping is written only in the constructor (23-29); the contract has no setter, owner or upgrade path. Rated MEDIUM (exposure rubric): the signer list is fixed at deployment, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (NewResolver logs in blocks 15,000,000 to 26,700,000, Xatu), so it is rated by design. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are each answer's expiry and the signer set, whose one key, named at deployment, has no code.
+resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing clients to the gateway URL. resolveWithProof (57-63) calls SignatureVerifier.verify, which recovers the signer with OpenZeppelin ECDSA.recover over the request and result hash (SignatureVerifier.sol 94-102) and then requires signers[signer]. The signers mapping is written only in the constructor (23-29); the contract has no setter, owner or upgrade path. Rated MEDIUM (exposure rubric): the signer list is fixed at deployment, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu), so it is rated by design: the fix belongs to whoever points a name at it. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are each answer's expiry and the signer set, whose one key, named at deployment, has no code.
 
 ### Checks
 
@@ -147,4 +147,4 @@ resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing client
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the signer set read at the block; LOW kept (exposure rubric, step 3: the check guards only name lookups, and each name owner can point the name elsewhere).
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

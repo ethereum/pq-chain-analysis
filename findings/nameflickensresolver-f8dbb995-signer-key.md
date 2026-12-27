@@ -102,14 +102,14 @@ checks:
   fn: resolver(bytes32)(address)
   args: ["0xa8ac5a9e11e8d315f783258b527fc1e8eeee7bc7b8056aab0a1fa407a27a7852"]
   is: "0xf8dbb995ee1a6abe1b78e1dc92ab6d9119413ec4"
-  says: "the ENS registry names this contract the resolver of the name 0xa8ac5a9e"
+  says: "the ENS registry names this contract the resolver of the name with node 0xa8ac5a9e"
   for: [evidence-3, action, justification, notes, what]
 - id: name-owner
   call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
   fn: owner(bytes32)(address)
   args: ["0xa8ac5a9e11e8d315f783258b527fc1e8eeee7bc7b8056aab0a1fa407a27a7852"]
   is: "0x4f9e155945009828f6d6b10bad350b5e1c128650"
-  says: "the owner of the name 0xa8ac5a9e in the ENS registry is 0x4f9e1559"
+  says: "the owner of the name with node 0xa8ac5a9e in the ENS registry is 0x4f9e1559"
   for: [evidence-3, action, justification, notes]
 - id: move-run
   ref: https://github.com/ethereum/pq-chain-analysis/blob/f0b046424fe82c82d846261fc1d287580de2ee89/gateway-resolvers/run.log
@@ -145,7 +145,7 @@ This ENS resolver sends lookups to a gateway and accepts an answer that a stored
 
 ### Mechanism
 
-resolve reverts with OffchainLookup for names it can't answer on chain; the client fetches from the gateway and calls resolveWithProof (NameflickENSResolver.sol 374-385), where SignatureVerifier.verify recovers the signer with ECDSA and signers[signer] is required. addSigners and removeSigners are the owner's. The signed path is live: a key is listed and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of the name 0xa8ac5a9e, a key-held account, 0x4f9e1559, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
+resolve reverts with OffchainLookup for names it can't answer on chain; the client fetches from the gateway and calls resolveWithProof (NameflickENSResolver.sol 374-385), where SignatureVerifier.verify recovers the signer with ECDSA and signers[signer] is required. addSigners and removeSigners are the owner's. The signed path is live: a key is listed and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. One name uses it at the block, with one owner in all, so up to ten owners decide the fix: MEDIUM (the owner's census session, #2876, 2026-12-27). The names come from the registry's NewResolver logs in blocks 9,380,000 to 26,700,000 (Xatu). The owner of , a key-held account, 0x4f9e1559, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -162,4 +162,4 @@ resolve reverts with OffchainLookup for names it can't answer on chain; the clie
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

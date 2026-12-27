@@ -130,7 +130,7 @@ This ENS resolver for private payment names accepts a gateway's answer that a li
 
 ### Mechanism
 
-resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (StealthNameResolver.sol 43-54), which recovers the signer with ECDSA, checks the expiry and requires a key its registry lists. The registry owner adds and removes keys. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (NewResolver logs in blocks 15,000,000 to 26,700,000, Xatu), so it is rated by design. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
+resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (StealthNameResolver.sol 43-54), which recovers the signer with ECDSA, checks the expiry and requires a key its registry lists. The registry owner adds and removes keys. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu), so it is rated by design: the fix belongs to whoever points a name at it. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -147,4 +147,4 @@ resolve reverts with OffchainLookup; the client fetches from the gateway and cal
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: read again for #5237 (skylenet): LOW stands. Dropped a holdings sentence no balance check backed.
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

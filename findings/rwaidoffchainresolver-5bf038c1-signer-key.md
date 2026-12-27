@@ -167,7 +167,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-The code was read from its bytecode (4,857 bytes). resolveWithProof(bytes,bytes) hashes the response, recovers the signer with a staticcall to the ecrecover precompile that forwards all gas (OpenZeppelin ECDSA tryRecover with the high-s bound), then reads mapping slot 3, signers[recovered], and reverts "Invalid signer" when it is false. setSigner(address,bool) first runs the owner check (slot 0 compared with the caller; error 0x118cdaa7) and flips the mapping entry. Owner is Ownable2Step; the Safe accepted ownership in block 26,188,055. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of rwa-id.eth, a 2-of-3 Safe, 0xa28743bd, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
+The code was read from its bytecode (4,857 bytes). resolveWithProof(bytes,bytes) hashes the response, recovers the signer with a staticcall to the ecrecover precompile that forwards all gas (OpenZeppelin ECDSA tryRecover with the high-s bound), then reads mapping slot 3, signers[recovered], and reverts "Invalid signer" when it is false. setSigner(address,bool) first runs the owner check (slot 0 compared with the caller; error 0x118cdaa7) and flips the mapping entry. Owner is Ownable2Step; the Safe accepted ownership in block 26,188,055. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. One name uses it at the block, with one owner in all, so up to ten owners decide the fix: MEDIUM (the owner's census session, #2876, 2026-12-27). The names come from the registry's NewResolver logs in blocks 9,380,000 to 26,700,000 (Xatu). The owner of rwa-id.eth, a 2-of-3 Safe, 0xa28743bd, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -184,4 +184,4 @@ The code was read from its bytecode (4,857 bytes). resolveWithProof(bytes,bytes)
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at LOW; added the Safe owners and signer checks.
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

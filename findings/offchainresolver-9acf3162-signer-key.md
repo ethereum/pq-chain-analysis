@@ -87,6 +87,20 @@ checks:
   is: "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
   says: "the owner of fkey.id in the ENS registry is 0xdcc34c0d"
   for: [evidence-3, action, justification, notes]
+- id: name-resolver-2
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x96e95570f08eefbf756475d80667949312b814278e1e7baf8bc8543d8e4bee3f"]
+  is: "0x9acf316290aaa62edafdddac48b124032c36eb3c"
+  says: "the ENS registry names this contract the resolver of fkey.eth"
+  for: [justification, notes]
+- id: name-owner-2
+  call: "0xd4416b13d2b3a9abae7acd5d6c2bbdbe25686401"
+  fn: ownerOf(uint256)(address)
+  args: ["68259192346870576395821212122933177397898719346667304826944785128421948386879"]
+  is: "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
+  says: "the owner of fkey.eth, which is held in the ENS name wrapper, is 0xdcc34c0d"
+  for: [justification, notes]
 - id: name-safe
   call: "0xdcc34c0da55cef7aed38bb749ad97dac12a9936c"
   fn: getThreshold()(uint256)
@@ -133,7 +147,7 @@ This ENS resolver for Fluidkey accepts a gateway's answer that a listed key sign
 
 ### Mechanism
 
-resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (OffChainResolver.sol 97-103), which recovers the signer with ECDSA, checks the expiry and requires a listed key. The owner adds and removes keys. The signed path is live: resolveWithProof is open to any account and requires a listed signer; the owner can set signers. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of fkey.id, a 3-of-5 Safe, 0xdcc34c0d, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
+resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (OffChainResolver.sol 97-103), which recovers the signer with ECDSA, checks the expiry and requires a listed key. The owner adds and removes keys. The signed path is live: resolveWithProof is open to any account and requires a listed signer; the owner can set signers. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. Two names use it at the block, with one owner in all, so up to ten owners decide the fix: MEDIUM (the owner's census session, #2876, 2026-12-27). The names come from the registry's NewResolver logs in blocks 9,380,000 to 26,700,000 (Xatu). The owner of fkey.id, a 3-of-5 Safe, 0xdcc34c0d, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -150,4 +164,4 @@ resolve reverts with OffchainLookup; the client fetches from the gateway and cal
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

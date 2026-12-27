@@ -114,7 +114,7 @@ This ENS resolver accepts a gateway's answer that a listed key signed with ECDSA
 
 ### Mechanism
 
-The callback resolveWithProof (35-46) recovers the signer of the answer with ECDSA and requires the registry's isGatewaySigner. setGatewaySigner is the registry owner's. The signed path is live: a gateway signer is registered and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (NewResolver logs in blocks 15,000,000 to 26,700,000, Xatu), so it is rated by design. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
+The callback resolveWithProof (35-46) recovers the signer of the answer with ECDSA and requires the registry's isGatewaySigner. setGatewaySigner is the registry owner's. The signed path is live: a gateway signer is registered and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu), so it is rated by design: the fix belongs to whoever points a name at it. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -131,4 +131,4 @@ The callback resolveWithProof (35-46) recovers the signer of the answer with ECD
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

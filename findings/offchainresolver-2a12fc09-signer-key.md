@@ -139,6 +139,34 @@ checks:
   is: "0x4e675ceb415fc41700fb821ff3b43ce5c8b9a83b"
   says: "the owner of nimi.id in the ENS registry is 0x4e675ceb"
   for: [evidence-2, action, justification, notes]
+- id: name-resolver-2
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0xf1e068777b75377f27516540464785881e65f0938a0e1f0d1835b733ff25e562"]
+  is: "0x2a12fc09c8034767e4b681aa069960e72d6a0803"
+  says: "the ENS registry names this contract the resolver of the name with node 0xf1e06877"
+  for: [justification, notes]
+- id: name-owner-2
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: owner(bytes32)(address)
+  args: ["0xf1e068777b75377f27516540464785881e65f0938a0e1f0d1835b733ff25e562"]
+  is: "0xd73f686257a68de70831839eb5bf065b963cc44d"
+  says: "the owner of the name with node 0xf1e06877 in the ENS registry is 0xd73f6862"
+  for: [justification, notes]
+- id: name-resolver-3
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x48684576171e10fb04e01ec65157bd8b7e59994524702475555a6e38fa3d0a67"]
+  is: "0x2a12fc09c8034767e4b681aa069960e72d6a0803"
+  says: "the ENS registry names this contract the resolver of the name with node 0x48684576"
+  for: [justification, notes]
+- id: name-owner-3
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: owner(bytes32)(address)
+  args: ["0x48684576171e10fb04e01ec65157bd8b7e59994524702475555a6e38fa3d0a67"]
+  is: "0xf006779eabe823f8eed05464a1628383af1f7afb"
+  says: "the owner of the name with node 0x48684576 in the ENS registry is 0xf006779e"
+  for: [justification, notes]
 - id: name-safe
   call: "0x4e675ceb415fc41700fb821ff3b43ce5c8b9a83b"
   fn: getThreshold()(uint256)
@@ -184,7 +212,7 @@ This contract answers ENS name lookups from an outside server and accepts an ans
 
 ### Mechanism
 
-resolve() reverts OffchainLookup with url https://gateway.nimi.id and callback resolveWithProof (OffchainResolver.sol lines 53-58). resolveWithProof calls SignatureVerifier.verify (lines 65-69), which decodes (result, expires, sig), hashes target, expires, request and result, and calls ECDSA.recover (SignatureVerifier.sol line 27). resolveWithProof then requires signers[signer] (OffchainResolver.sol line 67). The signers mapping (line 22) is written by initialize (lines 30-36) and by addSigners and removeSigners, both onlyOwner (lines 87-101); the owner check requires owner() == msg.sender (OwnableUpgradeable.sol line 56). Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of nimi.id, a 3-of-4 Safe, 0x4e675ceb, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are each answer's expiry and the signer set, which holds a key without code, and the owner key that changes the set has sent transactions.
+resolve() reverts OffchainLookup with url https://gateway.nimi.id and callback resolveWithProof (OffchainResolver.sol lines 53-58). resolveWithProof calls SignatureVerifier.verify (lines 65-69), which decodes (result, expires, sig), hashes target, expires, request and result, and calls ECDSA.recover (SignatureVerifier.sol line 27). resolveWithProof then requires signers[signer] (OffchainResolver.sol line 67). The signers mapping (line 22) is written by initialize (lines 30-36) and by addSigners and removeSigners, both onlyOwner (lines 87-101); the owner check requires owner() == msg.sender (OwnableUpgradeable.sol line 56). Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. Three names use it at the block, with three owners in all, so up to ten owners decide the fix: MEDIUM (the owner's census session, #2876, 2026-12-27). The names come from the registry's NewResolver logs in blocks 9,380,000 to 26,700,000 (Xatu). The owner of nimi.id, a 3-of-4 Safe, 0x4e675ceb, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks. The path is live at the block: its only guards are each answer's expiry and the signer set, which holds a key without code, and the owner key that changes the set has sent transactions.
 
 ### Checks
 
@@ -202,4 +230,4 @@ resolve() reverts OffchainLookup with url https://gateway.nimi.id and callback r
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the signer set and the owner read at the block; LOW kept (exposure rubric, step 3: one known operator changes a setting, and the check guards only name lookups).
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

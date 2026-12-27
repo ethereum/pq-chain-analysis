@@ -136,6 +136,20 @@ checks:
   is: "0x5a578eddd28bac066464bb2462ff052a65103602"
   says: "the owner of x402card.eth in the ENS registry is 0x5a578edd"
   for: [evidence-3, action, justification, notes]
+- id: name-resolver-2
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x5504b0eb85da1c30350b588f0064ad580434fdf8a7b62f2b20abb59b1cf1b88c"]
+  is: "0xf11eb8f6fbd761c25bd01064bab2e48ad90792a0"
+  says: "the ENS registry names this contract the resolver of xcard.eth"
+  for: [justification, notes]
+- id: name-owner-2
+  call: "0xd4416b13d2b3a9abae7acd5d6c2bbdbe25686401"
+  fn: ownerOf(uint256)(address)
+  args: ["38454880574877518555836704123402604280270038045757258181662034836936333572236"]
+  is: "0x5a578eddd28bac066464bb2462ff052a65103602"
+  says: "the owner of xcard.eth, which is held in the ENS name wrapper, is 0x5a578edd"
+  for: [justification, notes]
 - id: name-safe
   call: "0x5a578eddd28bac066464bb2462ff052a65103602"
   fn: getThreshold()(uint256)
@@ -182,7 +196,7 @@ This ENS resolver for x402card.eth names accepts a gateway's answer that an allo
 
 ### Mechanism
 
-resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (OffchainResolver.sol 121-126). SignatureVerifier.recover (42-58) calls ecrecover and signers[signer] is required. setSigner is the owner's, a 2-of-3 Safe. The signed path is live: a key is listed and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. The owner of x402card.eth, a 2-of-3 Safe, 0x5a578edd, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
+resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (OffchainResolver.sol 121-126). SignatureVerifier.recover (42-58) calls ecrecover and signers[signer] is required. setSigner is the owner's, a 2-of-3 Safe. The signed path is live: a key is listed and resolveWithProof is open to any account. Rated MEDIUM (exposure rubric): the owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. Two names use it at the block, with one owner in all, so up to ten owners decide the fix: MEDIUM (the owner's census session, #2876, 2026-12-27). The names come from the registry's NewResolver logs in blocks 9,380,000 to 26,700,000 (Xatu). The owner of x402card.eth, a 2-of-3 Safe, 0x5a578edd, sets its ENS record. On a fork that owner named a new resolver and any other account was refused. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -199,4 +213,4 @@ resolve reverts with OffchainLookup; the client fetches from the gateway and cal
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: checked for #5227; signed-path state recorded.
-- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-26: a setting that can only name another ECDSA key is MEDIUM); impact funds-loss, as the payment follows the answer.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.
