@@ -45,6 +45,95 @@ checks:
 - {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208"], "is": 15492688834846810330987, "says": "the exchange holds 15,492 ETH", "for": ["whose", "evidence-3"]}
 - {"id": "owner-code", "code": "0x6b770f1a6bff9151f437f2eab907fff132dd86a5", "is": "empty", "says": "the owner has no code", "for": ["notes", "action"]}
 - {"id": "admin-code", "code": "0xa7a7899d944fe658c4b0a1803bab2f490bd3849e", "is": "empty", "says": "the admin has no code", "for": ["notes", "action"]}
+- id: owner-live
+  nonce: '0x6b770f1a6bff9151f437f2eab907fff132dd86a5'
+  min: 3
+  says: the owner has sent transactions, so its key is live
+  for:
+  - notes
+  - action
+- id: admin-live
+  nonce: '0xa7a7899d944fe658c4b0a1803bab2f490bd3849e'
+  min: 5000000
+  says: the admin that sent the last trades has sent millions of transactions
+  for:
+  - notes
+- id: drop-admin-owner
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  fn: setAdmin(address,bool)()
+  args:
+  - '0xa7a7899d944fe658c4b0a1803bab2f490bd3849e'
+  - false
+  from: '0x6b770f1a6bff9151f437f2eab907fff132dd86a5'
+  is: []
+  says: the owner can remove an admin with a direct call
+  for:
+  - notes
+  - justification
+  - action
+- id: drop-admin-stranger
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  fn: setAdmin(address,bool)()
+  args:
+  - '0xa7a7899d944fe658c4b0a1803bab2f490bd3849e'
+  - false
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: anyone else is refused
+  for:
+  - notes
+- id: set-owner-owner
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  fn: setOwner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x6b770f1a6bff9151f437f2eab907fff132dd86a5'
+  is: []
+  says: the owner can hand its role to another account, a contract included
+  for:
+  - notes
+  - action
+- id: set-owner-stranger
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  fn: setOwner(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: anyone else is refused
+  for:
+  - notes
+- id: withdraw-no-signature
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  data: '0xf3fef3a300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x000000000000000000000000000000000000cafe'
+  override: &id001
+    '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208':
+      stateDiff:
+        '0xe8622d919b41c34de44b8b198e89d24940107e9b55f7f454ef199b5dba926850': '0x0000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: with a 1 ETH balance planted, an account withdraws it with a plain call and no signature
+  for:
+  - notes
+  - justification
+  - action
+- id: withdraw-capped
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  data: '0xf3fef3a300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000de0b6b3a7640001'
+  from: '0x000000000000000000000000000000000000cafe'
+  override: *id001
+  reverts: true
+  says: it cannot withdraw more than its own balance
+  for:
+  - notes
+- id: admin-lengthens-wait
+  call: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  data: '0xdd93c74a00000000000000000000000000000000000000000000000000000000000f4240'
+  from: '0xa7a7899d944fe658c4b0a1803bab2f490bd3849e'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: an admin key can stretch the exit wait to 1,000,000 blocks, the contract's maximum
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -63,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 12 checks hold; the new owner-code and admin-code read no code at both, and the PQ-19 card on this address is a different issue"
   claims: "7f3cb32dedc71e32a6b7bfc93a82b3c19332abefdb385591f033948367f6d712"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the live owner removes an admin or hands over its role by direct calls, a stranger is refused; withdraw needs no signature; MEDIUM as no operator is named; value $24,297,059 recomputed."
+  claims: "b4c16578437327b1cdba8dcf41373fbf16bb8775db56302bf2d85581e45eec8a"
 related:
 - exchange-2a0c0dbe-signed-shortcut-lost
 ---
@@ -101,3 +196,4 @@ trade recovers the maker (line 164) and the taker (166). The attacker is the tak
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written; the forged trade executed on a fork.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
+- 2026-12-27: second reading (#5786): MEDIUM stands; fixer checks added.

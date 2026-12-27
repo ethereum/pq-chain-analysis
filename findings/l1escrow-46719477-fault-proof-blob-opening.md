@@ -212,6 +212,68 @@ checks:
 - {"id": "respected-type", "call": "0xbeb5fc579115071764c7423a4f12edde41f106ed", "fn": "respectedGameType()(uint32)", "is": 9, "says": "OP Mainnet's portal settles on games of type 9", "for": ["notes"]}
 - {"id": "open-game", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "gameType()(uint32)", "is": 9, "says": "a recent game of that type", "for": ["notes"]}
 - {"id": "no-proposer", "call": "0xbc0962c9ff40e3e0298bb6183de7d5380b2ee867", "fn": "proposer()(address)", "reverts": true, "says": "it has no proposer role: anyone may post a state", "for": ["notes"]}
+- id: fix-pauseproxy-owner
+  call: '0xbe8e3e3618f7474f8cb1d074a26affef007e98fb'
+  fn: owner()(address)
+  is: '0xbe286431454714f511008713973d3b053a2d38f3'
+  says: the escrow's admin is run by Sky's pause contract
+  for:
+  - notes
+- id: fix-pause-authority
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: authority()(address)
+  is: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  says: the pause contract takes its orders from Sky's chief
+  for:
+  - notes
+- id: fix-pause-delay
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  fn: delay()(uint256)
+  is: 172800
+  says: a planned spell waits 48 hours in the pause
+  for:
+  - notes
+- id: fix-chief-hat-plots
+  call: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  data: '0xb70096130000000000000000000000000ffb7239849a11e6e89fb63052120aba311f026c000000000000000000000000be286431454714f511008713973d3b053a2d38f346d2fbbb00000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the chief's current top spell may plan a spell in the pause
+  for:
+  - notes
+- id: fix-chief-other-refused
+  call: '0x929d9a1435662357f54adcf64dcee4d6b867a6f9'
+  data: '0xb70096130000000000000000000000001111111111111111111111111111111111111111000000000000000000000000be286431454714f511008713973d3b053a2d38f346d2fbbb00000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: an ordinary account may not plan one
+  for:
+  - notes
+- id: fix-pause-runs-spell
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  data: '0x168ccd67000000000000000000000000d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d23422fbe3196b0e5a8921d7a4469851158368d29afae40bf2eb164b1996df25b60000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b2cf6c700000000000000000000000000000000000000000000000000000000000000046146195400000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0xbe286431454714f511008713973d3b053a2d38f3':
+      stateDiff:
+        '0xe1535f74a38e7d4c8b5eba66b385cb5d61d5214db4217aa360e619f027923f8c': '0x0000000000000000000000000000000000000000000000000000000000000001'
+    '0xd2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2':
+      code: '0x606460326000396000600060646000600073467194771dae2967aef3ecbedd3bf9a310c76c655af160305760006000fd5b00e1f21c670000000000000000000000006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000010e6593cdda8c58a1d0f14c5164b376352a55f2f0000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  says: a planned spell, run by the pause, cuts the old bridge's DAI approval on the escrow
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-unplanned-refused
+  call: '0xbe286431454714f511008713973d3b053a2d38f3'
+  data: '0x168ccd67000000000000000000000000d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d23422fbe3196b0e5a8921d7a4469851158368d29afae40bf2eb164b1996df25b60000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000006b2cf6c700000000000000000000000000000000000000000000000000000000000000046146195400000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0xd2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2':
+      code: '0x606460326000396000600060646000600073467194771dae2967aef3ecbedd3bf9a310c76c655af160305760006000fd5b00e1f21c670000000000000000000000006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000010e6593cdda8c58a1d0f14c5164b376352a55f2f0000000000000000000000000000000000000000000000000000000000000000'
+  reverts: true
+  says: the same spell not planned first is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -230,6 +292,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 29 checks hold; new reads show OP Mainnet's portal respects type 9, a recent game is type 9, and that game has no proposer() role, backing the notes"
   claims: "18d385486283464e5a244632a29c4d185bb74c965228e857dc198aafa1de4c4a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the escrow's admin is the pause proxy, a planned spell through the pause cuts the old bridge's approval (fix-pause-runs-spell ok), unplanned is refused; MEDIUM rests on it."
+  claims: "847b43115c9e6692e38fc4f14d75c5ab12fcf8c29da340b55e919b0abed31f9e"
 related:
 - preimageoracle-1e1d7353-fault-proof-blob-opening
 ---
@@ -267,3 +335,4 @@ OP Mainnet's portal settles withdrawals on dispute games of type 9, open to anyo
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
+- 2026-12-27: second reading (#5786): MEDIUM stands; fixer checks added.
