@@ -13,10 +13,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: '0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f'
-  name: VerifyingPaymaster
+  name: null
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f#code
   proxy_of: null
   copies: 1
@@ -32,7 +32,7 @@ activity:
   last: null
 impact: liveness
 action: Before the signing key's account takes real code, deploy a paymaster with a new key and move the deposit there with withdrawTo.
-evidence_level: source
+evidence_level: bytecode
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-23
@@ -60,7 +60,7 @@ checks:
   - action
   - notes
 - id: recover
-  source: '0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f'
+  source: "0x23cceb4484ea388b9abe58c0eacbb707afac894a"
   file: contracts/samples/VerifyingPaymaster.sol
   line: 91
   has: if (verifyingSigner != ECDSA.recover(hash, signature)) {
@@ -71,7 +71,7 @@ checks:
   - justification
   - notes
 - id: constant
-  source: '0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f'
+  source: "0x23cceb4484ea388b9abe58c0eacbb707afac894a"
   file: contracts/samples/VerifyingPaymaster.sol
   line: 23
   has: address public immutable verifyingSigner;
@@ -82,7 +82,7 @@ checks:
   - action
   - notes
 - id: ctor
-  source: '0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f'
+  source: "0x23cceb4484ea388b9abe58c0eacbb707afac894a"
   file: contracts/samples/VerifyingPaymaster.sol
   line: 30
   has: verifyingSigner = _verifyingSigner;
@@ -92,7 +92,7 @@ checks:
   - justification
   - notes
 - id: gate
-  source: '0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f'
+  source: "0x23cceb4484ea388b9abe58c0eacbb707afac894a"
   file: contracts/core/BasePaymaster.sol
   line: 110
   has: require(msg.sender == address(entryPoint), "Sender not EntryPoint");
@@ -169,6 +169,24 @@ checks:
   for:
   - what
   - justification
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000000dccf2671cdbfbf41ca28bc34acb538e13f22d7f000000000000000000000000000000000000000000000000000000000000013f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c820000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xeaddd321fb01cd4161a2eb684a87b653dc5cc8bc387b3662890f743eca634cd1"
+  says: "this contract's code, its 2 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000023cceb4484ea388b9abe58c0eacbb707afac894a000000000000000000000000000000000000000000000000000000000000013f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c820000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xeaddd321fb01cd4161a2eb684a87b653dc5cc8bc387b3662890f743eca634cd1"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
 ---
 
 ## What happens
@@ -177,8 +195,8 @@ This paymaster pays gas for wallet operations that one fixed key signed. If that
 
 ## Evidence
 
-- [_validatePaymasterUserOp](https://etherscan.io/address/0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f#code) recovers the signer of the sponsorship and reports a failed signature unless it is that key.
-- The [verified source](https://etherscan.io/address/0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f#code) keeps the key as a constant, [0x0628…b6be](https://etherscan.io/address/0x0628918b6bcff0376ac0ffc01f9ed3705affb6be), and no function sets another.
+- [_validatePaymasterUserOp](https://etherscan.io/address/0x23cceb4484ea388b9abe58c0eacbb707afac894a#code) recovers the signer of the sponsorship and reports a failed signature unless it is that key.
+- The [source](https://etherscan.io/address/0x23cceb4484ea388b9abe58c0eacbb707afac894a#code), verified for a contract with the same code, keeps the key as a constant, [0x0628…b6be](https://etherscan.io/address/0x0628918b6bcff0376ac0ffc01f9ed3705affb6be), and no function sets another.
 - It has [0.006 ETH deposited](https://etherscan.io/address/0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789#readContract) at the EntryPoint for sponsoring; only the owner can take it out, by a direct call.
 
 ## Reviewer notes
@@ -193,7 +211,7 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,690,000: 0x0628918b6bcff0376ac0ffc01f9ed3705affb6be
-- Etherscan for 0x0dccf2671cdbfbf41ca28bc34acb538e13f22d7f: verified, name VerifyingPaymaster
+- Etherscan shows source for this address only as a Similar Match of 0x23cceb4484ea388b9abe58c0eacbb707afac894a, which is verified. The two codes are the same but for two immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - The key's account has nonce 4 and no code at the block; the owner has nonce 4.
 - It has a deposit but no UserOperationEvent names it: it has sponsored nothing yet. Any operation that carries a signature of the key can draw on that deposit.
@@ -205,3 +223,4 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
