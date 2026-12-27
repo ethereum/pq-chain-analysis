@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Withdraw runs after Axelar's validateContractCall, whose auth module ECDSA-recovers weighted operators; _transferOut pays the named receiver; not paused; the Safe can upgrade"
   claims: "bf97fa5c7267090b08845400a6d3292036d4f4c3b072ec0f4289c69e43458710"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _withdraw pays the receiver once the gateway validates the message (AxelarCarbonGateway.sol:375-379), AxelarAuthWeighted recovers each operator by ECDSA (:105); the 3-of-5 Safe holds the upgrade role"
+  claims: "198f8a2f06358dfed360fa4f778781f57feb9d26e206b6edc4a5d226bfacd95a"
 related:
 - axelarcarbongateway-4ab44c7e-rotate-signer-before-migrating
 ---

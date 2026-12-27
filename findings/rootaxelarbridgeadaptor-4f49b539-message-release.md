@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: With the gateway approving, 30 ETH is paid at once and the rest queues for a day; without an approval the message is refused, and the bridge's own checks give its balance."
   claims: "a66cda32c510f97cd5cf70108890c373f4a77ddabda12e5c463584896f5b6188"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _execute passes gateway-approved messages from the child adaptor to the root bridge (RootAxelarBridgeAdaptor.sol:209-214); safe-upgrades shows the 4-of-6 Safe alone can upgrade the adaptor"
+  claims: "4d525325a3499d7dac5e620a5607ad8a2feadcdb81e6a4b1fb0add7238c85572"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 - rooterc20bridgeflowrate-ba5e35e2-message-release

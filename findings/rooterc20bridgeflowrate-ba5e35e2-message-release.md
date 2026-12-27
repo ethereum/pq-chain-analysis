@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge pays only the adaptor's gateway-approved messages, the ETH large-withdrawal threshold, rate bucket and one-day queue only slow a forged quorum, and the 4-of-6 Safe behind the proxy admin can upgrade the bridge; no other card covers this bridge."
   claims: "cebc3282d83ee745a749e68bf36c4041e7d7a416271518d5fa8cf390bbbf4afe"
+- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onMessageReceive pays only the adaptor's gateway-approved messages (RootERC20Bridge.sol:269,514); safe-upgrades and other-upgrades show the 4-of-6 Safe alone can upgrade the bridge"
+  claims: "06641c51b23c5f1e0c9692bae79678f43e02b9836de4fa58c8f5f5a5b56696a8"
 related:
 - axelargatewayproxymultisig-4f449524-operator-quorum
 - rootaxelarbridgeadaptor-4f49b539-message-release
@@ -218,7 +224,7 @@ Immutable's zkEVM bridge pays a withdrawal when its adaptor passes on a message 
 
 ### Mechanism
 
-Axelar's gateway records approvals signed by its operators (ECDSA in the auth module 0x3d3c73e9, carded as axelargatewayproxymultisig-4f449524). AxelarExecutable.execute (line 25) runs a message only when the gateway validates it; the adaptor's _execute requires the child chain and child adaptor (lines 205 and 209) and calls onMessageReceive (line 214). The bridge accepts it only from its adaptor while unpaused (RootERC20Bridge line 269) and pays the receiver (line 514, ETH by sendValue beside it), unless the flow-rate logic queues it (RootERC20BridgeFlowRate line 243): an ETH withdrawal of 31.7 ETH or more, one past the token's rate bucket (about 159.5 ETH of headroom, refilling about 40 ETH an hour), or any withdrawal once the queue is forced on waits withdrawalDelay, one day, and then anyone can finalise it. The rate-control role sets those thresholds and the pauser can pause, but both only slow a forged quorum. The adaptor manager role can switch adaptors (line 221) and a Safe of 6 owners with threshold 4, behind the proxy admin, can upgrade the bridge.
+Axelar's gateway records approvals signed by its operators (ECDSA in the auth module 0x3d3c73e9, carded as axelargatewayproxymultisig-4f449524). AxelarExecutable.execute (line 25) runs a message only when the gateway validates it; the adaptor's _execute requires the child chain and child adaptor (lines 205 and 209) and calls onMessageReceive (line 214). The bridge accepts it only from its adaptor while unpaused (RootERC20Bridge line 269) and pays the receiver (line 514, ETH by sendValue beside it), unless the flow-rate logic queues it (RootERC20BridgeFlowRate line 243): an ETH withdrawal of 31.7 ETH or more, one past the token's rate bucket (about 159.5 ETH of headroom, refilling about 40 ETH an hour), or any withdrawal once the queue is forced on waits withdrawalDelay, one day, before it can be finalised. The rate-control role sets those thresholds and the pauser can pause, but both only slow a forged quorum. The adaptor manager role can switch adaptors (line 221) and a Safe of 6 owners with threshold 4, behind the proxy admin, can upgrade the bridge.
 
 ### Checks
 
