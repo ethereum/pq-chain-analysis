@@ -3,8 +3,8 @@ id: mayanswap-bf5f3f65-rotate-signer-before-migrating
 format: 2
 title: MayanSwap payouts lock if seven Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, tokens on their way stay locked; only guardians can change keys first."
+severity: HIGH
+justification: "If seven guardians' accounts take real code, tokens on their way stay locked; only guardians can upgrade the core."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
+action: "Have Wormhole's guardians upgrade the core's signature check, or install a new set, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
@@ -59,6 +59,31 @@ reviews:
   claims: "5e35fa6b843717eac1e2cf2e7aa6845738f2e65832f4b7b67b9bb43877857f58"
 related: []
 checks:
+- id: core-upgrade
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 27
+  has: 'function submitContractUpgrade(bytes memory _vm) public {'
+  says: a governance message that the guardians sign installs new code in the core
+  for:
+  - justification
+  - action
+  - notes
+- id: core-upgrade-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/19c080520c3f6cfc33b52b5ad0fc9ce9712fb84f/verifier-upgrades/README.md'
+  says: on a fork, 13 of 19 stand-in guardians upgrade the core and its answers then come from the new code; 12 are refused
+  for:
+  - justification
+  - action
+  - notes
+- id: bridge-core
+  call: '0x3ee18b2214aff97000d974cf647e7c347e8fa585'
+  fn: wormhole()(address)
+  is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  says: the token bridge has messages verified by the core's proxy, the address an upgrade changes
+  for:
+  - justification
+  - notes
 - id: rotate
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Governance.sol
@@ -199,7 +224,7 @@ MayanSwap pays out a cross-chain swap to the recipient named in a Wormhole token
 
 The swap's recipient loses.
 
-`redeem` (line 165) parses the transfer with payload and calls `tokenBridge.completeTransferWithPayload` (line 183) on the Wormhole token bridge (storage slot 0, 0x3ee18b22). The bridge's `_completeTransfer` calls `wormhole().parseAndVerifyVM(encodedVm)` (Bridge.sol line 496) and requires the result valid; the core recovers each guardian signature with `ecrecover` (Messages.sol line 93) and needs 13 of 19 (quorum). The token is then paid to the recipient named in the payload (line 201) and the relayer fee to the caller (line 200). Under EIP-8151 a guardian with real code recovers no address, so once seven of the 19 cannot sign, no VAA verifies, the bridge keeps the tokens and the recipient of the swap is not paid. Whoever sends `redeem` submits the guardians' signatures and cannot make a guardian vouch, and only guardian signatures replace the guardian set, so the amended text does not cover it. The guardian's functions only pause, change the guardian or sweep (lines 307-334); the token bridge and Wormhole core are fixed in the code (no setters), and the Wormhole guardian set is replaced only by guardian-signed governance messages. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
+`redeem` (line 165) parses the transfer with payload and calls `tokenBridge.completeTransferWithPayload` (line 183) on the Wormhole token bridge (storage slot 0, 0x3ee18b22). The bridge's `_completeTransfer` calls `wormhole().parseAndVerifyVM(encodedVm)` (Bridge.sol line 496) and requires the result valid; the core recovers each guardian signature with `ecrecover` (Messages.sol line 93) and needs 13 of 19 (quorum). The token is then paid to the recipient named in the payload (line 201) and the relayer fee to the caller (line 200). Under EIP-8151 a guardian with real code recovers no address, so once seven of the 19 cannot sign, no VAA verifies, the bridge keeps the tokens and the recipient of the swap is not paid. Whoever sends `redeem` submits the guardians' signatures and cannot make a guardian vouch, and only guardian signatures replace the guardian set, so the amended text does not cover it. The guardian's functions only pause, change the guardian or sweep (lines 307-334); the token bridge and Wormhole core are fixed in the code (no setters), and the Wormhole guardian set is replaced only by guardian-signed governance messages. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13. The core itself can be upgraded by a message that 13 of its 19 guardians sign (submitContractUpgrade), and the new code then answers the check made here (core-upgrade-run).
 
 ### Checks
 
@@ -214,3 +239,4 @@ The swap's recipient loses.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
 - 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
+- 2026-12-27: #5701: CRITICAL to HIGH by the census session's reading on #5690 (#5330's Q1) and R4: Wormhole's guardians can upgrade the core's check.

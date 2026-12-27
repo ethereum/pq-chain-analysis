@@ -3,8 +3,8 @@ id: nttmanager-e75d09c2-rotate-signer-before-migrating
 format: 2
 title: NTT manager transfers stop if Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can change keys first."
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can upgrade the core."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
+action: "Have Wormhole's guardians upgrade the core's signature check, or install a new set, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
@@ -59,6 +59,23 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: core-upgrade
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 27
+  has: 'function submitContractUpgrade(bytes memory _vm) public {'
+  says: a governance message that the guardians sign installs new code in the core
+  for:
+  - justification
+  - action
+  - notes
+- id: core-upgrade-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/19c080520c3f6cfc33b52b5ad0fc9ce9712fb84f/verifier-upgrades/README.md'
+  says: on a fork, 13 of 19 stand-in guardians upgrade the core and its answers then come from the new code; 12 are refused
+  for:
+  - justification
+  - action
+  - notes
 - id: impl
   storage: '0xe75d09c28a2198770576df3163f3627874cfefe5'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -218,7 +235,7 @@ checks:
 
 ## What happens
 
-This token manager pays out users' tokens when a Wormhole message arrives. Whoever submits it can't make a guardian vouch, so once seven of the 19 guardians' accounts take real code, no message passes and the tokens stay locked. Its owner is a dead address, so nobody can change that.
+This token manager pays out users' tokens when a Wormhole message arrives. Whoever submits it can't make a guardian vouch, so once seven of the 19 guardians' accounts take real code, no message passes and the tokens stay locked. Its owner is dead; only the core can be upgraded.
 
 ## Evidence
 
@@ -230,7 +247,7 @@ This token manager pays out users' tokens when a Wormhole message arrives. Whoev
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The manager owner address cannot act. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The manager owner address cannot act. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The core itself can be upgraded by a message that 13 of its 19 guardians sign (submitContractUpgrade), and the new code then answers the check made here (core-upgrade-run).
 
 ### Checks
 
@@ -248,3 +265,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum (seven migrated guardians stop the path, one does not).
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. The manager's own owner is the dead address.
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
+- 2026-12-27: #5701: CRITICAL to HIGH by the census session's reading on #5690 (#5330's Q1) and R4: Wormhole's guardians can upgrade the core's check.

@@ -3,8 +3,8 @@ id: nttmanager-495fe6c2-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can change keys first."
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can upgrade the core."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
+action: "Have Wormhole's guardians upgrade the core's signature check, or install a new set, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
@@ -59,6 +59,23 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: core-upgrade
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 27
+  has: 'function submitContractUpgrade(bytes memory _vm) public {'
+  says: a governance message that the guardians sign installs new code in the core
+  for:
+  - justification
+  - action
+  - notes
+- id: core-upgrade-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/19c080520c3f6cfc33b52b5ad0fc9ce9712fb84f/verifier-upgrades/README.md'
+  says: on a fork, 13 of 19 stand-in guardians upgrade the core and its answers then come from the new code; 12 are refused
+  for:
+  - justification
+  - action
+  - notes
 - id: transceivers
   call: '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
   fn: getTransceivers()(address[])
@@ -230,7 +247,7 @@ This manager holds 1,000 WUD for cross-chain transfers and releases it on a Worm
 
 ### Mechanism
 
-The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBase requires the attestation before NttManager transfers the locked token. The threshold is 2 of 2 transceivers. The owner is dead, so neither setTransceiver nor upgrade can be called.
+The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBase requires the attestation before NttManager transfers the locked token. The threshold is 2 of 2 transceivers. The owner is dead, so neither setTransceiver nor upgrade can be called. The core itself can be upgraded by a message that 13 of its 19 guardians sign (submitContractUpgrade), and the new code then answers the check made here (core-upgrade-run).
 
 ### Checks
 
@@ -245,3 +262,4 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. The manager's own owner is the dead address.
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
+- 2026-12-27: #5701: CRITICAL to HIGH by the census session's reading on #5690 (#5330's Q1) and R4: Wormhole's guardians can upgrade the core's check.

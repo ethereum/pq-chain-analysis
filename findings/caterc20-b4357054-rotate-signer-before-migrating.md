@@ -3,8 +3,8 @@ id: caterc20-b4357054-rotate-signer-before-migrating
 format: 2
 title: PORT3 token mints from other chains stop if Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, tokens sent here never arrive; only guardians can change keys first."
+severity: HIGH
+justification: "If seven guardians' accounts take real code, tokens sent here never arrive; only guardians can upgrade the core."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
+action: "Have Wormhole's guardians upgrade the core's signature check, or install a new set, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
@@ -59,6 +59,23 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: core-upgrade
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 27
+  has: 'function submitContractUpgrade(bytes memory _vm) public {'
+  says: a governance message that the guardians sign installs new code in the core
+  for:
+  - justification
+  - action
+  - notes
+- id: core-upgrade-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/19c080520c3f6cfc33b52b5ad0fc9ce9712fb84f/verifier-upgrades/README.md'
+  says: on a fork, 13 of 19 stand-in guardians upgrade the core and its answers then come from the new code; 12 are refused
+  for:
+  - justification
+  - action
+  - notes
 - id: rotate
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Governance.sol
@@ -326,11 +343,11 @@ This token mints PORT3 when a Wormhole message says it was sent from another cha
 
 ### Mechanism
 
-Holders lose what they burned elsewhere and can't have minted here. The token has no owner, no setter and no upgrade, so only a new guardian set helps.
+Holders lose what they burned elsewhere and can't have minted here. The token has no owner, no setter and no upgrade, so only the core's guardians can help.
 
 bridgeIn (line 2257, no caller check) calls wormhole().parseAndVerifyVM (line 2261), checks the emitter against the registered token contracts, and mints to the recipient the message names (line 2285). A guardian with real code stops counting under EIP-8151; once too few guardians are left for 13 signatures, bridgeIn reverts. A transfer burned on another chain (line 2231, in the code here) then cannot be minted on Ethereum. setWormhole is internal and called only in initialize (line 2197), which is onlyOwner and closed once the token is initialized; mint (line 2292) is onlyOwner too, and owner() is the zero address.
 
-The path is open: a guardian-signed message of June 2025 passes one block before it was mined, from an unrelated sender too. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
+The path is open: a guardian-signed message of June 2025 passes one block before it was mined, from an unrelated sender too. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13. The core itself can be upgraded by a message that 13 of its 19 guardians sign (submitContractUpgrade), and the new code then answers the check made here (core-upgrade-run).
 
 ### Checks
 
@@ -346,3 +363,4 @@ The path is open: a guardian-signed message of June 2025 passes one block before
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
 - 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
+- 2026-12-27: #5701: CRITICAL to HIGH by the census session's reading on #5690 (#5330's Q1) and R4: Wormhole's guardians can upgrade the core's check.

@@ -3,8 +3,8 @@ id: contract-853046a4-rotate-signer-before-migrating
 format: 2
 title: SwiftDest settlements stop if Wormhole guardians take real code
 status: confirmed
-severity: CRITICAL
-justification: "If seven guardians' accounts take real code, open orders' deposits lock for good; only guardians can change keys first."
+severity: HIGH
+justification: "If seven guardians' accounts take real code, open orders' deposits lock for good; only guardians can upgrade the core."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
+action: "Have Wormhole's guardians upgrade the core's signature check, or install a new set, before seven guardians' accounts take real code."
 evidence_level: bytecode
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
@@ -59,6 +59,23 @@ reviews:
 related: []
 unfixed: third-party
 checks:
+- id: core-upgrade
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 27
+  has: 'function submitContractUpgrade(bytes memory _vm) public {'
+  says: a governance message that the guardians sign installs new code in the core
+  for:
+  - justification
+  - action
+  - notes
+- id: core-upgrade-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/19c080520c3f6cfc33b52b5ad0fc9ce9712fb84f/verifier-upgrades/README.md'
+  says: on a fork, 13 of 19 stand-in guardians upgrade the core and its answers then come from the new code; 12 are refused
+  for:
+  - justification
+  - action
+  - notes
 - id: core
   call: '0x853046a47ef8abc462887815db30836c295dbf18'
   fn: wormhole()(address)
@@ -171,7 +188,7 @@ This contract holds users' deposits for cross-chain swaps until a Wormhole messa
 
 A solver fills the user's order on the other chain and is repaid from the deposit here by a guardian-signed unlock message; the deposit of an unfilled order comes back the same way.
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The core itself can be upgraded by a message that 13 of its 19 guardians sign (submitContractUpgrade), and the new code then answers the check made here (core-upgrade-run).
 
 ### Checks
 
@@ -185,3 +202,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. Nothing in this contract replaces the verifier.
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).
+- 2026-12-27: #5701: CRITICAL to HIGH by the census session's reading on #5690 (#5330's Q1) and R4: Wormhole's guardians can upgrade the core's check.
