@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Schnorr-through-ecrecover check settled by verify-own/verify-own-bad calls; P()/G() stored x keys, operator and guardian signature reverts, no proxy, upgradeTo or owner on the node"
   claims: "612f8840db6a057d7bfe430e4a0e52be9fd107552deeb75fd9fab420d007e9a8"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 25 checks pass; the public Schnorr check accepts a valid signature and refuses a changed message, and the vault has no owner or upgrade."
+  claims: "b93fdee4ca74fc5936864a587a8c08f0d693a6f93a91bd505022de8ae68d62f1"
 related: []
 ---
 

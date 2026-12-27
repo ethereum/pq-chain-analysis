@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payments-adapter, payments-asks-inclusion and payments-settles show 0xd8650559 settling withdrawals on the oracle's answer; btcy-supply shows no users yet"
   claims: "a731bbee4df16f22b9370e3742f3f7ec95fc8d1b01f12b9b68abad7939eeabba"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 34 checks pass; the oracle's verifier is a fixed RISC Zero Groth16 BN254 verifier, and the payment contract fixes the adapter that reads that state."
+  claims: "b558d187bf1fece1bebe74c369e7da3484f0e597c5cd691d12ae5f00082c995e"
 related: []
 ---
 

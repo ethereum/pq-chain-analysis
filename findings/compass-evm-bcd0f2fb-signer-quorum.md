@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: check_validator_signatures (98-113) gates submit_batch, which pays any receivers any amounts; the stored checkpoint matches set 9's three validators (set-three passes it, set-two fails)"
   claims: "0946900414e0db96f0fa973fcd7bbfbbe5b07706c22c552702c4eb0f52ba34b4"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 25 checks pass; payouts and calls need the three-validator ECDSA quorum, update_valset only replaces validators, and the code has no upgrade or owner."
+  claims: "edd3fdce700aaea01a44e2a083f9a8189b03f733804f39dc6f9df15f01e098c7"
 related:
 - compassevm-bcd0f2fb-rotate-signer-before-migrating
 ---

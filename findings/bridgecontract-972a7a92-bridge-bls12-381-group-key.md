@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this ETH at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "74512f0a1d0cab0815dfa450718fa31dbc4a3be5ebac7cee5dc4f0cac60b099e"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 20 checks pass; withdraw and mint verify the epoch BLS12-381 group key, and the fork log shows one new epoch blocks the owner from closing or resetting the key."
+  claims: "13eb613e8f402830ed3555b0c62a3947db391a7bb5cb356c267a792d56d7979d"
 related: []
 ---
 

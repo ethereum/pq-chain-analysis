@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26598000: withdrawals need a signature by a TEE key admitted through an AWS Nitro attestation checked with P-384 ECDSA against a pinned root; registerTee is permissionless once the PCR0 is approved; trust root immutable, no owner: PQ-32, MEDIUM like the carded sibling."
   claims: "461b077d17292bc04a57bc3b413dbd6af805392c4f13e58514aa2613381240b4"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 20 checks pass; withdrawals and freeze refunds still need an admitted TEE signature, the Nitro trust contracts are immutable, and the owner can still initialize."
+  claims: "4a58525685d899f048eba1d2d4a8d75a212221087f9345a73c9db218ab278925"
 related: []
 ---
 
