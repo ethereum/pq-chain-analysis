@@ -19,10 +19,10 @@ Logs:
   refused: K passing ownership on (Ownable: caller is not the owner)
   refused: the same proof a second time (stand-in PQ check failed)
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 13.87ms (13.65ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 110.87ms (110.66ms CPU time)
 
 Ran 3 tests for test/Dvn.t.sol:DvnTest
-[PASS] test_5c9e2fbe() (gas: 1808040)
+[PASS] test_5c9e2fbe() (gas: 1954340)
 Logs:
   ok: before the change, the verifier passes a message forged with its key
   ok: the forged message is committed
@@ -35,6 +35,8 @@ Logs:
   refused: K's signature before the transaction (DVN: invalid signature)
   refused: the calls without the stand-in proof (stand-in PQ check failed)
   refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: a forger with K's key points K's account at his own code
+  ok: K's account runs the forger's code
   ok: one transaction: K becomes signer, passes the message, is removed; the message is delivered
   ok: the rightful recipient holds 1,000,000 tokens
   ok: C still owns the verifier
@@ -43,7 +45,7 @@ Logs:
   refused: committing a message the verifier has not passed (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-[PASS] test_82931035() (gas: 1929572)
+[PASS] test_82931035() (gas: 2075881)
 Logs:
   ok: before the change, the verifier passes a message forged with its key
   ok: the forged message is committed
@@ -58,6 +60,8 @@ Logs:
   refused: K's signature before the transaction (DVN: invalid signature)
   refused: the calls without the stand-in proof (stand-in PQ check failed)
   refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: a forger with K's key points K's account at his own code
+  ok: K's account runs the forger's code
   ok: one transaction: K becomes signer, passes the message, is removed; the message is delivered
   ok: the rightful recipient holds 1,000,000 tokens
   ok: C still owns the verifier
@@ -66,7 +70,7 @@ Logs:
   refused: committing a message the verifier has not passed (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-[PASS] test_multipools_5db1ccc7() (gas: 1810625)
+[PASS] test_multipools_5db1ccc7() (gas: 1956925)
 Logs:
   ok: before the change, the verifier passes a message forged with its key
   ok: the forged message is committed
@@ -79,6 +83,8 @@ Logs:
   refused: K's signature before the transaction (DVN: invalid signature)
   refused: the calls without the stand-in proof (stand-in PQ check failed)
   refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: a forger with K's key points K's account at his own code
+  ok: K's account runs the forger's code
   ok: one transaction: K becomes signer, passes the message, is removed; the message is delivered
   ok: the rightful recipient holds 1,000,000 tokens
   ok: C still owns the verifier
@@ -87,7 +93,7 @@ Logs:
   refused: committing a message the verifier has not passed (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 80.12ms (79.94ms CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.57s (1.57s CPU time)
 
 Ran 1 test for test/Landscape.t.sol:LandscapeTest
 [PASS] test_orders() (gas: 1423618)
@@ -102,10 +108,10 @@ Logs:
   ok: the rightful buyer holds the entity
   refused: the same order a second time (0xdfd6cfc7)
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 45.63ms (45.50ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 56.29ms (56.19ms CPU time)
 
 Ran 3 tests for test/Pangea.t.sol:PangeaTest
-[PASS] test_pangeaV3_bridge() (gas: 2181728)
+[PASS] test_pangeaV3_bridge() (gas: 2328082)
 Logs:
   ok: the other verifier's approval is given
   refused: that approval alone (0x4c3118d4)
@@ -122,6 +128,8 @@ Logs:
   refused: K's signature before the transaction (0x42c8b573)
   refused: the calls without the stand-in proof (stand-in PQ check failed)
   refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: a forger with K's key points K's account at his own code
+  ok: K's account runs the forger's code
   ok: one transaction: K becomes signer, passes the message, is removed; the message is delivered
   ok: the rightful recipient holds the coins
   ok: C is still the admin
@@ -132,7 +140,7 @@ Logs:
   refused: committing it on the other verifier's approval alone (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-[PASS] test_pangeaV3_token() (gas: 2160922)
+[PASS] test_pangeaV3_token() (gas: 2307275)
 Logs:
   ok: the other verifier's approval is given
   refused: that approval alone (0x4c3118d4)
@@ -149,6 +157,8 @@ Logs:
   refused: K's signature before the transaction (0x42c8b573)
   refused: the calls without the stand-in proof (stand-in PQ check failed)
   refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: a forger with K's key points K's account at his own code
+  ok: K's account runs the forger's code
   ok: one transaction: K becomes signer, passes the message, is removed; the message is delivered
   ok: the rightful recipient holds the coins
   ok: C is still the admin
@@ -159,7 +169,7 @@ Logs:
   refused: committing it on the other verifier's approval alone (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-[PASS] test_pangea_token() (gas: 2130620)
+[PASS] test_pangea_token() (gas: 2276973)
 Logs:
   ok: the other verifier's approval is given
   refused: that approval alone (0x4c3118d4)
@@ -176,6 +186,8 @@ Logs:
   refused: K's signature before the transaction (0x42c8b573)
   refused: the calls without the stand-in proof (stand-in PQ check failed)
   refused: a copied proof with other calls (stand-in PQ check failed)
+  ok: a forger with K's key points K's account at his own code
+  ok: K's account runs the forger's code
   ok: one transaction: K becomes signer, passes the message, is removed; the message is delivered
   ok: the rightful recipient holds the coins
   ok: C is still the admin
@@ -186,7 +198,7 @@ Logs:
   refused: committing it on the other verifier's approval alone (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 43.98ms (43.80ms CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 31.24ms (31.09ms CPU time)
 
 Ran 1 test for test/Rewards.t.sol:RewardsTest
 [PASS] test_route() (gas: 1577920)
@@ -207,6 +219,6 @@ Logs:
   refused: replay of K's signature (Invalid Signature)
   refused: the same proof a second time (stand-in PQ check failed)
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 10.84ms (10.70ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 8.92ms (8.81ms CPU time)
 
-Ran 5 test suites in 195.64ms (194.43ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
+Ran 5 test suites in 1.79s (1.78s CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)
