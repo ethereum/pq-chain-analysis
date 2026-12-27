@@ -2,9 +2,9 @@
 id: cegaentry-7a67d5eb-pyth-settlement-price
 format: 2
 title: Cega vaults settle on Pyth prices that forged guardian keys could fake
-status: candidate
+status: confirmed
 severity: LOW
-justification: A forged Pyth price misprices the settlement of users' deposits; Cega's admin multisig can switch the price source.
+justification: A forged price would misprice a new vault's settlement; none waits now, and either Cega admin can switch the source.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0x1ddf7c4c98a78b492bb4a2881358f183d94c9806"
 value:
-  usd: 28776
-  whose: users
-  basis: escrow
+  usd: 0
+  whose:
+  basis: held
 activity:
   txs_90d:
   last:
@@ -266,12 +266,48 @@ checks:
   says: the same multisig is the treasury proxy's admin
   for:
   - notes
+- id: admin-key
+  call: "0x954939b7bea8c79e337ba11f42e55c639928b4df"
+  fn: isCegaAdmin(address)(bool)
+  args: ["0x2ca8b500a3890381503df23fb4ca95964a061bf7"]
+  is: true
+  says: "a second account, 0x2ca8b500, also holds the CegaAdmin role"
+  for: [justification, notes]
+- id: admin-key-code
+  code: "0x2ca8b500a3890381503df23fb4ca95964a061bf7"
+  is: empty
+  says: "that account is a plain key account"
+  for: [notes]
+- id: waiting-vault
+  call: "0x7a67d5eb2d6684d3e899575aaaa5ab31b79890c2"
+  fn: getVault(address)(uint128,uint64,uint16,uint16,uint32,address,uint40,uint8,uint8,bool,bool)
+  args: ["0xda210be555caeb64cc2f93f48f7914b70aac5c74"]
+  is: [1108136986301369863, 931, 1500, 200, 86, "0x2d72004d08d46ebff5adf1e6446897573a0770f6", 1720101600, 5, 2, false, true]
+  says: "the one vault awaiting settlement that holds assets is defaulted (last word) and priced by Pendle (source 2), not Pyth"
+  for: [what, justification, notes]
+- id: defaulted-refused
+  source: "0xa1d585aa450ea21c1850cfda15f14428a6708522"
+  file: contracts/cega-strategies/dcs/lib/DCSLogic.sol
+  line: 716
+  has: "require(!vault.isDefaulted, Errors.TRADE_DEFAULTED);"
+  says: "a defaulted vault cannot be settled"
+  for: [what, notes]
+- id: vault-states
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/5350f85c559de83bab49fc2d48dabd0112dea37d/option-venues/README.md
+  says: "none of the 506 vaults is traded; the six awaiting settlement are defaulted, and the five on Pyth hold nothing"
+  for: [what, justification, notes]
 sources:
 - who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Forged guardian keys can store a false Pyth price; no vault waits for one at the block; either CegaAdmin holder can switch the source. LOW. Every check re-ran."
+  claims: "cfe325521c39fd30658c83cb3ce16cbf96f620de5c3c1e2af238b574014caa9f"
 related:
 - pythupgradable-4305fb66-guardian-signatures
 - wormhole-98f3c9e6-guardian-signatures
@@ -279,7 +315,7 @@ related:
 
 ## What happens
 
-Cega's vault router settles structured-product vaults at prices its Pyth adapter stores. Anyone may store a price from a Pyth update, which Wormhole guardians sign with ECDSA. Forging the guardian quorum sets a false settlement price and shifts depositors' funds in the treasury to the trade winner.
+Cega's vault router settles option vaults at prices its Pyth adapter stores. Anyone may store a price from a Pyth update, which Wormhole guardians sign with ECDSA, so forged keys could set a false price and shift depositors' funds. No vault waits for a Pyth price now; a new trade would.
 
 ## Evidence
 
@@ -293,20 +329,16 @@ Cega's vault router settles structured-product vaults at prices its Pyth adapter
 
 The router (a diamond whose owner is the AddressManager) sends dcsSettleVault to DCSVaultEntry 0xa1d585aa. At expiry, checkTradeExpiry (DCSLogic 362-411) reads the final spot price: a per-vault admin override, else OracleEntry 0x7c9a5aaa, which returns a global admin override or the vault's adapter; the Pyth source is 0x271aca3e. Its updateAssetPrices takes any caller's update data, has Pyth 0x4305fb66 parse it within 4 s before to 10 s after the timestamp, and stores the result. The price decides whether the vault converts; settleVault then pays the deposits from the treasury to the trade winner. A forged Pyth update (13 guardian keys) at the expiry timestamp forces or blocks conversion against depositors. FCN vaults read the same oracle for knock-in barriers (FCNVaultLogic 70, 502).
 
-Rating: (1) a CRQC holder misprices settlement of users' deposits; (2) the CegaAdmin role, held by a 2-signature multisig, can switch the adapter or set overrides with one setting; (3) one known operator: LOW. The settlement path is open at the block (not paused); a dispute or override set by an admin key is not counted as protection.
+Rating: (1) a CRQC holder misprices settlement of users' deposits; (2) the CegaAdmin role, held by a 2-signature multisig and by one plain key account, can switch the adapter or set overrides with one setting; (3) one known operator: LOW. The path is open for a new trade (not paused) and dormant today; a dispute or override set by an admin key is not counted as protection.
 
 ### Checks
 
-- Block 26,650,000. Value: the treasury's USDC, USDT, WBTC and 2.762715809590197196 ETH (eth_getBalance), at Chainlink's ETH and BTC answers: about $28,776; the router itself holds nothing.
+- Block 26,650,000. The router holds nothing. The treasury holds about $28,776 (USDC, USDT, WBTC and 2.762715809590197196 ETH), which a forged price cannot reach today: none of the 506 vaults is traded, and the six awaiting settlement are defaulted, which settleVault refuses.
 - The CegaAdmin multisig is also the treasury's proxy admin. Its 6 owners (getOwners) were read; stETH balance 0.
-- AccessControl does not enumerate holders; only the deployer and the multisig were tested.
+- CegaAdmin holders, from every RoleGranted and RoleRevoked log since block 18,670,829: the multisig and 0x2ca8b500, granted at block 19,870,216. The deployer's was revoked at block 18,901,311.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-17: filed for #3368; proposed LOW (one known operator).
-
-### Questions
-
-- Does any other account hold CegaAdmin (RoleGranted logs since block 18,670,829)?
-- Does any vault await settlement at the block, so that the path is in use and not only open?
+- 2026-12-27: both questions answered: a second account, a plain key, holds CegaAdmin; no vault waits for a Pyth price. Value moved from the treasury's holdings to 0, since a forged price cannot reach them today. Confirmed at LOW.

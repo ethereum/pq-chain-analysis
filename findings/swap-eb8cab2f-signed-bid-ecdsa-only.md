@@ -2,7 +2,7 @@
 id: swap-eb8cab2f-signed-bid-ecdsa-only
 format: 2
 title: Ribbon's Swap takes bidders' approved tokens on ECDSA-only bid signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged bid takes a bidder's approved tokens; only an upgrade by the admin multisig can change the check.
 category: quantum-exposure
@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0x223d59fa315d7693df4238d1a5748c964e615923"
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 111987
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -131,12 +131,36 @@ checks:
   is: 985
   says: 985 offers have been opened on this contract
   for: [notes]
+- id: approval-top
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: allowance(address,address)(uint256)
+  args: ["0x9b2430d6da522422091be37cc7b60f73822f5b9b", "0xeb8cab2f4663247db8eafb556f498c861bb4e161"]
+  is: 115792089237316195423570985008687907853269984665640564039457584007888035501471
+  says: "the largest approver has an all but unlimited USDC allowance to Swap"
+  for: [what, whose, notes]
+- id: approval-top-balance
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0x9b2430d6da522422091be37cc7b60f73822f5b9b"]
+  is: 34601361636
+  says: "that approver holds 34,601.36 USDC"
+  for: [what, whose, notes]
+- id: approvals
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/a37e3a89e086ed1f6e8113175e9b2183e1fc3282/option-venues/README.md
+  says: "36 accounts could lose 59,842 USDC, 16.26 WETH, 0.317 WBTC, 151.9 AAVE, 0.199 rETH and 3.1 UNI to forged bids at the block"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A forged bid takes a bidder's approved tokens and anyone can open the offer; 36 approvers can lose about $112,000 in seven tokens; the admin Safe can upgrade. MEDIUM."
+  claims: "6acd998a4bce51b3f9092f443494fd5607d288a9543e02bf6029e8b38872e463"
 related: []
 ---
 
@@ -157,15 +181,12 @@ createOffer (lines 132-187) is open to anyone: the caller becomes the seller of 
 
 ### Checks
 
-- Block 26,650,000: implementation slot 0xa37e…4b08, whose verified contracts/utils/Swap.sol is identical to ribbon-v2 at commit 9a7c788f. Admin slot 0x223d…5923, a Safe with threshold 2 and three owners. owner() 0x77da…dcc4 can only set fees (111-118) and price feeds (609-615). offersCounter 985. Holds nothing ($0): the exposed value is bidders' allowances to this address.
+- Block 26,650,000: implementation slot 0xa37e…4b08, whose verified contracts/utils/Swap.sol is identical to ribbon-v2 at commit 9a7c788f. Admin slot 0x223d…5923, a Safe with threshold 2 and three owners. owner() 0x77da…dcc4 can only set fees (111-118) and price feeds (609-615). offersCounter 985. It holds nothing itself. The value is what a forged bid can take at the block, in seven main tokens: the smaller of allowance and balance over 36 accounts, 59,842.01 USDC, 16.2553 WETH, 0.3172 WBTC, 151.92 AAVE, 0.1989 rETH and 3.10 UNI. The bidders' allowances in 978 other tokens, mostly option tokens, were not read.
 - Rating, exposure table: (1) a CRQC takes approved bidders' tokens, including bidders who moved to post-quantum accounts; post-quantum accounts cannot bid. (2) The fix is an upgrade by the admin Safe. (3) MEDIUM.
 - Ruled out: an ERC-1271 path and a pause (selectors absent from the implementation).
-
-### Questions
-
-- Which accounts still hold allowances to this address for a bidding token, and how much? Not read (no wide log scan).
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-17: filed for #3368, MEDIUM (exposure rubric, step 3: upgrade by the admin Safe).
+- 2026-12-27: the open question answered (who still has approvals, and how much); value moved from what the contract holds to those approvals; confirmed.
