@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover secret check (SwapCreator.sol:135-139, 387-389), late claim refused 0x497df9d1, upgradeTo reverts, empty EIP-1967 slot, balance 0.0084 ETH = pending swap deposit"
   claims: "ada681a0cbf676bb5dee933fe089325ac922d6aefd76ff617c850cce0455a892"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: the runnable checks pass; the claim checks the revealed swap secret, so code at that address blocks the claim."
+  claims: "ada681a0cbf676bb5dee933fe089325ac922d6aefd76ff617c850cce0455a892"
 related: []
 ---
 
