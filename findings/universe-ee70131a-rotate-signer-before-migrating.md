@@ -187,7 +187,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all three mints recover a MINTER_ROLE holder; the default admin can grant the role to a new key by a direct call: PQ-17, INFORMATIONAL."
-  claims: "433188154be186442b048bc19a357fbfdf6e3b2f53e185c9e8ce30c7f95cd5da"
+  claims: "40e5567a92d7343706d4bae167c271bc6a90b7a195222ec28ebd8da88bf8914c"
 related: []
 ---
 
@@ -211,7 +211,7 @@ mint, mintForeclosure and mintWithDiamonds (Universe.sol lines 54-113) hash the 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch: the three mint functions call only ECDSA.recover (lines 61, 78, 99).
 - Ruled out: a rated issue: no fixed gas is given to the precompile (ECDSA.recover uses the ecrecover builtin), and a mint voucher is not something another party already paid for: the buyer pays in the same mint call, and vouchers expire.
-- Ruled out: Diamonds (0xed28b5225f912b327c95f8e3b12a82999d098cfa), deployed by this contract, has its own signed mint and withdraw with the same minter key; it is a separate address and not covered by this card.
+- Ruled out: the Diamonds contract that this contract deployed has its own signed mint and withdraw with the same minter key; it is a separate address and not covered by this card.
 - Ruled out: the minter is not a contract: no code at 0x5d53...1529 at the block.
 
 ### History
