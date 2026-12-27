@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signers is written only in the constructor; NewSigners at deployment names 0x80f3c988, still a codeless signer at the block"
   claims: "5dd1a429d72561dd0c0ce223299a35a491cff8ce55e418e57775137b92bc657e"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "fabda29df7189b5ac6ac363921d760bacd28d4948c95cd9b90cb64a97a6149e0"
 related:
 - offchainresolver-31d4bc06-fixed-signer
 ---

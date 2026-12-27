@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered key in signers (OffChainResolver.sol 98-101); two codeless keys listed and a live owner at the block"
   claims: "2f3496d0d00d29b8ac787ed2f31c58dce116b58adfce21c7f011a30f7856fc3a"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "bfb8954aba7ae6f442297c0de3a0b4f239470b53fe15c223b478b768428d8ec9"
 related:
 - offchainresolver-0eb8b476-rotate-signer-before-migrating
 ---

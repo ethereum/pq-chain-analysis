@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after narrowing one log range to 1,000 blocks; the NewSigners event at 24,202,700 lists the gateway key; all checks pass; rating as before."
   claims: "7c222e1d634e5853693d6bbfab84f8b76c40709dcbfc5ce7e91e9ba37053fee6"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; One name uses it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "f78c9793595ec6e888297b4cff4349dc80b589dd89bf80046049ffaec146b180"
 related:
 - offchainresolver-328949ae-rotate-signer-before-migrating
 ---

@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: facet.eth resolver accepts answers on a listed key's forgeable signature."
   claims: "149e5b529f0911b7591b8d050b07b44939d4835a3b4c4ebc6f1b029d3cd3caa5"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; One name uses it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "d167986982503920e455d500bc67b2ab67ce4870aa4610e7a07613cf35d446af"
 related:
 - l1resolver-9ebf72db-rotate-signer-before-migrating
 ---

@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold on the re-run checks: curvy.name resolver accepts answers on a forgeable ECDSA signature."
   claims: "3485402da1031b2da33572079d8127e067df24fbce6571bff755f0ea7c1639c7"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; One name uses it, with one owner in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "b9e7122401081eadabc3ca743cd47bbcbd1fb37224e09e7c0c13e82186ff61c5"
 related:
 - offchainresolver-dedfa3eb-rotate-signer-before-migrating
 ---

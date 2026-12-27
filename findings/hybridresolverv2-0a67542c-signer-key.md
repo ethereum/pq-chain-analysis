@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires an ECDSA-recovered signer the contract stores; a codeless signer and the key that replaces it read at the block"
   claims: "90062abf7d29153b34e952b2f228c0c0dfbcbeab42d9d172d52c16c43cd62e34"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; Four names use it, with three owners in all: up to ten owners decide the fix, so MEDIUM (the census session's #2876 ruling)."
+  claims: "f5e9dec6ac158f5c778373c731b662495b7c9a6fda133878d08ffe80d8ad7b33"
 related:
 - hybridresolverv2-0a67542c-rotate-signer-before-migrating
 ---
