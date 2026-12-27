@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a module that checks post-quantum signatures and make it the default; pause the bridge if a forgery got in first."
+action: "Deploy a post-quantum module and make it the default; move ownership to a post-quantum account; pause if a forgery got in."
 evidence_level: bytecode
 checks:
 - id: vt
@@ -475,6 +475,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vt and set-in-code show 2 of 3 in-code validators via ecrecover; default-ism routes 0x250ba4e7 (155M DAI) through it; owner, limit and claim checks hold"
   claims: "fb032091ce6d12947f331e617b87dc2307a7dc4f25c4f9205cc14916de529fba"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM backed: same live owner owns Mailbox 0xbc9de608 (default = this module), proxy admin, bridge; setDefaultIsm owner-only; I ran the swap there: reject stub refuses, accept stub delivers"
+  claims: "14f1c7ccade9bd027fc02b62cba3339782d5e48721de997210cef473a26ada73"
 related:
 - contract-a461d036-fixed-signer
 ---
@@ -511,6 +517,7 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 
 ### History
 
-- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: scaffolded at block 26700000.
 - 2026-12-25: re-rated MEDIUM to LOW (exposure rubric, step 3): the Mailbox's owner can switch to another module with one setter call.
 - 2026-12-26: LOW to MEDIUM: no post-quantum module is deployed to switch to (the owner's reason of 2026-12-26 for LayerZero applications, applied here).
+- 2026-12-27: #5786: action corrected.
