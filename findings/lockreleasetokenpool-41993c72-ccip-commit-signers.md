@@ -177,6 +177,57 @@ checks:
   for:
   - name
   - notes
+- id: safe-threshold
+  call: '0xbe760c1f66180c27f676de0d0c6e6ec825e01c18'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: the Safe acts on 4 signatures
+  for:
+  - notes
+  - action
+- id: safe-owners
+  call: '0xbe760c1f66180c27f676de0d0c6e6ec825e01c18'
+  fn: getOwners()(address[])
+  is:
+  - '0x45dd9fe504445325dd3034b815007b6f7024413d'
+  - '0x181fa4c518dd99b83e9d9508df7337e07820ed90'
+  - '0xba430e784fe11adbc20fa1a99193eed87acd68c7'
+  - '0xe72bb9d10f6ea936d7d4507d298ab867128af54c'
+  - '0xc7f81b58ec3937d11bf4ba74c04ff69e944423f2'
+  - '0x27f05308f4b80242d3dca1d5e9c3ae976098e9c8'
+  - '0x5b7b54c8bf4f5a4cc9b04bc45c76701fa73fe4d0'
+  says: the Safe has 7 owners, listed here
+  for:
+  - notes
+  - action
+- id: safe-no-guard
+  storage: '0xbe760c1f66180c27f676de0d0c6e6ec825e01c18'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the Safe has no transaction guard set
+  for:
+  - notes
+- id: own-sets-router
+  call: '0x41993c7228221403723b37d9f0b5f162c2902aa8'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0xbe760c1f66180c27f676de0d0c6e6ec825e01c18'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x41993c7228221403723b37d9f0b5f162c2902aa8'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -189,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: releaseOrMint pays out after the router-listed off-ramp validates, the lane is uncursed at block, and the off-ramp's commit quorum recovers ECDSA signatures with ecrecover; the owner can change the router, so MEDIUM fits."
   claims: "c26a0ca26c4449a221e625edc53e2f6992adaee4351d782e14c8fab05f786e97"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Safe 4 of 7 (owners listed, no guard); owner's setRouter works, stranger refused; 1.1M + 26.4M/day matches; MEDIUM holds"
+  claims: "2cea49921574137899899a53ce197c3eb18230721915681974242e2359f47fe5"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

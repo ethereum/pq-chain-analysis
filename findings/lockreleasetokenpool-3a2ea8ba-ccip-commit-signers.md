@@ -160,6 +160,123 @@ checks:
   for:
   - name
   - notes
+- id: tl-delay
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getMinDelay()(uint256)
+  is: 10800
+  says: the timelock holds every change for three hours
+  for:
+  - notes
+  - action
+- id: tl-admin-self
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: true
+  says: the timelock holds its own admin role
+  for:
+  - notes
+- id: tl-proposer-a
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  is: true
+  says: 0xe53289f3 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-b
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e'
+  is: true
+  says: 0xd9757aa5 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  is: 2
+  says: the timelock has exactly two proposers
+  for:
+  - notes
+- id: tl-executor
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  is: true
+  says: the call proxy 0xf3e54a1f holds the executor role
+  for:
+  - notes
+  - action
+- id: tl-executor-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  is: 1
+  says: the timelock has exactly one executor
+  for:
+  - notes
+- id: tl-executor-target
+  bytecode: '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  has: 44835bbba9d40deda9b64858095ecfb2693c9449
+  says: the executor's code names the timelock as the target it forwards to
+  for:
+  - notes
+  - action
+- id: tl-bypasser
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  - '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  is: true
+  says: 0x117ec8ad holds the timelock's bypasser role
+  for:
+  - notes
+  - action
+- id: tl-bypasser-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  is: 1
+  says: the timelock has exactly one bypasser
+  for:
+  - notes
+- id: own-sets-router
+  call: '0x3a2ea8bae01410425d01c2c5f488e4777daa54df'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x3a2ea8bae01410425d01c2c5f488e4777daa54df'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -172,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays any off-ramp the router lists (TokenPool.sol:228, LockReleaseTokenPool.sol:74); router lists Ronin off-ramp whose commit store uses ecrecover (OCR2Base.sol:256)"
   claims: "c4c275031e4b531d7cf17d2a32dd1645c409c195e2f2ca825bdb68ea6c90aa00"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 4 lanes 1,800 + 500/day > 43.64 held, $74,354 ok; MEDIUM holds"
+  claims: "df083dc4995a1bc171cebccfed55c3b6649688f050856ac3526b28f017d6863d"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

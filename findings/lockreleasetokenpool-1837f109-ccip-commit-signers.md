@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays any off-ramp the router lists (TokenPool.sol:228, LockReleaseTokenPool.sol:74); router lists Ronin off-ramp whose commit store uses ecrecover (OCR2Base.sol:256)"
   claims: "7903fe02b73358594f4d607ea4d8ccdd5963286cccc52924f3672b47216cc758"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 24.56M stZENT; owner a plain account 0xfa366026 (nonce 21); setRouter is owner-only (node); MEDIUM holds"
+  claims: "ea0e416e8a23025986ff245160adeedf19181412e14bc892e7e1cac3b8308d29"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

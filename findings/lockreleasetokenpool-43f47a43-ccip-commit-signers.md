@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: release runs only under a CommitStore root on f+1 ECDSA signers, the lane is uncursed at block, and the owner can change the router, so MEDIUM fits."
   claims: "da721b0e5502c0351ee299bc0d772c6d35256ff8d49a0a279923a1ca8709cf99"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane limits match: 3 lanes 2,518.5 savETH, above the 1,702.1 held; owner a plain account 0xd4d23209 (nonce 240); setRouter is owner-only (node); MEDIUM holds"
+  claims: "3e2bd63db7ccee3f5daef87007205c8b838801ef5d6b4c22fa463922d2b99075"
 related:
 - commitstore-9f592c28-rotate-signer-before-migrating
 ---

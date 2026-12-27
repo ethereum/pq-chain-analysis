@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint (LockReleaseTokenPool.sol:67,74) pays only router-listed off-ramps; Ronin off-ramp 0x9a3ed700 verifies roots of CommitStore 0xe4167750, which ecrecovers OCR signers"
   claims: "8ac983ef4ef284abcf6093bbce35a13366a8fc14adf429b21634623724130a55"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 5.37M ZENT; owner a plain account 0xfa366026 (nonce 21); setRouter is owner-only (node); MEDIUM holds"
+  claims: "b5f19b7d2de43cb17e8eaf37db2f12080498b89b17eadb8984bd04180615333e"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

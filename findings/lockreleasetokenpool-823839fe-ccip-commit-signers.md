@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26600000; node shows getToken() is ARCA, pool holds 6.65M ARCA, is the registry's pool, and the Ronin off-ramp's ECDSA commit store is unpaused."
   claims: "2c49eff717e64e6ea7fdd5c32267dd83b737df227ad4318f9ab67b60a728403e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 6.65M ARCA; owner a plain account 0x98136248 (nonce 62); setRouter is owner-only (node); MEDIUM holds"
+  claims: "02f75fb352e40f8c93562544dc129d74c841347000ad421d938bc69e36ef1ddb"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

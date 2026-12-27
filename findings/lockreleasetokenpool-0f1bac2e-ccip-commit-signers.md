@@ -205,6 +205,57 @@ checks:
   for:
   - name
   - notes
+- id: safe-threshold
+  call: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: the Safe acts on 4 signatures
+  for:
+  - notes
+  - action
+- id: safe-owners
+  call: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  fn: getOwners()(address[])
+  is:
+  - '0x6c927e5b7b895e7f41fbe8b35328ad2d5e324e79'
+  - '0xb51f89dea7df709cebb4809b40c6431361e61d0d'
+  - '0x5db416bcfc1a8b5b921f55c1e078d1f39194e99f'
+  - '0xd6bb3f9718d4f30ed2851c713275def7529d1411'
+  - '0xcfcf3c9ed3d97db54c99bdd197e59952a0973f6e'
+  - '0xb98cd8c868cf00cea934977dbe4ac090e808fb87'
+  - '0xd66a0fc924fab7476d35afe5941856ef76ba0839'
+  says: the Safe has 7 owners, listed here
+  for:
+  - notes
+  - action
+- id: safe-no-guard
+  storage: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the Safe has no transaction guard set
+  for:
+  - notes
+- id: own-sets-router
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0xf9862efc1704ac05e687f66e5cd8c130e5663ce2'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x0f1bac2ea0311130da778c1ca287204338739f73'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -223,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the value re-run (#2076): all checks still pass, the balance check still backs the held apyUSD behind value.usd, and release still needs the router-listed off-ramp's f+1 ECDSA commit quorum with the lane uncursed."
   claims: "ade542c33c3625c2b59260021588f59ec350695f952e4d06e405ead6e37885e1"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Safe 4 of 7 (owners listed, no guard); owner's setRouter works, stranger refused; widest lane 2M + 2M/day and $7,805,147 reproduce; MEDIUM holds"
+  claims: "8ddf03be5e470a0144ae71c1db837bb2ed580ec5990a75e6c66e8e4fd504d75d"
 related:
 - commitstore-9b9ec8e2-rotate-signer-before-migrating
 ---

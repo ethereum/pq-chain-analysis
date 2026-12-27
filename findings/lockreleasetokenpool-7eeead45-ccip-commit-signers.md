@@ -152,6 +152,55 @@ checks:
   for:
   - what
   - notes
+- id: safe-threshold
+  call: '0x9eba6157b4841a57c4cd3359c2bf95ee0a0363df'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: the Safe acts on 3 signatures
+  for:
+  - notes
+  - action
+- id: safe-owners
+  call: '0x9eba6157b4841a57c4cd3359c2bf95ee0a0363df'
+  fn: getOwners()(address[])
+  is:
+  - '0xf0174e32d87d3e62f412f916086ee43834b3b336'
+  - '0x7f0402f2f2b5913db4ae795969c3f3906129d534'
+  - '0xdfc76e155edf3792c3e6492fe788c712e1b3a9ec'
+  - '0xdc64ec17369a03132cc890481a0888c5bd704b89'
+  - '0x18ac302c3f572f5ebb4c605fbb2ab4458f875c7a'
+  says: the Safe has 5 owners, listed here
+  for:
+  - notes
+  - action
+- id: safe-no-guard
+  storage: '0x9eba6157b4841a57c4cd3359c2bf95ee0a0363df'
+  slot: '0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the Safe has no transaction guard set
+  for:
+  - notes
+- id: own-sets-router
+  call: '0x7eeead4571b12bc3e331e6ce2d954e1528ac2921'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x9eba6157b4841a57c4cd3359c2bf95ee0a0363df'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x7eeead4571b12bc3e331e6ce2d954e1528ac2921'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -164,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays any router-listed Ronin off-ramp (TokenPool.sol:602, LockReleaseTokenPool.sol:74), whose commit store takes ECDSA-signed roots (OCR2Base.sol:256); node: pool holds 1.33e8 POWER"
   claims: "bcf25ce8a7ddaa2dffc31ad1ae705adf559fc00deb0c37b62b32af22ba7a172e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Safe 3 of 5 (owners listed, no guard); owner's setRouter works, stranger refused; both lanes off matches; MEDIUM holds"
+  claims: "17d6cbeba2cae5882a898f1e44f2493be47c19b549afff68a11886f06616abb8"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

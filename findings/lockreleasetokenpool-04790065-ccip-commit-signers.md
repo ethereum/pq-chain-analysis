@@ -177,6 +177,156 @@ checks:
   for:
   - name
   - notes
+- id: tl-delay
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getMinDelay()(uint256)
+  is: 10800
+  says: the timelock holds every change for three hours
+  for:
+  - notes
+  - action
+- id: tl-admin-self
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: true
+  says: the timelock holds its own admin role
+  for:
+  - notes
+- id: tl-proposer-a
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xe53289f32c8e690b7173aa33affe9b6b0cb0012f'
+  is: true
+  says: 0xe53289f3 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-b
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e'
+  is: true
+  says: 0xd9757aa5 holds the timelock's proposer role
+  for:
+  - notes
+  - action
+- id: tl-proposer-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  is: 2
+  says: the timelock has exactly two proposers
+  for:
+  - notes
+- id: tl-executor
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  is: true
+  says: the call proxy 0xf3e54a1f holds the executor role
+  for:
+  - notes
+  - action
+- id: tl-executor-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  is: 1
+  says: the timelock has exactly one executor
+  for:
+  - notes
+- id: tl-executor-target
+  bytecode: '0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb'
+  has: 44835bbba9d40deda9b64858095ecfb2693c9449
+  says: the executor's code names the timelock as the target it forwards to
+  for:
+  - notes
+  - action
+- id: tl-bypasser
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  - '0x117ec8ad107976e1dbcc21717ff78407bc36aadc'
+  is: true
+  says: 0x117ec8ad holds the timelock's bypasser role
+  for:
+  - notes
+  - action
+- id: tl-bypasser-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d'
+  is: 1
+  says: the timelock has exactly one bypasser
+  for:
+  - notes
+- id: own-sets-router
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
+- id: own-sets-limit
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  fn: setChainRateLimiterConfig(uint64,(bool,uint128,uint128),(bool,uint128,uint128))()
+  args:
+  - '124615329519749607'
+  - - false
+    - '0'
+    - '0'
+  - - true
+    - '1000000000000000000000000'
+    - '1000000000000000000000'
+  from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: []
+  says: the owner can raise the pool's inbound limit for the lane by a direct call
+  for:
+  - what
+  - notes
+- id: own-limit-stranger
+  call: '0x04790065826123136eb50d9df1276f98376a6e91'
+  fn: setChainRateLimiterConfig(uint64,(bool,uint128,uint128),(bool,uint128,uint128))()
+  args:
+  - '124615329519749607'
+  - - false
+    - '0'
+    - '0'
+  - - true
+    - '1000000000000000000000000'
+    - '1000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -189,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: releaseOrMint pays out after the router-listed off-ramp validates, the lane is uncursed at block, and the off-ramp's commit quorum recovers ECDSA signatures with ecrecover; the owner can change the router, so MEDIUM fits."
   claims: "107b7560bcce4e96acca738b6c1d3dfc1fbcadb2f51a490aa62a426bd1c6ea6a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 0.0013/day lane matches; MEDIUM holds"
+  claims: "966fb10fdf74f983ae2ec9c702f1181b1ecb10cefefc5f6f7df6d1602a07cccd"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

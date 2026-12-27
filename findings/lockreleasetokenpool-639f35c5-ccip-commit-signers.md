@@ -194,6 +194,77 @@ checks:
   for:
   - name
   - notes
+- id: avo-required
+  call: '0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e'
+  fn: requiredSigners()(uint256)
+  is: 6
+  says: the wallet needs 6 signatures to act
+  for:
+  - notes
+  - action
+- id: avo-count
+  call: '0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e'
+  fn: signersCount()(uint256)
+  is: 12
+  says: the wallet has 12 signers
+  for:
+  - notes
+  - action
+- id: avo-signers
+  call: '0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e'
+  fn: signers()(address[])
+  is:
+  - '0x1d895e5cf6e5288c9a56face942e016696fb0c90'
+  - '0x2f1584337426e699f449fe4e582816f610a3249f'
+  - '0x33581f263ddd51035ab61da3b9fbc9563d5f839a'
+  - '0x45769071b5832b09cd429d0c3fa6d976cf3ff55f'
+  - '0x4604e3bfbaccb317a6ffede8bf24105f476a7329'
+  - '0x5612c18e33ff219f29d463d39bb7e68731638fac'
+  - '0x88bb9b99084dcf809c4e423b90b2dd402f04c826'
+  - '0xa32e5237e32b17e6a374dbc4c062eeeb21d69506'
+  - '0xa7615cd307f323172331865181dc8b80a2834324'
+  - '0xc0c72156c4007b727d1ca4a583d06a2ff9e554f3'
+  - '0xc7810aa3b0c6a2778eecc114b93d59b2e9da9e05'
+  - '0xd33d3fce969f0470c723e45a3e5b34ce2ed78db7'
+  says: its twelve signers, listed here
+  for:
+  - notes
+  - action
+- id: avo-impl
+  storage: '0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e'
+  slot: '0x0'
+  is: '0x0001000000000000000000f6ea4ebf3ec9f3be577a04b02782d8683b2304b614'
+  says: slot 0 of the wallet proxy holds its implementation 0xea4ebf3e
+  for:
+  - notes
+- id: avo-cast
+  bytecode: '0xea4ebf3ec9f3be577a04b02782d8683b2304b614'
+  has: 9428ae4e
+  says: the implementation has cast(), by which the signers send calls
+  for:
+  - notes
+  - action
+- id: own-sets-router
+  call: '0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e'
+  is: []
+  says: the owner can point the pool at another router by a direct call
+  for:
+  - notes
+  - action
+- id: own-router-stranger
+  call: '0x639f35c5e212d61fe14bd5cd8b66aae4df11a50c'
+  fn: setRouter(address)()
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x2b5c74de'
+  says: the same call from another account is refused
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -206,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: release runs only under a CommitStore root on f+1 ECDSA signers, the lane is uncursed at block, and the owner can change the router, so MEDIUM fits."
   claims: "8851ec400b419e3741baa6f90462fa5094b1439992c1ddbee8e3fc91c2768e6a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: Avocado wallet, 6 of 12 signers listed, cast() in its code; owner's setRouter works, stranger refused; widest lane 2M + 2M/day matches; MEDIUM holds"
+  claims: "12afc6806d6c058515b228b7762bdb79eea41972005c4ecb47d5a68c3206738a"
 related:
 - commitstore-f7b343a1-rotate-signer-before-migrating
 ---
