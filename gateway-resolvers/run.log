@@ -1,0 +1,120 @@
+Ran 14 tests for test/L.t.sol:LowResolvers
+[PASS] test_0a67542c() (gas: 873601)
+Logs:
+  name 0x8664f880 owner: 0x926a19D7429F9AD47b2cB2b0e5c46A9E69F05a3e
+    the record names the new resolver: 1
+  thbt.eth owner: 0x6febCD41A044575EdFb380076e80F6Dd942334bD
+    the record names the new resolver: 1
+  name 0x2018ec49 owner: 0x926a19D7429F9AD47b2cB2b0e5c46A9E69F05a3e
+    the record names the new resolver: 1
+  shivamsrivastava.eth owner: 0x65bf22E92Df1ABd9136bb074359025fA693D53b3
+    the record names the new resolver: 1
+
+[PASS] test_0e451aaa() (gas: 213722)
+Logs:
+  test.nox.eth owner: 0x697b07a770d1C20456f7d3bc13397a4e20298E2f
+    the record names the new resolver: 1
+
+[PASS] test_10adccea() (gas: 214027)
+Logs:
+  somatech.eth owner: 0x7Fa70944eB2e093cE8199AE617d68CD910E0854B
+    the record names the new resolver: 1
+
+[PASS] test_2a12fc09() (gas: 1076668)
+Logs:
+  name 0xf1e06877 owner: 0xd73F686257a68de70831839eb5bF065B963CC44d
+    the record names the new resolver: 1
+  name 0x48684576 owner: 0xF006779eAbE823F8EEd05464A1628383af1f7afb
+    the record names the new resolver: 1
+  nimi.id owner: 0x4e675ceB415fC41700fb821fF3B43cE5C8B9a83B
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_328949ae() (gas: 214005)
+Logs:
+  squads.id owner: 0x0366054b64972974bBC1814C125364A18aAC0093
+    the record names the new resolver: 1
+
+[PASS] test_37215dd8() (gas: 555808)
+Logs:
+  hoodfi.eth owner: 0x837Fa2d033f1F7275452D780a5E54Eda903C1330
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_5bf038c1() (gas: 557254)
+Logs:
+  rwa-id.eth owner: 0xa28743bD38C9c951910d8FA9812c48ab5CDf75Ab
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_6c11e3cb() (gas: 213983)
+Logs:
+  gabhru.eth owner: 0x926a19D7429F9AD47b2cB2b0e5c46A9E69F05a3e
+    the record names the new resolver: 1
+
+[PASS] test_95dea872() (gas: 609565)
+Logs:
+  nlayer.group owner: 0x5D5a68d0A558317A3A6E4007d203c7e0C410498B
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    quality123.nlayer.group names the new resolver, same owner: 1
+
+[PASS] test_9acf3162() (gas: 1343637)
+Logs:
+  fkey.id owner: 0xdcC34c0da55cEF7AeD38Bb749AD97DAC12A9936C
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+  fkey.eth owner: 0xdcC34c0da55cEF7AeD38Bb749AD97DAC12A9936C
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_9ebf72db() (gas: 213825)
+Logs:
+  facet.eth owner: 0x2052051A0474fB0B98283b3F38C13b0B0B6a3677
+    the record names the new resolver: 1
+
+[PASS] test_dedfa3eb() (gas: 213700)
+Logs:
+  curvy.name owner: 0x7BDB0E98F7A9a51665CD6e180a33ED797Aa1b9CE
+    the record names the new resolver: 1
+
+[PASS] test_f11eb8f6() (gas: 1117377)
+Logs:
+  x402card.eth owner: 0x5A578eDdD28Bac066464BB2462ff052a65103602
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+  xcard.eth owner: 0x5A578eDdD28Bac066464BB2462ff052a65103602
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction one approval short: 0
+    Safe guard slot: 0x0000000000000000000000000000000000000000000000000000000000000000
+    execTransaction with the threshold's approvals: 1
+    the record names the new resolver: 1
+
+[PASS] test_f8dbb995() (gas: 213810)
+Logs:
+  name 0xa8ac5a9e owner: 0x4f9E155945009828F6D6B10bad350B5e1C128650
+    the record names the new resolver: 1
+
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 8.22s (8.22s CPU time)
+
+Ran 1 test suite in 8.22s (8.22s CPU time): 14 tests passed, 0 failed, 0 skipped (14 total tests)
