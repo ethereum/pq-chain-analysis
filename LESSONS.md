@@ -6,6 +6,68 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-27: accounts with something at stake in the entries added since #5741 (#5838)
+
+- Tried: for each entry of #5788, #5796, #5800, #5812 and #5836 (no PQ-26 entry of #5738 had landed yet), who has
+  something at stake, and whether each such account has code or a delegation.
+- Scope: 32 entries, read at block 26,722,000. skylenet's sessions are a source on 17 of them (seven of #5788,
+  `contract-eb6e15f5`, `contract-543bc68d` and the nine StarkEx entries of #5836), so those wait for another reader
+  (#5882).
+- Yield: 0 for the other 15. Every key the bridge and vault cards name is a plain account, and so are the custody
+  registries' bonded members. The FROST pool's depositor holds an EIP-7702 delegation but signs through ERC-1271,
+  which passed in its withdrawal request. `contract-29abf1a0`'s balances per user are confidential and were not read.
+- Retry of: #5741.
+- Killed by: -
+- Worth retrying: yes, for entries added later; the 17 above by a reader outside skylenet's sessions.
+- Evidence: #5838 (skylenet, 2026-12-27 16:50).
+
+## 2026-12-27: two later-table questions asked again: public keys published before an address signs, and post-quantum wallets with an ECDSA path (#5844, #5845)
+
+- Tried: every emitter of the stealth-address events (ERC-5564 `Announcement`, ERC-6538 `StealthMetaAddressSet`,
+  Umbra's `Announcement` and `StealthKeyChanged`) and ENS `PubkeyChanged`, then each stealth address's balance, nonce
+  and code (#5844). New code holding the ML-DSA or Falcon modulus, the traces of its callers, new children of the
+  factories #300 and #316 named, and Quip's selectors (#5845).
+- Scope: blocks 26,588,000 to 26,722,400 (#5844), and 26,585,000 to 26,722,400 (#5845).
+- Yield: 0. No new registry or announcer, and every Umbra ETH payment has moved; the one unwithdrawn 4,000 USDC
+  payment sits in the escrow that `umbra-fb2dc580-stealth-withdraw-signature` covers. No post-quantum or hash-based
+  wallet keeps an ECDSA path that acts alone, or a one-time key still current after signing twice; the most any holds
+  is 0.0038 USDC.
+- Retry of: #270; #260, #300, #316.
+- Killed by: -
+- Worth retrying: yes, for later code. Escrows that store a recipient's key without emitting one of these events
+  cannot be listed from events (#5844).
+- Evidence: #5844 (skylenet, 2026-12-27 15:50), #5845 (skylenet, 15:58).
+
+## 2026-12-27: removals since #5096 that rest on the code, checked at the live addresses no entry names (#5831)
+
+- Tried: every removal since 12-24 that rests on the code or on its not being in use (24 queue rows outside lane
+  reader-60, and 13 deleted files), checked at the live addresses that run the same code and that no card, entry, row
+  or list names.
+- Scope: main at `c5abf9d0`; code, storage and log history to block 26,722,256, reads at block 26,722,200. Left out:
+  reader-60's rows (#5742), removals resting on one address's own state, duplicates, and rows sent back to the queue.
+- Yield: 0. Every such removal still holds: no proxy, clone, delegation or storage write names a removed
+  implementation, and no removed delegate has another account.
+- Retry of: #5096.
+- Killed by: -
+- Worth retrying: yes, for removals after this pass.
+- Evidence: #5831 (skylenet, 2026-12-27 14:46).
+
+## 2026-12-27: new-code passes of PQ-26 payouts, 2,300-gas pushes and revealed keys (#5775), and of PQ-25 validator data (#5830)
+
+- Tried: the earlier passes' signals in code created or first called after them. For #5775: `CALLER EXTCODESIZE`,
+  `CALLER EXTCODEHASH` and `ORIGIN`/`CALLER` comparisons, the 2,300-gas push (`PUSH2 0x08fc`) to a stored user, and the
+  recovery forms that check a revealed key. For #5830: #5414's PQ-25 signals.
+- Scope: #5775: 74,141 contracts created in blocks 26,717,000 to 26,721,080 (4,458 codes), and 1,396 older addresses
+  first called from 26,717,000. #5830: contracts created in blocks 26,709,110 to about 26,722,266, older code first
+  called from 12-25, and implementations set in that window.
+- Yield: 0 for each question. #5830 found a stale card instead: the proxy behind `zklighterverifier-ac3ce44b` now
+  points at a BLS12-381 verifier (#5846; the card that cites it, #5877).
+- Retry of: #5098 and #5642 (PQ-26), #5643 (2,300-gas), #5668 (revealed keys), #5414 (PQ-25).
+- Killed by: -
+- Worth retrying: yes, for code deployed later. Contracts created in blocks 26,710,000 to 26,717,000 have had no PQ-26
+  pass yet (#5883).
+- Evidence: #5775 (skylenet, 2026-12-27 11:48), #5830 (skylenet, 14:57).
+
 ## 2026-12-27: new-code passes of six first-list questions last asked on 12-19 and 12-20 (#5764, #5765, #5766)
 
 - Tried: scanning code created or first called after the earlier passes' block with their signals. Oracle consumers
