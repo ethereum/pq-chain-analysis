@@ -1,7 +1,7 @@
 # Which contracts rely on 104 Hyperlane modules (block 26,700,000)
 
 The record behind the contract counts on the Hyperlane cards of #6071. `routes.tsv` has one line for each contract and
-module: 2,512 lines for 95 of the 104 modules and 585 contracts. No contract was found for the other nine modules.
+module: 2,497 lines for 95 of the 104 modules and 570 contracts. No contract was found for the other nine modules.
 
 | Column | What it says |
 |---|---|
@@ -25,17 +25,20 @@ second search added 186 contracts that reach one of the 104 modules; 18 of them 
 ## Who can switch: corrected on 2026-12-28
 
 An earlier version of `routes.tsv` said `nobody` for every contract without tokens. That was a default, not a reading.
-All 585 contracts have been read since, whatever they hold: 1,122 of those lines have an account that can switch.
-`nobody` now stands on 29 lines, for three groups and a test contract:
+All 570 contracts have been read since, whatever they hold: 1,122 of those lines have an account that can switch.
+`nobody` now stands on 14 lines:
 
 - **Eleven coins of one launchpad** on `0xb6f86563` (below).
-- **15 Pangea coins** on `0x1227e98d`. Each coin's module is its adapter `0xc66d2474` (`HyperlaneAdapterV4`, verified),
-  fixed in the coin's code. The adapter's owner `0xb791cb08` can add or replace a second set of validators, but
-  `replaceIsm` keeps the project's own one-validator module in every choice (lines 204-217), and that module is
-  `0x1227e98d`. The newer adapter `0x0dc0deb0` has the same rule.
+- **The Pangea bridge's adapter `0x0dc0deb0`** on `0x1227e98d`, for messages from Solana (`HyperlaneAdapterV4`, verified).
+  Its owner `0xb791cb08` can replace a second set of validators, but `replaceIsm` keeps the project's own one-validator
+  module in every choice (lines 129-157 and 204-217), and that module is `0x1227e98d`. The bridge's `setTransport` refuses
+  to replace an adapter (`PangeaBridgeV4.sol`, line 118).
 - **The vault `0xf993dba1`** on `0x0f23d32c` (unverified code, read from its bytecode). Function `0x3bf23140` is the only
   one that writes its module, and it wants signatures of the module's present validators; its governance can't do it.
 - `0xe0e96a39` on `0xee3a7cbf` only records an event for a message it gets. It is no token route.
+
+15 lines were removed: the coins of Pangea's older bridge name an adapter (`0xc66d2474`) that sends messages from Solana
+to `0x1227e98d`, but the coins accept only messages from Base, BNB Chain, Robinhood Chain and chain 99901.
 
 ## Coins that can't switch their own module
 
