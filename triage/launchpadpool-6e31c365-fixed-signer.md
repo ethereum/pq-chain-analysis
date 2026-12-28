@@ -29,6 +29,20 @@ unfixed: third-party
 action: "Pay out or refund every open deposit, and open no new sale here, before the signing key takes real code."
 evidence_level: source
 checks:
+- id: claim-after-end
+  source: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
+  file: "LaunchPadPool.sol"
+  line: 2065
+  has: "require( pool.timeEnd <= block.timestamp, \"waiting for end\");"
+  says: "claim runs once the sale is over; it has no last date"
+  for: [what, justification, notes]
+- id: claim-once
+  source: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
+  file: "LaunchPadPool.sol"
+  line: 2069
+  has: "require( user.claimed == false, \"user has claimed\");"
+  says: "each buyer can claim once"
+  for: [what, justification, notes]
 - id: recover
   source: '0x6e31c365de962bfc7a5848511cd5212b67b05a96'
   file: LaunchPadPool.sol
@@ -163,7 +177,7 @@ claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signed function can still run: claim wants the sale to be over (LaunchPadPool.sol line 2065) and has no last date. A buyer who paid and has not claimed can still claim today, and only with the key's signature. Not read: how many buyers have not claimed.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -172,3 +186,4 @@ claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before they get the signature, nothing replaces the key, and an owner who may sweep the money is no way out for them (the census on #6055).
+- 2026-12-28: #6034: whether claims can still run was read after a reader's objection (batch 4): they have no last date.
