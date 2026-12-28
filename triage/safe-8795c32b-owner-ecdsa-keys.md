@@ -194,13 +194,39 @@ checks:
   reverts_with: "GS026"
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: "vault-name"
+  call: "0xd3dcb074c007deb82b511e263d15966a05e6ef92"
+  fn: "symbol()(string)"
+  is: "XAUSD"
+  says: "the vault calls itself XAUSD"
+  for: [what, notes]
+- id: "allocate"
+  source: "0xd3dcb074c007deb82b511e263d15966a05e6ef92"
+  file: "src/StablecoinVault.sol"
+  line: 318
+  has: "function allocate(address adapter, uint256 amount) external onlyRole(STRATEGY_ROLE)"
+  says: "the strategy role sends the vault's assets to an adapter"
+  for: [what, notes]
+- id: "twin-owners"
+  call: "0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"
+  fn: "getOwners()(address[])"
+  is: ["0xa8d731c5367db90bd481ba0476fd196100bc72c8", "0x118750142e8291270ab31aae367cbbbf9275c2e4", "0xd373f360c5b46eeb8784376fca397d1cba2cfbdc"]
+  says: "the Safe 0xaefb371f has the same three owners"
+  for: [notes]
+- id: "twin-threshold"
+  call: "0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "and needs two of them"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related:
+- safe-aefb371f-owner-ecdsa-keys
 ---
 
 ## What happens
@@ -218,7 +244,7 @@ This 2-of-3 Safe owns the XAUSD stablecoin vault and is an admin of its strategy
 
 execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 2 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). All three owners have sent transactions, so their public keys are known; one of them carries an EIP-7702 delegation, which keeps its key.
 
-The strategy role moves the vault's assets into an adapter. The vault checks no signature or proof itself, so it has no card of its own. The Safe 0xaefb371f has the same three owners, so two forged keys take both.
+The strategy role moves the vault's assets into an adapter. The Safe 0xaefb371f (its own card) has the same three owners, so two forged keys take both.
 
 Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each key for a post-quantum signer contract by a transaction of the Safe (swapOwner), before the keys can be forged.
 
@@ -237,3 +263,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
+- 2026-12-28: checks added for the vault's name, the strategy role and the other Safe's owners (#5998).
