@@ -2,7 +2,7 @@
 id: dogepoundchristmas-91e12328-fixed-signer
 format: 2
 title: 'DogePoundChristmas: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimDPC is shut at the block (isSale() read; DogePoundChristmas.sol:153); the owner can reopen it with setSaleStatus (line 87); recovery against the signer, no 1271 selector."
   claims: "5c1df48123f53d5a3e120906037ff6a79ee7d871836eae5269bc729fb51d1280"
-- who: "CPerezz:census-01a28342-ConfirmB, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claimDPC is a free whitelist mint, isSale is off and the owner can turn it on, and the contract holds nothing: no funds behind the signature, third-party holds."
-  claims: "eb2799541995739e9da633534c0d6c8dfa7bb4564f8202e749032f2403f9ba6d"
 related: []
 ---
 

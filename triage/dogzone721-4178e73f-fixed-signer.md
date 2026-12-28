@@ -2,7 +2,7 @@
 id: dogzone721-4178e73f-fixed-signer
 format: 2
 title: 'DogZone721: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (giveawayAllowed() read; DogZone721.sol:1901); the owner can reopen it with enableGiveaway (line 1890); recovery against the signer, no 1271 selector."
   claims: "743c63e6214eba4fc9fc529d18bc0af166e9f326c482caa048ae6f078f82692c"
-- who: "CPerezz:census-01a28342-StampA, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The free mint is a refused act, dormant behind an owner-only switch the card states; the signer is immutable; no funds sit behind it; all 10 checks pass."
-  claims: "1fe1b83b072bc86c81dd0aa068e1e1d365d51d51e2e7e1779243ac55b7b03e8a"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: gotfrenchieclub-48a8c300-fixed-signer
 format: 2
 title: 'GotFrenchieClub: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleStatus() read; gotfrenchie.sol:210); the owner can reopen it with setSaleStatus (line 127); recovery against the signer, no 1271 selector."
   claims: "5ba47a8fa2f23d6cd4a4708176c39cde52ab800709b4c2607501bf3b9532c665"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Whitelist mint only, currently shut; signer written once at deployment; no funds behind it; checks back signer and refused mint."
-  claims: "9f5e26d654914e3a06e19bc8c56be54539620a20ad62743c0deffd4ced028c39"
 related: []
 ---
 

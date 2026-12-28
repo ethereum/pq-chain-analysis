@@ -2,7 +2,7 @@
 id: evolutionserum-adae0dda-fixed-signer
 format: 2
 title: 'EvolutionSerum: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -100,13 +100,7 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "CPerezz:census-01a28342-StampB, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Constant signer read by call and by source (codeless); validMint by minters only; nothing held; INFORMATIONAL and unfixed third-party hold; all checks ok"
-  claims: "026ce124da41e68a3f5295b8b2194857cadd533f177adf7378ff14d235ea2027"
+reviews: []
 related: []
 ---
 

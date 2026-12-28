@@ -2,7 +2,7 @@
 id: ethertroopers-e0a2e8a4-fixed-signer
 format: 2
 title: 'EtherTroopers: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWithWhitelist is shut at the block (presaleActive() read; Ethertroopers.sol:58); the owner can reopen it with togglePresale (line 118); recovery against the signer, no 1271 selector."
   claims: "4e04c218fe04de18d3de77219981b356b347fee67d689d7a914da8b0adf21977"
-- who: "CPerezz:census-01a28342-StampA, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The whitelist mint is a refused act, dormant behind an owner-only toggle the card states; the signer is fixed at deployment; all 10 checks pass."
-  claims: "39ddce71b0d8d56a92e4b35930ea8d44ab21a3ae58b7c04cadee5cf771e60a9e"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: eighthanabi-7426a764-fixed-signer
 format: 2
 title: 'EIGHTHANABI: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -167,12 +167,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both flags shut allowlistMint; pause() and ALpause() are onlyOwner and the owner holds no code; the deployment-fixed signer 0x0cec\u20266f86 has no code; supply 376 leaves headroom."
   claims: "2cf64633d2b1797275631bd9d6656a1dde5f17eb5b8c621d2d1f19570181dab5"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlist mint only, shut by two flags; signer written once; no funds behind it; checks back signer and refused mint."
-  claims: "24644a7ea9004047e100fc15a3cb82515274ac6c4284e3838b55b2f106f62c15"
 related: []
 ---
 

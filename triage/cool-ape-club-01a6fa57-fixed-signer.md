@@ -2,7 +2,7 @@
 id: cool-ape-club-01a6fa57-fixed-signer
 format: 2
 title: 'Cool_Ape_Club: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the private mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -115,12 +115,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (privateLive() read; Cool_Ape_Club.sol:1429); the owner can reopen it with togglePrivateMintStatus (line 1455); recovery against the signer, no 1271 selector."
   claims: "49d075d527089cb4834be49c318b650fdf5d616c2d0763114b50b28d2f66be9c"
-- who: "CPerezz:census-01a28342-StampD, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the signed private mint is shut (privateLive off) and nothing is held; owner can reopen it; the signer is a private constant, so third-party."
-  claims: "3a15fd3fcfdb4d46d714cf0d0fe6258235b8c0290ec7611a06f5eba35f97e170"
 related: []
 ---
 

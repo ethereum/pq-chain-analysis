@@ -2,7 +2,7 @@
 id: digitaldistortion-40465424-fixed-signer
 format: 2
 title: 'DigitalDistortion: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the early mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: earlyMint is shut at the block (earlyMintIsActive() read; DigitalDistortion.sol:58); the owner can reopen it with flipEarlyMintState (line 36); recovery against the signer, no 1271 selector."
   claims: "fabb477ff64a8ed824fe5f8573b44e4c883bdf8e0481a1a11bdfa26f3a51dd0d"
-- who: "CPerezz:census-01a28342-ConfirmA, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 10 checks re-ran ok; earlyMint is a refused act on a fixed signer, nothing held; it is shut today and the owner can reopen it, so it is rated as open: INFORMATIONAL holds."
-  claims: "dd9fbc7ad1627ee3490eb8f5cf9361c8447961ffa5c52204cc2c9158fe05eebb"
 related: []
 ---
 
