@@ -12,10 +12,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: "0x1b3f6ec6bb96e3f00c62de373bd72e4b40a1430c"
-  name:
+  name: StaticMessageIdMultisigIsm
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x1b3f6ec6bb96e3f00c62de373bd72e4b40a1430c#code
   proxy_of:
   copies: 1
@@ -35,7 +35,7 @@ action: "Move the routes that use this module to a new one before its validators
 evidence_level: source
 checks:
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [notes]
 - id: "vt"
@@ -178,13 +178,6 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused; the routes that used it no longer name it, so it is dormant, not removed."
-  claims: "6014981b769f7531cc117fc20a419bab08b778654beb22226a757266c568c83b"
 related: []
 ---
 
@@ -204,7 +197,7 @@ This Hyperlane module passes a message only with signatures from three of its fo
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 1128614981 for recipient 0xb8fb4e8512c8272e8986058d0318c8cefcb21aa7. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module, so no user's tokens depend on it and the card stays INFORMATIONAL (the census on #6070).
 
 ### Checks
 
@@ -222,5 +215,5 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
-- 2026-12-24: confirmed; no route names it at block 26,690,000: dormant, not removed.
-- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.
+- 2026-12-24: confirmed; its claims hold.
+- 2026-12-28: #6071: the contracts that rely on it were searched, and what each is was read; none is a token route that relies on it alone.

@@ -1,10 +1,10 @@
 ---
 id: contract-5bdfda33-fixed-signer
 format: 2
-title: Hyperlane Base ISM validators are fixed; reroute before they take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: 'If 3 validators take real code, recipients lose the message; they cannot make one vouch; only a new ISM helps.'
+title: "Hyperlane transfers are stuck if three of five fixed validators take real code"
+status: candidate
+severity: HIGH
+justification: "If three of five validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,16 +20,59 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Before a validator's account takes real code, route Base to a new ISM without that key via set(8453, …)
-  on the routing ISM.
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: path-route-ism
+  call: "0x7baa6eb519879fbfd69a54e66b364caa00ba114f"
+  data: "0xde523cf3"
+  is: "0x000000000000000000000000f5b0e5dbc75982a44025253612f98fbab146d161"
+  at: 26700000
+  says: "the contract names its own module"
+  for: [evidence-2, what, justification]
+- id: path-step-1
+  call: "0xf5b0e5dbc75982a44025253612f98fbab146d161"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000021050101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000007baa6eb519879fbfd69a54e66b364caa00ba114f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000162c202229268970f06480beed0e8a82725a5b60000000000000000000000000ff641195ef1a21784cc2346cce932ca3192a6a78"
+  at: 26700000
+  says: "for a message from Base, 0xf5b0e5db lists 0xff641195 among its modules"
+  for: [evidence-2, what, justification]
+- id: path-step-2
+  call: "0xff641195ef1a21784cc2346cce932ca3192a6a78"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000021050101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000007baa6eb519879fbfd69a54e66b364caa00ba114f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000"
+  is: "0x000000000000000000000000e4e5b614046ea85ed04015756ef9cab876f4a0ef"
+  at: 26700000
+  says: "for a message from Base, 0xff641195 asks 0xe4e5b614"
+  for: [evidence-2, what, justification]
+- id: path-step-3
+  call: "0xe4e5b614046ea85ed04015756ef9cab876f4a0ef"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000021050101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000007baa6eb519879fbfd69a54e66b364caa00ba114f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000005bdfda33f5a1f81b6a526aeb2fc413a6523a116d00000000000000000000000097c8e7f68a49960e0de50d4e6e808b95417a0715"
+  at: 26700000
+  says: "for a message from Base, 0xe4e5b614 lists 0x5bdfda33 among its modules"
+  for: [evidence-2, what, justification]
+- id: route-switch
+  call: "0x7baa6eb519879fbfd69a54e66b364caa00ba114f"
+  data: "0x0e72cc060000000000000000000000005bdfda33f5a1f81b6a526aeb2fc413a6523a116d"
+  from: "0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b"
+  is: "0x"
+  at: 26700000
+  says: "the owner of this contract can name a module for it in one call"
+  for: [evidence-2, what, justification, action, notes]
+- id: route-switch-other
+  call: "0x7baa6eb519879fbfd69a54e66b364caa00ba114f"
+  data: "0x0e72cc060000000000000000000000005bdfda33f5a1f81b6a526aeb2fc413a6523a116d"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-2, what, justification, action, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
-  for: [notes]
+  for: [what, justification, notes]
 - id: vt
   call: '0x5bdfda33f5a1f81b6a526aeb2fc413a6523a116d'
   fn: validatorsAndThreshold(bytes)(address[],uint8)
@@ -311,45 +354,17 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: RefuterN1, the row's refuter
-  date: 2026-12-02
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
-  date: 2026-12-02
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: Hyperlane Base ISM validators are fixed; reroute before they take real code. This Hyperlane ISM
-    passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its
-    code. The default route no longer reaches it; if Base is routed back, it fails once 3 validators take real code
-    (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Base to a new ISM
-    without that key via set(8453, …) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter
-    agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
-  claims: "35e7839ae306424b48100f18c6242cbea95640230c3183487c5e876c63700478"
-- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show two contracts still reach the module through their own modules, so 'no longer reaches it, but can again' was wrong; the notice and INFORMATIONAL stand."
-  claims: "26cc8d8b190c459da7d71707fc31a02f011ab4935c6f459ed9fc0a0a2bdbebba"
 related: []
 ---
 
 ## What happens
 
-This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures. If 3 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. Two contracts still rely on it.
+This Hyperlane module passes messages from Base only when three of its five fixed validators sign. Three token routes rely on it alone. If three take real code, tokens sent through them are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers threshold ECDSA signatures and matches them to validators read from the clone's own code.
+- [A token route that relies on it](https://etherscan.io/address/0x7baa6eb519879fbfd69a54e66b364caa00ba114f#code) accepts no message from Base that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
@@ -357,7 +372,7 @@ This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures.
 
 The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Base. Two contracts name modules of their own that still reach it. The owner of such a route can name another module. For the default route, the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 2 reach this module. None holds tokens or pays any out. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 4 reach this module. 3 are token routes that can't pass a message once these validators are gone, counted by design, empty or not: 0x6e34d5f4, 0x7baa6eb5, 0xc4b4cb00. The owner of each can name another module in one call. 1 more rely on it alone: 1 can switch by its own setting. So most can be switched only by a live owner whom users can't make act: HIGH (the census on #6011 and #6118). The module holds nothing itself.
 
 ### Checks
 
@@ -371,4 +386,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-26: it was called dormant, but two contracts reach it through a module of their own (#5330). The rating stays.
-- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.

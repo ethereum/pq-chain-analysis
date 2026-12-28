@@ -1,10 +1,10 @@
 ---
 id: contract-bac19c37-fixed-signer
 format: 2
-title: "Hyperlane module stops if three of five fixed validators take real code"
-status: confirmed
-severity: INFORMATIONAL
-justification: "Its five validators are fixed in its code; if three take real code, none passes; recipients can't make them vouch."
+title: "Hyperlane transfers are stuck if three of five fixed validators take real code"
+status: candidate
+severity: HIGH
+justification: "If three of five validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: "0xbac19c3718192b47db574adaaf0a02ec82c0b95d"
-  name:
+  name: StaticMessageIdMultisigIsm
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xbac19c3718192b47db574adaaf0a02ec82c0b95d#code
   proxy_of:
   copies: 1
@@ -29,15 +29,38 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: path-route-ism
+  call: "0xe7935104c9670015b21c6300e5b95d2f75474cda"
+  data: "0xde523cf3"
+  is: "0x000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d"
+  at: 26700000
+  says: "the contract names its own module"
+  for: [evidence-3, what, justification]
+- id: route-switch
+  call: "0xe7935104c9670015b21c6300e5b95d2f75474cda"
+  data: "0x0e72cc06000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d"
+  from: "0x24a9267ce9e0a8f4467b584fdda12baf1df772b5"
+  is: "0x"
+  at: 26700000
+  says: "the owner of this contract can name a module for it in one call"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0xe7935104c9670015b21c6300e5b95d2f75474cda"
+  data: "0x0e72cc06000000000000000000000000bac19c3718192b47db574adaaf0a02ec82c0b95d"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
-  for: [notes]
+  for: [what, justification, notes]
 - id: "vt"
   call: "0xbac19c3718192b47db574adaaf0a02ec82c0b95d"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -97,7 +120,7 @@ checks:
   says: "verify recovers one signature per threshold step and wants each to match a listed validator"
   for:
   - what
-  - evidence-3
+  - notes
   - justification
 - id: "zero"
   source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
@@ -188,25 +211,18 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
-  claims: "f9ac22c1bbe958330559d1818ee4feba49cdc885ce3c7d6d3c9843358b2094e9"
 related: []
 ---
 
 ## What happens
 
-This Hyperlane module passes a message only with signatures from three of its five validators, fixed in its code. Once three of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+This Hyperlane module passes messages from Osmosis only when three of its five fixed validators sign. One transfer gateway relies on it alone. If three take real code, tokens sent through it are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xbac19c3718192b47db574adaaf0a02ec82c0b95d#code) returns five validators and a threshold of three, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0x8f1769893a6df5539f695b112a7e7c4d9a6ddeb7652b7da5c52ce3f364c95c27) passes its check again at the block; with one digit of one signature changed, it is refused.
-- [The shared code](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers each signature with ECDSA, compares it with the listed validators and refuses the message when one does not match.
+- [A transfer gateway that relies on it](https://etherscan.io/address/0xe7935104c9670015b21c6300e5b95d2f75474cda#code) accepts no message from Osmosis that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
@@ -214,13 +230,10 @@ This Hyperlane module passes a message only with signatures from three of its fi
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: verify is a view that any contract or account can call; a relayer delivers the messages; the recipient is who loses. The message re-run here came from domain 875 for recipient 0xe7935104c9670015b21c6300e5b95d2f75474cda. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. It holds no tokens and pays none out. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a transfer gateway that can't pass a message once these validators are gone, counted by design, empty or not: 0xe7935104. The owner of it can name another module in one call. So most can be switched only by a live owner whom users can't make act: HIGH (the census on #6011 and #6118). The module holds nothing itself.
 
 ### Checks
 
-- eth_getCode at block 26,690,000: 342 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0xbac19c3718192b47db574adaaf0a02ec82c0b95d: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
@@ -234,4 +247,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
-- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.

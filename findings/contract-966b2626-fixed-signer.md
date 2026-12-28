@@ -26,7 +26,7 @@ action: Deploy a new ISM and repoint whatever uses this one before two validator
 evidence_level: bytecode
 checks:
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [notes]
 - id: code-stub
@@ -256,29 +256,6 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-966b2626, the row's refuter
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-174, the reader who settled the row
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: Hyperlane merkle-root multisig ISM (MetaProxy clone, 278 bytes): moduleType 4, validatorsAndThreshold
-    returns 3 fixed validators and threshold 2 in the clone args; verify recovers each signature with ECDSA (ecrecover
-    with all gas) and requires 2 of 3; no setter, owner, upgrade or ERC-1271. Relayers submit messages and cannot
-    make the validators vouch (unfixed third-party, INFORMATIONAL as a migration notice, impact liveness). One question
-    stays open: which Hyperlane Mailbox or recipients use this ISM at the block and whether verify ran in the 90
-    days before it. Refuter agreed, no objection; no corrections.'
-- who: "reader-174"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify recovers each signature with ECDSA and requires 2 of 3 validators fixed in the clone's tail (no owner, setter, upgrade or ERC-1271); relayers submit messages and cannot make the validators vouch (third-party)."
-  claims: "4d4117ce8ac79cfcc3f20e57a8451544a6901f7bddcbd009d0494a04d6c14d86"
 related: []
 ---
 
@@ -298,7 +275,7 @@ This Hyperlane ISM passes a message only when ECDSA signatures recover to 2 of i
 
 The 278-byte code is a Hyperlane MetaProxy: it appends the code after offset 0x36 to the call's calldata, pushes implementation 0x6ce8c44716bd11ffbeacc23687b43b87495a479d and delegatecalls it. The tail is abi.encode(address[] validators, uint8 threshold) plus its length: validatorsAndThreshold returns 0x0b709a7b…, 0x4d27efe4…, 0xd1c2e530… and threshold 2; moduleType() is 4 and PACKAGE_VERSION() is 10.1.5. The 4,494-byte implementation has only moduleType, PACKAGE_VERSION, validatorsAndThreshold, signatureCount and verify(bytes,bytes). verify computes a checkpoint digest, reads the validators and threshold from the tail, requires threshold > 0, and for each required signature calls ECDSA.recover through the precompile at 0x01 with all remaining gas; it scans the validator array and reverts !threshold when no entry matches. A valid signature from another key reverts !threshold; a zero signature reverts ECDSA: invalid signature; a one-validator tail holding the signer returns true. There is no owner, setter, upgrade or ERC-1271 selector. Under EIP-8151 ecrecover returns nothing for an account with real code (an EIP-7702 delegation still recovers), so ECDSA.recover reverts and verify fails when a required signer has real code; with 2 of 3, two migrations leave one and delivery stops. A vouch needs the signer's own code to run in the transaction; a relayer runs no validator code, and the set cannot be replaced. At the block all 3 validators have no code and the clone holds 0 ETH.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module, so no user's tokens depend on it and the card stays INFORMATIONAL (the census on #6070).
 
 ### Checks
 
@@ -307,12 +284,8 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - Ruled out: locked funds: the ISM holds 0 ETH at the block and only verifies messages.
 - Ruled out: an EIP-7702 delegation: it still recovers; only real code stops recovery.
 
-### Questions
-
-- Which Hyperlane Mailbox or recipients use this ISM at the block, and did verify run in the 90 days before it? Listing callers needs logs, which the author did not read.
-
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.
+- 2026-12-28: #6071: the contracts that rely on it were searched, and what each is was read; none is a token route that relies on it alone.
