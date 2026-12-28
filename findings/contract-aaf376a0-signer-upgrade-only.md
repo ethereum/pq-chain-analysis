@@ -2,7 +2,7 @@
 id: contract-aaf376a0-signer-upgrade-only
 format: 2
 title: RFQ swap stops filling quotes if its owner's key account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, takers lose the quote and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified Sandwich RFQ proxy: fills require the quote's maker and the recovered signer (all gas) to equal one fixed key 0x651ed4cc..., also the owner and the owner of the upgrade admin (no code, 9..."
   claims: "733c9790ebc90fa69faa321a27baf0b73a514d606551566c67c69814aac8ec4c"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only quotes stop; it holds no USDC or WETH, and the owner withdraws inventory directly; signer is a code constant, only an upgrade replaces it, so third-party holds."
+  claims: "7156775d9dc0c7645711d1dbdd0c228b9e9e2c6b5f48e34d88786f4a57a10481"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: curatedminterv3-cd484e37-fixed-signer
 format: 2
 title: Mirage minter refuses coupons if its fixed signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, members lose the early mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -489,6 +489,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mirage Gallery CuratedMinterV3 (verified): coupon mints need a signature recovered to the immutable adminSigner 0x1539...3623 (no code, nonce 0), no setter, no ERC-1271. Re-rated MEDIUM to INFORMAT..."
   claims: "c7268e2fb9d140dcb104301d25263c37753039128260fcf027129353d168634d"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable signer tied by source and runtime-bytecode checks, codeless; coupons off for all 31 drops, owner reopens (checked); mints only; INFORMATIONAL and third-party hold"
+  claims: "6946590dcbbe1527911cfe2945a71f8d03e49da4c17219520baf0fd38696b596"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-900c73b3-signer-upgrade-only
 format: 2
 title: NatGold sale refuses purchases if its KYC signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: NatGold token sale proxy (unverified implementation 0x73e2...e215, bytecode): each USDT purchase needs an ECDSA approval from the KYC signer in slot 1 (no code, nonce 0), no ERC-1271, no setter; on..."
   claims: "24702cf157d55c4094cdaefc51730f6f5ffd8c4975e132a480eeab9011ad6f07"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; purchases pay USDT in the same call, none made, no funds held; the 3-of-5 Safe owner can upgrade the signer; buyers cannot make the KYC key vouch: third-party holds."
+  claims: "71b8ce2a2f3327b16a016678dc63654655138dbd5183a4d0474a08f0a46fe899"
 related: []
 ---
 

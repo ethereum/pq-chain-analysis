@@ -2,7 +2,7 @@
 id: contract-9b2eab84-fixed-signer
 format: 2
 title: NFT mint stops for good if its fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified MUE NFT: the only mint path (paid) needs a signature recovered (all gas) to the constant 0x4aea...5775 (no code, nonce 0), no setter, no upgrade, no ERC-1271; nothing minted, sale open, ..."
   claims: "6d5de1ceb4678fae45f84ae580859e6b1fabb243441423952edc63448761e192"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant signer in the code (check), codeless, never sent; no token minted, no ETH held, payments forwarded to the owner; mint only; INFORMATIONAL and third-party hold; all checks ok"
+  claims: "f52ce9643cb0d0cab95fdbe9d884e2948c097e7afaf47c9be5abbbdd91bdc905"
 related: []
 ---
 
