@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover/signed checks show ECDSA signers; take moves test LINK and take-refused does not; the bypasser's one bypasserExecuteBatch revokes it, a stranger's reverts"
   claims: "8a3842d49f3fabbeeff0eb4c46c0e27b45c16d4d7b2c7c28f8f9426b369ae56b"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the action now also moves the timelock admin's plain key (admin-plain, admin-regrants, admin-moves, admin-leaves), as the 04:31 ruling asks."
+  claims: "ebf1fc97a2cf28167e0b9f36674f766c19ccf1d112602c8f1a4ea7eeeb898708"
 related: []
 ---
 

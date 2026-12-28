@@ -361,6 +361,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one account holds guardian and reporter roles (one-key-*), but the vault books values only via roles it lacks (vault-harvest, vault-setnav); the admin Safe regrants in one call"
   claims: "9d6aae6971571b79b2bfdad0368df1dd000d7311ed7fcbe1b9b50a685b295e40"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: three grants per role match the named holders (guardian-grants, reporter-grants); the admin Safe revokes each, and the Safes' owners, guardian keys, move too."
+  claims: "408dd728a735a7cbbc9f8bd6d667b364a45632f2199e66db7b41eb8e60167e7e"
 related:
 - contract-05d91153-rotate-signer-before-migrating
 ---

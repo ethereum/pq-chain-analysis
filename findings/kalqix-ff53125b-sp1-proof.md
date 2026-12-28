@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim settled: batcher-only verifyBlock stores the proof-checked exit root (KalqiX.sol:214) that claimAsset pays against (bridge 928, 421); v6.1.0 route is Groth16 on BN254"
   claims: "c69f8b36ef6d498da707259fb8237a00a92b89b550a133e8b7226e15b6a59cca"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: the batcher role was granted once (batchers-all); the admin key 0x46cedc4d gives it to a new account, drops 0x856e57b3 and can move its own role (batcher-new, batcher-drop, admin-moves)."
+  claims: "265c7d1ea9d403b54e44a8ccd4ab4aac9d3f8d33c6ffc2103bf2f618f180ee73"
 related:
 - kalqixsp1verifier-12506fde-sp1-proof
 ---

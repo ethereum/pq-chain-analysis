@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the consumer refuses proofs from anyone but relayer 0xca153dd5, an account with no code (relayer-gate-settle, relayer-code); its owner names a new relayer in one call"
   claims: "cfe89659797d59e9127e6507bba8e975b2cb9e485f0ce86e5383a424dec35ec8"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: one relayer was ever set (relayers-all); the owner can add a new one and drop 0xca153dd5 (new-relayer, relayer-drop), and the owner key, which could name it again, moves too."
+  claims: "b63d55d855a426e47786db00506fa5d538e8450f5ba98bd2c812d4629bf96c68"
 related: []
 ---
 

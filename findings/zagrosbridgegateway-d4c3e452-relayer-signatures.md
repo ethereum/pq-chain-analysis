@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 registered relayers' ECDSA sigs unlock tokens (291-314); paused, owner unpauses; about $1 matches PAXG 0.000277 x $3762.79 = $1.04 at block; one-time-signer route per #5330"
   claims: "e4408565d3bc3f709044258cc2fe6e99a2fb69614ce58c6b31390e1565f628e6"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the owner key moves to a contract with its own check; each payout unpauses and re-pauses in that contract's transaction, so the six listed relayers never act alone."
+  claims: "b3e5c7a3d8d46eba30dc24be5093ab35aa5f8d5a255b7e07f4ed881bf6df81da"
 related: []
 ---
 

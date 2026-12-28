@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checks all ok: gateway routes proof's first 4 bytes to unfrozen route 0x0100000e at SP1 v6.1.0 Groth16/BN254 verifier (AgglayerGateway.sol:236); settlement aggregator-only (AgglayerManager.sol:1307)"
   claims: "cc715f6a71ab9d381e152172746c89ac30ff2546ce6853fec0fa771443077e4a"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW (02:24, 04:31 rulings): the timelock gives the aggregator role to a new account and drops 0x13b3eb34 by one call each (aggregator-new, aggregator-drop); the notes name its proposer multisig."
+  claims: "0d691aa1948e7c6c9c454176aa41668a589009ab63b9d8882e760b283eb86e34"
 related:
 - agglayermanager-8da537b4-sp1-proof
 ---
