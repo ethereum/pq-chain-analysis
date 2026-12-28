@@ -53,7 +53,7 @@ checks:
   line: 65
   has: "if (amount > redeemedOut) revert ExceedsRedeemed();"
   says: "a mint cannot exceed what holders have moved out to Bitcoin"
-  for: ["what", "evidence-2", "justification", "notes"]
+  for: ["what", "whose", "evidence-2", "justification", "notes"]
 - id: "threshold"
   call: "0x6fbca6ee33fc1009b2b101b0ed2b1e75e510fe92"
   fn: "threshold()(uint256)"
@@ -72,7 +72,7 @@ checks:
   line: 190
   has: "function setGuardian(address guardian, bool active) external onlyOwner {"
   says: "only the owner adds and removes guardians"
-  for: ["evidence-3", "justification", "action", action]
+  for: ["evidence-3", "justification", "action"]
 - id: "owner-now"
   call: "0x6fbca6ee33fc1009b2b101b0ed2b1e75e510fe92"
   fn: "owner()(address)"
@@ -90,7 +90,7 @@ checks:
   from: "0xb14470721c1ea5c955c87dff9b27ce9dfe6ba21c"
   is: "0x"
   says: "the owner can hand ownership on"
-  for: ["justification", "action", "notes", action]
+  for: ["justification", "action", "notes"]
 - id: "project-name"
   source: "0x6fbca6ee33fc1009b2b101b0ed2b1e75e510fe92"
   file: "RuneBridge.sol"
@@ -150,3 +150,4 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
+- 2026-12-28: a check now shows whose money it is (the census on #6115).

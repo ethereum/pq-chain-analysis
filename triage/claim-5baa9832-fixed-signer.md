@@ -122,6 +122,24 @@ checks:
   - what
   - justification
   - notes
+- id: "no-proxy"
+  storage: "0x5baa9832a16dff1b02e7d557649638e46934196b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the EIP-1967 implementation slot is empty: this is no such proxy"
+  for: [justification, notes]
+- id: "no-upgrade"
+  selector: "0x5baa9832a16dff1b02e7d557649638e46934196b"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgradeTo"
+  for: [justification, notes]
+- id: "no-upgrade-call"
+  selector: "0x5baa9832a16dff1b02e7d557649638e46934196b"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor upgradeToAndCall"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,3 +198,4 @@ claim (Claim.sol 206-233) recovers an EIP-712 WalletAllocation signature with Op
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-28: INFORMATIONAL to CRITICAL: vested tokens leave only on the fixed key's signature, as the census ruled on #6088; the open question doesn't bear on the rating.
+- 2026-12-28: checks now show it is no upgradeable proxy (the census on #6115).
