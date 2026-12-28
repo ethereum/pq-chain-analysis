@@ -3,7 +3,7 @@ id: apetimismlaunchpadnft-9a5d13f0-rotate-signer-before-migrating
 format: 2
 title: 'ApetimismLaunchpadNFT: replace the signer before its account moves to real code'
 status: candidate
-severity: MEDIUM
+severity: INFORMATIONAL
 justification: Buyers mint only on the stored signer's signature, and only that signer's own signature can replace it.
 category: migration-notice
 pattern: PQ-17
@@ -124,4 +124,4 @@ _validateNonceAndSignature (ApetimismLaunchpadNFT.sol, line 397) recovers a sign
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
-- 2026-12-28: re-read: INFORMATIONAL to MEDIUM: buyers lose the mint and cannot make the signer vouch, only its own signature replaces it, and nothing is locked (the owner withdraws).
+- 2026-12-28: re-read: unfixed third-party: buyers lose the mint and cannot make the signer vouch, and only its own signature replaces it; nothing locks (the owner withdraws), so it stays INFORMATIONAL.
