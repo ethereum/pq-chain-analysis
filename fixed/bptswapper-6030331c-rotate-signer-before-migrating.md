@@ -146,3 +146,4 @@ recover: ecrecover of the signed feeds; compare: the recovered address must pass
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setOracleSigner carries the same Mimic-fi `auth` gate as erc20claimer2-46adec41 (confirmed there directly against the node: AUTH_SENDER_NOT_ALLOWED for a stranger); same template, same gate. Holds.
