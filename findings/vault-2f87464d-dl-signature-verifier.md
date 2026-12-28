@@ -3,8 +3,8 @@ id: vault-2f87464d-dl-signature-verifier
 format: 2
 title: Socket KINTO vault could pay out on quantum-forgeable ECDSA relayer keys
 status: confirmed
-severity: MEDIUM
-justification: "Two forged Socket keys release the vault once its connector is on; while it is off, users' KINTO is stuck inside."
+severity: LOW
+justification: Its connector is off; if the owner turns it back on, forged Socket relayer keys release the vault.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: "Move Socket's transmitters, executors and watchers to post-quantum signatures, then reconnect the vault's connector."
+action: Keep the connector off until Socket's relayers use post-quantum signatures, or move the funds out.
 evidence_level: source
 checks:
 - id: project
@@ -434,7 +434,7 @@ This vault holds 1.57 million KINTO that users bridged out through Socket. Its o
 
 ### Mechanism
 
-receiveInbound runs only for a valid connector; connector 0xa7384185 passes on what Socket 0x943ac277 delivers from chain 7887. It is the only connector the vault has ever listed: its ConnectorStatusUpdated logs since its creation at block 20,162,145 hold exactly two events, the on at 20,170,173 and the off, both naming 0xa7384185. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: its watcher attests, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. The connector was switched off at block 22,120,137; every other guard is open, so switching it on reopens the path. The owner, a Safe needing 2 signatures (0xf152abda), turns connectors on and off and owns the connector. The connector's receiving limit (500,000 KINTO) is below what the vault holds (1.57 million), so a forged release would take at most that much per refill. Rated MEDIUM as if open (step 3, #5908): the switch keeps users' KINTO inside. Fix: Socket governance deploys new managers and the owner reconnects.
+receiveInbound runs only for a valid connector; connector 0xa7384185 passes on what Socket 0x943ac277 delivers from chain 7887. It is the only connector the vault has ever listed: its ConnectorStatusUpdated logs since its creation at block 20,162,145 hold exactly two events, the on at 20,170,173 and the off, both naming 0xa7384185. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: its watcher attests, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. The connector was switched off at block 22,120,137; its Socket config still names FastSwitchboard and every other guard is open, so switching it back on reopens the path. The owner, a Safe needing 2 signatures (0xf152abda), turns connectors on and off and owns the connector. The connector's receiving limit (500,000 KINTO) is below what the vault holds (1.57 million), so a forged release would take at most that much per refill. Fix, once it is switched back on: Socket governance replaces the managers and the owner reconnects. LOW while the connector stays off.
 
 ### Checks
 
@@ -453,4 +453,3 @@ receiveInbound runs only for a valid connector; connector 0xa7384185 passes on w
 - 2026-12-13: judgment written for #2353; proposed LOW.
 - 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose emptied since the vault holds no priced token. LOW kept: nothing passes the off connector today, as for the dormant adapters myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
 - 2026-12-24: the check of the executor's recovery now cites ExecutionManagerDF, the contract this address runs; its code there is the same.
-- 2026-12-28: LOW to MEDIUM (#5908): users' KINTO is behind the switch.
