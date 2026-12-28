@@ -260,3 +260,4 @@ The proxy delegates to VaultImplV1. deposit and withdraw (lines 203-314) each re
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
 - 2026-12-28: re-read: INFORMATIONAL to HIGH: users' funds would lock, each key replaces only itself, and the maintainers' upgrade is the update path.
+- 2026-12-28: pay path read under the lead's rule on #6053 (8156445080): withdraw takes any caller, so users submit the signatures and it stays out of fixed/.
