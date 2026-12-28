@@ -1,11 +1,10 @@
 ---
 id: bridgecommittee-8fe86a30-rotate-signer-before-migrating
 format: 2
-title: Bridge committee cannot update itself if its largest signer takes real code
+title: 'Bridge releases can stop for good if committee members take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: One signer alone meets the 5,001 threshold for upgrades and committee updates; if it takes real code,
-  both stop.
+severity: HIGH
+justification: 'Whoever bridges can''t make a member vouch; if the large member moves, no upgrade or new set can pass.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +22,8 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Have the largest signer replace its key with a committee-signed update before it moves its account to real
   code.
 evidence_level: bytecode
@@ -397,6 +397,13 @@ checks:
   says: a 1-byte type-2 message fails at 2
   for:
   - notes
+- id: "x-recent"
+  tx: "0x766bf193f78a035a6e30c8038f47552ed386eabaddd43b30bb614ad37b430278"
+  ok: true
+  says: "a call that used the committee succeeded in block 25,997,674"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -441,7 +448,7 @@ related: []
 
 ## What happens
 
-This holds a bridge committee's signers and stakes; three contracts name it their committee. Recovery is ECDSA; a member's stake counts, and each message type has its own threshold. One member holds 5,001 and the others 1 each, so without it upgrades and updates fall short; transfers still pass.
+This committee's ECDSA signatures approve a bridge's messages. One member holds 5,001 stake and three hold 1 each. If the large one takes real code, no upgrade or new set passes, and once two small ones do too, no transfer does. Users can't make a member vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -453,7 +460,7 @@ This holds a bridge committee's signers and stakes; three contracts name it thei
 
 ### Mechanism
 
-The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads slot 0, which holds the proxy itself; config() reads slot 0x38, the bridge config 0x8e3af8a3. verifySignatures(bytes[], (uint8,uint8,uint64,uint8,bytes)) hashes "STARCOIN_BRIDGE_MESSAGE" with the message fields, recovers each 65-byte signature through ecrecover with all remaining gas, rejects a blocklisted signer, a signer with no stake and a duplicate, sums the stakes and compares them with a constant chosen by message type in a switch: 5,001 for types 1, 3, 4, 5, 7 and 8, 450 or 5,001 for type 2, 2 for type 0. Message type 8 (selector 0x38bc6ff8) calls verifySignatures back through the proxy and then writes committeeStake (slot 0x35) and committeeIndex (slot 0x36) for one member, emitting the change; type 5 (0xfa72a6d0) upgrades the proxy; upgradeToAndCall refuses a caller that is not the committee's own. The four members at the block hold 5,001, 1, 1 and 1, so only the first can reach 5,001.
+The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads slot 0, which holds the proxy itself; config() reads slot 0x38, the bridge config 0x8e3af8a3. verifySignatures(bytes[], (uint8,uint8,uint64,uint8,bytes)) hashes "STARCOIN_BRIDGE_MESSAGE" with the message fields, recovers each 65-byte signature through ecrecover with all remaining gas, rejects a blocklisted signer, a signer with no stake and a duplicate, sums the stakes and compares them with a constant chosen by message type in a switch: 5,001 for types 1, 3, 4, 5, 7 and 8, 450 or 5,001 for type 2, 2 for type 0. Message type 8 (selector 0x38bc6ff8) calls verifySignatures back through the proxy and then writes committeeStake (slot 0x35) and committeeIndex (slot 0x36) for one member, emitting the change; type 5 (0xfa72a6d0) upgrades the proxy; upgradeToAndCall refuses a caller that is not the committee's own. The four members at the block hold 5,001, 1, 1 and 1, so only the first can reach 5,001. Relayers bring the members' signatures. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like bridgeimplementation-3ee18b22: others' funds would lock for good, and only an upgrade the large member signs first prevents it. No bridge that relies on it was found holding money, which doesn't set the rating.
 
 ### Checks
 
@@ -468,9 +475,9 @@ The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads sl
 ### Questions
 
 - Which team deployed and holds this committee is not established: the deployer 0x6146d5c4071944591ba87962381272cC05bD2C20 is an account without code and no verified source names the project.
-- Whether the two contracts that record this address as their committee call it for every message is not established here; that needs their logs.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

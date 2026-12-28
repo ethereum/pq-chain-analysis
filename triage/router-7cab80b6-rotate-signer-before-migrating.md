@@ -1,10 +1,10 @@
 ---
 id: router-7cab80b6-rotate-signer-before-migrating
 format: 2
-title: Bridge members must rotate their keys before moving to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless members move to real code, and a majority of members can replace a key first.
+title: 'Bridged tokens lock if two of a bridge''s three members take real code'
+status: candidate
+severity: HIGH
+justification: 'Users can''t make a member vouch; if two move, releases stop for good unless the members sign an upgrade first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,7 +21,8 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Add a new key with majority-signed updateMember, and fund the old member's unclaimed ALBT fees before removing
   it.
 evidence_level: source
@@ -293,6 +294,25 @@ checks:
   for:
   - action
   - evidence-2
+- id: "who-sends"
+  source: "0x0468531e2b17f03639dc5dac5eb9c534e576565c"
+  file: "contracts/facets/RouterFacet.sol"
+  lines: [146, 156]
+  has: "onlyValidSignatures(_signatures.length)"
+  says: "unlock has no gate on its sender, only on the number of signatures"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-usdc-held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7cab80b6facd52a0f3e044d8bfc43d0ad6d258f4"]
+  is: 0
+  says: "the router holds no USDC either; its last token transfers were in 2023"
+  at: 26700000
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -333,7 +353,7 @@ related: []
 
 ## What happens
 
-This bridge mints and releases tokens when more than half of its 3 members sign with ECDSA; members also sign changes to members, fees and code. A member whose account takes real code stops counting; an EIP-7702 delegation keeps working. If two members do, nothing can be signed again.
+This bridge mints and releases tokens when more than half of its 3 members sign with ECDSA; members also sign changes to members and code. If two members' accounts take real code, nothing can be signed again, and what users bridged locks. Users can't make a member vouch; a 7702 delegation works.
 
 ## Evidence
 
@@ -345,7 +365,7 @@ This bridge mints and releases tokens when more than half of its 3 members sign 
 
 ### Mechanism
 
-Router is a diamond with no owner: every selector is delegated to a facet. unlock and mint (RouterFacet) are guarded by onlyValidSignatures (more than half of membersCount, lines 51-56), then validateAndStoreTx calls LibGovernance.validateSignatures, which recovers each signature with ECDSA.recover and requires isMember (LibGovernance.sol lines 80-90); hashesUsed blocks replays. updateMember (GovernanceFacet), diamondCut (DiamondCutFacet), setServiceFee (FeeCalculatorFacet), setExternalFee/Address and the UtilityFacet token actions use the same majority check over the same governance.storage member set, with an administrative nonce. At block 26,438,999 the set has 3 members (2 signatures needed), none with code; 0x6e55...85f4 has nonce 5, the other two nonce 0. serviceFee is 2^256-1, larger than the ALBT supply of 1e27, so lock, burn and burnAndTransfer, which pull serviceFee in ALBT from the caller, revert; setServiceFee with a majority reopens them. The signed paths (unlock, mint, governance) have no pause or flag and are open. If one member moves to real code, the other two still form a majority and can replace it with updateMember; if two do, no majority can sign again and there is no other admin path.
+Router is a diamond with no owner: every selector is delegated to a facet. unlock and mint (RouterFacet) are guarded by onlyValidSignatures (more than half of membersCount, lines 51-56), then validateAndStoreTx calls LibGovernance.validateSignatures, which recovers each signature with ECDSA.recover and requires isMember (LibGovernance.sol lines 80-90); hashesUsed blocks replays. updateMember (GovernanceFacet), diamondCut (DiamondCutFacet), setServiceFee (FeeCalculatorFacet), setExternalFee/Address and the UtilityFacet token actions use the same majority check over the same governance.storage member set, with an administrative nonce. At block 26,438,999 the set has 3 members (2 signatures needed), none with code; 0x6e55...85f4 has nonce 5, the other two nonce 0. serviceFee is 2^256-1, larger than the ALBT supply of 1e27, so lock, burn and burnAndTransfer, which pull serviceFee in ALBT from the caller, revert; setServiceFee with a majority reopens them. The signed paths (unlock, mint, governance) have no pause or flag and are open. If one member moves to real code, the other two still form a majority and can replace it with updateMember; if two do, no majority can sign again and there is no other admin path. unlock and mint take any sender, who brings the members' signatures. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like bridgeimplementation-3ee18b22: others' funds would lock for good, and only an upgrade or a new member that they sign first prevents it. It holds no USDC or ALBT at the block, which doesn't set the rating.
 
 ### Checks
 
@@ -361,3 +381,4 @@ Router is a diamond with no owner: every selector is delegated to a facet. unloc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

@@ -1,10 +1,10 @@
 ---
 id: contract-fe531ad1-rotate-signer-before-migrating
 format: 2
-title: Withdrawals stop counting validators whose accounts take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Works until a validator's account takes real code; the validators can then replace that key.
+title: 'Users'' deposits lock if four of eight validators take real code'
+status: candidate
+severity: CRITICAL
+justification: 'Depositors can''t make a validator vouch; if four move, nothing pays out, and only the validators can change the set.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -18,10 +18,12 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1011
+  whose: users
   basis: held
 activity:
   txs_90d: 35
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace any validator key through the set update, signed by the current validators, before that account
   moves to real code.
 evidence_level: executed
@@ -121,6 +123,30 @@ checks:
   says: with real code at one of its signers, the withdrawal reverts
   for:
   - evidence-2
+- id: "user-deposit"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a78660039a961a6904d58efb4f109163f3c5e4e0", "0x000000000000000000000000fe531ad1b3f4a2fb971eebec315e9da3512485b1"]
+  from: 26380087
+  to: 26380087
+  count: 1
+  says: "an account that is not the governance deposited USDT"
+  for:
+  - whose
+  - what
+  - justification
+  - notes
+- id: "user-deposit-2"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009adbae94333f98f6c3c956822e9722d3cf828714", "0x000000000000000000000000fe531ad1b3f4a2fb971eebec315e9da3512485b1"]
+  from: 26391364
+  to: 26391364
+  count: 1
+  says: "a second account deposited USDT"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -154,7 +180,7 @@ related: []
 
 ## What happens
 
-Withdrawals need signatures from at least the threshold of stored validators, 5 of 8 now. Each signature is recovered with ecrecover and matched to the stored set; there is no ERC-1271 path. A validator whose account takes real code stops counting; an EIP-7702 delegation keeps working.
+This contract holds tokens that users deposit and pays them out when five of its eight validators sign with ECDSA; they also sign new sets. If four take real code, nothing pays out and nobody else can change that. Users can't make a validator vouch; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -165,7 +191,7 @@ Withdrawals need signatures from at least the threshold of stored validators, 5 
 
 ### Mechanism
 
-One shared verifier (code 0x1505-0x15ba) takes a list of 65-byte signatures. It reverts if there are fewer than the threshold (slot 2). Each signature goes through an ECDSA recover (0x1347) that staticcalls precompile 1 with all gas, rejects a zero result, and then must be above the previous signer and flagged in the validator mapping (slot 1). Withdrawal (0x372f2c1f) and the set update (0xddefb3a0) both call it. The set update (0x0263-0x04a3) clears and rewrites the validator list, the mapping and the threshold. The validator set nonce is 0 at the block. Replay of the withdrawal in the dossier: today ok; with real code at validator 0x6142bb10 reverts.
+One shared verifier (code 0x1505-0x15ba) takes a list of 65-byte signatures. It reverts if there are fewer than the threshold (slot 2). Each signature goes through an ECDSA recover (0x1347) that staticcalls precompile 1 with all gas, rejects a zero result, and then must be above the previous signer and flagged in the validator mapping (slot 1). Withdrawal (0x372f2c1f) and the set update (0xddefb3a0) both call it. The set update (0x0263-0x04a3) clears and rewrites the validator list, the mapping and the threshold. The validator set nonce is 0 at the block. Replay of the withdrawal in the dossier: today ok; with real code at validator 0x6142bb10 reverts. One account relays the withdrawals; users deposit and wait for them. The governance account lists tokens, names the guardian and lifts a pause; the guardian pauses. Neither pays anything out, from the decompiled code. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
@@ -180,3 +206,4 @@ One shared verifier (code 0x1505-0x15ba) takes a list of 65-byte signatures. It 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

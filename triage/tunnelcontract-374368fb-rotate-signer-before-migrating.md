@@ -1,10 +1,10 @@
 ---
 id: tunnelcontract-374368fb-rotate-signer-before-migrating
 format: 2
-title: FBTC bridge tunnel executors must rotate keys before moving to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Works until executors move to real code; the others can then vote in a new set.
+title: 'WFBTC locked in the FBTC tunnel is stuck if two executors take real code'
+status: candidate
+severity: HIGH
+justification: 'Users can''t make an executor vouch; if two of four move, locked WFBTC stays until the tunnel''s admin upgrades it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -12,8 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8'
-  name: TunnelContract
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a#code
   proxy_of: '0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a'
   copies: 9
@@ -23,8 +22,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
-action: Replace any executor key with updateExecutors before that executor's account moves to real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Replace any executor with updateExecutors, or upgrade the tunnel, before a second executor''s account takes real code.'
 evidence_level: source
 checks:
 - id: ecrecover
@@ -144,6 +144,53 @@ checks:
   says: 'the same amount at block 23,500,000: nothing locked or unlocked since'
   for:
   - what
+- id: "who-sends"
+  source: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
+  file: "contracts/Tunnel/LockContract.sol"
+  lines: [158, 164]
+  has: "_checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);"
+  says: "executeUnlock checks the executors' signatures, not its sender"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-upgrade"
+  source: "0x8af2f1cc706f597e35ce64cf90c8d01b3da3b19a"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  line: 29
+  has: "function upgradeTunnel(uint64 version) public onlyProxy onlyAdmin {"
+  says: "the admin upgrades the tunnel"
+  for:
+  - what
+  - justification
+  - notes
+  - action
+- id: "x-upgrade-admin"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "upgradeTunnel(uint64)()"
+  args: [20250620]
+  from: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  is: "0x"
+  says: "upgradeTunnel(20250620), the hub's current version, succeeds when the admin calls it"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+  - action
+- id: "x-upgrade-executor"
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "upgradeTunnel(uint64)()"
+  args: [20250620]
+  from: "0x9e498dd03c5e984c105e83221aa911dec4844db5"
+  reverts_with: "Require admin"
+  says: "upgradeTunnel from another executor reverts"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,7 +228,7 @@ related: []
 
 ## What happens
 
-The FBTC Bridge tunnel releases locked WFBTC when 3 of its 4 executors sign with ECDSA. An executor whose account takes real code stops counting; an EIP-7702 delegation keeps working. Two moving unprepared leave too few to sign a new set. Its locked WFBTC is unchanged since block 23.5M.
+The FBTC Bridge tunnel releases locked WFBTC when 3 of its 4 executors sign with ECDSA; they also sign new sets. If two take real code, neither passes, and users' locked tokens wait for the admin to upgrade the tunnel. Users can't make an executor vouch; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -192,7 +239,7 @@ The FBTC Bridge tunnel releases locked WFBTC when 3 of its 4 executors sign with
 
 ### Mechanism
 
-executeUnlock, executeMint, executeLock and executeBurn call _checkMultiSignatures (Permissions.sol 234-250), which needs at least threshold executors from the active set and checks each with ecrecover in __checkSignature (SigVerifier.sol 13-20); there is no ERC-1271 call. updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly.
+executeUnlock, executeMint, executeLock and executeBurn call _checkMultiSignatures (Permissions.sol 234-250), which needs at least threshold executors from the active set and checks each with ecrecover in __checkSignature (SigVerifier.sol 13-20); there is no ERC-1271 call. updateExecutors (182-216) installs a new set only when the current threshold signs it, active 1.5 to 5 days later. Proposers act by calling, not by signature. The admin cannot change executors directly. Whoever sends executeUnlock brings the executors' signatures. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like tunnelcontract-0d9fa5e2: others' funds would lock for good, and an upgrade by the live admin prevents it.
 
 ### Checks
 
@@ -206,3 +253,4 @@ executeUnlock, executeMint, executeLock and executeBurn call _checkMultiSignatur
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

@@ -1,10 +1,10 @@
 ---
 id: gateway-1c596e09-rotate-signer-before-migrating
 format: 2
-title: 'Gateway: replace a signer before its account moves to real code'
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+title: 'Deposits lock in this gateway if its one validator takes real code'
+status: candidate
+severity: CRITICAL
+justification: 'Depositors can''t make the validator vouch; if it takes real code, nothing pays out and nobody else can change it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Before a signer's account moves to real code, use addValidator so that another key can sign in its place.
+impact: funds-locked
+unfixed: third-party
+action: 'Have the validator sign a second validator in with addValidator before its own account takes real code.'
 evidence_level: source
 checks:
 - id: recover
@@ -64,6 +65,36 @@ checks:
   - evidence-2
   - justification
   - what
+- id: "who-sends"
+  source: "0x1c596e094b6789688c92d0d0bfa84b1efb5e8f74"
+  file: "Gateway.sol"
+  lines: [554, 582]
+  has: "balances[msg.sender].erc20[contractAddress]"
+  says: "all three withdrawals pay the sender its own deposit, with the validator's signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "deposit"
+  source: "0x1c596e094b6789688c92d0d0bfa84b1efb5e8f74"
+  file: "Gateway.sol"
+  lines: [584, 590]
+  has: "function depositERC20(uint256 amount, address contractAddress) external {"
+  says: "anyone may deposit tokens"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-one-validator"
+  call: "0x1c596e094b6789688c92d0d0bfa84b1efb5e8f74"
+  fn: "numValidators()(uint256)"
+  is: "1"
+  says: "one validator is listed at the block"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -84,7 +115,7 @@ related: []
 
 ## What happens
 
-Gateway checks an ECDSA signature in checkThreshold and accepts only an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. addValidator changes who may sign.
+This gateway gives a user's deposit back only with an ECDSA signature of its one validator, and only validators sign new ones in. If that validator's account takes real code, every deposit stays locked, and depositors can't make it vouch. It holds no ETH today, but anyone can still deposit.
 
 ## Evidence
 
@@ -95,17 +126,16 @@ Gateway checks an ECDSA signature in checkThreshold and accepts only an address 
 
 ### Mechanism
 
-checkThreshold (Gateway.sol, line 476) recovers a signer on line 492 and tests it on line 492 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. addValidator (Gateway.sol, line 441) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+checkThreshold (Gateway.sol, line 476) recovers a signer on line 492 and tests it on line 492 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. addValidator (Gateway.sol, line 441) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. The depositor sends the withdrawal and brings the signature. The owner can only toggle a token and hand over ownership; the source has no other function that sends tokens out. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

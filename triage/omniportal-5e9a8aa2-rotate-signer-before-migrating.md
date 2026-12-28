@@ -1,11 +1,10 @@
 ---
 id: omniportal-5e9a8aa2-rotate-signer-before-migrating
 format: 2
-title: Cross-chain portal stalls if its validators move accounts to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless validators move to real code; a new set signed by the current one can drop
-  them first.
+title: 'Money bridged through Omni''s portal locks if its validators take real code'
+status: candidate
+severity: HIGH
+justification: 'Users can''t make a validator vouch; past a third of the power, messages stop until the proxy admin''s owner upgrades.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,8 +26,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Publish a validator set without a validator's key before that validator moves its account to real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Publish a set without a validator, or upgrade the portal, before validators with a third of the power take real code.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -227,6 +227,56 @@ checks:
   says: a successful xsubmit to this portal
   for:
   - evidence-3
+- id: "bridge-portal"
+  call: "0xbbb3f5bcb1c8b0ee932efaba2fdee566b83053a5"
+  fn: "portal()(address)"
+  is: "0x5e9a8aa213c912bf54c86bf64adb8ed6a79c04d1"
+  says: "Omni's token bridge names this portal"
+  for:
+  - what
+  - notes
+- id: "bridge-empty"
+  call: "0x36e66fbbce51e4cd5bd3c62b637eb411b18949d4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xbbb3f5bcb1c8b0ee932efaba2fdee566b83053a5"]
+  is: 0
+  says: "and holds no OMNI at the block"
+  for:
+  - notes
+- id: "who-sends"
+  source: "0x709e7db90d1960f3b000feac67f397a329327e8a"
+  file: "src/xchain/OmniPortal.sol"
+  lines: [174, 178]
+  has: "function xsubmit(XTypes.Submission calldata xsub)"
+  says: "xsubmit has no gate on its sender"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-upgrade"
+  call: "0xec03e683d276845b1eab28b41ccde1615769c457"
+  data: "0x9623609d0000000000000000000000005e9a8aa213c912bf54c86bf64adb8ed6a79c04d1000000000000000000000000709e7db90d1960f3b000feac67f397a329327e8a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xf8740c09f25e2cbf5c9b34ef142ed7b343b42360"
+  is: "0x"
+  says: "an upgrade of this proxy passes when 0xf874…2360 calls the admin contract"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+  - action
+- id: "x-upgrade-other"
+  call: "0xec03e683d276845b1eab28b41ccde1615769c457"
+  data: "0x9623609d0000000000000000000000005e9a8aa213c912bf54c86bf64adb8ed6a79c04d1000000000000000000000000709e7db90d1960f3b000feac67f397a329327e8a00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "the same upgrade fails from another account"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -259,7 +309,7 @@ related: []
 
 ## What happens
 
-This portal executes incoming cross-chain messages when validators holding over two thirds of a recent set's power sign them with ECDSA. A validator whose account takes real code stops counting until a new set drops it; an EIP-7702 delegation keeps working.
+Omni's portal executes messages from other chains, token releases among them, when validators with over two thirds of the power sign with ECDSA. If more than a third move to real code, none passes, nor a new set. Users can't make a validator vouch; only an upgrade by the admin's owner helps.
 
 ## Evidence
 
@@ -271,7 +321,7 @@ This portal executes incoming cross-chain messages when validators holding over 
 
 ### Mechanism
 
-xsubmit (OmniPortal.sol 174-211) requires a known validator set no older than the latest minus the cutoff, then Quorum.verify (Quorum.sol 21-48) recovers each signature with OpenZeppelin 5.0.0 ECDSA.recover, requires it to equal the validator address given, adds that address's power in the set and returns true once the voted power exceeds 2/3 of the total. A new set comes only as a syscall (lines 277-287) from the consensus chain's sender, carried in an xsubmit the current quorum signs, which calls addValidatorSet (lines 380-385). At block 26,438,999 the portal is not paused (isPaused() and isPaused(xsubmit) false), the latest set is 1677 with total power 2,280,340 and the cutoff is 10. The portal owner is an account with no code and a nonce of 11; the proxy admin contract's owner is an account with no code and a nonce of 10, and can upgrade the implementation. The 0.0113 ETH held is xcall fees, which collectFees sends to an address the owner picks.
+xsubmit (OmniPortal.sol 174-211) requires a known validator set no older than the latest minus the cutoff, then Quorum.verify (Quorum.sol 21-48) recovers each signature with OpenZeppelin 5.0.0 ECDSA.recover, requires it to equal the validator address given, adds that address's power in the set and returns true once the voted power exceeds 2/3 of the total. A new set comes only as a syscall (lines 277-287) from the consensus chain's sender, carried in an xsubmit the current quorum signs, which calls addValidatorSet (lines 380-385). At block 26,438,999 the portal is not paused (isPaused() and isPaused(xsubmit) false), the latest set is 1677 with total power 2,280,340 and the cutoff is 10. The portal owner is an account with no code and a nonce of 11; the proxy admin contract's owner is an account with no code and a nonce of 10, and can upgrade the implementation. The 0.0113 ETH held is xcall fees, which collectFees sends to an address the owner picks. xsubmit takes any sender, who brings the validators' signatures. Omni's own token bridge 0xbbb3f5bc names this portal as its messenger; it holds no OMNI at the block, which doesn't set the rating. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the live owner prevents it.
 
 ### Checks
 
@@ -285,3 +335,4 @@ xsubmit (OmniPortal.sol 174-211) requires a known validator set no older than th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

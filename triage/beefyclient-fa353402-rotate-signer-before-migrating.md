@@ -1,11 +1,10 @@
 ---
 id: beefyclient-fa353402-rotate-signer-before-migrating
 format: 2
-title: BEEFY light client drops validators whose accounts take real code
+title: 'A Polkadot bridge''s money locks if a third of its validators take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Works until validators take real code; once 46 have, sampled submissions start failing and a new
-  set may never install.
+severity: HIGH
+justification: 'Users can''t make a validator vouch; past a third, no message passes, and only the validators can rotate first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +22,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Ask the chain's validators to replace their BEEFY keys before moving those accounts to real code.
 evidence_level: source
 checks:
@@ -147,6 +147,14 @@ checks:
   says: the client holds no ETH
   for:
   - notes
+- id: "gateway"
+  call: "0x78a355f2f1177ae5a17caacb9611eefdb63ebccd"
+  fn: "BEEFY_CLIENT()(address)"
+  is: "0xfa353402466f95fb7c705f78531ac9e831cf1b4e"
+  says: "a Snowbridge gateway names this client"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -190,7 +198,7 @@ related: []
 
 ## What happens
 
-This BEEFY light client stores a root when 93 of its 138 validators claim a commitment and a sample sign it with ECDSA. Validators whose accounts take real code stop counting; EIP-7702 delegations still work. Once 46 take real code, sampled submissions fail; new sets need the stored set's votes.
+This client tells a Snowbridge gateway what a Polkadot-style chain decided, once 93 of 138 validators claim it and a sample signs with ECDSA. If 46 take real code, updates soon stop, and the gateway's users can't get bridged money out or make a validator vouch. A 7702 delegation still works.
 
 ## Evidence
 
@@ -201,23 +209,21 @@ This BEEFY light client stores a root when 93 of its 138 validators claim a comm
 
 ### Mechanism
 
-submitInitial (BeefyClient.sol 250-301) takes a commitment for the stored current (id 4003) or next (id 4004) set, proves one proof's account into the set's Merkle root (272, isValidatorInSet 580-587), recovers the commitment hash with OpenZeppelin ECDSA.recover and reverts unless it equals proof.account (280), and requires the bitfield to claim computeQuorum(length) = length - (length-1)/3 validators (286, 479-481): 93 of 138. submitFinal (343-391) calls verifyCommitment (486-525), which checks every sampled proof the same way (513, 518); the sample is drawn from the claimed bits. The sets change only in submitFinal: currentValidatorSet = nextValidatorSet and the next set from the leaf of the signed commitment's MMR root (379-383). There is no owner, admin or upgrade function. Under EIP-8151 a validator whose account has real code never recovers to proof.account. The quorum counts only the bits a relayer claims (286), and only the initial proof and a random sample of the claimed validators are recovered (502-518), so once 46 of the 138 cannot sign, a submission that claims them passes only when the sample misses them, and fails more often as more migrate. A validator that replaces its BEEFY key on its chain before migrating reaches the client with the next set. At the block the client has verified up to BEEFY block 3,481,887 and holds no ETH. The client had no call in the 90 days to the block; any relayer can submit again, so it is idle, not closed.
+submitInitial (BeefyClient.sol 250-301) takes a commitment for the stored current (id 4003) or next (id 4004) set, proves one proof's account into the set's Merkle root (272, isValidatorInSet 580-587), recovers the commitment hash with OpenZeppelin ECDSA.recover and reverts unless it equals proof.account (280), and requires the bitfield to claim computeQuorum(length) = length - (length-1)/3 validators (286, 479-481): 93 of 138. submitFinal (343-391) calls verifyCommitment (486-525), which checks every sampled proof the same way (513, 518); the sample is drawn from the claimed bits. The sets change only in submitFinal: currentValidatorSet = nextValidatorSet and the next set from the leaf of the signed commitment's MMR root (379-383). There is no owner, admin or upgrade function. Under EIP-8151 a validator whose account has real code never recovers to proof.account. The quorum counts only the bits a relayer claims (286), and only the initial proof and a random sample of the claimed validators are recovered (502-518), so once 46 of the 138 cannot sign, a submission that claims them passes only when the sample misses them, and fails more often as more migrate. A validator that replaces its BEEFY key on its chain before migrating reaches the client with the next set. At the block the client has verified up to BEEFY block 3,481,887 and holds no ETH. The client had no call in the 90 days to the block; any relayer can submit again, so it is idle, not closed. submitInitial and submitFinal take any sender. Gateway 0x78a355f2 trusts only this client; 119 accounts sent tokens through it in 2024. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like beefyclient-bcbebc20: others' funds would lock for good, and only a message the validators carry first (a gateway upgrade) prevents it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a validator with code: verifyCommitment and submitInitial compare only the recovered address with proof.account (280, 518).
-- Ruled out: a fixed gas amount: OpenZeppelin ECDSA.recover calls the ecrecover builtin, which forwards all remaining gas (ECDSA.sol 139).
 - Ruled out: an owner or upgrade path: the scaffold reads no proxy, no owner() and no admin(); the source has no owner or upgrade function.
-- Ruled out: a signature others rely on that is checked later: proofs are call arguments and nothing stores a signature, so a relayer resubmits with other proofs and loses only gas.
 - Ruled out: the path closed for good: the stored sets are 4003 and 4004 with latestBeefyBlock 3,481,887; commitments those sets signed at later blocks would still be accepted, so a relayer can still advance it.
 
 ### Questions
 
 - Which chain's validators sign for this client, and which team runs it? The source names only Snowfork as the code's author; the stored set holds 138 validators (set 4003, BEEFY block 3,481,887).
-- Which contract trusts this client (a gateway whose BEEFY client is this address), and does it still receive submissions? Answering needs the creation transaction, logs or a search of other contracts' code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
