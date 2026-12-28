@@ -1,10 +1,10 @@
 ---
 id: pricefeed-070e0603-fixed-signer
 format: 2
-title: Price feed stops updating if its fixed attester moves its account to real code
+title: "imdUSD holders can't redeem if this price feed's one signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, price buyers lose the fresh price and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "If the key takes real code, imdUSD holders can't redeem and bad loans stay; the vault can't change its feed."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,12 +23,123 @@ value:
 activity:
   txs_90d: 1274
   last: 2026-11-17
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Ask the oracle service to warn before its attester takes real code; a new key needs a new feed and a new
-  0x297b85af…, which pins it.
+action: "Move imdUSD to a vault with another feed, and let holders redeem, before the oracle's signing account takes real code."
 evidence_level: source
 checks:
+- id: vault-feed
+  call: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  fn: "priceFeed()(address)"
+  is: "0x070e0603737242b01abc1d223f7c92d63e86ec97"
+  says: "the imdUSD vault reads this feed"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: vault-fixed
+  source: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  file: "src/CDPVault.sol"
+  line: 283
+  has: "ISwarmFeed public immutable priceFeed;"
+  says: "the vault holds the feed as an immutable, so nobody can point it at another"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - action
+  - notes
+- id: vault-stale
+  source: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  file: "src/CDPVault.sol"
+  line: 1550
+  has: "if (_pricingStale()) revert StaleFeed();"
+  says: "the check every price action runs: it reverts while the feed is stale"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: vault-cash
+  source: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  file: "src/CDPVault.sol"
+  line: 729
+  has: "uint256 price = _requireFreshFeeds();"
+  says: "cash, the redemption of imdUSD, runs that check first"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: vault-bite
+  source: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  file: "src/CDPVault.sol"
+  line: 1360
+  has: "uint256 price = _requireFreshFeeds();"
+  says: "bite, the liquidation, runs it too; so do bark (1306), heel (1326) and draw (528)"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: vault-free
+  source: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  file: "src/CDPVault.sol"
+  lines:
+  - 510
+  - 517
+  has: "if (debt != 0) {"
+  says: "a borrower without debt withdraws with no fresh price; with debt the price is needed"
+  for:
+  - what
+  - notes
+- id: vault-wipe
+  source: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  file: "src/CDPVault.sol"
+  line: 599
+  has: "uint256 price = _pace();"
+  says: "wipe, the repayment, takes a stale price and does not revert"
+  for:
+  - what
+  - notes
+- id: cash-refused
+  call: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  data: "0x9c525f600000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1212121212121212121212121212121212121212"
+  reverts_with: "0xa0cd3bb2"
+  says: "with the feed stale at the block, a redemption is refused with StaleFeed"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: vault-holds
+  call: "0x9efa934d9fad4ae28c998a40195646b965a97247"
+  fn: "balanceOf(address)(uint256)"
+  args:
+  - "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  is: "11933714910010791026571079606"
+  says: "the vault holds 11,933.71 sIMD (24 decimals)"
+  for:
+  - evidence-3
+  - notes
+- id: imdusd-supply
+  call: "0x61aaf8a992a3143e2b0c9cb0030b9fe702854a25"
+  fn: "totalSupply()(uint256)"
+  is: "59672623568537699522018"
+  says: "59,672.62 imdUSD is in circulation"
+  for:
+  - evidence-3
+  - notes
+- id: vault-debt
+  call: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  fn: "totalDebt()(uint256)"
+  is: "64716323910803337926007"
+  says: "borrowers owe 64,716.32 imdUSD"
+  for:
+  - evidence-3
+  - notes
 - id: recover
   source: '0x070e0603737242b01abc1d223f7c92d63e86ec97'
   file: src/SwarmFeed.sol
@@ -175,12 +286,13 @@ related: []
 
 ## What happens
 
-This price feed takes a new price only when signed by one attester key fixed at deployment. If that account takes real code, its signatures fail and the price stops updating. Price buyers cannot make it vouch. Prices are bought on demand and live an hour, so being stale between purchases is normal.
+The imdUSD vault prices its loans with this feed and can't change it. The feed takes a price only when one fixed key signs it. If that account takes real code, the price stays stale for good: imdUSD holders can't redeem, and bad loans aren't liquidated. Borrowers can still repay and leave.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x070e0603737242b01abc1d223f7c92d63e86ec97#code) rejects an attestation unless ecrecover returns the attester, an immutable.
-- The [attester](https://etherscan.io/address/0x5598aa9146215bc13eb26f2c692ad1461fd32982) is a constant of the source and its account has no code today.
+- The [feed's code](https://etherscan.io/address/0x070e0603737242b01abc1d223f7c92d63e86ec97#code) rejects a price unless ecrecover returns the attester, which is set at deployment.
+- The [vault](https://etherscan.io/address/0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82#code) holds the feed as an immutable, and redeeming, borrowing and liquidating all revert while the price is stale.
+- At the block the vault held 11,934 sIMD behind [59,673 imdUSD](https://etherscan.io/address/0x61aaf8a992a3143e2b0c9cb0030b9fe702854a25) in circulation and 64,716 imdUSD of debt.
 
 ## Reviewer notes
 
@@ -188,17 +300,16 @@ This price feed takes a new price only when signed by one attester key fixed at 
 
 submitAttestation (SwarmFeed.sol 262-281) checks the caller is the immutable relayer 0x9aeb55c7… (a contract), validates the payload, builds an EIP-712 digest and reverts InvalidSignature unless _recover (379-391, a plain ecrecover with all gas, low-s and v checked) equals the immutable attester. Only then _accept (526-536) stores the value. The constructor refuses a zero attester (190), so an empty ecrecover result never matches. PriceFeed passes ORACLE_ATTESTER, a constant of DeploymentConfig.sol (line 60), and adds no function that sets a value. No owner, admin or setter; not a proxy. At the block: attester() is 0x5598aa91… with no code and nonce 0; isStale() is true, the last value is stamped 1794926491, 42,988 s before the block's timestamp, with maxAge 3600; 64 recoveries of that attester in the study's two-week window, the last at block 26435431, so the feed is in use and refreshed on demand rather than on a clock (SwarmFeed.sol 45, DeploymentConfig.sol 31-37). The attester key is the oracle service's (SwarmFeed.sol 521, DeploymentConfig.sol 59). Amended text: price buyers need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
+Who relies on it: the imdUSD vault 0x0b69f8da and its USD feed 0x297b85af hold this address in their code. A search of every contract's code and storage from block 14,000,000 on finds one other holder, OracleAsker 0x00856bd4. A stale feed stops cash, draw, earn, bark, heel, bite, resecure, and free with debt; wipe, lock, and free without debt still work. So borrowers get out, but only with imdUSD they must buy. Holders lose their only redemption in the vault, and no liquidation can restore what backs it. The governor sets numbers only: feeds, collateral and coin are immutables. Rated CRITICAL (reading 2 of #6055): no update path.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 or code-size branch for the attester: _recover (379-391) is a bare ecrecover and line 273 compares its result with the immutable; there is none.
 - Ruled out: A second way to set the value: _accept is internal and its only call in the verified source is line 279, after the signature check; PriceFeed.sol adds only minAgreed and questionPolicy; no reporter, owner or setter function exists.
 - Ruled out: Breaks by itself: the scanner found no constant gas on the precompile call and the source uses the Solidity ecrecover builtin; the dossier lists no replay, so this is read from source, not executed. The relayer 0x9aeb55c7… (8,127 hex chars of code) and the callers above it were not read for gas caps.
-- Ruled out: Path closed for good: the feed is stale at the block, but staleness is not closure; submitAttestation accepts a fresh attestation at any time and 64 landed in the window.
-- Ruled out: Read only as bytecode: the dependent 0x297b85af… pushes this feed's address as a constant (4 times) and also holds Chainlink's ETH/USD feed 0x5f4ec3df…; what it stops when this feed is stale is not claimed. The project is not named: the source names only the oracle service's EIP-712 domain, 'IdentityMD Oracle', which is not shown to be this contract's team.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: skylenet's reading on #6062 found the vault that holds this feed as an immutable.
