@@ -1,0 +1,15 @@
+fork at block: 26600000
+K=0x50a23dCFF0082F6A540E92F760Dbff8514D111Ef  OneShot D=0x24f41a7903c3f68ecac69be0310ba42078523642  forger's code E=0xbce782277ccc5ddf86c1d858472c17746e60205b  (SIGF 65 bytes)
+== A. no guard, forger swaps K's code first
+  forger: points K's account at his code (type-4 tx with K's authorization): status               1 (success) 
+  K's code now: 0xef0100bce782277ccc5ddf86c1d858472c17746e60205b
+  the owner's relayer sends the genuine payout (guarded=false, swapped=true): status               1 (success) 
+  bridge renBTC: 0; genuine recipient: 0; FORGER: 1000; owner is C: yes
+== B. guard (C compares K's code hash with 0xef0100||D), forger swaps first
+  forger: points K's account at his code (type-4 tx with K's authorization): status               1 (success) 
+  K's code now: 0xef0100bce782277ccc5ddf86c1d858472c17746e60205b
+  the owner's relayer sends the genuine payout (guarded=true, swapped=true): status               0 (failed) revertReason         fresh key runs other code, data: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000196672657368206b65792072756e73206f7468657220636f646500000000000000" 
+  bridge renBTC: 1000; genuine recipient: 0; FORGER: 0; owner is C: yes
+== C. guard, no swap: the genuine payout
+  the owner's relayer sends the genuine payout (guarded=true, swapped=false): status               1 (success) 
+  bridge renBTC: 0; genuine recipient: 1000; FORGER: 0; owner is C: yes
