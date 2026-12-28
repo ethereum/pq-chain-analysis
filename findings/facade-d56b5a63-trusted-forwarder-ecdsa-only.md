@@ -153,7 +153,13 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facade.sol trusts the fixed GSN forwarder, which checks only ECDSA recover; createOption pulls from the relayed buyer to any pool, and no forwarder setter, proxy or upgrade exists."
+  claims: "bd466d13dba4f5a5b6b5591968a40bed7b7fb541fb766e1e49143f09a0f89f99"
 related:
 - forwarder-aa3e82b4-signed-shortcut-lost
 - dssvestmintable-fc0465c1-trusted-forwarder-ecdsa-only
