@@ -2,7 +2,7 @@
 id: aiyokai-90201cbf-fixed-signer
 format: 2
 title: AI Yokai's fixed mint signer cannot be replaced if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifyAddress is written only in the constructor (aiyokai.sol:45) and compared at :68; slot 11 holds a codeless signer; mints revert at the artist's safeMint"
   claims: "cc928410f55b715c6ea0519db79fc4f87a2a913a2378b0d805144b8b85c48d5a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the signed 0.05 ETH mint is lost (and it already reverts); nothing is held behind the signature; signer is constructor-fixed with no setter, so third-party holds."
+  claims: "1628ddd66b4309ba51cd1669410c848db565dc96d8a5cdf78cb892128959182c"
 related: []
 ---
 

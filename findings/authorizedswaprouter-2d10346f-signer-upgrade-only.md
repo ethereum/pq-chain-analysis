@@ -2,7 +2,7 @@
 id: authorizedswaprouter-2d10346f-signer-upgrade-only
 format: 2
 title: Signed swaps are off; only an upgrade can replace their authority key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, swappers lose the swap and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -319,6 +319,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Source and pinned checks confirm ECDSA-only authority checks, dormant swaps, initialization complete and a live admin upgrade path to replace authority and router; no duplicate exists."
   claims: "a17943a73a055f936d74d087a6b15d3851a3674c30a3f9957f48b48c6e80b33e"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A swap is atomic (tokens pulled and returned in the call), so only a refused act is lost; the path is shut (authority is a contract), the live owner reopens it by upgrade; all 32 checks pass."
+  claims: "c0b0d824abb6cdbd6c18200e4520d9beb49c5328a1b5e64230259c9e97e1521e"
 related: []
 ---
 

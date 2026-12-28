@@ -2,7 +2,7 @@
 id: coinpayer-15c30be9-fixed-signer
 format: 2
 title: Coinpayer refuses all payments if its fixed signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the payment and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all claims settled: source shows ecrecover vs constant hotwallet (Coinpayer.sol:10,32-35), no signer setter (setFee only); node: hotwallet codeless, is owner, 0 ETH held \u2014 fits PQ-17"
   claims: "bf95ee8339e0e858d9040a9e8f45132a62d977e089685701e8e56b01e5b2661b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: payments are refused, but the contract forwards all ETH in the same call and holds 0; signer is a compile-time constant with no setter, so third-party holds."
+  claims: "0feaf28da839aabfe08bfbdd0a26ebf3d0c3578bce6d33cee7b3ab1a794c4310"
 related: []
 ---
 

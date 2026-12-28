@@ -2,7 +2,7 @@
 id: collection721-11a92b68-fixed-signer
 format: 2
 title: Minting stops if the platform signer moves its account to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Collection721.sol 181-188 requires ECDSA recover == msgSigner, set only in constructor (line 52); setters never touch it; owner EOA nonce 22 can set a new sale root; tokenId 3 since Oct 2022"
   claims: "7111e6587799fafc041b4f83df4c671e7ae0c80b708b535a591834e77922b22b"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every mint needs a constructor-set platform signer, no setter; owner can open sales; refused act is a mint; nothing held behind it; checks ok"
+  claims: "a0e88c71809f4c1788ad8731da6886531517200b3d9278f1eb45d8990d828285"
 related: []
 ---
 

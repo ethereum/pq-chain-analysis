@@ -2,7 +2,7 @@
 id: afroxtoken-08130635-signer-upgrade-only
 format: 2
 title: AfroX token's relayed calls stop if its trusted signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the gasless call and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: AfroX token's relayed calls stop if its trusted signer moves to real code: all 15 checks hold on the node; the signer comparison and its remaining path are read from the cited code; no other card cove"
   claims: "4247cb643247b5f58bb446f1f2a9b8ce65eaff6ed10762b7fa2d1920a2ff2b85"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Trusted signer read from storage, codeless, set only in an initializer; only the ProxyAdmin owner's upgrade replaces it; gasless calls only, no hub deposit; INFORMATIONAL and third-party hold"
+  claims: "4135a97b00bbb79465da08414a83d2288ae09376be113953564c67b05c0dd415"
 related: []
 ---
 

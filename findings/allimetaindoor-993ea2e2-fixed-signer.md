@@ -2,7 +2,7 @@
 id: allimetaindoor-993ea2e2-fixed-signer
 format: 2
 title: AlliMetaIndoor's signed mints stop if its fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ItemSigner is set only in the constructor (line 1681), slot 0x13 still holds it, and mint/spentmint require its ecrecover signature (lines 1702, 1737, 1846, 1861); no other path mints."
   claims: "864f2b9973be7a5ce1fbc822fc68ad495b40c5a172533733fed27a6a49712507"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed mint needs a constructor-set ItemSigner, no setter or direct mint path; refused act is a mint; nothing held behind the signature; checks ok"
+  claims: "8b0dce6f3fbec22bb99a22c70292035e1d16cda667cba398101e7cd9cc1b47c0"
 related: []
 ---
 
