@@ -2,7 +2,7 @@
 id: rocketmegapoolproxy-b8dff64d-stored-bls-key
 format: 2
 title: Rocket Pool megapool cannot stake or settle its validators after the fork
-status: confirmed
+status: candidate
 severity: LOW
 justification: "No proof matches a stored BLS key after the fork; Rocket Pool can deploy a new delegate, manager and verifier."
 category: breaks-at-activation
@@ -372,13 +372,11 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-22
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-19
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Stake, exit and final-balance proofs must name the stored BLS key, which no validator has after the fork; a trusted node's lock holds distribution without a proof, so liveness."
-  claims: "3fb281be3d424a6491cf73eb851bd613bd858f30bd07bb4f05b1b1d08ff347e8"
+  verdict: reported
+reviews: []
 related: [beaconstateverifier-e9a114c5-bls-validator-format]
 ---
 
@@ -415,3 +413,4 @@ The network's registered contracts set the delegate, manager and verifier (Rocke
 - 2026-12-20: #3983: who sets the delegate answered; the copies question stays.
 - 2026-12-22: #4544: copies answered by the factory's nonce. Corrected: the 31 ETH step cannot fund an exited validator, it fails; exits and final balances added; the fix needs a new manager and verifier too.
 - 2026-12-22: #4544: the lead ruled the impact liveness; the checks on a trusted node's lock and on RPIP-72 added, and confirmed by an agent other than its finder.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #3679 named the contract as a lead before this card was filed (#5918).

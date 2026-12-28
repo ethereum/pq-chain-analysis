@@ -2,7 +2,7 @@
 id: beaconstateverifier-9dc00013-bls-validator-format
 format: 2
 title: "Rocket Pool's new beacon verifier fails once keys turn post-quantum"
-status: confirmed
+status: candidate
 severity: LOW
 justification: "Validator proofs stop at the fork; Rocket Pool resolves this verifier by name, so an upgrade can register a fixed one."
 category: breaks-at-activation
@@ -164,13 +164,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check re-run on the node and the verified source read here: eight-field record with a 48-byte key (lines 272-280, SSZ 115); storage names the old verifier, the staged upgrade registers this one."
-  claims: "9995f827972bdd4ceacbea1eef91f2090001e6ade3734da9e57104716733815f"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -206,3 +204,4 @@ verifyValidator (line 105) checks a versioned proof bundle, restores the block r
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26703000.
 - 2026-12-25: judgment written for issue #5215.
 - 2026-12-25: confirmed for issue #5245 from the verified source of this contract, the manager and the upgrade; the only DELEGATECALL byte lies in the metadata after the code, so the upgradeable field now says no.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #4339 named the contract as a lead before this card was filed (#5918).

@@ -2,7 +2,7 @@
 id: hyperc20collateral-67899664-multisig-ism-validators
 format: 2
 title: "Hyperlane USDC route with gated modules pays out on two forgeable keys"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forging two validator keys of one origin releases the collateral; the owner can switch modules once a PQ one exists."
 category: quantum-exposure
@@ -503,19 +503,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a25f3a-cd7a"
+  date: 2026-12-11
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks show the 3-of-3 module passes a domain-1633970780 message on a 2-of-3 ECDSA multisig; blacklist and pause gates pass; handle pays USDC held; route Safe owns the setter."
-  claims: "6c46cb1f7d27ada241d02edc51f31e708e1a218c3907ca1e65cc889666f1dc9d"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
-  claims: "d957e87235c88ce0657812fb67ce1536c0a56f6ef3af70a3c4b99128bf3990af"
+  verdict: reported
+reviews: []
 related:
 - contract-5eb42b1b-hyperlane-multisig-ism-validators
 - contract-eb2a48dd-hyperlane-multisig-ism-validators
@@ -551,6 +543,7 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 
 ### History
 
-- 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
+- 2026-12-13: written (casparschwa).
 - 2026-12-13: #2332 (parithosh:01a257b2-46d3): read all four origins: domain 1633970780 passes on 2 of 3 keys, fewer than the Base set the card named; title, what, evidence, justification and action now name it. Guards read (checks g-*). Confirmed.
 - 2026-12-27: source facts corrected (#5760).
+- 2026-12-28: our stamp removed (#5918).

@@ -2,7 +2,7 @@
 id: onestepproverhostio-17e7f68c-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged blob also needs a batch poster's key; only the owner's upgrade makes the inbox refuse blobs."
 category: classical-exposure
@@ -462,19 +462,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: "parithosh:01a25796"
   date: 2026-12-25
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All seven chains walked, batches recounted (348 blobs on 1024, last at 20,629,425), guards and release re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
-  claims: "01f1134a3d319eb8d0c020eb4ffaf1654e708902ca23503b7532f7db59c8eb05"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: seven rollups with seven owner contracts would each have to remove a poster, and chain 98881 is paused; checks re-run."
-  claims: "0949e6caf893e0a4c61981ea4cf6772e5ecfbbe958e0287bd1c45ce77fb18194"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -506,8 +498,9 @@ executeReadPreImage takes a blob hash (argumentData 2): the KZG proof's first wo
 
 ### History
 
-- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written for #5394 as a candidate, LOW.
+- 2026-12-25: scaffolded at block 26700000.
+- 2026-12-25: judged for #5394, LOW.
 - 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; chain 1024: 348 blob batches, not 407. LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, several owners would have to act and one rollup is paused. Guards corrected.
 - 2026-12-26: MEDIUM kept (the owner, 2026-12-26).
+- 2026-12-28: a candidate again, our stamp removed (#5918).
