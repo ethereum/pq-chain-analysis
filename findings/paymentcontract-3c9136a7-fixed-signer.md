@@ -2,7 +2,7 @@
 id: paymentcontract-3c9136a7-fixed-signer
 format: 2
 title: Subscription payments stop if the fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, subscribers lose the subscription and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks back each claim: ECDSA recover must equal _signer, written only in the constructor; signer has no code; holds no ISP. Fixed-signer PQ-17 INFORMATIONAL fits."
   claims: "08ce7c492cce90164de73d66bd5cfb77562dc43e3bccb175061f88f07e7d111a"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer written only in the constructor; a refused subscription payment reverts before tokens move, and the contract holds none of its token. No funds behind the signature."
+  claims: "fcfa946910d6ad70f98a222d0187957b5719f1591458e30409f7622b9bb800f5"
 related: []
 ---
 

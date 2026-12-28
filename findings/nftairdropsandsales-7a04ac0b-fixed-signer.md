@@ -2,7 +2,7 @@
 id: nftairdropsandsales-7a04ac0b-fixed-signer
 format: 2
 title: Stored airdrop signers cannot be replaced; claims stop if one takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the airdrop and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -364,6 +364,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim checks ECDSA.recover against airdrops[slug].signer (NFTAirdropsAndSales.sol:130) and add writes it only when zero (:100); no setter replaces it, no ERC-1271 selector in code."
   claims: "8681bd79ec692383ce63ce6f35d63146e2e16ea69ac2a2c4254a12138d2299c1"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A signed claim mints an NFT, a refused act; the path is shut by the collection's owner check and only an owner reopens it; the signer is add-once; 35 checks pass, one ref not re-run."
+  claims: "2bb7b8d5ce4d2e25ba025e36653799bf984cd84f17dd1f91879a6d20aec3ab2f"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: loserpunks-ecc28296-fixed-signer
 format: 2
 title: 'loserpunks: its mint signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All claims settled: mint requires ecrecover==immutable cSigner (loserpunks.sol:1208, 1192), no setter or ERC-1271 path, 255/667 keeps it open, selfMint owner-only; PQ-17 fits"
   claims: "3c5870d4d9e18ea2ba699fff6902c79b3328ba6fbb19bb1295d70b86082d4a94"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable cSigner read by call, codeless, never sent, set in the constructor; mint only, owner's selfMint stays, no ETH held; INFORMATIONAL and unfixed third-party hold; all checks ok"
+  claims: "2e52ea43b10742127698feeba08a7d89a260693c1433973a47284984c064e59e"
 related: []
 ---
 

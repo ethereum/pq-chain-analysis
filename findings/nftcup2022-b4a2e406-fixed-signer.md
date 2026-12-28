@@ -2,7 +2,7 @@
 id: nftcup2022-b4a2e406-fixed-signer
 format: 2
 title: NFT Cup giveaway claims stop if its fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free token and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: NFTCup2022 (verified): free giveaway claims check coupons recovered to a constant signer 0x64c2...32b9 (no code, nonce 0); 3 of 100 claimed, path open; paid minting needs no signature. Re-rated MED..."
   claims: "fd72efd712d83a5cbcd8282a22d03d737eb12575522dfce071c5c3a179e1be21"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant coupon signer tied in the source line, codeless, never sent; free claims only (3 of 100), paid mint needs no signature, no ETH held; INFORMATIONAL and third-party hold"
+  claims: "9ce920933a08ff14748885aaf9526abbaed7aa60c5ed3112a93f9ef2ba570ff4"
 related: []
 ---
 

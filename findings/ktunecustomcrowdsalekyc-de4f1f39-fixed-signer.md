@@ -2,7 +2,7 @@
 id: ktunecustomcrowdsalekyc-de4f1f39-fixed-signer
 format: 2
 title: Ended KTune token sale trusts two KYC signers that cannot be replaced
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover at line 425 against isKycSigner, set only in the constructor (377-379) with two code-less signers; ended sale reopenable by owner via forceThreePowerAgesBlock"
   claims: "bd46423cc17f8d2d4bfd42b35963c9587634608def4cc67ebb13b6062dff0050"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A signed purchase is a refused act (paid in the same call); the sale ended and only a live owner reopens it; the KYC set is constructor-only and both signers have no code; all 18 checks pass."
+  claims: "5763be257bd43860e0841f947cdd51b71d6ca0cbfcbccfff9e8edc6903db61d7"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: nnsstaking-b168615d-signer-upgrade-only
 format: 2
 title: NNS staking reward claims stop if the signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, stakers lose the reward claim and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -299,6 +299,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: proxy delegates to NNSStaking; withdraw recovers ECDSA signer and compares to stored signer; signer written only in initialize (spent); ProxyAdmin owner can upgrade; no ERC-1271"
   claims: "372f1253783586ce6058b5506bf5d51c95df25c8b7196afc58e953bf17405e22"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only reward claims stop; the 187 staked NFTs leave by unstake with no signature (way-out check); signer set once, only an upgrade replaces it, so third-party holds."
+  claims: "12db2055ec9db3c80cc2775ed6d8a91e52f86d4177820ec2a3d74242dfd54c94"
 related: []
 ---
 

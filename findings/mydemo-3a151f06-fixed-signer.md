@@ -2,7 +2,7 @@
 id: mydemo-3a151f06-fixed-signer
 format: 2
 title: NFT signed mints stop if the fixed signer account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Signed-mint claims settled: both verifies ECDSA.recover and compare to constant SIGNER_ADDRESS (EIP712Whitelist.sol:7,28-29,45-46), no setter or proxy, signer code empty nonce 0, sales on."
   claims: "f694c3f88b59e187c434b9e878e9fa1aa15245cfb187e78f3fafada88b931ca1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the private and discount signed mints stop; public mint needs no signature; 0 ETH held; the signer is a Solidity constant, so third-party holds."
+  claims: "7eecc60a36adbe5f29def502d0280ce557e5f83fdbc240b38ea81f547f2ac204"
 related: []
 ---
 

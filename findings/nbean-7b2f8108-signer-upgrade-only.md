@@ -2,7 +2,7 @@
 id: nbean-7b2f8108-signer-upgrade-only
 format: 2
 title: 9Bean whitelist mint stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch.'
 category: migration-notice
@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the ECDSA recovery against the signer set at setup, the spent initializer, the owner able to set the phase and upgrade while others are refused. PQ-17 INFORMATIONAL fits as a migration notice."
   claims: "8fdb7b5c0b015ce64e8a304a93eb6e3d4c931e70d1f0a0a268f1742a66fe8836"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; nothing minted, the proxy holds no ETH, the owner can open a public mint or upgrade the signer; allowlisted buyers cannot make it vouch: third-party holds."
+  claims: "9bbf87a2055f9c663a880fcfa07e03c36a47dcecd6a0121ecf3c468c9e4d9a09"
 related: []
 ---
 

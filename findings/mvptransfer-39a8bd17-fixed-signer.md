@@ -2,7 +2,7 @@
 id: mvptransfer-39a8bd17-fixed-signer
 format: 2
 title: Allowlist sale stops if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowlistMintNFT requires recovery to constant ALLOWLIST_SIGNER with no setter; nothing sold; owner live"
   claims: "a5f62359d9ce908fad0734228a5a5f474f05a6c28a41895133b1b40418435e83"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant signer tied in the source line, codeless; sale of the operator's vault NFTs, nothing sold, no ETH withdrawn or held for buyers; INFORMATIONAL and third-party hold; all checks ok"
+  claims: "90ab7cbc5c9e224926f6a4a57252ccf9128c91f1d2e4a81afc74ad63b76de630"
 related: []
 ---
 

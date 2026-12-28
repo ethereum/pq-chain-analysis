@@ -2,7 +2,7 @@
 id: masterchefmasatoshi-b0ec81c0-signer-upgrade-only
 format: 2
 title: Wipe Buddyz allow-list mint stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allow-list mint and can''t make it vouch.'
 category: migration-notice
@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowList needs ecrecover to return the stored signer (MasterchefMasatoshi.sol:144-145,174), set only at :95; the live owner can swap code via setDaoDelegate (:122) and reopen the phase (:130-136)"
   claims: "cdfd945d4dd4bb25ff7dcd90d2178221f5e5d2a49e280d572e68ee6a686fb059"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allow-list free mint needs a constructor-set signer; only the owner's delegate swap (code change) replaces it; phase closed, owner reopens; only a mint is lost"
+  claims: "1f40a18651544d60a9cec63209b6e2a41a33269014892c6b2f5d1fc308e5a01d"
 related: []
 ---
 

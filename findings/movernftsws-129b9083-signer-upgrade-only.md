@@ -2,7 +2,7 @@
 id: movernftsws-129b9083-signer-upgrade-only
 format: 2
 title: NFT claims stop if the custodian key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimNFTToAddress requires ecrecover == _custodian (MoverNFTSWS.sol:2389), written only in initialize (2262), which reverts; live: 7/445 claimed, unpaused, fresh claim hits signature check"
   claims: "bc17241f2d881ff6c5d938d691d1881e3d1d7c9b8c7ab401e8c2f12bfcd291bf"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claims are free NFT mints, the proxy holds $0, the live ProxyAdmin owner can upgrade the custodian; claimants cannot make it vouch: third-party holds."
+  claims: "08706f663c99cc51b11a245e2d8d41ee411c5b6bcf62ab3abdb63d58232958b7"
 related: []
 ---
 

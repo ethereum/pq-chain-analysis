@@ -2,7 +2,7 @@
 id: natgoldpresale-d48faa29-signer-upgrade-only
 format: 2
 title: NatGold presale stops sales if its KYC signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requireKyc (NatGoldPresale.sol:140-149) needs ECDSA.recover == kycSigner, set only in initialize (l.126); only an owner upgrade (l.132) replaces it; node: phase 0, signer EOA nonce 0, Safe threshold 3"
   claims: "768e9eb33c30851759b463f2557c1251dbcc33d69c4771b1a678847784c769ba"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: kycSigner is set once in initialize; only the owner's UUPS upgrade replaces it. A refused purchase is atomic, and claims and refunds need no signature (way-out check); nothing deposited yet."
+  claims: "7faa9beed58ca18ce5f069fa6eaf47e696b042c9ab40ac6b3d0dd673d87027c8"
 related: []
 ---
 

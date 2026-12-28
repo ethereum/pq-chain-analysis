@@ -2,7 +2,7 @@
 id: market-f5192455-fixed-signer
 format: 2
 title: OSYC market refuses all sales if its fixed signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Buy requires ecrecover == admin (Market.sol:100-101); admin is fixed at line 39, slot 1 still holds it, and no function writes it (dispatcher: Buy, mintedFromPid, Ownable only)"
   claims: "1e690065e2cfac88dca4400e363707d12aa527655424c3a704c4c61c8b5930fe"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed sale only: the market burns the buyer's OSYC and moves the seller's NFT, holds nothing; admin key is set in the declaration and no function writes it; 10 checks ok."
+  claims: "f50a6e0eac2540882b268304f1cb1e04292486fbf114ad3c910726bb48e6af49"
 related: []
 ---
 
