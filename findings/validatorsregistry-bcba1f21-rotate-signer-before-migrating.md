@@ -2,7 +2,7 @@
 id: validatorsregistry-bcba1f21-rotate-signer-before-migrating
 format: 2
 title: Old bridge validators must rotate their keys before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If too many validators take real code, updates stop and users can''t make one vouch; the bridge already lets them exit.'
 category: migration-notice
@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, weight and quorum (ValidatorsRegistry.sol:82-98) count only stored validators; um-update shows a signed update can replace them"
   claims: "59399a1ca918bb862461df3018aae3c6954fd49c609b9689bc8a81e1a2d3ceb1"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Updates already stopped (last 2026-04-13); the bridge counts as dead (dead-now) and users exit by proof without a signature (exit-own), so no funds sit behind the signature."
+  claims: "45d247c014d7d8e5c6d9f83763abbb9e951657d0e3dbd2dc52d3fa03a021b573"
 related: []
 ---
 

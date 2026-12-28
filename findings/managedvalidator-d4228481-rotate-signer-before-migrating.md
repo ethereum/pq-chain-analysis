@@ -2,7 +2,7 @@
 id: managedvalidator-d4228481-rotate-signer-before-migrating
 format: 2
 title: Validator signatures stop passing if its one validator takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the one validator takes real code, anchoring stops and its readers can''t make it vouch; only it signs a new one in.'
 category: migration-notice
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source: one validator EOA checked by ECDSA, empty recovery reverts, no 1271; updateValidators (public, used before) installs a new key with the directory validator's approval. PQ-17 INFORMATIONAL fits."
   claims: "bfb91e4ea46ebc77ad2a2e485ceb777749c1598a053627d9ed4d9ab3a511a460"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One validator, codeless, quorum 1; updateValidators needs the directory validator's signatures (one validator, the same key); the anchoring contract holds no funds; unfixed third-party holds"
+  claims: "099fcb2f45f060a7f35093fd170dd1c5eddff14ddc66d0e6a6361423f41613ca"
 related: []
 ---
 

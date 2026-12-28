@@ -2,7 +2,7 @@
 id: validatormanagercontract-5d0c75fa-rotate-signer-before-migrating
 format: 2
 title: A validator key must be replaced before its account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the one validator takes real code, its approvals stop; users can''t make it vouch, and only it signs a new one in.'
 category: migration-notice
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkThreshold (ValidatorManagerContract.sol:312-348) ecrecovers and requires signer == validators[i], no ERC-1271 or guard; 1 validator, power 100/100, threshold 2/3, no code."
   claims: "4277e6354cf8d1d16149efeb839192c19a1481e8596498b97b911a48acbc9f52"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only a refused approval is lost: value 0, no funds, no relier found; the lone validator is fixed behind rotateValidators, which itself needs its signature; 14 checks ok."
+  claims: "2f37aff0e4d93f69badd1b46e480556bee0f14501cd44bdeeda5c2ed9c22a2f4"
 related: []
 ---
 

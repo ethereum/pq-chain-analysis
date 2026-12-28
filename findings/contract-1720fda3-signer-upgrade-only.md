@@ -2,7 +2,7 @@
 id: contract-1720fda3-signer-upgrade-only
 format: 2
 title: Workspace factory refuses all creations once its signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, creators lose the new workspace and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Workspace-access factory proxy (implementation 0x24d2eb5a, unverified): workspace creation accepts only a signature from 0xf0d8...5041, compiled into the implementation, with no ERC-1271; only an u..."
   claims: "3eeb5491e25a53f3e52c5c338ed755d565defeb6f9583f5e0e5d81a79aee900b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Refused creation of a workspace only; the factory has created none and holds no funds; the key is an immutable of the implementation, replaced only by a proxy-admin upgrade; 16 checks ok."
+  claims: "7dc810ca718f3a4df02ab829312b80ef41ae9e85e87fd347c7b4a133f552095a"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: validatorsregistry-72965045-rotate-signer-before-migrating
 format: 2
 title: Bridge validators must rotate their keys before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If a third of the weight takes real code, updates stop and users can''t make one vouch; they can exit after 200 days.'
 category: migration-notice
@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa with weight 533 of 800; setvals only through a signed update; step 6: live, last update 77 minutes before the block"
   claims: "62c19435d3b4c2b1ca87c4d68a918abb268dd21d43d96d7c060e56614a1f0481"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Text says users exit after 200 days by proof alone, backed by dead-time, exit-admin, exit-own (all ok): delayed, not locked for good; unfixed third-party holds; INFORMATIONAL stands"
+  claims: "51aa6c136047c86b61e7e30437f2696bfb6adf8df660ec459b53b2497b55244b"
 related: []
 ---
 
