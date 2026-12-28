@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Don't add a manager here; use a guardian contract that checks post-quantum signatures."
+action: "Move ownership from the key 0xfbbdec9b to a post-quantum account; add no manager here, use a guardian that checks such signatures."
 evidence_level: source
 checks:
 - id: "recover"
@@ -112,11 +112,35 @@ checks:
   for: [justification, notes]
 - id: "add-logs"
   source: "0x452579ff98fe4380b75956d548d09f044dd06737"
-  file: "Main.sol"
+  file: "OfficialGuardian.sol"
   line: 835
   has: "emit ManagerAdded(manager);"
   says: "adding a manager always logs that event"
   for: [justification, notes]
+- id: "owner-plain"
+  code: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  is: empty
+  says: "the owner is an account with no code, one ECDSA key"
+  for: [action, notes]
+- id: "owner-key"
+  nonce: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  min: 502
+  says: "it has sent transactions, so its public key is known"
+  for: [action, notes]
+- id: "owner-hand"
+  call: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  is: "0x"
+  says: "the owner can hand its role to another account"
+  for: [action, notes]
+- id: "owner-hand-other"
+  call: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -154,6 +178,8 @@ This contract signs as a guardian for wallets when one of its managers has signe
 
 transact (lines 879-894) lets a manager call whitelisted targets directly; it needs no signature. At the block numManagers is 0, so the signed path is dormant: the owner can reopen it by adding a manager. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): the manager list is empty, only the owner can add to it, and nobody is stranded: every added manager is logged (add-logs), and none was from the deployment in September 2020 to the block (never-manager). So it could never approve anything for a wallet, and the empty list takes nothing away.
 
+Who can reopen it: the owner 0xfbbdec9b, a plain account that has sent 502 transactions. Whoever derives its key can add a manager of their own, so the action moves the ownership (owner-hand).
+
 ### Checks
 
 - eth_getCode at block 26,700,000: 4,126 bytes
@@ -169,3 +195,4 @@ transact (lines 879-894) lets a manager call whitelisted targets directly; it ne
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader.
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: the owner's plain key added to the action, by the census's clarification of 05:04 UTC on #5908; the file name in add-logs corrected.
