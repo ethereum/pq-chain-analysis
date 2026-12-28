@@ -2,7 +2,7 @@
 id: fairbank-b8f93e49-stipend-locked-payout
 format: 2
 title: "FairBank drops a card seller's ETH when the seller's code refuses it"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A buyer's call pays the seller by unchecked send; a coded seller loses the card, and its ETH stays in the contract."
 category: migration-notice
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at 26,726,393: send (line 252) is unchecked, a coded seller gets 0, the buyer keeps the card, no function frees the ETH; INFORMATIONAL fits, only the holder loses."
+  claims: "8278994aef25fbc3eb2bb067fbdb8a1ea3be91e61c6e8a5f5a8e46bfba7267e3"
 related: []
 ---
 
