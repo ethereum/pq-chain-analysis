@@ -1,0 +1,323 @@
+card	severity	group	note
+allforone-1c67ceba-fee-transfer-blocks-payout	HIGH	1	in no batch yet
+bridge-aa5f2fc2-rotate-signer-before-migrating	HIGH	1	in no batch yet
+bridge-b66bbf23-fixed-signer	HIGH	1	in no batch yet
+bridgecommittee-053b8117-signer-upgrade-only	HIGH	1	in no batch yet
+bridgecommittee-0c12c61f-rotate-signer-before-migrating	HIGH	1	in no batch yet
+bridgeminter-8c30f306-fixed-signer	HIGH	1	in no batch yet
+bridgeminter-f79ab7db-fixed-signer	HIGH	1	in no batch yet
+bridgemintertl-d8878a2e-fixed-signer	HIGH	1	in no batch yet
+contract-01e82b67-rotate-signer-before-migrating	HIGH	1	in no batch yet
+contract-062e4f7e-fixed-signer	HIGH	1	in no batch yet
+contract-0684cd58-fixed-signer	HIGH	1	in no batch yet
+contract-0df58804-fixed-signer	HIGH	1	in no batch yet
+contract-11c1f963-signer-upgrade-only	HIGH	1	in no batch yet
+contract-11f145b6-fixed-signer	HIGH	1	in no batch yet
+contract-122aeee6-fixed-signer	HIGH	1	in no batch yet
+contract-12d4f771-rotate-signer-before-migrating	HIGH	1	in no batch yet
+contract-4272826f-fixed-signer	HIGH	1	in no batch yet
+contract-4712e960-fixed-signer	HIGH	1	in no batch yet
+contract-4bf5bea3-fixed-signer	HIGH	1	in no batch yet
+contract-5016fe59-fixed-signer	HIGH	1	in no batch yet
+contract-50fa00d5-fixed-signer	HIGH	1	in no batch yet
+contract-5485195c-fixed-signer	HIGH	1	in no batch yet
+contract-56842e28-fixed-signer	HIGH	1	in no batch yet
+contract-59d94f3e-fixed-signer	HIGH	1	in no batch yet
+contract-5eb42b1b-fixed-signer	HIGH	1	in no batch yet
+contract-61f64729-fixed-signer	HIGH	1	in no batch yet
+contract-69b2fc15-fixed-signer	HIGH	1	in no batch yet
+contract-6a59e9cd-fixed-signer	HIGH	1	in no batch yet
+contract-6f66b63a-fixed-signer	HIGH	1	in no batch yet
+contract-6ff31fde-fixed-signer	HIGH	1	in no batch yet
+contract-724ebee6-fixed-signer	HIGH	1	in no batch yet
+contract-7cdc3fb5-fixed-signer	HIGH	1	in no batch yet
+contract-7dc64c96-fixed-signer	HIGH	1	in no batch yet
+contract-7f348403-fixed-signer	HIGH	1	in no batch yet
+contract-891458e8-fixed-signer	HIGH	1	in no batch yet
+contract-8d2a454c-fixed-signer	HIGH	1	in no batch yet
+contract-8eafe86d-fixed-signer	HIGH	1	in no batch yet
+contract-90a9554e-fixed-signer	HIGH	1	in no batch yet
+contract-93c14683-fixed-signer	HIGH	1	in no batch yet
+contract-94a3c34c-fixed-signer	HIGH	1	in no batch yet
+contract-95560fad-fixed-signer	HIGH	1	in no batch yet
+contract-95d6f544-fixed-signer	HIGH	1	in no batch yet
+contract-969e8a22-fixed-signer	HIGH	1	in no batch yet
+contract-97ade239-fixed-signer	HIGH	1	in no batch yet
+contract-9e2da262-fixed-signer	HIGH	1	in no batch yet
+contract-a10f8a67-fixed-signer	HIGH	1	in no batch yet
+contract-a461d036-fixed-signer	HIGH	1	in no batch yet
+contract-a5987653-fixed-signer	HIGH	1	in no batch yet
+contract-a9008ae3-fixed-signer	HIGH	1	in no batch yet
+contract-ab5c9a57-fixed-signer	HIGH	1	in no batch yet
+contract-ac026c38-fixed-signer	HIGH	1	in no batch yet
+contract-accb77f2-fixed-signer	HIGH	1	in no batch yet
+contract-b132f197-fixed-signer	HIGH	1	in no batch yet
+contract-b206d4a2-fixed-signer	HIGH	1	in no batch yet
+contract-b4017cb1-fixed-signer	HIGH	1	in no batch yet
+contract-b5260b62-signer-upgrade-only	HIGH	1	in no batch yet
+contract-c44760cb-fixed-signer	HIGH	1	in no batch yet
+contract-c6af1195-fixed-signer	HIGH	1	in no batch yet
+contract-c81a3450-fixed-signer	HIGH	1	in no batch yet
+contract-c9ecf5cd-fixed-signer	HIGH	1	in no batch yet
+contract-ce0963e5-fixed-signer	HIGH	1	in no batch yet
+contract-ce0f3b22-fixed-signer	HIGH	1	in no batch yet
+contract-d333998d-fixed-signer	HIGH	1	in no batch yet
+contract-d631656e-fixed-signer	HIGH	1	in no batch yet
+contract-dbf8b845-fixed-signer	HIGH	1	in no batch yet
+contract-dc7486f6-fixed-signer	HIGH	1	in no batch yet
+contract-e1bdd4ed-fixed-signer	HIGH	1	in no batch yet
+contract-eb2a48dd-fixed-signer	HIGH	1	in no batch yet
+contract-ec369d8e-fixed-signer	HIGH	1	in no batch yet
+contract-f6334853-fixed-signer	HIGH	1	in no batch yet
+contract-f957bc9b-fixed-signer	HIGH	1	in no batch yet
+contract-fc383f14-signer-upgrade-only	HIGH	1	in no batch yet
+contract-fcb5e07c-fixed-signer	HIGH	1	in no batch yet
+contract-fd2fa988-fixed-signer	HIGH	1	in no batch yet
+contract-ff5a9c8f-fixed-signer	HIGH	1	in no batch yet
+erc20bridge-fe898b35-signer-upgrade-only	HIGH	1	in no batch yet
+implementation-3378932e-rotate-signer-before-migrating	HIGH	1	in no batch yet
+managedvalidator-58d384e2-rotate-signer-before-migrating	HIGH	1	in no batch yet
+ordkubz-c5897707-signer-upgrade-only	HIGH	1	in no batch yet
+prdctrbridge-7a47cf8f-rotate-signer-before-migrating	HIGH	1	in no batch yet
+redstonepriceoracle-f9e97dea-fixed-signer	HIGH	1	in no batch yet
+staticmessageidmultisigism-a9eee5de-fixed-signer	HIGH	1	in no batch yet
+tenupethbridgev2-1268602a-signer-upgrade-only	HIGH	1	in no batch yet
+tunnelcontract-374368fb-rotate-signer-before-migrating	HIGH	1	in no batch yet
+beaconproxy-7d55c86e-signer-upgrade-only	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+beaconproxy-a04bf2e4-signer-upgrade-only	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+bridgeescrow-d29d3843-notary-quorum	CRITICAL	2	the reader accepted it, which does not count
+bridgeescrow-d29d3843-rotate-signer-before-migrating	CRITICAL	2	the reader accepted it, which does not count
+contract-04a80d5b-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-089e0a3f-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-0f636946-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-10a4a55e-fixed-peers	CRITICAL	2	ready
+contract-122a34d6-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-164fe081-signer-key	CRITICAL	2	ready
+contract-1827778e-signer-upgrade-only	HIGH	2	not ready either: an open question
+contract-1cfceed1-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-1f8d4bfc-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-26936fb6-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-27de7ca0-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-31a4c010-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-39084d35-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-3bc7ecfe-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-3c5d51ec-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-3fd132a7-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-40a7314e-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-40aa4898-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-47aca34c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-49151e9f-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-4d9aa994-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-4f2cdca2-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-547afff8-signer-quorum	CRITICAL	2	ready
+contract-54f7210c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-55f03982-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-5ddbbae4-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-5f27f037-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-6ccb32d3-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-70ac3166-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-73710ee5-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-738014d1-fixed-signer	CRITICAL	2	ready
+contract-7552e3b2-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-75865071-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-7b24d80f-fixed-signer	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-7b66d880-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-7fde1602-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-83a7bd03-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-842cc2e8-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-8458dada-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-84eefdc8-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-84f6e65c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-85abc057-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-85cf3129-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-86f3731c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-87410c0a-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-8ade6d3f-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-8cf358c5-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-8d2748e6-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-8e54bb70-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-8e636d8a-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-985fb661-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-99aa86f8-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-9a371526-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-9b5ea800-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-9bb079ec-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-a0c227af-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-a1b3bd40-rotate-signer-before-migrating	CRITICAL	2	ready
+contract-a3f93c3e-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-a4d3de3c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-a519b948-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-a56e1a37-fixed-signer	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-aa62a06b-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-aa7acdac-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-ad2fbc4a-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-b40ff9c5-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-b72d674c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-b9d4932c-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-ba16f372-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-be5844fb-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-bf72e737-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-c2d6861e-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-c7043450-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-c85b6dc4-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-c8962001-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-c9bc31a4-fixed-signer	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-ca31986d-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-cdf6a9b3-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-d2ad039a-fixed-signer	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-d5c3eee1-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-d61fdddd-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-d6572c7c-rotate-signer-before-migrating	HIGH	2	ready
+contract-d743d445-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-daf118a8-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-dc1a22d2-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-dcdd08bf-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-e00bbc25-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-e1b069e8-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-e2cc6f71-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-e34434bb-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-e59c4eb6-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-e9d4d2c4-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-f4830e4f-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+contract-f5e7eced-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+contract-fcf9219f-wallets-fixed-signers	CRITICAL	2	sealed in batches 12 to 17
+csdusdcsettlement-d3ce5f8e-signature-rechecked	CRITICAL	2	ready
+custodyregistry-655a6fe2-committee-quorum	CRITICAL	2	the reader accepted it, which does not count
+custodyregistry-655a6fe2-rotate-signer-before-migrating	CRITICAL	2	the reader accepted it, which does not count
+degodsv2-8821bee2-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+galntpool-33a48e64-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+mailbox-964677f3-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+securitizebridge-29b9259d-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+securitizebridge-43b93ed4-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+securitizebridge-e9d419d6-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+securitizebridge-f1213b7f-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+thresholdverifier-1f5bd767-rotate-signer-before-migrating	CRITICAL	2	the reader accepted it, which does not count
+tokenbridge-ee0cce98-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+tokenbridge-fde17774-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+tokenrouter-70287c79-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+tunnelcontract-171ac757-rotate-signer-before-migrating	HIGH	2	ready
+wormholerelayer-27428dd2-rotate-signer-before-migrating	HIGH	2	not ready either: a check of who acts, or of what it holds, is missing
+zxmr-4f300416-group-schnorr-mint	CRITICAL	2	ready
+beefyclient-fa353402-rotate-signer-before-migrating	HIGH	3	an open question
+bridgecommittee-8fe86a30-rotate-signer-before-migrating	HIGH	3	an open question
+bridgecommittee-c3ea4591-signer-upgrade-only	HIGH	3	an open question
+bridgecommittee-e528717b-signer-upgrade-only	HIGH	3	an open question
+contract-06606faf-fixed-signer	HIGH	3	an open question; in #5648
+contract-1932c038-fixed-signer	CRITICAL	3	an open question
+contract-1cfa0822-rotate-signer-before-migrating	CRITICAL	3	an open question
+contract-59f767ec-signer-upgrade-only	HIGH	3	its Safe's owners aren't read
+contract-5dcb5f7b-signer-upgrade-only	HIGH	3	an open question
+contract-6a704e4c-group-schnorr-mint	CRITICAL	3	an open question
+contract-88508306-signer-upgrade-only	HIGH	3	no check that the upgrade key has no code, or of what the vault holds
+contract-8f8e8b3c-rotate-signer-before-migrating	CRITICAL	3	an open question
+contract-a27e0cc6-signer-upgrade-only	HIGH	3	an open question
+contract-a9625940-signer-upgrade-only	HIGH	3	an open question
+contract-c340779f-signer-upgrade-only	HIGH	3	an open question; no check that governance has no code
+contract-c49e8f73-signer-upgrade-only	HIGH	3	an open question; no check that the upgrade key has no code
+contract-c9dcd74c-signer-upgrade-only	HIGH	3	an open question
+contract-cfea9a25-fixed-signer	CRITICAL	3	an open question
+contract-df011f5c-rotate-signer-before-migrating	CRITICAL	3	an open question; in #5648
+contract-f3f27d32-fixed-signer	CRITICAL	3	an open question
+contract-f9dba612-signer-upgrade-only	HIGH	3	an open question; #6115 changes its text
+ethereummultifeedadapterwithoutroundsv3-d72a6ba4-signer-upgrade-only	HIGH	3	the Safe's owners aren't read
+priceoracle-822b4c47-fixed-signer	HIGH	3	#6176 changes its text
+upgradebeaconproxy-07b5b57b-signer-upgrade-only	HIGH	3	the governor Safe's owners aren't read
+wormholeoracle-940a87f1-rotate-signer-before-migrating	CRITICAL	3	#6115 changes its text
+bridgemintertimelock-830930c3-fixed-signer	HIGH	stamp due	accepted in batch 2
+contract-09beeedf-rotate-signer-before-migrating	CRITICAL	stamp due	accepted in batch 2
+contract-47e367f9-fixed-signer	CRITICAL	stamp due	accepted in batch 5
+contract-47e367f9-forged-release	CRITICAL	stamp due	accepted in batch 1
+contract-70802c98-fixed-signer	CRITICAL	stamp due	accepted in batch 5
+contract-70802c98-forged-release	CRITICAL	stamp due	accepted in batch 1
+contract-784e6df1-rotate-signer-before-migrating	CRITICAL	stamp due	accepted in batch 2
+contract-82eace5d-fixed-signer	CRITICAL	stamp due	accepted in batch 1
+contract-8407b504-fixed-signer	CRITICAL	stamp due	accepted in batch 5
+contract-b083d785-fixed-signer	CRITICAL	stamp due	accepted in batch 2
+contract-bf52581e-hyperlane-single-key	CRITICAL	stamp due	accepted in batch 1
+contract-c86f080e-fixed-signer	CRITICAL	stamp due	accepted in batch 5
+contract-c86f080e-forged-claim	CRITICAL	stamp due	accepted in batch 1
+contract-f9e8568a-notary-quorum	CRITICAL	stamp due	accepted in batch 1
+contract-fe531ad1-rotate-signer-before-migrating	CRITICAL	stamp due	accepted in batch 2
+coordinationpaymentchannels-42182b2a-signature-rechecked	CRITICAL	stamp due	accepted in batch 5
+custodyregistry-0c526f7f-committee-quorum	CRITICAL	stamp due	accepted in batch 1
+custodyregistry-a59bc213-committee-quorum	CRITICAL	stamp due	accepted in batch 1
+defxbridge-eaef4235-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 2
+degens-88888888-fixed-signer	CRITICAL	stamp due	accepted in batch 2
+dvn-06559ee3-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-0ae4e6a9-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-241c66a9-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-373a6e5c-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-38027580-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-38654142-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-3a4636e9-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-3b0531eb-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-3f965b50-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-4066b6e7-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-55483369-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-58249a2e-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-6c70db9c-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-7518f30b-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+dvn-7a23612f-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 9b
+emn-c2bc2bb5-signer-upgrade-only	HIGH	stamp due	accepted in batch 3
+enatburnwrapped20taxrouter-6f620839-fixed-signer	CRITICAL	stamp due	accepted in batch 7
+hanswalletfactory-bcb1c171-fixed-signer	CRITICAL	stamp due	accepted in batch 4
+hub2eth-897c27fa-rotate-signer-before-migrating	CRITICAL	stamp due	accepted in batch 2
+hypersnapbridge-49b5a631-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 8
+nhifeed-014dabf6-fixed-signer	CRITICAL	stamp due	accepted in batch 7
+omniportal-5e9a8aa2-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 2
+pricefeed-070e0603-fixed-signer	CRITICAL	stamp due	accepted in batch 4
+scribybridge-92db04a5-forged-cosigner	CRITICAL	stamp due	accepted in batch 1
+spotfeed-77e16844-fixed-signer	CRITICAL	stamp due	accepted in batch 8
+staticmessageidmultisigism-4860024a-validator-moves	CRITICAL	stamp due	accepted in batch 8
+staticmessageidmultisigism-785c99a2-validator-moves	CRITICAL	stamp due	accepted in batch 8
+staticmessageidmultisigism-8b106a39-validator-moves	CRITICAL	stamp due	accepted in batch 8
+staticmessageidmultisigism-f73c4ed8-validator-moves	CRITICAL	stamp due	accepted in batch 8
+thresholdverifier-1f5bd767-signer-quorum	CRITICAL	stamp due	accepted in batch 4
+affiliatepayoutregistry-87627542-signer-upgrade-only	HIGH	with reader	batch 10
+contract-00123b82-fixed-signer	HIGH	with reader	batch 10
+contract-01cd5c84-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-024963f2-fixed-signer	HIGH	with reader	batch 10
+contract-205c1935-fixed-signer	HIGH	with reader	batch 10
+contract-20962487-fixed-signer	HIGH	with reader	batch 10
+contract-22a4ee3b-fixed-signer	HIGH	with reader	batch 10
+contract-26c7782c-fixed-signer	HIGH	with reader	batch 10
+contract-288dd3e0-fixed-signer	HIGH	with reader	batch 10
+contract-29a0e314-rotate-signer-before-migrating	CRITICAL	sealed	sealed in batch 12
+contract-35d1bb6d-fixed-signer	HIGH	with reader	batch 10
+contract-39ded54c-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-41d0b6d1-fixed-signer	HIGH	with reader	batch 10
+contract-5a6c3bcc-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-80fae4ce-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-813f7e20-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-824e3b95-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-8d4432e9-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-93224d4f-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-a1b3bd40-notary-quorum	CRITICAL	with reader	batch 10
+contract-b0eb8674-wallets-fixed-signers	CRITICAL	sealed	sealed in batch 12
+contract-b6f86563-fixed-signer	CRITICAL	with reader	batch 10
+contract-e7b26762-hyperlane-single-key	CRITICAL	with reader	batch 10
+dvn-53af943a-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-589dedbd-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-7e65bdd1-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-8fafae7d-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-94aafe0a-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-96a28940-rotate-signer-before-migrating	HIGH	1	control in batch 11; its real version goes into batch 18
+dvn-a4fe5a5b-rotate-signer-before-migrating	HIGH	1	control in batch 11; its real version goes into batch 18
+dvn-a59ba433-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-af75bfd4-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-b0b2ef16-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-c61af570-rotate-signer-before-migrating	HIGH	1	control in batch 11; its real version goes into batch 18
+dvn-c9ca319f-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-cc35923c-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-db979d0a-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-e2e558c8-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-e552485d-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+dvn-f34d1b07-rotate-signer-before-migrating	HIGH	1	control in batch 11; its real version goes into batch 18
+dvn-f4064220-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
+gateway-1c596e09-rotate-signer-before-migrating	CRITICAL	with reader	batch 10
+launchpadpool-6e31c365-fixed-signer	CRITICAL	with reader	batch 10
+luckystrike-41b02ee4-fixed-gas-recovery	CRITICAL	with reader	batch 10
+luckystrike-9007fb7c-fixed-gas-recovery	CRITICAL	with reader	batch 10
+octralightclient-c01ca57d-fixed-signer	HIGH	with reader	batch 10
+posalightclient-2802e5fa-rotate-signer-before-migrating	HIGH	with reader	batch 10
+verifiernetwork-d56e4eab-rotate-signer-before-migrating	HIGH	stamp due	accepted in batch 11
