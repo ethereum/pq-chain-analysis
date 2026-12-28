@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim settles on a quorum of fixed graders' ECDSA signatures; if a needed grader's account has real code the quorum fails and the match settles at cancel price after recovery time; checks pass."
   claims: "69940a63282d84ec45eac6a3440d1d0e8a5e8fd0fe672a19bcdaa21beafeb229"
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Degens.sol hashes graders into matchId, recovers each with ecrecoverPacked and requires quorum; recoverFunds settles at cancelPrice after recoveryTime, with no setter or upgrade."
+  claims: "1a47dc954ae8c2a8a8b6b877ad7befd1c6f0e8ffa6c429a0906853434c176273"
 related: []
 ---
 
