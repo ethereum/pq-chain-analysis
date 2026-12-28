@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pairing and static hold in the verified source, the address holds nothing, and only its 2020 deployment ever reached it."
   claims: "2548aa54fb8f98ab114671d634df4cd7801c40f510c6d0d8555a1378c7f6d055"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pairing checks show BN254 verification; ace-none (66563) and never-unset show the engine never had a validator for it; register-owner/-stranger show only the 3-of-4 owner can add one"
+  claims: "a7181cc1609729689d441a106ad97cfc1b1218c19e8572a34c3547ec0474c90b"
 related: []
 ---
 
