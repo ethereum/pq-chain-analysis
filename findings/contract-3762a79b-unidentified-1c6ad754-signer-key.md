@@ -179,6 +179,12 @@ reviews:
     signer after not-processed, reentrancy and not-paused gates; the contract is paused, and the live owner can
     replace the signer with setVerifyingSigner (owner-only, checked) and controls unpause: LOW. Re-rated MEDIUM
     to LOW (candidate: what a signed order releases rests on unverified code). Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Paused, but its question whether that strands someone is open, so it counts as open; a new signer is one more ECDSA key and the fix is an upgrade: MEDIUM."
+  claims: "640c835b236d388a3346d9f5c1382344894d4660386496efe2d1dd3e6fda85e1"
 related: []
 ---
 

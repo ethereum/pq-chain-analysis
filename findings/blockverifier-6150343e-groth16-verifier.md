@@ -164,7 +164,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Loopring's empty deposit contract doesn't show that everybody was repaid, so the closed path counts as open; reopening safely needs another verifier: MEDIUM."
+  claims: "d9ff0e7addfc7cac08f0a84ec159f34a18680a87ad89be2e117d6313029e5aac"
 related: []
 ---
 
