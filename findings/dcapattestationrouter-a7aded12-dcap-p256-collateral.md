@@ -4,8 +4,7 @@ format: 2
 title: Jovay TEE router trusts P-256 quote signatures a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: P-256 TEE quotes alone finalize Jovay state; the owner can also require ZK proofs, and the escrow
-  is small, so LOW
+justification: "Only relayers can submit these proofs to the rollup, and its owner can make a post-quantum account the relayer."
 category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
@@ -26,7 +25,7 @@ value:
 activity:
   txs_90d: 2166
 impact: funds-loss
-action: Require ZK proofs alongside TEE proofs with Rollup setMode(1), or switch the Rollup's TEE verifier
+action: "Make a post-quantum account the rollup's only relayer with addRelayer and removeRelayer; setMode(1) adds only BN254 proofs."
 evidence_level: source
 checks:
 - id: c1
@@ -84,6 +83,121 @@ checks:
   says: The address holds contract code
   for:
   - what
+- id: rollup-reads
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  fn: "tee_verifier()(address)"
+  is: "0xa7aded125cb4663c0ddb1a563d03df158b191c0b"
+  says: "Jovay's rollup takes its TEE proofs from 0xa7aded12"
+  for: [what, justification, notes]
+- id: rollup-code
+  storage: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000bf55506bcd75fc54e4a73d761f9efec064e22c1a"
+  says: "the implementation behind the rollup"
+  for: [notes]
+- id: rollup-mode
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  fn: "mode()(uint32)"
+  is: 0
+  says: "in mode 0 a TEE proof alone finalizes a batch"
+  for: [what, notes]
+- id: gate-source
+  source: "0xbf55506bcd75fc54e4a73d761f9efec064e22c1a"
+  file: "Rollup.sol"
+  lines: [312, 318]
+  has: ") external override OnlyRelayer whenNotPaused whenActive {"
+  says: "verifyBatch, the only function that takes a proof, admits relayers only"
+  for: [what, justification, action, notes]
+- id: gate-rule
+  source: "0xbf55506bcd75fc54e4a73d761f9efec064e22c1a"
+  file: "Rollup.sol"
+  line: 127
+  has: "require(isRelayer[_msgSender()]"
+  says: "that modifier refuses every caller not on the relayer list"
+  for: [justification, notes]
+- id: gate-refuses
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  data: "0x7256b753000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "sender is not relayer"
+  says: "verifyBatch from an account that is not a relayer is refused"
+  for: [what, justification, notes]
+- id: relayer
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  fn: "isRelayer(address)(bool)"
+  args: ["0xa217ee134cb95b1ab56ef83a33956e5a979bf6e7"]
+  is: true
+  says: "this account is a relayer"
+  for: [what, notes]
+- id: relayer-plain
+  code: "0xa217ee134cb95b1ab56ef83a33956e5a979bf6e7"
+  is: "empty"
+  says: "it has no code"
+  for: [what, notes]
+- id: relayer-key
+  nonce: "0xa217ee134cb95b1ab56ef83a33956e5a979bf6e7"
+  min: 10137
+  says: "it has sent transactions, so its public key is known"
+  for: [what, notes]
+- id: add
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  data: "0xdd39f00d0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0xa1e7758a84b40ba7aa1a80b3d3096e918a7950bb"
+  is: "0x"
+  says: "the rollup's owner can add another relayer"
+  for: [justification, action, notes]
+- id: remove
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  data: "0x60f0a5ac000000000000000000000000a217ee134cb95b1ab56ef83a33956e5a979bf6e7"
+  from: "0xa1e7758a84b40ba7aa1a80b3d3096e918a7950bb"
+  is: "0x"
+  says: "and take the present one off the list"
+  for: [action, notes]
+- id: add-stranger
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  data: "0xdd39f00d0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x118cdaa7"
+  says: "another account cannot add a relayer"
+  for: [justification, notes]
+- id: add-rule
+  source: "0xbf55506bcd75fc54e4a73d761f9efec064e22c1a"
+  file: "Rollup.sol"
+  line: 512
+  has: "require(_account.code.length == 0"
+  says: "an account must have no code at the moment it is added"
+  for: [notes]
+- id: rollup-owner
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  fn: "owner()(address)"
+  is: "0xa1e7758a84b40ba7aa1a80b3d3096e918a7950bb"
+  says: "the rollup's owner"
+  for: [justification, action, notes]
+- id: owner-plain
+  code: "0xa1e7758a84b40ba7aa1a80b3d3096e918a7950bb"
+  is: "empty"
+  says: "the owner is an account without code"
+  for: [notes]
+- id: genesis-owner
+  source: "0xbf55506bcd75fc54e4a73d761f9efec064e22c1a"
+  file: "Rollup.sol"
+  line: 207
+  has: "external onlyOwner {"
+  says: "writing a state root without a proof is the owner's"
+  for: [notes]
+- id: zk-verifier
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  fn: "zk_verifier()(address)"
+  is: "0xb941a92539a214426e3350a61aaa9aa55c5ba2ff"
+  says: "the ZK side of the rollup is the router 0xb941a925"
+  for: [action, notes]
+- id: zk-sp1
+  source: "0xb941a92539a214426e3350a61aaa9aa55c5ba2ff"
+  file: "ZKVerifierRouter.sol"
+  line: 103
+  has: "ISP1Verifier(zkVerifier).verifyProof(programVk, publicInputHash, proof);"
+  says: "that router checks SP1 proofs, which rest on BN254 pairings"
+  for: [action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode), filed under daimo-p256-verifier
@@ -103,7 +217,7 @@ related: []
 
 ## What happens
 
-This contract checks Intel TEE attestation quotes for Jovay's rollup. It accepts a quote when a P-256 ECDSA signature over the quote verifies against the attestation key. A quantum attacker who recovers that key can sign a forged quote carrying a commitment of their choice.
+This contract checks Intel TEE attestation quotes for Jovay's rollup. It accepts a quote when a P-256 ECDSA signature over it verifies. A quantum attacker who recovers that key, and the key of one of the rollup's relayers, can finalize a false state.
 
 ## Evidence
 
@@ -115,7 +229,7 @@ This contract checks Intel TEE attestation quotes for Jovay's rollup. It accepts
 
 ### Mechanism
 
-verifyAndAttestOnChain dispatches by quote version to _verifyQuoteV3, _verifyQuoteV4 or _verifyQuoteV5 (lines 219, 253, 292). Each hashes the header and body with sha256. Each calls P256Verifier.ecdsaVerify (line 22) with the quote's 64-byte signature and 64-byte attestation key. ecdsaVerify does a staticcall to P256_VERIFIER (line 34). On success, the function returns the 32-byte commitment taken from the report data. Per kev, Jovay's Rollup in mode 0 finalizes a batch on this commitment alone. Cached keys are managed by addKey, deleteKey and clearCache under owner or authorized control. Uncached quotes go through Automata's quote verifiers, which check Intel's PCK chain and collateral with P-256 (SigVerifyBase.verifySignature, line 38).
+verifyAndAttestOnChain dispatches by quote version to _verifyQuoteV3, _verifyQuoteV4 or _verifyQuoteV5 (lines 219, 253, 292). Each hashes the header and body with sha256. Each calls P256Verifier.ecdsaVerify (line 22) with the quote's 64-byte signature and 64-byte attestation key. ecdsaVerify does a staticcall to P256_VERIFIER (line 34). On success, the function returns the 32-byte commitment taken from the report data. Jovay's rollup, in mode 0, finalizes a batch on this commitment alone. The rollup's verifyBatch admits relayers only, and its owner, one account, sets that list. A relayer must have no code when it is added. Requiring ZK proofs too (setMode(1)) does not help: those are SP1 proofs on BN254, which a quantum computer forges as well. Cached keys are managed by addKey, deleteKey and clearCache under owner or authorized control. Uncached quotes go through Automata's quote verifiers, which check Intel's PCK chain and collateral with P-256 (SigVerifyBase.verifySignature, line 38).
 
 ### Checks
 
@@ -127,3 +241,4 @@ verifyAndAttestOnChain dispatches by quote version to _verifyQuoteV3, _verifyQuo
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept (#5908), for another reason: the relayer list. The old reason named ZK proofs, which are forgeable too, and a small escrow, which is no ground for a rating.
