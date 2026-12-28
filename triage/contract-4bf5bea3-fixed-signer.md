@@ -290,7 +290,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from four chains only when two of its three fixed validators sign. 17 token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from other chains only when two of its three fixed validators sign. 17 token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -317,3 +317,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: origin-chain count dropped: no check read it (#6034).
