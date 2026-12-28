@@ -4,8 +4,7 @@ format: 2
 title: Hyperbridge SP1 Groth16 verifier accepts proofs a quantum attacker can forge
 status: confirmed
 severity: MEDIUM
-justification: Groth16 soundness falls to a quantum-recovered trapdoor; Hyperbridge's host manager Safe can move
-  to a PQ client.
+justification: "Hyperbridge's old host relies on it. The host is frozen; reopened, only bridge governance can switch the check."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -25,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Deploy a consensus client that verifies a post-quantum proof and point EvmHost at it through updateHostParams.
+action: "Keep the old host frozen, or reopen it only to switch its consensus client to one that checks a post-quantum proof."
 evidence_level: source
 checks:
 - id: c1
@@ -74,6 +73,74 @@ checks:
   for:
   - evidence-1
   - what
+- id: host-client
+  call: "0x792a6236af69787c40cf76b69b4c8c7b28c4ca20"
+  fn: "consensusClient()(address)"
+  is: "0xa0ad0cfd02509321aa5968cd04a8e205ce53669a"
+  says: "the old host's consensus client is this router"
+  for: [what, evidence-3, justification, action]
+- id: router-beefy
+  call: "0xa0ad0cfd02509321aa5968cd04a8e205ce53669a"
+  fn: "sp1Beefy()(address)"
+  is: "0xcbb110e23a5f919e5b2acda51552f78489789318"
+  says: "the router sends SP1 proofs to this client"
+  for: [what, evidence-3, justification]
+- id: beefy-verifier
+  call: "0xcbb110e23a5f919e5b2acda51552f78489789318"
+  fn: "verifier()(address)"
+  is: "0x3794de2808420ba5fc5bb07d0643379b85bbb53d"
+  says: "which checks them with this verifier"
+  for: [what, evidence-3, justification]
+- id: host-frozen
+  call: "0x792a6236af69787c40cf76b69b4c8c7b28c4ca20"
+  fn: "frozen()(uint8)"
+  is: 3
+  says: "the host is frozen for all messages (state 3)"
+  for: [what, evidence-3, justification, action]
+- id: frozen-refuses
+  call: "0x6c84edd2a018b1fe2fc93a56066b5c60da4e6d64"
+  fn: "handleConsensus(address,bytes)"
+  args: ["0x792a6236af69787c40cf76b69b4c8c7b28c4ca20", "0x00"]
+  reverts_with: "0xe36afbb8"
+  says: "while it is, a consensus update is refused with HostFrozen()"
+  for: [what, action, notes]
+- id: unfreeze
+  call: "0x792a6236af69787c40cf76b69b4c8c7b28c4ca20"
+  data: "0x6ac88bad0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xfcc527b7734176c6cb408861cbe2488d295ae008"
+  is: "0x"
+  says: "the host's admin can reopen it in one call"
+  for: [what, justification, action, notes]
+- id: unfreeze-other
+  call: "0x792a6236af69787c40cf76b69b4c8c7b28c4ca20"
+  data: "0x6ac88bad0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x843800fa"
+  says: "another account cannot"
+  for: [notes]
+- id: switch
+  call: "0x792a6236af69787c40cf76b69b4c8c7b28c4ca20"
+  data: "0x6ad7df4700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000e10000000000000000000000000000000000000000000000000000110d9316ec0000000000000000000000000000000000000000000000000008ac7230489e800000000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000fcc527b7734176c6cb408861cbe2488d295ae0080000000000000000000000006c84edd2a018b1fe2fc93a56066b5c60da4e6d64000000000000000000000000f3ad39ff7cf3902a922b0d43e35388b3c7ea66ed0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d00000000000000000000000000000000000000000000000000000000001baf8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000d270000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d504f4c4b41444f542d3333363700000000000000000000000000000000000000"
+  from: "0xf3ad39ff7cf3902a922b0d43e35388b3c7ea66ed"
+  override: {"0x0000000000000000000000000000000000000abc": {"code": "0x60015f5260205ff3"}}
+  is: "0x"
+  says: "called by the host manager, the host takes another consensus client; a stub that answers supportsInterface stands in for it"
+  for: [justification, action, notes]
+- id: switch-admin
+  call: "0x792a6236af69787c40cf76b69b4c8c7b28c4ca20"
+  data: "0x6ad7df4700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000e10000000000000000000000000000000000000000000000000000110d9316ec0000000000000000000000000000000000000000000000000008ac7230489e800000000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000fcc527b7734176c6cb408861cbe2488d295ae0080000000000000000000000006c84edd2a018b1fe2fc93a56066b5c60da4e6d64000000000000000000000000f3ad39ff7cf3902a922b0d43e35388b3c7ea66ed0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d00000000000000000000000000000000000000000000000000000000001baf8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000d270000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d504f4c4b41444f542d3333363700000000000000000000000000000000000000"
+  from: "0xfcc527b7734176c6cb408861cbe2488d295ae008"
+  override: {"0x0000000000000000000000000000000000000abc": {"code": "0x60015f5260205ff3"}}
+  reverts_with: "0x843800fa"
+  says: "the same change from the admin is refused"
+  for: [justification, notes]
+- id: manager-gate
+  source: "0xf3ad39ff7cf3902a922b0d43e35388b3c7ea66ed"
+  file: "src/modules/HostManager.sol"
+  line: 92
+  has: "if (!request.source.equals(IIsmpHost(_params.host).hyperbridge())) revert UnauthorizedAction();"
+  says: "the host manager acts only on a message from the Hyperbridge chain, which the host passes on"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -93,26 +160,29 @@ related: []
 
 ## What happens
 
-This contract verifies SP1 zkVM proofs (version v6.0.0) by checking a Groth16 proof over BN254. A quantum attacker who recovers the Groth16 setup trapdoor can make it accept a proof for any public values, such as a false consensus update.
+This contract checks SP1 proofs for Hyperbridge's older host on Ethereum with a Groth16 proof over BN254. A quantum attacker who recovers that setup's secret can forge a consensus update. The host is frozen and refuses every update; if its admin reopens it, the forged one is accepted.
 
 ## Evidence
 
 - [verifyProof](https://etherscan.io/address/0x3794de2808420ba5fc5bb07d0643379b85bbb53d#code) hashes the public values and passes them with the proof to the Groth16 check.
 - The [Groth16 verifyProof](https://etherscan.io/address/0x3794de2808420ba5fc5bb07d0643379b85bbb53d#code) takes an 8-word proof and 5 public inputs.
+- The [old host](https://etherscan.io/address/0x792a6236af69787c40cf76b69b4c8c7b28c4ca20#readContract) names a consensus client that uses this verifier, and its frozen state is 3, closed for all messages.
 
 ## Reviewer notes
 
 ### Mechanism
 
-SP1Verifier.verifyProof (SP1VerifierGroth16.sol lines 51-82) checks the 4-byte verifier selector (lines 56-60), decodes exitCode, vkRoot, nonce and the 8-word Groth16 proof (line 64-65), requires exitCode 0 and the fixed VK_ROOT, builds 5 inputs from programVKey, the SHA-256 digest of the public values (line 63, hashPublicValues line 44), exitCode, vkRoot and nonce, then calls this.verifyProof(proof, inputs) (line 81), the Groth16 BN254 pairing verifier (Groth16Verifier.sol line 517). In Hyperbridge, SP1Beefy.verifyConsensus called an SP1 verifier to accept Polkadot BEEFY consensus updates; a forged update lets forged ISMP messages mint or release bridged tokens. Per the census, this v6.0.0 instance is no longer referenced by the current ConsensusRouter (which uses v6.1.0 at 0x70303aa3…).
+SP1Verifier.verifyProof (SP1VerifierGroth16.sol lines 51-82) checks the 4-byte verifier selector (lines 56-60), decodes exitCode, vkRoot, nonce and the 8-word Groth16 proof (line 64-65), requires exitCode 0 and the fixed VK_ROOT, builds 5 inputs from programVKey, the SHA-256 digest of the public values (line 63, hashPublicValues line 44), exitCode, vkRoot and nonce, then calls this.verifyProof(proof, inputs) (line 81), the Groth16 BN254 pairing verifier (Groth16Verifier.sol line 517). In Hyperbridge, SP1Beefy.verifyConsensus called an SP1 verifier to accept Polkadot BEEFY consensus updates; a forged update lets forged ISMP messages mint or release bridged tokens. The old host 0x792a6236 names router 0xa0ad0cfd, whose SP1 client 0xcbb110e2 uses this v6.0.0 instance (host-client, router-beefy, beefy-verifier). The newer host 0x620128e2 uses another verifier, which has its own card. The old host's handler refuses consensus updates and messages while it is frozen; its admin 0xfcc527b7 can reopen it. updateHostParams names the consensus client, and on mainnet only the host manager may call it. That contract acts on a message from the Hyperbridge chain, which is itself proven through the consensus client, so while the host is frozen the switch can't be delivered either.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: This verifier holds no funds.
-- Ruled out: No calls to this verifier in the 30-day window; the current router uses the v6.1.0 verifier.
+- Ruled out: No calls to this verifier in the 30-day window: its host is frozen, not switched to another verifier.
+- Not read: whether the freeze holds anyone's message or refund, so this is rated by the fix, as if the host were open.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: corrected for #6124: the verifier belongs to the old host, which is frozen, not to the current router; no Safe can switch it. The switch and the reopening simulated. MEDIUM kept.

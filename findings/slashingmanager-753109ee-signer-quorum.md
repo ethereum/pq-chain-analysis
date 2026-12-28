@@ -4,7 +4,7 @@ format: 2
 title: "Interfold slashing accepts committee votes signed with ECDSA"
 status: confirmed
 severity: MEDIUM
-justification: "Forged votes slash an honest operator's stake; governance can put a new slashing manager in place."
+justification: "Forged votes slash an honest operator's stake; governance can name a new slashing manager and revoke this one."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a slashing manager that checks post-quantum votes, and give it the slashing right."
+action: "Name a slashing manager that checks post-quantum votes, then revoke this one's slashing right once its open work ends."
 evidence_level: source
 checks:
 - id: "rec"
@@ -166,6 +166,45 @@ checks:
   for:
   - evidence-1
   - what
+- id: fix-set
+  call: "0x0ec90465095c21830beced07e032809a2bd2915f"
+  data: "0xbff232c10000000000000000000000000000000000000000000000000000000000000abc"
+  from: "0x652a31c669f9ab37f6040f279139a75d04f2679e"
+  override: {"0x0000000000000000000000000000000000000abc": {"code": "0x5f3560e01c63858142431460165760015f5260205ff35b730ec90465095c21830beced07e032809a2bd2915f5f5260205ff3"}}
+  is: "0x"
+  says: "called by governance, the registry takes a new manager; a stub that answers its three questions stands in for it"
+  for: [action, justification, notes]
+- id: fix-adds
+  source: "0x4f75d539dd18292eda06f56237e921c94092e193"
+  file: "project/contracts/lib/BondingSlashingLib.sol"
+  line: 299
+  has: "managers.push(manager);"
+  says: "a new manager is added to a list, so this one keeps its right"
+  for: [action, justification, notes]
+- id: fix-revoke-open
+  call: "0x0ec90465095c21830beced07e032809a2bd2915f"
+  data: "0xb024e4d8000000000000000000000000753109ee36dc65cc178875adda30c6433e5beee4"
+  from: "0x652a31c669f9ab37f6040f279139a75d04f2679e"
+  override: {"0x0ec90465095c21830beced07e032809a2bd2915f": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000abc"}}}
+  reverts_with: "0x3127aeea000000000000000000000000753109ee36dc65cc178875adda30c6433e5beee40000000000000000000000000000000000000000000000000000000000000005"
+  says: "with another manager named, revoking this one is refused while it has five assignments open"
+  for: [action, notes]
+- id: fix-revoke
+  call: "0x0ec90465095c21830beced07e032809a2bd2915f"
+  data: "0xb024e4d8000000000000000000000000753109ee36dc65cc178875adda30c6433e5beee4"
+  from: "0x652a31c669f9ab37f6040f279139a75d04f2679e"
+  override: {"0x0ec90465095c21830beced07e032809a2bd2915f": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000abc", "0x5143b360cea17f94a23d0b16def39c63dbb6024bf9359af1197ee2f122b95bcf": "0x0000000000000000000000000000000000000000000000000000000000000000"}}}
+  is: "0x"
+  says: "with another manager named and those assignments closed, governance revokes it"
+  for: [action, justification, notes]
+- id: fix-revoke-other
+  call: "0x0ec90465095c21830beced07e032809a2bd2915f"
+  data: "0xb024e4d8000000000000000000000000753109ee36dc65cc178875adda30c6433e5beee4"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0x0ec90465095c21830beced07e032809a2bd2915f": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000003": "0x0000000000000000000000000000000000000000000000000000000000000abc", "0x5143b360cea17f94a23d0b16def39c63dbb6024bf9359af1197ee2f122b95bcf": "0x0000000000000000000000000000000000000000000000000000000000000000"}}}
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -224,9 +263,10 @@ proposeSlash and proposeSlashByDkgParty (Lane A, SlashingManager.sol lines 596-6
 - Sourcify for 0x753109ee36dc65cc178875adda30c6433e5beee4: verified, name SlashingManager
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
-- Re-checked at block 26,700,000: totalProposals is 0 and getSlashPolicy for proof types 0 to 3 returns an empty policy. The bonding registry (0x0ec9...915f) names this contract as its slashing manager and is owned by the governance contract, a proxy; setSlashingManager from it passes the owner check and from another address reverts OwnableUnauthorizedAccount. Whoever can enable a policy can also replace this manager.
+- Re-checked at block 26,700,000: totalProposals is 0 and getSlashPolicy for proof types 0 to 3 returns an empty policy. The bonding registry (0x0ec9...915f) names this contract as its slashing manager and is owned by the governance contract, a proxy; setSlashingManager from it passes the owner check and from another address reverts OwnableUnauthorizedAccount. Whoever can enable a policy can also replace this manager, but naming another one only adds it to the registry's list (fix-adds): this one keeps its slashing right until governance revokes it, which the registry refuses while it has computations assigned, five at the block (fix-revoke-open).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at MEDIUM; corrected the signed entry point to Lane A and added the policy, proposal and registry checks.
+- 2026-12-28: naming a new manager leaves this one its right, so the action now also revokes it; both calls simulated (#6124). MEDIUM kept.

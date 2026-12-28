@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade the governor and token to post-quantum signatures for votes and delegations before a CRQC can forge large delegate keys.
+action: "Upgrade the governor, by a vote, to count neither ECDSA-signed ballots nor votes moved by UNI's signed delegations."
 evidence_level: source
 checks:
 - id: sigvote
@@ -330,6 +330,32 @@ checks:
   for:
   - what
   - notes
+- id: fix-upgrade
+  call: "0x408ed6354d4973f66138c91495f2f2fcbd8724c3"
+  data: "0xbb913f410000000000000000000000000000000000000000000000000000000000000abc"
+  from: "0x1a9c8182c09f50c8318d769245bea52c32be35bc"
+  is: "0x"
+  says: "called by the timelock, a change of the governor implementation succeeds"
+  for: [action, justification, notes]
+- id: fix-other
+  call: "0x408ed6354d4973f66138c91495f2f2fcbd8724c3"
+  data: "0xbb913f410000000000000000000000000000000000000000000000000000000000000abc"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [action, notes]
+- id: uni-fixed
+  selector: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "UNI has no upgrade function, so its delegateBySig stays as it is"
+  for: [action, notes]
+- id: uni-slot
+  storage: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "nor does it name an implementation: it is no proxy"
+  for: [action, notes]
 sources:
 - who: skylenet:T-01a2781b-9496-77ed-8ad4-3c8820201e5c
   date: 2026-12-15
@@ -364,7 +390,7 @@ The governor counts a ballot the delegate sends or one signed with ECDSA, and th
 
 ### Mechanism
 
-The delegator forwards to the Bravo implementation 0x53a328f4. castVoteBySig (239-246) rebuilds the EIP-712 digest of (proposalId, support), recovers the signatory with ecrecover, and castVoteInternal (255-262) records the receipt with the signatory's votes at the proposal's start block (uni.getPriorVotes, 261). castVote (221) is the same act from the caller. propose (74-92) needs getPriorVotes above 1,000,000 UNI (77). state (194-213) defeats a proposal unless forVotes reaches quorumVotes (203-204); queue (121-134) hands the passed proposal to the timelock, execute (141-146) runs it through timelock.executeTransaction, and the timelock (Timelock.sol 267-292) calls the target only for its admin, the governor, after 172,800 seconds (tldelay).
+The delegator forwards to the Bravo implementation 0x53a328f4. castVoteBySig (239-246) rebuilds the EIP-712 digest of (proposalId, support), recovers the signatory with ecrecover, and castVoteInternal (255-262) records the receipt with the signatory's votes at the proposal's start block (uni.getPriorVotes, 261). propose (74-92) needs getPriorVotes above 1,000,000 UNI (77). state (194-213) defeats a proposal unless forVotes reaches quorumVotes (203-204); queue (121-134) hands the passed proposal to the timelock, execute (141-146) runs it through timelock.executeTransaction, and the timelock (Timelock.sol 267-292) calls the target only for its admin, the governor, after 172,800 seconds (tldelay).
 
 The second signature path is the token: delegateBySig (Uni.sol 442-451) recovers the holder with ecrecover and _delegate moves their whole voting power to the delegatee the signature names, so forged holder keys build any delegation without holding the tokens.
 
@@ -374,13 +400,13 @@ The escrow is what the timelock holds in ETH and priced tokens: 262,247,996.31 U
 
 ### Checks
 
-- Header facts: this address alone, at block 26,630,000; the scaffold read the name GovernorBravoDelegator from verified source, admin() = the timelock, and 0.01 ETH held.
+- Header facts: this address alone, at block 26,630,000; admin() is the timelock.
 - Ruled out: a guardian or veto: cancel (159) works for the proposer, or for anyone once the proposer's votes fall below the threshold, which a forged proposer avoids unless its delegators move first.
-- Ruled out: copies: the dossier lists one address for this code.
-- Who can change the rules: the quorum is a code constant (qconst), the delegator runs that implementation (impl), and only its admin, the timelock (dadmin), installs a new one, so every fix passes through a proposal the forger also votes on.
-- The delegates were named by the token's full delegation history and read back at the block; the first three hold 38,989,788 votes, under the quorum.
+- Who can change the rules: the quorum is a code constant (qconst), the delegator runs that implementation (impl), and only its admin, the timelock (dadmin), installs a new one, so every fix passes through a proposal the forger also votes on. UNI can't be upgraded (uni-fixed, uni-slot), so its delegateBySig stays forgeable, and the new governor must take voting power from somewhere else.
+- The delegates were named by the token's full delegation history and read back at the block.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 - 2026-12-15: second reading (casparschwa): delegates' code and nonces, the delegator's admin and the full escrow read; question settled.
+- 2026-12-28: the action no longer asks to upgrade UNI, which has no upgrade path; the timelock's upgrade of the governor simulated (#6124). MEDIUM kept.
