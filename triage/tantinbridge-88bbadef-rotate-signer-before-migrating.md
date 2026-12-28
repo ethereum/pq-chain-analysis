@@ -2,7 +2,7 @@
 id: tantinbridge-88bbadef-rotate-signer-before-migrating
 format: 2
 title: TantinBridge price signer must be rotated before its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Deposits fail if the price signer moves its account to real code, but the admin can replace the key
   first.
@@ -312,3 +312,4 @@ The proxy delegates to TantinBridge at 0x9e0e9569. deposit (TantinBridge.sol, li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: back from fixed/ (#6053).
