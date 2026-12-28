@@ -2,9 +2,9 @@
 id: greenpill-pages-fcc8ebbb-fixed-signer
 format: 2
 title: GreenPill Pages mints stop if its fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, claimants lose the page and can''t make it vouch; nothing replaces it.'
+justification: Mints break only if the fixed signer's account takes real code; no function can replace that key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
 action: Keep the signing account free of real code while pages are still to be minted, or deploy a new contract
   with a replaceable signer.
 evidence_level: source
@@ -106,16 +105,6 @@ checks:
   says: the contract holds no ETH
   for:
   - notes
-- id: "who-sends"
-  source: "0xfcc8ebbbb9783a18ed4cecebfc8a2bc1dd57dec2"
-  file: "contracts/GreenPill_Pages.sol"
-  line: 164
-  has: "_mint(msg.sender, id);"
-  says: "mintIfSigned acts for its sender: claimants send it with the signature"
-  for:
-  - what
-  - justification
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,7 +139,7 @@ related: []
 
 ## What happens
 
-GreenPill Pages mints a soulbound page to a caller who presents a signature from one signer address written into the code. That signer is an account without code today; if it takes real code, no new page can be minted. Claimants cannot make it vouch; an EIP-7702 delegation keeps working.
+GreenPill Pages mints a soulbound page to a caller who presents a signature from one signer address written into the code. That signer is an account without code today; if it takes real code, no new page can be minted. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -160,7 +149,7 @@ GreenPill Pages mints a soulbound page to a caller who presents a signature from
 
 ### Mechanism
 
-mintIfSigned (GreenPill_Pages.sol, lines 113-165) requires the caller to hold no page, builds an EIP-712 hash over the immutable owocki address, the caller, and three strings, calls ecrecover (line 146) and requires the result to equal owocki (line 149), then mints the next id to the caller. owocki is an immutable (line 29) set to 0x00De4B13153673BCAE2616b67bf822500d325Fc3, which is in the runtime code; no function writes it. The mint has no pledgeOpen gate or other switch: togglePledging only gates pledge(), which forwards ETH to Gitcoin and keeps nothing. At the block the signer has no code and a nonce of 5,919, total supply is 1, and the contract holds no ETH. The owner is 0xb010ca9b... (a contract), but no owner function touches the signer or mints. Amended text: claimants need the key's signature and lose the page when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+mintIfSigned (GreenPill_Pages.sol, lines 113-165) requires the caller to hold no page, builds an EIP-712 hash over the immutable owocki address, the caller, and three strings, calls ecrecover (line 146) and requires the result to equal owocki (line 149), then mints the next id to the caller. owocki is an immutable (line 29) set to 0x00De4B13153673BCAE2616b67bf822500d325Fc3, which is in the runtime code; no function writes it. The mint has no pledgeOpen gate or other switch: togglePledging only gates pledge(), which forwards ETH to Gitcoin and keeps nothing. At the block the signer has no code and a nonce of 5,919, total supply is 1, and the contract holds no ETH. The owner is 0xb010ca9b... (a contract), but no owner function touches the signer or mints.
 
 ### Checks
 
@@ -174,4 +163,3 @@ mintIfSigned (GreenPill_Pages.sol, lines 113-165) requires the caller to hold no
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

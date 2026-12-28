@@ -4,7 +4,7 @@ format: 2
 title: Impostors claims stop if the fixed claim signer moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, claimants lose the claim and unlock and can''t make it vouch; nothing replaces it.'
+justification: Works until the claim signer's account takes real code; the signer is fixed at deployment.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: third-party
 action: Keep the claim signer's account free of real code, or deploy a new claim contract with a new signer first.
 evidence_level: source
 checks:
@@ -90,25 +89,6 @@ checks:
   says: a claim also unlocks the claimant's staked Impostors
   for:
   - what
-- id: "who-sends"
-  source: "0x51ad9df02902fe652ea039fea7f4b23bc2d1e9b5"
-  file: "contracts/staker/ImpostorsStakerClaim.sol"
-  line: 150
-  has: "if (claimed[_msgSender()]) {"
-  says: "claim acts for its sender: claimants send it with the signature"
-  for:
-  - what
-  - justification
-  - notes
-- id: "exit"
-  call: "0x3110ef5f612208724ca51f5761a69081809f03b7"
-  data: "0x33b5727400000000000000000000000000000000000000000000000000000000000000640000000000000000000000000000000000000000000000000000000000000000"
-  from: "0x77773f1e2ca26c2bd69e06e65d51800fbef1b468"
-  is: "0x"
-  says: "the Impostors collection's owner can unlock a staked token by a direct call, with no signature"
-  for:
-  - notes
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -146,7 +126,7 @@ related: []
 
 ## What happens
 
-This contract pays Impostors genesis season token claims, and unlocks the claimant's staked Impostors, when the caller presents a signature from one signer set at deployment. If that signer's account takes real code, no claim passes. Claimants cannot make it vouch. It holds no ETH today.
+This contract pays Impostors genesis season token claims, and unlocks the claimant's staked Impostors, when the caller presents a signature from one signer set at deployment. If that signer's account takes real code, no claim passes; an EIP-7702 delegation keeps working. It holds no ETH today.
 
 ## Evidence
 
@@ -156,7 +136,7 @@ This contract pays Impostors genesis season token claims, and unlocks the claima
 
 ### Mechanism
 
-claim (lines 141-205) calls validClaim (lines 102-127), which recovers the EIP-712 digest of (claimant, asset, amount) with ecrecover and compares it with the immutable signer (line 45, set in the constructor at line 85). There is no setter, no ERC-1271 path and no proxy. On success it unlocks the caller's staked Impostors and transfers the asset. The owner can sweep any token or ETH (lines 217-232) without a signature, so nothing is locked. At the block the signer 0x9999c181c5f6a970fbea7ed2e490581d5b5105f2 has no code and nonce 0 (presumed live), and the contract holds no ETH. Amended text: claimants need the key's signature and lose the claim and unlock when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). A staked Impostor whose claim is refused isn't stuck: the collection's owner unlocks it by a direct call.
+claim (lines 141-205) calls validClaim (lines 102-127), which recovers the EIP-712 digest of (claimant, asset, amount) with ecrecover and compares it with the immutable signer (line 45, set in the constructor at line 85). There is no setter, no ERC-1271 path and no proxy. On success it unlocks the caller's staked Impostors and transfers the asset. The owner can sweep any token or ETH (lines 217-232) without a signature, so nothing is locked. At the block the signer 0x9999c181c5f6a970fbea7ed2e490581d5b5105f2 has no code and nonce 0 (presumed live), and the contract holds no ETH.
 
 ### Checks
 
@@ -173,4 +153,3 @@ claim (lines 141-205) calls validClaim (lines 102-127), which recovers the EIP-7
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

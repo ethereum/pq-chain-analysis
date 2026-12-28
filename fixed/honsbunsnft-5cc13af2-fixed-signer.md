@@ -2,9 +2,9 @@
 id: honsbunsnft-5cc13af2-fixed-signer
 format: 2
 title: HonsBuns allow-list mint dies if its coupon signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, allowlisted buyers lose the coupon mint and can''t make it vouch; nothing replaces it.'
+justification: Allow-list coupons stop working only if the fixed coupon key moves its account to real code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: third-party
 action: Keep the coupon signer key as a plain account or EIP-7702 delegation while allow-list minting is open.
 evidence_level: source
 checks:
@@ -98,16 +97,6 @@ checks:
   says: public mint is open
   for:
   - what
-- id: "who-sends"
-  source: "0x5cc13af28893eb5c2cdd82d355ba8643d0f91ff0"
-  file: "contracts/HonsBunsNFT.sol"
-  line: 148
-  has: "_safeMint(msg.sender, numberOfTokens);"
-  says: "mintAllowList acts for its sender: allowlisted buyers send it with the signature"
-  for:
-  - what
-  - justification
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -141,7 +130,7 @@ related: []
 
 ## What happens
 
-HonsBuns NFT lets allow-listed buyers mint with an ECDSA coupon from a key fixed at deployment. No function replaces that key. If its account takes real code, coupons stop verifying, and the public mint needs no coupon. Allowlisted buyers cannot make it vouch. Both mints are open at the block.
+HonsBuns NFT lets allow-listed buyers mint with an ECDSA coupon from a key fixed at deployment. No function replaces that key. If its account takes real code, coupons stop verifying; an EIP-7702 delegation keeps working, and the public mint needs no coupon. Both mints are open at the block.
 
 ## Evidence
 
@@ -151,7 +140,7 @@ HonsBuns NFT lets allow-listed buyers mint with an ECDSA coupon from a key fixed
 
 ### Mechanism
 
-mintAllowList (lines 131-149) builds digest keccak256(abi.encode(AllowList, msg.sender)) and requires _isVerifiedCoupon (lines 120-127): ecrecover, nonzero, equal to _adminSigner. _adminSigner is immutable (line 35), set in the constructor; it is 0xca9a1bdc716d5f41356034aa46af98c3fb762858 in the runtime code, an account with no code and nonce 0 at the block. No setter exists and the contract is not upgradeable. mint (lines 151-161) is a public sale without a coupon. isAllowListActive and saleIsActive are both true; 212 of 2491 minted. Amended text: allowlisted buyers need the key's signature and lose the coupon mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+mintAllowList (lines 131-149) builds digest keccak256(abi.encode(AllowList, msg.sender)) and requires _isVerifiedCoupon (lines 120-127): ecrecover, nonzero, equal to _adminSigner. _adminSigner is immutable (line 35), set in the constructor; it is 0xca9a1bdc716d5f41356034aa46af98c3fb762858 in the runtime code, an account with no code and nonce 0 at the block. No setter exists and the contract is not upgradeable. mint (lines 151-161) is a public sale without a coupon. isAllowListActive and saleIsActive are both true; 212 of 2491 minted.
 
 ### Checks
 
@@ -164,4 +153,3 @@ mintAllowList (lines 131-149) builds digest keccak256(abi.encode(AllowList, msg.
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
