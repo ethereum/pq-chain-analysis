@@ -8,22 +8,23 @@ justification: 'Forged signatures help fake messages to one application; the own
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
   name: DVN
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 0
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -181,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: one app, one owner, one setting (switch passes, other account refused) that can only name another DVN; none checks post-quantum signatures today"
   claims: "1ca8250d9b7944a212d6ee6275cb1c39c0d7473a82cadfd018dd4cf3b4e51b20"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; family hash, 68-copy list, as_of and 0 ETH hold there; all checks and header facts ok; MEDIUM follows (no PQ verifier to switch to yet, 2026-12-26 ruling)."
+  claims: "18b85a1d76ce309337e40053f342d6a8d4b660ccc01adc6e335458b4406a3452"
 related: []
 ---
 
@@ -202,7 +209,7 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Not upgradeable per registry record
 - Holdings: no ETH at the block (eth_getBalance 0); the explorer lists no tokens now; no token balance was read. The DVN is not a pool of user deposits: it verifies messages, and OApp funds sit in OApps.
 - Exits: execute (line 176, ADMIN_ROLE) can call any target with any data (line 210), so an admin could move anything the DVN held; withdrawFeeFromUlnV2 (line 227, ADMIN_ROLE) moves only collected fees. Neither releases OApp funds. The fix is a new DVN the OApps point their configs at.
@@ -216,3 +223,4 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
