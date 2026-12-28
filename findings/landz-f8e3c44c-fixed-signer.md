@@ -2,7 +2,7 @@
 id: landz-f8e3c44c-fixed-signer
 format: 2
 title: Landz mint stops if its fixed coupon signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the coupon mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -152,6 +152,12 @@ reviews:
   note: 're-rated: Landz: mints and free mints need a coupon from a signer fixed in the code; the contract holds
     no ETH and withdrawal and transfers need no signature: a migration notice. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed (settled late: the row was missed at 19:20 UTC).'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coupon mint needs a constant signer; withdraw and transfers need no signature; contract holds no ETH; nothing behind the signature"
+  claims: "cb9c767e3c8ca446173ca3ca01c77ad05e7ad2ad6698bc3c3e0ed56ef723aa28"
 related: []
 ---
 

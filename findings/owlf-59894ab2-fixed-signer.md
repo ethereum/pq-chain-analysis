@@ -2,7 +2,7 @@
 id: owlf-59894ab2-fixed-signer
 format: 2
 title: Under The Sign Of The Owl free mint stops if its fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -156,6 +156,12 @@ reviews:
   note: 're-rated: OWLF: the free mint (551 of 600) needs a signer fixed in code; the owner mints directly with
     mintTo and withdraws with withdrawAll (simulated); withdraw pays an address the owner names: liveness. Re-rated
     MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The free mint is a refused act; paid claims and owner mints need no signature, and withdrawAll needs none; the signer is a constant; all 11 checks pass."
+  claims: "b31bc902d0b1763cce094a52054a1073769e906a2f42c835066534f8f476a744"
 related: []
 ---
 

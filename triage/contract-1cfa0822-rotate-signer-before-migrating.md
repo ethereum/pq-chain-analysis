@@ -263,6 +263,7 @@ Unverified code; read from the bytecode and a decompiler. The check function (se
 
 ### Questions
 
+- When the check refuses a delivery message, does someone who already paid through the exchange lose the money or have it locked? An offer can be cancelled without a signature, but no way out was found for a buyer who already paid.
 - Does a set change need signatures from the current set? The disassembly of 0xc2f98abd suggests so (it recomputes a digest from the set number and nonce and counts signatures against the current quorum); no verified source, and a simulation was not run.
 - Who holds the four validator keys? None has sent a transaction (nonce 0); an owner would decide the action for the team.
 
@@ -270,3 +271,4 @@ Unverified code; read from the bytecode and a decompiler. The check function (se
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: who sends the signed call, and so who loses when it is refused, isn't established (the census on #6011).

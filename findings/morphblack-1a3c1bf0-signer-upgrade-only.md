@@ -2,7 +2,7 @@
 id: morphblack-1a3c1bf0-signer-upgrade-only
 format: 2
 title: Morph Black mint refuses its signer once that key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MorphBlack.sol 191-195 compares the ECDSA-recovered address with signer, written only in initialize (line 67); nextTokenId 3,001 over maxSupply 3,000 states the sold-out mint"
   claims: "c8044107cd2d76397de634c298f3e43074222cbbaabca65ec4f46f8067d97d7a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only a reopened mint stops (3,000 of 3,000 minted); payments go straight to the receiver; signer set once, only an upgrade replaces it, so third-party."
+  claims: "5ae77110f7b80f75f4fae26710a51e943a64c00df0248d877e06f08d78c5c4a5"
 related: []
 ---
 

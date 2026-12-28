@@ -2,7 +2,7 @@
 id: mintpass-116fe233-fixed-signer
 format: 2
 title: MSO Mintpass burn approvals stop if the fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, pass users lose the signed burn and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -126,6 +126,12 @@ reviews:
   note: 'moved: MSO Mintpass: useAndBurn (contracts burning holders'' passes) needs the signature of MSO_SIGNER_WALLET,
     a constant with no setter; holders still burn their own passes directly: liveness. Moved to fixed-signer, PQ-17,
     INFORMATIONAL. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed burn approval is a refused act; holders can burn their own passes and sale ETH goes to the owner; the signer is a constant; all 9 checks pass."
+  claims: "87d871cf19b20fb6bdd1fa41499818d3d86455f0f0f8070e85d11c1e203d4cfe"
 related: []
 ---
 

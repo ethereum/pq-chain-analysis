@@ -120,9 +120,11 @@ Unverified code. One STATICCALL in the runtime forwards all remaining gas (GAS b
 
 ### Questions
 
+- Who sends the signed call: the owner, whose key signs, or someone else, who couldn't make that key vouch? The code is unverified.
 - Which external functions reach the signature check, and can each still run at the block (no calls in the 90 days to the block)? The code is unverified and was not traced by function.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: who sends the signed call, and so who loses when it is refused, isn't established (the census on #6011).
