@@ -111,6 +111,11 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-5
 reviews: []
 related:
 - contract-a27e0cc6-signer-upgrade-only
@@ -149,3 +154,4 @@ A proxy (EIP-1967) over unverified code, read from the bytecode. 0x07a1d61d take
 ### History
 
 - 2026-12-27: filed for #5740, beside contract-a27e0cc6-signer-upgrade-only, which covers only what happens when a signer migrates.
+- 2026-12-28: skylenet's #5740 lead of 2026-12-27, which named the vault design 0xb9b44c88, added as a source; left to a reader outside both reporters (#5918).
