@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the owner (EOA, nonce 6) can hand ownership to a PQ-checked contract by a direct call, and the cited fork run shows a fresh key pay a release and hand ownership back."
   claims: "7edf1720a4709cee588ad9a85fe5253b8665cc529983a6a8746081d0778b0d7e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows by the one-time-signer route; the action's code-hash guard on the fresh key is shown here by my fork run (swap wins without it, is refused with it); impersonation is stated."
+  claims: "838f9cfb5bd44f482406cbc96a2ddacd713e34f9c38c73a2032d27fae8b270e7"
 related: []
 ---
 

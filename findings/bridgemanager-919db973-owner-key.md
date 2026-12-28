@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows 'The one-time-signer route': Ownable gates transferOwnership on msg.sender (only-owner ok), and the pinned run shows the 3 NFTs moved with controls refused; the card claims no more."
   claims: "aa9ae1d194455d3037d7d31ac4f56cb7370b3d48b26b8fef3480666fbb0eb973"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Action's guard (lend ownership per pull to a fresh key whose code is checked) is backed by delegation-guard-run, which the card says ran on three other contracts, not here; MEDIUM and the route stand."
+  claims: "91acfca9635c18ad17833a87e250e09dbacdc52ebde5b940926ecff18926f500"
 related: []
 ---
 
