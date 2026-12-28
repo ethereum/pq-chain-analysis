@@ -27,6 +27,7 @@ activity:
   txs_90d: 148
 impact: liveness
 unfixed: third-party
+action: 'Tell the affiliate signer''s holder to keep a plain account: no function replaces the signer, set once at initialization.'
 evidence_level: source
 checks:
 - id: validate
@@ -209,3 +210,4 @@ mint, mintTo and batchMintTo call ArchetypeLogic.validateMint; when affiliate is
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: added the check that shows the way out that needs no signature (#6011).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-28: #6036: the action was empty; filled.

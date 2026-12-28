@@ -227,10 +227,7 @@ mint and mintTo call ArchetypeNononLogic.validateMint (a linked library run with
 - Ruled out: an ERC-1271 path for the signer: validateAffiliate has none (lines 397-399).
 - Ruled out: path closed for good: maxSupply is not locked and the owner account is live (nonce 136, EIP-7702 delegation).
 - Ruled out: a direct path for the referral: the affiliate fee and discount need the signature; plain mints skip it but pay no affiliate.
-
-### Questions
-
-- Who holds the affiliate signer key 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383 (the platform or the collection's team)?
+- Who holds the affiliate signer key 0x1f28…9383 is not read. The finding doesn't rest on it: mint checks the key's signature in a buyer's own call.
 
 ### History
 
@@ -238,3 +235,4 @@ mint and mintTo call ArchetypeNononLogic.validateMint (a linked library run with
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: added the check that shows the way out that needs no signature (#6011).
+- 2026-12-28: #6036: the open question is answered as not needed, and moved to Checks.
