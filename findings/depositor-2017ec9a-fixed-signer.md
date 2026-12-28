@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: depositors need the key's signature and lose the batch deposit; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "c71b9dc995baed87c85cfece9204b754be326e2acefb839a4a7e989927b7c2d7"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "61f95ce803b2d9cf9d9407ecd42491cd054b806fc85821bcaf72175719c8832d"
 related: []
 ---
 

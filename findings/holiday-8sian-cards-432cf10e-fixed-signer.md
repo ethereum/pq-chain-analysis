@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "1c9c2adf730208752e66550c39d6d5ae3f3bf363d83f133bce0f69e73765b5c7"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "6fbaa31d94d69b3645401766ea31dd04edc0221ea37174605b61e1dcabb53d03"
 related: []
 ---
 

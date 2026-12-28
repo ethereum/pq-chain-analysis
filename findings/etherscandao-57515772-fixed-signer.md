@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimants need the key's signature and lose the claim; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "e7607d215674d6d2ce98e252e8b6943bb27703db85fffd0e2ca3499f09be41bf"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "e28820d0ac9173ef0fef5e70a8d86cc38fd190efedb8526a305ff331a1b47eac"
 related: []
 ---
 

@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "346705bc59b2493e8d58e4b87d0b69c1db9fde0bf39bbae279142084f36dd1e9"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "02ad901ffda24dd5945c8c49813ded363ed648889fdfb0e28b2a2412d658b397"
 related: [rwtransferv2-b1fbe620-fixed-signer]
 ---
 
