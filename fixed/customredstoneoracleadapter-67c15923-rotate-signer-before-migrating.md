@@ -105,7 +105,14 @@ checks:
   - '0xced6982f480260bdd8ad5cb18ff2854f0306d78d904ad6cc107e8f3a0f526c18'
   - 3
   is: '0x123cc4afa59160c6328c0152cf333343f510e5a3'
-  says: one of the four, live (nonce 4065)
+  says: one of the four role holders
+  for:
+  - action
+  - justification
+- id: role-m3-nonce
+  nonce: '0x123cc4afa59160c6328c0152cf333343f510e5a3'
+  is: 4065
+  says: that holder is live
   for:
   - action
   - justification
@@ -246,3 +253,4 @@ recover shows ecrecover on the payload signature; lookup passes the address to t
 - 2026-12-28: re-read for issue #6132: resolved the open question by reading the Tokemak-style SecurityBase guard
   (accessController().hasRole) and querying it directly; 4 live accounts hold ORACLE_MANAGER_ROLE. The replacing
   setter is gated and reachable. Holds.
+- 2026-12-28: fixed per parithosh:01a25a43-beea: role-m3's "live (nonce 4065)" had no backing check; added one.
