@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Free-mint claim needs a constructor-set signer (the owner's account), no setter; sale inactive, owner can reopen; only a mint is refused; nothing held"
   claims: "577d85de49995bd9de83242fd7763835eb2e45a46c47883b37bd76d5c0358e11"
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers to constructor-set _signingAddress (owner 0x4371\u2026d0dc), no setter; sale inactive, owner can reactivate, so path dormant."
+  claims: "c932d3228b539c4080247ebb208729a6ba7f40e001420e13baf87865332d3851"
 related: []
 ---
 
