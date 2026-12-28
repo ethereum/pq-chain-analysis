@@ -21,6 +21,7 @@ contract:
   admin: '0xcc9f6171966df81097db10b79abe6d140cdbdd8b'
 value:
   usd: 731
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -226,6 +227,7 @@ checks:
   is: "101410000000000000000000000"
   says: "the proxy holds 101.41 million TUNE"
   for:
+  - whose
   - notes
 sources:
 - study: eip-8151-impact

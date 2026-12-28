@@ -94,6 +94,7 @@ checks:
   is: 71100000
   says: the contract holds 71.1 USDT
   for:
+  - whose
   - notes
 - id: owner
   call: '0xeb46d489a5e0e75c79587b164f3ec396bf211989'

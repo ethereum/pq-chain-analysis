@@ -28,6 +28,12 @@ action: 'Keep the affiliate signer''s account a plain key: no function can repla
   at initialization.'
 evidence_level: source
 checks:
+- id: whose-money
+  call: "0xd3607bc8c7927b348bac50dc224c28e3ce933ca6"
+  fn: "ownerBalance()(uint128,uint128)"
+  is: [0, 0]
+  says: "the owner's and the platform's shares are zero, so the ETH held is the referrers'"
+  for: [whose]
 - id: recover
   source: '0xd3607bc8c7927b348bac50dc224c28e3ce933ca6'
   file: contracts/Nonon/ArchetypeNononLogic.sol

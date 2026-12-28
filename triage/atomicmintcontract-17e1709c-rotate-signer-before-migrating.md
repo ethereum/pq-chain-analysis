@@ -23,6 +23,7 @@ contract:
   admin: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
 value:
   usd: 90
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -59,6 +60,7 @@ checks:
   has: MintableERC20(tokenAddr).safeTransferFrom(proposer, address(this), amount);
   says: a burn proposal pulls the proposer's tokens into this contract
   for:
+  - whose
   - what
 - id: ecdsa
   source: '0x4fa09f02d5da21b53c32fa6172c099d5d25ac822'
