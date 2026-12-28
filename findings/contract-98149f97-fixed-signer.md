@@ -237,7 +237,7 @@ reviews:
   date: 2026-12-26
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: owner recovered from stored v,r,s, no setter or ERC-1271; today-revert BadSignature, zero-pass succeeds from any caller; owner key has no code and is live; every claim backed"
+  note: "tools/verify_card.py, another model, from --prepare: owner recovered from stored v,r,s, no setter or ERC-1271; today-revert BadSignature, zero-pass succeeds from a third party; owner key has no code and is live; every claim backed"
   claims: "82cf8c088ece4a8031369f4742636d5a8e17ea7db33755fbe8e2a78bf43a7f6c"
 related: []
 ---
