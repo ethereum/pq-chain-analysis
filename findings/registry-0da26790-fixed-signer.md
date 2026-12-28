@@ -1,10 +1,10 @@
 ---
 id: registry-0da26790-fixed-signer
 format: 2
-title: "Users pay for checks that never arrive once the registry's fixed key takes code"
-status: candidate
-severity: CRITICAL
-justification: "Users' payments would buy nothing: every result needs the fixed key, nothing replaces it, and no payment is returned."
+title: 'Paid checks return no result if the registry''s fixed signer takes real code'
+status: confirmed
+severity: INFORMATIONAL
+justification: 'Users pay for a check whose result needs the fixed signer; they can''t make it vouch, and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,9 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 90
-impact: funds-loss
+impact: liveness
 unfixed: third-party
-action: "Move to a registry with a new result signer, and stop taking requests here, before the signer's account takes real code."
+action: 'Move to a registry with a new result signer, and stop taking requests here, before the signer''s account takes real code.'
 evidence_level: source
 checks:
 - id: recover
@@ -135,13 +135,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the user pays in _request, and _check refuses any result whose signer is not the constructor-set attester, so the paid result is lost"
+  claims: "f3fa051e67ceb39cf33c20c4758e5fe747213c346786cf57c0b6b10096406810"
 related: []
 ---
 
 ## What happens
 
-Users pay this registry in IMD tokens to have a fact checked, and it stores the result only when a key set at deployment signed it. If that key's account takes real code, every result is refused: the user has paid and gets nothing. Nothing replaces the key.
+Users pay this registry in IMD tokens to have a fact checked, and it stores the result only when a key set at deployment signed it. If that key's account takes real code, no result is accepted: the user has paid and gets nothing. Users can't make the key vouch.
 
 ## Evidence
 
@@ -153,7 +159,7 @@ Users pay this registry in IMD tokens to have a fact checked, and it stores the 
 
 ### Mechanism
 
-_request (src/Registry.sol 271-315) pulls the price in IMD from its caller (280) and forwards it to the intake. The intake calls onResult (375-389), which closes the request (382) and then runs _check (414-443): it recovers the attestation's signer with ECDSA.tryRecover (423) and returns reason 2 unless it equals attester (424), written only in the constructor (112). A reason emits Missed and stores nothing, with no refund. settle (404-412) lets anyone bring a completed result for a request still open and has the same check. Under EIP-8151 ecrecover returns nothing for an account with real code, so every result is refused; an EIP-7702 delegation still recovers. The intake or anyone else sends the call, and nothing calls the signer, so its code cannot run first and vouch: third-party. No proxy, no function that writes attester. The price is gone when the request is made, and no function pays it back. No update path, and users lose what they paid: CRITICAL.
+_request (src/Registry.sol 271-315) pulls the price in IMD from its caller (280) and forwards it to the intake. The intake calls onResult (375-389), which closes the request (382) and then runs _check (414-443): it recovers the attestation's signer with ECDSA.tryRecover (423) and returns reason 2 unless it equals attester (424), written only in the constructor (112). A reason emits Missed and stores nothing, with no refund. settle (404-412) lets anyone bring a completed result for a request still open and has the same check. Under EIP-8151 ecrecover returns nothing for an account with real code, so every result is refused; an EIP-7702 delegation still recovers. The intake or anyone else sends the call, and nothing calls the signer, so its code cannot run first and vouch: third-party. No proxy, no function that writes attester.
 
 ### Checks
 
@@ -165,4 +171,3 @@ _request (src/Registry.sol 271-315) pulls the price in IMD from its caller (280)
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: users lose and cannot make the key vouch, and no direct call replaces it.
-- 2026-12-28: INFORMATIONAL to CRITICAL: users pay before the result comes, nothing refunds them, and nothing replaces the key (the census's rule on #6055, #6070).

@@ -252,7 +252,7 @@ shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]
 - Ruled out: the contract holds 0 ETH at the block while poolMoney is 2.875 ETH of accounting; ownerWallet can call failSafe; the payable fallback can receive ETH.
 - Ruled out: not a proxy and no copies: the runtime code has no DELEGATECALL; the dossier lists no copies.
 - Ruled out: no rated issue beside the notice: the ecrecover call forwards all available gas (no fixed amount), and the dossier has no replay.
-- Ruled out: who holds the signing key is not shown by the source or the chain, so the action is left empty.
+- Who holds the signing key is not shown by the source or the chain; the action speaks to whoever signs the withdrawals.
 
 ### History
 
