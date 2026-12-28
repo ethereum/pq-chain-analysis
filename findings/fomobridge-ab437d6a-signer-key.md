@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "8a78b9697f489a2dabc7d0ce304d23b91bcbcd19118b1b60182b480c7f21dbfa"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: addSigner and renounceSigner are caller-gated, no delay; my cited fork run (3c57ba0a) pays the 210 FOMO. The card says the handover was impersonated and the code check ran elsewhere."
+  claims: "14f8d829012d8fa334191dedad48bd26d9cff4360371fd45098ecdaa02ed4f7a"
 related: []
 ---
 
