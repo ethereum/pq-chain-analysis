@@ -4,7 +4,7 @@ format: 2
 title: "User's wallet locks if its fixed enclave co-signer key takes real code"
 status: candidate
 severity: CRITICAL
-justification: "The owner's money would lock for good: every way to move it needs the enclave key, and nothing replaces that key."
+justification: "The owner's money would lock: every way to move it needs the enclave key, and nothing replaces that key."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -187,7 +187,7 @@ checks:
         '0x0000000000000000000000000000000000000000000000000000000000000000': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
         '0x0000000000000000000000000000000000000000000000000000000000000003': '0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266'
   is: '0x'
-  says: "with test keys as client and enclave, a spend that both signed passes, sent by a third account"
+  says: "with test keys as client and enclave, a spend that both signed passes from a third account, so nothing checks who sends"
   for: [what, evidence-1, notes]
 - id: enclave-needed
   call: '0x29a0e314bac075b0da0622dbd571bef22462b703'
@@ -207,6 +207,14 @@ checks:
   is: 0
   says: 'the wallet has made 0 signed calls'
   for: [notes]
+- id: no-gate
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d2378de27e2bea0b16209484ceae0110ca6ba303/enclave-wallets/README.md"
+  says: "the shared code never reads who calls it, so any account can send a signed spend; what each of the 89 wallets showed"
+  for: [notes, justification]
+- id: vouch
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecrecover returns nothing for an account with real code unless that account's own code vouches in the same transaction"
+  for: [what, notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -219,7 +227,7 @@ related:
 
 ## What happens
 
-Every spend from this wallet, every change of its client key and every heir claim needs an ECDSA signature of one enclave key beside the client's or heir's. No function replaces that key. If its account takes real code, all of them fail for good, and the owner's money stays locked.
+Every spend from this wallet, every change of its client key and every heir claim needs an ECDSA signature of one enclave key beside the client's or heir's. No function replaces that key. If its account takes real code, all fail, and the money is stuck unless the enclave's operator has it vouch.
 
 ## Evidence
 
@@ -230,10 +238,11 @@ Every spend from this wallet, every change of its client key and every heir clai
 
 ### Mechanism
 
-The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, the code of the card contract-d056f1d4-wallets-fixed-signers, so it cannot be upgraded. Storage: slot 0 enclave, slot 1 heir with a 64-bit delay and a client-only flag, slot 3 client. execute requires the flag off and recovers two signatures over one EIP-712 hash: the first must be the client, the second the enclave. The heir path needs heir and enclave; replacing the client needs client and enclave. The client-only path needs the flag on and the delayed one a non-zero delay; both are off here. Slots 0 and 1 are written only by the initializer, which reverts once a client is set. At the block the enclave key is 0xf13a3918bf2788b6ef89fe45d5ed8ec8e1310e06 (no code, nonce 0), the client 0xa10cb4f5a980e34b64c45b83da7b34df4a4e6a00, the heir 0x213d1a274259e4adf72e01a26b4526400fcd42b7. The money is the client's; only the enclave's own code can vouch, and the client's or a relayer's transaction does not run it: unfixed third-party. No recovery is left without the enclave: the flag and the delay are off, only the closed initializer writes them, and the heir needs the same key. No update path: CRITICAL (#6072).
+The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, the code of the card contract-d056f1d4-wallets-fixed-signers, so it cannot be upgraded. Storage: slot 0 enclave, slot 1 heir with a 64-bit delay and a client-only flag, slot 3 client. execute requires the flag off and recovers two signatures over one EIP-712 hash: the first must be the client, the second the enclave. The heir path needs heir and enclave; replacing the client needs client and enclave. The client-only path needs the flag on and the delayed one a non-zero delay; both are off here. Slots 0 and 1 are written only by the initializer, which reverts once a client is set. At the block the enclave key is 0xf13a3918bf2788b6ef89fe45d5ed8ec8e1310e06 (no code, nonce 0), the client 0xa10cb4f5a980e34b64c45b83da7b34df4a4e6a00, the heir 0x213d1a274259e4adf72e01a26b4526400fcd42b7. The money is the client's; only the enclave's own code can vouch, and the client's or a relayer's transaction does not run it: unfixed third-party. No update path: CRITICAL (#6072).
 
 ### Checks
 
+- Who may send: anyone (checks `open`, `no-gate`). The code has no CALLER or ORIGIN opcode, so no gate limits a spend to the enclave's operator, and the owner can't make the enclave's account vouch: third-party (the census on #6072). The operator's account has sent every spend of these wallets so far.
 - Header facts: this address alone, at block 26,726,400.
 - Ruled out: a fixed gas amount to the precompile: the recovery passes all remaining gas (the shared code, as on the card).
 - Ruled out: a way out without the enclave: the client-only and delayed client-only paths are off here, and only the initializer, closed, writes the flag and the delay.
@@ -247,3 +256,4 @@ The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, the code of
   liveness. The team question is dropped (project stays empty). The card said one client signature suffices; it needs
   the enclave's too.
 - 2026-12-28: rewritten and moved from fixed/ to triage/, INFORMATIONAL to CRITICAL: the card named the client key, but the enclave key locks every path, and nothing replaces it (#6072).
+- 2026-12-28: shows that nothing checks the sender, and says what the operator could still do, in place of "for good" (#6072).

@@ -4,8 +4,7 @@ format: 2
 title: LayerZero DVN signers must be rotated before their accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if any one of its 2 signers moves to real code; a quorum of signers can swap a key with
-  setSigner first.
+justification: "If one signer takes real code, two applications' messages stop, and no tokens wait on them."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -14,7 +13,7 @@ block: 26438999
 contract:
   address: '0x868e6393aea25e8c7e58bc5d4c90a5237c573ff6'
   name: DVN
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x868e6393aea25e8c7e58bc5d4c90a5237c573ff6#code
   copies: 1
   upgradeable: 'no'
@@ -23,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace a signer key through execute with setSigner before that signer's account takes real code.
 evidence_level: source
 checks:
@@ -154,6 +154,35 @@ checks:
   for:
   - justification
   - what
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9565717b2cbb63cad0710533ed3a5b296eed7928/dvn-readers/README.md"
+  says: "the search for the applications that name this verifier, and what it found"
+  for: [notes, justification]
+- id: reader-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9565717b2cbb63cad0710533ed3a5b296eed7928/dvn-readers/applications.tsv"
+  says: "each application, with its owner and delegate"
+  for: [notes]
+- id: empty-receive
+  source: "0x30da5c8e83a703578f4690f7cb71518d286d7a54"
+  file: "Fiat24CryptoDeposit2.sol"
+  lines: [475, 482]
+  has: ") internal override {\n    }"
+  says: "what Fiat24CryptoDeposit2, one of the two applications, does with a message: nothing"
+  for: [what, justification, notes]
+- id: hash-adapter
+  selector: "0x9fbc03780c1aac814e6bad2c35af4f55fcb31d69"
+  fn: "getHash(uint256,uint256)"
+  says: "the other application serves block hashes of another chain"
+  for: [what, justification, notes]
+- id: declared-name
+  source: '0x868e6393aea25e8c7e58bc5d4c90a5237c573ff6'
+  file: contracts/uln/dvn/DVN.sol
+  line: 22
+  has: contract DVN is
+  says: the source Etherscan matches to this bytecode declares DVN
+  for:
+  - name
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,7 +211,7 @@ related: []
 
 ## What happens
 
-This LayerZero DVN runs a call only when an admin sends it with 2 of its 2 signers' signatures, recovered with ECDSA and matched to its signer set. It stops verifying once any one of its 2 signers moves to real code (an EIP-7702 delegation keeps working); a quorum can swap a signer first.
+This LayerZero verifier attests messages only with ECDSA signatures from both signers. If one of them takes real code, it stops attesting and can't change its signers. Two applications need it: one ignores every message it gets, the other records block hashes. No tokens wait on it.
 
 ## Evidence
 
@@ -196,17 +225,18 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Readers (check `readers`): at block 26,726,400, two applications need this verifier on an open route. Fiat24CryptoDeposit2 0xd08b421a sends deposits out and does nothing with a message it receives (lines 475-482). 0x9fbc0378 records block hashes from chain 30184; its code is unverified and it holds no token functions. No tokens wait on either: INFORMATIONAL (the census on #6053).
+- Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
 - Ruled out: Funds locked here: the DVN holds no ETH at the block.
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-- How many transactions called this DVN (execute) in the 90 days to block 26,438,999, and which addresses hold its ADMIN_ROLE (RoleGranted/RoleRevoked logs)?
+- Does a contract rely on the block hashes that 0x9fbc0378 records? One call has asked it for one, in block 25,867,104.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).

@@ -225,3 +225,4 @@ updatePPS (lines 73-104) checks the arrays, then for each strategy self-calls va
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass probed updatePPS, the signed business function on this address, not a setter; the actual replacing call, setValidatorConfig, lives on the governor contract 0xb5396ef2... and is refused for a non-GOVERNOR_ROLE caller (check setrole). Holds.

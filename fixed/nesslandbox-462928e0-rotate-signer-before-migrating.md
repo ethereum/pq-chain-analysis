@@ -290,3 +290,4 @@ Unverified code, read from the disassembly. The presale mint (selector 0x2dd8f20
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass probed 0xf4300ca3, the view that re-runs the signature check (checks bind-sender/bind-other), not a setter; the actual signer setter, 0xfc09984f, requires the caller to be the stored owner (check setter-owner). Holds.

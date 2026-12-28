@@ -200,3 +200,4 @@ Unverified code. The three signed entry points (0x64345e85, 0x444a26dd, 0xcc0d23
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed call was the calldata of the deploy path's external read (data 0xdd27b8b1 at registry 0x667ec7a1...), not a setter; the actual signer setter, 0x6ef6fc5c, requires the caller to be the stored owner (checks setter, only-owner). Holds.
