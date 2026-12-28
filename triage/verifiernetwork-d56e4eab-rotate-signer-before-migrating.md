@@ -168,9 +168,11 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 
 ### Questions
 
+- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 - How many transactions called this DVN (execute) in the 90 days to block 26,438,999, and which addresses hold its ADMIN_ROLE (RoleGranted/RoleRevoked logs)?
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.

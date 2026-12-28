@@ -2,7 +2,7 @@
 id: withdrawanddepositerc20-35ad4b0b-rotate-signer-before-migrating
 format: 2
 title: 'Dormant Partisia WBTC bridge: oracle keys must rotate before taking real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Dormant with no oracle key; keys the large oracle installs can be replaced with update before moving
   to real code.
@@ -233,7 +233,12 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with to
 - Ruled out: the large oracle's own key: LargeOracle 0x3435...8272 verifies update and upgrade signatures with its keys and has its own card (largeoracle-3435359d-rotate-signer-before-migrating).
 - Ruled out: withdrawFromPastEpoch: it pays on a Merkle proof against a stored epoch root, with no signature; epochs(0) is empty here.
 
+### Questions
+
+- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.

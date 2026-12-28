@@ -2,7 +2,7 @@
 id: withdrawanddepositerc20-71d86ea3-rotate-signer-before-migrating
 format: 2
 title: Partisia WBTC bridge oracles must rotate keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until two oracle keys move to real code; the large oracle can install a new oracle set first.
 category: migration-notice
@@ -214,7 +214,12 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20 (token WBTC). withdr
 - Ruled out: not in use: the proxy is initialized (3 oracles, token WBTC, oracle set updated once, oracleNonce 1); it has never taken a deposit (depositNonce 0) and holds no WBTC, but nothing read shows it retired.
 - Ruled out: the large oracle contract 0x3435359df1d8c126ea1b68bb51e958fdf43f8272 verifies update and upgrade signatures with its own keys; that is its own contract and not judged here.
 
+### Questions
+
+- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
