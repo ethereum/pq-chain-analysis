@@ -2,7 +2,7 @@
 id: contract-6be6aa1b-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 3
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -137,18 +137,40 @@ checks:
   for:
   - what
   - notes
+- id: held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0x6be6aa1b23afcee2f73f663f9be2e70bb3224f8c"
+  is: 2000000000000001
+  says: "the game holds 0.002 ETH"
+  for:
+  - whose
+- id: open-pot
+  call: "0x6be6aa1b23afcee2f73f663f9be2e70bb3224f8c"
+  data: "0x24c33d330000000000000000000000000000000000000000000000000000000000000005"
+  is: "0x000000000000000000000000000000000000000000000000000000000000009b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000069ce31830000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006970556300000000000000000000000000000000000000000000004be4ec1fc6a501d378000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000000000000000000000000000000007472d1b2cdd93000000000000000000000000000000000000000000000000000002993ad0950000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000013"
+  says: "round 5 is still open, its end time past, with a pot of 0.002 ETH"
+  for:
+  - whose
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: withdraw refuses a caller with code and pays only the player's own earnings; the bytecode's other ETH sends are the exits named; whose is mixed by the operator's own share."
+  claims: "221c8ee1f9397e39968acc44d5975657f8995bdbbf6f2e1bc783f480b5cd98e7"
 related: []
 ---
 
 ## What happens
 
-This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change. One account can also take it all.
+This unverified FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change. One account can also take it all.
 
 ## Evidence
 
@@ -166,7 +188,10 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,720,000: withdraw called by player 155 (0xacdcd2e9787e889305200900d6cf6c0548578630), which has no code and has sent 110 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0010 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 23 players, 7 with a balance.
 - Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. 0x0b176395 lets 0xdb280b150dffc8b5b16053771255b5c566b8cb31 take the whole balance: it emptied the game on a local fork at the block, and refused a stranger. That gives a player no way out.
+- Every CALL and SELFDESTRUCT in the runtime code, traced to the functions that reach it: withdraw pays a player's own earnings, to the player's own address. 0x0b176395 sends the amount it names to one fixed account. The other ETH sends forward a name fee to the PlayerBook or pay the game's fee accounts their share.
+- Whose: round 5 is open with its end time past and a pot of 0.002 ETH. On a local fork at the block, a withdraw ends it and pays the game's fixed fee accounts about 41% of the 0.002 ETH held. So mixed.
 
 ### History
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
+- 2026-12-27: #5901: confirmed by a second reader (skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude), who traced every ETH send in the bytecode: withdraw pays only the player's own earnings, and the other exits are the ones named here. `whose` users to mixed, by the operator's own share.
