@@ -232,10 +232,7 @@ The address is a minimal clone of Archetype v0.3.1 (not upgradeable). mint (line
 - Ruled out: a fixed gas amount for the recovery: Solady ECDSA.recover passes gas() to the precompile.
 - Ruled out: a setter for the affiliate signer: only initialize writes config whole (line 148), and the clone has no upgrade path, so the issue is a fixed signer rather than one to rotate.
 - Ruled out: loss of funds: withdraw (lines 411-442) needs no signature, and the address holds no ETH at the block.
-
-### Questions
-
-- Who holds the affiliate signer key 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383 (likely the Archetype platform)? The action is left empty until that is known.
+- Who holds the affiliate signer is not shown by the source or the chain. It doesn't change the rating: whoever holds it, only that key's account can break referral mints, buyers can still mint without a referral, and no money waits on the signature. The action names the holder by role.
 
 ### History
 
@@ -243,3 +240,4 @@ The address is a minimal clone of Archetype v0.3.1 (not upgradeable). mint (line
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: #6036: the action was empty; filled.
+- 2026-12-28: the open question answered: the holder's name doesn't change the rating (#6036).
