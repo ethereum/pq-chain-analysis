@@ -34,6 +34,20 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: actor-threshold
+  call: '0x776b950df1a85876b2f93b99b23c8ba1ea620c7a'
+  fn: getThreshold()(uint256)
+  is: '2'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x776b950df1a85876b2f93b99b23c8ba1ea620c7a'
+  fn: getOwners()(address[])
+  is: ["0x6f17201f241231f183ce52212e4c47b009036421", "0x67ad58c203ceb0f39026270d920cc0f29eb4ee91", "0xde2552948aacb82dca7a04affbcb1b8e3c97d590"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x56eea450ab5393fc0fffe283f3846448778daeb3"
   data: "0xde523cf3"
