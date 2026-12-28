@@ -380,7 +380,7 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAd
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): two Morpho oracles (0x7a5628d0, 0x0bc6fae2), Venus's price oracle 0x0fc8001b and 18 other price contracts; borrowers can repay and leave, and lenders can withdraw, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search up to block 26,730,000 (check `readers`): 21 contracts hold it; those in use serve lending markets: Aave (0x39abeda1), Morpho (0x7a5628d0, 0x4fc22e5f), Sumer (0x0af6e02f) and Venus (0x0fc8001b). On Aave and Morpho, users without debt withdraw with no price. Venus and Sumer ask more often; their admins can name another source. By most readers: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: a setter for the signer list: getAuthorisedSignerIndex is pure code (lines 12-23), no storage; no function writes signers.
 - Ruled out: a way to set the price without signatures: the only writer is updateDataFeedsValues, which always runs the signed-package extraction.
