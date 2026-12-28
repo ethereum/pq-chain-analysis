@@ -324,10 +324,6 @@ updateDataFeedsValues (RedstoneAdapterBase, lines 93-105) first requires msg.sen
 - Ruled out: an unused implementation: this address is the proxy users read, not the implementation 0x7676…7b11.
 - Ruled out: the five updater addresses are checked against msg.sender, not recovered from a signature, so they are outside this notice.
 
-### Questions
-
-- Which contracts read this feed: no check here shows a consumer, so whose service depends on it is not established.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
