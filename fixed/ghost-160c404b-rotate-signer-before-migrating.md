@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 439
 impact: liveness
-action: Before a signer's account moves to real code, use mintWL so that another key can sign in its place.
+action: Before the signer's account moves to real code, have the owner name another key with setWLSigners.
 evidence_level: source
 checks:
 - id: recover
@@ -66,14 +66,31 @@ checks:
 - id: setter
   source: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
   file: contracts/Ghost.sol
-  line: 180
-  has: function mintWL
-  says: mintWL changes who may sign
+  lines: [279, 280]
+  has: 'wlSigner = signer;'
+  says: setWLSigners, owner only, writes the mintWL signer
   for:
   - action
-  - evidence-2
   - justification
   - what
+- id: holder-rotates
+  call: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
+  data: '0xebbe43b00000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x3143cd41b70b6a21538e20b7012a0757186d1afe'
+  is: '0x'
+  says: the owner's direct call names a new signer at the block
+  for:
+  - action
+  - justification
+- id: stranger-refused
+  call: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
+  data: '0xebbe43b00000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x7777777777777777777777777777777777777713'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: another account's call is refused
+  for:
+  - action
+  - justification
 - id: shut-condition
   source: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
   file: 'Ghost.sol'
@@ -124,14 +141,14 @@ Ghost's mintWL checks the stored signer's ECDSA signature, and at the block mint
 ## Evidence
 
 - [mintWL](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [mintWL](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code) changes who may sign.
+- [setWLSigners](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code) lets the owner name another signer by a direct call.
 - At the block the whitelist day ended in May 2022; the owner can set a new start with [setStartTime](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code).
 
 ## Reviewer notes
 
 ### Mechanism
 
-mintWL (contracts/Ghost.sol, line 180) recovers a signer on line 189 and tests it on line 194 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. mintWL (contracts/Ghost.sol, line 180) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+mintWL (contracts/Ghost.sol, line 180) recovers a signer on line 189 and tests it on line 194 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. setWLSigners (contracts/Ghost.sol, lines 279-280, onlyOwner) writes it; the owner's direct call succeeds at the block and another account's is refused. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,13 +158,10 @@ mintWL (contracts/Ghost.sol, line 180) recovers a signer on line 189 and tests i
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: back from fixed/ (#6053): its action names a function that checks the signature, not one that replaces the signer.
+- 2026-12-28: re-read: the action named the mint, not the setter; the owner's setWLSigners replaces the signer by a direct call, so the card is covered and returns to fixed/.
