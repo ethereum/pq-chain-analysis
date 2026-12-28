@@ -234,3 +234,4 @@ mint (line 237) and redeem (line 307), callable only by MINTER_ROLE and REDEEMER
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: initiateDelegatedSigner is self-scoped, each caller only writes its own delegate entry for itself as benefactor; no authorization bypass. Holds.

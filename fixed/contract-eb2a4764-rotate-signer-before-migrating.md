@@ -144,3 +144,4 @@ The transfer functions (e.g. selector 0x04e0fc36) hash the intent, recover the s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: registerOperator is deliberately permissionless (any address may become an operator), but a payment intent still names a specific operator and only that operator's own signature satisfies it; registering a key does not let a stranger act on another operator's intents. Holds.

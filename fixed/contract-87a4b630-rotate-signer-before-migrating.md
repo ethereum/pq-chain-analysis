@@ -324,3 +324,4 @@ Proxy at EIP-1967 slot to unverified code 0x7167adde. issueRebalancingSetFromERC
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass probed `admin()`, a view that reads the card's own `admin:` field, not a setter; the actual replacing call, addWhitelistAdmin, requires the caller to already hold the admin role (check addadmingate). Holds.

@@ -284,3 +284,4 @@ mint and redeem require MINTER_ROLE or REDEEMER_ROLE (MegaUSDMinting.sol lines 2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setDelegatedSigner is self-scoped, each caller only writes its own delegatedSigner[_][msg.sender] entry; no authorization bypass. Holds.
