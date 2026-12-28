@@ -2,7 +2,7 @@
 id: lacgold-cc97fdb7-fixed-signer
 format: 2
 title: LACGold presale mint trusts one key set in its constructor
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: ecrecover compare in _validMint (lines 175-187), constructor assigns presaleSigner (line 52, the only assignment in source), signer has no code and nonce 0, block time 1794969479 is past launchAt 1659985200 which line 85 requires to be later, setLaunchAt is onlyOwner."
   claims: "6a856547bbc5a333967c781771195ac1d6a29e3cdee7914143b23d66d7ad9d56"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "7b9cbb0ce55469f1833e88a519fbb3b96656c4b16337f33b4bf3e6e1a408a760"
 related: []
 ---
 

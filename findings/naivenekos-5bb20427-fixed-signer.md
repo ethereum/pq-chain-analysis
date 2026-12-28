@@ -2,7 +2,7 @@
 id: naivenekos-5bb20427-fixed-signer
 format: 2
 title: Presale mint signature stops if its verifier key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: isWhitelisted compares to _verifier (ctor-set), slot 13 is the owner EOA (no code), presale reads false, startPresale is onlyOwner and guarded by public sale (true)."
   claims: "74ea001ed1881cb49ca1bb8e7065bea73ffbf32cf756bf751fad64af2e9f8fba"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "6a9b0bbb52570b08adaaa81f91d5389e535c658e3c7221e25116fd45ca9a2f7b"
 related: []
 ---
 

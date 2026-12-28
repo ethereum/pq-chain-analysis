@@ -2,7 +2,7 @@
 id: untitledtoken-6cc9d8cd-fixed-signer
 format: 2
 title: Untitled Token presale stops if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: VERIFY_ADDRESS is a constant (UntitledToken.sol:864) that presaleMint/presaleMintMany check via verify (:872); nothing sets it; node confirms premint off, owner EOA"
   claims: "8766cc02e48dc1ff155469a4081ac7fb631958728120491d7305fd01d6fa2f4f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "167ddb2581d74e11e896a955d60260b58e3b0e7857a79616aed3bef88ba84cf8"
 related: []
 ---
 

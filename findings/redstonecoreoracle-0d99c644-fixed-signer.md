@@ -2,7 +2,7 @@
 id: redstonecoreoracle-0d99c644-fixed-signer
 format: 2
 title: Euler ezETH price adapter stops if three RedStone signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the oracle lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: five constant signers with revert otherwise (PrimaryProdDataServiceConsumerBase.sol:16-31), threshold 3, ecrecover in SignatureLib:25; no setter or proxy"
   claims: "7df56c7c01708162f9e936b31f4034162668fec4ef933a868a25c1b67bcac375"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "156626053fb3fa399291970b7634b91ae7e161500a843cbe59780e352be97752"
 related: []
 ---
 

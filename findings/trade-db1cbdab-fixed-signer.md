@@ -2,7 +2,7 @@
 id: trade-db1cbdab-fixed-signer
 format: 2
 title: Owner-signed mints stop if the stored signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the signed trade and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: ctor (line 106) writes signer, cmp (371) compares it with the ecrecover result, buy-owner/bid-owner call verifyOwnerSign, signer() returns an EOA with no code and nonce 9 (live key, path open). Rule 6: the card states the key is live from the reads and the guards read (nonce, price); remaining unknown (signer replacement) is a stated open question of a candidate."
   claims: "13330e78a95a962d0bb9666fa2c27c348c1af63e8c9a22a515a39ebbe9ca8670"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "7857b8ae11e83b2ea83e98ebc814cd81f3f4a46c11d9ecb767bf38b7ecf4daa5"
 related: []
 ---
 

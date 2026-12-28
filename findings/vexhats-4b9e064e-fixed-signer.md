@@ -2,7 +2,7 @@
 id: vexhats-4b9e064e-fixed-signer
 format: 2
 title: Signed mint stops if its signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: vex.sol:14 fixes sender, :91-93 recover compares it, :40 mint requires it; sender has no code, nonce 430; supply 63 = max 63 (guard :41), setMaxSupply onlyOwner (:78)."
   claims: "1d08836a75d20e41afd8b87330e346b89f508bbb622226b393a6a044ef2dafe9"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "1062941cb8f741e4eedeaeb765becd20a146a531386f98e3aa4cbb2f786b6c85"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: yodlrouter-37f17bc0-fixed-signer
 format: 2
 title: Yodl router's fixed rate signer must not move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: constant RATE_VERIFIER (AbstractYodlRouter.sol:18) must equal ECDSA.recover (:261) or EXTERNAL_FEED payments revert (:141-143); no setter, not a proxy, key has no code"
   claims: "b6d46f4cc502208d3f483b5f3731f7a7225f423ff4a2c1e2ec7a35608d4391b4"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "4c4020e15b17badab1b1266f0055fc2168d6bc2adaa79105ce0179800069b1ce"
 related: []
 ---
 

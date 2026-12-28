@@ -2,7 +2,7 @@
 id: lazynftminter-68da0ea2-fixed-signer
 format: 2
 title: Mint voucher signer is set in the constructor
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, voucher holders lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: redeem/valid/ctor source checks, admin call, empty code, nonce 0, isMinter true; live state stated as an open question of a candidate."
   claims: "e463055b00a93104bc92a31fee8dfe3d39eeabed58aa5f3c890c6e42209eeb99"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "2bec5bb292a3bded257894786d601b09ad0211e7522a2eb028b6a41a1549188b"
 related: []
 ---
 

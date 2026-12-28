@@ -2,7 +2,7 @@
 id: tastytoastys-47752bac-fixed-signer
 format: 2
 title: 'TastyToastys: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: hasSaleStarted false, owner flipSaleState reopens; signer constant written at deployment, no setter; recover checks ok"
   claims: "747e2a3ee1e1a610e787b1e9f30f65d3d0c89fc70b3020d6bf9f69a0a5fe8eb8"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "5e8c12ff48d24d9c320a1f186dcc3ba4fa55a213011eb79a342cb6e55753a9a5"
 related: []
 ---
 

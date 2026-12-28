@@ -2,7 +2,7 @@
 id: nftaniaairdrop-8feeaf7a-fixed-signer
 format: 2
 title: Nftania airdrop claims stop if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the airdrop and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: getAirdrop requires ecrecover == contractSigner (airdrop.sol:163), an immutable set only in the constructor (109, 140); no setter or other claim path exists"
   claims: "a88d8bffe6175263beec70e7e1fab82b20f3c19a3749d93b3ce30ce14292c3b8"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "f6266e035d0eae49d147d8b89ffcd5887a5c114b663b31bf1419259c1b994e0b"
 related: []
 ---
 

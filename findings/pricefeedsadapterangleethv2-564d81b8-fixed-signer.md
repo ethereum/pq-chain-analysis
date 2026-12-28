@@ -2,7 +2,7 @@
 id: pricefeedsadapterangleethv2-564d81b8-fixed-signer
 format: 2
 title: Dormant RedStone C3M adapter stops once three signer keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: a price needs three of five constant signers and SignatureLib recovers with all gas; the verified source names the Redstone Oracles team, which now backs the project"
   claims: "c1756aeb43507f9aff50b76ab1a039fc8109c7ceb34172fc6c10b046abb46f41"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "34fdc7e02f650f401b1be6c641e6d5095f16b4dd46d78e0ef47d90bcfa28a979"
 related: []
 ---
 

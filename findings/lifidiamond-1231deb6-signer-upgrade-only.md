@@ -2,7 +2,7 @@
 id: lifidiamond-1231deb6-signer-upgrade-only
 format: 2
 title: LI.FI diamond refuses signed quotes once its backend key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, bridge users lose the quoted route and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -449,6 +449,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the diamond delegatecalls a facet by selector and six facets check a backend ECDSA quote; the verified source names the diamond LiFi, which backs the project"
   claims: "4e62a500695adc9429a564dc67eac39042f9caab9d6a1b05bf3be2e0159cc405"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "8f2b0d030f50089069be8792805cbd77b77c00a28c1feaea8b250a98f38218d9"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: metaverseplayers-5125d5e5-fixed-signer
 format: 2
 title: Signed mint compares the recovered address with a constant
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every sentence is backed: isAllowlisted compares ecrecover with constant ALLOWLIST_SIGNER (MetaversePlayers.sol:117,53); signer has no code, nonce 0; salePaused reads true and line 157 requires false."
   claims: "b4270598e5d01559eaa2723735f1ba77172ec70ee9e711ef2e63ec837ddccf36"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "3b45057a04050253a0ecc38eff3df5619c764899458b63672df2a7b513d583fd"
 related: []
 ---
 

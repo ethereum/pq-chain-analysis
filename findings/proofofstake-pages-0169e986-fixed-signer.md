@@ -2,7 +2,7 @@
 id: proofofstake-pages-0169e986-fixed-signer
 format: 2
 title: Pages mint stops if the fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintIfSigned requires ecrecover == immutable vitalik (ProofOfStake_Pages.sol:57,147-149); _mint at line 164 is the only mint and nothing writes the signer"
   claims: "fb1ca34e5bde6584c9c4bfe660ddbc08d2f07e65c87025a55ba5327e756a28bc"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "6056abd55ceac904ccce6ab79e7a1d8a6c657714a7f3ac9327d2bc83d73c0fe6"
 related: []
 ---
 
