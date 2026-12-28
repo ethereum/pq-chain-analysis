@@ -169,6 +169,20 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-threshold
+  call: "0x0f575355d19f5056415e382ceeecffe0fe8433a9"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 26726400
+  says: "that multisig acts on this many signatures"
+  for: [justification, evidence-3, notes]
+- id: switch-owners
+  call: "0x0f575355d19f5056415e382ceeecffe0fe8433a9"
+  fn: "getOwners()(address[])"
+  is: ["0x140d001689979ee77c2fb4c8d4b5f3e209135776", "0x5faab712a9f7c6f8c596930e036d2168a968e5d0", "0xa73d7b822bfad43500a26ac38956dfeabd3e066d", "0xf94e5cdf41247e268d4847c30a0dc2893b33e85d", "0xc68ed61dce11ba16586bca350139cfdfc65d1ca6"]
+  at: 26726400
+  says: "the owners of that multisig"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -210,20 +224,20 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures and execute](https://etherscan.io/address/0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd#code) recover each signature with ECDSA; setSigner runs only through execute.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [USDe](https://etherscan.io/address/0x9e20c2a24a52db0b1e4dfeef0957b0f6539c8b3f) is one application that requires it; its delegate can name another verifier.
+- [USDe](https://etherscan.io/address/0x9e20c2a24a52db0b1e4dfeef0957b0f6539c8b3f) is one application that requires it; its delegate, a [3-of-5 multisig](https://etherscan.io/address/0x0f575355d19f5056415e382ceeecffe0fe8433a9), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it. Signers at the block: 0x6d69...3d80, none with code.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it. Signers at the block: 0x6d69...3d80, none with code.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 558 applications need this verifier on an open route. 499 have an owner or delegate, not zero, who can name another. For 59 nobody was found who can; the record lists them (check `reader-list`). 1,052 more name it only as an optional verifier that others cover. Rated by most of them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a 3-of-5 Safe (0x0f575355). A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
-- Ruled out: Funds locked here: the DVN holds no ETH at the block.
 
 ### History
 
@@ -231,3 +245,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, most of which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.
