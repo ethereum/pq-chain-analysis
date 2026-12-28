@@ -275,7 +275,7 @@ claimLower (lines 214-221), relayerLower and revertLower go through _processLowe
 
 Who loses: whoever sent tokens to the other network and is owed them back. claimLower has no gate on its sender, the authors only sign, and no direct call replaces one: unfixed third-party (patterns.md, PQ-17). PRD isn't priced, so the card's value is 0.
 
-Rated HIGH: the tokens would lock for good, and an upgrade by a live owner prevents it. The census is asked on #6005 whether a simple upgrade makes such a card LOW.
+Rated HIGH: the tokens would lock for good, and an upgrade by a live owner prevents it. The census confirmed this reading on #6005 (2026-12-28).
 
 ### Checks
 

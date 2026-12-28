@@ -276,7 +276,7 @@ Proxy 0xf955 runs Peggy at 0x100d. submitBatch (line 1436) and updateValset (134
 
 Who loses: users who sent tokens to Injective, $4.45M of priced tokens at the block. They and the relayers aren't the signers, and no direct call replaces a validator: unfixed third-party (patterns.md, PQ-17; the same reading as bridgeimplementation-3ee18b22). Ownership is renounced, so nobody can pause or rescue.
 
-Rated HIGH: users' money would lock for good, and an upgrade by a live admin prevents it. The ProxyAdmin 0x4b5d is owned by the Safe 0x545a, three of five plain accounts, ten transactions sent. The census is asked on #6005 whether a simple upgrade makes such a card LOW.
+Rated HIGH: users' money would lock for good, and an upgrade by a live admin prevents it. The ProxyAdmin 0x4b5d is owned by the Safe 0x545a, three of five plain accounts, ten transactions sent. The census confirmed this reading on #6005 (2026-12-28).
 
 ### Checks
 

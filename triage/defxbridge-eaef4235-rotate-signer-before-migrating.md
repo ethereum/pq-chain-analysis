@@ -377,7 +377,7 @@ The address is an ERC-1967 proxy of DefxBridge (UUPS; _authorizeUpgrade is onlyO
 
 Who loses: the users named in the requests. Whether they or an operator send the request, neither can make a key vouch, and no direct call replaces a key: unfixed third-party (patterns.md, PQ-17). The bridge held about $19 of priced tokens at the block; the amount doesn't set the rating.
 
-Rated HIGH: users' deposits would lock for good, and an upgrade by a live owner prevents it. The owner is a 2-of-3 Safe of the three cold keys, so its owners' keys migrate with them. The census is asked on #6005 whether a simple upgrade makes such a card LOW.
+Rated HIGH: users' deposits would lock for good, and an upgrade by a live owner prevents it. The owner is a 2-of-3 Safe of the three cold keys, so its owners' keys migrate with them. The census confirmed this reading on #6005 (2026-12-28).
 
 ### Checks
 
