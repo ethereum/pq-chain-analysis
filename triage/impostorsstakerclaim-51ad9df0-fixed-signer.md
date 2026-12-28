@@ -109,6 +109,23 @@ checks:
   for:
   - notes
   - what
+- id: staker
+  call: "0x51ad9df02902fe652ea039fea7f4b23bc2d1e9b5"
+  fn: "staker()(address)"
+  is: "0xf9936bc175f4777d85351738ef869b3ad7e7072d"
+  says: "the staker that holds the positions"
+  for:
+  - notes
+- id: other-unlock
+  source: "0xf9936bc175f4777d85351738ef869b3ad7e7072d"
+  file: "contracts/staker/ImpostorsStaker.sol"
+  line: 555
+  has: "item.lockTransfer(tokenId, false);"
+  says: "the staker's own withdraw unlocks a staked Impostor"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -164,13 +181,11 @@ claim (lines 141-205) calls validClaim (lines 102-127), which recovers the EIP-7
 - Ruled out: an ERC-1271 or code-size branch: validClaim has none (lines 102-127).
 - Ruled out: a way to replace the signer: it is immutable and there is no proxy.
 - Ruled out: funds locked: the owner can sweep with no signature (lines 217-232), and the contract holds no ETH at the block.
-
-### Questions
-
-- If claims stop, can staked Impostors still be unlocked another way (the Impostors contract's own unlock path)?
+- Staked Impostors do not depend on this contract: their owner unlocks them with the staker's own withdraw, with no signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the other way to unlock was found: the staker's own withdraw.

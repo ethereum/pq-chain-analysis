@@ -158,9 +158,11 @@ Unverified code (revert strings 'ValueMattersPayment: …'), read from the disas
 - Ruled out: locked funds: refWithdraw and the team withdrawal check msg.sender, not a signature (decompiled code), so the USDT stays withdrawable.
 - Ruled out: an ERC-1271 path for a signer with code: none in the routine.
 - Ruled out: a way to replace the signer: it is a constant in the code and the contract is not a proxy.
+- Whose money: subscribers' payments of 18 USDT each, which the team wallet and referrers take out by direct calls.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: whose filled in.

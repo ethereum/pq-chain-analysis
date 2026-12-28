@@ -153,13 +153,11 @@ purchase(_buyID, _receiver, _timestamp, r, s, v) (coinpayer.sol lines 260-287) c
 - Ruled out: a replaceable signer: hotwallet is a constant (line 250) also present in the runtime bytecode; setFee only changes the fee.
 - Ruled out: the key already being real code: its code is an EIP-7702 delegation, which EIP-8151 still recovers.
 - Ruled out: a fixed gas amount: ecrecover is called through Solidity with all available gas.
-
-### Questions
-
-- When purchase was last called (OfferPurchased logs) is not read; the contract holds 0 ETH at the block and may be dormant.
+- When it was last used is not read; it keeps no money, since each payment is passed on in the same call.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

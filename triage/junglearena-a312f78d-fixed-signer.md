@@ -303,12 +303,9 @@ WLMint (lines 2407-2424) checks a price above 0, sellingStep equal to WhitelistS
 - Ruled out: a gas amount fixed in the code: the recovery's staticcall forwards all remaining gas.
 - Ruled out: a key that is unset or already has code: slot 16 holds 0x6d5c...addb, an account with no code.
 
-### Questions
-
-- Who holds the whitelist signer key 0x6d5cffbcbef82b9e7e302a195ffdb282c188addb? The chain does not say whether it is the team's.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

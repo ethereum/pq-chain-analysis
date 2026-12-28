@@ -3,8 +3,8 @@ id: contract-3bee1e2c-fixed-signer
 format: 2
 title: Red packet claims stop if a packet's fixed signer takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, claimants lose their share of the packet and can''t make it vouch; nothing replaces it.'
+severity: HIGH
+justification: "What a creator put in a packet comes back only by the signer: signed claims, or a refund only that key can send."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Before a packet's signer takes real code, have that signer refund the packet to its creator, who can reopen
   it with another signer.
@@ -135,7 +135,7 @@ related: []
 
 ## What happens
 
-This red packet contract pays a claim only on a signature of the signer named when the packet was opened. If that signer's account takes real code, claims stop and claimants can't make it vouch. The signer can still send what is left back to the packet's creator by a direct call.
+This red packet contract pays claims only on a signature of the signer named when the packet was opened. If that signer's account takes real code, claims stop, and neither claimants nor the packet's creator can make it vouch. The rest goes back to the creator only if that signer chooses to send it.
 
 ## Evidence
 
@@ -146,20 +146,18 @@ This red packet contract pays a claim only on a signature of the signer named wh
 
 ### Mechanism
 
-Unverified code, read from bytecode (NAME() returns RED PACKET MANAGER, VERSION() 1.0). Packets live in a mapping at slot 4 as a seven-field struct: creator (CALLER at creation), token, two amounts, signer (a calldata argument of the create function, field 4 low 20 bytes), a uint32 count and a uint64 expiry. Only the create path (0x18d7) writes the signer field; the other SSTOREs write claim counts, nonces, gas balances, whitelist flags, the owner, the terminated flag and the reentrancy guard. claimWithSignature(bytes32,uint256,bytes) checks the contract is not terminated, the packet exists, its signer is non-zero (else InvalidRedPacketType), it has not expired, the signature deadline, and that the nonce is unused; it builds an EIP-712 digest over the packet id, an address, the caller, the amount, the nonce and the deadline, recovers it with OpenZeppelin-style ECDSA (precompile with all gas) and requires it to equal the packet's signer (0x1208-0x123f, InvalidSigner). shutdown() (owner only) sets terminated, which blocks claims. refund (0xa12d00f2, body at 0x0d6d) checks the contract is not terminated, loads the packet and requires the caller to equal the packet's signer field (the copy of field 4 left on the stack is compared with CALLER at 0x0e5d, else InvalidSender), with no time check; it then sends what is left (amount minus claimed) to the packet's creator (field 0) in the packet's token. Opening a packet is gated only by the terminated flag. Amended text: claimants need the key's signature and lose their share of the packet when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+Unverified code, read from bytecode (NAME() returns RED PACKET MANAGER, VERSION() 1.0). Packets live in a mapping at slot 4 as a seven-field struct: creator (CALLER at creation), token, two amounts, signer (a calldata argument of the create function, field 4 low 20 bytes), a uint32 count and a uint64 expiry. Only the create path (0x18d7) writes the signer field; the other SSTOREs write claim counts, nonces, gas balances, whitelist flags, the owner, the terminated flag and the reentrancy guard. claimWithSignature(bytes32,uint256,bytes) checks the contract is not terminated, the packet exists, its signer is non-zero (else InvalidRedPacketType), it has not expired, the signature deadline, and that the nonce is unused; it builds an EIP-712 digest over the packet id, an address, the caller, the amount, the nonce and the deadline, recovers it with OpenZeppelin-style ECDSA (precompile with all gas) and requires it to equal the packet's signer (0x1208-0x123f, InvalidSigner). shutdown() (owner only) sets terminated, which blocks claims. refund (0xa12d00f2, body at 0x0d6d) checks the contract is not terminated, loads the packet and requires the caller to equal the packet's signer field (the copy of field 4 left on the stack is compared with CALLER at 0x0e5d, else InvalidSender), with no time check; it then sends what is left (amount minus claimed) to the packet's creator (field 0) in the packet's token. Opening a packet is gated only by the terminated flag. Amended text: creators and claimants lose what is in the packet and can't make the signer vouch; nothing replaces a packet's signer: unfixed third-party (patterns.md PQ-17). Rated HIGH: only an act of the signer's own choice returns the money, by the same rule as an owner who may pay but doesn't have to (census on #6039).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a refund by the creator, as the refuter read it: refund compares the caller with the packet's signer field, not the creator. An eth_call at block 26438999 with a synthetic packet written by a state override (creator 0xc1…c1, signer 0x5e…5e) reverted InvalidSender (0xddb5de5e) from the creator and succeeded from the signer. A signer with real code can still call refund directly, so nothing is locked.
-
-### Questions
-
-- Is any packet open at the block whose signer field is set? Only this address's RedPacketCreated logs (topic 0xc6293ed2ee8d7da228f621de578b19f0484231f6e328a8cb61e1089afab9ff74) list the packets; redPackets(bytes32) then shows each one's signer and expiry.
-- Who holds the signer keys that packets name (their creators, or a service of the team)? Until that is known the action stays empty.
+- Whose money: each packet is what its creator put in. The creator has no function to take it back; refund is the signer's alone, with no deadline.
+- Which packets are open at the block is not listed; the contract still holds a few dollars.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH: a refund only the signer can choose to send is no way out for the creator (#6039's rule).

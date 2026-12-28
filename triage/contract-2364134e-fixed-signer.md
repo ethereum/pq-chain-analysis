@@ -331,13 +331,11 @@ Unverified; read from bytecode, decompiler as a lead. The pool (version() 7) del
 - Ruled out: A fixed gas amount: the recovery CALL forwards all remaining gas.
 - Ruled out: The family: 18 addresses run this code; this is the richest, and the factory gives every pool it creates the same key.
 - Ruled out: Whose money: the pool holds 1.56 ETH at stage 2 (slot 0), equal to slot 16; who owns it was not established, so whose is left empty.
-
-### Questions
-
-- The pool's ETH balance equals its fee counter (slot 0x10): who can pay those fees out (transferFees), and does that need the pool key's signature? If only the key can release them, a key that moves to real code locks them (funds-locked); until that is shown, impact stays liveness and whose is left empty.
+- The ETH held equals the fee counter; the key takes it out by a direct call, which an account with code can still make.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
