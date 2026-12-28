@@ -127,5 +127,5 @@ draw(id, signature) (UGPWinners.sol 494-520) requires the raffle closed, verifie
 
 ### Questions
 
-- The source says this account has no private key and handed itself to the code for good; that is not checked here, so whether anyone can change its delegation (and upgradeable) is open.
+- The source says this account has no private key and handed itself to the code for good; that is not checked here, so whether its delegation can change, and so whether it is upgradeable, is open.
 - MEDIUM follows the drand consumer cards, where the fix is raffles moving elsewhere. Entrants of a raffle that is already open cannot leave it before the draw; does that make it CRITICAL?

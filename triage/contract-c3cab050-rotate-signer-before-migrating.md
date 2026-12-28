@@ -72,7 +72,7 @@ checks:
       stateDiff:
         "0x8eb9936f196677fc0c9368c2f40ef9c62bb627027aa2fa96d989f6ab9efca373": "0x0000000000000000000000000000000000000000000000000000000001312d00"
   is: "0x"
-  says: "with test keys as two of the notaries and 20 USDC in the escrow, a withdrawal they signed goes through from any sender"
+  says: "with test keys as two of the notaries and 20 USDC in the escrow, a withdrawal they signed goes through when a third account sends it"
   for: [what, evidence-2, justification, notes]
 - id: pay-refused
   call: "0xc3cab050d74f9bc21e078b3e20f2f1ff57916824"
