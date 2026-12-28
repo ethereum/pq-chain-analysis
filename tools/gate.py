@@ -1288,13 +1288,16 @@ def selftest() -> int:
     assert session_src != example, "selftest is out of date: the example card's source who line"
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n"
-                                             "someone:T-2\tErgo\tsomeone\t2026-12-25\n", encoding="utf-8")
+                                             "someone:T-2\tErgo\tsomeone\t2026-12-25\n"
+                                             "someone:T-3\tunknown\tsomeone\t2026-12-25\n", encoding="utf-8")
         table = sessions(Path(d) / "families.tsv")
     for name, got, want in [
         ("the sessions table read", table, {"someone:T-1": "zhipu"}),
         ("a source with no family and a row", source_families(session_src, table), {"zhipu"}),
         ("a source whose table names an alias", source_families(session_src, {"someone:T-1": "GLM"}), {"zhipu"}),
         ("a source whose table names a harness", source_families(session_src, {"someone:T-1": "Ergo"}), set()),
+        ("a source whose table says unknown", source_families(session_src, {"someone:T-1": "unknown"}), set()),
+        ("a review whose stamp says unknown", review_families(stamped(example, "someone, unknown", ok_, "another model, from --prepare")), set()),
         ("a source with a typed family and a row", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-1, Claude"), table),
          {"anthropic"}),
         ("a source with no family and no row", source_families(session_src, {}), set()),
@@ -1305,7 +1308,9 @@ def selftest() -> int:
             wrong.append(f"{name}: {got}, not {want}")
     cases.append(("a HIGH card confirmed from a session in neither its sources nor the sessions table", [f("added", "findings/a.md")],
                   {"findings/a.md": stamped(session_src, "someone, DeepSeek", ok_, "test")}, {}, "counts as unknown"))
-    for fam in ("Ergo", "Reader Agent", "Kimi", "MiniMax", "Meta", "Mistral", "Nemotron", "", "reader"):
+    cases.append(("a CRITICAL card confirmed with an unknown review family", [f("added", "findings/a.md")],
+                  {"findings/a.md": stamped(critical_repro, "someone, unknown", ok_, "another model, from --prepare")}, {}, "another model family"))
+    for fam in ("Ergo", "Reader Agent", "Kimi", "MiniMax", "Meta", "Mistral", "Nemotron", "", "reader", "unknown"):
         source = session_src.replace("someone:T-1 (a scan)", f"someone:T-1, {fam}")
         if typed_family(f"someone, {fam}") or source_families(source, {}):
             wrong.append(f"{fam!r} counts as a source family outside the registry")
