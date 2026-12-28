@@ -30,6 +30,24 @@ unfixed: third-party
 action: 'Replace any executor with updateExecutors, or upgrade the tunnel, before a second executor''s account takes real code.'
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x171ac757879d9f5004992159fc9bf3344f82d5c3']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: held-token-1
+  call: '0x7cd017ca5ddb86861fa983a34b5f495c6f898c41'
+  fn: balanceOf(address)(uint256)
+  args: ['0x171ac757879d9f5004992159fc9bf3344f82d5c3']
+  is: '0'
+  says: "it holds no WUSD at the block"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: 1 received"
+  for: [notes]
 - id: ecdsa
   source: '0x7d1367a7cfbd2cdbcf8cc863520b0e708490b831'
   file: contracts/utils/SigVerifier.sol
@@ -368,11 +386,12 @@ executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkM
 
 ### Checks
 
+- Holds at the block: no ETH and no WUSD, the one token ever sent to it.
 - Header facts: this address alone, at block 26,438,999; 12 addresses run this code.
 - Ruled out: an ERC-1271 path for executors with code: the implementation has no isValidSignature selector, and __checkSignature only compares with ecrecover.
 - Ruled out: a direct path: executeMint and executeBurn have no caller-based alternative; proposers only propose (msg.sender check) and cannot execute.
-- Ruled out: locked funds: the proxy holds no WUSD at the block, and a pending burn is refunded by cancelBurn after 72 hours without any signature (MintContract.sol lines 159-169).
-- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards all gas.
+- Ruled out: locked funds: a pending burn is refunded by cancelBurn after 72 hours without any signature (MintContract.sol lines 159-169).
+- Ruled out: a fixed gas amount: ecrecover forwards all gas.
 - Ruled out: the hub's own openNewTunnel check of its owner's signature is in another contract (0x690357e684f7661911ced0f857a5920e983853ab), not this address.
 
 ### History
@@ -380,3 +399,4 @@ executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkM
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: #6034: a check reads what it holds.
