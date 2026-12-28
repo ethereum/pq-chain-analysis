@@ -3,8 +3,8 @@ id: contract-7c55a5d6-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key alone forges messages to a counter that holds nothing; its owner can drop this verifier."
+severity: MEDIUM
+justification: "One forged key approves any message; its users can drop it, but no post-quantum verifier exists to switch to."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://sourcify.dev/#/lookup/0x7c55a5d6755f8b6f250cb1d2f01896935d772463
   proxy_of:
-  copies: 1
-  family:
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: "no"
   admin:
 value:
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Quorum 1 of 1 with signer 0x9f4feeac and ECDSA.tryRecover at MultiSig.sol:104; the OmniCounter alone names it, its owner 0x45813da6 can setConfig without it, value $0."
   claims: "15468732e410a355d69e1cc4fdee3529bbf9dfa92c56427ee0d4ec27247b440f"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (DVN.sol:137,176; MultiSig.sol:104); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "7a983f9e350f411f92028e6dd5301c9b0452226cceb446f670fb3cba1ea77423"
 related: []
 ---
 
@@ -195,7 +201,7 @@ Verified source. quorumChangeAdmin (DVN.sol line 137) checks expiration, target,
 
 0x519639a3 is LayerZero's OmniCounter example, which counts messages. It is the only application on Ethereum that names this verifier: UlnConfigSet on ReceiveUln302 names it as required DVN for 0x519639a3 on endpoints 30101 and 30110 (5 confirmations, 0 optional), no ReadLib1002 config names it, and no default config does. The counter holds no ETH or token and a forged message only changes its count; it mints nothing. Its owner and admin is one account, 0x45813da6 (an EOA), who can setConfig without this verifier; no owner counts under #5330's 13:18 reading, and one known operator can change the setting.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. The counter's owner can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
 
 ### Checks
 
@@ -214,3 +220,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5397; source verified on Sourcify.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on its one application being a test counter, and use never changes a rating.

@@ -2,7 +2,7 @@
 id: onestepproverhostio-17e7f68c-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged blob also needs a batch poster's key; only the owner's upgrade makes the inbox refuse blobs."
 category: classical-exposure
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x17e7f68ce50a77e55c7834ddf31aef86403b8010#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 14
+  family: '0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e'
   upgradeable: "no"
   admin:
 value:
@@ -462,19 +462,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: "parithosh:01a25796"
   date: 2026-12-25
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All seven chains walked, batches recounted (348 blobs on 1024, last at 20,629,425), guards and release re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
-  claims: "01f1134a3d319eb8d0c020eb4ffaf1654e708902ca23503b7532f7db59c8eb05"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: seven rollups with seven owner contracts would each have to remove a poster, and chain 98881 is paused; checks re-run."
-  claims: "0949e6caf893e0a4c61981ea4cf6772e5ecfbbe958e0287bd1c45ce77fb18194"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -496,10 +488,10 @@ executeReadPreImage takes a blob hash (argumentData 2): the KZG proof's first wo
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 11,415 bytes
+- code: 11,415 bytes
 - no proxy slot set; no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - Sourcify for 0x17e7f68ce50a77e55c7834ddf31aef86403b8010: verified, name OneStepProverHostIo
-- value at block 26,700,000: this address holds $0. As escrow, a won dispute releases chain 1024's 0.0005 ETH ($1); the other six bridges hold no ETH, and no gateway read holds a priced token. Five of them use their own fee token, which has no price here.
+- value: this address holds $0. As escrow, a won dispute releases chain 1024's 0.0005 ETH ($1); the other six bridges hold no ETH, and no gateway read holds a priced token. Five of them use their own fee token, which has no price here.
 - Found from the challenge managers whose storage named this prover's entry, each walked at the block through osp(), proverHostIo(), resultReceiver() and the rollup's bridge; a rollup counts only when its bridge names it.
 - Each inbox's SequencerBatchDelivered logs from block 19,000,000: no blob batch outside chain 1024, and no batch on any of them after block 22,197,983.
 - Rating: MEDIUM (the lead, #5409 and #209, 2026-12-25): removing the batch poster would end the path on these stopped chains, but that takes seven owner contracts, several parties, and chain 98881's rollup is paused, so nothing settles there.
@@ -511,3 +503,4 @@ executeReadPreImage takes a blob hash (argumentData 2): the KZG proof's first wo
 - 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; chain 1024: 348 blob batches, not 407. LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, several owners would have to act and one rollup is paused. Guards corrected.
 - 2026-12-26: MEDIUM kept (the owner, 2026-12-26).
+- 2026-12-28: our stamp removed (#5918).

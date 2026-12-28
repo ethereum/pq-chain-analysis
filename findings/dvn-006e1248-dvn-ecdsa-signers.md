@@ -3,27 +3,28 @@ id: dvn-006e1248-dvn-ecdsa-signers
 format: 2
 title: LayerZero DVN accepts ECDSA signer quorums a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: "Forged signatures help fake messages to one application; the one owner can switch verifiers with one call."
+severity: MEDIUM
+justification: 'Forged signatures help fake messages to one application; the owner can switch once a post-quantum one exists.'
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
   name: DVN
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x006e1248be5e40b4a4e7099397719df7ab872de7#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 0
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -210,6 +211,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: the one owner can switch verifiers with one call."
   claims: "cae41062f5ef94618a098ceb9e0f77e5ac0bb3258c5de3ba518b590f3375cb99"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LayerZero DVN signature quorum by ecrecover; one application's owner can switch with one setConfig (checked, other refused) but only to an ECDSA verifier kind, so MEDIUM follows under the ruling."
+  claims: "018199ed5ecfa777bbca3783612671555549e0011fd6c913d6b02ba45716bfe2"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26,700,000; the header-facts line names that block, the old-block activity sentences are gone, and MEDIUM follows (an application owner can switch; no post-quantum verifier yet)."
+  claims: "2655444f40d056db7658ac2ea7d501551f5b3913ceed1fc974809304fc2ba084"
 related: []
 ---
 
@@ -231,9 +244,9 @@ MultiSig.verifySignatures (lines 93-112) requires signatures.length == quorum*65
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Holdings: it holds 0 ETH at the block (eth_getBalance); the explorer lists no tokens for it now; other tokens were not read. A DVN is built to collect fees, not to hold deposits.
-- Exits: withdrawToken (Worker.sol line 127, ADMIN_ROLE) sends any token or ETH the DVN itself holds, no quorum needed; withdrawFee (Worker.sol line 117, ADMIN_ROLE) and withdrawFeeFromUlnV2 (DVN.sol line 227, ADMIN_ROLE) similarly pull only collected fees from a message library, admin alone. execute (DVN.sol line 176) needs ADMIN_ROLE and also a quorum of signatures over each instruction (lines 190-195) before its arbitrary call (line 210). The admin role itself can be granted by the quorum alone through quorumChangeAdmin (line 137, signatures checked at line 150), so forged signer keys can reach every exit above by first replacing the admin. No transactions touched this DVN in the 90 days to the block, so the path is dormant, not closed: no guard (pause, cap, end time) was found disabling it. The fix is a new DVN that OApps and defaults point to; the signer quorum and admin both act on the old one. OApp funds sit in the OApps, not here.
+- Exits: withdrawToken (Worker.sol line 127, ADMIN_ROLE) sends any token or ETH the DVN itself holds, no quorum needed; withdrawFee (Worker.sol line 117, ADMIN_ROLE) and withdrawFeeFromUlnV2 (DVN.sol line 227, ADMIN_ROLE) similarly pull only collected fees from a message library, admin alone. execute (DVN.sol line 176) needs ADMIN_ROLE and also a quorum of signatures over each instruction (lines 190-195) before its arbitrary call (line 210). The admin role itself can be granted by the quorum alone through quorumChangeAdmin (line 137, signatures checked at line 150), so forged signer keys can reach every exit above by first replacing the admin. The path is not closed: no guard (pause, cap, end time) was found disabling it. The fix is a new DVN that OApps and defaults point to; the signer quorum and admin both act on the old one. OApp funds sit in the OApps, not here.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 one application with one owner name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 - Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
@@ -243,3 +256,5 @@ MultiSig.verifySignatures (lines 93-112) requires signatures.length == quorum*65
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.

@@ -3,8 +3,8 @@ id: fluidvaultt4-af861f04-oracle-committee-price
 format: 2
 title: "Fluid's USDC / ETH vault lends on reports a quantum computer could forge"
 status: confirmed
-severity: LOW
-justification: "A forged USDC / ETH report moves the price (down 91%, up 5% stubbed); the pool's admin has paused the vault."
+severity: MEDIUM
+justification: "The pause also stops withdrawals of the positions inside, so it is no fix; a governance vote can replace the oracle."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -255,7 +255,7 @@ checks:
   slot: "0x4c1773669a805d69f15e8f0158ecf3c5a60f0b6c7d3f9a70f0394513020b8ee2"
   is: "0x00000000031a4800a8c02710ceafe18e00000000000000015e07f0a8d33ff00a"
   says: "the vault's pool supply word at the block: allowed flag 0, the pool's supply gate shut"
-  for: [notes]
+  for: [justification, notes]
 - id: pool-borrow-word
   storage: "0x2886a01a0645390872a9eb99dae1283664b0c524"
   slot: "0x6008dfbf76381f956d4d997b8697dac2d89733adff4319f3a2a71a163404ac63"
@@ -282,7 +282,7 @@ checks:
   lines: [417, 496]
   has: "DexT1__UserSupplyInNotOn"
   says: "the pool reverts a paused user's depositPerfect and withdrawPerfect"
-  for: [notes]
+  for: [justification, notes]
 - id: pool-gate-borrow
   source: "0x45316860c990de706a87ca25106ea45ffd10b146"
   file: "contracts/protocols/dex/poolT1/coreModule/core/perfectOperationsAndSwapOut.sol"
@@ -326,6 +326,20 @@ checks:
   says: "the pool's admin paused the vault's borrow again at block 26,371,133, leaving its supply side unchanged (still shut at the card's block)"
   for: [notes]
 
+- id: pool-word-shares
+  source: "0x2886a01a0645390872a9eb99dae1283664b0c524"
+  file: "contracts/protocols/dex/poolT1/common/variables.sol"
+  line: 50
+  has: "user supply amount/shares; BigMath: 56 | 8"
+  says: "bits 1-64 of that word are the vault's supply shares"
+  for: [justification, notes]
+- id: pool-word-debt
+  source: "0x2886a01a0645390872a9eb99dae1283664b0c524"
+  file: "contracts/protocols/dex/poolT1/common/variables.sol"
+  line: 67
+  has: "user debt amount/shares; BigMath: 56 | 8"
+  says: "and bits 1-64 of the borrow word its debt shares"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26241-0c96-7246-b52e-e3d612eddbb8"
   date: 2026-12-11
@@ -338,6 +352,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,600,000. The card's one open question (Is the path live?) is answered: the operate path exists but the pool's admin has paused the vault's user operations on both sides. The pool's per-user supply and borrow words carry allowed flag 0 at the block; LogPauseUser events pin the pauses to block 21,374,547 (both sides) and block 26,371,133 (borrow set again, supply unchanged); the perfect-operation gates revert for a paused user; the last LogOperate (21,370,681) predates the pauses. Unpausing routes through the pool's fallback, which accepts only a DEX-factory global or per-dex auth, and Fluid's InstaTimelock holds a global auth on the DEX factory. The forged-report exposure is therefore held shut by one known operator's setting, so the card re-rates MEDIUM to LOW by rubric step 3 (#1838)."
   claims: "1b85d3a7debd5f41fb56aadd9070e4f2497b9086b13471ae5c66fe5cf9992706"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pause also refuses withdrawals while positions are inside, so the path counts as open; the oracle changes by a governance vote: MEDIUM."
+  claims: "56d63a9432ee86a1dd43f5dab95e2bae939c0baace869c19ebd07e7284a8f58d"
 related: []
 ---
 
@@ -361,11 +381,8 @@ Stubbed run: each stubbed check replaces the feed proxy's code (state override) 
 
 ### Checks
 
-- The path is paused: both pool words carry allowed flag 0; one known operator (a DEX-factory auth) holds it shut. Rated LOW by step 3 (#1838: a setting).
-- The oracle address is derived from the deployer and the nonce; its infoName names this vault's pair. No check binds the vault to it directly.
-- The vault holds $0 at block 26,600,000; deposits sit in the DEX and the Liquidity layer, so the exposure is what it has lent out.
+- Both pool words carry allowed flag 0, so the vault is paused. Bits 1-64 of the same words still record 1.58 supply shares and 0.216 debt shares, and the paused pool refuses withdrawPerfect and paybackPerfect (pool-gate-supply, pool-gate-borrow): the pause holds users' positions. Rated as if open (census on #5908, 2026-12-28), MEDIUM by the fix, a governance vote, as fluidvaultt4-469d8c79.
 - The oracle's fix is a governance vote (updateOracle, factory global auth). The team multisig 0x4f6f977a holds no global auth and no auth on this vault.
-- Not a proxy: fixed operate and admin implementations; config-only rests on the updateOracle and factory-auth checks.
 
 ### History
 
@@ -375,3 +392,4 @@ Stubbed run: each stubbed check replaces the feed proxy's code (state override) 
 - 2026-12-11: #1669: forged-price rates read (casparschwa, Claude).
 - 2026-12-11: #1730: stubbed rates re-run with `override`; team auth read (CPerezz, Claude).
 - 2026-12-11: checked by parithosh:01a25fd0-9680 (Zhipu GLM): the path is paused by the pool's admin; re-rated MEDIUM to LOW by step 3 (#1838: one known operator's setting); confirmed; flagged for the lead on #1852.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: the pause leaves users' positions inside, so it is rated as if open; the pool words read again for the shares they hold.

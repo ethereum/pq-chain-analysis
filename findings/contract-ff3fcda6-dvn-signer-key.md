@@ -3,8 +3,8 @@ id: contract-ff3fcda6-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of two approvals EXPAT needs; one owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of two approvals EXPAT needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EXPAT and its collection take 2 of 3 optional (LayerZero Labs, Twinstake, this one), both under 0x6fe464a4, whose setConfig without it passes"
   claims: "5e3acc3da904ef9ac93c73317554e3b7e4e526baf8b96f9080924c0be0f0fbaf"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier is 1 of 2-of-3 optional verifiers for EXPAT and its collection; the owner can drop it (checked, other refused); only ECDSA verifiers exist to switch to, so MEDIUM follows."
+  claims: "e22f4e84dcee7d21463582924036805c48d60f89026cb2a7d58f1ce5db0449f1"
 related: []
 ---
 
@@ -180,7 +186,7 @@ Its functions match LayerZero's standard verifier: execute, quorumChangeAdmin, s
 
 For endpoints 30102, 30184 and 30416 the token requires no single verifier, but two of LayerZero Labs (0x589dedbd), Twinstake (0xa59ba433) and this one. The EXPAT collection 0x3b58aa6f has the same settings and the same owner.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -199,3 +205,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).

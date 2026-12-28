@@ -39,7 +39,11 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - main's tools/build.py and the queue's own check (review.rows check) pass on main as it is at that moment with the
   pull request merged in (built locally with `git merge-tree`, not GitHub's own test merge, which can stay stale
   when main moves). Merges take turns, so no two are judged against the same main.
-Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. The pull
+Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. When the merged
+pull request's base is another branch (a stamp into another open pull request's branch), main did not move: check.yml
+runs on that branch instead, so its new head gets its `check` and `site` jobs, and the merge job sends a `gate-parent`
+repository_dispatch with the parent's number, which starts the parent's gate. That merge is a push by GITHUB_TOKEN,
+which starts no workflow by itself. The pull
 request's files are data: nothing from them runs. A comment `/verify` by its author or an owner runs the gate again.
 Each distinct answer of the gate is a comment of its own, so a pull request keeps its history (tools/lead.py counts
 the refusals by kind: what the swarm keeps getting wrong becomes a rule, a check or a lesson).
@@ -225,25 +229,13 @@ def families_named(text: object) -> set[str]:
     return {name for name, rx in FAMILIES if re.search(rx, s, re.I)}
 
 
-ROLE_WORDS = {"the", "a", "an", "reader", "refuter", "review", "finding", "author", "task", "discover"}
-
-
 def typed_family(who: object) -> str:
-    """The family a `who` line types after its last ", ": a table family, or the typed name when it is a short name
-    and not a role phrase; "" when it records none."""
+    """The canonical family a `who` line types after its last ", "; "" when the registry does not name it."""
     s = str(who or "")
     if ", " not in s:
         return ""
     said = s.rpartition(", ")[2].strip()
-    if not said:
-        return ""
-    if fam := next((name for name, rx in FAMILIES if re.match(rx, said, re.I)), ""):
-        return fam
-    if re.fullmatch(r"[A-Za-z][A-Za-z0-9.+_-]*", said) and said.lower() not in ROLE_WORDS:
-        return said.lower()
-    if re.fullmatch(r"[A-Z][A-Za-z0-9.+_-]*(?: [A-Za-z][A-Za-z0-9.+_-]*){1,2}", said):
-        return said.lower()
-    return ""
+    return next((name for name, rx in FAMILIES if re.match(rx, said, re.I)), "")
 
 
 SESSIONS = ROOT / "review" / "families.tsv"  # agent ID, family, who vouches for it, date: one row per finder session
@@ -273,7 +265,7 @@ def source_families(text: str, table: dict[str, str] | None = None) -> set[str]:
             who = who[m.end():]
         named = families_named(who) | ({f} if (f := typed_family(e.get("who"))) else set())
         if not named and (f := table.get(re.split(r"[\s,]", str(e.get("who") or "").strip(), maxsplit=1)[0])):
-            named = {f}
+            named = {canonical} if (canonical := typed_family(f"session, {f}")) else set()
         out |= named
     return out
 
@@ -344,6 +336,18 @@ def lanes_held(repo: str, login: str) -> set[str]:
     tasks = gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {title, by: .user.login}", "state=open", f"assignee={login}",
                     "labels=swarm:claimed", "per_page=100")
     return {x for t in tasks if not MAINTAINERS or t["by"] in MAINTAINERS for x in re.findall(r"\breader-\d+\b", t["title"])}
+
+
+def parent_pr(repo: str, base: str) -> str:
+    """The open pull request whose head branch is BASE, when a stamp pull request merged into another pull request's
+    branch; "" for main or when no open pull request has that head. The merge is a push by GITHUB_TOKEN, which starts
+    no workflow, so the gate starts the parent's run itself (gate.yml's `repository_dispatch`)."""
+    if base == "main":
+        return ""
+    owner = repo.split("/")[0]
+    out = gh("api", "-X", "GET", f"repos/{repo}/pulls", "-f", "state=open", "-f", f"head={owner}:{base}",
+             "--jq", ".[].number | tostring")
+    return out.split()[0] if out.split() else ""
 
 
 def recorded(text: str) -> str | None:
@@ -1056,8 +1060,19 @@ def merge(n: int, head: str) -> int:
             return 0
         refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
         return 1
-    for wf in ("pages.yml", "check.yml"):  # a merge by the workflow's token starts no workflow
-        gh("workflow", "run", wf, "-R", repo, "--ref", "main")
+    # a merge by the workflow's token is a push that starts no workflow, so the gate starts what it would have. Into
+    # main: the site (pages.yml) and check.yml on the new main. Into another branch (a stamp into another pull request's
+    # branch, which is in this repository): main did not move, so only check.yml on that branch, whose new head then gets
+    # the `check` and `site` jobs wait_checks() asks for, and the parent's gate (gate.yml's repository_dispatch)
+    base = str((pr.get("base") or {}).get("ref") or "main")
+    if base == "main":
+        for wf in ("pages.yml", "check.yml"):
+            gh("workflow", "run", wf, "-R", repo, "--ref", "main")
+    else:
+        gh("workflow", "run", "check.yml", "-R", repo, "--ref", base)
+        if parent := parent_pr(repo, base):
+            gh("api", "-X", "POST", f"repos/{repo}/dispatches",
+               body={"event_type": "gate-parent", "client_payload": {"pr": int(parent)}})
     comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in.")
     status(repo, head, "success", "merged")
     return 0
@@ -1272,11 +1287,17 @@ def selftest() -> int:
                                   "  who: someone:T-1 (a scan)\n")
     assert session_src != example, "selftest is out of date: the example card's source who line"
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n", encoding="utf-8")
+        (Path(d) / "families.tsv").write_text("agent\tfamily\tvouched_by\tdate\nsomeone:T-1\tGLM\tsomeone\t2026-12-25\n"
+                                             "someone:T-2\tErgo\tsomeone\t2026-12-25\n"
+                                             "someone:T-3\tunknown\tsomeone\t2026-12-25\n", encoding="utf-8")
         table = sessions(Path(d) / "families.tsv")
     for name, got, want in [
         ("the sessions table read", table, {"someone:T-1": "zhipu"}),
         ("a source with no family and a row", source_families(session_src, table), {"zhipu"}),
+        ("a source whose table names an alias", source_families(session_src, {"someone:T-1": "GLM"}), {"zhipu"}),
+        ("a source whose table names a harness", source_families(session_src, {"someone:T-1": "Ergo"}), set()),
+        ("a source whose table says unknown", source_families(session_src, {"someone:T-1": "unknown"}), set()),
+        ("a review whose stamp says unknown", review_families(stamped(example, "someone, unknown", ok_, "another model, from --prepare")), set()),
         ("a source with a typed family and a row", source_families(session_src.replace("someone:T-1 (a scan)", "someone:T-1, Claude"), table),
          {"anthropic"}),
         ("a source with no family and no row", source_families(session_src, {}), set()),
@@ -1287,9 +1308,22 @@ def selftest() -> int:
             wrong.append(f"{name}: {got}, not {want}")
     cases.append(("a HIGH card confirmed from a session in neither its sources nor the sessions table", [f("added", "findings/a.md")],
                   {"findings/a.md": stamped(session_src, "someone, DeepSeek", ok_, "test")}, {}, "counts as unknown"))
-    for fam in ("Kimi", "MiniMax", "Meta", "Mistral", "Nemotron"):
+    cases.append(("a CRITICAL card confirmed with an unknown review family", [f("added", "findings/a.md")],
+                  {"findings/a.md": stamped(critical_repro, "someone, unknown", ok_, "another model, from --prepare")}, {}, "another model family"))
+    for fam in ("Ergo", "Reader Agent", "Kimi", "MiniMax", "Meta", "Mistral", "Nemotron", "", "reader", "unknown"):
+        source = session_src.replace("someone:T-1 (a scan)", f"someone:T-1, {fam}")
+        if typed_family(f"someone, {fam}") or source_families(source, {}):
+            wrong.append(f"{fam!r} counts as a source family outside the registry")
+        cases.append((f"a HIGH card confirmed from a source typed {fam!r}", [f("added", "findings/a.md")],
+                      {"findings/a.md": stamped(source, "someone, Claude", ok_, "test")}, {}, "counts as unknown"))
         cases.append((f"a HIGH card confirmed with a review from {fam}", [f("added", "findings/a.md")],
-                      {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, None))
+                      {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, "another model family"))
+    for alias, canonical in (("Claude Opus", "anthropic"), ("GPT-5", "openai"), ("Gemini", "google"), ("Grok", "xai"),
+                             ("DeepSeek", "deepseek"), ("Qwen", "qwen"), ("GLM", "zhipu")):
+        source = session_src.replace("someone:T-1 (a scan)", f"someone:T-1, {alias}")
+        review = stamped(example, f"someone, {alias}", ok_, "another model, from --prepare")
+        if typed_family(f"someone, {alias}") != canonical or source_families(source, {}) != {canonical} or review_families(review) != {canonical}:
+            wrong.append(f"{alias} did not count as {canonical} in its stamp, source and review")
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
@@ -1703,6 +1737,44 @@ def selftest() -> int:
                 wrong.append(f"merge() on {case}: new gate run {ran}, refused {failed}, exit {code}")
         except Exception as e:
             wrong.append(f"merge() on {case}: {type(e).__name__}: {e}")
+        finally:
+            globals().update(real)
+    for k, v in env_before.items():
+        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # a stamp pull request merged into another open pull request's branch runs check.yml once on that branch (its new
+    # head's `check` and `site`) and starts that parent's gate once; a merge into main starts the site and check.yml on
+    # main and dispatches nothing: the merge is a push by GITHUB_TOKEN, which starts no workflow
+    real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    for base, parent, want, runs in [("work/parent", "42\n", [42], [("check.yml", "work/parent")]),
+                                     ("work/orphan", "", [], [("check.yml", "work/orphan")]),
+                                     ("main", "", [], [("pages.yml", "main"), ("check.yml", "main")])]:
+        calls = []
+        def fake_gh(*a, body=None, base=base, parent=parent):
+            calls.append((a, body))
+            if a[:2] == ("api", "repos/o/r/pulls/7"):
+                return json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"},
+                                   "draft": False, "labels": [], "base": {"ref": base}})
+            if a[:3] == ("api", "-X", "GET") and a[3] == "repos/o/r/pulls":
+                return parent
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return "d" * 40
+            return ""
+        globals().update(gh=fake_gh, gh_list=lambda *a, **k: [], merged=lambda repo, n, head: (None, [], "d" * 40),
+                         workers=lambda text: {"alice"})
+        try:
+            code = merge(7, "c" * 40)
+            sent = [b for a, b in calls if a[:3] == ("api", "-X", "POST") and a[3] == "repos/o/r/dispatches"]
+            started = [(a[2], a[6]) for a, _ in calls if a[:2] == ("workflow", "run") and a[3:6] == ("-R", "o/r", "--ref")]
+            if code != 0 or [b["client_payload"]["pr"] for b in sent] != want or any(b["event_type"] != "gate-parent" for b in sent):
+                wrong.append(f"merge() on a stamp into {base}: dispatches {sent}, exit {code}")
+            if started != runs:  # the new head needs `check` and `site` (wait_checks), each started once, on its branch
+                wrong.append(f"merge() into {base} starts workflows {started}, not {runs}")
+        except Exception as e:
+            wrong.append(f"merge() on a stamp into {base}: {type(e).__name__}: {e}")
         finally:
             globals().update(real)
     for k, v in env_before.items():

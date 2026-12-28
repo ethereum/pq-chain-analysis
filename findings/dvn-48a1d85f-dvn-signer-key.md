@@ -3,8 +3,8 @@ id: dvn-48a1d85f-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key alone forges messages to a counter that holds nothing; its owner can drop this verifier."
+severity: MEDIUM
+justification: "One forged key approves any message; its users can drop it, but no post-quantum verifier exists to switch to."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x48a1d85fa0c2279285c0e5b22a2b684d603bf92a#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: "no"
   admin:
 value:
@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1 on DVN.sol; the OmniCounter is the only application requiring it, and its owner's setConfig without it passes"
   claims: "554419b58ea16102cbc5ef52f574e6f3a0f1aa3d94f97f457eab23ecfebb9b88"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (DVN.sol:176; MultiSig.sol:94-104); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "65dd2d109e6457f484bf309618ef64e5f1734ee038e8ac810043408dc546e1ab"
 related: []
 ---
 
@@ -154,7 +160,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 176) checks MultiSig.verifySignatures: exa
 
 0xe87fb1e8 is LayerZero's OmniCounter example, which counts messages. No other application on Ethereum names this verifier.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. The counter's owner can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
 
 ### Checks
 
@@ -173,3 +179,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on its one application being a test counter, and use never changes a rating.

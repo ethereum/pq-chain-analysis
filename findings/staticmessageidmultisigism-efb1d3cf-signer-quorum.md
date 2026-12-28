@@ -3,8 +3,8 @@ id: staticmessageidmultisigism-efb1d3cf-signer-quorum
 format: 2
 title: "Hyperlane module for chain 421018 trusts one ECDSA validator key"
 status: confirmed
-severity: LOW
-justification: "One forged key passes any message; one owner can switch every route to another module with a setting."
+severity: MEDIUM
+justification: "One forged key passes any message; the route's owner can switch it, but no post-quantum module exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-run at block 26,700,000 holds: the validators and threshold in the module's code, the path from the route to it, and the route owner's setter call that switches it while another account's call reverts."
   claims: "1a5c7200041db827bf367f6a948be210aede6f3c764f7df77e090c9105d7b442"
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate. LOW rested on one owner's setting (every route's check runs through a setting that one owner, 0xe15c7747, controls (setInterchainSecurityModule on 0x5a76c1fd)); no post-quantum module exists to switch to, so the fix is a new deployment plus that setting: MEDIUM (the owner's census session, 2026-12-26). Only the rating, its justification and that sentence changed."
+  claims: "fd70ddc8333e1458e94532c3d5e4535466912e03e4e8131de025f4aff1bd1452"
 related: []
 ---
 
@@ -133,7 +139,7 @@ This Hyperlane module decides whether a message from chain 421018 is genuine: it
 
 ### Mechanism
 
-verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is one. Rated LOW (exposure rubric, step 3): every route's check runs through a setting that one owner, 0xe15c7747, controls (setInterchainSecurityModule on 0x5a76c1fd).
+verify(metadata, message) recovers one signature over the message's checkpoint with ecrecover and wants it to match a listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. One of them reaches this module, 1 through a module of their own. They hold no priced token. No second module can pass the same messages, so the threshold that counts for the route is one. Rated MEDIUM (step 3; the owner's census session, 2026-12-26): every route's check runs through a setting that one owner, 0xe15c7747, controls (setInterchainSecurityModule on 0x5a76c1fd). But no post-quantum module exists yet, so the fix is a new deployment plus that setting.
 
 ### Checks
 
@@ -151,3 +157,4 @@ verify(metadata, message) recovers one signature over the message's checkpoint w
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: confirmed by a second reader (#5301): checks re-run at the block, rating by the setter rule (#5229).
+- 2026-12-26: LOW to MEDIUM (the owner's census session, 2026-12-26): no post-quantum module exists yet.

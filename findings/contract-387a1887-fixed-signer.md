@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers an ECDSA signature with OpenZeppelin ECDSA and compares it with the fixed verifying signer 0x8c97\u20265134 (no setter, no proxy, no ERC-1271); users submit the operation and cannot make the signer vouch (no-vouch)."
   claims: "77c02f0bd6e82dc3a1f8f414c7f07eacdaa850989dc7007322d006207a1cdccf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
+  claims: "eac84e41b84a9a66a88863e06d3fdbfc17140e7a5e1ac88f799ffa6b671212fa"
 related: []
 ---
 
@@ -300,14 +306,15 @@ ERC-4337 verifying paymaster for EntryPoint v0.6 (0x5FF137D4b0FDCD49DcA30c7CF57E
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a signer with real code: neither isValidSignature selector is in the code (0x1626ba7e, 0x20c13b0b); validation compares the recovered address directly.
-- Ruled out: A setter or upgrade for the signer: it is an immutable constant in the runtime code; the only SSTOREs write the owner slot and senderNonce; no DELEGATECALL, CALLCODE or SELFDESTRUCT and no upgrade selector; not a proxy.
+- Ruled out: A setter or upgrade for the signer: the only SSTOREs write the owner slot and senderNonce; no DELEGATECALL, CALLCODE or SELFDESTRUCT and no upgrade selector; not a proxy.
 - Ruled out: That the check is against the sender or another key: a signature by the operation sender's own key is marked failed (validationData low byte 1); with the constant replaced by that key in an override, the call returns flag 0.
 - Ruled out: A fixed gas amount on the recovery: the code forwards all gas to the ecrecover precompile (STATICCALL with GAS).
 - Ruled out: Locked funds: the contract holds 0 ETH; its EntryPoint deposit is the operator's and withdrawTo is owner-only (another caller reverts).
 - Ruled out: A closed path: the signer has no code and nonce 0, so the key is live; validatePaymasterUserOp is dispatched and the EntryPoint holds a deposit for the paymaster.
-- Ruled out: A path that spends the deposit without the owner: withdrawTo, withdrawStake, unlockStake and addStake check the owner caller; withdrawTo from another address reverts.
+- Stays `no-vouch`: the signer is fixed in the code (`signer-const`, `no-setter`).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.

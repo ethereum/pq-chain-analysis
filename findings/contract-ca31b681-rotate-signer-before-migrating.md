@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xca31b68197589e6962a000ee4876fa8ac8b57566'
-  code: bytecode
+  name: "BeaconProxy"
+  code: verified
   code_url: https://etherscan.io/address/0xca31b68197589e6962a000ee4876fa8ac8b57566#code
   copies: 1
   admin: '0xdb14ae6c24d72aa31c2a306f630f2977728690c5'
@@ -539,6 +540,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks pass: ecrecover matches owner() or s.delegate, owner-only setDelegate replaces it, the router is paused with a sweeper and Safes can restore it; third-party loss shown"
   claims: "10c3269e79886953b0148142ba76f20f32a1b7abf626c40d3a9c3fb999d12c56"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Etherscan now shows source at the clone (BeaconProxy), so code and name follow it; the issue, rating and other claims hold as the checks show."
+  claims: "d1b12a0a281c53ccbde05b9ae1e653926540b2428226ea21f8353d87cc1061e8"
 related: []
 ---
 
@@ -560,19 +567,20 @@ The clone 0xca31b681 is a 214-byte clone-with-immutable-args delegating to Astar
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts at block 26,438,999. Etherscan shows source here now: BeaconProxy, the 0x1bee3541 the clone delegates to.
 - Ruled out: an ERC-1271 path: the vault's _validateSignature is bare ecrecover and the PublicVault implementation has no isValidSignature selector.
 - Ruled out: the clone running the vault at the block: type 1 is the 757-byte sweeper 0xbb3007, so asset() reverts and only owner() and sweeps run.
 - Ruled out: a path closed for good: the guardian Safe 0x369d can call fileGuardian to restore the PublicVault 0xd1df and the owner Safe 0x6a55 can call __emergencyUnpause (both simulated calls succeed); both Safes are live.
 - Ruled out: the owner() key as this row's signer: the clone's owner, Safe 0xdb14ae, has code at the block, so its signature does not recover; nothing replaces it.
-- Ruled out: fixed-signer: the live signer is the stored delegate 0xec4fc8bc, which setDelegate (owner-only) replaces; rotate-signer-before-migrating.
+- Ruled out: fixed-signer: the live signer is the stored delegate 0xec4fc8bc, which setDelegate (owner-only) replaces.
 - Ruled out: an empty recovery taken as a match: the comparison is to a nonzero owner or delegate.
-- Ruled out: a fixed gas amount: ecrecover is the Solidity builtin with all gas.
+- Ruled out: a fixed gas amount: the builtin gets all gas.
 - Ruled out: PQ-15: the signature is checked in the same call that uses it (commitToLien, buyoutLien).
-- Ruled out: a direct path: borrowing through commitToLien needs the strategist's signature in _validateRequest; ERC20Cloned.permit is a separate PQ-19 path.
-- Ruled out: value: the clone holds 0 ETH and 0 WETH at the block.
+- Ruled out: a direct path: borrowing through commitToLien needs the strategist's signature in _validateRequest.
+- The clone holds 0 ETH and 0 WETH at the block.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
+- 2026-12-27: name and `verified` as Etherscan shows now (#5760); nothing else changes.

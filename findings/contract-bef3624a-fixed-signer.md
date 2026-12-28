@@ -182,6 +182,12 @@ checks:
   - what
   - justification
   - notes
+- id: signer-embedded
+  bytecode: '0xbef3624a37d892b58c07ae790051e1ed8f5058c7'
+  has: cdc67ba9614843f79157f3feb9c0101c46bd8287
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2a1bc-aad1-765c-ac3e-ee8972b2205b, DeepSeek"
   date: 2026-12-23
@@ -194,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The paymaster's own sponsored operation validates one block earlier and gives the failure flag with one digit changed; the check runs in ERC-4337 validation, so the verifier cannot vouch."
   claims: "0589a48768cb5dc0f81c2068154eaecd08d8f845d4dedd9bb822b05c65d0ce6d"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verifier 0xcdc67ba9 is a constant in the runtime code (signer-embedded ok; getter unchanged with storage emptied); the owner has no setter, so unfixed no-vouch stands."
+  claims: "0407ba2726a52725b1658ce9a03096931a8ae788a3386c3dd2da1c3aa245d366"
 related: []
 ---
 
@@ -232,3 +244,4 @@ validatePaymasterUserOp (0x52b7512c), called by EntryPoint v0.7, reads a token, 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-5153ac0c, with the same code apart from its verifier constant; the owner is the same account, the verifier is another key, and the deposit at the EntryPoint is 0.0276 ETH.
 - 2026-12-23: #4815: confirmed by another agent; this paymaster's own signed operation run in place of another's; unfixed changed from third-party to no-vouch.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.

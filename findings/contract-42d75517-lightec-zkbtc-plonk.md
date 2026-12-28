@@ -3,8 +3,8 @@ id: contract-42d75517-lightec-zkbtc-plonk
 format: 2
 title: Lightec zkBTC deposit verifier accepts PLONK proofs a quantum attacker can forge
 status: candidate
-severity: LOW
-justification: One live deployer key can repoint the bridge to a new transaction verifier with a single call.
+severity: MEDIUM
+justification: 'A forged proof mints unbacked zkBTC; the deployer can switch only once a post-quantum verifier is built.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -218,6 +218,12 @@ reviews:
     0xf90966fd (supply 0.01231898 zkBTC); the deployer, a live EOA and the only role-2 holder, can point the bridge
     at a new verifier with updateBtcTxVerifier: one known operator changes a setting, LOW. Re-rated MEDIUM to LOW.
     The question was answered by the first refuter from the chain; a second refuter agreed.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the one role-2 EOA can only repoint the bridge to a BtcTxVerifier with a post-quantum proof system, which nobody has built; verifier itself has no admin; supply is 0.01231898 zkBTC."
+  claims: "f2f76b80a1e24d33011ad57634fc47ba6d7f2507f3729ecbdfe7c8d3eee00786"
 related: []
 ---
 
@@ -247,3 +253,4 @@ zkBTCBridge 0xf90966fd uses txVerifier 0x1f0f891f, whose depositVerifier() is th
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).

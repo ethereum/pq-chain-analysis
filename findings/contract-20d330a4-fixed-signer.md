@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers two ECDSA signatures and requires the fixed key 0x97f294b7\u2026 (constant in the implementation, no setter or upgrade) and the stored signer 0xbbcdf473\u2026 in slot 1; no ERC-1271 path, and the signer is not the sender, so it cannot vouch first (no-vouch)."
   claims: "d79cf66a250cfa48f8763b1fbe784ca457daa4958e795f30651d1b9f08b98c11"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
+  claims: "7414092519bf48690c082b665fa75d2fc517a85276bbc754cd3095c3b7ed4868"
 related: []
 ---
 
@@ -330,10 +336,10 @@ The wallet is an EIP-1167 delegatecall to 0x8c09c386… (45 bytes) with 128 byte
 - Ruled out: ERC-1271 for the fixed key: isValidSignature 0x1626ba7e returns 0xffffffff at the block and checks the NFT owner, not the fixed key; validateUserOp calls ecrecover directly.
 - Ruled out: A fixed gas amount: the ecrecover call gets all remaining gas (PUSH1 1 GAS STATICCALL), so the warm-signer rule changes nothing here.
 - Ruled out: An empty recovery read as a match: ECDSA tryRecover returns error 1 when ecrecover returns nothing, and validateUserOp returns 1 for a zero 65-byte signature at the block.
-- Ruled out: A way to replace the fixed key: it is a PUSH32 constant in the implementation; the clone's EIP-1167 code fixes the implementation, and the implementation has no upgrade selector.
 - Ruled out: The stored signer 0xbbcdf473…: the clone's 0xc41f1666 accepts only the Hub, and the Hub's config for token 789 matches the wallet's slots; the Hub can change that key, the fixed key stays.
 - Ruled out: A closed path: the wallet holds 0.005667 ETH and the Hub binds token 789 to it at the block.
 - Ruled out: Funds locked for good: not shown; the Hub's lzReceive 0x13137d65 calls the wallet's 0x5ba9698a to execute, so an owner cross-chain path exists in the code (see the question on its configuration).
+- Stays `no-vouch`: one of the two signers is a constant in the implementation (`impl-fixedkey`), which the clone's code fixes and nothing upgrades (`impl-no-upgrade`).
 
 ### Questions
 
@@ -345,3 +351,4 @@ The wallet is an EIP-1167 delegatecall to 0x8c09c386… (45 bytes) with 128 byte
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.
