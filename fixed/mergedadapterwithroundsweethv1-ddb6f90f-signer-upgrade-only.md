@@ -2,9 +2,10 @@
 id: mergedadapterwithroundsweethv1-ddb6f90f-signer-upgrade-only
 format: 2
 title: RedStone weETH price feed refuses oracle keys moved to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
+justification: Nothing breaks unless oracle keys move to real code; the five keys can be replaced only by upgrading
+  the code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,7 +27,6 @@ value:
 activity:
   txs_90d: 899
 impact: liveness
-unfixed: third-party
 action: Upgrade the feed to a new signer list before any of its five oracle keys moves its account to real code.
 evidence_level: executed
 checks:
@@ -206,16 +206,6 @@ checks:
   says: with an EIP-7702 delegation at the signer the update succeeds
   for:
   - what
-- id: "who-sends"
-  source: "0x0c2c7ded01ccdfab16f04aff82af766b23d6be0a"
-  file: "contracts/ethereumEtherfiWeeth/MergedAdapterWithRoundsWeethV1.sol"
-  line: 20
-  has: "function requireAuthorisedUpdater(address updater) public view override virtual {"
-  says: "only the updater accounts named in the code send an update; the signing keys aren't asked"
-  for:
-  - what
-  - justification
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,7 +236,7 @@ related: []
 
 ## What happens
 
-RedStone's weETH price feed accepts a price only when two of five oracle keys set in its code sign it. Once fewer than two are left without real code, updates stop until the feed is upgraded. Readers of the feed can't make a key vouch; an EIP-7702 delegation keeps working.
+RedStone's weETH price feed accepts a price only when two of five oracle keys set in its code sign it. A key moved to real code makes updates carrying its signature revert; an EIP-7702 delegation keeps working. With fewer than two plain keys, updates stop until the feed is upgraded.
 
 ## Evidence
 
@@ -258,7 +248,7 @@ RedStone's weETH price feed accepts a price only when two of five oracle keys se
 
 ### Mechanism
 
-updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller against five fixed updater addresses (MergedAdapterWithRoundsWeethV1, lines 20-30), then calls getOracleNumericValuesFromTxMsg (line 102). RedstoneConsumerBase recovers each data package's signer with SignatureLib.recoverSignerAddress (ecrecover with all gas, line 25) and calls getAuthorisedSignerIndex (lines 220-224). MergedPriceFeedAdapterWithRoundsPrimaryProd maps five hard-coded addresses to indexes 0-4 and reverts SignerNotAuthorised for any other address, the zero address included (call reverts with 0xec459bc0). _getAggregatedValues reverts unless two distinct signers sign the feed (threshold 2, lines 299-302). Under EIP-8151 a listed key with real code recovers to nothing, so a package it signs reverts the whole update; the relayer can drop that package and use two other keys, but with fewer than two plain keys no update passes. The list lives in the implementation's code; the only way to change it is ProxyAdmin 0x8223...f573 upgrading the proxy, and its owner is Safe 0x6906...4472 (2 of 3). The replay of tx 0xee07...f0 (from updater 0x517a...4c04, a plain account, straight to this feed) succeeds today and under EIP-8151 and with signer 0x51ce...d202 delegated, and reverts with code at that signer. The feed's last update is at 2026-11-18 01:25 UTC, round 12,763. Amended text: readers of the feed need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The updater accounts named in the code send the signed prices; they aren't the signers.
+updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller against five fixed updater addresses (MergedAdapterWithRoundsWeethV1, lines 20-30), then calls getOracleNumericValuesFromTxMsg (line 102). RedstoneConsumerBase recovers each data package's signer with SignatureLib.recoverSignerAddress (ecrecover with all gas, line 25) and calls getAuthorisedSignerIndex (lines 220-224). MergedPriceFeedAdapterWithRoundsPrimaryProd maps five hard-coded addresses to indexes 0-4 and reverts SignerNotAuthorised for any other address, the zero address included (call reverts with 0xec459bc0). _getAggregatedValues reverts unless two distinct signers sign the feed (threshold 2, lines 299-302). Under EIP-8151 a listed key with real code recovers to nothing, so a package it signs reverts the whole update; the relayer can drop that package and use two other keys, but with fewer than two plain keys no update passes. The list lives in the implementation's code; the only way to change it is ProxyAdmin 0x8223...f573 upgrading the proxy, and its owner is Safe 0x6906...4472 (2 of 3). The replay of tx 0xee07...f0 (from updater 0x517a...4c04, a plain account, straight to this feed) succeeds today and under EIP-8151 and with signer 0x51ce...d202 delegated, and reverts with code at that signer. The feed's last update is at 2026-11-18 01:25 UTC, round 12,763.
 
 ### Checks
 
@@ -268,10 +258,12 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller against f
 - Ruled out: a setter for the signer list: getAuthorisedSignerIndex is pure code (lines 12-23); the only non-view functions are initialize and updateDataFeedsValues.
 - Ruled out: a way to set the price without signatures: updateDataFeedsValues always runs the signed-package extraction (line 102).
 - Ruled out: breaks by itself: the eip8151 replay run succeeds; ecrecover forwards all gas, the scanner reports no constant gas.
+- Ruled out: unused address: this proxy is the address updaters call; 899 transactions in 90 days and round 12,763 at the block.
 - Ruled out: key state: the five listed keys hold no code at the block (two read here, three in the dossier); presumed live.
+- Ruled out: whose stays empty: the feed holds nothing and the dossier lists no dependents; who reads this price is not traced.
+- Ruled out: copies: the row stands for 3 addresses of this code; this card covers this address only.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
