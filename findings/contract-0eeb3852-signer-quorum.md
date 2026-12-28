@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sig1/sig2 empty and set*-other refused show only the owner can open it; never-zero and signer-never-zero show it never had a signer; pays-by-transfer and no-mint bound the payout"
   claims: "b8f063a9f644ca76c8f7655e50c3fd817d8a9a54defd44e0fdcf107c5fa83239"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: no signer is set (slots 1, 2 and the store unset), nobody waits on it; only the owner, a plain key with 106 txs, can set one, and the action names that key and its hand-over."
+  claims: "a35d95f900533681a06b4171bbf3ea3601999bff500cb9885e98c3ea677fbe6d"
 related:
 - hellobridge-0eeb3852-rotate-signer-before-migrating
 ---

@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cmp/canister show one fixed ECDSA voucher key; count 0, list-other and no-bridge-out show the closed path only the admin reopens; pays-by-transfer and no-mint bound what it pays"
   claims: "452a23bdb82fe58209b5f7d54da85af1812f5eb99ebaba6be2f4f6508db3e72d"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn compares ecrecover with the code-fixed 0x0cd9\u202622ca (PQ-4); token list empty, no ETH; the admin can list a token, a stranger reverts; Etherscan shows only the creation tx."
+  claims: "763912ee82276a055f63e3a3cff87c1ef1bc97e9c33a902ebddaa867b12ffd4f"
 related:
 - contract-04a8d6ae-fixed-signer
 ---

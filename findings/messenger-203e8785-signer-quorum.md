@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at 26,700,000; guard (canSwap 0) and owner-only startSwap are read, nobody-waits is not shown (record leaves unrecorded transfers unread), so MEDIUM as if open."
   claims: "003bc93eb6bc4a2521ea59f06b0b449967ce7e0c3463e943cebc4dfea3884d2b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two-ECDSA-key messenger the Allbridge bridge reads; swaps stopped at the block (canSwap 0), live plain-key owner can restart them; MEDIUM fits the #5908 closed-path ruling; 22 checks ok."
+  claims: "721fd963fd19533a5dcc7f5e391445289cc11e94a06970f393dbc870cf348310"
 related:
 - messenger-203e8785-rotate-signer-before-migrating
 ---
