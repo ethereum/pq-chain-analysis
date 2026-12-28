@@ -143,18 +143,12 @@ reviews:
     or Chainlink rates keep working. Correction from the refuter: the empty action now says to deploy a new router
     with a new rate key first; the question on who holds the key was dropped. The question whether this router is
     still in use stays, so it stays a candidate.'
-- who: "reader-21"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Checks settle it: verifyRateSignature recovers by ecrecover and compares only to constant RATE_VERIFIER (lines 17, 242), reverting on failure; no setter, owner or proxy can change the key."
-  claims: "e72c7c3c194187d6386855edc2fcde1fd7e6ea233f28f7b34393d037771616ca"
 related: []
 ---
 
 ## What happens
 
-This router pays a receiver for a payer and can convert the amount by a rate signed offchain. It accepts that rate only if ECDSA recovers a key fixed in its code. If that account takes real code, signed-rate payments revert, as do payments without a signed rate. Payers cannot make it vouch.
+This router pays a receiver for a payer and can convert the amount by a rate signed offchain. It accepts that rate only if ECDSA recovers a key fixed in its code. If that account takes real code, payments with a signed rate revert. Payments without one still work. Payers cannot make the key vouch.
 
 ## Evidence
 
@@ -183,3 +177,4 @@ yodlWithToken, yodlWithUniswap and yodlWithCurve call exchangeRate when a price 
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).
+- 2026-12-28: corrected: only payments with a signed rate revert; the others pass, as the nofeed check shows (the census on #6088).

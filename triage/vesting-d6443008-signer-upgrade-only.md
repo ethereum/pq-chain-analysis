@@ -1,10 +1,10 @@
 ---
 id: vesting-d6443008-signer-upgrade-only
 format: 2
-title: Vesting signer key is replaceable only by upgrade before it takes real code
+title: "Vesters who haven't joined lose their tokens if one signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, vesters lose the signed joining and can''t make it vouch; only an upgrade replaces it.'
+severity: HIGH
+justification: "Tokens held for vesters who haven't joined would lock: joining needs the key, and only an upgrade replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,10 +23,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Upgrade to code that can replace the item signer before its account takes real code, or add vesters with
-  addMultipleVesters.
+action: "Upgrade to code that can replace the item signer, or add every vester with addMultipleVesters, before its account takes code."
 evidence_level: source
 checks:
 - id: recover
@@ -433,18 +432,12 @@ reviews:
   rating: INFORMATIONAL
   note: 'moved: signer-upgrade-only: items'' signer has no setter, only a proxy upgrade replaces it; the signer
     is not a manager, so not PQ-19; refuter agreed'
-- who: "reader-113"
-  date: 2026-12-15
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signer fixed per item: Vesting.sol:193-195 checks items[_name].signer, the addItem re-add reverts, editItem sets only times; upgrade from the admin owner succeeds; 4 items live, none canceled"
-  claims: "df761034bc8874a9ed52235b26919910f3e3b24edf668a552974a545adf1aab4"
 related: []
 ---
 
 ## What happens
 
-Vesters join its 4 vesting items with an ECDSA signature from one stored signer key; no item is canceled. If that key's account takes real code, joining by signature stops. Vesters cannot make it vouch. Only a proxy upgrade replaces the key; the manager can still add vesters directly.
+This contract holds four projects' tokens for vesters, who join only with an ECDSA signature of one stored key. If that key's account takes real code, nobody can join, and their tokens stay locked until the proxy admin upgrades the code. The manager can add vesters itself; they can't make it do so.
 
 ## Evidence
 
@@ -456,7 +449,7 @@ Vesters join its 4 vesting items with an ECDSA signature from one stored signer 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy whose admin contract reports implementation 0xc720...414a (Vesting). addVesterCryptography (lines 174-209) hashes the terms and msg.sender, recovers a 65-byte signature with ECDSA (line 193; the library requires a non-zero result, line 68) and requires it to equal items[_name].signer (line 195); it then records the vester and, once the item has started, pays the first withdrawal. All 4 items store signer 0x5feab946...86e3, an account with no code and nonce 553. The signer is written only by addItem (line 81-90), which refuses an existing name (line 76; a manager call reverts with that reason), and editItem (lines 104-107) changes only times. The proxy admin's owner 0xce2a...286f, an account with no code, can upgrade (a simulated upgrade from it returns; from another account it reverts). The same account holds MANAGER_ROLE, so it can add vesters without a signature through addMultipleVesters (line 161; simulated, it returns). setCanceled (line 111, manager) is the guard that would close an item: every item reads canceled false. withdrawTokens (lines 120-121, manager) moves any token balance out. Amended text: vesters need the key's signature and lose the signed joining when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Their way out needs no signature of it: withdraw pays vesters already registered, and the manager can add them directly.
+The address is an EIP-1967 proxy whose admin contract reports implementation 0xc720...414a (Vesting). addVesterCryptography (lines 174-209) hashes the terms and msg.sender, recovers a 65-byte signature with ECDSA (line 193; the library requires a non-zero result, line 68) and requires it to equal items[_name].signer (line 195); it then records the vester and, once the item has started, pays the first withdrawal. All 4 items store signer 0x5feab946...86e3, an account with no code and nonce 553. The signer is written only by addItem (line 81-90), which refuses an existing name (line 76; a manager call reverts with that reason), and editItem (lines 104-107) changes only times. The proxy admin's owner 0xce2a...286f, an account with no code, can upgrade (a simulated upgrade from it returns; from another account it reverts). The same account holds MANAGER_ROLE, so it can add vesters without a signature through addMultipleVesters (line 161; simulated, it returns). setCanceled (line 111, manager) is the guard that would close an item: every item reads canceled false. withdrawTokens (lines 120-121, manager) moves any token balance out. Amended text: vesters need the key's signature and lose the signed joining when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Vesters already registered withdraw without a signature. The others wait on the key: the manager's addMultipleVesters is its own choice, which they can't count on (the census on #6088). An update exists, the live proxy admin's upgrade: HIGH.
 
 ### Checks
 
@@ -473,3 +466,4 @@ The address is an EIP-1967 proxy whose admin contract reports implementation 0xc
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: a vester who hasn't joined needs the signature, and the manager's own addition is no way out (the census on #6088).
