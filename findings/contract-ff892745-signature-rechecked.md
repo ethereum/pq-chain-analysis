@@ -237,4 +237,4 @@ State: the user deposited 0.04787 ETH (block 9,961,726), the hub 20 DAI (9,961,7
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4844: filed as another channel of contract-635f7d62's master copy, rated from its own state.
 - 2026-12-23: #4855: confirmed; the dispute path read, and no exit avoids the other owner's signature.
-- 2026-12-28: skylenet's record of 2026-12-23 named this issue before it was filed; added as a source, and skylenet's stamp removed (#5918).
+- 2026-12-28: skylenet's record of 2026-12-23 added as a source, and skylenet's stamp removed (#5918).
