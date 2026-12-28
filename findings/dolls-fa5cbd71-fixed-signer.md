@@ -2,7 +2,7 @@
 id: dolls-fa5cbd71-fixed-signer
 format: 2
 title: KLLD doll mint tickets stop if the ticket key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the signed mint or rebuild and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tickets and requests require constant 0xD68a..A32f; pause() and unPause() have no owner check, shown by eth_call"
   claims: "67941560e33d41fad703a5663529562f826e3ab5200a720f19fb31f8cacab74e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ticket_signer is a constant with no setter; the contract is paused, has minted nothing and holds 0 ETH, so only refused mints, deconstructs and rebuilds are lost."
+  claims: "add9ed165ff36901ae16c85ee96a4d5b881bdbc20c55612fc57701ddee85c641"
 related: []
 ---
 

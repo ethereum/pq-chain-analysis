@@ -2,7 +2,7 @@
 id: epochhandle-8853ed12-fixed-signer
 format: 2
 title: Claims stop if the owner, a key nobody can replace, moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EpochHandle (verified): claim accepts only the owner's ECDSA signature; the owner is set only in the constructor, with no setter; claims are open, the owner has no code (19 txs). Re-rated MEDIUM to..."
   claims: "c18b6aa1861f4f9f0ada90192e4715118db73b566ed7941d3b59bbc6b56b164b"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks re-ran ok; a claim only sets a flag and moves nothing; the owner is set once; the contract holds no ETH or priced tokens; claimants cannot make the owner vouch."
+  claims: "13ced2e5d1f444e35f0f3be12467eb1677055696e46e04015be75da4ce2b672f"
 related: []
 ---
 

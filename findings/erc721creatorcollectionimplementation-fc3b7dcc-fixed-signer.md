@@ -2,7 +2,7 @@
 id: erc721creatorcollectionimplementation-fc3b7dcc-fixed-signer
 format: 2
 title: METABALLS sale's fixed signing key stops buyers if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -324,6 +324,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed key and live path hold: purchase requires signer == _signingAddress (CollectionBase.sol:76-77); initialize and upgradeTo revert; active sale mints with stored key (override call)"
   claims: "3b76934e356033e066d7b54b837f7683e77962cf42ac1654b44e69f00e918a5e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the sale is a free signed mint of 8,794 left, holds no ETH, the owner can register a new sale; buyers cannot make the fixed key vouch: third-party holds."
+  claims: "3f2d5db46775141c2c1dae236e10d6afb2e0051996c5314cb07ac064d43eed81"
 related: []
 ---
 

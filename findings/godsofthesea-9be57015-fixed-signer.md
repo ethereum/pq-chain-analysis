@@ -2,7 +2,7 @@
 id: godsofthesea-9be57015-fixed-signer
 format: 2
 title: GodsOfTheSea minting ends for good if its minter moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem mints only for an ECDSA voucher from a MINTER_ROLE holder (lines 44-55, 83); no account holds role 0x00 and the minter's grantRole attempt reverts"
   claims: "45ac5a12fcd3c726ece35a003adc04a9cc87236315fd6f731c1bba4e3a22b221"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Voucher mint only; the minter role is granted once at deployment with no admin, so no direct call replaces the key; no funds behind it; 12 checks ok."
+  claims: "af6b243963eafbf0e439bf67e8b1d4ffe68fa058e61d1ee1b1ab3c4eff7b515a"
 related: []
 ---
 

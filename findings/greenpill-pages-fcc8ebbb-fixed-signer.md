@@ -2,7 +2,7 @@
 id: greenpill-pages-fcc8ebbb-fixed-signer
 format: 2
 title: GreenPill Pages mints stop if its fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the page and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all claims settled: ecrecover (line 146) compared to immutable owocki (line 29), sole mint path, signer codeless with nonce 5919; fits PQ-17 fixed key"
   claims: "8f0e53b15f71002ead99209d3d72352c0455947e37cea4955bc900717c83861a"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Soulbound page mint needs an immutable signer; no owner mint; pledges forward ETH to Gitcoin and keep none; contract holds 0 ETH; refused act is a mint"
+  claims: "60cc34a0f0e78962b49baeca113aef5a362d19fd027314840e43575b320bf6b2"
 related: []
 ---
 
