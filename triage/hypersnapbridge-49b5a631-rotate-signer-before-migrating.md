@@ -1,10 +1,10 @@
 ---
 id: hypersnapbridge-49b5a631-rotate-signer-before-migrating
 format: 2
-title: 'HypersnapBridge: replace the signer before its account moves to real code'
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+title: 'Bridged SNAP can''t be claimed once the bridge''s one key takes real code'
+status: candidate
+severity: HIGH
+justification: 'Holders can''t make the key vouch; if it takes real code, new claims stop, and only that key can sign a fix first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 16799
-impact: liveness
-action: Replace the signer with rotateOwner before moving the current signer's account to real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Sign a new key in with rotateOwner, or an upgrade, before the current key''s account takes real code.'
 evidence_level: source
 checks:
 - id: recover
@@ -89,6 +90,65 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: "who-sends"
+  source: "0xe9a747d64790d3ed0b647455b2f7503636f5e98a"
+  file: "src/HypersnapBridge.sol"
+  lines: [173, 182]
+  has: "external whenNotPaused {"
+  says: "claim has no gate on its sender"
+  for:
+  - what
+  - justification
+  - notes
+- id: "claim-tx"
+  tx: "0x721397c4ab20e74594fd1c8c73a7d3eba58f897edad1a078d505c22328f9ee1d"
+  to: "0x49b5a631f54927c0007232844f06fe18cbf69786"
+  ok: true
+  says: "an account other than the key sent a claim, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
+- id: "only-mint"
+  source: "0xe9a747d64790d3ed0b647455b2f7503636f5e98a"
+  file: "src/HypersnapBridge.sol"
+  line: 218
+  has: "_mint(recipient, amount);"
+  says: "claim is where locked SNAP is paid out, by a mint"
+  for:
+  - what
+  - justification
+  - notes
+- id: "last-root"
+  source: "0xe9a747d64790d3ed0b647455b2f7503636f5e98a"
+  file: "src/HypersnapBridge.sol"
+  lines: [198, 202]
+  has: "revert RootMismatch();"
+  says: "without a new signature only the last accepted root counts"
+  for:
+  - what
+  - justification
+  - notes
+- id: "rotate-auth"
+  source: "0xe9a747d64790d3ed0b647455b2f7503636f5e98a"
+  file: "src/HypersnapBridge.sol"
+  line: 243
+  has: "authDigest.recover(authorizationSig) != ownerAddress"
+  says: "a new key needs the current key's signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "upgrade-auth"
+  source: "0xe9a747d64790d3ed0b647455b2f7503636f5e98a"
+  file: "src/HypersnapBridge.sol"
+  line: 286
+  has: "digest.recover(ownerSig) != ownerAddress"
+  says: "an upgrade needs the current key's signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -102,7 +162,7 @@ related: []
 
 ## What happens
 
-HypersnapBridge accepts a call to claim only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. rotateOwner changes the signer.
+SNAP locked on the Hypersnap chain is claimed here on a list one key signs with ECDSA. If that key's account takes real code, no newer list passes, so later locks can't be claimed; new keys and upgrades need its signature too. Claimants can't make it vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -114,17 +174,16 @@ HypersnapBridge accepts a call to claim only with an ECDSA signature of the sign
 
 ### Mechanism
 
-claim (src/HypersnapBridge.sol, line 173) recovers a signer on line 194 and tests it on line 194 against the signer it keeps in storage (ownerAddress() returns 0x32d1550efcf63edd8f570b8418ac7c21fc6785e8). Neither isValidSignature selector is in the code, so that account is never asked. rotateOwner (src/HypersnapBridge.sol, line 229) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+claim (src/HypersnapBridge.sol, line 173) recovers a signer on line 194 and tests it on line 194 against the signer it keeps in storage (ownerAddress() returns 0x32d1550efcf63edd8f570b8418ac7c21fc6785e8). Neither isValidSignature selector is in the code, so that account is never asked. rotateOwner (src/HypersnapBridge.sol, line 229) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. claim takes any sender, and holders bring the signed root; claims under the last accepted root still pass. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like bridgeimplementation-3ee18b22: others' funds would lock for good, and only an upgrade or a new key that the same key signs first prevents it. The contract describes the key as shared by a validator set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-17, recovering 0x32d1…85e8; 16,799 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

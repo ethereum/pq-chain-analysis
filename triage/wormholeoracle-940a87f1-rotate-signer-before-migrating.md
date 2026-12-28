@@ -1,10 +1,10 @@
 ---
 id: wormholeoracle-940a87f1-rotate-signer-before-migrating
 format: 2
-title: Wormhole oracle rejects messages signed by a guardian on real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless a guardian moves its account to real code; the guardian set is held by Wormhole.
+title: 'Solvers who delivered go unpaid if Wormhole guardians take real code'
+status: candidate
+severity: CRITICAL
+justification: 'If seven guardians'' accounts take real code, solvers who delivered aren''t paid; only guardians can change keys first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 42
-impact: liveness
+impact: funds-loss
+unfixed: third-party
+action: 'Have solvers settle open orders, and let new orders name another oracle, before seven guardians take real code.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -72,6 +74,67 @@ checks:
   says: the oracle points at Wormhole's core contract
   for:
   - what
+- id: "x-store"
+  source: "0x940a87f18ceb24e58c447851cbb3a57c6fa8d52c"
+  file: "src/integrations/oracles/wormhole/WormholeOracle.sol"
+  line: 97
+  has: "_attestations[remoteChainId][remoteSenderIdentifier][application][payloadHash] = true;"
+  says: "a verified message marks the fill as proven"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-ask"
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrowLIFI.sol"
+  line: 77
+  has: "IInputOracle(inputOracle).efficientRequireProven(proofSeries);"
+  says: "the escrow asks the order's oracle for the proof"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-pay"
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrow.sol"
+  line: 622
+  has: "SafeERC20.safeTransfer(IERC20(token), destination, amount);"
+  says: "the escrow then pays the deposit out"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: 13
+  says: "a message needs 13 of 19 guardian signatures"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-refund-expiry"
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrow.sol"
+  line: 443
+  has: "_validateTimestampHasPassed(order.expires);"
+  says: "refund needs only that the order has expired"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-refund-user"
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrow.sol"
+  line: 446
+  has: "_resolveLock(orderId, order.inputs, order.user, OrderStatus.Refunded);"
+  says: "the refund pays the inputs back to the order user"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -102,7 +165,7 @@ related: []
 
 ## What happens
 
-The oracle accepts a Wormhole message only when its guardian signatures recover to keys in Wormhole's guardian set. A guardian whose account takes real code no longer recovers, so a message carrying its signature reverts. An EIP-7702 delegation keeps working.
+Escrows that use this oracle pay a solver once Wormhole guardians signed that it delivered on the other chain. Nobody can make a guardian vouch: if seven of the 19 take real code, no proof passes, users are refunded at expiry and a solver that already delivered isn't paid.
 
 ## Evidence
 
@@ -112,7 +175,7 @@ The oracle accepts a Wormhole message only when its guardian signatures recover 
 
 ### Mechanism
 
-receiveMessage calls parseAndVerifyVM, which reads the guardian set from the Wormhole core contract (immutable WORMHOLE_STATE) and runs verifySignatures: ecrecover per signature, revert if zero (InvalidSignatory) or if it differs from the key at the given index (VMSignatureInvalid). Under EIP-8151 ecrecover returns nothing for a guardian account with real code, so any VAA carrying that guardian's signature reverts; a relayer can use other guardians' signatures as long as the count meets quorum. The guardian keys live in Wormhole's contract, so who can replace them is not read here.
+receiveMessage calls parseAndVerifyVM, which reads the guardian set from the Wormhole core contract (immutable WORMHOLE_STATE) and runs verifySignatures: ecrecover per signature, revert if zero (InvalidSignatory) or if it differs from the key at the given index (VMSignatureInvalid). Under EIP-8151 ecrecover returns nothing for a guardian account with real code, so any VAA carrying that guardian's signature reverts; a relayer can use other guardians' signatures as long as the count meets quorum. Anyone may send receiveMessage with a signed message. The solver loses: it has delivered, and the escrow asks only this oracle, which the order names. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL, like contract-705d9f3f: people who did nothing lose funds, and the only change is a guardian set the guardians sign themselves.
 
 ### Checks
 
@@ -124,3 +187,4 @@ receiveMessage calls parseAndVerifyVM, which reads the guardian set from the Wor
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

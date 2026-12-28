@@ -1,11 +1,10 @@
 ---
 id: contract-8f8e8b3c-rotate-signer-before-migrating
 format: 2
-title: Gateway's single validator must rotate its key before taking real code
+title: 'Users'' LOOM locks in a gateway if its one validator takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the validator moves its account to real code; it can add a new key and remove the
-  old one first.
+severity: CRITICAL
+justification: 'Depositors can''t make the validator vouch; if it takes real code, their tokens lock and nobody else can change it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +22,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Add a new validator key with addValidator, then remove the old one, before the validator's account moves
   to real code.
 evidence_level: bytecode
@@ -182,6 +182,63 @@ checks:
   says: BNB's transfer, called by the gateway, succeeds but returns no data
   for:
   - what
+- id: "x-held-a4e8"
+  call: "0xa4e8c3ec456107ea67d3075bf9e3df3a75823db0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8f8e8b3c4de76a31971fe6a87297d8f703be8570"]
+  says: "the gateway holds 378 LOOM"
+  is: 378238784441298126377
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-deposit-tx"
+  tx: "0x0aed61d105f4da37475521ec4d8d9a291cfa28f3af0e0e605b06f0449e7b456c"
+  to: "0x8f8e8b3c4de76a31971fe6a87297d8f703be8570"
+  ok: "true"
+  says: "a user account called depositERC20 with 3 LOOM"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-pay-all"
+  call: "0x8f8e8b3c4de76a31971fe6a87297d8f703be8570"
+  data: "0x2cd2e930000000000000000000000000000000000000000000000014811e1a74531f06290000000000000000000000000000000000000000000000000000000000000060000000000000000000000000a4e8c3ec456107ea67d3075bf9e3df3a75823db000000000000000000000000000000000000000000000000000000000000000420013acaf9100195568ca6e8e938d50a7b6b0413aaed8ac87319a71ad4a62e7c7244fc50d78f2549df4bc21dcf5763c7966aa5b39e5f9aa6a20914104ff72b52c8a1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x"
+  override: {"0x8f8e8b3c4de76a31971fe6a87297d8f703be8570": {"stateDiff": {"0x2448bee2c31fccd4e40469904d6c0f6fa0b541bd7e4f62c9554b7580a874792e": "0x0000000000000000000000000000000000000000000000000000000000000001"}}}
+  says: "a withdrawal of the whole 378 LOOM to a fresh caller passes when a test key's validator slot is set"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-pay-all-no"
+  call: "0x8f8e8b3c4de76a31971fe6a87297d8f703be8570"
+  data: "0x2cd2e930000000000000000000000000000000000000000000000014811e1a74531f06290000000000000000000000000000000000000000000000000000000000000060000000000000000000000000a4e8c3ec456107ea67d3075bf9e3df3a75823db000000000000000000000000000000000000000000000000000000000000000420013acaf9100195568ca6e8e938d50a7b6b0413aaed8ac87319a71ad4a62e7c7244fc50d78f2549df4bc21dcf5763c7966aa5b39e5f9aa6a20914104ff72b52c8a1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "Message not signed by a validator"
+  says: "the same withdrawal reverts without a validator slot, as deployed"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-sel-toggle"
+  selector: "0x8f8e8b3c4de76a31971fe6a87297d8f703be8570"
+  fn: "toggleToken(address)"
+  says: "the owner can toggle a token"
+  at: 26700000
+  for:
+  - notes
+- id: "x-sel-allow"
+  selector: "0x8f8e8b3c4de76a31971fe6a87297d8f703be8570"
+  fn: "toggleAllowAnyToken(bool)"
+  says: "the owner can toggle allowing any token"
+  at: 26700000
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -218,7 +275,7 @@ related: []
 
 ## What happens
 
-This token gateway pays a withdrawal only on an ECDSA signature from a stored validator, and it has one validator. If that validator's account takes real code, withdrawals and validator changes stop; an EIP-7702 delegation keeps working. The 0.1 BNB it holds cannot be withdrawn either way.
+This gateway holds 378 LOOM that users deposited, and pays a withdrawal only on an ECDSA signature of its one validator, who also signs new ones in. If its account takes real code, the tokens lock for good, and depositors can't make it vouch. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -230,7 +287,7 @@ This token gateway pays a withdrawal only on an ECDSA signature from a stored va
 
 ### Mechanism
 
-Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v; mode 0 the raw hash, 1 and 2 with an Ethereum message prefix), recovers it with the precompile (all gas forwarded), and requires the recovered address to be set in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It then transfers the token to the caller and increments the caller's nonce. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. Anyone can submit them; there is no caller check. removeValidator keeps at least one validator. The owner is treated as a validator only for toggleToken and toggleAllowAnyToken (checkValidator ORs the owner), not for withdrawals or validator changes. At the block there is one validator, 0x8efd…ec75, an account without code; the change nonce is 0, so no validator was ever added or removed after deployment. If that account takes real code, recovery returns nothing, no withdrawal and no validator change can pass, and nothing else moves the tokens.
+Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v; mode 0 the raw hash, 1 and 2 with an Ethereum message prefix), recovers it with the precompile (all gas forwarded), and requires the recovered address to be set in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It then transfers the token to the caller and increments the caller's nonce. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. Anyone can submit them; there is no caller check. removeValidator keeps at least one validator. The owner is treated as a validator only for toggleToken and toggleAllowAnyToken (checkValidator ORs the owner), not for withdrawals or validator changes. At the block there is one validator, 0x8efd…ec75, an account without code; the change nonce is 0, so no validator was ever added or removed after deployment. If that account takes real code, recovery returns nothing, no withdrawal and no validator change can pass, and nothing else moves the tokens. The depositor sends the withdrawal and brings the signature. The owner's functions toggle tokens and hand over ownership; none moves tokens. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
@@ -248,3 +305,4 @@ Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

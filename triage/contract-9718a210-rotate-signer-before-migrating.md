@@ -1,11 +1,10 @@
 ---
 id: contract-9718a210-rotate-signer-before-migrating
 format: 2
-title: A Wormhole guardian that takes real code stops counting here
+title: 'Cross-chain withdrawals stop if Wormhole guardians take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: A guardian that moves its account to real code stops counting until the set replaces it; the update
-  needs 13 of the 19.
+severity: HIGH
+justification: 'Users can''t make a guardian vouch; past six of 19, messages lock unless the router''s managers set another adapter.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,9 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Ask Wormhole's guardians to replace any guardian that will take real code before it migrates; the set update
-  needs 13 of the 19.
+impact: funds-locked
+unfixed: third-party
+action: 'Give the router another adapter that doesn''t rest on the guardians, before seven of them take real code.'
 evidence_level: bytecode
 checks:
 - id: code
@@ -183,6 +182,53 @@ checks:
   says: the code has no function 0x7556a6ea, the stored-signature function of the other contract
   for:
   - notes
+- id: "router-adapter"
+  call: "0x4701fd475d90365a64a1c58fa8932bfa83f4d48f"
+  fn: "getAdapter(uint16)(address)"
+  args: [6]
+  is: "0x9718a210dd1fc4dfa6d756e55ea89617da5efe77"
+  says: "the router has this contract as adapter 6"
+  for:
+  - what
+  - justification
+  - notes
+- id: "router-add"
+  source: "0x4701fd475d90365a64a1c58fa8932bfa83f4d48f"
+  file: "contracts/bridge/BridgeRouter.sol"
+  line: 50
+  has: "function addAdapter(uint16 adapterId, IBridgeAdapter adapter) external onlyRole(MANAGER_ROLE) {"
+  says: "the router's managers can add another adapter"
+  for:
+  - what
+  - justification
+  - notes
+  - action
+- id: "router-add-safe"
+  call: "0x4701fd475d90365a64a1c58fa8932bfa83f4d48f"
+  data: "0x97979f5500000000000000000000000000000000000000000000000000000000000000c8000000000000000000000000d09cab631f02c8d8ce7009b3aa228bdf4aac67bd"
+  from: "0xd09cab631f02c8d8ce7009b3aa228bdf4aac67bd"
+  is: "0x"
+  says: "the Safe that manages the router can add an adapter"
+  for:
+  - what
+  - justification
+  - notes
+  - action
+- id: "safe-three"
+  call: "0xd09cab631f02c8d8ce7009b3aa228bdf4aac67bd"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that Safe acts on three signatures"
+  for:
+  - notes
+- id: "older-paid"
+  tx: "0x952f58b19a0259819637003481aab8068585851119338ac2c04013a2ebe3697b"
+  to: "0x13b62003c8b126ec0748376e7ab22f79fb8bbdf2"
+  ok: true
+  says: "a real guardian-signed message to the older copy succeeded"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -223,7 +269,7 @@ related: []
 
 ## What happens
 
-This contract executes Wormhole messages: it recovers each guardian signature with ECDSA and matches it against the set the Wormhole bridge holds. Under EIP-8151 a guardian whose account takes real code recovers nothing and stops counting until the set replaces it; a 7702 delegation still works.
+This adapter hands messages from other chains to a bridge router, withdrawals to users among them, once 13 of 19 Wormhole guardians signed with ECDSA. If seven take real code, none passes, and users wait until the router's managers add another adapter. They can't make a guardian vouch.
 
 ## Evidence
 
@@ -235,7 +281,7 @@ This contract executes Wormhole messages: it recovers each guardian signature wi
 
 ### Mechanism
 
-executeVAAv1 (selector 0x53c6f0dc) parses the message and verifies it in a helper that calls getCurrentGuardianSetIndex() and getGuardianSet(index) on the Wormhole bridge 0x98f3c9e6e3face36baad05fe09d375ef1464288b. The set is the bridge's guardianSets mapping (State.sol line 26, storage slot 2); set 7 holds 19 keys (slot 0xacd8ef24..., first key 0x5893b5a7...). The helper requires 13 signatures, recovers each with STATICCALL to 0x01 given all gas (0x282d) and compares the recovered address with guardians[signature.guardianIndex] (0x2834-0x284d). After verification executeVAAv1 compares the emitter and calls the bridge router's receiveMessage (0x9292086d). The bridge's public submitNewGuardianSet(bytes) (Governance.sol line 79) installs a new set from a governance message signed by the current one, quorum (n*2)/3+1 (Messages.sol line 175).
+executeVAAv1 (selector 0x53c6f0dc) parses the message and verifies it in a helper that calls getCurrentGuardianSetIndex() and getGuardianSet(index) on the Wormhole bridge 0x98f3c9e6e3face36baad05fe09d375ef1464288b. The set is the bridge's guardianSets mapping (State.sol line 26, storage slot 2); set 7 holds 19 keys (slot 0xacd8ef24..., first key 0x5893b5a7...). The helper requires 13 signatures, recovers each with STATICCALL to 0x01 given all gas (0x282d) and compares the recovered address with guardians[signature.guardianIndex] (0x2834-0x284d). After verification executeVAAv1 compares the emitter and calls the bridge router's receiveMessage (0x9292086d). The bridge's public submitNewGuardianSet(bytes) (Governance.sol line 79) installs a new set from a governance message signed by the current one, quorum (n*2)/3+1 (Messages.sol line 175). Anyone may send executeVAAv1 with the signed message. The older copy of this code paid a user 0.02 WBTC in transaction 0x952f58b1. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like contract-4074ab30: others' funds would lock for good, and a setting by a live admin, the router's 3-signature Safe, prevents it.
 
 ### Checks
 
@@ -243,11 +289,10 @@ executeVAAv1 (selector 0x53c6f0dc) parses the message and verifies it in a helpe
 - Ruled out: Not a key this contract stores: the only ecrecover compares the recovered address with an entry of the set the Wormhole bridge returns; this contract's setters (setQuoterAddress, setRefundAddress, addChain, removeChain) write no signer.
 - Ruled out: Not a dead path: chain 6 has an adapter registered, a real 13-signature message reaches the sender check at the block, and a call from 0x1111111111111111111111111111111111111111 reaches the same check.
 - Ruled out: Not one key: set 7 holds 19 keys, and 12 signatures fail where 13 pass.
-- Ruled out: The row's 'one stored signer' is wrong in its details (19 keys, held by the Wormhole bridge, replaced by the bridge's governance), but the pattern holds: a key holder that takes real code stops counting here until it is replaced.
 - Ruled out: The study's replay 0x952f58b19a0259819637003481aab8068585851119338ac2c04013a2ebe3697b is sent to the router 0x13b62003C8b126Ec0748376e7ab22F79Fb8bbDF2, which delivers it to the other copy 0xdab5b2b44cbec9979b6f8df92ffc479ba2d5f821; nothing in it calls this address, so it is not cited.
-- Ruled out: The stored-signature function 0x7556a6ea and slots 6-12 belong to the other contract 0xfc3c7f624123ed6950a7037f7cc625f9dd5c62a4, not to this code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

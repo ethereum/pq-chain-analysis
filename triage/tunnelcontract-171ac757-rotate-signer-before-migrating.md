@@ -1,10 +1,10 @@
 ---
 id: tunnelcontract-171ac757-rotate-signer-before-migrating
 format: 2
-title: WUSD bridge executors must rotate their keys before moving to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless executors move to real code; the current executors can install a new set first.
+title: 'WUSD bridge transfers stick if two of four executors take real code'
+status: candidate
+severity: HIGH
+justification: 'Users can''t make an executor vouch; if two of four move, mints stop until the tunnel''s admin upgrades it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -12,8 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x171ac757879d9f5004992159fc9bf3344f82d5c3'
-  name: TunnelContract
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x7d1367a7cfbd2cdbcf8cc863520b0e708490b831#code
   proxy_of: '0x7d1367a7cfbd2cdbcf8cc863520b0e708490b831'
   copies: 12
@@ -26,8 +25,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Install a new executor set with updateExecutors before moving any executor's account to real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Replace any executor with updateExecutors, or upgrade the tunnel, before a second executor''s account takes real code.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -287,6 +287,32 @@ checks:
   says: the implementation has no ERC-1271 function
   for:
   - notes
+- id: "x-upgrade-admin"
+  call: "0x171ac757879d9f5004992159fc9bf3344f82d5c3"
+  fn: "upgradeTunnel(uint64)()"
+  args: [20250620]
+  from: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  is: "0x"
+  says: "upgradeTunnel(20250620), the hub's current version, succeeds when the admin calls it"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+  - action
+- id: "x-upgrade-executor"
+  call: "0x171ac757879d9f5004992159fc9bf3344f82d5c3"
+  fn: "upgradeTunnel(uint64)()"
+  args: [20250620]
+  from: "0x9e498dd03c5e984c105e83221aa911dec4844db5"
+  reverts_with: "Require admin"
+  says: "upgradeTunnel from another executor reverts"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -326,7 +352,7 @@ related: []
 
 ## What happens
 
-This bridge mints and burns Worldwide USD only when at least three of its four executors sign with ECDSA. If two executors move their accounts to real code before a new set is installed, mints and burns stop; an EIP-7702 delegation keeps working.
+This tunnel mints Worldwide USD that users bridge here, only when three of its four executors sign with ECDSA. If two take real code, no mint passes and users who paid on the other side wait for the admin to upgrade it. They can't make an executor vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -338,7 +364,7 @@ This bridge mints and burns Worldwide USD only when at least three of its four e
 
 ### Mechanism
 
-executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkMultiSignatures (Permissions.sol), which requires at least the stored threshold of signers (line 254), each a member of the executor set at the given index (line 279), and checks each signature with __checkSignature (line 248), which compares the given executor with ecrecover (SigVerifier.sol line 19). There is no ERC-1271 path. At the block the set at index 0 is four EOAs with threshold 3, and no later set exists. updateExecutors (Permissions.sol line 182) installs a new set when the current threshold signs, effective 1.5 to 5 days later (line 189). If two executors take real code first, three valid signatures can no longer be given, so neither mints, burns nor updateExecutors work; the admin (getAdmin, an EOA that is also an executor) can then only call upgradeTunnel (TunnelContract.sol line 29), which installs the implementation the hub's current tunnel boring machine deploys. Guards read at the block: IS_LOCK_MODE false; executor set 0 active since 1, none pending; a proposer set; the hub maps the tunnel name to this address; the token is not paused and grants this address MINTER_ROLE. The tunnel has no pause. Setters that could close the path: the token's pause() and its role admin revoking MINTER_ROLE (token code unverified, holders not read), and the admin's removeProposer.
+executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkMultiSignatures (Permissions.sol), which requires at least the stored threshold of signers (line 254), each a member of the executor set at the given index (line 279), and checks each signature with __checkSignature (line 248), which compares the given executor with ecrecover (SigVerifier.sol line 19). There is no ERC-1271 path. At the block the set at index 0 is four EOAs with threshold 3, and no later set exists. updateExecutors (Permissions.sol line 182) installs a new set when the current threshold signs, effective 1.5 to 5 days later (line 189). If two executors take real code first, three valid signatures can no longer be given, so neither mints, burns nor updateExecutors work; the admin (getAdmin, an EOA that is also an executor) can then only call upgradeTunnel (TunnelContract.sol line 29), which installs the implementation the hub's current tunnel boring machine deploys. Guards read at the block: IS_LOCK_MODE false; executor set 0 active since 1, none pending; a proposer set; the hub maps the tunnel name to this address; the token is not paused and grants this address MINTER_ROLE. The tunnel has no pause. Setters that could close the path: the token's pause() and its role admin revoking MINTER_ROLE (token code unverified, holders not read), and the admin's removeProposer. Whoever sends executeMint brings the executors' signatures. A burn requested here is different: cancelBurn returns it after 72 hours without a signature. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like tunnelcontract-0d9fa5e2: others' funds would lock for good, and an upgrade by the live admin prevents it.
 
 ### Checks
 
@@ -348,9 +374,9 @@ executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkM
 - Ruled out: locked funds: the proxy holds no WUSD at the block, and a pending burn is refunded by cancelBurn after 72 hours without any signature (MintContract.sol lines 159-169).
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards all gas.
 - Ruled out: the hub's own openNewTunnel check of its owner's signature is in another contract (0x690357e684f7661911ced0f857a5920e983853ab), not this address.
-- Ruled out: other copies of this code (12 addresses in the family) are not judged here; this card covers this address only.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

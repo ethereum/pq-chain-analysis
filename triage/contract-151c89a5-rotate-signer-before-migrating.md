@@ -1,11 +1,10 @@
 ---
 id: contract-151c89a5-rotate-signer-before-migrating
 format: 2
-title: Bridge guardians must be replaced before their accounts move to real code
+title: 'Bridge withdrawals lock if three of five guardians take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Works until a guardian moves to real code; the current guardians can sign in a new set that replaces
-  it.
+severity: CRITICAL
+justification: 'Users can''t make a guardian vouch; if three move, withdrawals stop for good and only the guardians can change the set.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +23,8 @@ value:
   basis: held
 activity:
   txs_90d: 20
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Install a new guardian set without a guardian's address before that guardian's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -141,6 +141,18 @@ checks:
   says: the bridge holds no ETH at the block
   for:
   - notes
+- id: "user-deposit"
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008e9ac6c38b028bcb3a1c6173aacb4ce360e17751", "0x000000000000000000000000151c89a5584a91d1b8369596dd4d671e2d53f833"]
+  from: 26360103
+  to: 26360103
+  count: 1
+  says: "an account other than the admin deposited USDC"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,7 +184,7 @@ related: []
 
 ## What happens
 
-This bridge pays out withdrawals signed with ECDSA by its stored guardian set: five guardians, threshold three. A guardian whose account takes real code stops counting; an EIP-7702 delegation keeps working. It is paused at the block; its admin can unpause it.
+This bridge takes users' tokens and pays a withdrawal when three of its five guardians sign with ECDSA; they also sign new sets. If three take real code, what users put in stays locked, and users can't make them vouch. It is paused and empty at the block; the admin can reopen it.
 
 ## Evidence
 
@@ -183,7 +195,7 @@ This bridge pays out withdrawals signed with ECDSA by its stored guardian set: f
 
 ### Mechanism
 
-Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The current set id is slot 0 (1 at the block); sets live in the mapping at slot 5 as (id, guardians, weights, threshold, timestamp). The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. Replay of the withdrawal of 2026-11-08: passes today and under EIP-8151, passes with an EIP-7702 delegation at guardian 0x56c9, reverts with real code there.
+Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The current set id is slot 0 (1 at the block); sets live in the mapping at slot 5 as (id, guardians, weights, threshold, timestamp). The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. Replay of the withdrawal of 2026-11-08: passes today and under EIP-8151, passes with an EIP-7702 delegation at guardian 0x56c9, reverts with real code there. Anyone may bring the signatures. The admin pauses, sets which tokens it takes and names a new admin; none of them pays out or changes the guardians, by the decompiled code. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists. What it holds today doesn't set the rating.
 
 ### Checks
 
@@ -202,3 +214,4 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
