@@ -98,8 +98,8 @@ Rated MEDIUM (exposure rubric, "A setting with nothing to switch to"): MyOFT's o
 
 ### History
 
-- 2026-12-26: scaffolded at block 26710000.
-- 2026-12-26: judged for #5637; proposed LOW.
+- 2026-12-26: scaffolded by tools/new_finding.py at block 26710000.
+- 2026-12-26: judgment written for issue #5637; proposed LOW.
 - 2026-12-27: read again for #5637; the question on the signer's public key answered in Mechanism.
 - 2026-12-27: LOW to MEDIUM: no post-quantum verifier exists to switch to (AGENTS.md, since #5481; #5634 did the same for 20 cards).
-- 2026-12-28: a candidate again, our stamp removed (#5918).
+- 2026-12-28: our stamp removed (#5918).

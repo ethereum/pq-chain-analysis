@@ -532,7 +532,7 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 ### Checks
 
 - EIP-1967 implementation slot at block 26,590,000: 0x8cfec459f62055ed3104a577c6613522c10b55c4
-- EIP-1967 admin slot at block 26,590,000: 0x568c65bbdaf08e0cce564db8a9e9fcac90f5edda
+- EIP-1967 admin slot: 0x568c65bbdaf08e0cce564db8a9e9fcac90f5edda
 - Sourcify/Blockscout/Routescan for 0x67899664446ccfadf75e0d3f5668be262acd1069: verified, name TransparentUpgradeableProxy
 - Etherscan shows source for 0x8cfec459 only as a Similar Match of 0x2f0fe761: the same code but for immutable words (`same-code`), so the source lines are read there.
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $193,807
@@ -543,7 +543,7 @@ Mailbox.process requires recipientIsm(recipient).verify(metadata, message), then
 
 ### History
 
-- 2026-12-13: written (casparschwa).
+- 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
 - 2026-12-13: #2332 (parithosh:01a257b2-46d3): read all four origins: domain 1633970780 passes on 2 of 3 keys, fewer than the Base set the card named; title, what, evidence, justification and action now name it. Guards read (checks g-*). Confirmed.
 - 2026-12-27: source facts corrected (#5760).
 - 2026-12-28: our stamp removed (#5918).

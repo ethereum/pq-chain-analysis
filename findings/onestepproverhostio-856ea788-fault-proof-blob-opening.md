@@ -303,10 +303,10 @@ Simulated on both rollups at the block: the owner removes the poster; a user's m
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 19,557 bytes
+- code: 19,557 bytes
 - no proxy slot set; no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - Sourcify for 0x856ea788977bc771e8ca87471baec507a0f54771: verified, name OneStepProverHostIo
-- value at block 26,700,000: this address holds $0. As escrow, a won dispute releases the first bridge's 0.0702 ETH ($110 at the block). The gateways of both rollups hold no tokens.
+- value: this address holds $0. As escrow, a won dispute releases the first bridge's 0.0702 ETH ($110 at the block). The gateways of both rollups hold no tokens.
 - Found from the challenge managers whose storage named this prover's entry, each walked at the block through osp(), proverHostIo(), resultReceiver() and the rollup's bridge; a rollup counts only when its bridge names it.
 - Each inbox's SequencerBatchDelivered logs from block 19,000,000: no blob batch, and no batch on any of them after block 23,797,991.
 - Rating: LOW (the lead's test for stopped chains, #209, 21:04, 2026-12-25): one administrator ends the blob path with one setting per rollup, and withdrawals still settle.
@@ -314,8 +314,8 @@ Simulated on both rollups at the block: the owner removes the poster; a user's m
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judged for #5394, LOW.
+- 2026-12-25: judgment written for #5394 as a candidate, LOW.
 - 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: MEDIUM to LOW by the lead's test for stopped chains (#209, 21:04). Guards corrected.
-- 2026-12-26: LOW kept (the owner).
+- 2026-12-26: LOW kept (the owner, 2026-12-26).
 - 2026-12-28: our stamp removed (#5918).

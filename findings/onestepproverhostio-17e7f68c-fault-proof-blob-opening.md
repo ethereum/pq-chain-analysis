@@ -488,19 +488,19 @@ executeReadPreImage takes a blob hash (argumentData 2): the KZG proof's first wo
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 11,415 bytes
+- code: 11,415 bytes
 - no proxy slot set; no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - Sourcify for 0x17e7f68ce50a77e55c7834ddf31aef86403b8010: verified, name OneStepProverHostIo
-- value at block 26,700,000: this address holds $0. As escrow, a won dispute releases chain 1024's 0.0005 ETH ($1); the other six bridges hold no ETH, and no gateway read holds a priced token. Five of them use their own fee token, which has no price here.
+- value: this address holds $0. As escrow, a won dispute releases chain 1024's 0.0005 ETH ($1); the other six bridges hold no ETH, and no gateway read holds a priced token. Five of them use their own fee token, which has no price here.
 - Found from the challenge managers whose storage named this prover's entry, each walked at the block through osp(), proverHostIo(), resultReceiver() and the rollup's bridge; a rollup counts only when its bridge names it.
 - Each inbox's SequencerBatchDelivered logs from block 19,000,000: no blob batch outside chain 1024, and no batch on any of them after block 22,197,983.
 - Rating: MEDIUM (the lead, #5409 and #209, 2026-12-25): removing the batch poster would end the path on these stopped chains, but that takes seven owner contracts, several parties, and chain 98881's rollup is paused, so nothing settles there.
 
 ### History
 
-- 2026-12-25: scaffolded at block 26700000.
-- 2026-12-25: judged for #5394, LOW.
+- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-25: judgment written for #5394 as a candidate, LOW.
 - 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; chain 1024: 348 blob batches, not 407. LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, several owners would have to act and one rollup is paused. Guards corrected.
 - 2026-12-26: MEDIUM kept (the owner, 2026-12-26).
-- 2026-12-28: a candidate again, our stamp removed (#5918).
+- 2026-12-28: our stamp removed (#5918).

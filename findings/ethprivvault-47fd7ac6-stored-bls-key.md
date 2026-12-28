@@ -2,7 +2,7 @@
 id: ethprivvault-47fd7ac6-stored-bls-key
 format: 2
 title: StakeWise private vault cannot top up its validators once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No key recorded today is live after the fork; an approved consolidation or an upgrade records the new ones."
 category: breaks-at-activation
@@ -253,11 +253,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-- who: "parithosh:01a257b2-46d3"
-  date: 2026-12-19
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: reported
-reviews: []
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fundValidators reverts unless v2Validators holds the key's hash (ValidatorUtils.sol:139); the pq spec sends a BLS-key deposit to an exited validator, so stored keys reach no live one."
+  claims: "c17ff724ab2c5bd3d4d60237782cc5bb6084f6be1cd3b917f15dd1eb21a2896a"
 related: []
 ---
 
@@ -290,9 +292,8 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 
 ### History
 
-- 2026-12-20: scaffolded at block 26670009.
-- 2026-12-20: judged for #3917.
+- 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
+- 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: #3983: checked by a second reader; kept a candidate with the copies question.
 - 2026-12-20: copies settled to 14; each of the 14 proxies that emitted Upgraded to 0xd2037ca7 still points at it, backed by a slot check.
 - 2026-12-22: #4241: read against the source and the pq specification, and confirmed. Only V2 (compounding) validators are recorded, and a later registration records its key too; the card now says so.
-- 2026-12-28: a candidate again, our stamp removed (#5918).
