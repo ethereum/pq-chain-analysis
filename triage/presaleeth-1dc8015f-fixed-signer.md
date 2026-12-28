@@ -2,7 +2,7 @@
 id: presaleeth-1dc8015f-fixed-signer
 format: 2
 title: 'PresaleEth: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the deposit and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -153,12 +153,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: depositUSDT is shut at the block (paused() read; PresaleEth.sol:135); the owner can reopen it with unpause (line 117); recovery against the signer, no 1271 selector."
   claims: "201a275c7457ea80cc26d086b4e95d6ecdbbc59fe305c84202627c4e2e9fc907"
-- who: "CPerezz:census-01a28342-StampF, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: depositUSDT needs a deployment-fixed signer; presale paused, only the owner unpauses; a refused deposit strands nobody"
-  claims: "0f9ca7be68a8456be8fbfcd2d399bcfbf47e72286339a370aacc9ee870e2e64a"
 related: []
 ---
 

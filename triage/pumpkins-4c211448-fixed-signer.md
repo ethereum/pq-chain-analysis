@@ -2,7 +2,7 @@
 id: pumpkins-4c211448-fixed-signer
 format: 2
 title: 'PUMPkins: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowList is shut at the block (mintStatus() read; PUMPkins.sol:1638); the owner can reopen it with changeMintStatus (line 1628); recovery against the signer, no 1271 selector."
   claims: "b82437efb6e535c4aa40f6dc01916fb99ecba6a6e6348354bf28f288f789042d"
-- who: "CPerezz:census-01a28342-StampA, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The allowlist mint is a refused act, dormant behind an owner-only status switch the card states; the signer is fixed at deployment; all 10 checks pass."
-  claims: "ef86dc2debe1588ff5bbda42e1426b0fffc2cad1a59747a90d465dca20704eae"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: squiggles-ba07cd47-fixed-signer
 format: 2
 title: 'Squiggles: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -165,12 +165,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs whitelistActive (off, Squiggles.sol:1425), signingAuthority fixed at line 1340 and codeless; owner can setWhitelistActive"
   claims: "706f1165f2153538b7c14676fc6c59cea3f91945884f53bcf2dfdabd052ead3d"
-- who: "CPerezz:census-01a28342-StampF, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signed whitelistBuy is off (flag); only the owner reopens it; signer fixed, no setter; a refused purchase strands nobody"
-  claims: "77becbf54b352b0d3e39e677477e48107a468007dcbe4cad879a4caf59a47df5"
 related: []
 ---
 

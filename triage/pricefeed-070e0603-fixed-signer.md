@@ -2,7 +2,7 @@
 id: pricefeed-070e0603-fixed-signer
 format: 2
 title: Price feed stops updating if its fixed attester moves its account to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, price buyers lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -170,12 +170,6 @@ reviews:
     finds every part true; it could not check whether the consuming vault also pins the feed (the vault is not named
     in any read at the block). For the wording pass: add that as a question, which makes the card a candidate, and
     say who relies on the price if a check shows it. INFORMATIONAL (was MEDIUM).'
-- who: "CPerezz:census-01a28342-StampG, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Attester is an immutable with no 1271 branch; a stale price is normal by design. The one dependent I read (0x297b85af) is view-only with no ETH, so nothing is held behind it."
-  claims: "be9d968757ed99b314ccdb090e18daefc95fc2e0b671e67c806c988c8130f25a"
 related: []
 ---
 
