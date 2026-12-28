@@ -85,6 +85,10 @@ checks:
   at: 26700000
   says: "M0's HubPortal holds 156,312,609.51 M"
   for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
 - id: route-switch
   call: "0x36f586a30502ae3afb555b8aa4dcc05d233c2ece"
   data: "0x8dd148020000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
@@ -272,11 +276,10 @@ This Hyperlane module passes messages from 0G only when four of its six fixed va
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers four signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 16661 for recipient 0xfcc1d596ad6cab0b5394eaa447d8626813180f32. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 4 reach this module. 3 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (2 by a setting of the owner's, 1 by an upgrade). The other 1 hold no tokens. The check route-switch: the owner of the portal behind 0x51dce104 can give it another bridge contract. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 5 reach this module. 3 of them hold or pay out tokens and can't pass a message once these validators are gone. Each can change its module (2 by a setting of the owner's, 1 by an upgrade). The other 2 hold no tokens; one of them has no switch of its own. The check route-switch: the owner of the portal behind 0x51dce104 can give it another bridge contract. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0x6f66b63afbf50766fb40fac0e432cae8bab4f419: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0

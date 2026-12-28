@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane transfers are stuck if three of five fixed validators take real code"
 status: candidate
 severity: HIGH
-justification: "If three of five validators take real code, users' transfers are stuck unless each route's live owner switches modules."
+justification: "If three of five validators take real code, users' transfers are stuck unless owners switch modules; one can't."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: "Switch every contract that relies on this module to one with other validators before they move to real code."
+action: "Switch every contract that can change its module to one with other validators before they move to real code."
 evidence_level: source
 checks:
 - id: path-route-ism
@@ -91,6 +91,10 @@ checks:
   is: "0x"
   at: 26700000
   says: "delivered by the Mailbox, a made-up message from Arbitrum takes 1,000 ezETH out of that lockbox"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
   call: "0x67899664446ccfadf75e0d3f5668be262acd1069"
@@ -326,7 +330,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Arbitrum only when three of its five fixed validators sign. 41 contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Arbitrum only when three of its five fixed validators sign. 44 contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only live owners can switch modules; one has none.
 
 ## Evidence
 
@@ -340,12 +344,11 @@ This Hyperlane module passes messages from Arbitrum only when three of its five 
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 42161 for recipient 0xc59336d8edda9722b4f1ec104007191ec16f7087. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 109 reach this module. 41 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (39 by a setting of the owner's, 1 by an upgrade, 1 by another call of the owner's). 9 more with tokens can still pass one through a module with other validators. The other 59 hold no tokens; 32 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 189 reach this module. 44 of them hold or pay out tokens and can't pass a message once these validators are gone. 43 can change their module (41 by a setting of the owner's, 1 by an upgrade, 1 by another call of the owner's). Nobody can for 0x1e54ac569440fa442bfa569710b3e6d584055dad, a coin whose module is fixed in its code. 10 more with tokens can still pass one through a module with other validators. The other 135 hold no tokens; 108 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,693,591.
 
 - Route check: Routes naming it at the block: hyperc20collateral-69120888-multisig-ism-validators; hypxerc20lockbox-88ac0fc4-multisig-ism-validators; hypertoken-93a2db22-signed-shortcut-lost; hypxerc20lockbox-c59336d8-multisig-ism-validators; hyperc20collateral-e1de9910-multisig-ism-validators; and 18 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
 

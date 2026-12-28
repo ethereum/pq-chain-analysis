@@ -77,6 +77,10 @@ checks:
   at: 26700000
   says: "the route 0x38d44769 holds 513.4856 ETH"
   for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
 - id: route-switch
   call: "0x38d447694f5c1f773ae3132cf93bf30b7ec1fa5a"
   data: "0x0e72cc0600000000000000000000000011f145b615f8f7854bdbe08727b7e90fcdf55bec"
@@ -252,12 +256,11 @@ This Hyperlane module passes messages from Aleo only when three of its four fixe
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 1634493807 for recipient 0x516e156e987175d74614cc2bc960f148a610f0b3. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. The routes of `hyperc20collateral-20cdc857-multisig-ism-validators`, `hypnative-38d44769-multisig-ism-validators` name this module. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 9 reach this module. 9 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (9 by a setting of the owner's). Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 12 reach this module. 9 of them hold or pay out tokens and can't pass a message once these validators are gone. Each can change its module (9 by a setting of the owner's). The other 3 hold no tokens; 3 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,694,887.
 - Routes at block 26,690,000: 0x38d447694f5c1f773ae3132cf93bf30b7ec1fa5a, 0x33fbc08bd84e61e04e51ea0f32885aa77f7d5eca, 0x516e156e987175d74614cc2bc960f148a610f0b3, 0x20cdc85778b732073f7eecef3df25c0d310f8772, 0x52e96c79dc3a1813577dbfb411b92e8c96cb3d91, 0x3c2064d78e4578e8f936e3db42aef044e33fbf31, 0xe5a2ccf532919f93855f324c1f8a7996065f53da, 0x83cb5e5744090e7fe871c6b735732161cb998b0c name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
 

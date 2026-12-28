@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane transfers are stuck if three of five fixed validators take real code"
 status: candidate
 severity: HIGH
-justification: "If three of five validators take real code, users' transfers are stuck unless each route's live owner switches modules."
+justification: "If three of five validators take real code, users' transfers are stuck unless owners switch modules; 12 can't."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,7 +22,7 @@ value:
 activity: {}
 impact: funds-locked
 unfixed: third-party
-action: "Switch every contract that relies on this module to one with other validators before they move to real code."
+action: "Switch every contract that can change its module to one with other validators before they move to real code."
 evidence_level: source
 checks:
 - id: path-route-ism
@@ -74,6 +74,10 @@ checks:
   is: "7648642075673971560629039"
   at: 26700000
   says: "the lockbox this contract pays from holds 7.6 million REZ"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
   call: "0xc32848c38dd5a5098cd53d33e425c1013a4e06a8"
@@ -288,7 +292,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Base only when three of its five fixed validators sign. 47 contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Base only when three of its five fixed validators sign. 64 contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only live owners can switch modules; 12 have none.
 
 ## Evidence
 
@@ -301,7 +305,7 @@ This Hyperlane module passes messages from Base only when three of its five fixe
 
 The clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The default ISM sends Base to a 1-of-2 aggregation of this clone and its twin, which hold the same 5 validators. The owner Safe (6 signatures) can point Base elsewhere with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 142 reach this module. 47 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (44 by a setting of the owner's, 3 by an upgrade). 12 more with tokens can still pass one through a module with other validators. 19 more were not read for tokens. The other 64 hold no tokens; 38 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 242 reach this module. 64 of them hold or pay out tokens and can't pass a message once these validators are gone. 52 can change their module (49 by a setting of the owner's, 3 by an upgrade). Nobody can for 12: 0x10926daa, 0x1e54ac56, 0x2446b94d, 0x2d563ac4, 0x35669c24, 0x43461e17, 0x4ec37b68, 0x562569b7, 0x5a83ee23, 0x6f83ad17, 0x9df99d25, 0xb364b9a9, coins whose module is fixed at launch. 13 more with tokens can still pass one through a module with other validators. 19 more were not read for tokens. The other 146 hold no tokens; 120 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 

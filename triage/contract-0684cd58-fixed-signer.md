@@ -4,7 +4,7 @@ format: 2
 title: "Hyperlane transfers are stuck if two of four fixed validators take real code"
 status: candidate
 severity: HIGH
-justification: "If two of four validators take real code, users' transfers are stuck unless each route's live owner switches modules."
+justification: "If two of four validators take real code, users' transfers are stuck unless owners switch modules; one can't."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: "Switch every contract that relies on this module to one with other validators before they move to real code."
+action: "Switch every contract that can change its module to one with other validators before they move to real code."
 evidence_level: source
 checks:
 - id: path-route-ism
@@ -91,6 +91,10 @@ checks:
   is: "156312609508730"
   at: 26700000
   says: "M0's HubPortal holds 156,312,609.51 M"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
   call: "0x67899664446ccfadf75e0d3f5668be262acd1069"
@@ -253,7 +257,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Solana only when three of its four fixed validators sign. 27 contracts holding or paying out users' tokens rely on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Solana only when three of its four fixed validators sign. 29 contracts holding or paying out users' tokens rely on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only live owners can switch modules; one has none.
 
 ## Evidence
 
@@ -267,12 +271,11 @@ This Hyperlane module passes messages from Solana only when three of its four fi
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 1399811149 for recipient 0xa9c9a8fb36ce3e5ffbac3757da7141262723541f. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 43 reach this module. 27 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (25 by a setting of the owner's, 2 by an upgrade). 2 more with tokens can still pass one through a module with other validators. The other 14 hold no tokens; 10 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 59 reach this module. 29 of them hold or pay out tokens and can't pass a message once these validators are gone. 28 can change their module (26 by a setting of the owner's, 2 by an upgrade). Nobody can for 0x1e54ac569440fa442bfa569710b3e6d584055dad, a coin whose module is fixed in its code. 2 more with tokens can still pass one through a module with other validators. The other 28 hold no tokens; 24 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Routes at block 26,690,000: 0xeb1b48b238e15a62e1858a601b6bffdf41163ae3, 0xa9c9a8fb36ce3e5ffbac3757da7141262723541f, 0x7396b724a43c1d654a89b44996da84d1e1a9b568, 0xec08fb4647f3f50d1162a578d481266687c60fc5, 0xec004ab4870c4e177c66949329dcdb503ce41022, 0x67899664446ccfadf75e0d3f5668be262acd1069, 0xe1de9910fe71cc216490ac7fcf019e13a34481d7, 0xc972b26c1e208845ca8c18c6b83466bfceed8c2f, 0xe24a3dc889621612422a64e6388927901608b91d, 0xec03abb6de97b153cc31724cd8da9aa897d1b075, 0x647c621ceb36853ef6a907e397adf18568e70543, 0x863f08a3d3b14fbd3d42ffd061d0e290f7dbc538, 0x516e156e987175d74614cc2bc960f148a610f0b3 name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
 
 ### History
 

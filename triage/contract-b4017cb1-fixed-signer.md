@@ -99,6 +99,10 @@ checks:
   at: 26700000
   says: "delivered by the Mailbox, a made-up message from Monad takes 1,000 ezETH out of that lockbox"
   for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
 - id: route-switch
   call: "0xe78fa49be021e533cd8f6e10931b796d89cd80dd"
   data: "0x0e72cc06000000000000000000000000b4017cb11313da30503e9448724dc9036571dcb0"
@@ -294,7 +298,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from 12 chains only when both its fixed validators sign. 37 contracts holding or paying out users' tokens rely on it. If one takes real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from 13 chains only when both its fixed validators sign. 39 contracts holding or paying out users' tokens rely on it. If one takes real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -308,12 +312,11 @@ This Hyperlane module passes messages from 12 chains only when both its fixed va
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers two signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 38833 for recipient 0xc3f8b34587eb403fc30a161d6a35cb724a3b273e. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. The routes of `hyperc20collateral-e78fa49b-multisig-ism-validators`, `hypxerc20lockbox-88ac0fc4-multisig-ism-validators` name this module. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 59 reach this module. 37 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (36 by a setting of the owner's, 1 by an upgrade). 3 more with tokens can still pass one through a module with other validators. The other 19 hold no tokens; 12 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 79 reach this module. 39 of them hold or pay out tokens and can't pass a message once these validators are gone. Each can change its module (38 by a setting of the owner's, 1 by an upgrade). 3 more with tokens can still pass one through a module with other validators. The other 37 hold no tokens; 30 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,695,535.
 
 - Route check: Routes naming it at the block: hyperc20collateral-e1de9910-multisig-ism-validators; hyperc20collateral-e78fa49b-multisig-ism-validators; HypERC20Collateral 0xc3f8b34587eb403fc30a161d6a35cb724a3b273e; and 18 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
 
