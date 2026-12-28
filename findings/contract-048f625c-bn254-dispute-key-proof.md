@@ -3,8 +3,8 @@ id: contract-048f625c-bn254-dispute-key-proof
 format: 2
 title: This dispute contract opens complaints by a BN254 key's scalar
 status: candidate
-severity: LOW
-justification: Dormant (no order exists); the complaint opens for a scalar matching its BN254 key; what that allows is open.
+severity: MEDIUM
+justification: "A complaint opens for a scalar matching its BN254 key; the fix is an upgrade by its admin. What opening allows is open."
 category: classical-exposure
 pattern: PQ-31
 study:
@@ -44,7 +44,7 @@ checks:
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
   is: '0x00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
   says: 'the proxy''s admin slot names 0x42166ee1, which can upgrade it'
-  for: [action]
+  for: [justification, action]
 - id: sel-open-seat
   bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
   has: '639a0ce382'
@@ -185,7 +185,7 @@ checks:
   fn: key()(address)
   is: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
   says: 'the admin contract''s key is 0x594aa03b'
-  for: [action, notes]
+  for: [justification, action, notes]
 - id: key-eoa
   code: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
   is: empty
@@ -203,6 +203,42 @@ checks:
   is: 43200
   says: an announced upgrade waits 12 hours
   for: [notes]
+- id: announce-key
+  call: "0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c"
+  data: "0xecec5a55000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000048f625cd6823ca979ea4c889b7927b6b33416900000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d2184b50c627b860feb21d1319be26b6bbe84c0b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x594aa03b18762051377f78cdb173b3fc3f95caac"
+  is: "0x368f7868d6b28d18da9aeb195adcc644982537ad22f7505de9900834d0117cd5"
+  says: "the admin contract's key can announce an upgrade of this proxy (announce, 0xecec5a55)"
+  for: [justification, action, notes]
+- id: announce-other
+  call: "0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c"
+  data: "0xecec5a55000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000048f625cd6823ca979ea4c889b7927b6b33416900000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d2184b50c627b860feb21d1319be26b6bbe84c0b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x1e629b72"
+  says: "any other caller is refused with NotKey()"
+  for: [justification, notes]
+- id: upgrade-runs
+  call: "0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c"
+  data: "0x71c69668000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000048f625cd6823ca979ea4c889b7927b6b33416900000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d2184b50c627b860feb21d1319be26b6bbe84c0b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x"
+  override:
+    '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c':
+      stateDiff:
+        '0x5ebc1d59e6338b02e492162c5286be614f23f14be2ec82f3ec0ac0602b18bc74': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: "once an announced upgrade's wait is over, a call to 0x71c69668 carries it out"
+  for: [justification, action, notes]
+- id: upgrade-waits
+  call: "0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c"
+  data: "0x71c69668000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000048f625cd6823ca979ea4c889b7927b6b33416900000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d2184b50c627b860feb21d1319be26b6bbe84c0b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Repair: still waiting"
+  override:
+    '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c':
+      stateDiff:
+        '0x5ebc1d59e6338b02e492162c5286be614f23f14be2ec82f3ec0ac0602b18bc74': '0x0000000000000000000000000000000000000000000000000000000fffffffff'
+  says: "before that time the same call is refused"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26a7b-7671-71b0-b089-03d463e89393"
   date: 2026-12-12
@@ -215,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every stated sentence copies a check's says; dormancy read: orderCount 0 (orders) and open-today reverts 'Floor: not in a run'; open-wrong-secret reverts 'not E's secret'."
   claims: "bfc3eaec8f8916cf97d0bdb4150933067cfb9fbbba412d07cc394cb95210bd9e"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 33 checks pass. The admin's path is now shown: its key announces an upgrade, others get NotKey, and after the 12h wait anyone executes it. The path is open (no guard), so MEDIUM by the fix holds."
+  claims: "bf63f93d56f0dcfe73b6b4aa47a03a9d89738666d9569f4bb85e1c88ed049f18"
 related: [contract-048f625c-ecdsa-only-dispute-signature]
 ---
 
@@ -240,7 +282,7 @@ Unverified; read from the runtime bytecode of 0xd2184b50.
 
 What k is compared against is not read by any check (see Questions).
 
-Dormant: orderCount() is 0 (orders); an open reverts (open-today), no order in a run. Admin 0x42166ee1 (key 0x594aa03b, no code; 12h delay) can upgrade it (admin-slot, admin-key, admin-ended, key-eoa, delay).
+Rated MEDIUM: the fix is an upgrade. No order exists yet: orderCount() is 0 (orders) and an open reverts (open-today). Admin 0x42166ee1 (key 0x594aa03b, no code; 12h delay) can upgrade it: the key announces (announce-key), and after the wait anyone can carry it out (upgrade-runs, upgrade-waits). A fork run of announce, 12 hours and execute replaced the implementation.
 
 ### Checks
 
@@ -249,7 +291,7 @@ Dormant: orderCount() is 0 (orders); an open reverts (open-today), no order in a
 
 ### Questions
 
-What is k compared against, and what does opening it reveal or let someone do? Whether recovering e from E (a discrete log on BN254) is what produces a matching scalar is also not read by any check. `impact` stays empty; LOW rests on the dormant ground alone until this is answered.
+What is k compared against, and what does opening it reveal or let someone do? Whether recovering e from E (a discrete log on BN254) is what produces a matching scalar is also not read by any check. `impact` stays empty; the rating follows who can fix it until this is answered.
 
 ### History
 
@@ -259,6 +301,5 @@ What is k compared against, and what does opening it reveal or let someone do? W
 - 2026-12-12: #2164 r4-r5: removed "cannot change verdict"/"nothing taken"/"about 100 bits"/"k already revealed"; softened "600 seconds".
 - 2026-12-12: #2164 r6: restated thesis to what differential checks read; removed "discrete log of E or B"; moved to Questions.
 - 2026-12-12: #2164 r7: replaced "neither entry recovers a signature" with open-anyone/open-wrong-secret's own text; cited checks throughout.
-- 2026-12-12: #2164 r8: deleted "e=5, B=7·G, k=0x11…11" (not in the override stateDiff); now says "a matching scalar".
-- 2026-12-12: #2164 r9: dropped "multiplies the buyer's point"/"multiplies B by e": ecmul-point matches only a generic pattern.
 - 2026-12-12: #2164 r10: rewrote What happens/Evidence to copy checks' own `says` text; dropped "verdict is reported to", "twice", "stored" (all unchecked).
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on no order being open.

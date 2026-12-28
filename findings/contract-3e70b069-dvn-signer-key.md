@@ -3,8 +3,8 @@ id: contract-3e70b069-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key alone forges messages to one collection that accepts none today; its owner can drop the verifier."
+severity: MEDIUM
+justification: "One forged key approves any message; its users can drop it, but no post-quantum verifier exists to switch to."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode has ecrecover and the compare with the slot-0 signer; the one collection requiring it names no sender (peers 0); its delegate's setConfig without it passes"
   claims: "e36dacc4b22dbe2be9f2a5bb4dc06908c32efa3b08a151641098ccdd805ed559"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (0x6c64cbfc, 0x3bf8d626 recover slot 0); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "04d8fdc246d305a4443793556eef6f1d484f0373f821d4a0f044e4bd3dc45a80"
 related: [contract-3e70b069-rotate-signer-before-migrating]
 ---
 
@@ -121,7 +127,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 Unverified code. The packet functions 0x6c64cbfc and 0x3bf8d626 accept a signature by the signer in slot 0, or a call from LayerZero's executor 0x17327273 or its administrators, then call ReceiveUln302.verify and commitVerification. setSigner is owner-only and takes an address, so a new signer is an ECDSA key too.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. The collection's owner can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
 
 ### Checks
 
@@ -140,3 +146,4 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on its one collection accepting no messages today, and use never changes a rating.
