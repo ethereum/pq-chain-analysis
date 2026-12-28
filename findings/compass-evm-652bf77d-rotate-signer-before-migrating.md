@@ -2,7 +2,7 @@
 id: compass-evm-652bf77d-rotate-signer-before-migrating
 format: 2
 title: "Compass bridge users' tokens lock if validators take real code unreplaced"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If a third of validator power takes real code, tokens sent here lock; only the validators' signatures change the set."
 category: migration-notice
@@ -252,6 +252,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover validators need 2/3 power, update_valset needs current signatures, checkpoint set at valset 812/event 550, no owner/pause; verified source."
+  claims: "d6ef8232fc041914a7e025201f849c68c48b4308964f4cff4052f56a416ab487"
 ---
 
 ## What happens
