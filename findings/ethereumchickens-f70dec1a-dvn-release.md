@@ -2,7 +2,7 @@
 id: ethereumchickens-f70dec1a-dvn-release
 format: 2
 title: Game contract pays out its ETH pool on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: LOW
 justification: Forged DVN signatures pay out the pool; the owner alone can close the bridge for good once its shutdown period ends.
 category: quantum-exposure
@@ -323,13 +323,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: lzReceive (line 150-153) pays exits on 2 ECDSA DVNs (getConfig, no optional, no timeout library); bridgeClosed false and live; closeBridge (251-256) by the live owner ends it for good"
-  claims: "79b7852952dea992b23aeffd52e8712cd3252b438b2df0e1cd706750e71ee885"
+  verdict: reported
+reviews: []
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -368,3 +366,4 @@ lzReceive (line 150) checks only that the caller is EndpointV2, the source id 30
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: second reading for #2331: re-rated MEDIUM to LOW at step 2, since the owner alone can close the bridge for good once the quiet period passes.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).
