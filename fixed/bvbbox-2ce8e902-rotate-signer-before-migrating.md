@@ -91,6 +91,21 @@ checks:
   - evidence-3
   - justification
   - what
+- id: still-runs
+  call: '0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7'
+  data: '0x4d740f3d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 150000000000000000
+  reverts_with: 'mint: signature error'
+  says: 'a whitelist mint with a wrong signature passes every other test and stops at the signature'
+  for: [notes]
+- id: stock-left
+  call: '0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7'
+  fn: stockOf(uint8)(uint256)
+  args: [0]
+  is: '984'
+  says: 'boxes left on the whitelist channel'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,7 +137,7 @@ mintByWhitelist (BvbBox.sol, line 2110) recovers a signer on line 2122 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-20, recovering 0xffff…6c73; 1 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: mintByWhitelist has no end date, and channel 0 has 984 boxes left (checks `still-runs`, `stock-left`). Only the owner changes the stock (addStock, reduceStock). It last recovered a signature on record on 2022-11-20, recovering 0xffff…6c73; 1 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

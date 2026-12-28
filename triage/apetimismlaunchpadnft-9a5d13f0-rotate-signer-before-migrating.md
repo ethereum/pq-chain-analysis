@@ -84,6 +84,24 @@ checks:
   - evidence-3
   - justification
   - what
+- id: still-runs
+  call: '0x9a5d13f075f863fa5e0bafeae8d63de6a657d412'
+  data: '0x6c22e06e0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000f423f000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  reverts_with: '0x8baa579f'
+  says: 'a mint with a wrong signature passes the round test and gets as far as the signature test (InvalidSignature)'
+  for: [notes]
+- id: round-open
+  call: '0x9a5d13f075f863fa5e0bafeae8d63de6a657d412'
+  fn: currentRound()(uint256)
+  is: '1'
+  says: 'a round is open'
+  for: [notes]
+- id: supply-left
+  call: '0x9a5d13f075f863fa5e0bafeae8d63de6a657d412'
+  fn: mintableLeft()(uint256)
+  is: '299997211'
+  says: 'tokens left to mint'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -115,7 +133,7 @@ _validateNonceAndSignature (ApetimismLaunchpadNFT.sol, line 397) recovers a sign
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-10-29, recovering 0x6ceb…b34d; 0 transactions called the address in the 90 days before the block.
+- The signed functions can still run. mint needs an open round and supply left: the round reads 1, and 299,997,211 tokens are left. setSignerAddressFromSignature has no window at all. It last recovered a signature on record on 2023-10-29, recovering 0x6ceb…b34d; 0 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

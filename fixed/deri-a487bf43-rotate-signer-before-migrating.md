@@ -91,6 +91,24 @@ checks:
   - evidence-3
   - justification
   - what
+- id: still-runs
+  call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  data: '0x0d0eff890000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  reverts_with: 'Deri.mint: unauthorized'
+  says: 'a mint with a wrong signature gets as far as the signature test'
+  for: [notes]
+- id: supply
+  call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  fn: totalSupply()(uint256)
+  is: '492171334592577000000000000'
+  says: 'the DERI that exist'
+  for: [notes]
+- id: cap
+  call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  fn: maxSupply()(uint256)
+  is: '1000000000000000000000000000'
+  says: 'the most that may exist'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,7 +140,7 @@ mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-03-06; 260 transactions called the address in the 90 days before the block. 22 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: mint has no window, and 492,171,334 of at most 1,000,000,000 DERI exist (checks `still-runs`, `supply`, `cap`). It last recovered a signature on record on 2026-03-06; 260 transactions called the address in the 90 days before the block. 22 different addresses were recovered on record (a wrong signature recovers a random one).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
