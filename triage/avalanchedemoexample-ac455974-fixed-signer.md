@@ -192,10 +192,12 @@ getLatestPrice and getLatestPricesForManyAssets (view functions, AvalancheDemoEx
 - Ruled out: an ERC-1271 path for signers with code: the recovery goes straight to ecrecover and the index lookup (SignatureLib.sol line 27, AvalancheDemoConsumerBase.sol lines 19-24).
 - Ruled out: a fixed gas amount: Solidity's ecrecover forwards all available gas, so nothing fails under EIP-8151 with nobody migrating.
 - Ruled out: the keys already moved: both signer addresses have no code and nonce 0 at the block; they sign off chain.
-- Ruled out: a rated issue: the functions are view and return a price only; nothing is held or released here, and no dependent contract is known.
+- Ruled out: a rated issue: the functions are view and return a price only; nothing is held or released here.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive), so nothing on chain reads prices here. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: none holds it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: readers searched in the execution traces, none found (#6058 to #6061).

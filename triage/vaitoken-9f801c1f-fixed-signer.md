@@ -74,6 +74,20 @@ checks:
   - what
   - justification
   - notes
+- id: signer-slot
+  storage: "0x9f801c1f02af03cc240546dadef8e56cd46ea2e9"
+  slot: "0xa"
+  is: "0x00000000000000000000000072467b9c36dc52b30f2eafdeffe20be425a702b1"
+  says: "the stored trusted signer is 0x7246...02b1"
+  for:
+  - what
+  - justification
+- id: signer-code
+  code: "0x72467b9c36dc52b30f2eafdeffe20be425a702b1"
+  is: "empty"
+  says: "it has no code at the block"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -112,3 +126,4 @@ acceptRelayedCall (VAIToken.sol, line 1887) recovers a signer on line 1913 and t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: a check ties the signer to the contract.

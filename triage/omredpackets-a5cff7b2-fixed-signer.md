@@ -145,6 +145,25 @@ checks:
   - what
   - justification
   - notes
+- id: sender-reclaims
+  call: "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35"
+  data: "0x899544080000000000000000000000000000000000000000000000000000000000000002"
+  from: "0xf81dd770146f76a588b4b9719932ad69b7a6f158"
+  is: "0x"
+  says: "packet 2's sender takes the unclaimed ETH back by a direct call, with no signature"
+  for:
+  - evidence-3
+  - justification
+  - action
+  - what
+- id: others-refused
+  call: "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35"
+  data: "0x899544080000000000000000000000000000000000000000000000000000000000000002"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "Only origianl red packet owner"
+  says: "nobody else can take it"
+  for:
+  - evidence-3
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -196,3 +215,4 @@ claimPacket (line 122) pays a share of a red packet only when _verifyClaimSignat
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: census reading: the sender's own way back was run.

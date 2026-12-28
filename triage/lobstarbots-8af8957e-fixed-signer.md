@@ -25,6 +25,7 @@ activity:
   txs_90d: 7
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: recover
@@ -180,14 +181,11 @@ bookSlot (LobstarsBot.sol 117-135) requires the caller to own the token (line 11
 - Ruled out: a function that replaces the signer (the earlier row named addManager, addManagers and removeManagers): those change only the manager list in Manageable.sol; _signerAddress appears only at lines 79 and 324.
 - Ruled out: a rated issue: the recovery goes through OpenZeppelin ECDSA with all gas, and the signature is checked in the same call that uses it, so nothing breaks with nobody migrating.
 - Ruled out: funds at stake: the contract holds 0 ETH and none of its own tokens; minting and withdrawMoney use no signature.
-
-### Questions
-
-- Who holds the signer key 0x542ea56f66bbce7a7704b96fb130f08c03306061 (it has never sent a transaction)? Without that, the action cannot be addressed.
-- Has bookSlot ever been used (SlotBooked events of this address)? Logs were not read.
+- Use: the contract has logged no SlotBooked event up to the block (Etherscan's log search), so nobody has booked yet.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: action filled in; the log question answered.

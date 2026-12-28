@@ -198,13 +198,11 @@ The pool delegatecalls every entry to the unverified library 0x201c56d3…eaa2 o
 - Ruled out: Signed deposits: the pool's deposit (0xd0e30db0 -> library 0xcc135813) checks a whitelist flag, not a signature; the recovery helper is called from 0x148b9557 alone (one PUSH2 0x2b12 at 0x8b3).
 - Ruled out: Rotation through the admin call itself: it calls out from the pool, so the setter sees the pool, not the factory, as caller.
 - Ruled out: Fixed gas: the precompile gets all remaining gas.
-
-### Questions
-
-- Which addresses hold the admin flag in this pool (mapping at slot 7, byte 0 of field +2)? The setup transaction from factory 0xd15a48f4105f68eeb116f07f8415039940a3399a or the pool's logs would show whether any admin key is live.
+- Which accounts hold the admin flag is not read; the card holds whether one does or not, since anyone can pay contributors back.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

@@ -1,10 +1,10 @@
 ---
 id: bootstrapballot-1be728c9-fixed-signer
 format: 2
-title: Salty.io Airdrop 2 sign-ups stop if the fixed signer's account takes real code
+title: "Voters lose their share of 3 million SALT if the ballot's signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, voters lose their airdrop share and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "If the key takes real code, voters can't get into the 3 million SALT airdrop; nothing replaces the key or the ballot."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,7 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Authorize every remaining Airdrop 2 wallet, or open its claims, before moving the airdrop signer's account
   to real code.
@@ -190,7 +190,7 @@ related: []
 
 ## What happens
 
-This ballot adds wallets to Salty.io's Airdrop 2, which holds 3 million SALT, only with a signature from one key fixed in its code. Airdrop 2's claims are not open yet. If that key's account takes real code, no new wallet can be added. Voters cannot make it vouch; a 7702 delegation still works.
+Salty.io's Airdrop 2 holds 3 million SALT. A voter gets a share only after this ballot admits it on a signature by one key fixed in the code. If that key's account takes real code, nobody else can be admitted: they lose their share for good and can't make it vouch. Nothing replaces the key.
 
 ## Evidence
 
@@ -202,6 +202,8 @@ This ballot adds wallets to Salty.io's Airdrop 2, which holds 3 million SALT, on
 ### Mechanism
 
 authorizeAirdrop2 (BootstrapBallot.sol, lines 112-122) hashes (2, chainid, saltAmount, msg.sender) and calls SigningTools._verifySignature, which recovers with OpenZeppelin ECDSA.recover (line 26) and compares with the constant EXPECTED_SIGNER 0x1234519D... (lines 9, 28). On success it calls airdrop2.authorizeWallet(msg.sender, saltAmount). Airdrop 2 (0x6aa7...) accepts authorizeWallet only from initialDistribution().bootstrapBallot(), which is this address and is immutable in InitialDistribution; ExchangeConfig.setContracts can be called only once. authorizeWallet requires claimingStartTimestamp == 0; at the block it is 0, and Airdrop 2 holds 3,000,000 SALT. finalizeAirdrop2 (lines 126-131) can be called by anyone after claimableTimestamp2 (1717568891, June 2024) and opens claims, which closes sign-ups for good. vote() is emptied in this redeployment, so authorizeAirdrop2 is the only signed path. The signer address has no code and nonce 0 at the block. Under EIP-8151 the key stops recovering once its account has real code; nothing in this contract or in Airdrop 2 can replace it, and neither is upgradeable. Amended text: voters need the key's signature and lose their airdrop share when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+
+Rated CRITICAL: the signer is a constant, the ballot is immutable in InitialDistribution, and Airdrop 2 has no other way in and no way to send the SALT back.
 
 ### Checks
 
@@ -216,3 +218,4 @@ authorizeAirdrop2 (BootstrapBallot.sol, lines 112-122) hashes (2, chainid, saltA
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: 3,000,000 SALT is claimable only by wallets this key admits, with no update path (the census on #6058).

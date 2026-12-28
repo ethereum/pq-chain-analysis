@@ -1,5 +1,6 @@
 family	address	why
-0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0x18020aeb9867a22dbf517661f04224f1e96fd8b6	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
+0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0x2533be193a3f07650690c3aad906c1e03744dd68	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
 0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0x56a9e83b857c3b693c84c2fb3d16d97c73b2c20e	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
 0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0xce8742f9f212dd373fc15815e0fe6700b287c497	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
 0x25b206f1d7c269e5ae8503953030c7a0c98c2193f217a09e00e13b88bcc71ff1	0xf1fadee45fdde3058cf3d142ff586aa447741783	check holdings gives FAIL: 41999999999580 here, and the card's what rest on it; an earlier token named test, same owner, whose holdings differ from the card's 1,000,000
