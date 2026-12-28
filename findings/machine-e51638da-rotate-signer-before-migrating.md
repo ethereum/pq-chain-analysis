@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: updateSpokeCaliberAccountingData is ungated (Machine.sol:469-473) and checks 13 of 19 Wormhole guardian ecrecovers (CoreBridge.sol:51,332); updateTotalAum reverts stale at the block; node reads match."
   claims: "5c70971564cb26256a735df505e866860cb8a608b9519509c163611a1063ea27"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CoreBridge compares each ecrecover result with Wormhole's guardian key, 13 of 19 (source checks); the update path has no caller gate and is dormant, stale Base data; redeem prices from stored total (Machine.sol 437-462)"
+  claims: "51eed0be9a34cb39fe6ec6d99bc69af26c5a44b79a2c2557a48972957c7e550c"
 related: []
 ---
 

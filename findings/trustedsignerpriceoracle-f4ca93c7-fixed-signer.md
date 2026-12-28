@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Refuter disagreed on the action's wording only; corrected"
   claims: "deaa6a13cde5d6dd58a20d50c23004e9db55dde49b8d27ef856828e62ea531ef"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _postPrice requires the recovered signer to equal the immutable trustedPriceSigner (lines 88-106, 55); no setter or proxy; the path is open and the checked oracle skips this source"
+  claims: "677a89b4884d5648c3a108f5674ec58bb7898db7ac0854337d193afb5b50db0e"
 related: []
 ---
 

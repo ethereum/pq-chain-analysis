@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "3037b47d9e1e8ffcec2cac6262c75acae4e0488762095d70c323331296d1ddc1"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the five signers are constructor immutables (imm, ctor) and idx reverts for any other recovered address; no setter exists, updatePrice has no pause, readers record sets the rating"
+  claims: "607cc3d957eefccec838320cc97e47294c29e31d4c1223d57e25902f2b72c996"
 related: []
 ---
 
