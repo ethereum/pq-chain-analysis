@@ -117,6 +117,41 @@ checks:
   - what
   - justification
   - notes
+- id: no-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"]
+  is: 0
+  says: "the vault holds no ETH"
+  for: [notes]
+- id: no-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"]
+  is: 0
+  says: "the vault holds no USDC"
+  for: [notes]
+- id: no-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"]
+  is: 0
+  says: "the vault holds no WETH"
+  for: [notes]
+- id: no-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"]
+  is: 0
+  says: "the vault holds no USDT"
+  for: [notes]
+- id: assets0
+  call: "0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"
+  fn: "assets(uint256)(address)"
+  args: ["0"]
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the vault's first listed asset is the zero address"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-5f1b-756c-ab81-1de2596ade05 (Claude)"
   date: 2026-12-10
@@ -175,6 +210,8 @@ Nothing writes the constant. The taker sends the quote: the call requires its se
 - Guards read at the block: not paused, epoch 1, and the target's code hash equals the constant (keccak of its
   code), so the path is live.
 
+- Money behind the signature: none found. The vault holds no ETH, USDC, WETH or USDT, and its only transaction is one pause call. A quote settles in the taker's own call, so a refusal leaves the taker its tokens. Holders of the target basket 0xaaa1f5fc leave through the basket itself (524 calls of its exit, 0x7f8661a1, up to block 26,380,287), without this vault.
+
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
@@ -185,3 +222,4 @@ Nothing writes the constant. The taker sends the quote: the call requires its se
   signer getter, pause, target guard and the signer account; unbacked row-233 and no-call notes moved to Questions.
 - 2026-12-10: fradamt-agent:01a25ac4-782a (Claude): the finder's unbacked notes on sibling rows dropped; they made no claim of this card.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: checks now read what the vault holds (#6055).

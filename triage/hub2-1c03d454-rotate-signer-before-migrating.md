@@ -1,10 +1,10 @@
 ---
 id: hub2-1c03d454-rotate-signer-before-migrating
 format: 2
-title: Bridge validators must rotate their keys before moving to real code
+title: "Deposits to this bridge stay locked if enough of its validators take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If enough validators take real code, payouts stop and users can''t make one vouch; the guardian can move the money.'
+severity: CRITICAL
+justification: "Users' deposits would be locked for good: a payout and a new validator set both need the same validators to sign."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Replace any validator key with updateValset before moving that validator's account to real code.
+action: "Sign new keys into the set with updateValset before the validators' accounts take real code, or retire the bridge."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -135,6 +135,13 @@ checks:
   - what
   - justification
   - notes
+- id: open-deposit
+  source: "0x1c03d454272382aaff97b46fe0f6cd66a65857c1"
+  file: "Hub2.sol"
+  lines: [986, 1004]
+  has: "IERC20(_tokenContract).safeTransferFrom(msg.sender, address(this), _amount);"
+  says: "any user can deposit; the function has no pause and no end"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,7 +176,7 @@ related: []
 
 ## What happens
 
-The bridge accepts batches and validator changes when validators above the power threshold sign with ECDSA. If too many move to real code, both stop and users can't make a validator vouch; the guardian can still move its tokens to a new contract. It holds no ETH and saw one event, before 2022.
+Anyone can deposit tokens into this bridge, and it pays out only when validators above the power threshold sign. A new set needs the same signatures. If too many take real code, both stop for good. It has had no deposit yet, but deposits are open. The guardian can move the tokens, to its own choice.
 
 ## Evidence
 
@@ -179,7 +186,7 @@ The bridge accepts batches and validator changes when validators above the power
 
 ### Mechanism
 
-checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-600), which requires ecrecover to return the listed validator, and sums the powers until above state_powerThreshold. updateValset (lines 672-743) and submitBatch use it; updateValset stores a new validator checkpoint signed by the current set, so a key can be replaced without a code change. state_lastEventNonce is 2 at the block and at block 14,000,000, and 1 just before block 13,727,845: one valset update, no batch or deposit since. A relayer brings the validators' signatures; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the guardian's panicHalt.
+checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-600), which requires ecrecover to return the listed validator, and sums the powers until above state_powerThreshold. updateValset (lines 672-743) and submitBatch use it; updateValset stores a new validator checkpoint signed by the current set, so a key can be replaced without a code change. state_lastEventNonce is 2 at the block and at block 14,000,000, and 1 just before block 13,727,845: one valset update, no batch or deposit since. A relayer brings the validators' signatures; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). No update path: the contract is not upgradeable, and only signatures change the set. The guardian's panicHalt sends tokens to an address it names. An owner's or guardian's own choice to pay is no way out for users (the census on #6055). Empty today, but transferToChain has no pause or end, so the next deposit is caught: rated like the same design in use, CRITICAL.
 
 ### Checks
 
@@ -192,3 +199,4 @@ checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-60
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: deposits are open, and the guardian's panicHalt is no way out for users (#6055).
