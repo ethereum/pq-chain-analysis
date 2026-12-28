@@ -2,7 +2,7 @@
 id: diamond-9807c507-signer-upgrade-only
 format: 2
 title: Launchpad's early-buy signer must not move to real code if sales reopen
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the early purchase and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -378,6 +378,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signer check, the fix path, the dormancy stated and the rating rest on passing checks of the code and the node at the block."
   claims: "f60827964db9bc83ab843812912d699f8c8432b38b621810d3510636c5f2d4c7"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sale ended in April 2024 and the factory has no signer getter, so the path is shut; reopening needs two upgrades by its admins; no funds behind it; 36 checks ok."
+  claims: "94269df8c92c7a3e914267f2a7794b268b267652f8aae062c4fa6dd34e19caaa"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: dn4d-f3bf669d-fixed-signer
 format: 2
 title: Oculus NFT affiliate mints stop if the fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, affiliates lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate (DN4D.sol:2158-2160) requires ECDSA from config.affiliateSigner, written only in the constructor (1873); config() and owner() read 0x97918ea7 at the block"
   claims: "a473130bfee522a15cce43efdd4c8f0e2f20e206c04d42908d07e2f23ffd5ac7"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Affiliate mints need a constructor-set signer (also the owner); plain mints skip the signature; only the referral mint is refused; nothing held behind it"
+  claims: "83705ad4b40f3308e3d25ef4e54d76f02fa9401f179ca7a8ae45002db68aea8a"
 related: []
 ---
 

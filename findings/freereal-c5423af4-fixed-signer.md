@@ -2,7 +2,7 @@
 id: freereal-c5423af4-fixed-signer
 format: 2
 title: Free REAL claims stop if the claim signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FreeREAL (verified): claims pay only when the signature recovers to the immutable signerAddress 0x1174...8b69 (no code, nonce 0), ECDSA only; 4 of 5,000 REAL claimed; 3 of 5 team wallets can withdr..."
   claims: "eed6e3739c48ada6565b57a0700fa6661e8e59c7c4a8c758d73bc87737094945"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the 1 REAL claim is lost; the 4,996 REAL stock is the operator's and 3 of 5 team wallets withdraw it by direct call (7-day timelock); signer immutable, so third-party."
+  claims: "7297b5ea5e8d06e2530ceb02e51056bd92aa95bfd01983cf332f1c2631b7a986"
 related: []
 ---
 
