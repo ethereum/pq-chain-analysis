@@ -1,10 +1,10 @@
 ---
 id: contract-ba418fa6-fixed-signer
 format: 2
-title: Account module stops once its fixed co-signer key takes real code
+title: 'Smart accounts lock if this module''s fixed co-signer takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the operator moves key 0x5e028b8c to real code; neither contract can change it.
+severity: CRITICAL
+justification: 'If the key takes real code, accounts with only this module can''t move anything; nobody can replace the key or vouch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,9 +21,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: no-vouch
-action: Keep key 0x5e028b8c off real code, or move accounts to a module with a replaceable co-signer first.
+action: 'Keep key 0x5e028b8c off real code (an EIP-7702 delegation is fine), and give each account another module first.'
 evidence_level: bytecode
 checks:
 - id: code
@@ -110,6 +110,26 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: "only-module"
+  call: "0x3571aab86a72f65ca27b12a6997b23f23372b256"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [["0xba418fa699622de824b258c61eb150ed7a13967b"], "0x0000000000000000000000000000000000000001"]
+  says: "a real account has this module enabled and no other"
+  for:
+  - what
+  - justification
+  - notes
+- id: "owner-refused"
+  call: "0x3571aab86a72f65ca27b12a6997b23f23372b256"
+  data: "0xb61d27f60000000000000000000000009999999999999999999999999999999999999999000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xd23ed73ce22fd6794ef5b16a3262127e8ad33c26"
+  reverts_with: "0xe6fce6a5"
+  says: "the account refuses its owner's direct call: operations go through the module"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,7 +170,7 @@ related: []
 
 ## What happens
 
-This module validates each smart account's operations with the owner's ECDSA signature and a fixed co-signer key that nothing can replace. If the co-signer's account takes real code, every account using the module fails: the co-signer doesn't send the operations, so no holder can make it vouch.
+This module lets a smart account act only when its owner signs and a co-signer, fixed in the code, agrees on one key's signature. If that key's account takes real code, accounts with only this module can't move their funds or change modules, and their owners can't make it vouch.
 
 ## Evidence
 
@@ -160,7 +180,7 @@ This module validates each smart account's operations with the owner's ECDSA sig
 
 ### Mechanism
 
-Unverified, non-proxy module (fork of Biconomy Smart Account v2's ECDSA ownership module). validateUserOp recovers the account owner's signature with ecrecover and static-calls the constant co-signer 0x82eace5d; a false answer jumps to the failure return. The co-signer recovers against its stored signer 0x5e028b8c in mode 0 (active); its owner() is zero, so neither signer nor mode can change. Account 0x3571aab8 has this module enabled with owner 0xd23ed73c.
+Unverified, non-proxy module (fork of Biconomy Smart Account v2's ECDSA ownership module). validateUserOp recovers the account owner's signature with ecrecover and static-calls the constant co-signer 0x82eace5d; a false answer jumps to the failure return. The co-signer recovers against its stored signer 0x5e028b8c in mode 0 (active); its owner() is zero, so neither signer nor mode can change. Account 0x3571aab8 has this module enabled with owner 0xd23ed73c. Account 0x3571aab8 has this module and no other, and refuses its owner's direct call to execute, so it can't leave the module without the co-signer. Still no-vouch: the check runs in validation, before the co-signer's key can run. Rated CRITICAL: others' funds would lock for good, and no update path exists. contract-82eace5d is the co-signer's own card.
 
 ### Checks
 
@@ -169,13 +189,10 @@ Unverified, non-proxy module (fork of Biconomy Smart Account v2's ECDSA ownershi
 - Ruled out: breaks by itself (gas): the recovery forwards all gas; no fixed amount.
 - Ruled out: each account owner's own key: an owner moving its own account loses only its own access; it is not the fixed key here.
 
-### Questions
-
-- Can an account that enabled module 0xba418fa6 still act (disable the module, move funds) when the co-signer refuses every signature, for example through another enabled module? This decides whether the accounts' funds lock (impact) or only this module stops.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-24: #5004: still `no-vouch`: the co-signer is not the holder.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: an account with only this module can't leave it, so its owner's funds lock (#6011).
