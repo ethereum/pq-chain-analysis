@@ -4,7 +4,7 @@ format: 2
 title: Honest DKG submitters can be slashed when a signer's account takes real code
 status: confirmed
 severity: HIGH
-justification: "A timelocked 6-of-N Safe can upgrade the registry; only the signer's own code could vouch, which the submitter cannot."
+justification: "A signer's real code slashes the submitter; governance can zero the slashing amount or a timelocked Safe can upgrade."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x97bb9beebad6873b70e694c6a97a8a933ba85724'
   name: EcdsaDkgValidator
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x97bb9beebad6873b70e694c6a97a8a933ba85724#code
   copies: 3
   family: c7877dc4855722a5f03bf4c0c064af61
@@ -24,12 +24,19 @@ value:
   basis: held
 activity: {}
 impact: funds-loss
-action: Upgrade the registry to check signatures at submission, or stop treating a signer's real code as a malicious
-  result.
+action: Set the malicious-DKG slashing amount to zero, or upgrade the registry to check signatures at submission.
 evidence_level: source
 checks:
+- id: name
+  source: '0xd156db4063f0d2be4a945fd8cd575ee3d3e1043a'
+  file: contracts/EcdsaDkgValidator.sol
+  line: 40
+  has: contract EcdsaDkgValidator {
+  says: the verified implementation source declares EcdsaDkgValidator
+  for:
+  - name
 - id: ecdsa
-  source: '0x97bb9beebad6873b70e694c6a97a8a933ba85724'
+  source: '0xd156db4063f0d2be4a945fd8cd575ee3d3e1043a'
   file: contracts/EcdsaDkgValidator.sol
   line: 250
   has: address recoveredAddress = hash.recover(current);
@@ -38,7 +45,7 @@ checks:
   - evidence-1
   - what
 - id: compare
-  source: '0x97bb9beebad6873b70e694c6a97a8a933ba85724'
+  source: '0xd156db4063f0d2be4a945fd8cd575ee3d3e1043a'
   file: contracts/EcdsaDkgValidator.sol
   lines:
   - 252
@@ -50,7 +57,7 @@ checks:
   - justification
   - what
 - id: oz-revert
-  source: '0x97bb9beebad6873b70e694c6a97a8a933ba85724'
+  source: '0xd156db4063f0d2be4a945fd8cd575ee3d3e1043a'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
   lines:
   - 157
@@ -218,6 +225,49 @@ checks:
   for:
   - action
   - justification
+- id: governance
+  call: '0x827118841f6da1a440301bcac5912f56d689976d'
+  fn: governance()(address)
+  is: '0xd68cfe292e17d20f28b5b372c3b8d3dcab1becb4'
+  says: the registry's governance is 0xd68cfe29
+  for:
+  - action
+  - justification
+- id: gov-code
+  code: '0xd68cfe292e17d20f28b5b372c3b8d3dcab1becb4'
+  is: empty
+  says: governance is an account without code
+  for:
+  - action
+  - justification
+- id: gov-nonce
+  nonce: '0xd68cfe292e17d20f28b5b372c3b8d3dcab1becb4'
+  is: 140
+  says: governance has sent 140 transactions
+  for:
+  - notes
+- id: set-slash-zero
+  call: '0x827118841f6da1a440301bcac5912f56d689976d'
+  fn: updateSlashingParameters(uint96)()
+  args:
+  - 0
+  from: '0xd68cfe292e17d20f28b5b372c3b8d3dcab1becb4'
+  is: []
+  says: governance can set the malicious DKG slashing amount to zero
+  for:
+  - action
+  - justification
+- id: set-slash-other
+  call: '0x827118841f6da1a440301bcac5912f56d689976d'
+  fn: updateSlashingParameters(uint96)()
+  args:
+  - 0
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: Caller is not the governance
+  says: another account cannot set the slashing amount
+  for:
+  - action
+  - justification
 - id: copy1-pool
   call: '0x0125c8977a02b2fa3970b1ed9af02f5bedd4ef27'
   fn: sortitionPool()(address)
@@ -277,7 +327,7 @@ checks:
   for:
   - notes
 - id: sig-limit
-  source: '0x97bb9beebad6873b70e694c6a97a8a933ba85724'
+  source: '0xd156db4063f0d2be4a945fd8cd575ee3d3e1043a'
   file: contracts/EcdsaDkgValidator.sol
   lines:
   - 164
@@ -363,6 +413,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
   claims: "5829cf46ff45acd199288a150bc7fe7305289f55759b72324025c8318bd8a490"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the governance zero-slash fix and the implementation-source checks hold."
+  claims: "b35d16ff1e87413fee056ac889598527ef26e37744e3802df639c803573d6893"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the governance zero-slash fix and the implementation-source checks hold."
+  claims: "eeb749d41dbdd40148cd19c28e6b17e2c44666c8c7b475643ebc1eb95a7f44f1"
 related: []
 ---
 
@@ -379,7 +441,7 @@ This validator re-checks operators' signatures on a key-generation result when i
 
 ### Mechanism
 
-Wallet registry 0x82711884 (proxy, implementation 0xd156db40) stores this address as its DKG validator (slot 152). Operators sign the DKG result off-chain; one submits it, and during the challenge period (115 blocks) anyone can call challengeDkgResult. EcdsaDkg.challengeResult calls validate() in a try: a valid result reverts the challenge, a false return or a revert marks the result malicious; challengeDkgResult then seizes the submitter's stake (400e18 at the block) and pays the challenger. validateSignatures recovers each 65-byte signature with OpenZeppelin ECDSA.recover and compares it with the operator address from the sortition pool. Under EIP-8151 ecrecover returns nothing for an operator whose account has real code: ECDSA.recover reverts ('invalid signature'), validate reverts, and the catch branch slashes the submitter. A signer can trigger this on purpose by moving to real code after signing. An EIP-7702 delegation still recovers. The registry sets the validator once (EcdsaDkg.init) and has no setter; the fix is an upgrade of the registry proxy, whose ProxyAdmin 0x7affa05f is owned by a timelock (1-day delay). Registry governance (an EOA with nonce 140) can also lower the slashing amount with updateSlashingParameters.
+Wallet registry 0x82711884 (proxy, implementation 0xd156db40) stores this address as its DKG validator (slot 152). Operators sign the DKG result off-chain; one submits it, and during the challenge period (115 blocks) anyone may call challengeDkgResult. EcdsaDkg.challengeResult calls validate() in a try: a valid result reverts the challenge, a false return or a revert marks the result malicious; challengeDkgResult then seizes the submitter's stake (400e18 at the block) and pays the challenger. validateSignatures recovers each 65-byte signature with OpenZeppelin ECDSA.recover and compares it with the operator address from the sortition pool. Under EIP-8151 ecrecover returns nothing for an operator whose account has real code: ECDSA.recover reverts ('invalid signature'), validate reverts, and the catch branch slashes the submitter. A signer can trigger this on purpose by moving to real code after signing. An EIP-7702 delegation still recovers. The registry sets the validator once (EcdsaDkg.init) and has no setter. One fix is an upgrade of the registry proxy (ProxyAdmin 0x7affa05f, a one-day timelock). Another is governance 0xd68cfe29 (no code, nonce 140), which calls updateSlashingParameters(0) to zero the malicious DKG slashing amount; another caller reverts 'Caller is not the governance' (WalletRegistry.sol 622-628).
 
 Rated HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without the update.
 
@@ -388,9 +450,9 @@ Rated HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for operators with code: validateSignatures has none (lines 245-255).
 - Ruled out: this address being unused: its registry (above) owns sortition pool 0xde8f101e, which has three operators, none with code at the block, and locked a DKG at block 24,698,334.
-- Ruled out: a gas break by itself: challengeDkgResult requires 50,000 gas left at its end (lines 853 and 461-466). A call keeps back 1/64, so a validator that ran out of gas would have had about 63 x 50,000 = 3.15M. Claude's fork replay of tBTC's last DKG approval (tx 0xdad12778…, block 26,409,794: 3,263,068 gas today, 3,347,668 under the pinned EIP-8151, 104 recoveries) bounds validate() at about 2.9M today and 2.97M under it, so nobody can fake an out-of-gas failure; the amended price is lower. Results hold at most 100 signatures (lines 164-166). The replay is not in this dossier.
-- Ruled out: copies 0x0125c897 (pool 0xc2731fb2) and 0x66efd639 (pool 0x5d83c4fa) validate other pools; each is its own row and was not judged here.
-- Ruled out: the registry's own signature checks (inactivity claims, wallet signatures) belong to the registry's row.
+- Ruled out: a gas break by itself: challengeDkgResult requires 50,000 gas left at its end (lines 853 and 461-466). A call keeps back 1/64, so a validator that ran out of gas would have had about 63 x 50,000 = 3.15M. Claude's fork replay of tBTC's last DKG approval (tx 0xdad12778…, block 26,409,794: 3,263,068 gas today, 3,347,668 under the pinned EIP-8151, 104 recoveries) bounds validate() at about 2.9M today and 2.97M under it, so nobody can fake an out-of-gas failure; the amended price is lower. Results hold at most 100 signatures (lines 164-166).
+- Ruled out: copies 0x0125c897 and 0x66efd639 validate other pools; each is its own row.
+- Ruled out: the registry's own signature checks belong to the registry's row.
 
 ### History
 
@@ -398,4 +460,5 @@ Rated HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
 - 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the honest submitter is slashed without the update.
+- 2026-12-28: added the governance zeroing fix.
 
