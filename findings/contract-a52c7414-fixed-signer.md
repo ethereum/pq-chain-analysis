@@ -2,7 +2,7 @@
 id: contract-a52c7414-fixed-signer
 format: 2
 title: "Payouts stop once the one signing key's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If the key takes real code, payers can't send a payout and can't make it vouch; nothing replaces it."
 category: migration-notice
@@ -72,7 +72,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL with unfixed: third-party holds: the key is constant in the code, only the payout stops (nothing locked), and the payer can't make the signer vouch; same as ~1,000 sibling cards."
+  claims: "2c761e5c029e33d29f2fe77e5f257f7e5fa05a9b8c533c903c90fcd7d3331f93"
 related: []
 ---
 
