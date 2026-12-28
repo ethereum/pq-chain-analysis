@@ -12,7 +12,7 @@ as_of: 2026-12-28
 block: 26728200
 contract:
   address: "0x37a37a79852b22d2cb033e45d8b9ccc96c7ba984"
-  name: ""
+  name:
   project:
   label:
   code: verified
