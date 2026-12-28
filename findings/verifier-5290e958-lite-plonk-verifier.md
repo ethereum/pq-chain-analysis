@@ -4,8 +4,7 @@ format: 2
 title: zkSync Lite verifier accepts BN254 PLONK proofs a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: Forgeable BN254 proofs, but rollup is in exodus mode so proofs release nothing; no fix needed while
-  that holds.
+justification: "zkSync Lite shut down and refuses block proofs; only its upgrade master can reopen it, and users claim elsewhere."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -82,6 +81,57 @@ checks:
   says: exit proofs verified with the old PLONK verifier
   for:
   - what
+- id: exodus
+  call: "0xabea9132b05a70803a4e85094fd0e1800777fbef"
+  fn: "exodusMode()(bool)"
+  is: true
+  says: "zkSync Lite is in exodus mode"
+  for: [what, justification, notes]
+- id: target
+  call: "0xabea9132b05a70803a4e85094fd0e1800777fbef"
+  fn: "getTarget()(address)"
+  is: "0x803b96fa3ce086a722cb6c1e2c79d304c8a263ff"
+  says: "its implementation is 0x803b96fa"
+  for: [justification, notes]
+- id: prove-refused
+  source: "0x803b96fa3ce086a722cb6c1e2c79d304c8a263ff"
+  file: "cache/solpp-generated-contracts/ZkSync.sol"
+  lines: [568, 569]
+  has: "requireActive();"
+  says: "proveBlocks first requires that the rollup is active"
+  for: [justification, what, notes]
+- id: active-body
+  source: "0x803b96fa3ce086a722cb6c1e2c79d304c8a263ff"
+  file: "cache/solpp-generated-contracts/Storage.sol"
+  lines: [197, 198]
+  has: "require(!exodusMode, \"L\");"
+  says: "requireActive reverts in exodus mode"
+  for: [justification, notes]
+- id: gatekeeper
+  call: "0xabea9132b05a70803a4e85094fd0e1800777fbef"
+  fn: "getMaster()(address)"
+  is: "0x38a43f4330f24fe920f943409709fc9a6084c939"
+  says: "the upgrade gatekeeper 0x38a43f43 is the proxy's master"
+  for: [justification, notes]
+- id: master
+  call: "0x38a43f4330f24fe920f943409709fc9a6084c939"
+  fn: "getMaster()(address)"
+  is: "0xe24f4870ab85de8e356c5fc56138587206c70d99"
+  says: "the gatekeeper answers to the Safe 0xe24f4870"
+  for: [justification, notes]
+- id: claims
+  source: "0x803b96fa3ce086a722cb6c1e2c79d304c8a263ff"
+  file: "cache/solpp-generated-contracts/ZkSync.sol"
+  lines: [185, 197]
+  has: "l1ClaimDistributor = _claimDistributor;"
+  says: "the shutdown stores a claim contract and its Merkle root, which pay users without this verifier"
+  for: [justification, notes]
+- id: no-exit-call
+  bytecode: "0x803b96fa3ce086a722cb6c1e2c79d304c8a263ff"
+  has: "f7e13636"
+  absent: true
+  says: "zkSync Lite's implementation does not hold the selector of verifyExitProof"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -95,13 +145,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zkSync Lite is in exodus mode and refuses block proofs; only its upgrade master can change that; users claim from a Merkle distributor."
+  claims: "30bcaebb66fda901b1671a22b5e8cb751ba7339b42e6168e07dfb6467f255a2a"
 related: []
 ---
 
 ## What happens
 
-This verifier checks zkSync Lite block proofs and exit proofs as PLONK proofs on BN254, using the pairing precompile. A quantum attacker who recovers the setup trapdoor could forge proofs that this check accepts.
+This verifier checks zkSync Lite block proofs and exit proofs as PLONK proofs on BN254, using the pairing precompile. A quantum attacker who recovers the setup trapdoor could forge proofs that this check accepts. zkSync Lite has shut down and takes no block proofs.
 
 ## Evidence
 
@@ -112,15 +168,15 @@ This verifier checks zkSync Lite block proofs and exit proofs as PLONK proofs on
 
 ### Mechanism
 
-Verifier.verifyAggregatedBlockProof (Verifier.sol lines 22-46) calls verify_serialized_proof_with_recursion, which reaches verify_recursive (PlonkCore.sol 978-1008); this runs aggregate_for_verification and then PairingsBn254.pairingProd2 (line 1006), which calls pairing (233-253), the precompile at address 8 (line 249). verifyExitProof (48-80) uses verify_old on the same curve. Soundness rests on the BN254 trusted setup and discrete log. Per kev, the only caller, ZkSync.proveBlocks, reverts under requireActive since exodus mode is set, and funds moved to a claim distributor, so a forged proof releases nothing.
+Verifier.verifyAggregatedBlockProof (Verifier.sol lines 22-46) calls verify_serialized_proof_with_recursion, which reaches verify_recursive (PlonkCore.sol 978-1008); this runs aggregate_for_verification and then PairingsBn254.pairingProd2 (line 1006), which calls pairing (233-253), the precompile at address 8 (line 249). verifyExitProof (48-80) uses verify_old on the same curve. Soundness rests on the BN254 trusted setup and discrete log. ZkSync.proveBlocks calls this verifier, but first requires that the rollup is active, and exodus mode is set (exodus, prove-refused, active-body).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: The verifier holds no funds itself
-- Ruled out: verifyExitProof is no longer called by the current ZkSync implementation (per kev)
+- Ruled out: verifyExitProof is no longer called by the current ZkSync implementation (no-exit-call)
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): exodus mode refuses block proofs, only the upgrade master can change the code, and users claim from a distributor by Merkle proof. Exodus mode and the master are now checked.

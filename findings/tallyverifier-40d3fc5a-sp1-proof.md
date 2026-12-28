@@ -4,7 +4,7 @@ format: 2
 title: TallyVerifier accepts vote tallies on SP1 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: 'A forged tally could misstate a round''s payout, but only an allowlisted prover submits and the owner can pause.'
+justification: "A forger also needs the one prover's key, 0xb265ea1b; the owner can put a new account in its place by simple calls."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Prove tallies on a post-quantum SP1 route of the gateway, and pause submitTallyProof until one exists.'
+action: "Make a post-quantum account the prover and take 0xb265ea1b off the list."
 evidence_level: source
 checks:
 - id: not-paused
@@ -163,6 +163,46 @@ checks:
   is: '0'
   says: the registry's staking token, WETH, held by the registry at this block
   for: [notes]
+- id: "prover-key"
+  nonce: "0xb265ea1b2d7a7a85bf7d60244922da384687a2cb"
+  min: 5
+  says: "it has sent transactions, so its public key is known"
+  for: [justification, notes]
+- id: "provers-all"
+  logs: "0x40d3fc5a049626f4e4f102d49e58a50ed0fc9867"
+  topic: "0x56638d7a1c8c7dc19f7ef3988ea75da589ae5d168c8837098b31d62bc2ebeb20"
+  from: 25330418
+  to: 26588000
+  count: 1
+  says: "from its deployment to the block one prover was ever listed"
+  for: [justification, notes]
+- id: "prover-new"
+  call: "0x40d3fc5a049626f4e4f102d49e58a50ed0fc9867"
+  data: "0x5490b818000000000000000000000000cccccccccccccccccccccccccccccccccccccccc0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x4b55fa101dfa399af2fcda83bb9e77bca0009418"
+  is: "0x"
+  says: "the owner can allowlist another account"
+  for: [justification, action, notes]
+- id: "prover-drop"
+  call: "0x40d3fc5a049626f4e4f102d49e58a50ed0fc9867"
+  data: "0x5490b818000000000000000000000000b265ea1b2d7a7a85bf7d60244922da384687a2cb0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x4b55fa101dfa399af2fcda83bb9e77bca0009418"
+  is: "0x"
+  says: "and take 0xb265ea1b off the list"
+  for: [action, notes]
+- id: "prover-new-other"
+  call: "0x40d3fc5a049626f4e4f102d49e58a50ed0fc9867"
+  data: "0x5490b818000000000000000000000000cccccccccccccccccccccccccccccccccccccccc0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x118cdaa7"
+  says: "another account cannot"
+  for: [notes]
+- id: "owner-multisig"
+  call: "0x4b55fa101dfa399af2fcda83bb9e77bca0009418"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the owner is a multisig that needs three signatures"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -175,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitTallyProof (TallyVerifier.sol:105-122) is prover-only and pausable, and checks the SP1 proof via the immutable gateway, whose unfrozen v6.1.0 route runs a BN254 Groth16 verifier; PQ-7 fits and LOW holds."
   claims: "bd2013fc772c0b0a34722166bbbcf3376246797644be755c64972c9c342a0f36"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: one prover was ever listed (provers-all); the owner lists a new account and drops 0xb265ea1b (prover-new, prover-drop); the owner is a 3-of-5 Safe, named in the notes."
+  claims: "fc22ea920d4644995e7ac357251fef47b56bf2104922829357539efe80696e38"
 related: []
 ---
 
@@ -193,6 +239,8 @@ TallyVerifier records voting tallies in its VoteRegistry, which pays out each ro
 
 submitTallyProof (105-145) is open only to allowlisted provers while not paused (109), checks the round's status, calls the immutable gateway (122), validates the public values against the round and forwards the tally to the VoteRegistry (129). The registry accepts tallies only from this contract (registry 546, registry-trusts) and pays a round's matching pool and voters' deposits to its splitters by the recorded amounts (781-784); a guardian can void a tally (630). With a forged proof the prover could record a tally the votes do not support; nobody else can submit one. The prover that has submitted here is one code-less account (prover, prover-eoa), and the owner is a 171-byte contract. The owner can pause (77), and the gateway's route is chosen by the proof, so a post-quantum route on the gateway serves this contract. One known operator: LOW. The registry holds no WETH at this block (registry-empty), so nothing is at stake there now; usd stays 0.
 
+Rated LOW (exposure rubric, step 3; the census on #5908: a role that one call gives to a new account). The owner lists a post-quantum account and removes 0xb265ea1b; a forged proof then has no way in. The owner, which could list a prover again, is the Safe 0x4b55fa10 (3 of 5 ECDSA owners). It has no card of its own; its keys are a wallet's question (PQ-12). Pausing is no fix: it stops the payouts.
+
 ### Checks
 
 - eth_getCode at block 26,588,000: 4,429 bytes
@@ -208,3 +256,4 @@ submitTallyProof (105-145) is open only to allowlisted provers while not paused 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read in full by CPerezz:01a1f881 for #668: the contract and its registry from verified source, and the prover from the node. Rated LOW (step 2) as its sibling tallyverifier-11f40d8c-sp1-proof is: submission is limited to allowlisted provers and the owner can pause; the registry's guardian can void a tally.
+- 2026-12-28: LOW kept for another reason: one call gives the prover role to a new account. The old action waited for a proof route that doesn't exist. The reason and the action name the prover, the notes the owner multisig (the census's ruling of 04:31 UTC on #5908).

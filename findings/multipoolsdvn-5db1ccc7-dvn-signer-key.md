@@ -3,8 +3,8 @@ id: multipoolsdvn-5db1ccc7-dvn-signer-key
 format: 2
 title: "LayerZero verifier of five launch tokens rests on one forgeable key"
 status: confirmed
-severity: CRITICAL
-justification: "One forged key mints these tokens without a cap, and nobody can move them to another verifier."
+severity: MEDIUM
+justification: "One forged key mints five tokens without a cap; the verifier's owner can hand it to a contract with another check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Stop bridging, remove the signer, and move holders to a token whose messages are checked with a post-quantum signature."
+action: "Hand the verifier to a contract that checks a post-quantum signature and sets a fresh signer for one message at a time."
 evidence_level: executed
 checks:
 - id: "recover"
@@ -196,7 +196,10 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000002b9ef0326d7ec3363c0000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000409f9cbc7c4a04c22000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000006c3e8ceee9c8c7f85c000000"
   says: "a delivered message mints 20 billion BUGFINDER: balance 0 to 20,000,000,000"
   for: ["what", "justification", "notes", "evidence-2", "whose"]
-
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
+  says: "the record of the fork run: a contract with its own check in charge, one BUGFINDER message delivered, forgeries refused"
+  for: [what, justification, action, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -215,18 +218,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, forge and forge-refused show the stored signer's signature accepted; five tokens require it alone and their owners cannot switch verifier."
   claims: "661be90833cb5bdd7cbe0c36a3f7b31eb8d405938f1818601a326865a48ac2cc"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover (MultiPoolsDVN.sol:192-193), forge and forge-refused show the stored signer alone approves; five tokens require it and their launch contracts have no setConfig; owner-set-signers run at f4c38d4b delivers one BUGFINDER message through the new owner, forgeries refused: MEDIUM by the one-time-signer route, named on the card."
+  claims: "1de2204620eff51f6dd4a1272a5846cfac4aad1a347b6568d046d9bcd4fc1224"
 related: [multipoolsdvn-5db1ccc7-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on one ECDSA signature. Five MultiPools tokens trust it alone. A quantum attacker who derives the key can mint any of them without a cap. Its owner can only stop that by closing the bridge, which strands tokens on other chains.
+This LayerZero verifier approves cross-chain messages on one ECDSA signature. Five MultiPools tokens trust it alone. A quantum attacker who derives the key can mint any of them without a cap. Its owner can end that by handing control to a contract with another check.
 
 ## Evidence
 
 - The [verifier](https://etherscan.io/address/0x5db1ccc7f96c0e08e584a5c976bf7339155fd649#code) lets any account pass a message that carries one signature by the stored signer, checked with ecrecover.
 - [BUGFINDER](https://etherscan.io/address/0xe2432118b34c36d0f8f1085e57e6f923190df964) mints on such a message. Its only pool on Ethereum holds almost no ETH, so a forged mint could be sold for nearly nothing today.
-- [The verifier's owner](https://etherscan.io/address/0x75d8bd874bf1c3141d4850229daa3cbf8f5576ab) can retire the signer. Nobody can move the tokens to another verifier.
+- [The verifier's owner](https://etherscan.io/address/0x75d8bd874bf1c3141d4850229daa3cbf8f5576ab) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new owner contract set a fresh one for one message; forged messages were refused.
 
 ## Reviewer notes
 
@@ -234,28 +243,27 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. Fi
 
 verify (src/MultiPoolsDVN.sol line 173) recovers the signer of an eth_sign hash of header, payload hash and chain id, compares it with dvnSigner and calls ReceiveUln302.verify. The tokens mint on delivery and lzReceive checks no cap. The launch contracts 0xf78a76ad and 0xd7ad185f own the tokens and control their settings, but neither has a setConfig selector. The same key, 0xed733ba4, signs for 0x5c9e2fbe as well.
 
-Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25): one forged key mints what holders' tokens are worth, and nobody can move the tokens to another check. The verifier's owner could stop every forged mint with one call. That isn't a fix: it closes the bridge and strands the tokens on other chains, because any new signer is an ECDSA key again.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The owner is a plain account, so it has to hand over before its key can be forged. Nobody can move the tokens to another verifier. Retiring the signer alone is no fix: it closes the bridge and strands the tokens on other chains.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 2,835 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- not a proxy: EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty, no DELEGATECALL, no upgrade selector
 - owner() at block 26,700,000: 0x75d8bd874bf1c3141d4850229daa3cbf8f5576ab
 - Sourcify for 0x5db1ccc7f96c0e08e584a5c976bf7339155fd649: verified, name MultiPoolsDVN
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Applications: five, re-read at block 26,700,000 from the latest UlnConfigSet event per application and chain in both receive libraries; all five require it alone.
 - setConfig was simulated without this verifier, from the controller and from another account.
+- Fork run at the block: one BUGFINDER message delivered through the new owner. Refused: messages by the old key, by the fresh key before and after it, and a copied proof.
 - Owners and delegates: three tokens belong to 0xf78a76ad and two to 0xd7ad185f; neither launch contract has a setConfig selector.
 - Tokens: BUGFINDER, TPOOL, KPRT and TEST (0x2ae35183) with about 13.5 billion each on Ethereum, and TEST (0x2bf6bd77) with none.
-- Bridge: Ethereum sent out 2 million TPOOL and took in 13.5 billion, so none sent from here is still outside. The last message is in block 25,730,788, for BUGFINDER.
+- Bridge: Ethereum sent out 2 million TPOOL and took in 13.5 billion, so none sent from here is still outside.
 - Pools: one ETH pool per token on Uniswap v4, no v2 or v3 pool. Other chains weren't read.
 - Multicall3 payout: a delivered message mints 20 billion BUGFINDER, balance 0 to 20,000,000,000 and supply 13.5 billion to 33.5 billion.
-- value.usd is 0: tools/tokens.json has no price for these tokens; their pools hold almost no ETH.
 
 ### History
 
-- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written for issue #5279.
-- 2026-12-25: the rating question is answered, CRITICAL kept (R2, the owner, 2026-12-25): retiring the signer only closes the bridge, so it isn't a fix.
-- 2026-12-25: confirmed by a DeepSeek reader: signer 1 of 1; five applications require it alone; the two launch contracts have no setConfig; Multicall3 payout mints 20 billion BUGFINDER.
+- 2026-12-25: scaffolded at block 26700000 and written for #5279.
+- 2026-12-25: CRITICAL kept (R2, the owner): retiring the signer only closes the bridge.
+- 2026-12-25: confirmed by a DeepSeek reader: signer 1 of 1; five applications require it alone; the two launch contracts have no setConfig.
+- 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.
