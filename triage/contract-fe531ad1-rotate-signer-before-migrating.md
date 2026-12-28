@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1011
+  whose: users
   basis: held
 activity:
   txs_90d: 35
@@ -131,6 +132,7 @@ checks:
   count: 1
   says: "an account that is not the governance deposited USDT"
   for:
+  - whose
   - what
   - justification
   - notes

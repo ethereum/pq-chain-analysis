@@ -19,6 +19,7 @@ contract:
   admin: '0x620118ad98f2f2c02c823edf96555f8c6494c163'
 value:
   usd: 59
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -199,6 +200,7 @@ checks:
   ok: "true"
   says: "a user account called depositERC20 with 3 LOOM"
   for:
+  - whose
   - what
   - justification
   - notes
