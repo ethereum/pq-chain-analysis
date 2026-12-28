@@ -1,10 +1,10 @@
 ---
 id: contract-01713ade-signer-upgrade-only
 format: 2
-title: Staking proxy's signer must not take real code before an upgrade
+title: 'Stakers'' ETH locks if the staking proxy''s fixed signer takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the signer moves to real code; the signer is a constant only an upgrade replaces.
+severity: HIGH
+justification: 'If the signer takes real code, stakers can''t get their ETH or make it vouch; only an upgrade by the live admin helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,8 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Before signer 0x51d4e701 takes real code, admin 0xad6c739e upgrades via c79b1b1a to code with a new signer.
 evidence_level: bytecode
 checks:
@@ -238,6 +239,15 @@ checks:
   says: the signer's direct payout transaction to the proxy succeeded
   for:
   - evidence-2
+- id: "who-sends"
+  tx: "0x19054b83970b7eb57c9a1e0fb1d56affb105dbd91c940a99442663dd0d8558d3"
+  to: "0x01713ade1c9899a2a56ac188c7254b8eedea557c"
+  ok: true
+  says: "an account other than the key sent this signed call, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -265,7 +275,7 @@ related: []
 
 ## What happens
 
-This proxy holds 1.44 ETH of stakes and pays out on a signature from a signer fixed in the code, or by that signer's own call with no signature. If the signer takes real code, both stop; an EIP-7702 delegation keeps working. Key 0x7781779f can still sweep the balance unsigned.
+This proxy holds 1.44 ETH of stakes and pays out on a signature of a signer fixed in the code, or by that signer's own call. If its account takes real code, both stop, and stakers can't make it vouch. Another key can sweep the balance, but only to itself; an upgrade by the admin restores payouts.
 
 ## Evidence
 
@@ -277,7 +287,7 @@ This proxy holds 1.44 ETH of stakes and pays out on a signature from a signer fi
 
 ### Mechanism
 
-Unverified code, read from bytecode and a decompile. Proxy 0x01713ade keeps its implementation (0x09c6dd9f) and admin (0xad6c739e, no code, nonce 0) in the EIP-1967 slots. Users stake ETH through stake(). Selector 0x99d1d805 recovers an ECDSA signature with all gas, requires it to equal PUSH20 0x51d4e701 ('s2') and pays msg.sender. Selector 0x5f2f537b pays any amount to any address with no recovery when tx.origin is that signer; a call from another address reverts 'S'. Both need the signer's key, so both stop once its account has real code. Selector 0xb8940d60 sends the whole balance to tx.origin when tx.origin is 0x7781779f (an account without code, nonce 1), with no signature, so the ETH does not lock. Proxy selector 0xc79b1b1a passes when CALLER or ORIGIN is the admin, requires the new code to differ, to have code and to answer f7ff7d40() with 2 like the current code, then writes the implementation slot.
+Unverified code, read from bytecode and a decompile. Proxy 0x01713ade keeps its implementation (0x09c6dd9f) and admin (0xad6c739e, no code, nonce 0) in the EIP-1967 slots. Users stake ETH through stake(). Selector 0x99d1d805 recovers an ECDSA signature with all gas, requires it to equal PUSH20 0x51d4e701 ('s2') and pays msg.sender. Selector 0x5f2f537b pays any amount to any address with no recovery when tx.origin is that signer; a call from another address reverts 'S'. Both need the signer's key, so both stop once its account has real code. Selector 0xb8940d60 sends the whole balance to tx.origin when tx.origin is 0x7781779f (an account without code, nonce 1), with no signature: a way out for that key, not for the stakers. Proxy selector 0xc79b1b1a passes when CALLER or ORIGIN is the admin, requires the new code to differ, to have code and to answer f7ff7d40() with 2 like the current code, then writes the implementation slot. Who loses: the stakers. The sweep, 0xb8940d60, pays tx.origin, its own key, so it returns nothing to a staker. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the live admin prevents it.
 
 ### Checks
 
@@ -290,3 +300,4 @@ Unverified code, read from bytecode and a decompile. Proxy 0x01713ade keeps its 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

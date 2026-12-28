@@ -1,11 +1,10 @@
 ---
 id: contract-4accf543-signer-upgrade-only
 format: 2
-title: Token claims stop if the claim signer's account takes real code
+title: 'Locked TUNE can''t be claimed back if the claim signer takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Works until the claim signer's account takes real code; then only a proxy upgrade can replace that
-  key.
+severity: HIGH
+justification: 'If the signer takes real code, users can''t get back TUNE they locked or make it vouch; only the owner''s upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Upgrade the proxy to a new claim signer before the current signer's account takes real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Before the signer''s account takes real code, upgrade the proxy to code whose signer can be replaced.'
 evidence_level: bytecode
 checks:
 - id: signer
@@ -174,6 +174,59 @@ checks:
   says: in the cited claim's block the proxy transferred 2,300,000 TUNE to the claimer
   for:
   - what
+- id: "who-sends"
+  tx: "0x924615760cc083af1a37a5943c55839ed97786ed67382134c85d9f09460d5ee5"
+  to: "0x4accf5437b02acacfa738f1eca8db7c684f8082d"
+  ok: true
+  says: "an account other than the key sent this signed claim, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
+- id: "user-locks"
+  tx: "0xcd5b4b1cf8359864e8e2581f62db21e67aae940cb7f2c5c3fdf03d42ae19c93a"
+  to: "0x4accf5437b02acacfa738f1eca8db7c684f8082d"
+  ok: true
+  says: "a user locked TUNE here with a call that needs no signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "sweep-admin"
+  call: "0x4accf5437b02acacfa738f1eca8db7c684f8082d"
+  data: "0x8f4ee0710000000000000000000000002837d5a6503c6c0b17cceed42e01026461b5bfef0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0x87ff4837306d7f67c182876ede3215dc8b90a6aa"
+  is: "0x"
+  says: "the admin can take TUNE out with safuToken"
+  for:
+  - notes
+  - what
+- id: "sweep-self"
+  call: "0x4accf5437b02acacfa738f1eca8db7c684f8082d"
+  data: "0x8f4ee0710000000000000000000000002837d5a6503c6c0b17cceed42e01026461b5bfef0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0x87ff4837306d7f67c182876ede3215dc8b90a6aa"
+  override: {"0x2837d5a6503c6c0b17cceed42e01026461b5bfef": {"code": "0x365f5f37365ffd"}}
+  reverts_with: "0xa9059cbb00000000000000000000000087ff4837306d7f67c182876ede3215dc8b90a6aa0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  says: "safuToken pays its caller: with TUNE's code replaced by one that returns its input, the call it makes is transfer(admin, amount)"
+  for:
+  - notes
+  - what
+- id: "sweep-others"
+  call: "0x4accf5437b02acacfa738f1eca8db7c684f8082d"
+  data: "0x8f4ee0710000000000000000000000002837d5a6503c6c0b17cceed42e01026461b5bfef0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "must have admin role"
+  says: "nobody else can call it"
+  for:
+  - notes
+- id: "tune-held"
+  call: "0x2837d5a6503c6c0b17cceed42e01026461b5bfef"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4accf5437b02acacfa738f1eca8db7c684f8082d"]
+  is: "101410000000000000000000000"
+  says: "the proxy holds 101.41 million TUNE"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -210,7 +263,7 @@ related: []
 
 ## What happens
 
-This contract pays out claims that carry an ECDSA signature from one signer, set when the proxy was initialized. If that signer's account takes real code, claims revert until the proxy is upgraded; an EIP-7702 delegation keeps working.
+Users lock TUNE here and get it back, with rewards, only by a claim signed with ECDSA by one stored signer. If that signer's account takes real code, claims fail until the owner upgrades the proxy, and users can't make it vouch. The admin can take the tokens out, but only to itself.
 
 ## Evidence
 
@@ -222,7 +275,7 @@ This contract pays out claims that carry an ECDSA signature from one signer, set
 
 ### Mechanism
 
-Unverified implementation 0x4ca1…7e6b behind an EIP-1967 transparent proxy. The claim function (selector 0xa4b5f564) reads the signer from slot 2 shifted by 16 bits (offset 0x996), calls the helper at 0x0da8 (also exposed as isValidSign(bytes,bytes32,address), 0xb90e450b), which hashes the claim, calls the ecrecover precompile with all remaining gas (offset 0x16e8 to 0x16fe) and compares the result; a mismatch reverts with "Invalid sign" (0x9cd). The claim then checks claim id and hash not used, the deadline, the contract's token and ETH balances and the pause flag (slot 7), and pays out. signerAddress() returns the same slot-2 value. The only SSTOREs to slot 2 are in the initializer (0x6a3 to 0x72b, guarded by "Initializable: contract is already initialized"); the other setters write slot 3 (setDepositAddress), slot 4 (setCommitToken) and slot 7 (setPause). Slot 2 holds the signer with the initialized flag set. AccessControl roles (grantRole, revokeRole) gate the admin setters and withdrawals only; they do not change the signer. The ProxyAdmin 0xcc9f…dd8b (upgrade, upgradeAndCall) is owned by 0x87ff…a6aa, an account without code at nonce 19, which also holds DEFAULT_ADMIN_ROLE.
+Unverified implementation 0x4ca1…7e6b behind an EIP-1967 transparent proxy. The claim function (selector 0xa4b5f564) reads the signer from slot 2 shifted by 16 bits (offset 0x996), calls the helper at 0x0da8 (also exposed as isValidSign(bytes,bytes32,address), 0xb90e450b), which hashes the claim, calls the ecrecover precompile with all remaining gas (offset 0x16e8 to 0x16fe) and compares the result; a mismatch reverts with "Invalid sign" (0x9cd). The claim then checks claim id and hash not used, the deadline, the contract's token and ETH balances and the pause flag (slot 7), and pays out. signerAddress() returns the same slot-2 value. The only SSTOREs to slot 2 are in the initializer (0x6a3 to 0x72b, guarded by "Initializable: contract is already initialized"); the other setters write slot 3 (setDepositAddress), slot 4 (setCommitToken) and slot 7 (setPause). Slot 2 holds the signer with the initialized flag set. AccessControl roles (grantRole, revokeRole) gate the admin setters and withdrawals only; they do not change the signer. The ProxyAdmin 0xcc9f…dd8b (upgrade, upgradeAndCall) is owned by 0x87ff…a6aa, an account without code at nonce 19, which also holds DEFAULT_ADMIN_ROLE. Who loses: users with TUNE locked. 0xed8ea9d8 locked 2 million TUNE at block 21,379,799 and claimed 2.3 million at 21,380,331; 0xf1690208 locked 100,000 and has not claimed. safuToken, the admin's exit, pays its caller, so it returns nothing to a user. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the proxy admin's live owner prevents it.
 
 ### Checks
 
@@ -231,10 +284,10 @@ Unverified implementation 0x4ca1…7e6b behind an EIP-1967 transparent proxy. Th
 - Ruled out: a function that replaces the signer: no SSTORE to slot 2 outside the initializer, and setSignerAddress/setSigner selectors are absent; so the old root issue (rotate the key) does not apply, the key changes only by an upgrade.
 - Ruled out: a fixed gas amount to the precompile: the call forwards GAS; no rated gas finding.
 - Ruled out: the signer is unset or already has code: signerAddress() is 0xda55…bf93, an account without code at nonce 0, the address recovered in the 22 known claims (blocks 21,380,331 to 21,398,894).
-- Ruled out: a sender gas limit: the cited claim used 241,105 of a 308,501 limit, so one more recovery (about 3,100 gas) fits; no replay is listed.
 - Ruled out: a dormant or closed path: the contract is not paused and holds 0.405 ETH and 101.41 million TUNE, so claims can still run; no call in the 90 days to the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
