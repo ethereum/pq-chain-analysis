@@ -110,6 +110,9 @@ candidate may leave fields empty and keep open questions: judge what it states.
 7. Who can make the fix. Apply this step only where the rating rests on a fix: exposure MEDIUM or LOW, or
    protocol-change LOW for a simple update. When the action, justification or rating counts on someone changing
    the verification or signers, the card must name who acts and back it with a check that they can at the block.
+   For a plain-key owner, a source check of the owner gate and a code check showing that owner has no code at the
+   block are enough; no execution run is required. Require a run only when a contract body's own execution path
+   remains unproven by the checks below.
    AGENTS.md, "Severity", step 4 says "if it is not established who can change the verification, rate as if nobody
    can"; "A fix" says the fix is made by the contract's own administration. Follow that administration through a
    timelock, Safe, registry or governance body to the actors who can make the change: a timelock's proposer and
